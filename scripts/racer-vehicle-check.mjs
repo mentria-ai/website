@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { createVehicle, stepVehicle, vehicleParamsFromStats, placeVehicle } from '../src/assets/games/racer/vehicle.js';
+import { createVehicle, stepVehicle, stepVehicles, vehicleParamsFromStats, placeVehicle, resolveVehicleContacts } from '../src/assets/games/racer/vehicle.js';
 import { createTrack } from '../src/assets/games/kit/track.js';
 import { TRACKS } from '../src/assets/games/racer/tracks.js';
-import { CARS } from '../src/assets/games/racer/cars.js';
+import { CARS, carDims } from '../src/assets/games/racer/cars.js';
 import { createAIDriver } from '../src/assets/games/racer/ai.js';
 import { mulberry32, wrapAngle } from '../src/assets/games/kit/math.js';
 
@@ -167,6 +167,81 @@ test('AI: a rival wedged nose-first against a wall backs out and drives on', () 
     assert.ok(car.progress > start + 40, def.id + ': moved on ' + (car.progress - start).toFixed(1) + ' m');
     assert.equal(car.reverse, false, def.id + ': driving forward again');
   }
+});
+
+const bodyOf = (car, spec) => {
+  const d = carDims(spec);
+  return { x: car.x, z: car.z, yaw: car.yaw, f: -d.front, r: d.rear, w: d.width / 2 };
+};
+const cornersOf = (b) => {
+  const fx = -Math.sin(b.yaw), fz = -Math.cos(b.yaw), rx = -fz, rz = fx;
+  return [[b.f, b.w], [b.f, -b.w], [-b.r, -b.w], [-b.r, b.w]].map(([a, s]) => [b.x + fx * a + rx * s, b.z + fz * a + rz * s]);
+};
+const overlap = (A, B) => {
+  const ca = cornersOf(A), cb = cornersOf(B);
+  let best = Infinity;
+  for (const b of [A, B]) {
+    const fx = -Math.sin(b.yaw), fz = -Math.cos(b.yaw);
+    for (const [ax, az] of [[fx, fz], [-fz, fx]]) {
+      let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+      for (const p of ca) { const d = p[0] * ax + p[1] * az; a0 = Math.min(a0, d); a1 = Math.max(a1, d); }
+      for (const p of cb) { const d = p[0] * ax + p[1] * az; b0 = Math.min(b0, d); b1 = Math.max(b1, d); }
+      const o = Math.min(a1, b1) - Math.max(a0, b0);
+      if (o <= 0) return 0;
+      best = Math.min(best, o);
+    }
+  }
+  return best;
+};
+const sized = (spec, track, s, lat) => placeVehicle(createVehicle(vehicleParamsFromStats(spec.stats, carDims(spec))), track, s, lat, 0);
+
+test('crashes: a hard ram from any angle never leaves the two car bodies inside each other', () => {
+  const track = flat(400);
+  const rng = mulberry32(5);
+  let worst = 0, where = '';
+  for (let k = 0; k < 300; k++) {
+    const sa = CARS[k % CARS.length], sb = CARS[(k * 7 + 3) % CARS.length];
+    const a = sized(sa, track, 100, 0), b = sized(sb, track, 100, 0);
+    const ang = rng() * Math.PI * 2, dist = 9 + rng() * 4;
+    b.x = a.x + Math.sin(ang) * dist; b.z = a.z + Math.cos(ang) * dist;
+    b.yaw = Math.atan2(a.x - b.x, a.z - b.z) + Math.PI + (rng() - 0.5) * 1.2; b.vHeading = b.yaw;
+    a.yaw = (rng() - 0.5) * 2; a.vHeading = a.yaw;
+    const vb = 8 + rng() * 45, va = rng() * 30;
+    b.vx = -Math.sin(b.yaw) * vb; b.vz = -Math.cos(b.yaw) * vb; b.speed = vb;
+    a.vx = -Math.sin(a.yaw) * va; a.vz = -Math.cos(a.yaw) * va; a.speed = va;
+    for (let i = 0; i < 240; i++) {
+      stepVehicle(a, { throttle: 1 }, DT, track);
+      stepVehicle(b, { throttle: 1, nitro: true }, DT, track);
+      resolveVehicleContacts([a, b], DT);
+      const o = overlap(bodyOf(a, sa), bodyOf(b, sb));
+      if (o > worst) { worst = o; where = 'ram ' + k + ' step ' + i; }
+    }
+  }
+  assert.ok(worst <= 0.03, 'bodies overlapped by ' + worst.toFixed(2) + ' m (' + where + ')');
+});
+
+test('crashes: a full pack racing on every track never drives through each other', () => {
+  let worst = 0, where = '';
+  for (const def of TRACKS) {
+    const track = createTrack(def);
+    const specs = CARS.slice(0, 6);
+    const cars = specs.map((sp, i) => sized(sp, track, 30 + Math.floor(i / 2) * 7, i % 2 ? 2.2 : -2.2));
+    const ais = cars.map((c, i) => createAIDriver(track, c, { difficulty: 'hard', seed: 11 + i }));
+    const ctx = { time: 0, cars };
+    const inputs = [];
+    for (let step = 0; step < 50 * 120; step++) {
+      ctx.time = 3 + step * DT;
+      for (let i = 0; i < cars.length; i++) inputs[i] = ais[i].update(DT, ctx);
+      stepVehicles(cars, inputs, DT, track);
+      if (step % 4) continue;
+      for (let i = 0; i < cars.length; i++) for (let j = i + 1; j < cars.length; j++) {
+        if (Math.abs(cars[i].y - cars[j].y) > 1.6) continue;
+        const o = overlap(bodyOf(cars[i], specs[i]), bodyOf(cars[j], specs[j]));
+        if (o > worst) { worst = o; where = def.id + ' cars ' + i + '/' + j + ' at ' + (step / 120).toFixed(1) + ' s'; }
+      }
+    }
+  }
+  assert.ok(worst <= 0.05, 'bodies overlapped by ' + worst.toFixed(2) + ' m (' + where + ')');
 });
 
 let failed = 0;

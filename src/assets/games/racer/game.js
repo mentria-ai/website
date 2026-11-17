@@ -13,7 +13,7 @@ import { createVehicle, vehicleParamsFromStats, stepVehicles } from './vehicle.j
 import { createAIDriver } from './ai.js';
 import { TRACKS, trackById } from './tracks.js';
 import { createCar, createCarLOD } from './carmesh.js';
-import { CARS, CAR_PAINTS, carById, paintById } from './cars.js';
+import { CARS, CAR_PAINTS, carById, carDims, paintById } from './cars.js';
 import { createRacerHud, formatRacerTime } from './hud.js';
 import { buildRacerWorld } from './world.js';
 import { createGarage, createSettingsStore, engineSpecFor, createCameraRig } from './modes.js';
@@ -711,7 +711,7 @@ function setupRace(quick) {
   for (let i = 0; i < n; i++) {
     const g = grid[i];
     const lat = mode === 'tt' ? 0 : g.lateral;
-    const car = createVehicle(vehicleParamsFromStats(specs[i].stats), { track, s: g.s, lateral: lat, index: i, lap: -1 });
+    const car = createVehicle(vehicleParamsFromStats(specs[i].stats, carDims(specs[i])), { track, s: g.s, lateral: lat, index: i, lap: -1 });
     cars.push(car);
     let view;
     const opts = { lod: i === playerSlot || q === 'high' ? 'high' : 'low', envMap: world.env.envMap, color: paints[i], cheap: q === 'low' };

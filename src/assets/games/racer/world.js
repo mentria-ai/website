@@ -130,11 +130,15 @@ export function createSkidMarks(scene, opts = {}) {
   const positions = new Float32Array(max * 4 * 3);
   const colors = new Float32Array(max * 4 * 4);
   const index = new Uint32Array(max * 6);
+  const uvs = new Float32Array(max * 4 * 2);
+  const seq = new Float32Array(max * 4);
   for (let i = 0; i < max; i++) {
     const v = i * 4;
     const o = i * 6;
     index[o] = v; index[o + 1] = v + 1; index[o + 2] = v + 2;
     index[o + 3] = v; index[o + 4] = v + 2; index[o + 5] = v + 3;
+    uvs.set([0, 0, 1, 0, 1, 1, 0, 1], v * 2);
+    seq[v] = seq[v + 1] = seq[v + 2] = seq[v + 3] = i;
   }
   const geo = new THREE.BufferGeometry();
   const posAttr = new THREE.BufferAttribute(positions, 3);
@@ -143,13 +147,31 @@ export function createSkidMarks(scene, opts = {}) {
   colAttr.setUsage(THREE.DynamicDrawUsage);
   geo.setAttribute('position', posAttr);
   geo.setAttribute('color', colAttr);
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geo.setAttribute('skidSeq', new THREE.BufferAttribute(seq, 1));
   geo.setIndex(new THREE.BufferAttribute(index, 1));
   geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
   const mat = new THREE.MeshBasicMaterial({
-    color: opts.color == null ? 0x0a0a0a : opts.color,
+    color: opts.color == null ? 0x17130f : opts.color,
     vertexColors: true, transparent: true, depthWrite: false,
     polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3
   });
+  const skidUniforms = { uSkidHead: { value: 0 }, uSkidMax: { value: max } };
+  mat.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, skidUniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float skidSeq;\nvarying float vSkidSeq;\nvarying vec2 vSkidUv;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkidSeq = skidSeq;\nvSkidUv = uv;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uSkidHead;\nuniform float uSkidMax;\nvarying float vSkidSeq;\nvarying vec2 vSkidUv;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+  float skidU = vSkidUv.x;
+  float skidEdge = smoothstep(0.0, 0.28, skidU) * smoothstep(1.0, 0.72, skidU);
+  float skidTread = 0.78 + 0.22 * sin(skidU * 37.0 + vSkidSeq * 0.7);
+  float skidAge = mod(uSkidHead - vSkidSeq - 1.0 + uSkidMax, uSkidMax) / uSkidMax;
+  diffuseColor.a *= skidEdge * skidTread * mix(1.0, 0.18, skidAge);`);
+  };
+  mat.customProgramCacheKey = () => 'nr-skids';
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'nr-skids';
   mesh.frustumCulled = false;
@@ -197,6 +219,7 @@ export function createSkidMarks(scene, opts = {}) {
       colors[c + k * 4 + 3] = alpha;
     }
     mark(q, q);
+    skidUniforms.uSkidHead.value = head;
     t.x = x; t.y = y; t.z = z; t.rx = rx; t.rz = rz;
   }
 
@@ -222,6 +245,7 @@ export function createSkidMarks(scene, opts = {}) {
     colors.fill(0);
     tracks.clear();
     head = 0;
+    skidUniforms.uSkidHead.value = 0;
     posAttr.clearUpdateRanges();
     colAttr.clearUpdateRanges();
     posAttr.needsUpdate = true;

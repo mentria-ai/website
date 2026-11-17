@@ -1365,7 +1365,7 @@ function carFx(i, frameDt) {
     const wx = c.x + rx * HALF_TRACK * side - fx * REAR_Z;
     const wz = c.z + rz * HALF_TRACK * side - fz * REAR_Z;
     const id = side < 0 ? ids[2] : ids[3];
-    if (skidding && world.skids) world.skids.add(id, wx, c.y + 0.035, wz, rx, rz, 0.27, clamp(0.25 + c.skid * 0.45, 0, 0.75));
+    if (skidding && world.skids) world.skids.add(id, wx, c.y + 0.035, wz, rx, rz, 0.3, clamp(0.16 + c.skid * 0.34, 0, 0.5));
     else if (world.skids) world.skids.lift(id);
     if (particles && skidding && c.drift && dist < 90) {
       v3a.set(wx, c.y + 0.25, wz);

@@ -230,6 +230,7 @@ function buildPineGeometry(seed, pal) {
   const tiers = 6;
   let y = 1.9;
   let top = 0;
+  const leafTiers = [];
   for (let i = 0; i < tiers; i++) {
     const t = i / (tiers - 1);
     const r = lerp(3.1, 0.8, Math.pow(t, 0.9)) * (0.92 + rng() * 0.16);
@@ -265,11 +266,12 @@ function buildPineGeometry(seed, pal) {
       if (radial > 0.7) tmpColor2.lerp(pal.pineTip, (radial - 0.7) * 1.4);
       return tmpColor2.multiplyScalar(tierShade);
     });
+    leafTiers.push({ cy, h, r });
     top = Math.max(top, y + h);
     y += h * 0.52;
   }
   const geo = b.build();
-  return { geometry: geo, height: top, width: 6.6, trunkRadius: 0.3, canopyRadius: 3.0, canopyY: top * 0.45, topY: top * 0.55, sway: 0.18, doubleSided: false };
+  return { geometry: geo, height: top, width: 8.8, trunkRadius: 0.3, canopyRadius: 3.0, canopyY: top * 0.45, topY: top * 0.55, sway: 0.18, doubleSided: false, leafKind: 'pine', leafTiers, leafSeed: seed };
 }
 
 function buildOakGeometry(seed, pal) {
@@ -298,11 +300,14 @@ function buildOakGeometry(seed, pal) {
     [0, 8.1, 0, 2.7], [2.2, 6.7, 0.5, 2.3], [-2.0, 6.9, 1.2, 2.2], [0.5, 6.4, -2.3, 2.3],
     [-1.2, 5.8, -1.4, 2.0], [1.4, 5.6, 2.0, 1.9], [-0.3, 9.4, 0.5, 1.8], [2.6, 7.9, -1.4, 1.7], [-2.6, 7.8, -0.8, 1.7],
   ];
+  const leafBlobs = [];
   for (let i = 0; i < blobs.length; i++) {
     const [bx, by, bz, br] = blobs[i];
     const r = br * (0.88 + rng() * 0.24);
     const geo = new THREE.IcosahedronGeometry(r, 1);
-    geo.translate(bx + (rng() - 0.5) * 0.5, by + (rng() - 0.5) * 0.4, bz + (rng() - 0.5) * 0.5);
+    const ox = bx + (rng() - 0.5) * 0.5, oy = by + (rng() - 0.5) * 0.4, oz = bz + (rng() - 0.5) * 0.5;
+    leafBlobs.push({ x: ox, y: oy, z: oz, r });
+    geo.translate(ox, oy, oz);
     displaceBlob(geo, new THREE.Vector3(bx, by, bz), r, 0.32, seed + i * 7, 1.1);
     sphericalNormals(geo, center, 0.62);
     b.add(geo, null, (v, n) => {
@@ -314,7 +319,7 @@ function buildOakGeometry(seed, pal) {
     });
   }
   const geo = b.build();
-  return { geometry: geo, height: 11.2, width: 10, trunkRadius: 0.45, canopyRadius: 4.2, canopyY: 6.8, topY: 7.4, sway: 0.16, doubleSided: false };
+  return { geometry: geo, height: 11.2, width: 12.8, trunkRadius: 0.45, canopyRadius: 4.2, canopyY: 6.8, topY: 7.4, sway: 0.16, doubleSided: false, leafKind: 'oak', leafBlobs, leafCenter: center.clone(), leafSeed: seed };
 }
 
 function buildPalmGeometry(seed, pal) {
@@ -566,6 +571,151 @@ function buildRockGeometry(seed, pal, detail) {
   return { geometry: out, height: 1.0, width: 2, trunkRadius: 0.85, canopyRadius: 1, canopyY: 0.3, topY: 0.6, sway: 0, doubleSided: false, foliageDetail: false };
 }
 
+function pushLeafCard(out, px, py, pz, nx, ny, nz, roll, size, normal, shade) {
+  let tx = -nz, ty = 0, tz = nx;
+  let tl = Math.hypot(tx, ty, tz);
+  if (tl < 1e-3) { tx = 1; ty = 0; tz = 0; tl = 1; }
+  tx /= tl; ty /= tl; tz /= tl;
+  let bx = ny * tz - nz * ty, by = nz * tx - nx * tz, bz = nx * ty - ny * tx;
+  const c = Math.cos(roll), sn = Math.sin(roll);
+  const ux = tx * c + bx * sn, uy = ty * c + by * sn, uz = tz * c + bz * sn;
+  const vx = bx * c - tx * sn, vy = by * c - ty * sn, vz = bz * c - tz * sn;
+  const h = size / 2;
+  const base = out.pos.length / 3;
+  const corners = [[-1, -1, 0, 0], [1, -1, 1, 0], [1, 1, 1, 1], [-1, 1, 0, 1]];
+  for (const [a, b, u, v] of corners) {
+    out.pos.push(px + (ux * a + vx * b) * h, py + (uy * a + vy * b) * h, pz + (uz * a + vz * b) * h);
+    out.nrm.push(normal[0], normal[1], normal[2]);
+    out.uv.push(u, v);
+    out.col.push(shade, shade, shade);
+  }
+  out.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+}
+
+function buildLeafCards(model) {
+  if (!model.leafKind) return null;
+  const rng = mulberry32((model.leafSeed || 1) * 131 + 17);
+  const out = { pos: [], nrm: [], uv: [], col: [], idx: [] };
+  if (model.leafKind === 'oak') {
+    const c = model.leafCenter;
+    for (const bl of model.leafBlobs) {
+      for (let k = 0; k < 7; k++) {
+        const th = rng() * Math.PI * 2;
+        const cy = rng() * 1.5 - 0.4;
+        const sr = Math.sqrt(Math.max(0, 1 - cy * cy * 0.6));
+        let dx = Math.cos(th) * sr, dy = clamp(cy, -0.7, 1), dz = Math.sin(th) * sr;
+        const dl = Math.hypot(dx, dy, dz);
+        dx /= dl; dy /= dl; dz /= dl;
+        const reach = bl.r * (0.62 + rng() * 0.42);
+        const px = bl.x + dx * reach, py = bl.y + dy * reach, pz = bl.z + dz * reach;
+        let nx = dx + (rng() - 0.5) * 0.9, ny = dy + (rng() - 0.5) * 0.9 + 0.2, nz = dz + (rng() - 0.5) * 0.9;
+        const nl = Math.hypot(nx, ny, nz);
+        nx /= nl; ny /= nl; nz /= nl;
+        let ox = px - c.x, oy = (py - c.y) * 0.7 + 1.2, oz = pz - c.z;
+        const ol = Math.hypot(ox, oy, oz) || 1;
+        const outward = clamp(Math.hypot(px - c.x, pz - c.z) / 4.2, 0, 1);
+        const up = clamp((py - 4.5) / 5.5, 0, 1);
+        pushLeafCard(out, px, py, pz, nx, ny, nz, rng() * Math.PI * 2, bl.r * (0.95 + rng() * 0.45), [ox / ol, oy / ol, oz / ol], 0.62 + 0.3 * outward + 0.22 * up + rng() * 0.12);
+      }
+    }
+  } else if (model.leafKind === 'pine') {
+    const tiers = model.leafTiers;
+    for (let i = 0; i < tiers.length; i++) {
+      const t = tiers[i];
+      const count = Math.max(6, Math.round(4 + t.r * 3.2));
+      for (let k = 0; k < count; k++) {
+        const a = (k / count) * Math.PI * 2 + rng() * 0.5;
+        const along = 0.45 + rng() * 0.5;
+        const rad = t.r * along * (0.9 + rng() * 0.15);
+        const py = t.cy + t.h * (0.5 - along) * 0.95 - 0.15;
+        const px = Math.cos(a) * rad, pz = Math.sin(a) * rad;
+        const tilt = 0.55 + rng() * 0.35;
+        let nx = Math.cos(a) * Math.sin(tilt) * 0.6, ny = Math.cos(tilt), nz = Math.sin(a) * Math.sin(tilt) * 0.6;
+        const nl = Math.hypot(nx, ny, nz);
+        nx /= nl; ny /= nl; nz /= nl;
+        const ox = Math.cos(a), oz = Math.sin(a);
+        const shade = (0.95 + 0.4 * (i / Math.max(1, tiers.length - 1))) * (0.82 + rng() * 0.2);
+        pushLeafCard(out, px, py, pz, nx, ny, nz, a + Math.PI / 2 + (rng() - 0.5) * 0.4, Math.min(2.6, t.r * 0.95 + 0.4) * (0.85 + rng() * 0.3), [ox * 0.7, 0.72, oz * 0.7], shade);
+      }
+    }
+  }
+  if (!out.idx.length) return null;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(out.pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(out.nrm, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(out.uv, 2));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(out.col, 3));
+  g.setIndex(out.idx);
+  g.computeBoundingSphere();
+  return g;
+}
+
+const leafTextures = new Map();
+
+function leafTexture(kind) {
+  if (leafTextures.has(kind)) return leafTextures.get(kind);
+  const tex = new THREE.Texture();
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.userData.ready = loadGameImage('sprites', 'leaves-' + kind).then((img) => {
+    if (!img) return null;
+    tex.image = img;
+    tex.needsUpdate = true;
+    return tex;
+  }).catch(() => null);
+  leafTextures.set(kind, tex);
+  return tex;
+}
+
+function leafCardMaterial(model, tex, fadeStart, fadeEnd) {
+  const mat = new THREE.MeshStandardMaterial({
+    map: tex,
+    vertexColors: true,
+    alphaTest: 0.5,
+    side: THREE.DoubleSide,
+    roughness: 0.82,
+    metalness: 0,
+  });
+  const fade = { value: new THREE.Vector2(fadeStart, fadeEnd) };
+  const sway = { value: new THREE.Vector2(model.sway || 0, Math.max(model.height, 1)) };
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.kwPropsTime = propsTime;
+    shader.uniforms.kwFade = fade;
+    shader.uniforms.kwSway = sway;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float kwPropsTime;\nuniform vec2 kwFade;\nuniform vec2 kwSway;\nvarying float kwFadeAlpha;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+#ifdef USE_INSTANCING
+  vec3 kwOrigin = instanceMatrix[3].xyz;
+#else
+  vec3 kwOrigin = vec3(0.0);
+#endif
+  float kwH = clamp(position.y / kwSway.y, 0.0, 1.0);
+  float kwPhase = dot(kwOrigin.xz, vec2(0.13, 0.17));
+  float kwW = kwSway.x * kwH * kwH;
+  transformed.x += sin(kwPropsTime * 1.3 + kwPhase) * kwW + sin(kwPropsTime * 3.1 + kwPhase * 2.3 + position.y) * kwW * 0.25;
+  transformed.z += cos(kwPropsTime * 1.1 + kwPhase * 1.7) * kwW * 0.7;
+  transformed += normal * sin(kwPropsTime * 2.3 + kwPhase * 3.0 + position.y * 1.7 + position.x) * 0.05 * kwH;
+  float kwDist = distance(cameraPosition.xz, kwOrigin.xz);
+  kwFadeAlpha = 1.0 - smoothstep(kwFade.x, kwFade.y, kwDist);`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float kwFadeAlpha;\n' + DITHER_GLSL)
+      .replace('#include <alphatest_fragment>', `
+#ifdef USE_MAP
+  vec2 kwTx = vMapUv * 256.0;
+  float kwLod = max(0.0, 0.5 * log2(max(dot(dFdx(kwTx), dFdx(kwTx)), dot(dFdy(kwTx), dFdy(kwTx)))));
+  diffuseColor.a *= 1.0 + kwLod * 0.3;
+#endif
+  if (diffuseColor.a < alphaTest) discard;
+  if (kwFadeAlpha < 0.999 && kwFadeAlpha <= kwPropsDither(gl_FragCoord.xy)) discard;`);
+  };
+  mat.customProgramCacheKey = () => 'kwLeafCards';
+  mat.userData.kwFade = fade;
+  return mat;
+}
+
 const VEG_BUILDERS = {
   pine: buildPineGeometry,
   oak: buildOakGeometry,
@@ -782,7 +932,7 @@ function averageVertexColor(geo) {
   return new THREE.Color(r / n, g / n, b / n);
 }
 
-function renderVegetationImpostor(renderer, model, card, size) {
+function renderVegetationImpostor(renderer, model, card, size, leaf) {
   const rt = new THREE.WebGLRenderTarget(size * 2, size, {
     colorSpace: THREE.SRGBColorSpace,
     generateMipmaps: true,
@@ -795,6 +945,11 @@ function renderVegetationImpostor(renderer, model, card, size) {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: model.doubleSided ? THREE.DoubleSide : THREE.FrontSide });
   const mesh = new THREE.Mesh(model.geometry, mat);
   scene.add(mesh);
+  let leafMat = null;
+  if (leaf && leaf.geometry && leaf.texture) {
+    leafMat = new THREE.MeshLambertMaterial({ map: leaf.texture, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
+    scene.add(new THREE.Mesh(leaf.geometry, leafMat));
+  }
   scene.add(new THREE.AmbientLight(0xffffff, 1.05));
   const key = new THREE.DirectionalLight(0xffffff, 0.75);
   key.position.set(0.3, 1, 0.6);
@@ -838,6 +993,7 @@ function renderVegetationImpostor(renderer, model, card, size) {
   renderer.autoClear = prevAutoClear;
   renderer.shadowMap.autoUpdate = prevShadowAuto;
   mat.dispose();
+  if (leafMat) leafMat.dispose();
   return rt;
 }
 
@@ -1124,9 +1280,34 @@ export function scatter(scene, terrain, opts = {}) {
   nearMesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, n) * 3), 3);
   nearMesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
   group.add(nearMesh);
+  let leafMesh = null;
+  let leafMat = null;
+  let leafDepth = null;
+  let leafTex = null;
+  if (q.name !== 'low' && model.leafKind && opts.leafCards !== false) {
+    if (model.leafGeometry === undefined) model.leafGeometry = buildLeafCards(model);
+    if (model.leafGeometry) {
+      leafTex = leafTexture(model.leafKind);
+      leafMat = leafCardMaterial(model, leafTex, nearDist - band, nearDist);
+      leafMesh = new THREE.InstancedMesh(model.leafGeometry, leafMat, Math.max(1, n));
+      leafMesh.instanceMatrix = nearMesh.instanceMatrix;
+      leafMesh.instanceColor = nearMesh.instanceColor;
+      leafMesh.count = 0;
+      leafMesh.frustumCulled = false;
+      leafMesh.castShadow = castShadow;
+      leafMesh.receiveShadow = q.shadows;
+      leafMesh.visible = false;
+      if (castShadow) {
+        leafDepth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafTex, alphaTest: 0.5, side: THREE.DoubleSide });
+        leafMesh.customDepthMaterial = leafDepth;
+      }
+      group.add(leafMesh);
+    }
+  }
   let farMesh = null;
   let impostor = null;
   let farMat = null;
+  let disposed = false;
   if (kind === 'rock') {
     farMat = nearVegetationMaterial({ ...model, sway: 0 }, 1e9, 1e9 + 1, false);
     farMesh = new THREE.InstancedMesh(model.farGeometry, farMat, Math.max(1, n));
@@ -1146,6 +1327,19 @@ export function scatter(scene, terrain, opts = {}) {
     farMat = farVegetationMaterial(impostor.texture, size, nearDist - band, nearDist, brightness);
     farMesh = new THREE.InstancedMesh(card.geometry, farMat, Math.max(1, n));
     farMesh.receiveShadow = q.shadows;
+    if (leafMesh && leafTex) {
+      leafTex.userData.ready.then((t) => {
+        if (!t || disposed) return;
+        leafMesh.visible = true;
+        if (!renderer || !impostor.rt || opts.sprites === 'file') return;
+        const rt2 = renderVegetationImpostor(renderer, model, card, size, { geometry: model.leafGeometry, texture: t });
+        const old = impostor.rt;
+        impostor.rt = rt2;
+        farMat.map = rt2.texture;
+        farMat.needsUpdate = true;
+        old.dispose();
+      });
+    }
   }
   farMesh.count = 0;
   farMesh.frustumCulled = false;
@@ -1192,6 +1386,7 @@ export function scatter(scene, terrain, opts = {}) {
       }
     }
     nearMesh.count = ni;
+    if (leafMesh) leafMesh.count = ni;
     farMesh.count = fi;
     nearMesh.instanceMatrix.clearUpdateRanges();
     nearMesh.instanceMatrix.addUpdateRange(0, Math.max(16, ni * 16));
@@ -1223,7 +1418,10 @@ export function scatter(scene, terrain, opts = {}) {
     bucket(cx, cz);
   }
   function dispose() {
+    disposed = true;
     scene.remove(group);
+    if (leafMat) leafMat.dispose();
+    if (leafDepth) leafDepth.dispose();
     nearMesh.dispose();
     farMesh.dispose();
     nearMat.dispose();

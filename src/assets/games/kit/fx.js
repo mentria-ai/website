@@ -987,7 +987,7 @@ void main() {
       }
       col = acc / wsum;
     }
-    float ca = smoothstep(0.55, 1.0, uSpeed) * 0.0032 * edge;
+    float ca = smoothstep(0.7, 1.2, uSpeed) * 0.0016 * edge * edge;
     if (ca > 0.0001) {
       col.r = mix(col.r, texture2D(tDiffuse, uv + c * ca).r, 0.85);
       col.b = mix(col.b, texture2D(tDiffuse, uv - c * ca).b, 0.85);

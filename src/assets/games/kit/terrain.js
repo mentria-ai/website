@@ -8,6 +8,54 @@ const TERRAIN_QUALITY = {
   high: { name: 'high', shadows: true, terrainRes: 1, noTile: true, farBlend: true, castShadow: true },
 };
 
+function bakeOcclusion(heights, verts, segments, cell, dirs) {
+  const out = new Float32Array(verts * verts);
+  const radii = [6, 16, 40, 90].map((m) => Math.max(1, Math.round(m / cell)));
+  const dx = [];
+  const dz = [];
+  for (let d = 0; d < dirs; d++) {
+    const a = (d / dirs) * Math.PI * 2;
+    dx.push(Math.cos(a));
+    dz.push(Math.sin(a));
+  }
+  const at = (ix, iz) => heights[(iz < 0 ? 0 : iz > segments ? segments : iz) * verts + (ix < 0 ? 0 : ix > segments ? segments : ix)];
+  for (let iz = 0; iz < verts; iz++) {
+    for (let ix = 0; ix < verts; ix++) {
+      const h0 = heights[iz * verts + ix] + 0.6;
+      let occ = 0;
+      for (let d = 0; d < dirs; d++) {
+        let best = 0;
+        for (let k = 0; k < radii.length; k++) {
+          const r = radii[k];
+          const t = (at(Math.round(ix + dx[d] * r), Math.round(iz + dz[d] * r)) - h0) / (r * cell);
+          if (t > best) best = t;
+        }
+        occ += best / Math.sqrt(1 + best * best);
+      }
+      const ao = 1 - occ / dirs;
+      out[iz * verts + ix] = Math.max(0.42, Math.min(1, Math.pow(Math.max(ao, 0), 1.5) * 1.03));
+    }
+  }
+  return out;
+}
+
+function meanLuminance(img) {
+  try {
+    const c = document.createElement('canvas');
+    c.width = 16;
+    c.height = 16;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0, 16, 16);
+    const d = g.getImageData(0, 0, 16, 16).data;
+    let sum = 0;
+    const lin = (v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+    for (let i = 0; i < d.length; i += 4) sum += (lin(d[i]) + lin(d[i + 1]) + lin(d[i + 2])) / 3;
+    return Math.max(0.03, sum / (d.length / 4));
+  } catch (_) {
+    return 0.5;
+  }
+}
+
 function resolveTerrainQuality(q) {
   if (typeof q === 'string') return { ...(TERRAIN_QUALITY[q] || TERRAIN_QUALITY.medium) };
   if (q && typeof q === 'object') {
@@ -20,30 +68,33 @@ function resolveTerrainQuality(q) {
 export const TERRAIN_BIOMES = {
   meadow: {
     layers: {
-      grass: { tex: 'grass', tint: [1.0, 1.0, 0.92], fileTint: [0.78, 0.8, 0.6], fileSat: 0.62, scale: 7 },
+      grass: { tex: 'grass', tint: [1.0, 1.0, 0.92], fileTint: [1.12, 1.08, 0.8], fileSat: 0.86, scale: 7 },
       dirt: { tex: 'dirt', tint: [1, 1, 1], scale: 6 },
-      rock: { tex: 'rock', tint: [1.0, 0.98, 0.95], scale: 11 },
+      rock: { tex: 'rubble-grey', procedural: 'rock', tint: [1.0, 0.98, 0.95], scale: 9 },
       sand: { tex: 'sand', tint: [0.95, 0.92, 0.85], scale: 8 },
     },
     rockSlope: 0.3, dirtAmount: 0.32, sandTop: -1000, snowLine: 1e9, macro: 0.32, macroTint: [0.92, 1.06, 0.78], flowers: 1,
+    cliff: { tex: 'cliff-grey', scale: 22 }, macroTex: { tex: 'macro-meadow', scale: 110, amount: 0.75 },
   },
   desert: {
     layers: {
       grass: { tex: 'sand', tint: [1.04, 0.86, 0.68], fileTint: [0.98, 0.86, 0.74], scale: 9 },
       dirt: { tex: 'dirt', tint: [1.12, 0.84, 0.64], fileTint: [1.08, 0.86, 0.7], scale: 6 },
-      rock: { tex: 'sandstone', procedural: 'rock', tint: [1.22, 0.8, 0.6], fileTint: [0.9, 0.84, 0.84], fileSat: 0.82, scale: 9 },
+      rock: { tex: 'rubble-red', procedural: 'rock', tint: [1.22, 0.8, 0.6], fileTint: [0.94, 0.9, 0.9], fileSat: 0.92, scale: 8 },
       sand: { tex: 'sand', tint: [1.1, 0.94, 0.76], fileTint: [1.0, 0.92, 0.82], scale: 7 },
     },
-    rockSlope: 0.22, dirtAmount: 0.4, sandTop: 6, snowLine: 1e9, macro: 0.26, macroTint: [1.08, 0.92, 0.8], strata: 1, rockAbove: 5.5,
+    rockSlope: 0.22, dirtAmount: 0.4, sandTop: 6, snowLine: 1e9, macro: 0.26, macroTint: [1.08, 0.92, 0.8], strata: 0.35, rockAbove: 5.5,
+    cliff: { tex: 'cliff-red', scale: 26 }, macroTex: { tex: 'macro-desert', scale: 140, amount: 0.7 },
   },
   coast: {
     layers: {
-      grass: { tex: 'grass', tint: [0.98, 1.02, 0.86], fileTint: [0.8, 0.82, 0.62], fileSat: 0.62, scale: 7 },
+      grass: { tex: 'grass', tint: [0.98, 1.02, 0.86], fileTint: [1.1, 1.08, 0.82], fileSat: 0.86, scale: 7 },
       dirt: { tex: 'dirt', tint: [1, 0.96, 0.92], scale: 6 },
-      rock: { tex: 'rock', tint: [0.92, 0.92, 0.9], scale: 10 },
+      rock: { tex: 'rubble-grey', procedural: 'rock', tint: [0.92, 0.92, 0.9], scale: 9 },
       sand: { tex: 'sand', tint: [1.02, 0.98, 0.9], scale: 7 },
     },
     rockSlope: 0.26, dirtAmount: 0.25, sandTop: 2.2, snowLine: 1e9, macro: 0.28, macroTint: [0.94, 1.04, 0.82],
+    cliff: { tex: 'cliff-grey', scale: 22 }, macroTex: { tex: 'macro-meadow', scale: 110, amount: 0.7 },
   },
   urban: {
     layers: {
@@ -56,21 +107,23 @@ export const TERRAIN_BIOMES = {
   },
   park: {
     layers: {
-      grass: { tex: 'grass', tint: [0.9, 0.95, 0.82], fileTint: [0.78, 0.82, 0.62], fileSat: 0.7, scale: 6 },
+      grass: { tex: 'grass', tint: [0.9, 0.95, 0.82], fileTint: [1.04, 1.06, 0.82], fileSat: 0.9, scale: 6 },
       dirt: { tex: 'dirt', tint: [0.9, 0.88, 0.86], scale: 5 },
       rock: { tex: 'concrete', tint: [0.9, 0.9, 0.9], scale: 8 },
       sand: { tex: 'dirt', tint: [0.8, 0.78, 0.76], scale: 6 },
     },
     rockSlope: 0.3, dirtAmount: 0.55, sandTop: -1000, snowLine: 1e9, macro: 0.2, macroTint: [0.95, 0.97, 0.9], flowers: 0.5,
+    macroTex: { tex: 'macro-meadow', scale: 90, amount: 0.55 },
   },
   alpine: {
     layers: {
-      grass: { tex: 'grass', tint: [0.92, 1.0, 0.86], fileTint: [0.74, 0.8, 0.62], fileSat: 0.6, scale: 7 },
+      grass: { tex: 'grass', tint: [0.92, 1.0, 0.86], fileTint: [1.04, 1.06, 0.84], fileSat: 0.82, scale: 7 },
       dirt: { tex: 'forest-floor', tint: [1, 1, 1], scale: 5 },
-      rock: { tex: 'rock', tint: [0.95, 0.96, 1.0], scale: 12 },
+      rock: { tex: 'rubble-grey', procedural: 'rock', tint: [0.95, 0.96, 1.0], scale: 10 },
       sand: { tex: 'sand', tint: [0.9, 0.88, 0.84], scale: 8 },
     },
     rockSlope: 0.26, dirtAmount: 0.3, sandTop: -1000, snowLine: 1e9, macro: 0.3, macroTint: [0.9, 1.05, 0.85], flowers: 0.8,
+    cliff: { tex: 'cliff-grey', scale: 24 }, macroTex: { tex: 'macro-meadow', scale: 120, amount: 0.75 },
   },
 };
 
@@ -79,6 +132,10 @@ uniform sampler2D kwGrassMap;
 uniform sampler2D kwDirtMap;
 uniform sampler2D kwRockMap;
 uniform sampler2D kwSandMap;
+uniform sampler2D kwCliffMap;
+uniform sampler2D kwMacroMap;
+uniform vec4 kwMacroTex;
+uniform vec4 kwLayerLum;
 uniform vec3 kwGrassTint;
 uniform vec3 kwDirtTint;
 uniform vec3 kwRockTint;
@@ -134,7 +191,9 @@ float kwFbmTerrain(vec2 p) {
 const TERRAIN_SPLAT_MAIN = `
   vec3 kwW = vKwWorld;
   vec4 kwShape = texture2D(kwShapeTex, ((kwW.xz + kwShapeGrid.x) / kwShapeGrid.y + 0.5) / kwShapeGrid.z);
-  vec3 kwN = normalize(kwShape.xyz * 2.0 - 1.0);
+  vec2 kwNxz = kwShape.xz * 2.0 - 1.0;
+  vec3 kwN = normalize(vec3(kwNxz.x, sqrt(max(1.0 - dot(kwNxz, kwNxz), 0.0)), kwNxz.y));
+  float kwAO = kwShape.y;
   float kwDist = length(kwW - cameraPosition);
   float kwSlope = 1.0 - kwN.y;
   float kwN1 = kwFbmTerrain(kwW.xz * 0.012);
@@ -159,10 +218,14 @@ const TERRAIN_SPLAT_MAIN = `
   kwWeights.z = kwRockW;
   vec3 kwCol = vec3(0.0);
   float kwRough = 0.0;
+  vec3 kwRockC = vec3(0.0);
   if (kwWeights.x > 0.004) {
     vec3 kwG = kwSampleLayer(kwGrassMap, kwW.xz / kwScales.x, kwDist).rgb;
     kwG = mix(vec3(dot(kwG, vec3(0.2126, 0.7152, 0.0722))), kwG, kwLayerSat.x);
     kwG *= kwGrassTint;
+    float kwDry = smoothstep(0.15, 0.85, kwSlope * 2.5 - (0.97 - kwAO) * 1.6 + (kwN1 - 0.42) * 2.4 + (kwN3 - 0.5) * 1.4);
+    float kwGl = dot(kwG, vec3(0.2126, 0.7152, 0.0722));
+    kwG = mix(kwG * vec3(0.88, 1.0, 0.86), vec3(kwGl) * vec3(1.38, 1.2, 0.66), kwDry * 0.72);
     if (kwFlowers > 0.0 && kwDist < 50.0) {
       vec2 kwFp = kwW.xz / 0.55;
       vec2 kwFc = floor(kwFp);
@@ -186,22 +249,24 @@ const TERRAIN_SPLAT_MAIN = `
     kwRough += 0.94 * kwWeights.y;
   }
   if (kwWeights.z > 0.004) {
-    vec3 kwBw = pow(abs(kwN), vec3(4.0));
+    vec3 kwFn = abs(normalize(cross(dFdx(kwW), dFdy(kwW))));
+    vec3 kwTn = kwFn.y < abs(kwN.y) ? kwFn : abs(kwN);
+    vec3 kwBw = pow(kwTn, vec3(6.0));
     kwBw /= kwBw.x + kwBw.y + kwBw.z + 1e-4;
     vec3 kwTop = kwSampleLayer(kwRockMap, kwW.xz / kwScales.z, kwDist).rgb;
     vec3 kwR = kwTop * kwBw.y;
-    if (kwBw.x > 0.01) kwR += kwSampleLayer(kwRockMap, kwW.zy / kwScales.z * vec2(1.0, 1.6), kwDist).rgb * kwBw.x;
-    if (kwBw.z > 0.01) kwR += kwSampleLayer(kwRockMap, kwW.xy / kwScales.z * vec2(1.0, 1.6) + 0.37, kwDist).rgb * kwBw.z;
+    vec3 kwSide = vec3(0.0);
+    if (kwBw.x > 0.01) kwSide += kwSampleLayer(kwCliffMap, kwW.zy / kwMacroTex.z, kwDist).rgb * kwBw.x;
+    if (kwBw.z > 0.01) kwSide += kwSampleLayer(kwCliffMap, kwW.xy / kwMacroTex.z + 0.37, kwDist).rgb * kwBw.z;
+    kwR += kwSide * kwMacroTex.w;
     if (kwSplat.w > 0.0) {
       float kwStr = kwSplat.w * (1.0 - kwBw.y);
-      float kwBand = sin(kwW.y * 1.35 + kwN1 * 5.0 + kwN3 * 9.0) * 0.5 + 0.5;
-      float kwFine = sin(kwW.y * 6.1 + kwN2 * 3.0 + kwN4 * 2.0) * 0.5 + 0.5;
-      vec3 kwStrata = mix(vec3(0.82, 0.74, 0.72), vec3(1.14, 1.06, 0.98), kwBand) * (1.0 - 0.1 * kwFine);
+      float kwBand = sin(kwW.y * 0.31 + kwN1 * 3.0 + kwN3 * 6.0) * 0.5 + 0.5;
+      vec3 kwStrata = mix(vec3(0.86, 0.8, 0.78), vec3(1.1, 1.05, 1.0), kwBand);
       kwR *= mix(vec3(1.0), kwStrata, kwStr);
     }
     kwR = mix(vec3(dot(kwR, vec3(0.2126, 0.7152, 0.0722))), kwR, kwLayerSat.z);
-    kwCol += kwR * kwRockTint * kwWeights.z;
-    kwRough += 0.86 * kwWeights.z;
+    kwRockC = kwR * kwRockTint;
   }
   if (kwWeights.w > 0.004) {
     vec3 kwS = kwSampleLayer(kwSandMap, kwW.xz / kwScales.w, kwDist).rgb;
@@ -209,13 +274,33 @@ const TERRAIN_SPLAT_MAIN = `
     kwCol += kwS * kwSandTint * kwWeights.w;
     kwRough += 0.92 * kwWeights.w;
   }
+  if (kwWeights.z > 0.004) {
+    float kwOther = 1.0 - kwWeights.z;
+    if (kwOther > 0.004) {
+      float kwRockH = dot(kwRockC / max(kwRockTint, vec3(0.05)), vec3(0.3333)) / max(kwLayerLum.z, 0.03);
+      float kwRw = clamp((kwWeights.z - 0.5) * 2.4 + 0.5 + (kwRockH - 1.0) * 1.1, 0.0, 1.0);
+      float kwK = (1.0 - kwRw) / kwOther;
+      kwCol *= kwK;
+      kwRough *= kwK;
+      kwWeights.xyw *= kwK;
+      kwWeights.z = kwRw;
+    }
+    kwCol += kwRockC * kwWeights.z;
+    kwRough += 0.86 * kwWeights.z;
+  }
+  if (kwMacroTex.y > 0.0) {
+    vec3 kwMt = texture2D(kwMacroMap, kwW.xz * kwMacroTex.x).rgb * 2.0;
+    vec3 kwMt2 = texture2D(kwMacroMap, vec2(kwW.z, -kwW.x) * kwMacroTex.x * 0.29 + vec2(0.43, 0.17)).rgb * 2.0;
+    vec3 kwMm = clamp(kwMt * mix(vec3(1.0), kwMt2, 0.5), vec3(0.5), vec3(1.7));
+    kwCol *= mix(vec3(1.0), kwMm, kwMacroTex.y * (1.0 - 0.6 * kwWeights.z));
+  }
   float kwMacroV = (kwN3 - 0.5) * 2.0;
   vec3 kwMacroCol = mix(vec3(1.0), kwMacroTint, smoothstep(-0.3, 0.8, kwMacroV));
   kwCol *= kwMacroCol * (1.0 + kwMacroV * kwMacro.x * 0.5);
   kwCol *= 1.0 + (kwN2 - 0.5) * kwMacro.y;
   diffuseColor.rgb *= kwCol;
   float kwTexelPx = min(length(dFdx(kwW)), length(dFdy(kwW))) * float(textureSize(kwGrassMap, 0).x) / min(kwScales.x, kwScales.y);
-  float kwBumpLum = dot(kwCol, vec3(0.3333)) * kwMacro.z * (1.0 - smoothstep(6.0, 40.0, kwDist)) * smoothstep(0.35, 1.0, kwTexelPx);
+  float kwBumpLum = dot(kwCol, vec3(0.3333)) * kwMacro.z * (1.0 + 1.4 * kwWeights.z) * (1.0 - smoothstep(6.0, 40.0 + 40.0 * kwWeights.z, kwDist)) * smoothstep(0.35, 1.0, kwTexelPx);
 `;
 
 export function createTerrain(opts = {}) {
@@ -294,6 +379,7 @@ export function createTerrain(opts = {}) {
     sunVis = bakeSunVisibility(heights, verts, segments, cell, half, opts.sunDirection, quality.name === 'low' ? 2 : 1);
   }
 
+  const occlusion = bakeOcclusion(heights, verts, segments, cell, quality.name === 'low' ? 6 : 8);
   const shapeData = new Uint8Array(verts * verts * 4);
   for (let iz = 0; iz < verts; iz++) {
     for (let ix = 0; ix < verts; ix++) {
@@ -303,7 +389,7 @@ export function createTerrain(opts = {}) {
       const l = Math.sqrt(hx * hx + ny * ny + hz * hz);
       const o = (iz * verts + ix) * 4;
       shapeData[o] = Math.round((-hx / l * 0.5 + 0.5) * 255);
-      shapeData[o + 1] = Math.round((ny / l * 0.5 + 0.5) * 255);
+      shapeData[o + 1] = Math.round(occlusion[iz * verts + ix] * 255);
       shapeData[o + 2] = Math.round((-hz / l * 0.5 + 0.5) * 255);
       shapeData[o + 3] = Math.round((sunVis ? sunVis[iz * verts + ix] : 1) * 255);
     }
@@ -327,7 +413,20 @@ export function createTerrain(opts = {}) {
     tex[key] = t;
   }
 
+  const cliffSpec = opts.cliff ?? biome.cliff ?? null;
+  const macroSpec = opts.macroTex ?? biome.macroTex ?? null;
+  const cliffTex = cliffSpec ? loadTexture(cliffSpec.tex, { size: texSize, procedural: 'rock' }) : tex.rock;
+  if (cliffSpec) cliffTex.wrapT = THREE.MirroredRepeatWrapping;
+  const macroTex = macroSpec ? loadTexture(macroSpec.tex, { size: 256, procedural: 'noise', srgb: false }) : null;
+  if (macroTex) {
+    macroTex.wrapS = THREE.RepeatWrapping;
+    macroTex.wrapT = THREE.RepeatWrapping;
+  }
   const uniforms = {
+    kwCliffMap: { value: cliffTex },
+    kwMacroMap: { value: macroTex || tex.rock },
+    kwMacroTex: { value: new THREE.Vector4(macroSpec ? 1 / macroSpec.scale : 0, 0, cliffSpec ? cliffSpec.scale : layerSpec.rock.scale, 1) },
+    kwLayerLum: { value: new THREE.Vector4(0.5, 0.5, 0.5, 0.5) },
     kwGrassMap: { value: tex.grass },
     kwDirtMap: { value: tex.dirt },
     kwRockMap: { value: tex.rock },
@@ -347,6 +446,17 @@ export function createTerrain(opts = {}) {
     kwShapeGrid: { value: new THREE.Vector3(half, cell, verts) },
     kwFlowers: { value: quality.name === 'low' ? 0 : (opts.flowers ?? biome.flowers ?? 0) },
   };
+  if (macroTex) {
+    macroTex.userData.ready.then((t) => {
+      if (t.userData.source !== 'file') return;
+      uniforms.kwMacroTex.value.y = macroSpec.amount ?? 0.7;
+    });
+  }
+  const lumIndex = { grass: 'x', dirt: 'y', rock: 'z', sand: 'w' };
+  for (const key of ['grass', 'dirt', 'rock', 'sand']) {
+    const target = key === 'rock' ? (cliffSpec ? cliffTex : tex.rock) : tex[key];
+    target.userData.ready.then((t) => { uniforms.kwLayerLum.value[lumIndex[key]] = meanLuminance(t.image); });
+  }
   const tintUniform = { grass: uniforms.kwGrassTint, dirt: uniforms.kwDirtTint, rock: uniforms.kwRockTint, sand: uniforms.kwSandTint };
   const satIndex = { grass: 'x', dirt: 'y', rock: 'z', sand: 'w' };
   for (const key of ['grass', 'dirt', 'rock', 'sand']) {
@@ -361,6 +471,7 @@ export function createTerrain(opts = {}) {
 
   const material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0 });
   material.name = 'kw-terrain';
+  material.userData.kwUniforms = uniforms;
   if (quality.noTile) material.defines = { ...(material.defines || {}), KW_NO_TILE: '' };
   if (quality.farBlend) material.defines = { ...(material.defines || {}), KW_FAR_BLEND: '' };
   material.onBeforeCompile = (shader) => {
@@ -382,8 +493,10 @@ export function createTerrain(opts = {}) {
     float kwCover = smoothstep(kwCloudShadow.z, kwCloudShadow.z + 0.16, kwCn);
     kwShade *= 1.0 - kwCover * kwCloudShadow.x;
   }
-  reflectedLight.directDiffuse *= kwShade;
-  reflectedLight.directSpecular *= kwShade;`);
+  reflectedLight.directDiffuse *= kwShade * mix(0.82, 1.0, kwAO);
+  reflectedLight.directSpecular *= kwShade * kwAO;
+  reflectedLight.indirectDiffuse *= kwAO;
+  reflectedLight.indirectSpecular *= kwAO;`);
   };
   material.customProgramCacheKey = () => 'kw-terrain-px-' + (quality.noTile ? 'nt' : 't') + (quality.farBlend ? 'f' : 'n');
 

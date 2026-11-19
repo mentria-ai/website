@@ -1333,8 +1333,23 @@ function syncCarView(i, alpha) {
   v.group.quaternion.copy(qa).multiply(qLean);
   if (v.setSteer) v.setSteer(c.steerAngle);
   if (v.setSpin) v.setSpin(c.wheelSpin);
-  if (v.setBrake) v.setBrake(c.brake > 0.1 || (c.reverse && c.speed > 0.5) ? 1 : 0);
+  const braking = c.brake > 0.1 || (c.reverse && c.speed > 0.5);
+  if (v.setBrake) v.setBrake(braking ? 1 : 0);
   if (v.setNitro) v.setNitro(c.boosting);
+  if (world.cityEnv && v.setEnvMap) {
+    const env = world.cityEnv.nearest(x, z);
+    if (env && v.__cityEnv !== env) { v.__cityEnv = env; v.setEnvMap(env); }
+  }
+  if (world.wet) {
+    const d = v.dims || {};
+    const rear = typeof d.rear === 'number' ? d.rear : 2.3;
+    const hw = (d.width || 1.9) * 0.36;
+    const k = braking ? 1.1 : 0.4;
+    for (let side = 0; side < 2; side++) {
+      v3a.set(side ? hw : -hw, 0.78, rear - 0.05).applyQuaternion(v.group.quaternion).add(v.group.position);
+      world.wet.streaks.setDynamic(i * 2 + side, v3a.x, v3a.y, v3a.z, '#ff2a3a', k, 0.3, 0.32);
+    }
+  }
   if (v.setShadowStrength) {
     const lift = c.grounded ? 0 : Math.max(0, c.y - c.surf);
     const k = clamp(1 - lift / 5, 0.15, 1);
@@ -1506,6 +1521,7 @@ function onRender(alpha, dt) {
     if (!R) return;
     const a = state === 'paused' ? 1 : alpha;
     for (let i = 0; i < R.n; i++) syncCarView(i, a);
+    if (world.wet) world.wet.streaks.flush();
     updateCamera(a, state === 'paused' ? 0 : dt);
     if (state === 'race') {
       for (let i = 0; i < R.n; i++) carFx(i, dt);

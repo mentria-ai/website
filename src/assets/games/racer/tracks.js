@@ -18,6 +18,7 @@ export const TRACKS = [
       apronWidth: 6,
       wallGlow: ['#ff2fd2', '#2ee6ff', '#7d5cff'],
       line: '#f4f4f4',
+      wet: 1,
       laneCount: 3,
       curbColors: ['#d8232e', '#f2f2f2'],
       lightsColor: '#ffd8a6'

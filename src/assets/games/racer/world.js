@@ -10,6 +10,7 @@ import { detailRoad } from '../kit/roadfx.js';
 import { wetRoad, createMirror, createStreaks, captureCity } from './wet.js';
 import { createRain } from './rain.js';
 import { createTrails } from './trails.js';
+import { buildStreet } from './street.js';
 
 const TRACK_BIOMES = { 'neon-city': 'urban', coast: 'coast', 'canyon-run': 'desert' };
 const PRESET_BIOMES = { night: 'urban', day: 'coast', sunset: 'desert', golden: 'meadow' };
@@ -517,8 +518,16 @@ export async function buildRacerWorld(opts = {}) {
   const skids = createSkidMarks(scene, { max: qualityName === 'low' ? 600 : 1400 });
   parts.push(skids);
   let wet = null;
+  let street = null;
   if (wetOn) {
-    const streaks = createStreaks(640, { gain: qualityName === 'high' ? 0.3 : qualityName === 'low' ? 0.7 : 1 });
+    try {
+      street = buildStreet(scene, { track, buildings: layout.buildings || [], groundAt, quality: qualityName, seed: (terrainDef.seed || 1) * 13 + 5 });
+      parts.push(street);
+    } catch (err) {
+      street = null;
+      try { console.warn('[nitro-racer] street dressing failed: ' + (err && err.message)); } catch (_) {}
+    }
+    const streaks = createStreaks(900, { gain: qualityName === 'high' ? 0.3 : qualityName === 'low' ? 0.7 : 1 });
     const items = [];
     const lampTint = (def.style && def.style.lightsColor) || '#ffd8a6';
     const lamps = layout.lampPosts || [];
@@ -534,6 +543,7 @@ export async function buildRacerWorld(opts = {}) {
       const tint = NEON_TINTS[(NEON_INDEX[neon[i].image] == null ? i : NEON_INDEX[neon[i].image]) % NEON_TINTS.length];
       items.push({ x: neon[i].x, y: neon[i].y, z: neon[i].z, color: tint, strength: 0.7, len: 0.18, width: 2.2 });
     }
+    if (street) for (let i = 0; i < street.lights.length; i++) items.push(street.lights[i]);
     streaks.setStatic(items);
     scene.add(streaks.mesh);
     const rain = createRain({
@@ -561,7 +571,7 @@ export async function buildRacerWorld(opts = {}) {
       const n = qualityName === 'high' ? 4 : 1;
       const pts = [];
       for (let i = 0; i < n; i++) pts.push(track.pointAt(track.length * i / n + 20, 0, 2.4));
-      cityEnv = captureCity(renderer, scene, pts, { size: qualityName === 'high' ? 256 : 128, hide: [wet.rain.group, wet.streaks.mesh] });
+      cityEnv = captureCity(renderer, scene, pts, { size: qualityName === 'high' ? 256 : 128, hide: [wet.rain.group, wet.streaks.mesh, wet.trails ? wet.trails.mesh : null] });
       parts.push(cityEnv);
       if (roadMat) roadMat.envMap = cityEnv.nearest(pts[0].x, pts[0].z);
     } catch (err) {

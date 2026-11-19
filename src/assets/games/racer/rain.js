@@ -142,7 +142,7 @@ export function createRain(opts = {}) {
     uRadius: { value: opts.splashRadius ?? 16 },
     uGround: { value: 0 },
     uColor: { value: new THREE.Color(opts.splashColor ?? 0x9aa6c4) },
-    uAlpha: { value: opts.splashAlpha ?? 0.5 },
+    uAlpha: { value: opts.splashAlpha ?? 0.26 },
   };
   if (splashes) {
     const { geo, base } = quadGeometry(splashes, 29);
@@ -181,7 +181,7 @@ export function createRain(opts = {}) {
     },
     setIntensity(k) {
       dropUniforms.uAlpha.value = (opts.alpha ?? 0.42) * k;
-      splashUniforms.uAlpha.value = (opts.splashAlpha ?? 0.5) * k;
+      splashUniforms.uAlpha.value = (opts.splashAlpha ?? 0.26) * k;
     },
     dispose() {
       group.removeFromParent();

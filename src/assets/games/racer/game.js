@@ -266,6 +266,7 @@ const eul = new THREE.Euler(0, 0, 0, 'YXZ');
 const ghostOut = { pos: { x: 0, y: 0, z: 0 }, quat: { x: 0, y: 0, z: 0, w: 1 }, extra: [0] };
 const ghostExtra = [0];
 const smokeTrail = { kind: 'smoke', rate: 30 };
+const sprayTrail = { kind: 'dust', rate: 30, life: 0.3, size: 2.6, color: 0x5c6478, opacity: 0.1, speed: 1.2, spread: 1.4 };
 const flameTrail = { kind: 'flame', rate: 24, size: [0.1, 0.18], life: [0.1, 0.2], speed: 1.4 };
 const burstOpts = { velocity: { x: 0, y: 0, z: 0 } };
 const frameStats = { calls: 0, triangles: 0 };
@@ -1384,6 +1385,11 @@ function carFx(i, frameDt) {
     const id = side < 0 ? ids[2] : ids[3];
     if (skidding && world.skids) world.skids.add(id, wx, c.y + 0.035, wz, rx, rz, 0.3, clamp(0.16 + c.skid * 0.34, 0, 0.5));
     else if (world.skids) world.skids.lift(id);
+    if (particles && world.wet && c.grounded && c.speed > 14 && dist < 70 && !(skidding && c.drift)) {
+      v3a.set(wx, c.y + 0.4, wz);
+      sprayTrail.rate = 6 + Math.min(22, (c.speed - 14) * 0.6);
+      try { particles.trail(side < 0 ? ids[0] : ids[1], v3a, sprayTrail); } catch (_) {}
+    }
     if (particles && skidding && c.drift && dist < 90) {
       v3a.set(wx, c.y + 0.25, wz);
       smokeTrail.rate = 22 + 26 * c.skid;

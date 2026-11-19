@@ -118,6 +118,7 @@ export const TRACKS = [
   },
   {
     id: 'coast',
+    hidden: true,
     nameKey: 'tool.nitro-racer.tracks.coast',
     descKey: 'tool.nitro-racer.tracks.coast-desc',
     laps: 2,
@@ -229,6 +230,7 @@ export const TRACKS = [
   },
   {
     id: 'canyon-run',
+    hidden: true,
     nameKey: 'tool.nitro-racer.tracks.canyon-run',
     descKey: 'tool.nitro-racer.tracks.canyon-run-desc',
     laps: 3,
@@ -318,3 +320,5 @@ export function trackById(id) {
   for (let i = 0; i < TRACKS.length; i++) if (TRACKS[i].id === id) return TRACKS[i];
   return null;
 }
+
+export const OPEN_TRACKS = TRACKS.filter((t) => !t.hidden);

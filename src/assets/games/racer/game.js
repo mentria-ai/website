@@ -11,7 +11,7 @@ import { createParticles, createCameraShake, createPostFx } from '../kit/fx.js';
 import { createTrack } from '../kit/track.js';
 import { createVehicle, vehicleParamsFromStats, stepVehicles } from './vehicle.js';
 import { createAIDriver } from './ai.js';
-import { TRACKS, trackById } from './tracks.js';
+import { TRACKS, OPEN_TRACKS, trackById } from './tracks.js';
 import { createCar, createCarLOD } from './carmesh.js';
 import { CARS, CAR_PAINTS, carById, carDims, paintById } from './cars.js';
 import { createRacerHud, formatRacerTime } from './hud.js';
@@ -167,7 +167,7 @@ const store = createSettingsStore(SLUG, SETTINGS_DEFAULTS);
 let settings = store.settings();
 if (!carById(settings.car) || carById(settings.car).id !== settings.car) settings.car = CARS[0].id;
 if (!settings.paint) settings.paint = (carById(settings.car).paints || [CAR_PAINTS[0].id])[0];
-if (!trackById(settings.track) || trackById(settings.track).id !== settings.track) settings.track = TRACKS[0].id;
+if (!trackById(settings.track) || trackById(settings.track).id !== settings.track || trackById(settings.track).hidden) settings.track = OPEN_TRACKS[0].id;
 
 function saveSettings(patch) {
   Object.assign(settings, patch);
@@ -308,7 +308,7 @@ function recordKey(m, id) {
 }
 
 function tracksSpec() {
-  const cards = TRACKS.map(function (def) {
+  const cards = OPEN_TRACKS.map(function (def) {
     const rec = safeRecord(recordKey(mode, def.id));
     let km = def.lengthKm;
     if (!km) {
@@ -1345,8 +1345,8 @@ function showResults() {
     } catch (_) { ghostSaved = false; }
     if (ghostSaved) rows.push({ label: t('ghost_label'), value: t('res_ghost_saved'), good: true });
   }
-  const idx = TRACKS.findIndex(function (d) { return d.id === def.id; });
-  const nextDef = TRACKS[(idx + 1) % TRACKS.length];
+  const idx = OPEN_TRACKS.findIndex(function (d) { return d.id === def.id; });
+  const nextDef = OPEN_TRACKS.length > 1 ? OPEN_TRACKS[(idx + 1) % OPEN_TRACKS.length] : null;
   lastResults = { mode: R.mode, track: def.id, time, place, medal, bestLap: R.bestLap, isBest: !!(saved && saved.isBest), ghostSaved, rows };
   const spec = {
     type: 'results',
@@ -1361,14 +1361,14 @@ function showResults() {
     rows,
     items: [
       { id: 'retry', label: t('res_retry'), primary: true },
-      { id: 'next', label: t('res_next'), hint: trackName(nextDef) },
+      nextDef ? { id: 'next', label: t('res_next'), hint: trackName(nextDef) } : null,
       { id: 'garage', label: t('res_garage') },
       { id: 'menu', label: t('res_menu') }
-    ],
+    ].filter(Boolean),
     onReveal: function (m) { try { audio.play('medal', { medal: m || 'none' }); } catch (_) {} },
     onSelect: function (id) {
       if (id === 'retry') { ui.hide(); restartRace(); }
-      else if (id === 'next') startRace(R.mode, nextDef.id);
+      else if (id === 'next' && nextDef) startRace(R.mode, nextDef.id);
       else if (id === 'garage') { quitToMenu(); onMainSelect('garage'); }
       else if (id === 'menu') quitToMenu();
     },

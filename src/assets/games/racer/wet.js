@@ -78,7 +78,7 @@ export function wetRoad(material, opts = {}) {
       frag = frag.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 if (uRain > 0.0 && wtPuddle > 0.01) {
   wtGrad = wtRipple(vRdP * 1.7, uTime) * uRain * wtPuddle;
-  normal = normalize(normal + (viewMatrix * vec4(wtGrad.x, 0.0, wtGrad.y, 0.0)).xyz * 0.45);
+  normal = normalize(normal + (viewMatrix * vec4(wtGrad.x, 0.0, wtGrad.y, 0.0)).xyz * 0.22);
 }`);
     }
     if (mirror) {

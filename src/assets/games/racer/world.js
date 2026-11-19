@@ -527,7 +527,7 @@ export async function buildRacerWorld(opts = {}) {
       street = null;
       try { console.warn('[nitro-racer] street dressing failed: ' + (err && err.message)); } catch (_) {}
     }
-    const streaks = createStreaks(900, { gain: qualityName === 'high' ? 0.3 : qualityName === 'low' ? 0.7 : 1 });
+    const streaks = createStreaks(900, { gain: qualityName === 'high' ? 0.3 : qualityName === 'low' ? 0.42 : 0.45 });
     const items = [];
     const lampTint = (def.style && def.style.lightsColor) || '#ffd8a6';
     const lamps = layout.lampPosts || [];

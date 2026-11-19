@@ -58,7 +58,7 @@ void main() {
   float h2 = fract(sin(dot(vec2(cycle, aSeed.y * 37.3), vec2(39.346, 11.135))) * 43758.5453);
   vec2 off = (vec2(h1, h2) - 0.5) * 2.0 * uRadius;
   vec2 c = uCam.xz + off;
-  float size = 0.12 + vPhase * 0.34;
+  float size = 0.08 + vPhase * 0.26;
   vUv = position.xy + 0.5;
   vFade = 1.0 - smoothstep(uRadius * 0.55, uRadius, length(off));
   gl_Position = projectionMatrix * viewMatrix * vec4(c.x + position.x * size, uGround + 0.04, c.y + position.y * size, 1.0);
@@ -142,7 +142,7 @@ export function createRain(opts = {}) {
     uRadius: { value: opts.splashRadius ?? 16 },
     uGround: { value: 0 },
     uColor: { value: new THREE.Color(opts.splashColor ?? 0x9aa6c4) },
-    uAlpha: { value: opts.splashAlpha ?? 0.26 },
+    uAlpha: { value: opts.splashAlpha ?? 0.14 },
   };
   if (splashes) {
     const { geo, base } = quadGeometry(splashes, 29);
@@ -181,7 +181,7 @@ export function createRain(opts = {}) {
     },
     setIntensity(k) {
       dropUniforms.uAlpha.value = (opts.alpha ?? 0.42) * k;
-      splashUniforms.uAlpha.value = (opts.splashAlpha ?? 0.26) * k;
+      splashUniforms.uAlpha.value = (opts.splashAlpha ?? 0.14) * k;
     },
     dispose() {
       group.removeFromParent();

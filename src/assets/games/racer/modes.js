@@ -202,9 +202,6 @@ function createStudio(renderer) {
   scene.environmentIntensity = 1;
 
   for (let i = -1; i <= 1; i++) studioStrip(scene, 9, 0.12, 0, 7.2, i * 2.4, Math.PI / 2, 0, 0xffffff, 4, disposables);
-  const tubes = [[-12, 0x6ef3c5], [-8, 0xff3aa8], [-4, 0x8a63ff], [4, 0x6ef3c5], [8, 0xff3aa8], [12, 0x8a63ff]];
-  for (const [x, col] of tubes) studioStrip(scene, 0.12, 1.8, x, 1.1, -19, 0, 0, col, 3.2, disposables);
-  studioStrip(scene, 30, 0.05, 0, 0.02, -19, 0, 0, 0x6ef3c5, 1.4, disposables);
 
   const floorTex = floorTexture();
   const floorGeo = new THREE.PlaneGeometry(90, 90);

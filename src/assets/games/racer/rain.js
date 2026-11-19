@@ -15,16 +15,16 @@ void main() {
   float speed = 0.85 + aSeed.w * 0.3;
   p += uFall * uTime * speed;
   p = mod(p - uCam + uBox * 0.5, uBox) + uCam - uBox * 0.5;
-  vec3 vel = uFall * speed - uVel * 0.6;
+  vec3 vel = uFall * speed - uVel * 0.32;
   vec3 dir = normalize(vel);
   vec3 toCam = normalize(cameraPosition - p);
   vec3 side = normalize(cross(dir, toCam));
-  float len = uLen * clamp(length(vel) / 22.0, 0.6, 2.4);
+  float len = uLen * clamp(length(vel) / 24.0, 0.7, 1.5);
   float wid = 0.011 + aSeed.w * 0.006;
   vec3 w = p + side * position.x * wid + dir * position.y * len;
   vAcross = position.x * 2.0;
   float d = length(p - cameraPosition);
-  vFade = (1.0 - smoothstep(uBox.x * 0.25, uBox.x * 0.5, d)) * smoothstep(0.6, 2.0, d) * (0.55 + 0.45 * aSeed.w);
+  vFade = (1.0 - smoothstep(uBox.x * 0.25, uBox.x * 0.5, d)) * smoothstep(1.5, 5.0, d) * (0.45 + 0.55 * aSeed.w);
   gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
 }
 `;
@@ -114,7 +114,7 @@ export function createRain(opts = {}) {
     uBox: { value: box },
     uFall: { value: new THREE.Vector3(2.2, -24, 1.1) },
     uVel: { value: new THREE.Vector3() },
-    uLen: { value: opts.length ?? 0.9 },
+    uLen: { value: opts.length ?? 0.55 },
     uColor: { value: new THREE.Color(opts.color ?? 0xb9c6e6) },
     uAlpha: { value: opts.alpha ?? 0.42 },
   };

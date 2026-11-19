@@ -11,7 +11,8 @@ export const TRACKS = [
       backdrop: 'city-night',
       terrain: { shape: 'flat', seed: 7, size: 1600, height: 6 },
       waterLevel: null,
-      sunDirection: [-0.35, 0.6, -0.72]
+      sunDirection: [-0.35, 0.6, -0.72],
+      overrides: { fogDensity: 1 / 620, fogFalloff: 1 / 90, nightHorizon: [0.026, 0.02, 0.05], cityGlow: [0.11, 0.05, 0.07], cloudCoverage: 0.55 }
     },
     style: {
       apron: 'sidewalk',

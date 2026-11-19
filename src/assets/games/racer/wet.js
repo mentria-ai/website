@@ -110,6 +110,42 @@ if (uRain > 0.0 && wtPuddle > 0.01) {
   };
 }
 
+export function mirrorSurface(material, opts = {}) {
+  const uniforms = {
+    uMirror: { value: null },
+    uMirrorMat: { value: new THREE.Matrix4() },
+    uMirrorGain: { value: opts.gain ?? 1 },
+    uMirrorBias: { value: opts.bias ?? 1.5 },
+  };
+  const prev = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, renderer) => {
+    if (typeof prev === 'function') prev(shader, renderer);
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform mat4 uMirrorMat;\nvarying vec4 vMsMirror;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMsMirror = uMirrorMat * modelMatrix * vec4(transformed, 1.0);');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform sampler2D uMirror;\nuniform float uMirrorGain;\nuniform float uMirrorBias;\nvarying vec4 vMsMirror;')
+      .replace('#include <opaque_fragment>', `{
+  vec3 msV = normalize(vViewPosition);
+  float msF = 0.06 + 0.94 * pow(1.0 - clamp(dot(normal, msV), 0.0, 1.0), 4.0);
+  vec3 msR = texture(uMirror, vMsMirror.xy / vMsMirror.w, uMirrorBias).rgb;
+  outgoingLight += msR * msF * uMirrorGain;
+}
+#include <opaque_fragment>`);
+  };
+  const prevKey = material.customProgramCacheKey ? material.customProgramCacheKey.bind(material) : null;
+  material.customProgramCacheKey = () => (prevKey ? prevKey() : '') + '|mirror-surface';
+  material.needsUpdate = true;
+  return {
+    uniforms,
+    setMirror(texture, matrix) {
+      uniforms.uMirror.value = texture;
+      if (matrix) uniforms.uMirrorMat.value.copy(matrix);
+    },
+  };
+}
+
 const BIAS = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
 
 export function createMirror(renderer, opts = {}) {
@@ -158,12 +194,8 @@ export function createMirror(renderer, opts = {}) {
     cam.position.copy(view);
     cam.up.set(0, 1, 0).applyMatrix4(rot).reflect(normal);
     cam.lookAt(aim);
-    cam.near = camera.near;
-    cam.far = Math.min(camera.far, opts.far ?? 900);
-    cam.fov = camera.fov;
-    cam.aspect = camera.aspect;
-    cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
+    cam.projectionMatrix.copy(camera.projectionMatrix);
     matrix.copy(BIAS).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
     plane.setFromNormalAndCoplanarPoint(normal, point).applyMatrix4(cam.matrixWorldInverse);
     clip.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant);

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createMirror, mirrorSurface } from './wet.js';
 import { gameStore } from '../kit/store.js';
 import { clamp, lerp, damp, wrapAngle } from '../kit/math.js';
 import { createCar } from './carmesh.js';
@@ -170,55 +170,83 @@ function floorTexture() {
   return t;
 }
 
+function studioStrip(scene, w, h, x, y, z, rx, ry, color, k, disposables) {
+  const geo = new THREE.PlaneGeometry(w, h);
+  const mat = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide });
+  mat.color.multiplyScalar(k);
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  m.rotation.set(rx, ry, 0);
+  scene.add(m);
+  disposables.push(geo, mat);
+  return m;
+}
+
 function createStudio(renderer) {
+  const disposables = [];
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x05080a);
-  scene.fog = new THREE.Fog(0x05080a, 14, 34);
+  scene.background = new THREE.Color(0x040608);
+  scene.fog = new THREE.Fog(0x040608, 16, 44);
+
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x020304);
+  for (let i = -1; i <= 1; i++) studioStrip(envScene, 9, 0.7, 0, 6.5, i * 2.4, Math.PI / 2, 0, 0xffffff, 7, disposables);
+  studioStrip(envScene, 0.5, 5, -8, 2.6, 0, 0, Math.PI / 2, 0x6ef3c5, 4, disposables);
+  studioStrip(envScene, 0.5, 5, 8, 2.6, 0, 0, -Math.PI / 2, 0xff3aa8, 3, disposables);
+  studioStrip(envScene, 7, 2.2, 0, 3, -9, 0, 0, 0xdfe8ff, 1.6, disposables);
+  studioStrip(envScene, 7, 2.2, 0, 3, 9, 0, Math.PI, 0xffe6cc, 1.1, disposables);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const envRT = pmrem.fromScene(room, 0.04);
-  room.dispose && room.dispose();
+  const envRT = pmrem.fromScene(envScene, 0.02);
   pmrem.dispose();
   scene.environment = envRT.texture;
-  scene.environmentIntensity = 0.7;
+  scene.environmentIntensity = 1;
+
+  for (let i = -1; i <= 1; i++) studioStrip(scene, 9, 0.12, 0, 7.2, i * 2.4, Math.PI / 2, 0, 0xffffff, 4, disposables);
+  const tubes = [[-12, 0x6ef3c5], [-8, 0xff3aa8], [-4, 0x8a63ff], [4, 0x6ef3c5], [8, 0xff3aa8], [12, 0x8a63ff]];
+  for (const [x, col] of tubes) studioStrip(scene, 0.12, 1.8, x, 1.1, -19, 0, 0, col, 3.2, disposables);
+  studioStrip(scene, 30, 0.05, 0, 0.02, -19, 0, 0, 0x6ef3c5, 1.4, disposables);
 
   const floorTex = floorTexture();
-  const floorGeo = new THREE.CircleGeometry(18, 64);
+  const floorGeo = new THREE.PlaneGeometry(90, 90);
   floorGeo.rotateX(-Math.PI / 2);
-  const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, color: 0x3a4044, roughness: 0.88, metalness: 0, envMapIntensity: 0.08 });
+  const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, color: 0x30383c, roughness: 0.32, metalness: 0, envMapIntensity: 0.35 });
+  const floorFx = mirrorSurface(floorMat, { gain: 0.85, bias: 2.2 });
   const floor = new THREE.Mesh(floorGeo, floorMat);
   floor.receiveShadow = true;
   scene.add(floor);
+  disposables.push(floorTex, floorGeo, floorMat);
 
-  const discGeo = new THREE.CylinderGeometry(3.3, 3.4, 0.08, 64);
-  const discMat = new THREE.MeshStandardMaterial({ color: 0x14191c, roughness: 0.45, metalness: 0.5, envMapIntensity: 0.25 });
+  const discGeo = new THREE.CylinderGeometry(3.3, 3.4, 0.08, 72);
+  const discMat = new THREE.MeshStandardMaterial({ color: 0x0b0e10, roughness: 0.22, metalness: 0.6, envMapIntensity: 0.6 });
   const disc = new THREE.Mesh(discGeo, discMat);
   disc.position.y = 0.04;
   disc.receiveShadow = true;
   scene.add(disc);
-  const ringGeo = new THREE.TorusGeometry(3.36, 0.025, 8, 96);
+  const ringGeo = new THREE.TorusGeometry(3.36, 0.02, 8, 120);
   ringGeo.rotateX(Math.PI / 2);
   const ringMat = new THREE.MeshBasicMaterial({ color: 0x6ef3c5, toneMapped: false });
   const ring = new THREE.Mesh(ringGeo, ringMat);
   ring.position.y = 0.075;
   scene.add(ring);
+  disposables.push(discGeo, discMat, ringGeo, ringMat);
 
-  const hemi = new THREE.HemisphereLight(0xcfe8ff, 0x1a1410, 0.5);
+  const hemi = new THREE.HemisphereLight(0xcfe8ff, 0x0a0806, 0.25);
   scene.add(hemi);
-  const key = new THREE.DirectionalLight(0xfff4e6, 2.2);
-  key.position.set(4, 7, 5);
+  const key = new THREE.DirectionalLight(0xfff4e6, 1.6);
+  key.position.set(3, 8, 4);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
   key.shadow.camera.left = -5; key.shadow.camera.right = 5; key.shadow.camera.top = 5; key.shadow.camera.bottom = -5;
   key.shadow.camera.near = 1; key.shadow.camera.far = 20;
   key.shadow.bias = -0.0004;
+  key.shadow.radius = 4;
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0x8ff7d6, 0.45);
-  rim.position.set(-5, 3, -6);
-  scene.add(rim);
-  const fill = new THREE.DirectionalLight(0x9fc4ff, 0.7);
-  fill.position.set(-6, 2, 5);
-  scene.add(fill);
+  const rimA = new THREE.PointLight(0x6ef3c5, 9, 12, 1.8);
+  rimA.position.set(-4, 1.6, -4.5);
+  scene.add(rimA);
+  const rimB = new THREE.PointLight(0xff3aa8, 8, 12, 1.8);
+  rimB.position.set(4, 1.4, -4.2);
+  scene.add(rimB);
 
   const turntable = new THREE.Group();
   turntable.position.y = 0.08;
@@ -226,21 +254,21 @@ function createStudio(renderer) {
   scene.add(turntable);
 
   const camera = new THREE.PerspectiveCamera(32, 16 / 9, 0.1, 80);
+  const mirror = createMirror(renderer, { scale: 0.5, clipBias: 0.004 });
+  floorFx.setMirror(mirror.target.texture, null);
 
   return {
     scene,
     camera,
     turntable,
     envMap: envRT.texture,
+    renderMirror(cam) {
+      if (mirror.render(scene, cam, 0, [floor])) floorFx.setMirror(mirror.target.texture, mirror.matrix);
+    },
     dispose() {
       envRT.dispose();
-      floorTex.dispose();
-      floorGeo.dispose();
-      floorMat.dispose();
-      discGeo.dispose();
-      discMat.dispose();
-      ringGeo.dispose();
-      ringMat.dispose();
+      mirror.dispose();
+      for (const d of disposables) d.dispose();
     }
   };
 }
@@ -539,6 +567,8 @@ export function createGarage(opts) {
     const shift = narrow ? 0.12 : 0.17;
     cam.setViewOffset(width, height, -width * shift, height * 0.02, width, height);
     if (carView && carView.setSpin) carView.setSpin(0);
+    cam.updateMatrixWorld();
+    studio.renderMirror(cam);
     renderer.render(studio.scene, cam);
     return true;
   }

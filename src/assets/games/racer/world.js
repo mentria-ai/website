@@ -9,6 +9,7 @@ import { buildTrackMeshes } from '../kit/track.js';
 import { detailRoad } from '../kit/roadfx.js';
 import { wetRoad, createMirror, createStreaks, captureCity } from './wet.js';
 import { createRain } from './rain.js';
+import { createTrails } from './trails.js';
 
 const TRACK_BIOMES = { 'neon-city': 'urban', coast: 'coast', 'canyon-run': 'desert' };
 const PRESET_BIOMES = { night: 'urban', day: 'coast', sunset: 'desert', golden: 'meadow' };
@@ -495,7 +496,7 @@ export async function buildRacerWorld(opts = {}) {
   onProgress(0.88);
 
   let glows = null;
-  if (night) {
+  if (night && !wetOn) {
     const glowItems = [];
     const neon = layout.neonSigns || [];
     for (let i = 0; i < neon.length; i++) {
@@ -543,7 +544,9 @@ export async function buildRacerWorld(opts = {}) {
     scene.add(rain.group);
     const mirror = roadFx && qualityName === 'high' ? createMirror(renderer, { scale: 0.5 }) : null;
     if (mirror) roadFx.setMirror(mirror.target.texture, null);
-    wet = { streaks, rain, mirror, roadFx, s: 0, hide: [trackMeshes.road, terrain.mesh, skids.mesh, glows ? glows.mesh : null, streaks.mesh, rain.group] };
+    const trails = qualityName !== 'low' ? createTrails(16) : null;
+    if (trails) { scene.add(trails.mesh); parts.push(trails); }
+    wet = { streaks, rain, mirror, roadFx, trails, s: 0, hide: [trackMeshes.road, terrain.mesh, skids.mesh, glows ? glows.mesh : null, streaks.mesh, rain.group] };
     parts.push(streaks, rain);
     if (mirror) parts.push(mirror);
   }
@@ -587,6 +590,7 @@ export async function buildRacerWorld(opts = {}) {
     if (wet.roadFx) wet.roadFx.update(elapsed);
     wet.streaks.update(camera, groundY);
     wet.rain.update(camera, dt, groundY);
+    if (wet.trails) wet.trails.update(camera, dt);
     if (cityEnv && roadMat) {
       const tex = cityEnv.nearest(camera.position.x, camera.position.z);
       if (tex && roadMat.envMap !== tex) roadMat.envMap = tex;

@@ -926,6 +926,12 @@ uniform float uSpeed;
 uniform float uVignette;
 uniform float uTime;
 uniform float uAspect;
+uniform float uGradeOn;
+uniform vec3 uLift;
+uniform vec3 uGamma;
+uniform vec3 uGain;
+uniform float uSat;
+uniform float uGrain;
 varying vec2 vUv;
 `;
 
@@ -995,6 +1001,13 @@ void main() {
     float lines = fxSpeedLines(c, uSpeed, uTime, uAspect);
     col += vec3(0.92, 0.98, 1.0) * lines * uSpeed * uSpeed * 0.5;
   }
+  if (uGradeOn > 0.5) {
+    col = clamp(col, 0.0, 1.0);
+    col = pow(max(col * uGain + uLift * (1.0 - col), vec3(0.0)), uGamma);
+    float gl = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    col = mix(vec3(gl), col, uSat);
+  }
+  if (uGrain > 0.0) col += (fxHash11(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233)) + fract(uTime * 7.31) * 113.0) - 0.5) * uGrain;
   col *= fxVignette(c, uAspect, uVignette, uSpeed);
   gl_FragColor = vec4(col, 1.0);
 }
@@ -1048,6 +1061,12 @@ function makeFinishShader(useFxaa) {
       uVignette: { value: 0.25 },
       uTime: { value: 0 },
       uAspect: { value: 16 / 9 },
+      uGradeOn: { value: 0 },
+      uLift: { value: new THREE.Vector3() },
+      uGamma: { value: new THREE.Vector3(1, 1, 1) },
+      uGain: { value: new THREE.Vector3(1, 1, 1) },
+      uSat: { value: 1 },
+      uGrain: { value: 0 },
     },
     vertexShader: `
 varying vec2 vUv;
@@ -1065,6 +1084,7 @@ export function createPostFx(renderer, scene, camera, opts = {}) {
   let presetName = FX_POST_PRESETS[opts.preset] ? opts.preset : 'day';
   let currentCamera = camera;
   let speed = 0;
+  let grade = null;
   let speedTarget = 0;
   let vignette = FX_POST_PRESETS[presetName].vignette;
   let vignetteOverride = null;
@@ -1227,6 +1247,18 @@ export function createPostFx(renderer, scene, camera, opts = {}) {
       finishPass.uniforms.uTime.value = now();
       finishPass.uniforms.uSpeed.value = speed;
       finishPass.uniforms.uVignette.value = vignette;
+      const u = finishPass.uniforms;
+      if (grade) {
+        u.uGradeOn.value = 1;
+        u.uLift.value.fromArray(grade.lift || [0, 0, 0]);
+        u.uGamma.value.fromArray(grade.gamma || [1, 1, 1]);
+        u.uGain.value.fromArray(grade.gain || [1, 1, 1]);
+        u.uSat.value = grade.saturation ?? 1;
+        u.uGrain.value = quality.name === 'low' ? 0 : (grade.grain ?? 0);
+      } else {
+        u.uGradeOn.value = 0;
+        u.uGrain.value = 0;
+      }
       originalRender(r, writeBuffer, readBuffer, deltaTime, maskActive);
     };
     composer.addPass(finishPass);
@@ -1294,6 +1326,10 @@ export function createPostFx(renderer, scene, camera, opts = {}) {
     renderer.autoClear = auto;
   }
 
+  function setGrade(g) {
+    grade = g && typeof g === 'object' ? { ...g } : null;
+  }
+
   function setSpeedFx(v, immediate = false) {
     speedTarget = clamp(Number(v) || 0, 0, 1);
     if (immediate) speed = speedTarget;
@@ -1346,6 +1382,7 @@ export function createPostFx(renderer, scene, camera, opts = {}) {
     setPixelRatio,
     setCamera,
     setSpeedFx,
+    setGrade,
     setBloom,
     setVignette,
     setPreset,

@@ -542,6 +542,7 @@ async function ensureWorld(trackId) {
     try {
       postFx = createPostFx(renderer, scene, camera, { quality: preset, preset: (def.env && def.env.preset) || 'day' });
       if (def.env && def.env.preset === 'night' && postFx.setBloom) postFx.setBloom({ strength: 0.5, threshold: 0.85 });
+      if (postFx.setGrade) postFx.setGrade((def.env && def.env.grade) || null);
       engine.setComposer(postFx);
     } catch (err) {
       postFx = null;
@@ -775,7 +776,7 @@ function setupRace(quick) {
   if (mode === 'tt') setupGhost();
   setupAudio();
   if (night && qualityName() !== 'low') {
-    headlight = new THREE.SpotLight(0xfff1dc, 1400, 90, 0.42, 0.6, 1.5);
+    headlight = new THREE.SpotLight(0xfff1dc, world.wet ? 650 : 1400, 90, 0.42, 0.6, 1.5);
     headlight.castShadow = false;
     scene.add(headlight);
     scene.add(headlight.target);
@@ -1348,6 +1349,7 @@ function syncCarView(i, alpha) {
     for (let side = 0; side < 2; side++) {
       v3a.set(side ? hw : -hw, 0.78, rear - 0.05).applyQuaternion(v.group.quaternion).add(v.group.position);
       world.wet.streaks.setDynamic(i * 2 + side, v3a.x, v3a.y, v3a.z, '#ff2a3a', k, 0.3, 0.32);
+      if (world.wet.trails) world.wet.trails.push(i * 2 + side, v3a.x, v3a.y, v3a.z, clamp((c.speed - 16) / 26, 0, 1) * (braking ? 1.8 : 1.1) * (i === R.pi ? 0.35 : 1));
     }
   }
   if (v.setShadowStrength) {

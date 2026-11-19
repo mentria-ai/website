@@ -697,14 +697,19 @@ export function createCameraRig(camera) {
   }
 
   function attract(track, dt) {
-    st.flyS = track.wrapS(st.flyS + dt * 24);
-    track.pointAt(st.flyS, 0, 9, pa);
-    track.pointAt(st.flyS + 40, 0, 2, pb);
+    st.flyS = track.wrapS(st.flyS + dt * 17);
+    st.flyT = (st.flyT || 0) + dt;
+    const sway = Math.sin(st.flyT * 0.21) * 2.6;
+    const lift = 3.1 + Math.sin(st.flyT * 0.13 + 1.3) * 0.9;
+    track.pointAt(st.flyS, sway, lift, pa);
+    track.pointAt(st.flyS + 34, sway * 0.4, 1.4, pb);
     camera.position.set(pa.x, pa.y, pa.z);
+    camera.up.set(0, 1, 0);
     camera.lookAt(pb.x, pb.y, pb.z);
-    if (Math.abs(camera.fov - 60) > 0.01) {
-      camera.fov = 60;
-      st.fov = 60;
+    camera.rotateZ(Math.sin(st.flyT * 0.21 + 0.6) * 0.035);
+    if (Math.abs(camera.fov - 54) > 0.01) {
+      camera.fov = 54;
+      st.fov = 54;
       camera.updateProjectionMatrix();
     }
   }

@@ -68,8 +68,8 @@ export const TRACKS = [
         { s: 2590, side: 'right', offset: 6.5, y: 11, w: 7, h: 3.5, image: 'neon-3' }
       ],
       billboards: [
-        { s: 216.5, side: 'right', offset: 9, y: 10, w: 16, h: 8, image: 'billboard-1' },
-        { s: 974.2, side: 'left', offset: 9, y: 10, w: 16, h: 8, image: 'billboard-2' },
+        { s: 216.5, side: 'right', offset: 9, y: 10, w: 16, h: 8, image: 'billboard-4' },
+        { s: 974.2, side: 'left', offset: 9, y: 10, w: 16, h: 8, image: 'billboard-3' },
         { s: 1569.6, side: 'right', offset: 9, y: 10, w: 16, h: 8, image: 'billboard-3' },
         { s: 2246.1, side: 'left', offset: 9, y: 10, w: 16, h: 8, image: 'billboard-4' }
       ]

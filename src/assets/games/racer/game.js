@@ -289,7 +289,7 @@ function presetFor(q) {
 function mainSpec() {
   return {
     type: 'menu',
-    art: '/assets/games/art/racer-key.webp',
+    art: world && world.wet ? null : '/assets/games/art/racer-key.webp',
     logo: '/assets/games/sprites/logo-nitro.webp',
     kicker: t('tagline'),
     items: [
@@ -648,7 +648,75 @@ function focusStage() {
 
 let warmKey = '';
 
+let attractCar = null;
+const attractA = { x: 0, y: 0, z: 0 };
+const attractB = { x: 0, y: 0, z: 0 };
+
+function dropAttractCar() {
+  if (!attractCar) return;
+  try { attractCar.view.group.removeFromParent(); attractCar.view.dispose(); } catch (_) {}
+  attractCar = null;
+}
+
+function attractScene(dt) {
+  const tr = world.track;
+  if (attractCar && attractCar.world !== world) dropAttractCar();
+  if (!attractCar) {
+    const spec = carById(settings.car);
+    let view = null;
+    try {
+      view = createCar(spec, { lod: qualityName() === 'low' ? 'low' : 'high', envMap: (world.cityEnv && world.cityEnv.nearest(0, 0)) || world.env.envMap, color: settings.paint || (spec.paints && spec.paints[0]) });
+    } catch (_) { view = null; }
+    if (!view) return false;
+    if (view.setHeadlights) view.setHeadlights(true);
+    view.group.traverse(function (o) { if (o.isMesh) o.castShadow = true; });
+    scene.add(view.group);
+    attractCar = { view, world, s: 60, t: 0, spin: 0 };
+  }
+  const A = attractCar;
+  const v = A.view;
+  A.t += dt;
+  A.s = tr.wrapS(A.s + dt * 21);
+  A.spin += dt * 21 / 0.34;
+  const carLat = -2.4;
+  tr.pointAt(A.s, carLat, 0, attractA);
+  tr.pointAt(A.s + 2.5, carLat, 0, attractB);
+  const yaw = Math.atan2(-(attractB.x - attractA.x), -(attractB.z - attractA.z));
+  v.group.position.set(attractA.x, attractA.y, attractA.z);
+  v.group.rotation.set(0, yaw, 0);
+  if (v.setSpin) v.setSpin(A.spin);
+  if (world.cityEnv && v.setEnvMap) {
+    const env = world.cityEnv.nearest(attractA.x, attractA.z);
+    if (env && v.__cityEnv !== env) { v.__cityEnv = env; v.setEnvMap(env); }
+  }
+  if (world.wet) {
+    const d = v.dims || {};
+    const rear = typeof d.rear === 'number' ? d.rear : 2.3;
+    const hw = (d.width || 1.9) * 0.36;
+    for (let side = 0; side < 2; side++) {
+      v3a.set(side ? hw : -hw, 0.78, rear - 0.05).applyQuaternion(v.group.quaternion).add(v.group.position);
+      world.wet.streaks.setDynamic(side, v3a.x, v3a.y, v3a.z, '#ff2a3a', 0.4, 0.3, 0.32);
+    }
+    world.wet.streaks.flush();
+  }
+  const off = 0.5 + Math.sin(A.t * 0.11) * 0.32;
+  const dist = 6.6 + Math.sin(A.t * 0.07) * 1.1;
+  const half = (tr.widthAt ? tr.widthAt(A.s) : 16) / 2 - 1.4;
+  const camLat = Math.max(-half, Math.min(half, carLat + Math.sin(off) * dist));
+  tr.pointAt(tr.wrapS(A.s - Math.cos(off) * dist), camLat, 1.25 + Math.sin(A.t * 0.09) * 0.3, attractB);
+  camera.position.set(attractB.x, attractB.y, attractB.z);
+  camera.up.set(0, 1, 0);
+  camera.lookAt(attractA.x - Math.sin(yaw) * 1.4, attractA.y + 0.7, attractA.z - Math.cos(yaw) * 1.4);
+  camera.rotateY(0.3);
+  if (Math.abs(camera.fov - 46) > 0.01) {
+    camera.fov = 46;
+    camera.updateProjectionMatrix();
+  }
+  return true;
+}
+
 async function startRace(m, trackId) {
+  dropAttractCar();
   mode = m === 'tt' ? 'tt' : 'race';
   garage.close();
   focusStage();
@@ -1573,7 +1641,7 @@ function onRender(alpha, dt) {
       postFx.setSpeedFx(clamp((kmh - 170) / 150, 0, 1) * 0.55 + (p.boosting ? 0.3 : 0));
     }
   } else {
-    rig.attract(world.track, dt);
+    if (!(world.wet && attractScene(dt))) rig.attract(world.track, dt);
     if (postFx) postFx.setSpeedFx(0);
   }
   if (world.env && typeof world.env.exposure === 'number') renderer.toneMappingExposure = world.env.exposure;
@@ -1633,7 +1701,13 @@ function prebuildWorld() {
     if (world || worldPromise || state === 'loading') return;
     try { engine.holdAdapt(true); } catch (_) {}
     const release = function () { if (state !== 'loading') { try { engine.holdAdapt(false); } catch (_) {} } };
-    ensureWorld(id).then(release, function (err) {
+    ensureWorld(id).then(function () {
+      release();
+      if (state === 'menu' && world && world.wet) {
+        const art = document.querySelector('.gk-art');
+        if (art) art.classList.remove('is-loaded');
+      }
+    }, function (err) {
       try { console.warn('[nitro-racer] background world build failed: ' + (err && err.message)); } catch (_) {}
       release();
     });

@@ -668,7 +668,7 @@ function attractScene(dt) {
       view = createCar(spec, { lod: qualityName() === 'low' ? 'low' : 'high', envMap: (world.cityEnv && world.cityEnv.nearest(0, 0)) || world.env.envMap, color: settings.paint || (spec.paints && spec.paints[0]) });
     } catch (_) { view = null; }
     if (!view) return false;
-    if (view.setHeadlights) view.setHeadlights(true);
+    if (view.setHeadlights) view.setHeadlights(false);
     view.group.traverse(function (o) { if (o.isMesh) o.castShadow = true; });
     scene.add(view.group);
     attractCar = { view, world, s: 60, t: 0, spin: 0 };
@@ -699,17 +699,17 @@ function attractScene(dt) {
     }
     world.wet.streaks.flush();
   }
-  const off = 0.5 + Math.sin(A.t * 0.11) * 0.32;
-  const dist = 6.6 + Math.sin(A.t * 0.07) * 1.1;
+  const off = 0.42 + Math.sin(A.t * 0.09) * 0.22;
+  const dist = 5.4 + Math.sin(A.t * 0.06) * 0.8;
   const half = (tr.widthAt ? tr.widthAt(A.s) : 16) / 2 - 1.4;
   const camLat = Math.max(-half, Math.min(half, carLat + Math.sin(off) * dist));
-  tr.pointAt(tr.wrapS(A.s - Math.cos(off) * dist), camLat, 1.25 + Math.sin(A.t * 0.09) * 0.3, attractB);
+  tr.pointAt(tr.wrapS(A.s + Math.cos(off) * dist), camLat, 0.85 + Math.sin(A.t * 0.08) * 0.18, attractB);
   camera.position.set(attractB.x, attractB.y, attractB.z);
   camera.up.set(0, 1, 0);
-  camera.lookAt(attractA.x - Math.sin(yaw) * 1.4, attractA.y + 0.7, attractA.z - Math.cos(yaw) * 1.4);
-  camera.rotateY(0.3);
-  if (Math.abs(camera.fov - 46) > 0.01) {
-    camera.fov = 46;
+  camera.lookAt(attractA.x, attractA.y + 0.55, attractA.z);
+  camera.rotateY(0.32);
+  if (Math.abs(camera.fov - 42) > 0.01) {
+    camera.fov = 42;
     camera.updateProjectionMatrix();
   }
   return true;

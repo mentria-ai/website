@@ -638,7 +638,11 @@ export function createCameraRig(camera) {
       st.fov = 64;
       st.init = true;
     }
+    const prevYaw = st.yaw;
     st.yaw = rigDampAngle(st.yaw, baseYaw, 4.5 + 3.5 * Math.min(sf, 1), dt);
+    let yawRate = dt > 0 ? Math.atan2(Math.sin(st.yaw - prevYaw), Math.cos(st.yaw - prevYaw)) / dt : 0;
+    if (!(yawRate === yawRate)) yawRate = 0;
+    st.roll = damp(st.roll || 0, clamp(-yawRate * 0.035 * Math.min(sf, 1), -0.055, 0.055), 3, dt);
     st.y = damp(st.y, py, c.grounded ? 10 : 3.2, dt);
     let fov;
     if (o.intro != null) {
@@ -690,7 +694,9 @@ export function createCameraRig(camera) {
       }
       camera.position.set(cx, cy, cz);
       va.set(px - Math.sin(yaw) * 5.5, st.y + 0.95, pz - Math.cos(yaw) * 5.5);
+      camera.up.set(0, 1, 0);
       camera.lookAt(va);
+      if (st.roll) camera.rotateZ(st.roll);
       fov = 62 + 12 * Math.min(sf, 1.1) + 9 * st.boost;
     }
     applyFov(fov, dt);

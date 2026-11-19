@@ -95,6 +95,28 @@ function bladeAtlas() {
   return t;
 }
 
+const ROOF_WORDS = ['KAZE', 'LUMEN', 'ORBIT', 'NOVA', 'AURA', 'VEGA', 'MIRA', 'PULSE'];
+
+function roofAtlas() {
+  const C = 4, Rw = 2, W = 512, H = 160;
+  const c = document.createElement('canvas');
+  c.width = C * W;
+  c.height = Rw * H;
+  const g = c.getContext('2d');
+  for (let i = 0; i < C * Rw; i++) {
+    const x0 = (i % C) * W, y0 = Math.floor(i / C) * H;
+    g.clearRect(x0, y0, W, H);
+    g.fillStyle = 'rgba(6,6,10,0.9)';
+    g.fillRect(x0 + 6, y0 + 14, W - 12, H - 28);
+    const col = NEONS[(i * 3 + 1) % NEONS.length];
+    glowText(g, ROOF_WORDS[i], x0 + W / 2, y0 + H / 2 + 4, 96, col);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
 function screenTexture(seed) {
   const c = document.createElement('canvas');
   c.width = 512;
@@ -227,6 +249,29 @@ export function buildStreet(scene, opts) {
   bladeMesh.count = blades.length;
   group.add(bladeMesh);
 
+  const roofTex = roofAtlas();
+  const roofMat = atlasMaterial(roofTex, 4, 2, 2.4);
+  roofMat.transparent = true;
+  roofMat.depthWrite = false;
+  disposables.push(roofTex, roofMat);
+  const roofs = [];
+  for (const f of fronts) {
+    if (f.L.h < 38 || R() > 0.34) continue;
+    const w = Math.min(f.L.w * 0.82, 24);
+    roofs.push({ x: f.fx - f.nx * 0.6, y: f.base + f.L.h + w * 0.16 + 0.8, z: f.fz - f.nz * 0.6, yaw: Math.atan2(f.nx, f.nz), w, k: Math.floor(R() * 8) });
+  }
+  const roofCells = new Float32Array(Math.max(1, roofs.length) * 2);
+  roofs.forEach((r0, i) => { roofCells[i * 2] = (r0.k % 4) / 4; roofCells[i * 2 + 1] = 0.5 - Math.floor(r0.k / 4) / 2; });
+  const roofMesh = instancedQuads(Math.max(1, roofs.length), roofMat, roofCells);
+  roofs.forEach((r0, i) => {
+    q.setFromAxisAngle(up, r0.yaw);
+    m4.compose(v.set(r0.x, r0.y, r0.z), q, sc.set(r0.w, r0.w * 0.3125, 1));
+    roofMesh.setMatrixAt(i, m4);
+  });
+  roofMesh.count = roofs.length;
+  roofMesh.renderOrder = 2;
+  group.add(roofMesh);
+
   const bridges = [];
   const nB = opts.bridges ?? 3;
   const deckParts = [];
@@ -303,8 +348,10 @@ export function buildStreet(scene, opts) {
       shops.dispose();
       awnings.dispose();
       bladeMesh.dispose();
+      roofMesh.dispose();
       shops.geometry.dispose();
       bladeMesh.geometry.dispose();
+      roofMesh.geometry.dispose();
       for (const d of disposables) d.dispose();
     },
   };

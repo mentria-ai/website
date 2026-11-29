@@ -630,10 +630,11 @@
     },
     "step-counter": {
       "title": "Step Counter",
-      "lede": "Count your steps on a walk, right in the browser. Uses your phone's motion sensor, and your steps stay private.",
+      "h1": "Online Step Counter",
+      "lede": "An online step counter and pedometer for your phone's browser: count your steps on a walk with no app to install, and your steps stay private.",
       "tldr": "A session-based pedometer that reads your phone's accelerometer through the DeviceMotion API and counts steps with on-device peak detection. Start a session and walk with the screen on — it tracks steps, distance, pace, and a daily goal ring. Steps are counted in the browser, with no account and no background tracking. Desktops and devices without a motion sensor show a disabled state. Daily totals persist on this device, with a 7-day chart and goal streaks. Pocket mode keeps the screen on but pure black (best on OLED) so steps keep counting in your pocket; short locked-screen gaps are filled from your walking pace and labeled as estimates.",
       "seo_title": "Step Counter Online: Pedometer with No App",
-      "seo_description": "Count your steps on a walk right in the browser with your phone's motion sensor. Set a goal, keep a streak and see 7 days of history, and your steps stay private."
+      "seo_description": "A free online step counter and pedometer that runs in your phone's browser, no app needed. Count steps on a walk, set a goal and see 7 days of history."
     },
     "qr-scanner": {
       "title": "QR & Barcode Scanner + Generator",
@@ -724,6 +725,7 @@
     },
     "ruler": {
       "title": "Online Ruler",
+      "h1": "Online Ruler",
       "lede": "An online ruler in actual size — measure in cm, mm and inches right on the screen, and calibrate it with a bank card so the millimetres are real.",
       "tldr": "A ruler drawn straight onto your screen, with centimetres and millimetres along one edge and inches down to 1/16 along the other. No browser can know how big your display really is, so you calibrate once by matching an outline to a bank card — or by typing a length you already know — and from then on the marks are true to size. Drag the two markers to measure anything you can lay on the glass; it works offline and remembers the calibration on this device.",
       "seo_title": "Online Ruler in Actual Size (cm, mm, inches)",
@@ -772,10 +774,12 @@
     },
     "password-generator": {
       "title": "Password Generator",
+      "h1": "Password Generator",
       "short": "Password Generator",
       "lede": "A password generator online with no app to install — make strong random passwords or easy-to-type passphrases right on your device, without saving the passwords.",
       "tldr": "Pick a length and the kinds of characters you want, or switch to passphrase mode for a few random words from EFF's short wordlist. Every character and word is drawn without bias from your browser's cryptographic random number generator, and each password is guaranteed to include every character set you switch on. The entropy readout shows how much guessing your settings demand, so you can see what extra length or one more word buys you. It all runs on your device: only your settings are remembered, and generated passwords are never stored, logged or sent anywhere.",
-      "seo_title": "Password Generator: Strong Passwords, Passphrases"
+      "seo_title": "Password Generator: Strong Passwords, Passphrases",
+      "seo_description": "Make strong random passwords online, free and with no app: pick the length, symbols and numbers, or make an easy-to-type passphrase. Passwords aren't saved."
     },
     "image-compressor": {
       "title": "Image Compressor",

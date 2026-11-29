@@ -616,6 +616,7 @@
     },
     "step-counter": {
       "title": "Contador de pasos",
+      "h1": "Contador de pasos",
       "lede": "Cuenta tus pasos al caminar, directamente en el navegador. Usa el sensor de movimiento de tu teléfono, y tus pasos se mantienen privados.",
       "tldr": "Un podómetro por sesión que lee el acelerómetro de tu teléfono mediante la API DeviceMotion y cuenta pasos con detección de picos en el dispositivo. Inicia una sesión y camina con la pantalla encendida — registra pasos, distancia, ritmo y un anillo de meta diaria. Los pasos se cuentan en el navegador, sin cuenta y sin seguimiento en segundo plano. Los equipos sin sensor de movimiento muestran un estado desactivado. Los totales diarios se guardan en este dispositivo, con un gráfico de 7 días y rachas de objetivo. El modo bolsillo mantiene la pantalla encendida pero en negro puro (ideal en OLED) para seguir contando en el bolsillo; los huecos cortos con pantalla bloqueada se rellenan según tu ritmo y se marcan como estimaciones.",
       "seo_title": "Contador de pasos online: podómetro sin app",
@@ -724,10 +725,11 @@
     },
     "ruler": {
       "title": "Regla online",
-      "lede": "Una regla online a tamaño real: mide en cm, mm y pulgadas en la propia pantalla y calíbrala con una tarjeta bancaria para que los milímetros sean de verdad.",
+      "h1": "Regla virtual online",
+      "lede": "Una regla virtual y digital a tamaño real: mide en cm, mm y pulgadas en la pantalla del móvil, celular u ordenador, y calíbrala con una tarjeta bancaria para que los milímetros sean de verdad.",
       "tldr": "Una regla dibujada directamente sobre tu pantalla, con centímetros y milímetros en un borde y pulgadas hasta 1/16 en el otro. Ningún navegador puede saber cuánto mide tu pantalla, así que la calibras una vez ajustando un contorno a una tarjeta bancaria (o escribiendo una medida que ya conozcas) y a partir de ahí las marcas son fieles. Arrastra los dos marcadores para medir lo que apoyes sobre el cristal: funciona sin conexión y guarda la calibración en este dispositivo.",
       "seo_title": "Regla virtual online a tamaño real (cm y mm)",
-      "seo_description": "Regla virtual a tamaño real: mide en cm, mm y pulgadas en tu pantalla. Calíbrala una vez con una tarjeta bancaria para marcas exactas y mide lo que quieras."
+      "seo_description": "Regla virtual y digital a tamaño real: mide en cm, mm y pulgadas en la pantalla del móvil o celular. Calíbrala con una tarjeta y mide lo que quieras."
     },
     "phosphor": {
       "title": "PHOSPHOR",
@@ -772,10 +774,12 @@
     },
     "password-generator": {
       "title": "Generador de contraseñas",
+      "h1": "Generador de contraseñas seguras",
       "short": "Generador de contraseñas",
       "lede": "Un generador de contraseñas online sin app que instalar: crea contraseñas aleatorias robustas o frases de contraseña fáciles de teclear en tu propio dispositivo, sin guardar las contraseñas.",
       "tldr": "Elige la longitud y los tipos de caracteres que quieras, o cambia al modo frase de contraseña para obtener unas cuantas palabras al azar de la lista corta de la EFF. Cada carácter y cada palabra se eligen sin sesgo con el generador criptográfico de números aleatorios de tu navegador, y cada contraseña incluye siempre al menos un carácter de cada conjunto que actives. El indicador de entropía muestra cuánto trabajo de adivinación exigen tus ajustes, para que veas qué ganas con un poco más de longitud o con una palabra extra. Todo funciona en tu dispositivo: solo se recuerdan tus ajustes, y las contraseñas generadas nunca se guardan, se registran ni se envían a ninguna parte.",
-      "seo_title": "Generador de contraseñas seguras y frases clave"
+      "seo_title": "Generador de contraseñas seguras y aleatorias",
+      "seo_description": "Crea contraseñas seguras y aleatorias online, gratis y sin app: elige longitud, símbolos y números, o genera frases de contraseña. No se guardan."
     },
     "image-compressor": {
       "title": "Compresor de imágenes",

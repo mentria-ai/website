@@ -616,6 +616,7 @@
     },
     "step-counter": {
       "title": "Compteur de pas",
+      "h1": "Compteur de pas",
       "lede": "Comptez vos pas en marchant, directement dans le navigateur. Utilise le capteur de mouvement de votre téléphone, et vos pas restent privés.",
       "tldr": "Un podomètre par session qui lit l'accéléromètre de votre téléphone via l'API DeviceMotion et compte les pas par détection de pics sur l'appareil. Lancez une session et marchez avec l'écran allumé — il suit les pas, la distance, le rythme et un anneau d'objectif quotidien. Les pas sont comptés dans le navigateur, sans compte et sans suivi en arrière-plan. Les appareils sans capteur de mouvement affichent un état désactivé. Les totaux quotidiens restent sur cet appareil, avec un graphique sur 7 jours et des séries d'objectifs. Le mode poche garde l'écran allumé mais tout noir (idéal sur OLED) pour continuer à compter dans la poche ; les courtes interruptions écran verrouillé sont comblées d'après votre cadence et marquées comme estimations.",
       "seo_title": "Compteur de pas en ligne : podomètre sans appli",
@@ -724,6 +725,7 @@
     },
     "ruler": {
       "title": "Règle en ligne",
+      "h1": "Règle en ligne",
       "lede": "Une règle en ligne à taille réelle : mesurez en cm, mm et pouces directement à l'écran, et calibrez-la avec une carte bancaire pour que les millimètres soient justes.",
       "tldr": "Une règle dessinée directement sur votre écran, avec les centimètres et les millimètres sur un bord et les pouces jusqu'au 1/16 sur l'autre. Aucun navigateur ne peut connaître la taille réelle de votre écran : vous calibrez donc une fois en ajustant un contour sur une carte bancaire, ou en saisissant une longueur que vous connaissez déjà, et les graduations deviennent fidèles. Faites glisser les deux repères pour mesurer ce que vous posez sur la vitre ; tout fonctionne hors ligne et le calibrage reste sur cet appareil.",
       "seo_title": "Règle en ligne taille réelle (cm et mm)",
@@ -772,10 +774,12 @@
     },
     "password-generator": {
       "title": "Générateur de mots de passe",
+      "h1": "Générateur de mots de passe",
       "short": "Mots de passe",
       "lede": "Un générateur de mots de passe en ligne, sans application à installer : créez des mots de passe aléatoires robustes ou des phrases de passe faciles à taper, directement sur votre appareil, sans enregistrer les mots de passe.",
       "tldr": "Choisissez la longueur et les types de caractères voulus, ou passez en mode phrase de passe pour obtenir quelques mots tirés au hasard dans la liste courte de l’EFF. Chaque caractère et chaque mot est tiré sans biais par le générateur de nombres aléatoires cryptographique de votre navigateur, et chaque mot de passe contient forcément au moins un caractère de chaque jeu activé. L’indicateur d’entropie montre combien de tentatives vos réglages imposent à un attaquant : vous voyez ainsi ce que rapporte un peu plus de longueur ou un mot supplémentaire. Tout se passe sur votre appareil : seuls vos réglages sont mémorisés, et les mots de passe générés ne sont jamais enregistrés, journalisés ni envoyés nulle part.",
-      "seo_title": "Générateur de mot de passe fort et phrase de passe"
+      "seo_title": "Générateur de mot de passe fort et phrase de passe",
+      "seo_description": "Créez des mots de passe forts et aléatoires en ligne, sans appli : longueur, symboles et chiffres au choix, ou phrase de passe. Aucun n’est enregistré."
     },
     "image-compressor": {
       "title": "Compresseur d’images",

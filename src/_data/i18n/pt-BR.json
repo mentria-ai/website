@@ -616,6 +616,7 @@
     },
     "step-counter": {
       "title": "Contador de passos",
+      "h1": "Contador de passos",
       "lede": "Conte seus passos durante uma caminhada, direto no navegador. Usa o sensor de movimento do seu telefone, e seus passos continuam privados.",
       "tldr": "Um pedômetro por sessão que lê o acelerômetro do seu telefone pela API DeviceMotion e conta passos com detecção de picos no dispositivo. Inicie uma sessão e caminhe com a tela ligada — ele acompanha passos, distância, ritmo e um anel de meta diária. Os passos são contados no navegador, sem conta e sem rastreamento em segundo plano. Dispositivos sem sensor de movimento mostram um estado desativado. Os totais diários ficam neste dispositivo, com gráfico de 7 dias e sequências de meta. O modo bolso mantém a tela acesa, mas em preto puro (ideal em OLED), para continuar contando no bolso; lacunas curtas com a tela bloqueada são preenchidas pelo seu ritmo e marcadas como estimativas.",
       "seo_title": "Contador de passos online: pedômetro sem app",
@@ -724,10 +725,11 @@
     },
     "ruler": {
       "title": "Régua online",
-      "lede": "Uma régua online em tamanho real: meça em cm, mm e polegadas direto na tela e calibre com um cartão de banco para que os milímetros sejam de verdade.",
+      "h1": "Régua virtual online",
+      "lede": "Uma régua virtual online em tamanho real: meça em cm, mm e polegadas direto na tela do celular ou do computador e calibre com um cartão de banco para que os milímetros sejam de verdade.",
       "tldr": "Uma régua desenhada direto na sua tela, com centímetros e milímetros de um lado e polegadas até 1/16 do outro. Nenhum navegador consegue saber o tamanho real do seu monitor, então você calibra uma vez ajustando um contorno a um cartão de banco — ou digitando uma medida que já conhece — e daí em diante as marcações ficam fiéis. Arraste os dois marcadores para medir o que apoiar sobre o vidro; funciona offline e a calibração fica salva neste dispositivo.",
-      "seo_title": "Régua online em tamanho real (cm e mm)",
-      "seo_description": "Uma régua online em tamanho real: meça em cm, mm e polegadas na tela. Calibre uma vez com um cartão de banco para deixar as marcas exatas e meça o que quiser."
+      "seo_title": "Régua virtual online em tamanho real (cm e mm)",
+      "seo_description": "Régua virtual em tamanho real: meça em cm, mm e polegadas na tela do celular ou do computador. Calibre uma vez com um cartão de banco e meça o que quiser."
     },
     "phosphor": {
       "title": "PHOSPHOR",
@@ -772,10 +774,12 @@
     },
     "password-generator": {
       "title": "Gerador de senhas",
+      "h1": "Gerador de senhas",
       "short": "Gerador de senhas",
       "lede": "Um gerador de senhas online sem app para instalar: crie senhas aleatórias fortes ou frases secretas fáceis de digitar direto no seu dispositivo, sem salvar as senhas.",
       "tldr": "Escolha o tamanho e os tipos de caractere que quiser, ou mude para o modo frase secreta e receba algumas palavras sorteadas da lista curta da EFF. Cada caractere e cada palavra são sorteados sem viés pelo gerador criptográfico de números aleatórios do seu navegador, e toda senha tem a garantia de trazer pelo menos um caractere de cada conjunto que você ativar. O indicador de entropia mostra quanto esforço de adivinhação as suas configurações exigem, para você ver o que ganha com mais caracteres ou uma palavra a mais. Tudo roda no seu dispositivo: só as configurações ficam guardadas, e as senhas geradas nunca são salvas, registradas nem enviadas para lugar nenhum.",
-      "seo_title": "Gerador de senhas fortes e frases secretas"
+      "seo_title": "Gerador de senhas fortes e frases secretas",
+      "seo_description": "Gere senhas fortes e aleatórias online, grátis e sem app: escolha tamanho, símbolos e números, ou crie frases secretas. As senhas não são salvas."
     },
     "image-compressor": {
       "title": "Compressor de imagens",

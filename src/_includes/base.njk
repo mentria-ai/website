@@ -29,6 +29,10 @@
       (function () {
         var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
         if (standalone) document.documentElement.classList.add('is-standalone');
+        {% if not deckLayout %}var narrow = window.matchMedia('(max-width: 640px)');
+        var dock = function () { document.documentElement.classList.toggle('has-dock', !!standalone || narrow.matches); };
+        dock();
+        if (narrow.addEventListener) narrow.addEventListener('change', dock);{% endif %}
         var seen = null;
         try { seen = localStorage.getItem('mentria_seen'); } catch (e) {}
         if (seen || standalone) document.documentElement.classList.add('app-chrome');

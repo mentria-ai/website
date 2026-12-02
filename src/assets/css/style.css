@@ -1340,6 +1340,11 @@ body.is-tools-open .terminal-frame {
   }
 }
 
+html[lang="ja"] i18n-t { letter-spacing: 0.02em; }
+html[lang="ja"] :is(.feed-card__caption, .stream-chip, .widget__name, .stream-hero__pick-meta, .stream-hero__meta, .stream-hero__kicker) { letter-spacing: 0.04em; }
+html[lang="ja"] :is(.stream-hero__title, .stream-note__title) { line-height: 1.3; letter-spacing: 0; }
+html[lang="ja"] .stream-card--cover .feed-card__title { line-height: 1.35; }
+
 .app-bar {
   display: none;
 }

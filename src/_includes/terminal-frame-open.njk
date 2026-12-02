@@ -1,5 +1,10 @@
 <div class="terminal-frame{% if terminalFullscreen or (page.url | contains('/tools/')) %} terminal-frame--fullscreen{% endif %}" style="view-transition-name: tool-{{ page.fileSlug }}">
     <div class="terminal-frame__titlebar">
+        {% if terminalBackHref %}
+        <a class="terminal-frame__back" href="{{ terminalBackHref }}" data-action="close-tool" aria-label="{{ 'common.back' | t }}" title="{{ 'common.back' | t }}" data-i18na="aria-label=common.back;title=common.back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        {% else %}
+        <button type="button" class="terminal-frame__back" data-action="close-tool" aria-label="{{ 'common.close_tool' | t }}" title="{{ 'common.close_tool' | t }}" data-i18na="aria-label=common.close_tool;title=common.close_tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        {% endif %}
         <div class="terminal-frame__dots">
             {% if terminalBackHref %}
             <a class="terminal-frame__dot terminal-frame__dot--red terminal-frame__dot--back" href="{{ terminalBackHref }}" aria-label="{{ 'common.back' | t }}" title="{{ 'common.back' | t }}" data-i18na="aria-label=common.back;title=common.back"></a>
@@ -23,6 +28,7 @@
         <button type="button" class="terminal-frame__help" popovertarget="{{ terminalHelpId }}" aria-label="{{ 'tool.common.controls' | t }}" title="{{ 'tool.common.controls' | t }}">?</button>
         {% endif %}
         <button type="button" class="terminal-frame__expand" data-action="toggle-fullscreen" aria-pressed="false" aria-label="{{ 'common.toggle_fullscreen' | t }}" title="{{ 'common.toggle_fullscreen' | t }}">⤢</button>
+        <button type="button" class="terminal-frame__more" data-window-menu aria-haspopup="dialog" aria-label="{{ 'common.window.label' | t }}" title="{{ 'common.window.label' | t }}" data-i18na="aria-label=common.window.label;title=common.window.label"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/></svg></button>
     </div>
     <div class="terminal-frame__body">
 

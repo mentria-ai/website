@@ -672,8 +672,8 @@
   var wmenuModal = null;
   var lastPointer = '';
 
-  function windowRows(dots) {
-    var red = dots.querySelector('.terminal-frame__dot--red');
+  function windowRows(dots, skipClose) {
+    var red = skipClose ? null : dots.querySelector('.terminal-frame__dot--red');
     var yellow = dots.querySelector('[data-mini]');
     var green = dots.querySelector('[data-action="toggle-fullscreen"]');
     var full = !!(green && green.getAttribute('aria-pressed') === 'true');
@@ -695,8 +695,8 @@
     return rows;
   }
 
-  function windowMenu(dots) {
-    var rows = windowRows(dots);
+  function windowMenu(dots, skipClose) {
+    var rows = windowRows(dots, skipClose);
     if (!rows.length) return;
     if (!wmenu) {
       wmenu = document.createElement('div');
@@ -768,6 +768,14 @@
     e.stopPropagation();
     windowMenu(dots);
   }, true);
+
+  document.addEventListener('click', function (e) {
+    var more = e.target.closest && e.target.closest('[data-window-menu]');
+    if (!more) return;
+    var frame = more.closest('.terminal-frame');
+    var dots = frame && frame.querySelector('.terminal-frame__dots');
+    if (dots) windowMenu(dots, true);
+  });
 
   var helpReturn = new WeakMap();
   document.addEventListener('toggle', function (e) {

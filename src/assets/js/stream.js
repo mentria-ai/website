@@ -368,6 +368,52 @@
     openedPack = sec ? sec.dataset.packId : null;
   });
 
+  (function () {
+    var root = document.documentElement;
+    var offline = document.getElementById('m-offline');
+    var armed = false, away = false, lastY = 0, run = 0;
+    function setAway(v) {
+      if (v && offline && !offline.hidden) v = false;
+      if (v === away) return;
+      away = v;
+      root.classList.toggle('is-chrome-away', v);
+    }
+    function arm() {
+      if (armed) return;
+      armed = true;
+      lastY = scroller.scrollTop;
+      run = 0;
+    }
+    ['touchstart', 'pointerdown', 'wheel', 'keydown'].forEach(function (t) {
+      window.addEventListener(t, arm, { passive: true });
+    });
+    scroller.addEventListener('scroll', function () {
+      var y = scroller.scrollTop;
+      var d = y - lastY;
+      lastY = y;
+      if (!armed) return;
+      if (y < 48 || y + scroller.clientHeight > scroller.scrollHeight - 48) { run = 0; setAway(false); return; }
+      if ((d > 0) !== (run > 0)) run = 0;
+      run += d;
+      if (run > 40) setAway(true);
+      else if (run < -24) setAway(false);
+    }, { passive: true });
+    Array.prototype.forEach.call(document.querySelectorAll('.site-header, .app-bar'), function (el) {
+      el.addEventListener('focusin', function () { setAway(false); });
+    });
+    scroller.addEventListener('click', function (e) {
+      if (!away || e.defaultPrevented) return;
+      var hit = e.target.closest ? e.target.closest('a, button, input, textarea, select, label, summary, [role="button"], [tabindex]') : null;
+      if (hit && hit !== scroller && scroller.contains(hit)) return;
+      setAway(false);
+    });
+    if (window.matchMedia && window.matchMedia('(hover: hover)').matches) {
+      window.addEventListener('mousemove', function (e) {
+        if (away && (e.clientY < 10 || e.clientY > window.innerHeight - 10)) setAway(false);
+      }, { passive: true });
+    }
+  })();
+
   watchCurrent();
   reorderTail();
   activePacks().then(function (packs) {

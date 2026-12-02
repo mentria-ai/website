@@ -645,6 +645,21 @@ html.is-fullscreen-tool body .terminal-frame--fullscreen .qn-editor__textarea {
   background: rgba(10, 10, 10, 0.8);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  transition: transform var(--dur-4) var(--ease-out);
+}
+
+html.has-dock.feed-layout .app-bar {
+  transition: transform var(--dur-4) var(--ease-out);
+}
+
+.feed-layout.is-chrome-away .site-header {
+  transform: translateY(-100%);
+  transition-timing-function: var(--ease-exit);
+}
+
+html.has-dock.feed-layout.is-chrome-away .app-bar {
+  transform: translateY(calc(100% + var(--app-bar-gap) + 16px));
+  transition-timing-function: var(--ease-exit);
 }
 
 .feed-layout main {
@@ -731,7 +746,7 @@ html.is-fullscreen-tool body .terminal-frame--fullscreen .qn-editor__textarea {
   width: 100%;
 }
 
-html.is-standalone .feed-card__info {
+html.has-dock .feed-card__info {
   padding-bottom: calc(var(--app-bar-h) + 1.5rem);
 }
 

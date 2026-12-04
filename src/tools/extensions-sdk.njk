@@ -151,7 +151,7 @@ eleventyComputed:
   <ul class="sdk__list">
     <li>Quota is real and shared: <code>localStorage</code> is roughly 5 MB for the whole origin, split across every tool. Keep extension data small; <code>storage.set</code> returns <code>false</code> if the write would overflow.</li>
     <li>Your data is covered by the site's encrypted local backup, and shows up in the <a href="{{ locale.pathPrefix }}/tools/files/">Files</a> tool grouped as <em>extension: &lt;id&gt;</em>.</li>
-    <li>Removing the extension in the manager also clears its <code>extdata.&lt;id&gt;</code> keys.</li>
+    <li>Removing the extension keeps its <code>extdata.&lt;id&gt;</code> keys, so adding it again finds them. They are cleared only when the person also chooses to erase its saved data.</li>
     <li>The whole <code>.html</code> is stored too: over 512 KB warns at install, over 1536 KB is rejected outright.</li>
   </ul>
 
@@ -160,7 +160,7 @@ eleventyComputed:
   <ul class="sdk__list">
     <li>It is never included in the encrypted backup or in device sync. Offer your own export if people need a copy.</li>
     <li>Values come back as copies made by the host page, so test them with <code>Array.isArray</code> or by their fields rather than <code>instanceof</code>.</li>
-    <li>Removing the extension in the manager deletes it.</li>
+    <li>Removing the extension keeps it; it is deleted only when the person also chooses to erase its saved data.</li>
     <li>Browsers can evict site storage under pressure unless the site has persistent storage; treat it as local, not guaranteed forever.</li>
   </ul>
 

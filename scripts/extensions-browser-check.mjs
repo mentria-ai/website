@@ -118,7 +118,7 @@ function titleBadge(page) {
 
 async function launcherTile(page, id, viewport) {
   await open(page, '/about/#tools', viewport);
-  const sel = '.launcher__cat--extensions .launch-tile[data-slug="' + id + '"]';
+  const sel = '.launcher__cat--extensions .launch-tile[data-slug="ext-' + id + '"]';
   await page.waitForSelector(sel, { timeout: 20000 });
   await new Promise((r) => setTimeout(r, 400));
   return page.$eval(sel, (a) => {
@@ -138,11 +138,16 @@ async function managerRow(page, name, viewport) {
   }, name);
 }
 
+function undoBar(page) {
+  return page.evaluate(() => {
+    const t = document.querySelector('.m-toast--undo:not(.m-toast--hide) .m-toast__text');
+    return t ? t.textContent : '';
+  });
+}
+
 async function storeInstall(page, id) {
   await open(page, '/extensions/' + id + '/');
   await mounted(page);
-  await page.waitForFunction(() => !document.getElementById('xs-install').hidden, { timeout: 20000 });
-  await page.click('#xs-install');
   await page.waitForFunction(() => !document.getElementById('xs-state').hidden || !document.getElementById('xs-state-plain').hidden, { timeout: 30000 });
   return page.evaluate((x) => {
     const reg = window.MentriaStore.get('ext', 'registry') || [];
@@ -188,6 +193,33 @@ check('pasted extension shows full access badge', async (page) => {
   }
   const sha = await registrySha(page, PASTED);
   if (sha) throw new Error('pasted extension gained a recorded hash: ' + sha);
+});
+
+check('opening a catalog page adds it to your tools once', async (page) => {
+  await open(page, '/extensions/' + CATALOG + '/');
+  await mounted(page);
+  await page.waitForFunction(() => !!document.querySelector('.m-toast--undo:not(.m-toast--hide)'), { timeout: 30000 });
+  if (await undoBar(page) !== 'Added to your tools') throw new Error('first open bar: ' + await undoBar(page));
+  const published = await page.$eval('#xs-data', (el) => JSON.parse(el.textContent).sha256);
+  if (await registrySha(page, CATALOG) !== published) throw new Error('first open did not record the published hash');
+  await shot(page, 'store-added-1280');
+  await page.evaluate((x) => window.MentriaStore.set('extdata.' + x, 'kept', 1), CATALOG);
+  await page.click('.m-toast--undo .m-toast__action');
+  await page.waitForFunction(() => !document.getElementById('xs-install').hidden, { timeout: 10000 });
+  if (await registrySha(page, CATALOG) !== undefined) throw new Error('undo left it installed');
+  if (await page.evaluate((x) => window.MentriaStore.get('extdata.' + x, 'kept'), CATALOG) !== 1) throw new Error('undo erased its saved data');
+  await storeInstall(page, CATALOG);
+  await open(page, '/extensions/' + CATALOG + '/');
+  await mounted(page);
+  await new Promise((r) => setTimeout(r, 5000));
+  if (await undoBar(page)) throw new Error('reopening an installed extension showed: ' + await undoBar(page));
+  await page.click('#xs-remove');
+  await page.waitForFunction(() => !document.getElementById('m-dialog-check').hidden, { timeout: 10000 });
+  if (await page.$eval('#m-dialog-check-box', (b) => b.checked)) throw new Error('erase is ticked by default');
+  await shot(page, 'remove-prompt-1280', '#m-dialog');
+  await page.click('#m-dialog-ok');
+  await page.waitForFunction(() => !document.getElementById('xs-install').hidden, { timeout: 10000 });
+  if (await page.evaluate((x) => window.MentriaStore.get('extdata.' + x, 'kept'), CATALOG) !== 1) throw new Error('removing erased its saved data');
 });
 
 check('catalog install shows no badge', async (page) => {

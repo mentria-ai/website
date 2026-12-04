@@ -1,18 +1,25 @@
 (function () {
   'use strict';
-  var P = window.MentriaPacks, C = window.MentriaPackCards, S = window.MentriaStore, M = window.MentriaStream;
+  var P = window.MentriaPacks, S = window.MentriaStore, M = window.MentriaStream;
   var scroller = document.getElementById('stream');
   var dyn = document.getElementById('stream-dynamic');
   var tailEl = document.getElementById('stream-tail');
   var more = document.getElementById('stream-more');
-  if (!P || !C || !S || !M || !scroller || !dyn || !tailEl) return;
-  var esc = C.esc, el = C.el;
+  if (!P || !S || !M || !scroller || !dyn || !tailEl) return;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function el(tag, cls, html) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
   var tail = M.packs, byId = M.byId, prefix = M.prefix, lang = M.lang;
   var t = M.t, tx = M.tx, seededOrder = M.seededOrder, metaFor = M.metaFor;
   var hero = M.hero.state;
   var daily = window.MENTRIA_STREAM_DAILY || [];
-  var tools = window.MENTRIA_STREAM_TOOLS || [];
-  var BUDGET = 10, MAX_REVIEWS = 5, MAX_PACKS = 6, PAGE = 24;
+  var tools = (window.MENTRIA_STREAM_TOOLS || []).filter(function (x) { return !window.MentriaApps || window.MentriaApps.has(x.slug); });
+  var MAX_PACKS = 6, PAGE = 24;
+  var shown = {};
 
   function coverCard(item, kind, label) {
     var sec = el('section', 'feed-card stream-card stream-card--cover');
@@ -47,26 +54,6 @@
     else img.addEventListener('error', swap);
   }
 
-  function packCard(pack, card, kind, label, ctxOpts) {
-    var sec = el('section', 'feed-card stream-card stream-card--pack');
-    sec.dataset.packId = pack.id;
-    sec.dataset.cardId = card.id;
-    sec.dataset.kind = kind;
-    var chip = el('div', 'stream-chip stream-chip--' + kind, esc(label));
-    var title = el('a', 'stream-card__pack', esc(tx(pack.title)));
-    title.href = pack.href || (prefix + '/learn/' + pack.id + '/');
-    var head = el('div', 'stream-card__head');
-    head.appendChild(chip); head.appendChild(title);
-    var slide = C.render(card, ctxOpts);
-    slide.classList.add('is-active');
-    sec.appendChild(slide);
-    sec.appendChild(head);
-    var ph = slide.querySelector('.pack-slide__ph');
-    if (card.image) ambient(sec, card.image);
-    if (!card.image && ph && ph.style.backgroundImage) sec.style.setProperty('--feed-card-bg', ph.style.backgroundImage);
-    return sec;
-  }
-
   var currentIo = ('IntersectionObserver' in window) ? new IntersectionObserver(function (entries) {
     entries.forEach(function (e) { e.target.classList.toggle('is-current', e.isIntersecting && e.intersectionRatio > 0.55); });
   }, { root: scroller, threshold: [0.55] }) : null;
@@ -80,14 +67,6 @@
   }
   function ambient(sec, url) {
     if (url) sec.style.setProperty('--feed-card-bg', 'url("' + url + '")');
-  }
-
-  function scrollToNext(sec) {
-    var n = sec.nextElementSibling;
-    while (n && !n.classList.contains('feed-card')) n = n.nextElementSibling;
-    if (!n) return;
-    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    try { n.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' }); } catch (_) { n.scrollIntoView(); }
   }
 
   function loadNative(id) {
@@ -146,18 +125,17 @@
   function buildDynamic(packs) {
     var now = Date.now();
     var dailyItems = [], toolItems = [];
-    var days = P.getDays(), answeredToday = days[P.dayKey()] || 0;
     var items = [];
-    var reviews = [];
+    var due = [], open = [];
     packs.forEach(function (entry) {
+      if (entry.pack.id === hero.contId) return;
       var progress = P.getProgress(entry.pack.id);
-      orderedCards(entry.pack).forEach(function (c) {
-        var r = progress.cards[c.id];
-        if (P.isDue(r, now)) reviews.push({ entry: entry, card: c, due: r.d });
-      });
+      var readMode = progress.mode === 'read';
+      var cards = orderedCards(entry.pack);
+      if (cards.some(function (c) { return P.isDue(progress.cards[c.id], now); })) due.push(entry);
+      else if (cards.some(function (c) { return readMode ? !progress.cards[c.id] : !P.isDone(c, progress.cards[c.id]); })) open.push(entry);
     });
-    reviews.sort(function (a, b) { return a.due - b.due; });
-    reviews.slice(0, MAX_REVIEWS).forEach(function (r) { items.push({ kind: 'review', entry: r.entry, card: r.card }); });
+    due.forEach(function (entry) { items.push({ kind: 'review', entry: entry }); });
 
     var todayKey = P.dayKey();
     daily.filter(function (d) { return d.date === todayKey; }).forEach(function (d) { dailyItems.push({ kind: 'daily', item: d }); });
@@ -180,24 +158,9 @@
     });
     picks.forEach(function (x) { items.push({ kind: 'today', pick: x }); });
     items = items.concat(dailyItems);
-
-    var budget = Math.max(0, BUDGET - answeredToday);
-    var queues = packs.map(function (entry) {
-      var progress = P.getProgress(entry.pack.id);
-      var readMode = progress.mode === 'read';
-      return { entry: entry, cards: orderedCards(entry.pack).filter(function (c) { return readMode ? !progress.cards[c.id] : !P.isDone(c, progress.cards[c.id]); }), taken: 0 };
-    }).filter(function (q) { return q.cards.length; });
-    var added = 0;
-    while (added < budget && queues.some(function (q) { return q.cards.length && q.taken < 3; })) {
-      queues.forEach(function (q) {
-        if (added >= budget || !q.cards.length || q.taken >= 3) return;
-        items.push({ kind: 'next', entry: q.entry, card: q.cards.shift() });
-        q.taken++; added++;
-      });
-    }
+    open.forEach(function (entry) { items.push({ kind: 'next', entry: entry }); });
     items = items.concat(toolItems);
-    var exhausted = packs.length && !added && !reviews.length && budget === 0;
-    return { items: items, exhausted: exhausted, packs: packs };
+    return { items: items, packs: packs };
   }
 
   function localHref(href) {
@@ -217,6 +180,9 @@
     var frag = document.createDocumentFragment();
     res.items.forEach(function (it) {
       if (it.kind === 'today') {
+        shown[it.pick.id] = true;
+        var again = packSection(tailEl, it.pick.id);
+        if (again) again.remove();
         frag.appendChild(coverCard({ id: it.pick.id, title: it.pick.title, cover: it.pick.cover, meta: metaFor(it.pick), cta: t('start') }, 'today', t('today')));
         return;
       }
@@ -239,63 +205,16 @@
         return;
       }
       var entry = it.entry, pack = entry.pack;
-      var progress = P.getProgress(pack.id);
-      var mode = it.kind === 'review' ? 'quiz' : (progress.mode === 'read' || !P.gradable(pack) ? 'read' : 'quiz');
-      var sectionOf = {};
-      pack.sections.forEach(function (s) { s.cards.forEach(function (id) { sectionOf[id] = s; }); });
-      var sec;
-      var opts = new C.Ctx({
-        pack: pack, mode: mode, lang: lang, t: t, native: entry.native,
-        sectionOf: function (id) { return sectionOf[id] || null; },
-        getProgress: function () { return P.getProgress(pack.id); },
-        onAnswer: function (card, right, extra) {
-          var cur = P.getProgress(pack.id).cards[card.id];
-          if (!(cur && (cur.r === 'right' || cur.r === 'wrong') && cur.t > renderedAt)) P.recordAnswer(pack.id, card.id, right, extra);
-          sec.dataset.done = '1';
-        },
-        onContinue: function () { scrollToNext(sec); },
-        live: function (text) { var live = document.getElementById('stream-live'); if (live) live.textContent = text; }
-      });
-      var idx = orderedCards(pack).findIndex(function (c) { return c.id === it.card.id; });
-      var label = it.kind === 'review' ? t('review') : t('card_pos', { n: idx + 1, total: pack.cards.length });
-      sec = packCard(Object.assign({ href: entry.native ? prefix + '/learn/' + pack.id + '/' : prefix + '/learn/play/?id=' + encodeURIComponent(pack.id) }, pack), it.card, it.kind, label, opts);
-      sec.dataset.mode = mode;
-      frag.appendChild(sec);
+      var x = byId[pack.id] || { source: 'import', cards: pack.cards.length };
+      var href = entry.native ? prefix + '/learn/' + pack.id + '/' : prefix + '/learn/play/?id=' + encodeURIComponent(pack.id);
+      var cover = (byId[pack.id] && byId[pack.id].cover) || pack.cover || (entry.meta && entry.meta.cover) || '';
+      shown[pack.id] = true;
+      var twin = packSection(tailEl, pack.id);
+      if (twin) twin.remove();
+      frag.appendChild(coverCard({ id: pack.id, title: pack.title, cover: cover, meta: metaFor(x, P.getProgress(pack.id)), cta: t('continue'), href: href }, it.kind, it.kind === 'review' ? t('review') : t('continue')));
     });
-    if (res.exhausted) {
-      var doneCard = el('section', 'feed-card stream-card stream-card--note');
-      if (window.MentriaBackdrop) { window.MentriaBackdrop.apply(doneCard, 'done/' + P.dayKey(), { dim: 0.7 }); doneCard.style.setProperty('--feed-card-bg', doneCard.style.backgroundImage); }
-      doneCard.innerHTML = '<div class="stream-note"><p class="stream-chip stream-chip--today">' + esc(t('today')) + '</p><h2 class="stream-note__title">' + esc(t('done_title')) + '</h2><p class="stream-note__text">' + esc(t('done_text')) + '</p></div>';
-      frag.appendChild(doneCard);
-    }
     dyn.appendChild(frag);
     watchCurrent(dyn);
-    watchSeen();
-  }
-
-  function watchSeen() {
-    if (!('IntersectionObserver' in window)) return;
-    var timers = {};
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        var sec = e.target, key = sec.dataset.packId + '/' + sec.dataset.cardId;
-        if (e.isIntersecting && e.intersectionRatio >= 0.6) {
-          sec.classList.add('is-current');
-          var panel = sec.querySelector('.pack-card');
-          try { (panel || sec).dispatchEvent(new CustomEvent('pack:enter')); } catch (_) {}
-          if (sec.dataset.seen) return;
-          timers[key] = setTimeout(function () {
-            var type = sec.querySelector('.pack-slide').dataset.type;
-            if ((!P.INTERACTIVE[type] || sec.dataset.mode === 'read') && !sec.dataset.done) P.recordSeen(sec.dataset.packId, sec.dataset.cardId, !!P.INTERACTIVE[type]);
-            sec.dataset.seen = '1';
-          }, 1500);
-        } else {
-          sec.classList.remove('is-current');
-          if (timers[key]) { clearTimeout(timers[key]); delete timers[key]; }
-        }
-      });
-    }, { root: scroller, threshold: [0.6] });
-    Array.prototype.forEach.call(dyn.querySelectorAll('.stream-card--pack'), function (s) { io.observe(s); });
   }
 
   function refreshTail() {
@@ -324,7 +243,7 @@
       if (!entries.some(function (e) { return e.isIntersecting; })) return;
       var batch = pending.splice(0, PAGE);
       var f = document.createDocumentFragment();
-      batch.forEach(function (x) { f.appendChild(coverCard({ id: x.id, title: x.title, cover: x.cover, meta: metaFor(x, P.getProgress(x.id)) }, x.collection, x.collection === 'source' ? 'Source' : 'Deep Cuts')); });
+      batch.forEach(function (x) { if (shown[x.id]) return; f.appendChild(coverCard({ id: x.id, title: x.title, cover: x.cover, meta: metaFor(x, P.getProgress(x.id)) }, x.collection, x.collection === 'source' ? 'Source' : 'Deep Cuts')); });
       tailEl.appendChild(f);
       watchCurrent(tailEl);
       if (!pending.length) { io.disconnect(); more.remove(); }
@@ -368,6 +287,52 @@
     openedPack = sec ? sec.dataset.packId : null;
   });
 
+  (function () {
+    var root = document.documentElement;
+    var offline = document.getElementById('m-offline');
+    var armed = false, away = false, lastY = 0, run = 0;
+    function setAway(v) {
+      if (v && offline && !offline.hidden) v = false;
+      if (v === away) return;
+      away = v;
+      root.classList.toggle('is-chrome-away', v);
+    }
+    function arm() {
+      if (armed) return;
+      armed = true;
+      lastY = scroller.scrollTop;
+      run = 0;
+    }
+    ['touchstart', 'pointerdown', 'wheel', 'keydown'].forEach(function (t) {
+      window.addEventListener(t, arm, { passive: true });
+    });
+    scroller.addEventListener('scroll', function () {
+      var y = scroller.scrollTop;
+      var d = y - lastY;
+      lastY = y;
+      if (!armed) return;
+      if (y < 48 || y + scroller.clientHeight > scroller.scrollHeight - 48) { run = 0; setAway(false); return; }
+      if ((d > 0) !== (run > 0)) run = 0;
+      run += d;
+      if (run > 40) setAway(true);
+      else if (run < -24) setAway(false);
+    }, { passive: true });
+    Array.prototype.forEach.call(document.querySelectorAll('.site-header, .app-bar'), function (el) {
+      el.addEventListener('focusin', function () { setAway(false); });
+    });
+    scroller.addEventListener('click', function (e) {
+      if (!away || e.defaultPrevented) return;
+      var hit = e.target.closest ? e.target.closest('a, button, input, textarea, select, label, summary, [role="button"], [tabindex]') : null;
+      if (hit && hit !== scroller && scroller.contains(hit)) return;
+      setAway(false);
+    });
+    if (window.matchMedia && window.matchMedia('(hover: hover)').matches) {
+      window.addEventListener('mousemove', function (e) {
+        if (away && (e.clientY < 10 || e.clientY > window.innerHeight - 10)) setAway(false);
+      }, { passive: true });
+    }
+  })();
+
   watchCurrent();
   reorderTail();
   activePacks().then(function (packs) {
@@ -384,7 +349,6 @@
       importedContinue(packs);
       return buildDynamic(packs);
     }).then(function (res) {
-      C.release(dyn);
       dyn.innerHTML = '';
       renderDynamic(res);
       if (back) land(back);

@@ -15,6 +15,7 @@
     <script>
       window.MENTRIA_PAGE_LOCALIZED = {{ 'true' if ((locale or pair) and not notFound) else 'false' }};
       window.MENTRIA_EN_ONLY = {{ englishOnlyUrls | dump | safe }};
+      window.MENTRIA_LIBRARY = [{% for tool in tools %}{% if tool.starter === false %}{{ tool.slug | dump | safe }},{% endif %}{% endfor %}];
       window.MENTRIA_LOCALES = [
         {%- for loc in locales -%}
         { code: {{ loc.code | dump | safe }}, prefix: {{ loc.pathPrefix | dump | safe }}, name: {{ loc.nativeName | dump | safe }}, isDefault: {{ loc.isDefault | dump | safe }}, dict: "/assets/i18n/{{ loc.code }}.json?v={{ buildHash }}", palette: "/assets/js/site-palette.{{ loc.code | lower }}.js?v={{ buildHash }}" }{% if not loop.last %},{% endif %}
@@ -29,6 +30,10 @@
       (function () {
         var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
         if (standalone) document.documentElement.classList.add('is-standalone');
+        {% if not deckLayout %}var narrow = window.matchMedia('(max-width: 640px)');
+        var dock = function () { document.documentElement.classList.toggle('has-dock', !!standalone || narrow.matches); };
+        dock();
+        if (narrow.addEventListener) narrow.addEventListener('change', dock);{% endif %}
         var seen = null;
         try { seen = localStorage.getItem('mentria_seen'); } catch (e) {}
         if (seen || standalone) document.documentElement.classList.add('app-chrome');
@@ -363,6 +368,7 @@
 
     <div id="m-dialog" popover="manual" class="m-dialog" role="alertdialog" aria-modal="true" aria-labelledby="m-dialog-msg">
       <p class="m-dialog__msg" id="m-dialog-msg"></p>
+      <label class="m-dialog__check" id="m-dialog-check" hidden><input type="checkbox" id="m-dialog-check-box"><span id="m-dialog-check-text"></span></label>
       <div class="m-dialog__actions">
         <button type="button" class="m-dialog__btn m-dialog__btn--ghost" id="m-dialog-cancel">{{ "common.dialog.cancel" | t }}</button>
         <button type="button" class="m-dialog__btn m-dialog__btn--primary" id="m-dialog-ok">{{ "common.dialog.ok" | t }}</button>

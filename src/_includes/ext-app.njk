@@ -19,6 +19,16 @@
         try {
           if (localStorage.getItem('mentria.store.keyring.vault')) import('/assets/js/mentria-unlock.js').then(function (m) { return m.ready(); }).catch(function () {});
         } catch (e) {}
+        try {
+          var m = window.top === window && location.pathname.match(/\/extensions\/([a-z0-9]+(?:-[a-z0-9]+)*)\/app\/?$/);
+          if (m) {
+            var u = {};
+            try { u = JSON.parse(localStorage.getItem('mentria_tool_usage')) || {}; } catch (_) {}
+            var k = 'ext-' + m[1], e = u[k] || { count: 0, last: 0 };
+            e.count++; e.last = Date.now(); u[k] = e;
+            localStorage.setItem('mentria_tool_usage', JSON.stringify(u));
+          }
+        } catch (e) {}
       })();
     </script>
     {%- if not appPlain %}

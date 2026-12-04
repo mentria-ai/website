@@ -76,7 +76,8 @@ const COPY = {
   permsAdded:    {{ ("tool.extensions.update_perms_added" | t) | dump | safe }},
   permsRemoved:  {{ ("tool.extensions.update_perms_removed" | t) | dump | safe }},
   largeNote:     {{ ("tool.extensions.large_note"     | t) | dump | safe }},
-  confirmRemove: {{ ("tool.extensions.confirm_remove" | t) | dump | safe }},
+  confirmRemove: {{ ("store.remove_keep_confirm" | t) | dump | safe }},
+  eraseCheck:    {{ ("store.erase_check" | t) | dump | safe }},
   installedOk:   {{ ("tool.extensions.installed_ok"   | t) | dump | safe }},
   installedWhere:{{ ("tool.extensions.installed_where" | t) | dump | safe }},
   updatedTo:     {{ ("tool.extensions.updated_to"     | t) | dump | safe }},
@@ -294,8 +295,9 @@ function row(entry) {
     }
   });
   const rem = btn(COPY.btnRemove, async () => {
-    if (!(await window.mentriaConfirm(fmt(COPY.confirmRemove, { name: m.name }), { danger: true, ok: COPY.removeLabel }))) return;
-    X.remove(m.id); render();
+    const ok = await window.mentriaConfirm(fmt(COPY.confirmRemove, { name: m.name }), { danger: true, ok: COPY.removeLabel, check: COPY.eraseCheck });
+    if (!ok) return;
+    X.uninstall(m.id, { erase: !!ok.checked }); render();
   });
   if (X.isApp(entry)) actions.append(toggle, open, rem);
   else actions.append(toggle, open, exp, share, rem);
@@ -589,6 +591,13 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') { render(); }
 });
 window.addEventListener('pageshow', (e) => { if (e.persisted) render(); });
+let renderSoon = 0;
+window.addEventListener('mentria:write', (e) => {
+  const d = (e && e.detail) || {};
+  if (d.ns !== 'ext' || d.key !== 'registry') return;
+  clearTimeout(renderSoon);
+  renderSoon = setTimeout(render, 0);
+});
 
 render();
 </script>

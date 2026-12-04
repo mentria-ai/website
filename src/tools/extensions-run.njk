@@ -18,6 +18,7 @@ eleventyComputed:
   <p class="xr__error" id="xr-error" hidden></p>
   <span class="terminal-frame__access" id="xr-access" hidden>{{ "store.full_access_badge" | t }}</span>
   <p class="xr__missing" id="xr-gone" role="status" hidden><span id="xr-gone-text"></span> <a id="xr-gone-link" href="{{ locale.pathPrefix }}/tools/extensions/"></a></p>
+  <p class="xr__missing xr__adding" id="xr-adding" role="status" hidden></p>
   <p class="xr__missing" id="xr-disabled" hidden>{{ "tool.extensions.run_disabled" | t }} <a href="{{ locale.pathPrefix }}/tools/extensions/">{{ "tool.extensions.run_manager_link" | t }}</a></p>
   <iframe class="xr__frame" id="xr-frame" title="{{ 'tools.extensions.title' | t }}" allow="bluetooth; usb; serial; camera; microphone; fullscreen; gamepad; accelerometer; gyroscope; autoplay"></iframe>
 </section>
@@ -29,9 +30,11 @@ eleventyComputed:
 <script>
   window.XR_COPY = {
     gone: {{ ("tool.extensions.run_gone" | t) | dump | safe }},
-    removed: {{ ("store.removed" | t) | dump | safe }},
+    removed: {{ ("store.removed_plain" | t) | dump | safe }},
     storeLink: {{ ("tool.extensions.run_store_link" | t) | dump | safe }},
-    manageLink: {{ ("store.manage_link" | t) | dump | safe }}
+    manageLink: {{ ("store.manage_link" | t) | dump | safe }},
+    installing: {{ ("store.installing" | t) | dump | safe }},
+    added: {{ ("home.launcher.added" | t) | dump | safe }}
   };
 </script>
 <script type="module">
@@ -40,10 +43,13 @@ const H = await import('/assets/js/mentria-ext-host.js');
 const root = document.querySelector('.xr');
 const params = new URLSearchParams(location.search);
 const id = params.get('id') || '';
-const entry = X.getEntry(id);
-const frame = document.getElementById('xr-frame');
+let frame = document.getElementById('xr-frame');
+const frameModel = frame.cloneNode(false);
 const errEl = document.getElementById('xr-error');
 const accessEl = document.getElementById('xr-access');
+const goneEl = document.getElementById('xr-gone');
+const disabledEl = document.getElementById('xr-disabled');
+const addingEl = document.getElementById('xr-adding');
 let prefix = root.dataset.prefix || '';
 let gallery = {};
 try { gallery = JSON.parse(document.getElementById('xr-gallery').textContent) || {}; } catch (_) {}
@@ -72,7 +78,7 @@ function showAccess(on) {
   accessEl.hidden = !on;
 }
 
-async function verified(app) {
+async function verified(app, entry) {
   if (app) return true;
   let now = entry;
   try { now = (await X.checkSource(id, published)) || entry; } catch (_) {}
@@ -83,7 +89,7 @@ let goneState = null;
 function renderGone() {
   if (!goneState) return;
   const C = window.XR_COPY || {};
-  const text = goneState.removed ? tr('store.removed', C.removed) : tr('tool.extensions.run_gone', C.gone);
+  const text = goneState.removed ? tr('store.removed_plain', C.removed) : tr('tool.extensions.run_gone', C.gone);
   document.getElementById('xr-gone-text').textContent = String(text || '').split('{name}').join(goneState.name);
   const link = document.getElementById('xr-gone-link');
   if (listed) {
@@ -93,7 +99,7 @@ function renderGone() {
     link.href = prefix + '/tools/extensions/';
     link.textContent = tr('store.manage_link', C.manageLink);
   }
-  document.getElementById('xr-gone').hidden = false;
+  goneEl.hidden = false;
 }
 
 function showGone(name, removed) {
@@ -102,10 +108,14 @@ function showGone(name, removed) {
   setFilename(goneState.name);
 }
 
+let disabledName = null;
 function showDisabled(name) {
-  const miss = document.getElementById('xr-disabled');
-  if (name) miss.prepend(name + ': ');
-  miss.hidden = false;
+  if (name && !disabledName) {
+    disabledName = document.createTextNode('');
+    disabledEl.prepend(disabledName);
+  }
+  if (disabledName) disabledName.textContent = name ? name + ': ' : '';
+  disabledEl.hidden = false;
   setFilename(name);
 }
 
@@ -128,25 +138,66 @@ function takeHashArgs() {
   return { cmd, args };
 }
 
-const app = entry && X.isApp(entry);
-const source = entry && entry.enabled && !app ? X.getSource(id) : null;
-if (!entry || !entry.enabled || (!app && !source)) {
-  if (entry && !entry.enabled) showDisabled(entry.manifest.name);
-  else showGone(entry ? entry.manifest.name : '', false);
-  frame.remove();
-} else {
+async function addFromCatalog() {
+  if (!listed || !navigator.onLine) return false;
+  const C = window.XR_COPY || {};
+  const shown = (p) => {
+    addingEl.textContent = String(tr('store.installing', C.installing) || '').replace('{pct}', String(Math.round(p * 100)));
+    addingEl.hidden = false;
+  };
+  setFilename(listed);
+  shown(0);
+  try {
+    await X.addFromCatalog(id, own(hashes, id) ? own(hashes, id).sha256 : '', { extra: [prefix + '/extensions/' + id + '/'], onProgress: shown });
+    return true;
+  } catch (_) {
+    return false;
+  } finally {
+    addingEl.hidden = true;
+  }
+}
+
+let running = false;
+let booting = false;
+let mount = null;
+let title = '';
+let currentName = '';
+
+async function boot(first) {
+  booting = true;
+  let entry = X.getEntry(id);
+  let added = false;
+  if (!entry && first && await addFromCatalog()) {
+    entry = X.getEntry(id);
+    added = !!entry;
+  }
+  const app = entry && X.isApp(entry);
+  const source = entry && entry.enabled && !app ? X.getSource(id) : null;
+  if (!entry || !entry.enabled || (!app && !source)) {
+    if (entry && !entry.enabled) showDisabled(entry.manifest.name);
+    else showGone(entry ? entry.manifest.name : '', false);
+    frame.remove();
+    booting = false;
+    return;
+  }
+  goneEl.hidden = true;
+  disabledEl.hidden = true;
+  if (!frame.isConnected) {
+    frame = frameModel.cloneNode(false);
+    root.appendChild(frame);
+  }
   const m = entry.manifest;
   const filename = document.querySelector('.terminal-frame__filename');
   if (filename) filename.textContent = m.icon && !/^data:/.test(m.icon) ? m.icon + ' ' + m.name : m.name;
-  const title = m.name + ' · Mentria';
+  currentName = m.name;
+  title = m.name + ' · Mentria';
   document.title = title;
   const xrH1 = document.getElementById('xr-h1');
   if (xrH1) xrH1.textContent = m.name;
   frame.title = m.name;
-  if (app) root.classList.add('xr--app');
-  document.addEventListener('mentria:localechange', () => { document.title = title; });
-  showAccess(!(await verified(app)));
-  const mount = (args) => H.mountExtension(frame, {
+  root.classList.toggle('xr--app', !!app);
+  showAccess(!(await verified(app, entry)));
+  mount = (args) => H.mountExtension(frame, {
     manifest: m,
     source,
     get prefix() { return prefix; },
@@ -156,43 +207,52 @@ if (!entry || !entry.enabled || (!app && !source)) {
     onClose: () => { location.href = prefix + '/'; }
   });
   mount(takeHashArgs());
-  let running = true;
-  const stop = (removed) => {
-    if (!running) return;
-    running = false;
-    frame.remove();
-    errEl.hidden = true;
-    showAccess(false);
-    if (removed) {
-      showGone(m.name, true);
-      setTimeout(() => { try { if (!X.getEntry(id)) X.clearData(id); } catch (_) {} }, 0);
-    } else {
-      showDisabled(m.name);
-    }
-  };
-  const check = () => {
-    if (!running) return;
-    let now = null;
-    try { now = X.getEntry(id); } catch (_) { return; }
+  running = true;
+  booting = false;
+  if (added && window.MentriaUI && window.MentriaUI.undoToast) {
+    window.MentriaUI.undoToast(tr('home.launcher.added', (window.XR_COPY || {}).added), () => { X.uninstall(id); });
+  }
+  if (app) setTimeout(() => { if (running && navigator.onLine) X.ensureAppPages(id).catch(() => {}); }, 4000);
+}
+
+function stop(removed) {
+  if (!running) return;
+  running = false;
+  frame.remove();
+  errEl.hidden = true;
+  showAccess(false);
+  if (removed) showGone(currentName, true);
+  else showDisabled(currentName);
+}
+
+function check() {
+  if (booting) return;
+  let now = null;
+  try { now = X.getEntry(id); } catch (_) { return; }
+  if (running) {
     if (!now) stop(true);
     else if (!now.enabled) stop(false);
-  };
-  window.addEventListener('storage', (e) => { if (e.key === null || e.key === 'mentria.store.ext.registry') check(); });
-  window.addEventListener('mentria:write', (e) => { const d = (e && e.detail) || {}; if (d.ns === 'ext' && d.key === 'registry') check(); });
-  window.addEventListener('pageshow', (e) => { if (e.persisted) check(); });
-  if (app) setTimeout(() => { if (running && navigator.onLine) X.ensureAppPages(id).catch(() => {}); }, 4000);
-  window.addEventListener('hashchange', () => {
-    if (!running) return;
-    const next = takeHashArgs();
-    if (!next) return;
-    let taken = false;
-    try {
-      const w = frame.contentWindow;
-      if (w) taken = !w.dispatchEvent(new w.CustomEvent('mentria:command', { detail: { cmd: next.cmd, args: next.args }, cancelable: true }));
-    } catch (_) { taken = false; }
-    if (!taken) mount(next);
-  });
+  } else if (now && now.enabled) {
+    boot(false);
+  }
 }
+
+document.addEventListener('mentria:localechange', () => { if (title) document.title = title; });
+window.addEventListener('storage', (e) => { if (e.key === null || e.key === 'mentria.store.ext.registry') check(); });
+window.addEventListener('mentria:write', (e) => { const d = (e && e.detail) || {}; if (d.ns === 'ext' && d.key === 'registry') check(); });
+window.addEventListener('pageshow', (e) => { if (e.persisted) check(); });
+window.addEventListener('hashchange', () => {
+  if (!running) return;
+  const next = takeHashArgs();
+  if (!next) return;
+  let taken = false;
+  try {
+    const w = frame.contentWindow;
+    if (w) taken = !w.dispatchEvent(new w.CustomEvent('mentria:command', { detail: { cmd: next.cmd, args: next.args }, cancelable: true }));
+  } catch (_) { taken = false; }
+  if (!taken) mount(next);
+});
+await boot(true);
 </script>
 
 <style>
@@ -204,6 +264,7 @@ if (!entry || !entry.enabled || (!app && !source)) {
 }
 .xr__error, .xr__missing { font-family: var(--font-mono); font-size: 0.8rem; color: var(--syn-pink, #f472b6); padding: 0.6rem 0.8rem; margin: 0; }
 .xr__missing a { color: var(--accent, #6ef3c5); text-decoration: underline; text-underline-offset: 2px; }
+.xr__adding { color: var(--term-muted); font-variant-numeric: tabular-nums; }
 .xr__error[hidden], .xr__missing[hidden] { display: none; }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 540px) {
   .terminal-frame:has(.xr--app) { position: fixed; inset: 0; z-index: 9000; margin: 0; max-width: none; border: 0; border-radius: 0; }

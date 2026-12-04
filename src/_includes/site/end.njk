@@ -350,6 +350,9 @@ try {
         var msgEl = document.getElementById('m-dialog-msg');
         var okBtn = document.getElementById('m-dialog-ok');
         var cancelBtn = document.getElementById('m-dialog-cancel');
+        var checkRow = document.getElementById('m-dialog-check');
+        var checkBox = document.getElementById('m-dialog-check-box');
+        var checkText = document.getElementById('m-dialog-check-text');
         var okLabel = {{ ("common.dialog.ok" | t) | dump | safe }};
         window.MentriaUICopy = { undo: {{ ("common.undo" | t) | dump | safe }}, sendTo: {{ ("common.send_to" | t) | dump | safe }}, sendLabel: {{ ("common.send_to_label" | t) | dump | safe }}, sendNamed: {{ ("common.send_named" | t) | dump | safe }}, sendFailed: {{ ("common.send_failed" | t) | dump | safe }}, windowLabel: {{ ("common.window.label" | t) | dump | safe }}, windowClose: {{ ("common.close_tool" | t) | dump | safe }}, windowCloseHint: {{ ("common.window.close_hint" | t) | dump | safe }}, windowMinimize: {{ ("common.window.minimize" | t) | dump | safe }}, windowMinimizeHint: {{ ("common.window.minimize_hint" | t) | dump | safe }}, windowFull: {{ ("common.window.fullscreen" | t) | dump | safe }}, windowFullHint: {{ ("common.window.fullscreen_hint" | t) | dump | safe }}, windowExitFull: {{ ("common.window.exit_fullscreen" | t) | dump | safe }}, windowExitFullHint: {{ ("common.window.exit_fullscreen_hint" | t) | dump | safe }}, windowCancel: {{ ("common.dialog.cancel" | t) | dump | safe }} };
         var confirmLabel = {{ ("common.dialog.confirm" | t) | dump | safe }};
@@ -384,16 +387,17 @@ try {
         function trapKey(e) {
           if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); settle(false); return; }
           if (e.key !== 'Tab') return;
-          var focusables = [okBtn, cancelBtn].filter(function (b) { return !b.hidden; });
+          var focusables = [checkRow && !checkRow.hidden ? checkBox : null, cancelBtn, okBtn].filter(function (b) { return b && !b.hidden; });
           if (!focusables.length) return;
-          var first = focusables[focusables.length - 1];
-          var last = focusables[0];
+          var first = focusables[0];
+          var last = focusables[focusables.length - 1];
           if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
           else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
           else if (!dlg.contains(document.activeElement)) { e.preventDefault(); safeBtn.focus(); }
         }
         function settle(result) {
           var r = resolver; resolver = null;
+          if (result && checkRow && !checkRow.hidden) result = { checked: !!checkBox.checked };
           current = null;
           if (backHandle) { backHandle.release(); backHandle = null; }
           if (isShown()) conceal();
@@ -418,6 +422,12 @@ try {
           okBtn.textContent = okText(item);
           setCancel(item.mode === 'confirm' && item.opts && typeof item.opts.cancel === 'string' ? item.opts.cancel : '');
           safeBtn = (item.mode === 'confirm' && item.opts && item.opts.danger) ? cancelBtn : okBtn;
+          if (checkRow) {
+            var check = item.mode === 'confirm' && item.opts && typeof item.opts.check === 'string' ? item.opts.check : '';
+            checkText.textContent = check;
+            checkBox.checked = false;
+            checkRow.hidden = !check;
+          }
           reveal();
           document.addEventListener('keydown', trapKey, true);
           backHandle = (window.MentriaUI && window.MentriaUI.backDismiss)
@@ -569,7 +579,7 @@ try {
             var rv = body.querySelectorAll('.reveal');
             for (var i = 0; i < rv.length; i++) rv[i].classList.add('revealed');
             ['/assets/js/tool-launcher.js?v={{ buildHash }}', '/assets/js/mentria-ext-launch.js?v={{ buildHash }}'].forEach(function (src) {
-              var s = document.createElement('script'); s.src = src; s.defer = true; document.body.appendChild(s);
+              var s = document.createElement('script'); s.src = src; s.async = false; document.body.appendChild(s);
             });
           }).catch(function () { built = null; });
           return built;
@@ -788,13 +798,26 @@ try {
         try {
           var p = location.pathname, locs = window.MENTRIA_LOCALES || [];
           for (var i = 0; i < locs.length; i++) { var pre = locs[i].prefix; if (pre && p.indexOf(pre + '/') === 0) { p = p.slice(pre.length); break; } }
-          var m = p.match(/^\/tools\/([^/]+)\/?$/);
-          if (!m) return;
+          var slug = null, ext = false, m;
+          if (/^\/tools\/extensions\/run\/?$/.test(p)) {
+            var q = new URLSearchParams(location.search).get('id') || '';
+            if (/^[a-z0-9]+(-[a-z0-9]+)*$/.test(q)) { slug = 'ext-' + q; ext = true; }
+          } else if ((m = p.match(/^\/tools\/([^/]+)\/?$/))) {
+            slug = m[1];
+          } else if ((m = p.match(/^\/extensions\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/))) {
+            slug = 'ext-' + m[1]; ext = true;
+          }
+          if (!slug) return;
           var KEY = 'mentria_tool_usage', u = {};
           try { u = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) {}
-          var e = u[m[1]] || { count: 0, last: 0 };
-          e.count++; e.last = Date.now(); u[m[1]] = e;
+          var e = u[slug] || { count: 0, last: 0 };
+          e.count++; e.last = Date.now(); u[slug] = e;
           localStorage.setItem(KEY, JSON.stringify(u));
+          var A = window.MentriaApps;
+          if (!ext && A && !A.has(slug)) {
+            var undo = A.add(slug);
+            if (window.MentriaUI && window.MentriaUI.undoToast) window.MentriaUI.undoToast({{ ("home.launcher.added" | t) | dump | safe }}, undo);
+          }
         } catch (_) {}
       })();
 } catch (e) { console.error(e); }

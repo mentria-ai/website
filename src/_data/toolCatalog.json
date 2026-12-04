@@ -86,7 +86,7 @@
     "group": "Dev"
   },
   {
-    "slug": "json-formatter",
+    "slug": "json-formatter", "starter": false,
     "title": "JSON Formatter & Validator",
     "summary": "JSON formatter and validator in the browser: pretty-print, minify or sort keys, with the exact line and column for every error, a collapsible tree that copies paths like $.items[3].name, and big numbers kept digit for digit. Runs on-device, so your JSON isn't uploaded.",
     "category": "Developer",
@@ -109,7 +109,7 @@
     "added": "2026-09-24"
   },
   {
-    "slug": "exif",
+    "slug": "exif", "starter": false,
     "title": "EXIF Inspector",
     "summary": "See the metadata hiding in a photo — camera, timestamps, GPS position — and download a byte-identical clean copy with it all stripped. Your photos aren't uploaded.",
     "category": "Security",
@@ -164,7 +164,7 @@
     "offline": "model"
   },
   {
-    "slug": "model-mirror",
+    "slug": "model-mirror", "starter": false,
     "title": "Model Mirror",
     "summary": "Keep a tab open and your browser helps deliver Mentria's on-device models peer-to-peer to other visitors — official download as fallback.",
     "category": "AI",
@@ -172,7 +172,7 @@
     "offline": "model"
   },
   {
-    "slug": "quote",
+    "slug": "quote", "starter": false,
     "title": "Motivational Quote",
     "summary": "AI-generated original motivational quotes. Runs locally in your browser.",
     "category": "AI",
@@ -180,7 +180,7 @@
     "offline": "model"
   },
   {
-    "slug": "radio",
+    "slug": "radio", "starter": false,
     "title": "Infinite Radio",
     "summary": "AI-generated epic cinematic music streaming infinitely. Learns your taste on your device.",
     "category": "AI",
@@ -188,7 +188,7 @@
     "offline": "network"
   },
   {
-    "slug": "invoice",
+    "slug": "invoice", "starter": false,
     "title": "Invoice Generator",
     "summary": "Build clean, single-page invoices in your browser. Auto-saves, prints to A4, exports/imports JSON. Your invoices stay private.",
     "category": "Utility",

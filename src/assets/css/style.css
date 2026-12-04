@@ -521,8 +521,13 @@ html.is-standalone .app-bar ~ .m-mini-dock { --mini-base: calc(var(--app-bar-h, 
 .launcher__cat--create { --cat: var(--syn-purple); }
 .launcher__cat--dev { --cat: var(--syn-amber); }
 .launcher__cat--everyday { --cat: var(--syn-green); }
-.launcher__cat--extensions, .launcher__cat--store { --cat: var(--accent); }
-.launcher:not(.is-searching) .launcher__cat--store { display: none; }
+.launcher__cat--extensions { --cat: var(--accent); }
+.launcher__all { margin: 1.1rem 0 0; text-align: right; font-family: var(--font-mono); font-size: 0.75rem; }
+.launcher__all a { color: var(--accent); text-decoration: none; }
+.launcher__all a::after { content: ' \2192'; }
+.launcher__all a:hover, .launcher__all a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.launch-slot.is-busy .launch-tile { opacity: 0.45; }
+.launch-slot.is-busy .launch-edit { cursor: progress; }
 .launch-tile[data-group="Extensions"] { --cat: var(--accent); }
 .launch-tile__icon--ext { font-size: 40px; line-height: 1; }
 .launch-tile__icon--ext img { width: 48px; height: 48px; border-radius: 10px; }
@@ -780,6 +785,26 @@ html.is-standalone .app-bar ~ .m-mini-dock { --mini-base: calc(var(--app-bar-h, 
   color: var(--term-fg);
   white-space: pre-wrap;
 }
+.m-dialog__check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--term-muted);
+  cursor: pointer;
+}
+.m-dialog__check[hidden] { display: none; }
+.m-dialog__check input {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--syn-pink);
+  cursor: pointer;
+}
+.m-dialog__check input:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
 .m-dialog__actions {
   display: flex;
   justify-content: flex-end;

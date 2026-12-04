@@ -5,15 +5,22 @@
 
   var palette = window.MENTRIA_PALETTE_DATA || {};
   var prefix = (typeof palette.prefix === 'string') ? palette.prefix : '';
+  var L = window.MentriaLauncher || null;
+  var manage = document.getElementById('launcher-manage');
+  var moreGrid = document.getElementById('launcher-more-row');
   var hiddenStore = {};
   var hashes = {};
   var earlierHashes = {};
   try { hashes = JSON.parse(document.getElementById('launcher-ext-hashes').textContent) || {}; } catch (_) { hashes = {}; }
   try { earlierHashes = JSON.parse(document.getElementById('launcher-ext-history').textContent) || {}; } catch (_) { earlierHashes = {}; }
 
+  function own(map, id) {
+    return Object.prototype.hasOwnProperty.call(map, id) ? map[id] : null;
+  }
+
   function published(id) {
-    var h = Object.prototype.hasOwnProperty.call(hashes, id) ? hashes[id] : null;
-    var earlier = Object.prototype.hasOwnProperty.call(earlierHashes, id) && Array.isArray(earlierHashes[id]) ? earlierHashes[id] : [];
+    var h = own(hashes, id);
+    var earlier = Array.isArray(own(earlierHashes, id)) ? own(earlierHashes, id) : [];
     return (h && typeof h.sha256 === 'string' ? [h.sha256] : []).concat(earlier);
   }
 
@@ -22,8 +29,16 @@
     return (i18n && i18n.t && i18n.t('store.full_access_badge')) || pages.getAttribute('data-label-access') || 'full access';
   }
 
+  function label(name) {
+    return (manage && manage.getAttribute('data-label-' + name)) || '';
+  }
+
   function escapeSlug(id) {
     return (window.CSS && CSS.escape) ? CSS.escape(id) : id.replace(/[^a-z0-9-]/g, '');
+  }
+
+  function boxOf(tile) {
+    return tile.parentNode && tile.parentNode.classList.contains('launch-slot') ? tile.parentNode : tile;
   }
 
   function recount(section) {
@@ -31,48 +46,111 @@
     if (count) count.textContent = String(section.querySelectorAll('.launch-tile').length);
   }
 
+  function undoBar(msg, undo) {
+    var UI = window.MentriaUI;
+    if (UI && UI.undoToast) UI.undoToast(msg, undo);
+  }
+
+  function failText(e) {
+    var blocked = false;
+    try { blocked = !window.localStorage || window.MentriaStore.status() === 'blocked'; } catch (_) { blocked = true; }
+    if (blocked || (e && e.name === 'SecurityError') || (e && e.code === 'storage-blocked')) return label('ext-blocked');
+    if (e && (e.name === 'QuotaExceededError' || e.code === 'storage-full')) return label('ext-full');
+    if (e && e.code === 'mismatch') return label('ext-mismatch');
+    return label('ext-failed');
+  }
+
+  var storeTiles = Array.prototype.slice.call(pages.querySelectorAll('.launch-tile[data-store]'));
+  storeTiles.forEach(function (tile, i) { tile.setAttribute('data-order', String(i)); });
+
+  function storeBox(id) {
+    var tile = pages.querySelector('.launch-tile[data-store="' + escapeSlug(id) + '"]');
+    return tile ? boxOf(tile) : null;
+  }
+
   function restoreStoreTiles(keep) {
     Object.keys(hiddenStore).forEach(function (id) {
       if (keep.indexOf(id) !== -1) return;
       var spot = hiddenStore[id];
       delete hiddenStore[id];
-      if (!spot.parent.isConnected) return;
-      spot.parent.insertBefore(spot.tile, spot.next && spot.next.parentNode === spot.parent ? spot.next : null);
-      recount(spot.parent.closest('.launcher__cat'));
+      var grid = spot.parent.isConnected ? spot.parent : moreGrid;
+      if (!grid) return;
+      var order = Number(spot.tile.getAttribute('data-order'));
+      var next = null;
+      var listed = grid.querySelectorAll('.launch-tile[data-store]');
+      for (var i = 0; i < listed.length; i++) {
+        if (Number(listed[i].getAttribute('data-order')) > order) { next = boxOf(listed[i]); break; }
+      }
+      grid.insertBefore(spot.box, next);
     });
   }
 
+  function hideStoreTile(id) {
+    if (hiddenStore[id]) return;
+    var box = storeBox(id);
+    if (!box || !box.parentNode) return;
+    var tile = box.querySelector('.launch-tile') || box;
+    hiddenStore[id] = { box: box, tile: tile, parent: box.parentNode };
+    box.parentNode.removeChild(box);
+  }
+
+  function addExtension(X, id, box) {
+    var entry = null;
+    try { entry = X.getEntry(id); } catch (_) {}
+    if (entry) {
+      if (entry.enabled) return;
+      X.setEnabled(id, true);
+      undoBar(label('added'), function () { X.setEnabled(id, false); });
+      return;
+    }
+    var edit = box.querySelector('.launch-edit');
+    if (box.classList.contains('is-busy')) return;
+    box.classList.add('is-busy');
+    if (edit) edit.disabled = true;
+    var h = own(hashes, id);
+    X.addFromCatalog(id, h && h.sha256 ? h.sha256 : '', { extra: [prefix + '/extensions/' + id + '/'] }).then(function () {
+      undoBar(label('added'), function () { X.uninstall(id); });
+    }, function (e) {
+      var UI = window.MentriaUI;
+      var msg = failText(e);
+      if (UI && UI.toast && msg) UI.toast(msg, { duration: 6000 });
+    }).then(function () {
+      box.classList.remove('is-busy');
+      if (edit) edit.disabled = false;
+    });
+  }
+
+  function removeExtension(X, id, name) {
+    var undo = null;
+    try { undo = X.uninstall(id); } catch (_) { undo = null; }
+    if (!undo) return;
+    undoBar(label('removed').replace('{name}', name), function () { undo(); });
+  }
+
   function render(X) {
-    var entries = [];
-    try { entries = X.getRegistry().filter(function (e) { return e.enabled; }); } catch (_) { entries = []; }
-    var withTool = entries.filter(function (e) { return e.manifest.mounts && e.manifest.mounts.tool; });
+    var registry = [];
+    try { registry = X.getRegistry(); } catch (_) { registry = []; }
+    var withTool = registry.filter(function (e) { return e.enabled && e.manifest.mounts && e.manifest.mounts.tool; });
     var old = pages.querySelector('.launcher__cat--extensions');
     if (old) old.remove();
     restoreStoreTiles(withTool.map(function (e) { return e.manifest.id; }));
-    if (!withTool.length) return;
+    withTool.forEach(function (e) { hideStoreTile(e.manifest.id); });
+    recount(moreGrid && moreGrid.closest('.launcher__cat'));
+    if (!withTool.length) { if (L) L.refresh(); return; }
     var section = document.createElement('section');
     section.className = 'launcher__cat launcher__cat--extensions';
     section.setAttribute('data-group', 'Extensions');
-    var label = document.createElement('h2');
-    label.className = 'launcher__label';
+    var heading = document.createElement('h2');
+    heading.className = 'launcher__label';
     var i18n = window.MentriaI18n;
-    label.textContent = (i18n && i18n.t && i18n.t('home.launcher.extensions')) || 'Extensions';
+    heading.textContent = (i18n && i18n.t && i18n.t('home.launcher.extensions')) || 'Extensions';
     var grid = document.createElement('div');
     grid.className = 'launcher__grid';
     withTool.forEach(function (e) {
       var m = e.manifest;
-      var slugSel = escapeSlug(m.id);
-      if (document.querySelector('.launcher .launch-tile[data-slug="' + slugSel + '"]')) return;
-      var listed = pages.querySelector('.launch-tile[data-store="' + slugSel + '"]');
-      if (listed) {
-        hiddenStore[m.id] = { tile: listed, parent: listed.parentNode, next: listed.nextSibling };
-        var storeCat = listed.closest('.launcher__cat');
-        listed.remove();
-        recount(storeCat);
-      }
       var a = document.createElement('a');
       a.className = 'launch-tile';
-      a.setAttribute('data-slug', m.id);
+      a.setAttribute('data-slug', 'ext-' + m.id);
       a.setAttribute('data-group', 'Extensions');
       a.setAttribute('data-search', m.name + ' ' + (m.description || '') + ' extension');
       a.href = prefix + '/tools/extensions/run/?id=' + encodeURIComponent(m.id);
@@ -99,21 +177,30 @@
         a.appendChild(access);
       }
       grid.appendChild(a);
+      if (L) L.adopt(a, { pin: true, add: false, edit: function () { removeExtension(X, m.id, m.name); } });
     });
-    if (!grid.children.length) return;
     var head = document.createElement('div');
     head.className = 'launcher__head';
     var count = document.createElement('span');
     count.className = 'launcher__count';
-    count.textContent = String(grid.children.length);
-    head.appendChild(label);
+    count.textContent = String(withTool.length);
+    head.appendChild(heading);
     head.appendChild(count);
     section.appendChild(head);
     section.appendChild(grid);
-    pages.appendChild(section);
+    var more = moreGrid ? moreGrid.closest('.launcher__cat') : null;
+    if (more && more.parentNode === pages) pages.insertBefore(section, more);
+    else pages.appendChild(section);
+    if (L) L.refresh();
   }
 
   import('/assets/js/mentria-extensions.js').then(function (X) {
+    if (L) {
+      storeTiles.forEach(function (tile) {
+        var id = tile.getAttribute('data-store');
+        L.adopt(tile, { pin: false, add: true, edit: function (box) { addExtension(X, id, box); } });
+      });
+    }
     var timer = 0;
     var checked = {};
     var ready = false;

@@ -46,17 +46,12 @@
       </div>
     </section>
     {%- endfor %}
-    <section class="launcher__cat launcher__cat--more" data-group="More" hidden>
-      <div class="launcher__head"><h2 class="launcher__label">{{ "home.launcher.more" | t }}</h2><span class="launcher__count">0</span></div>
-      <div class="launcher__grid" id="launcher-more-row"></div>
-    </section>
-    {%- if extensions.length %}
     {%- set kindLabel = "store.kind" | traw %}
     {%- set gamesLabel = "home.launcher.games" | traw %}
     {%- set gameLabel = "category.Game" | traw %}
-    <section class="launcher__cat launcher__cat--store" data-group="Store">
-      <div class="launcher__head"><h2 class="launcher__label">{{ "tool.ext_gallery.title" | t }}</h2><span class="launcher__count">{{ extensions | length }}</span></div>
-      <div class="launcher__grid">
+    <section class="launcher__cat launcher__cat--more" data-group="More"{% if not extensions.length %} hidden{% endif %}>
+      <div class="launcher__head"><h2 class="launcher__label">{{ "home.launcher.more" | t }}</h2><span class="launcher__count">{{ extensions | length }}</span></div>
+      <div class="launcher__grid" id="launcher-more-row">
         {%- for e in extensions %}
         {%- set isGame = e.schemaCategory == "GameApplication" %}
         <a class="launch-tile" data-slug="ext-{{ e.id }}" data-store="{{ e.id }}" data-group="Extensions"
@@ -68,8 +63,10 @@
         </a>
         {%- endfor %}
       </div>
+      {%- if extensions.length %}
+      <p class="launcher__all"><a href="{{ '/extensions/' | localeUrl(lang) }}">{{ "store.all_link" | t }}</a></p>
+      {%- endif %}
     </section>
-    {%- endif %}
   </div>
   <p class="launcher__nomatch" id="launcher-nomatch" hidden data-label="{{ 'tools_page.no_match' | t }}"></p>
   <div class="launcher__manage" id="launcher-manage" hidden
@@ -78,7 +75,11 @@
        data-label-remove="{{ 'home.launcher.remove_action' | t }}"
        data-label-add="{{ 'home.launcher.add_action' | t }}"
        data-label-added="{{ 'home.launcher.added' | t }}"
-       data-label-removed="{{ 'home.launcher.removed' | t }}">
+       data-label-removed="{{ 'home.launcher.removed' | t }}"
+       data-label-ext-failed="{{ 'store.install_failed' | t }}"
+       data-label-ext-full="{{ 'store.install_full' | t }}"
+       data-label-ext-blocked="{{ 'store.install_blocked' | t }}"
+       data-label-ext-mismatch="{{ 'tool.extensions.err_mismatch' | t }}">
     <button type="button" class="launcher__manage-btn" aria-pressed="false">{{ "home.launcher.manage" | t }}</button>
   </div>
   <div class="launcher__widgets" id="launcher-widgets" hidden

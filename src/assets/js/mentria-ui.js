@@ -930,3 +930,55 @@
     sizeLabel: sizeLabel
   });
 })();
+
+(function () {
+  'use strict';
+  var S = window.MentriaStore;
+  var LIB = window.MENTRIA_LIBRARY || [];
+  function arr(key) { var v = S ? S.get('ui', key) : null; return Array.isArray(v) ? v.slice() : []; }
+  function put(key, v) { if (S) S.set('ui', key, v); }
+  function emit() { try { document.dispatchEvent(new CustomEvent('mentria:toolschange')); } catch (_) {} }
+  function isLibrary(slug) { return LIB.indexOf(slug) !== -1; }
+  function has(slug) {
+    if (arr('added_tools').indexOf(slug) !== -1) return true;
+    return !isLibrary(slug) && arr('removed_tools').indexOf(slug) === -1;
+  }
+  function snapshot() { return { added: arr('added_tools'), removed: arr('removed_tools'), pins: arr('pinned_tools') }; }
+  function restore(b) { put('added_tools', b.added); put('removed_tools', b.removed); put('pinned_tools', b.pins); emit(); }
+  function add(slug) {
+    var before = snapshot();
+    var added = before.added.slice();
+    if (isLibrary(slug) && added.indexOf(slug) === -1) added.push(slug);
+    put('added_tools', added);
+    put('removed_tools', before.removed.filter(function (x) { return x !== slug; }));
+    emit();
+    return function () { restore(before); };
+  }
+  function remove(slug) {
+    var before = snapshot();
+    var removed = before.removed.slice();
+    if (!isLibrary(slug) && removed.indexOf(slug) === -1) removed.push(slug);
+    put('removed_tools', removed);
+    put('added_tools', before.added.filter(function (x) { return x !== slug; }));
+    put('pinned_tools', before.pins.filter(function (x) { return x !== slug; }));
+    emit();
+    return function () { restore(before); };
+  }
+  function migrate() {
+    if (!S || !LIB.length || S.get('ui', 'tools_set') === 1) return;
+    var usage = {};
+    try { usage = JSON.parse(localStorage.getItem('mentria_tool_usage')) || {}; } catch (_) {}
+    var pins = arr('pinned_tools'), added = arr('added_tools'), saved = [];
+    try { saved = S.list('tools') || []; } catch (_) {}
+    LIB.forEach(function (slug) {
+      var own = [];
+      try { own = S.list(slug.replace(/-/g, '_')) || []; } catch (_) {}
+      var data = own.length > 0 || saved.some(function (k) { return k === slug || k.indexOf(slug + '.') === 0 || k.indexOf(slug + '_') === 0 || k.indexOf(slug.replace(/-/g, '_')) === 0; });
+      if ((usage[slug] || pins.indexOf(slug) !== -1 || data) && added.indexOf(slug) === -1) added.push(slug);
+    });
+    if (added.length) put('added_tools', added);
+    S.set('ui', 'tools_set', 1);
+  }
+  migrate();
+  window.MentriaApps = { has: has, add: add, remove: remove, isLibrary: isLibrary };
+})();

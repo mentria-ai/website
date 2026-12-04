@@ -85,12 +85,85 @@
     document.addEventListener('mentria:localechange', renderPinned);
   }
 
+  var Apps = window.MentriaApps;
+  var moreGrid = document.getElementById('launcher-more-row');
+  var manage = document.getElementById('launcher-manage');
+  var manageBtn = manage ? manage.querySelector('.launcher__manage-btn') : null;
+  var homes = [];
+  function boxOf(tile) {
+    return tile.parentNode && tile.parentNode.classList.contains('launch-slot') ? tile.parentNode : tile;
+  }
+  function placeTiles() {
+    homes.forEach(function (h) {
+      var box = boxOf(h.tile);
+      var want = Apps.has(h.slug) ? h.grid : moreGrid;
+      if (box.parentNode === want) return;
+      var next = null;
+      for (var k = 0; k < homes.length; k++) {
+        if (homes[k].i > h.i && boxOf(homes[k].tile).parentNode === want) { next = boxOf(homes[k].tile); break; }
+      }
+      want.insertBefore(box, next);
+    });
+  }
+  function editLabel(h, on) {
+    var tpl = manage.getAttribute(on ? 'data-label-remove' : 'data-label-add') || '';
+    return tpl.replace('{name}', h.tile.getAttribute('data-name') || tileName(h.tile));
+  }
+  function syncEdits() {
+    homes.forEach(function (h) {
+      if (!h.edit) return;
+      var on = Apps.has(h.slug);
+      h.edit.textContent = on ? '\u2212' : '+';
+      h.edit.classList.toggle('is-add', !on);
+      h.edit.setAttribute('aria-label', editLabel(h, on));
+    });
+  }
+  if (Apps && moreGrid && manage && manageBtn && pinnedBand && window.MentriaStore) {
+    pages.querySelectorAll('.launcher__cat:not(.launcher__cat--more):not(.launcher__cat--store) .launch-tile').forEach(function (tile, i) {
+      var box = boxOf(tile);
+      var h = { tile: tile, slug: tile.getAttribute('data-slug'), grid: box.parentNode, i: i, edit: null };
+      if (box !== tile) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'launch-edit';
+        b.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          var on = Apps.has(h.slug);
+          var undo = on ? Apps.remove(h.slug) : Apps.add(h.slug);
+          var UI = window.MentriaUI;
+          var msg = (manage.getAttribute(on ? 'data-label-removed' : 'data-label-added') || '').replace('{name}', h.tile.getAttribute('data-name') || tileName(h.tile));
+          if (UI && UI.undoToast) UI.undoToast(msg, undo);
+        });
+        box.appendChild(b);
+        h.edit = b;
+      }
+      homes.push(h);
+    });
+    placeTiles();
+    syncEdits();
+    manage.hidden = false;
+    manageBtn.addEventListener('click', function () {
+      var on = !launcher.classList.contains('is-managing');
+      launcher.classList.toggle('is-managing', on);
+      manageBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      manageBtn.textContent = manage.getAttribute(on ? 'data-label-done' : 'data-label-manage') || manageBtn.textContent;
+    });
+    document.addEventListener('mentria:toolschange', function () {
+      placeTiles();
+      syncEdits();
+      renderPinned();
+      renderRecents();
+      filter();
+    });
+  }
+
   function renderRecents() {
     if (!band || !row) return;
     var usage = {};
     try { usage = JSON.parse(localStorage.getItem('mentria_tool_usage')) || {}; } catch (_) {}
     var pinsNow = getPins();
-    var slugs = Object.keys(usage).filter(function (s) { return pinsNow.indexOf(s) === -1; });
+    var slugs = Object.keys(usage).filter(function (s) { return pinsNow.indexOf(s) === -1 && (!Apps || Apps.has(s)); });
     var now = Date.now(), DAY = 86400000;
     function score(e) { return (e.count || 0) + 6 / (1 + (now - (e.last || 0)) / DAY); }
     slugs.sort(function (a, b) { return score(usage[b]) - score(usage[a]); });

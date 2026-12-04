@@ -795,6 +795,11 @@ try {
           var e = u[m[1]] || { count: 0, last: 0 };
           e.count++; e.last = Date.now(); u[m[1]] = e;
           localStorage.setItem(KEY, JSON.stringify(u));
+          var A = window.MentriaApps;
+          if (A && !A.has(m[1])) {
+            var undo = A.add(m[1]);
+            if (window.MentriaUI && window.MentriaUI.undoToast) window.MentriaUI.undoToast({{ ("home.launcher.added" | t) | dump | safe }}, undo);
+          }
         } catch (_) {}
       })();
 } catch (e) { console.error(e); }

@@ -15,6 +15,7 @@
     <script>
       window.MENTRIA_PAGE_LOCALIZED = {{ 'true' if ((locale or pair) and not notFound) else 'false' }};
       window.MENTRIA_EN_ONLY = {{ englishOnlyUrls | dump | safe }};
+      window.MENTRIA_LIBRARY = [{% for tool in tools %}{% if tool.starter === false %}{{ tool.slug | dump | safe }},{% endif %}{% endfor %}];
       window.MENTRIA_LOCALES = [
         {%- for loc in locales -%}
         { code: {{ loc.code | dump | safe }}, prefix: {{ loc.pathPrefix | dump | safe }}, name: {{ loc.nativeName | dump | safe }}, isDefault: {{ loc.isDefault | dump | safe }}, dict: "/assets/i18n/{{ loc.code }}.json?v={{ buildHash }}", palette: "/assets/js/site-palette.{{ loc.code | lower }}.js?v={{ buildHash }}" }{% if not loop.last %},{% endif %}

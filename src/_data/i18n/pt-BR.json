@@ -335,7 +335,14 @@
       "pinned": "Fixadas",
       "new_badge": "NOVO",
       "pin_action": "Fixar {name}",
-      "unpin_action": "Desafixar {name}"
+      "unpin_action": "Desafixar {name}",
+      "more": "Mais ferramentas",
+      "manage": "Gerenciar ferramentas",
+      "manage_done": "Concluir",
+      "remove_action": "Remover {name} das suas ferramentas",
+      "add_action": "Adicionar {name} às suas ferramentas",
+      "added": "Adicionada às suas ferramentas",
+      "removed": "{name} removida"
     },
     "value_prop": "Ferramentas gratuitas que rodam totalmente no seu navegador — sem conta, sem analytics, funciona off-line.",
     "try_label": "experimente:",

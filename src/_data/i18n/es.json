@@ -335,7 +335,14 @@
       "pinned": "Fijadas",
       "new_badge": "NUEVO",
       "pin_action": "Fijar {name}",
-      "unpin_action": "Desfijar {name}"
+      "unpin_action": "Desfijar {name}",
+      "more": "Más herramientas",
+      "manage": "Gestionar herramientas",
+      "manage_done": "Listo",
+      "remove_action": "Quitar {name} de tus herramientas",
+      "add_action": "Añadir {name} a tus herramientas",
+      "added": "Añadida a tus herramientas",
+      "removed": "{name} quitada"
     },
     "value_prop": "Herramientas gratuitas que funcionan por completo en tu navegador — sin cuenta, sin analíticas, funciona sin conexión.",
     "try_label": "prueba:",

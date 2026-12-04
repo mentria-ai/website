@@ -17,7 +17,7 @@
   var t = M.t, tx = M.tx, seededOrder = M.seededOrder, metaFor = M.metaFor;
   var hero = M.hero.state;
   var daily = window.MENTRIA_STREAM_DAILY || [];
-  var tools = window.MENTRIA_STREAM_TOOLS || [];
+  var tools = (window.MENTRIA_STREAM_TOOLS || []).filter(function (x) { return !window.MentriaApps || window.MentriaApps.has(x.slug); });
   var MAX_PACKS = 6, PAGE = 24;
   var shown = {};
 

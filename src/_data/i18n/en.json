@@ -335,7 +335,14 @@
       "pinned": "Pinned",
       "new_badge": "NEW",
       "pin_action": "Pin {name}",
-      "unpin_action": "Unpin {name}"
+      "unpin_action": "Unpin {name}",
+      "more": "More tools",
+      "manage": "Manage tools",
+      "manage_done": "Done",
+      "remove_action": "Remove {name} from your tools",
+      "add_action": "Add {name} to your tools",
+      "added": "Added to your tools",
+      "removed": "Removed {name}"
     },
     "value_prop": "Free tools that run entirely in your browser — no account, no analytics, works offline.",
     "try_label": "try:",

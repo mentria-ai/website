@@ -36,7 +36,7 @@ eleventyComputed:
   <span class="terminal-frame__access" id="xs-access" hidden>{{ "store.full_access_badge" | t }}</span>
   <p class="xr__missing" id="xs-offline" hidden>{{ "store.offline_needs_install" | t }}</p>
   <div class="xs-stopped" id="xs-stopped" hidden>
-    <p class="xs-stopped__text" id="xs-stopped-text">{% tvar "store.removed", "name", ext.name %}</p>
+    <p class="xs-stopped__text" id="xs-stopped-text"><span id="xs-stopped-kept">{% tvar "store.removed_kept", "name", ext.name %}</span><span id="xs-stopped-erased" hidden>{% tvar "store.removed", "name", ext.name %}</span></p>
     <button type="button" class="m-btn m-btn--ghost" id="xs-run-again" aria-describedby="xs-stopped-text">{{ "store.run_again" | t }}</button>
   </div>
   <iframe class="xr__frame" id="xr-frame" title="{{ ext.name }}" allow="bluetooth; usb; serial; camera; microphone; fullscreen; gamepad; accelerometer; gyroscope; autoplay"></iframe>
@@ -130,8 +130,10 @@ eleventyComputed:
     blocked: {{ ("store.install_blocked" | t) | dump | safe }},
     full: {{ ("store.install_full" | t) | dump | safe }},
     mismatch: {{ ("tool.extensions.err_mismatch" | t) | dump | safe }},
-    removeConfirm: {{ ("store.remove_confirm" | t) | dump | safe }},
-    removeLabel: {{ ("store.remove" | t) | dump | safe }}
+    removeConfirm: {{ ("store.remove_keep_confirm" | t) | dump | safe }},
+    eraseCheck: {{ ("store.erase_check" | t) | dump | safe }},
+    removeLabel: {{ ("store.remove" | t) | dump | safe }},
+    added: {{ ("home.launcher.added" | t) | dump | safe }}
   };
 </script>
 <script type="module">
@@ -188,7 +190,7 @@ async function showState() {
   const run = ++stateRun;
   const entry = installedEntry();
   installBtn.hidden = !!entry;
-  removeBtn.hidden = !entry;
+  removeBtn.hidden = !entry || !progressEl.hidden;
   const offline = !!entry && await filesPresent(entry);
   if (run !== stateRun) return;
   stateEl.hidden = !offline;
@@ -210,8 +212,10 @@ function relocalize(e) {
   C.failed = pick('store.install_failed', C.failed);
   C.blocked = pick('store.install_blocked', C.blocked);
   C.full = pick('store.install_full', C.full);
-  C.removeConfirm = pick('store.remove_confirm', C.removeConfirm);
+  C.removeConfirm = pick('store.remove_keep_confirm', C.removeConfirm);
+  C.eraseCheck = pick('store.erase_check', C.eraseCheck);
   C.removeLabel = pick('store.remove', C.removeLabel);
+  C.added = pick('home.launcher.added', C.added);
   const code = (e && e.detail && e.detail.code) || document.documentElement.lang;
   const locale = (window.MENTRIA_LOCALES || []).find((l) => l.code === code);
   if (locale) D.prefix = locale.prefix;
@@ -279,27 +283,30 @@ async function start() {
   H.mountExtension(frame, { manifest, source, prefix: D.prefix, get blockedTemplate() { return runRoot.dataset.blocked; }, onError, onClose: () => { location.href = D.prefix + '/extensions/'; } });
 }
 
+function addFromCatalog() {
+  return X.addFromCatalog(D.id, D.sha256, { extra: [location.pathname], onProgress: showProgress });
+}
+
+function offerUndo() {
+  const UI = window.MentriaUI;
+  if (!UI || !UI.undoToast) return;
+  UI.undoToast(C.added, () => {
+    X.uninstall(D.id);
+    showState();
+  });
+}
+
 async function install() {
   installErr.hidden = true;
   installBtn.disabled = true;
   showProgress(0);
-  let created = false;
   try {
-    const pkg = await X.fetchPackage(D.id);
-    if (pkg.kind === 'app') {
-      X.installApp(pkg.manifest);
-    } else {
-      const { html, sha256 } = await X.fetchVerified(D.id, D.sha256);
-      X.install(html, X.inspect(html).manifest, { sha256 });
-    }
-    created = true;
-    await X.downloadFiles(D.id, pkg.files, extraUrls(), showProgress);
+    await addFromCatalog();
     progressEl.hidden = true;
     await showState();
     runAgain();
-    if (window.MentriaUI && window.MentriaUI.toast) window.MentriaUI.toast((stateEl.hidden ? plainStateEl : stateEl).textContent);
+    offerUndo();
   } catch (e) {
-    if (created) X.remove(D.id, { keepData: true });
     progressEl.hidden = true;
     failKind = failureKind(e);
     installErr.textContent = C[failKind];
@@ -308,6 +315,31 @@ async function install() {
   } finally {
     installBtn.disabled = false;
   }
+}
+
+function frameSettled() {
+  return new Promise((resolve) => {
+    if (!frame.isConnected) { resolve(); return; }
+    const timer = setTimeout(resolve, 4000);
+    frame.addEventListener('load', () => { clearTimeout(timer); resolve(); }, { once: true });
+  });
+}
+
+async function autoAdd() {
+  if (installedEntry() || !navigator.onLine || storageBlocked()) return;
+  await frameSettled();
+  if (installedEntry() || installBtn.disabled || !navigator.onLine) return;
+  installBtn.disabled = true;
+  showProgress(0);
+  let ok = false;
+  try {
+    await addFromCatalog();
+    ok = true;
+  } catch (_) {}
+  progressEl.hidden = true;
+  installBtn.disabled = false;
+  await showState();
+  if (ok) offerUndo();
 }
 
 function stopRunning() {
@@ -329,11 +361,14 @@ function runAgain() {
 
 async function removeExtension() {
   const name = (D.manifest && D.manifest.name) || D.id;
-  const ok = window.mentriaConfirm ? await window.mentriaConfirm(C.removeConfirm.replace('{name}', name), { danger: true, ok: C.removeLabel }) : false;
+  const ok = window.mentriaConfirm ? await window.mentriaConfirm(C.removeConfirm.replace('{name}', name), { danger: true, ok: C.removeLabel, check: C.eraseCheck }) : false;
   if (!ok) return;
+  const erase = !!ok.checked;
   removeBtn.disabled = true;
+  document.getElementById('xs-stopped-kept').hidden = erase;
+  document.getElementById('xs-stopped-erased').hidden = !erase;
   await stopRunning();
-  X.remove(D.id);
+  X.uninstall(D.id, { erase });
   removeBtn.disabled = false;
   await showState();
   runAgainBtn.focus({ preventScroll: true });
@@ -366,8 +401,11 @@ if (X) {
   installBtn.addEventListener('click', install);
   removeBtn.addEventListener('click', removeExtension);
   runAgainBtn.addEventListener('click', runAgain);
+  window.addEventListener('mentria:write', (e) => { const d = (e && e.detail) || {}; if (d.ns === 'ext' && d.key === 'registry') showState(); });
+  window.addEventListener('storage', (e) => { if (e.key === null || e.key === 'mentria.store.ext.registry') showState(); });
   await start();
   refreshInstalled();
+  autoAdd();
 }
 </script>
 <style>

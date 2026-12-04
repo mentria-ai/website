@@ -246,8 +246,11 @@ async function prune(id, urls, keep) {
   }
 }
 
+const pruning = new Map();
+
 export async function downloadFiles(id, files, extra, onProgress) {
   if (typeof caches === 'undefined') throw codedError('no-offline-storage', 'offline storage unavailable in this browser');
+  if (pruning.has(id)) await pruning.get(id);
   const cache = await caches.open(FILES_CACHE);
   const list = (files || []).map((f) => ({ u: f.u, b: f.b || 0, h: f.h || '' }));
   for (const u of extra || []) if (!list.some((f) => f.u === u)) list.push({ u, b: 0, h: '' });
@@ -324,7 +327,11 @@ export async function ensureAppPages(id) {
 export async function removeFiles(id) {
   const owned = ownedFiles(id);
   store().remove(NS, FILES_KEY + id);
-  if (owned && Array.isArray(owned.list)) await prune(id, owned.list.map((f) => f.u), new Set());
+  if (!owned || !Array.isArray(owned.list)) return;
+  const run = Promise.resolve(pruning.get(id)).then(() => prune(id, owned.list.map((f) => f.u), new Set())).catch(() => {});
+  pruning.set(id, run);
+  await run;
+  if (pruning.get(id) === run) pruning.delete(id);
 }
 
 export function setEnabled(id, enabled) {
@@ -351,6 +358,81 @@ export function remove(id, opts) {
     ? store().set(NS, 'registry', registry)
     : store().remove(NS, 'registry');
   return srcOk && regOk;
+}
+
+const adding = new Map();
+
+export function addFromCatalog(id, sha256, opts) {
+  if (adding.has(id)) return adding.get(id);
+  const run = (async () => {
+    const have = getEntry(id);
+    if (have) return have;
+    const pkg = await fetchPackage(id);
+    let created = false;
+    try {
+      if (pkg.kind === 'app') {
+        installApp(pkg.manifest);
+      } else {
+        const got = await fetchVerified(id, sha256);
+        install(got.html, inspect(got.html).manifest, { sha256: got.sha256 });
+      }
+      created = true;
+      const extra = ((opts && opts.extra) || []).concat(pkg.app ? appPages(pkg.app) : []);
+      await downloadFiles(id, pkg.files, extra, opts && opts.onProgress);
+    } catch (e) {
+      if (created) remove(id, { keepData: true });
+      throw e;
+    }
+    return getEntry(id);
+  })();
+  adding.set(id, run);
+  run.then(() => adding.delete(id), () => adding.delete(id));
+  return run;
+}
+
+function pinsNow() {
+  const v = store().get('ui', 'pinned_tools');
+  return Array.isArray(v) ? v : [];
+}
+
+export function uninstall(id, opts) {
+  const erase = !!(opts && opts.erase);
+  const registry = getRegistry();
+  const at = registry.findIndex((e) => e.manifest.id === id);
+  if (at === -1) return null;
+  const entry = registry[at];
+  const source = getSource(id);
+  const owned = ownedFiles(id);
+  const slug = 'ext-' + id;
+  const pinAt = pinsNow().indexOf(slug);
+  if (!remove(id, { keepData: !erase })) return null;
+  if (pinAt !== -1) store().set('ui', 'pinned_tools', pinsNow().filter((s) => s !== slug));
+  if (erase) {
+    setTimeout(() => { if (!getEntry(id)) clearData(id); }, 1500);
+    return null;
+  }
+  return function undo() {
+    if (getEntry(id)) return true;
+    if (typeof source === 'string' && !store().set(NS, 'src.' + id, source)) return false;
+    const now = getRegistry();
+    now.splice(Math.min(at, now.length), 0, entry);
+    if (!store().set(NS, 'registry', now)) {
+      if (typeof source === 'string') store().remove(NS, 'src.' + id);
+      return false;
+    }
+    if (pinAt !== -1) {
+      const pins = pinsNow().filter((s) => s !== slug);
+      pins.splice(Math.min(pinAt, pins.length), 0, slug);
+      store().set('ui', 'pinned_tools', pins);
+    }
+    if (owned && Array.isArray(owned.list) && !(typeof navigator !== 'undefined' && navigator.onLine === false)) {
+      fetchPackage(id)
+        .then((pkg) => (getEntry(id) ? downloadFiles(id, pkg.files, owned.list.map((f) => f.u)) : null))
+        .then(() => (getEntry(id) ? null : removeFiles(id)))
+        .catch(() => {});
+    }
+    return true;
+  };
 }
 
 export function compareVersions(a, b) {

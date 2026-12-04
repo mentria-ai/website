@@ -119,10 +119,18 @@ globalThis.window = {
     get: (ns, key) => (memory.has(ns + '.' + key) ? JSON.parse(memory.get(ns + '.' + key)) : null),
     set: (ns, key, value) => { memory.set(ns + '.' + key, JSON.stringify(value)); return true; },
     remove: (ns, key) => memory.delete(ns + '.' + key),
+    list: (ns) => [...memory.keys()].filter((k) => k.startsWith(ns + '.')).map((k) => k.slice(ns.length + 1)),
+    clear: (ns) => { for (const k of [...memory.keys()]) if (k.startsWith(ns + '.')) memory.delete(k); },
     status: () => 'ok'
   }
 };
 globalThis.isSecureContext = true;
+globalThis.DOMParser = class {
+  parseFromString(html) {
+    const m = MANIFEST.exec(html);
+    return { querySelector: () => (m ? { textContent: m[1] } : null) };
+  }
+};
 const X = await import(pathToFileURL(path.resolve('src/assets/js/mentria-extensions.js')).href);
 const hashes = createRequire(import.meta.url)(path.resolve('src/_data/extensionHashes.js'))();
 const sample = Object.keys(hashes)[0];
@@ -232,6 +240,81 @@ rule('history file shape is checked', () => {
 rule('app extension is verified', async () => {
   const entry = X.installApp({ id: 'app-one', name: 'App', version: '1.0.0', app: '/extensions/app-one/app/' });
   if (!X.isVerified(entry, undefined)) throw new Error('an app extension counted as unverified');
+});
+
+const cacheEntries = new Map();
+const fakeCaches = { open: async () => ({ match: async (u) => cacheEntries.get(u), put: async (u, r) => { cacheEntries.set(u, r); }, delete: async (u) => cacheEntries.delete(u) }) };
+function serveCatalog(html) {
+  const bytes = Buffer.from(html, 'utf8');
+  const file = '/assets/extensions/' + sample + '.html';
+  const pkg = { id: sample, kind: 'single', app: null, version: manifestOf(html).manifest.version, manifest: manifestOf(html).manifest, files: [{ u: file, b: bytes.length, h: 'abc' }] };
+  globalThis.caches = fakeCaches;
+  cacheEntries.clear();
+  globalThis.fetch = async (url) => {
+    const path = String(url).split('?')[0];
+    if (path === '/extensions/' + sample + '/files.json') return new Response(JSON.stringify(pkg), { status: 200 });
+    if (path === file || path === '/extensions/' + sample + '/') return new Response(bytes, { status: 200 });
+    return new Response('', { status: 404 });
+  };
+}
+async function rejects(promise) {
+  try { await promise; } catch (e) { return e; }
+  return null;
+}
+
+rule('removing keeps saved data and a reinstall finds it', () => {
+  const { html, manifest, sha256 } = catalogFile();
+  X.install(html, manifest, { sha256 });
+  X.dataApiFor(sample).set('note', 'kept');
+  X.uninstall(sample);
+  if (X.getEntry(sample)) throw new Error('the extension is still installed after removal');
+  if (X.getSource(sample) != null) throw new Error('the stored copy was left behind after removal');
+  if (X.dataApiFor(sample).get('note') !== 'kept') throw new Error('removal erased the saved data');
+  X.install(html, manifest, { sha256 });
+  if (X.dataApiFor(sample).get('note') !== 'kept') throw new Error('a reinstall did not find the kept data');
+});
+rule('removing with erase clears the saved data', () => {
+  const html = '<script type="application/json" id="mentria-ext">{"id":"erase-one","name":"Erase","version":"1.0.0","mounts":{"tool":true}}</' + 'script><p>hi</p>';
+  X.install(html, manifestOf(html).manifest);
+  X.dataApiFor('erase-one').set('note', 'gone');
+  if (X.uninstall('erase-one', { erase: true }) !== null) throw new Error('an erase offered an undo');
+  if (X.getEntry('erase-one')) throw new Error('the extension is still installed after erasing');
+  if (X.dataApiFor('erase-one').get('note') !== null) throw new Error('erase left the saved data behind');
+});
+rule('undoing a removal puts back the copy, its verification and its pin', () => {
+  const { html, manifest, sha256 } = catalogFile();
+  X.install(html, manifest, { sha256 });
+  window.MentriaStore.set('ui', 'pinned_tools', ['a', 'ext-' + sample, 'b']);
+  const undo = X.uninstall(sample);
+  if (JSON.stringify(window.MentriaStore.get('ui', 'pinned_tools')) !== JSON.stringify(['a', 'b'])) throw new Error('removal left the pin behind');
+  if (typeof undo !== 'function' || !undo()) throw new Error('undo did not run');
+  if (!X.isVerified(registryRow(sample), sha256)) throw new Error('undo lost the verified hash');
+  if (X.getSource(sample) !== html) throw new Error('undo did not restore the stored copy');
+  if (JSON.stringify(window.MentriaStore.get('ui', 'pinned_tools')) !== JSON.stringify(['a', 'ext-' + sample, 'b'])) throw new Error('undo did not restore the pin');
+});
+rule('adding from the catalog installs only the published file', async () => {
+  const { html, sha256 } = catalogFile();
+  serveCatalog(html);
+  const entry = await X.addFromCatalog(sample, sha256, { extra: ['/extensions/' + sample + '/'] });
+  if (!entry || !X.isVerified(entry, sha256)) throw new Error('a catalog add is not verified');
+  if (!X.offlineReady(sample)) throw new Error('a catalog add did not save its files');
+  reset();
+  serveCatalog(html + '<!-- changed -->');
+  const bad = await rejects(X.addFromCatalog(sample, sha256));
+  if (!bad || bad.code !== 'mismatch') throw new Error('a file that does not match the published hash was not refused');
+  if (X.getEntry(sample) || X.getSource(sample) != null) throw new Error('a refused file was left installed');
+  reset();
+  serveCatalog(html);
+  delete globalThis.caches;
+  const offline = await rejects(X.addFromCatalog(sample, sha256));
+  if (!offline) throw new Error('an add that could not save its files did not fail');
+  if (X.getEntry(sample) || X.getSource(sample) != null) throw new Error('an add that could not finish was left installed');
+});
+rule('held and retired entries are never offered', () => {
+  const offered = createRequire(import.meta.url)(path.resolve('src/_data/extensions.js')).map((e) => e.id);
+  const catalog = JSON.parse(fs.readFileSync('src/_data/extensionCatalog.json', 'utf8'));
+  const blocked = catalog.filter((e) => e.held || e.retired).map((e) => e.id).filter((id) => offered.includes(id));
+  if (blocked.length) throw new Error('offered for adding: ' + blocked.join(', '));
 });
 
 let ruleFails = 0;

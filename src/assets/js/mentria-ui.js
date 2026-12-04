@@ -939,7 +939,12 @@
   function put(key, v) { if (S) S.set('ui', key, v); }
   function emit() { try { document.dispatchEvent(new CustomEvent('mentria:toolschange')); } catch (_) {} }
   function isLibrary(slug) { return LIB.indexOf(slug) !== -1; }
+  function extInstalled(id) {
+    var reg = S ? S.get('ext', 'registry') : null;
+    return Array.isArray(reg) && reg.some(function (e) { return !!e && !!e.manifest && e.manifest.id === id; });
+  }
   function has(slug) {
+    if (typeof slug === 'string' && slug.indexOf('ext-') === 0) return extInstalled(slug.slice(4));
     if (arr('added_tools').indexOf(slug) !== -1) return true;
     return !isLibrary(slug) && arr('removed_tools').indexOf(slug) === -1;
   }

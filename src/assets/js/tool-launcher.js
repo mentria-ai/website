@@ -39,7 +39,7 @@
     pinnedRow.innerHTML = '';
     var added = 0;
     pins.forEach(function (slug) {
-      var tile = pages.querySelector('.launch-tile[data-slug="' + slug + '"]');
+      var tile = pages.querySelector('.launch-tile[data-slug="' + slug + '"]:not([data-store])');
       if (tile && !gated(tile)) {
         pinnedRow.appendChild(tile.cloneNode(true));
         added++;
@@ -64,22 +64,30 @@
     renderPinned();
   }
 
+  function slotFor(tile) {
+    if (tile.parentNode && tile.parentNode.classList.contains('launch-slot')) return tile.parentNode;
+    var slot = document.createElement('div');
+    slot.className = 'launch-slot';
+    if (tile.hasAttribute('data-requires')) slot.setAttribute('data-requires', tile.getAttribute('data-requires'));
+    if (tile.parentNode) tile.parentNode.insertBefore(slot, tile);
+    slot.appendChild(tile);
+    return slot;
+  }
+  function addPin(slot, tile) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'launch-pin';
+    btn.setAttribute('data-slug', tile.getAttribute('data-slug'));
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      togglePin(tile.getAttribute('data-slug'));
+    });
+    slot.appendChild(btn);
+  }
+
   if (pinnedBand && window.MentriaStore) {
     pages.querySelectorAll('.launch-tile:not([data-store])').forEach(function (tile) {
-      var slot = document.createElement('div');
-      slot.className = 'launch-slot';
-      if (tile.hasAttribute('data-requires')) slot.setAttribute('data-requires', tile.getAttribute('data-requires'));
-      tile.parentNode.insertBefore(slot, tile);
-      slot.appendChild(tile);
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'launch-pin';
-      btn.setAttribute('data-slug', tile.getAttribute('data-slug'));
-      btn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        togglePin(tile.getAttribute('data-slug'));
-      });
-      slot.appendChild(btn);
+      addPin(slotFor(tile), tile);
     });
     renderPinned();
     document.addEventListener('mentria:localechange', renderPinned);
@@ -93,6 +101,10 @@
   function boxOf(tile) {
     return tile.parentNode && tile.parentNode.classList.contains('launch-slot') ? tile.parentNode : tile;
   }
+  function firstStoreBox() {
+    var t = moreGrid.querySelector('.launch-tile[data-store]');
+    return t ? boxOf(t) : null;
+  }
   function placeTiles() {
     homes.forEach(function (h) {
       var box = boxOf(h.tile);
@@ -102,44 +114,62 @@
       for (var k = 0; k < homes.length; k++) {
         if (homes[k].i > h.i && boxOf(homes[k].tile).parentNode === want) { next = boxOf(homes[k].tile); break; }
       }
-      want.insertBefore(box, next);
+      want.insertBefore(box, next || (want === moreGrid ? firstStoreBox() : null));
     });
   }
-  function editLabel(h, on) {
+  function setEdit(b, tile, on) {
     var tpl = manage.getAttribute(on ? 'data-label-remove' : 'data-label-add') || '';
-    return tpl.replace('{name}', h.tile.getAttribute('data-name') || tileName(h.tile));
+    b.textContent = on ? '\u2212' : '+';
+    b.classList.toggle('is-add', !on);
+    b.setAttribute('aria-label', tpl.replace('{name}', tile.getAttribute('data-name') || tileName(tile)));
+  }
+  function editButton(box, run) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'launch-edit';
+    b.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      run();
+    });
+    box.appendChild(b);
+    return b;
   }
   function syncEdits() {
     homes.forEach(function (h) {
-      if (!h.edit) return;
-      var on = Apps.has(h.slug);
-      h.edit.textContent = on ? '\u2212' : '+';
-      h.edit.classList.toggle('is-add', !on);
-      h.edit.setAttribute('aria-label', editLabel(h, on));
+      if (h.edit) setEdit(h.edit, h.tile, Apps.has(h.slug));
     });
   }
   if (Apps && moreGrid && manage && manageBtn && pinnedBand && window.MentriaStore) {
-    pages.querySelectorAll('.launcher__cat:not(.launcher__cat--more):not(.launcher__cat--store) .launch-tile').forEach(function (tile, i) {
+    pages.querySelectorAll('.launcher__cat:not(.launcher__cat--more) .launch-tile').forEach(function (tile, i) {
       var box = boxOf(tile);
       var h = { tile: tile, slug: tile.getAttribute('data-slug'), grid: box.parentNode, i: i, edit: null };
       if (box !== tile) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'launch-edit';
-        b.addEventListener('click', function (e) {
-          e.preventDefault();
-          e.stopPropagation();
+        h.edit = editButton(box, function () {
           var on = Apps.has(h.slug);
           var undo = on ? Apps.remove(h.slug) : Apps.add(h.slug);
           var UI = window.MentriaUI;
           var msg = (manage.getAttribute(on ? 'data-label-removed' : 'data-label-added') || '').replace('{name}', h.tile.getAttribute('data-name') || tileName(h.tile));
           if (UI && UI.undoToast) UI.undoToast(msg, undo);
         });
-        box.appendChild(b);
-        h.edit = b;
       }
       homes.push(h);
     });
+    window.MentriaLauncher = {
+      adopt: function (tile, opts) {
+        var box = slotFor(tile);
+        if (opts.pin && !box.querySelector('.launch-pin')) addPin(box, tile);
+        var b = box.querySelector('.launch-edit');
+        if (!b && opts.edit) b = editButton(box, function () { opts.edit(box); });
+        if (b) setEdit(b, tile, !opts.add);
+        return box;
+      },
+      refresh: function () {
+        renderPinned();
+        renderRecents();
+        filter();
+      }
+    };
     placeTiles();
     syncEdits();
     manage.hidden = false;
@@ -171,7 +201,7 @@
     var added = 0;
     slugs.forEach(function (slug) {
       if (added >= 6) return;
-      var tile = pages.querySelector('.launch-tile[data-slug="' + slug + '"]');
+      var tile = pages.querySelector('.launch-tile[data-slug="' + slug + '"]:not([data-store])');
       if (tile && !gated(tile)) {
         row.appendChild(tile.cloneNode(true));
         added++;

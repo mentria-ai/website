@@ -329,7 +329,24 @@ self.addEventListener('install', event => {
       }
       fetchList.push(url);
     }));
-    await cache.addAll(fetchList);
+    const rank = new Map(ASSETS.map((u, i) => [precacheUrl(u), i]));
+    fetchList.sort((a, b) => rank.get(a) - rank.get(b));
+    const save = async (url) => {
+      const res = await fetch(url);
+      if (!res.ok) {
+        try { if (res.body) await res.body.cancel(); } catch (_) {}
+        throw new Error('precache ' + res.status);
+      }
+      await cache.put(url, res);
+    };
+    let missed = 0;
+    await eachLimit(fetchList, 8, async (url) => {
+      try { await save(url); }
+      catch (_) {
+        try { await save(url); } catch (e) { missed++; }
+      }
+    });
+    if (missed) throw new Error('precache incomplete');
     await refreshDecks();
   })());
 });

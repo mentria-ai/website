@@ -1889,6 +1889,123 @@ function litTexture(kind, seed, litFraction) {
   return canvasTexture('facade-' + kind + '-lit#' + seed + '/' + litFraction, f.litCanvas, true);
 }
 
+const KW_INTERIOR_GLSL = `
+varying float vKwSeed;
+uniform float kwLitFraction;
+uniform vec2 kwRooms;
+uniform vec3 kwRoomSize;
+float kwRoomHash( vec2 p ) {
+	vec3 p3 = fract( vec3( p.xyx ) * 0.1031 );
+	p3 += dot( p3, p3.yzx + 33.33 );
+	return fract( ( p3.x + p3.y ) * p3.z );
+}
+vec3 kwRoomTint( float h ) {
+	float k = h * 5.0;
+	if ( k < 1.0 ) return vec3( 0.64, 0.57, 0.47 );
+	if ( k < 2.0 ) return vec3( 0.70, 0.69, 0.66 );
+	if ( k < 3.0 ) return vec3( 0.52, 0.58, 0.52 );
+	if ( k < 4.0 ) return vec3( 0.52, 0.57, 0.63 );
+	return vec3( 0.60, 0.52, 0.50 );
+}
+vec3 kwLampTint( float h ) {
+	if ( h < 0.55 ) return mix( vec3( 1.0, 0.68, 0.40 ), vec3( 1.0, 0.79, 0.55 ), h / 0.55 );
+	if ( h < 0.86 ) return mix( vec3( 1.0, 0.85, 0.68 ), vec3( 0.97, 0.93, 0.86 ), ( h - 0.55 ) / 0.31 );
+	if ( h < 0.95 ) return vec3( 0.78, 0.87, 1.0 );
+	return vec3( 0.40, 0.55, 1.0 );
+}
+vec3 kwInterior( vec2 cell, vec3 r, vec3 room, float h, float on ) {
+	r = normalize( r + vec3( 1e-5, 1e-5, 0.0 ) );
+	r.z = min( r.z, -0.04 );
+	vec3 o = vec3( cell * room.xy, 0.0 );
+	vec3 t0 = ( vec3( 0.0, 0.0, -room.z ) - o ) / r;
+	vec3 t1 = ( vec3( room.xy, 0.0 ) - o ) / r;
+	vec3 tf = max( t0, t1 );
+	float t = min( min( tf.x, tf.y ), tf.z );
+	vec3 p = o + r * t;
+	vec3 wall = kwRoomTint( fract( h * 7.31 ) );
+	vec3 alb;
+	vec3 nrm;
+	if ( t == tf.z ) {
+		alb = wall;
+		nrm = vec3( 0.0, 0.0, 1.0 );
+	} else if ( t == tf.y ) {
+		alb = r.y > 0.0 ? vec3( 0.78, 0.77, 0.74 ) : ( fract( h * 3.7 ) < 0.55 ? vec3( 0.30, 0.21, 0.14 ) : vec3( 0.27, 0.27, 0.29 ) );
+		nrm = vec3( 0.0, r.y > 0.0 ? -1.0 : 1.0, 0.0 );
+	} else {
+		alb = wall * 0.9;
+		nrm = vec3( r.x > 0.0 ? -1.0 : 1.0, 0.0, 0.0 );
+	}
+	if ( on < 0.5 ) return alb * 0.012;
+	vec3 lamp = vec3( room.x * ( 0.35 + 0.3 * fract( h * 5.1 ) ), room.y * 0.93, -room.z * ( 0.3 + 0.35 * fract( h * 9.7 ) ) );
+	vec3 L = lamp - p;
+	float d2 = dot( L, L );
+	float ndl = max( 0.0, dot( nrm, normalize( L ) ) );
+	vec3 col = alb * ( 0.22 + 0.78 * ndl ) * 3.4 / ( 1.0 + d2 * 0.2 );
+	if ( t == tf.z ) {
+		float fx = p.x / room.x;
+		float a = 0.12 + 0.45 * fract( h * 13.3 );
+		float b = a + 0.22 + 0.3 * fract( h * 17.9 );
+		if ( fx > a && fx < b && p.y < room.y * ( 0.17 + 0.12 * fract( h * 21.7 ) ) ) col *= 0.2;
+	}
+	if ( t == tf.y && r.y > 0.0 ) {
+		vec2 g = ( p.xz - lamp.xz ) / room.x;
+		col += vec3( 0.7 ) * exp( -dot( g, g ) * 30.0 );
+	}
+	vec3 tint = kwLampTint( fract( h * 11.17 ) );
+	float power = mix( 0.5, 1.2, fract( h * 19.3 ) );
+	col *= tint * power;
+	float dress = fract( h * 23.9 );
+	if ( dress < 0.42 ) {
+		float cl = 0.06 + 0.3 * fract( h * 29.3 );
+		float cr = 0.06 + 0.3 * fract( h * 31.7 );
+		if ( cell.x < cl || cell.x > 1.0 - cr ) {
+			vec3 fab = kwRoomTint( fract( h * 37.1 ) ) * vec3( 1.05, 0.95, 0.82 );
+			col = fab * tint * power * ( 0.42 + 0.1 * sin( cell.x * 80.0 + h * 9.0 ) );
+		}
+	} else if ( dress < 0.6 ) {
+		col *= mix( 0.2, 1.0, step( 0.42, fract( cell.y * 13.0 ) ) );
+	}
+	return col;
+}
+`;
+
+const KW_GLASS_MASK_GLSL = `#include <map_fragment>
+	float kwGlass = 0.0;
+#ifdef USE_EMISSIVEMAP
+	vec3 kwEm = texture2D( emissiveMap, vEmissiveMapUv ).rgb;
+	kwGlass = smoothstep( 0.04, 0.2, max( kwEm.r, max( kwEm.g, kwEm.b ) ) );
+#endif`;
+
+const KW_INTERIOR_EMISSIVE_GLSL = `#ifdef USE_EMISSIVEMAP
+	vec3 kwPos = -vViewPosition;
+	vec3 kwDpx = dFdx( kwPos );
+	vec3 kwDpy = dFdy( kwPos );
+	vec2 kwDuvx = dFdx( vEmissiveMapUv );
+	vec2 kwDuvy = dFdy( vEmissiveMapUv );
+	vec3 kwNrm = normalize( nonPerturbedNormal );
+	vec3 kwP2 = cross( kwDpy, kwNrm );
+	vec3 kwP1 = cross( kwNrm, kwDpx );
+	vec3 kwTan = normalize( kwP2 * kwDuvx.x + kwP1 * kwDuvy.x + vec3( 1e-6 ) );
+	vec3 kwBit = normalize( kwP2 * kwDuvx.y + kwP1 * kwDuvy.y + vec3( 1e-6 ) );
+	vec3 kwDir = normalize( kwPos );
+	vec3 kwRay = vec3( dot( kwDir, kwTan ), dot( kwDir, kwBit ), dot( kwDir, kwNrm ) );
+	vec2 kwCellF = vEmissiveMapUv * kwRooms;
+	vec2 kwRoom = floor( kwCellF );
+	vec2 kwCell = fract( kwCellF );
+#if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )
+	float kwBld = kwRoomHash( vec2( vColor.r * 173.1 + vColor.b * 59.7, vColor.g * 211.3 ) );
+#else
+	float kwBld = 0.5;
+#endif
+	float kwH = kwRoomHash( kwRoom + vec2( vKwSeed + kwBld * 57.0, vKwSeed * 1.73 + kwBld * 23.0 ) );
+	float kwFloor = kwRoomHash( vec2( kwRoom.y + kwBld * 91.0, kwBld * 7.0 + 3.0 ) );
+	float kwFrac = kwLitFraction * mix( 0.3, 1.35, kwBld ) * mix( 0.5, 1.5, kwFloor );
+	float kwOn = step( kwH, kwFrac );
+	vec3 kwLit = vec3( 0.0 );
+	if ( kwGlass > 0.002 ) kwLit = kwInterior( kwCell, kwRay, kwRoomSize, kwH, kwOn ) * kwGlass;
+	totalEmissiveRadiance *= kwLit;
+#endif`;
+
 export function facadeMaterial(kind = 'office', opts = {}) {
   const k = kind === 'apartment' ? 'apartment' : 'office';
   const name = 'facade-' + k;
@@ -1913,18 +2030,24 @@ export function facadeMaterial(kind = 'office', opts = {}) {
   material.userData.facadeUniforms = roomUniforms;
   if (night) {
     material.emissive = new THREE.Color(1, 1, 1);
-    material.emissiveIntensity = opts.emissiveIntensity ?? (k === 'office' ? 2.4 : 2.8);
+    material.emissiveIntensity = opts.emissiveIntensity ?? 1.5;
     material.emissiveMap = litTexture(k, seed, 1);
-    chainCompile(material, 'kwFacadeRooms', (shader) => {
+    roomUniforms.kwRoomSize = { value: new THREE.Vector3(FACADE_LAYOUTS[k].x / FACADE_LAYOUTS[k].bays, FACADE_LAYOUTS[k].y / FACADE_LAYOUTS[k].floors, k === 'office' ? 5.5 : 4.2) };
+    chainCompile(material, 'kwFacadeInteriors', (shader) => {
       shader.uniforms.kwLitFraction = roomUniforms.kwLitFraction;
       shader.uniforms.kwRooms = roomUniforms.kwRooms;
       shader.uniforms.kwRoomSeed = roomUniforms.kwRoomSeed;
+      shader.uniforms.kwRoomSize = roomUniforms.kwRoomSize;
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nvarying float vKwSeed;\nuniform float kwRoomSeed;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\n\tvKwSeed = kwRoomSeed + instanceMatrix[3].x * 0.137 + instanceMatrix[3].z * 0.311;\n#else\n\tvKwSeed = kwRoomSeed + modelMatrix[3].x * 0.137 + modelMatrix[3].z * 0.311;\n#endif');
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying float vKwSeed;\nuniform float kwLitFraction;\nuniform vec2 kwRooms;\nfloat kwRoomHash(vec2 p) {\n\tvec3 p3 = fract(vec3(p.xyx) * 0.1031);\n\tp3 += dot(p3, p3.yzx + 33.33);\n\treturn fract((p3.x + p3.y) * p3.z);\n}')
-        .replace('#include <emissivemap_fragment>', '#ifdef USE_EMISSIVEMAP\n\tvec4 emissiveColor = texture2D( emissiveMap, vEmissiveMapUv );\n\tvec2 kwRoom = floor( vEmissiveMapUv * kwRooms );\n\tfloat kwOn = step( kwRoomHash( kwRoom + vec2( vKwSeed, vKwSeed * 1.73 ) ), kwLitFraction );\n\ttotalEmissiveRadiance *= emissiveColor.rgb * kwOn;\n#endif');
+        .replace('#include <common>', '#include <common>\n' + KW_INTERIOR_GLSL)
+        .replace('#include <map_fragment>', KW_GLASS_MASK_GLSL)
+        .replace('#include <color_fragment>', '#include <color_fragment>\n\tdiffuseColor.rgb *= mix( 1.0, 0.07, kwGlass );')
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n\troughnessFactor = mix( roughnessFactor, 0.07, kwGlass );')
+        .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n\tmetalnessFactor = mix( metalnessFactor, 0.0, kwGlass );')
+        .replace('#include <emissivemap_fragment>', KW_INTERIOR_EMISSIVE_GLSL);
     });
   }
   map.userData.ready.then((t) => {

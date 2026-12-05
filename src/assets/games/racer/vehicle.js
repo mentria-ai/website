@@ -6,14 +6,14 @@ const SPRING_K = 520;
 const SPRING_C = 46;
 const GEAR_SPLITS = [0.2, 0.35, 0.5, 0.65, 0.81, 1.0];
 
-export const VEHICLE_SIZE = { halfWidth: 1.0, halfLength: 2.3, circleOffset: 1.18, circleRadius: 1.06, wheelRadius: 0.34 };
+export const VEHICLE_SIZE = { halfWidth: 1.0, halfLength: 2.3, wheelRadius: 0.34 };
 
 function statOf(stats, key) {
   const v = stats && typeof stats[key] === 'number' && stats[key] === stats[key] ? stats[key] : 5;
   return clamp(v, 1, 10);
 }
 
-export function vehicleParamsFromStats(stats) {
+export function vehicleParamsFromStats(stats, dims) {
   const a = statOf(stats, 'accel');
   const t = statOf(stats, 'top');
   const h = statOf(stats, 'handling');
@@ -44,8 +44,9 @@ export function vehicleParamsFromStats(stats) {
     mass: 1 + 0.02 * (t - 5),
     halfWidth: VEHICLE_SIZE.halfWidth,
     halfLength: VEHICLE_SIZE.halfLength,
-    circleOffset: VEHICLE_SIZE.circleOffset,
-    circleRadius: VEHICLE_SIZE.circleRadius,
+    boxFront: dims && dims.front < 0 ? -dims.front : VEHICLE_SIZE.halfLength,
+    boxRear: dims && dims.rear > 0 ? dims.rear : VEHICLE_SIZE.halfLength,
+    boxHalfWidth: dims && dims.width > 0 ? dims.width / 2 : VEHICLE_SIZE.halfWidth,
     wheelRadius: VEHICLE_SIZE.wheelRadius,
     stats: { accel: a, top: t, handling: h, nitro: n }
   };
@@ -77,7 +78,7 @@ export function makeVehicleEvents() {
 }
 
 function resetEvents(ev) {
-  ev.scrape = 0; ev.bump = 0; ev.bumpWith = -1; ev.land = 0; ev.takeoff = false; ev.crash = 0;
+  ev.scrape = 0; ev.scrapeSide = 0; ev.scrapeZ = 0; ev.bump = 0; ev.bumpWith = -1; ev.land = 0; ev.takeoff = false; ev.crash = 0;
   ev.driftStart = false; ev.driftEnd = false; ev.driftTime = 0;
   ev.nitroFull = false; ev.nitroStart = false; ev.nitroEnd = false; ev.nitroGained = 0;
   ev.nearMiss = false; ev.overtake = false; ev.overtaken = false; ev.takedown = false; ev.wrecked = false;
@@ -224,6 +225,27 @@ function updatePose(car, track, blend) {
   qFromYawPitchRoll(car.quat, car.yaw, car.pitch, car.roll);
 }
 
+function bodyHeading(car) {
+  return wrapAngle(car.yaw - car.slip + (car.reverse ? Math.PI : 0));
+}
+
+function headingFromVelocity(car) {
+  const h = bodyHeading(car);
+  if (car.vx * -Math.sin(h) + car.vz * -Math.cos(h) < 0) {
+    car.vx = 0; car.vz = 0; car.speed = 0;
+    return h;
+  }
+  car.speed = Math.hypot(car.vx, car.vz);
+  return Math.atan2(-car.vx, -car.vz);
+}
+
+function keepBody(car) {
+  const yaw = car.yaw;
+  car.vHeading = headingFromVelocity(car);
+  car.slip = wrapAngle(yaw - car.vHeading - (car.reverse ? Math.PI : 0));
+  if (!car.grounded) car.airSlip0 = Math.max(car.airSlip0 || 0, Math.abs(car.slip));
+}
+
 export function stepVehicle(car, input, dt, track) {
   const p = car.params;
   const ev = resetEvents(car.ev);
@@ -245,12 +267,19 @@ export function stepVehicle(car, input, dt, track) {
   car.brake = brk;
 
   let speed = Math.hypot(car.vx, car.vz);
-  if (speed > 0.25) car.vHeading = Math.atan2(-car.vx, -car.vz);
-  else car.vHeading = car.reverse ? wrapAngle(car.yaw + Math.PI) : car.yaw;
-
   if (speed < 0.6) {
-    if (brk > 0.1 && thr < 0.1) car.reverse = true;
-    else if (thr > 0.1) car.reverse = false;
+    const want = brk > 0.1 && thr < 0.1 ? true : thr > 0.1 ? false : car.reverse;
+    if (want !== car.reverse) {
+      car.reverse = want;
+      car.vx = 0; car.vz = 0; speed = 0;
+    }
+  }
+  if (speed > 0.25) {
+    car.vHeading = headingFromVelocity(car);
+    speed = car.speed;
+  } else {
+    car.vHeading = car.reverse ? wrapAngle(car.yaw + Math.PI) : car.yaw;
+    car.slip = 0;
   }
 
   const wasBoosting = car.boosting;
@@ -328,9 +357,19 @@ export function stepVehicle(car, input, dt, track) {
   car.s = projScratch.s;
   let lat = projScratch.lateral;
   const sm = track.sample(car.s, sampleScratch);
-  const limit = sm.width / 2 - p.halfWidth;
-  if (Math.abs(lat) > limit) {
-    const side = lat > 0 ? 1 : -1;
+  const cyw = Math.cos(car.yaw), syw = Math.sin(car.yaw);
+  const across = Math.abs(cyw * sm.rightFlat.x - syw * sm.rightFlat.z);
+  const along = -syw * sm.rightFlat.x - cyw * sm.rightFlat.z;
+  const nose = along * p.boxFront, tail = -along * p.boxRear;
+  const sway = across * p.boxHalfWidth - p.boxHalfWidth;
+  const limitR = sm.width / 2 - p.halfWidth - Math.max(0, sway + Math.max(nose, tail));
+  const limitL = sm.width / 2 - p.halfWidth - Math.max(0, sway + Math.max(-nose, -tail));
+  if (lat > limitR || lat < -limitL) {
+    const side = lat > limitR ? 1 : -1;
+    const limit = side > 0 ? limitR : limitL;
+    const reachNose = side > 0 ? nose : -nose, reachTail = side > 0 ? tail : -tail;
+    ev.scrapeSide = side;
+    ev.scrapeZ = Math.max(reachNose, reachTail) <= 0.02 ? 0 : reachNose >= reachTail ? p.boxFront : -p.boxRear;
     const push = (side * limit - lat) * Math.cos(sm.bank);
     car.x += sm.rightFlat.x * push;
     car.z += sm.rightFlat.z * push;
@@ -362,7 +401,7 @@ export function stepVehicle(car, input, dt, track) {
       ev.scrape = Math.max(ev.scrape, 0.12);
     }
     car.speed = Math.hypot(car.vx, car.vz);
-    if (car.speed > 0.25) car.vHeading = Math.atan2(-car.vx, -car.vz);
+    if (car.speed > 0.25) keepBody(car);
     car.yaw = wrapAngle(car.vHeading + car.slip + (car.reverse ? Math.PI : 0));
   }
   car.wallT = Math.max(0, car.wallT - dt);
@@ -484,82 +523,132 @@ function updateDrift(car, input, dt, wantDrift, brk, ev) {
   }
 }
 
+const cornersA = new Float64Array(8);
+const cornersB = new Float64Array(8);
+const contact = { depth: 0, nx: 0, nz: 0, px: 0, pz: 0 };
+
+function fillCorners(c, out) {
+  const p = c.params;
+  const fx = -Math.sin(c.yaw), fz = -Math.cos(c.yaw);
+  const rx = -fz, rz = fx;
+  const f = p.boxFront, r = p.boxRear, w = p.boxHalfWidth;
+  out[0] = c.x + fx * f + rx * w; out[1] = c.z + fz * f + rz * w;
+  out[2] = c.x + fx * f - rx * w; out[3] = c.z + fz * f - rz * w;
+  out[4] = c.x - fx * r - rx * w; out[5] = c.z - fz * r - rz * w;
+  out[6] = c.x - fx * r + rx * w; out[7] = c.z - fz * r + rz * w;
+}
+
+function boxContact(a, b, out) {
+  fillCorners(a, cornersA);
+  fillCorners(b, cornersB);
+  let depth = Infinity, nx = 0, nz = 0, faceOfA = true;
+  for (let k = 0; k < 4; k++) {
+    const c = k < 2 ? a : b;
+    const fx = -Math.sin(c.yaw), fz = -Math.cos(c.yaw);
+    const ax = k % 2 ? -fz : fx, az = k % 2 ? fx : fz;
+    let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+    for (let i = 0; i < 8; i += 2) {
+      const da = cornersA[i] * ax + cornersA[i + 1] * az;
+      if (da < a0) a0 = da;
+      if (da > a1) a1 = da;
+      const db = cornersB[i] * ax + cornersB[i + 1] * az;
+      if (db < b0) b0 = db;
+      if (db > b1) b1 = db;
+    }
+    const up = a1 - b0, down = b1 - a0;
+    if (up <= 0 || down <= 0) return false;
+    if (up < depth) { depth = up; nx = ax; nz = az; faceOfA = k < 2; }
+    if (down < depth) { depth = down; nx = -ax; nz = -az; faceOfA = k < 2; }
+  }
+  const pts = faceOfA ? cornersB : cornersA;
+  const sign = faceOfA ? -1 : 1;
+  let ext = -Infinity;
+  for (let i = 0; i < 8; i += 2) ext = Math.max(ext, sign * (pts[i] * nx + pts[i + 1] * nz));
+  let px = 0, pz = 0, m = 0;
+  for (let i = 0; i < 8; i += 2) {
+    if (sign * (pts[i] * nx + pts[i + 1] * nz) < ext - 0.04) continue;
+    px += pts[i]; pz += pts[i + 1]; m++;
+  }
+  const half = (faceOfA ? 0.5 : -0.5) * depth;
+  out.depth = depth; out.nx = nx; out.nz = nz;
+  out.px = px / m + nx * half;
+  out.pz = pz / m + nz * half;
+  return true;
+}
+
+function reachOf(p) {
+  return Math.hypot(Math.max(p.boxFront, p.boxRear), p.boxHalfWidth);
+}
+
+function contactPair(cars, i, j, takedownImpulse, withImpulse) {
+  const a = cars[i], b = cars[j];
+  if (Math.abs(a.y - b.y) > 1.6) return false;
+  const dx = b.x - a.x, dz = b.z - a.z;
+  const reach = reachOf(a.params) + reachOf(b.params);
+  if (dx * dx + dz * dz > reach * reach) return false;
+  if (!boxContact(a, b, contact)) return false;
+  const best = contact.depth, bnx = contact.nx, bnz = contact.nz;
+  const bax = contact.px - a.x, baz = contact.pz - a.z;
+  const ma = a.params.mass, mb = b.params.mass;
+  const wa = mb / (ma + mb), wb = ma / (ma + mb);
+  a.x -= bnx * best * wa; a.z -= bnz * best * wa;
+  b.x += bnx * best * wb; b.z += bnz * best * wb;
+  const rvx = b.vx - a.vx, rvz = b.vz - a.vz;
+  const vn = rvx * bnx + rvz * bnz;
+  a.contactT = 0; b.contactT = 0;
+  if (!withImpulse || vn >= 0) return true;
+  const e = 0.28;
+  const J = -(1 + e) * vn / (1 / ma + 1 / mb);
+  const towardA = a.vx * bnx + a.vz * bnz;
+  const towardB = -(b.vx * bnx + b.vz * bnz);
+  a.vx -= bnx * J / ma; a.vz -= bnz * J / ma;
+  b.vx += bnx * J / mb; b.vz += bnz * J / mb;
+  const tA = (baz * -bnx * J - bax * -bnz * J);
+  const bbx = bax + a.x - b.x, bbz = baz + a.z - b.z;
+  const tB = (bbz * bnx * J - bbx * bnz * J);
+  a.spin += clamp(tA * 0.08 / ma, -2.5, 2.5);
+  b.spin += clamp(tB * 0.08 / mb, -2.5, 2.5);
+  for (const c of [a, b]) {
+    c.speed = Math.hypot(c.vx, c.vz);
+    if (c.speed > 0.25) keepBody(c);
+    c.yaw = wrapAngle(c.vHeading + c.slip + (c.reverse ? Math.PI : 0));
+  }
+  const hit = clamp(J / 9, 0, 1);
+  if (hit > a.ev.bump) { a.ev.bump = hit; a.ev.bumpWith = j; }
+  if (hit > b.ev.bump) { b.ev.bump = hit; b.ev.bumpWith = i; }
+  if (J > takedownImpulse) {
+    const attacker = towardA >= towardB ? a : b;
+    const victim = attacker === a ? b : a;
+    if (victim.crashT <= 0 && !victim.shielded) {
+      victim.crashT = 1.25;
+      const torque = victim === a ? tA : tB;
+      victim.spin += (torque < 0 ? -1 : 1) * 5.5;
+      victim.vx *= 0.6; victim.vz *= 0.6;
+      victim.speed = Math.hypot(victim.vx, victim.vz);
+      if (victim.drift) { victim.drift = false; victim.ev.driftEnd = true; victim.ev.driftTime = victim.driftT; }
+      victim.ev.wrecked = true;
+      attacker.ev.takedown = true;
+      const gain = 0.3 * attacker.params.nitroGain;
+      attacker.nitro = Math.min(1, attacker.nitro + gain);
+      attacker.ev.nitroGained += gain;
+    }
+  }
+  return true;
+}
+
 export function resolveVehicleContacts(cars, dt, opts = {}) {
   const n = cars.length;
   const takedownImpulse = opts.takedownImpulse == null ? 6.2 : opts.takedownImpulse;
-  for (let i = 0; i < n; i++) {
-    const a = cars[i];
-    if (a.disabled) continue;
-    for (let j = i + 1; j < n; j++) {
-      const b = cars[j];
-      if (b.disabled) continue;
-      if (Math.abs(a.y - b.y) > 1.6) continue;
-      const dx = b.x - a.x, dz = b.z - a.z;
-      const reach = a.params.circleOffset + b.params.circleOffset + a.params.circleRadius + b.params.circleRadius;
-      if (dx * dx + dz * dz > reach * reach) continue;
-      const afx = -Math.sin(a.yaw), afz = -Math.cos(a.yaw);
-      const bfx = -Math.sin(b.yaw), bfz = -Math.cos(b.yaw);
-      let best = 0, bnx = 0, bnz = 0, bax = 0, baz = 0;
-      for (let ca = -1; ca <= 1; ca += 2) {
-        const ax = a.x + afx * a.params.circleOffset * ca, az = a.z + afz * a.params.circleOffset * ca;
-        for (let cb = -1; cb <= 1; cb += 2) {
-          const bx = b.x + bfx * b.params.circleOffset * cb, bz = b.z + bfz * b.params.circleOffset * cb;
-          const ex = bx - ax, ez = bz - az;
-          const d = Math.hypot(ex, ez);
-          const pen = a.params.circleRadius + b.params.circleRadius - d;
-          if (pen > best && d > 1e-6) {
-            best = pen; bnx = ex / d; bnz = ez / d;
-            bax = ax + bnx * a.params.circleRadius - a.x;
-            baz = az + bnz * a.params.circleRadius - a.z;
-          }
-        }
-      }
-      if (best <= 0) continue;
-      const ma = a.params.mass, mb = b.params.mass;
-      const wa = mb / (ma + mb), wb = ma / (ma + mb);
-      a.x -= bnx * best * wa; a.z -= bnz * best * wa;
-      b.x += bnx * best * wb; b.z += bnz * best * wb;
-      const rvx = b.vx - a.vx, rvz = b.vz - a.vz;
-      const vn = rvx * bnx + rvz * bnz;
-      a.contactT = 0; b.contactT = 0;
-      if (vn >= 0) continue;
-      const e = 0.28;
-      const J = -(1 + e) * vn / (1 / ma + 1 / mb);
-      const towardA = a.vx * bnx + a.vz * bnz;
-      const towardB = -(b.vx * bnx + b.vz * bnz);
-      a.vx -= bnx * J / ma; a.vz -= bnz * J / ma;
-      b.vx += bnx * J / mb; b.vz += bnz * J / mb;
-      const tA = (baz * -bnx * J - bax * -bnz * J);
-      const bbx = bax + a.x - b.x, bbz = baz + a.z - b.z;
-      const tB = (bbz * bnx * J - bbx * bnz * J);
-      a.spin += clamp(tA * 0.08 / ma, -2.5, 2.5);
-      b.spin += clamp(tB * 0.08 / mb, -2.5, 2.5);
-      for (const c of [a, b]) {
-        c.speed = Math.hypot(c.vx, c.vz);
-        if (c.speed > 0.25) c.vHeading = Math.atan2(-c.vx, -c.vz);
-        c.yaw = wrapAngle(c.vHeading + c.slip + (c.reverse ? Math.PI : 0));
-      }
-      const hit = clamp(J / 9, 0, 1);
-      if (hit > a.ev.bump) { a.ev.bump = hit; a.ev.bumpWith = j; }
-      if (hit > b.ev.bump) { b.ev.bump = hit; b.ev.bumpWith = i; }
-      if (J > takedownImpulse) {
-        const attacker = towardA >= towardB ? a : b;
-        const victim = attacker === a ? b : a;
-        if (victim.crashT <= 0 && !victim.shielded) {
-          victim.crashT = 1.25;
-          const torque = victim === a ? tA : tB;
-          victim.spin += (torque < 0 ? -1 : 1) * 5.5;
-          victim.vx *= 0.6; victim.vz *= 0.6;
-          victim.speed = Math.hypot(victim.vx, victim.vz);
-          if (victim.drift) { victim.drift = false; victim.ev.driftEnd = true; victim.ev.driftTime = victim.driftT; }
-          victim.ev.wrecked = true;
-          attacker.ev.takedown = true;
-          const gain = 0.3 * attacker.params.nitroGain;
-          attacker.nitro = Math.min(1, attacker.nitro + gain);
-          attacker.ev.nitroGained += gain;
-        }
+  for (let pass = 0; pass < 3; pass++) {
+    let moved = false;
+    for (let i = 0; i < n; i++) {
+      if (cars[i].disabled) continue;
+      for (let j = i + 1; j < n; j++) {
+        if (cars[j].disabled) continue;
+        if (contactPair(cars, i, j, takedownImpulse, pass === 0)) moved = true;
       }
     }
+    if (!moved) break;
   }
 }
 

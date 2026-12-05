@@ -164,6 +164,7 @@ const SETTINGS_DEFAULTS = {
   units: 'kmh', ghost: true, car: CARS[0].id, paint: null, track: TRACKS[0].id
 };
 const store = createSettingsStore(SLUG, SETTINGS_DEFAULTS);
+dropRetiredGhosts();
 let settings = store.settings();
 if (!carById(settings.car) || carById(settings.car).id !== settings.car) settings.car = CARS[0].id;
 if (!settings.paint) settings.paint = (carById(settings.car).paints || [CAR_PAINTS[0].id])[0];
@@ -250,6 +251,9 @@ let stepFrame = -1;
 let lastFrameDt = 1 / 60;
 let mapTick = 0;
 let headlight = null;
+const hlFwd = new THREE.Vector3();
+const hlRel = new THREE.Vector3();
+let hlSample = null;
 let lastResults = null;
 let testAutopilot = false;
 let testAutopilotLevel = 'hard';
@@ -303,13 +307,28 @@ function mainSpec() {
   };
 }
 
+function trackKey(def) {
+  return def.layout > 1 ? def.id + '-v' + def.layout : def.id;
+}
+
+function dropRetiredGhosts() {
+  if (typeof store.clearGhost !== 'function') return;
+  for (let i = 0; i < TRACKS.length; i++) {
+    const def = TRACKS[i];
+    for (let v = 1; v < (def.layout || 1); v++) {
+      const old = v === 1 ? def.id : def.id + '-v' + v;
+      try { if (store.ghost(old)) store.clearGhost(old); } catch (_) {}
+    }
+  }
+}
+
 function recordKey(m, id) {
   return (m === 'tt' ? 'tt-' : 'race-') + id;
 }
 
 function tracksSpec() {
   const cards = OPEN_TRACKS.map(function (def) {
-    const rec = safeRecord(recordKey(mode, def.id));
+    const rec = safeRecord(recordKey(mode, trackKey(def)));
     let km = def.lengthKm;
     if (!km) {
       try { km = createTrackCached(def).length / 1000; } catch (_) { km = 0; }
@@ -322,7 +341,7 @@ function tracksSpec() {
       best: rec && typeof rec.time === 'number' ? rec.time : null,
       medal: rec ? rec.medal : null,
       image: def.env && def.env.backdrop ? '/assets/games/backdrops/' + def.env.backdrop + '.webp' : null,
-      tag: mode === 'tt' && safeGhost(def.id) ? t('track_ghost') : null
+      tag: mode === 'tt' && safeGhost(trackKey(def)) ? t('track_ghost') : null
     };
   });
   return {
@@ -846,6 +865,7 @@ function setupRace(quick) {
   setupAudio();
   if (night && qualityName() !== 'low') {
     headlight = new THREE.SpotLight(0xfff1dc, world.wet ? 650 : 1400, 90, 0.42, 0.6, 1.5);
+    headlight.userData.base = headlight.intensity;
     headlight.castShadow = false;
     scene.add(headlight);
     scene.add(headlight.target);
@@ -885,7 +905,7 @@ function paintHex(id) {
 
 function setupGhost() {
   race.ghostRec = createRecorder(GHOST_HZ, { maxSeconds: 300 });
-  const str = safeGhost(race.def.id);
+  const str = safeGhost(trackKey(race.def));
   if (!str) return;
   const g = decodeGhost(str);
   if (!g) return;
@@ -1154,6 +1174,34 @@ function burstAt(kind, car, lx, ly, lz, count, up) {
   try { particles.burst(kind, v3a, v3b, count, burstOpts); } catch (_) {}
 }
 
+const sparkOpts = { velocity: { x: 0, y: 0, z: 0 }, speed: 5, spread: 0.3, life: 0.55, size: 0.8, color: '#ffa04a', opacity: 0.9 };
+const sparkDir = new THREE.Vector3();
+const debrisOpts = { velocity: { x: 0, y: 0, z: 0 }, size: 0.35, life: 0.6, speed: 5 };
+
+function scrapeSparks(car, lx, ly, lz, inward, count) {
+  if (!particles) return;
+  const s = Math.sin(car.yaw);
+  const c = Math.cos(car.yaw);
+  v3a.set(car.x + c * lx + s * lz, car.y + ly, car.z - s * lx + c * lz);
+  sparkDir.set(c * inward * 0.55 + s * 0.45, 0.42, -s * inward * 0.55 + c * 0.45);
+  sparkOpts.velocity.x = car.vx * 0.72;
+  sparkOpts.velocity.z = car.vz * 0.72;
+  try { particles.burst('spark', v3a, sparkDir, count, sparkOpts); } catch (_) {}
+}
+
+function bumpSparks(car, other, strength) {
+  if (!particles || !other) return;
+  const s = Math.sin(car.yaw);
+  const c = Math.cos(car.yaw);
+  const dx = other.x - car.x, dz = other.z - car.z;
+  let lx = dx * c - dz * s;
+  let lz = dx * s + dz * c;
+  const pp = car.params;
+  const k = Math.max(Math.abs(lx) / pp.boxHalfWidth, lz < 0 ? -lz / pp.boxFront : lz / pp.boxRear, 1e-3);
+  lx /= k; lz /= k;
+  scrapeSparks(car, lx, 0.32, lz, lx > 0 ? -1 : 1, Math.round(2 + 4 * (strength - 0.45)));
+}
+
 function handleCarEvents(i, dt) {
   const R = race;
   const car = R.cars[i];
@@ -1161,9 +1209,14 @@ function handleCarEvents(i, dt) {
   const isP = i === R.pi;
   const near = isP || camDistance(car) < 90;
   if (ev.scrape > 0.15 && near) {
-    if (Math.random() < 0.35) {
-      const side = car.lateral > 0 ? 1 : -1;
-      burstAt('spark', car, side * 1.0, 0.35, -0.6, 3 + Math.round(ev.scrape * 5), 0.6);
+    car.sparkDue = (car.sparkDue || 0) + dt * 60 * ev.scrape * clamp(car.speed / 40, 0.15, 1);
+    if (car.sparkDue >= 1) {
+      const n = Math.min(4, Math.floor(car.sparkDue));
+      car.sparkDue -= n;
+      const side = ev.scrapeSide || (car.lateral > 0 ? 1 : -1);
+      const pp = car.params;
+      const lz = ev.scrapeZ ? -ev.scrapeZ : (Math.random() * 2 - 1) * pp.boxRear * 0.8;
+      scrapeSparks(car, side * pp.boxHalfWidth, 0.28, lz, -side, n);
     }
     if (isP && !R.scrapeCool) {
       R.scrapeCool = 0.14;
@@ -1178,11 +1231,15 @@ function handleCarEvents(i, dt) {
       if (shake) shake.add(0.18 * ev.bump);
       try { input.feedback('bump'); } catch (_) {}
     }
-    burstAt('spark', car, 0, 0.5, -1.6, 6, 0.8);
+    if (ev.bump > 0.45 && ev.bumpWith >= 0) bumpSparks(car, R.cars[ev.bumpWith], ev.bump);
   }
   if (ev.crash > 0 && near) {
-    burstAt('debris', car, 0, 0.6, 0, 10, 1);
-    burstAt('smoke', car, 0, 0.4, 0, 6, 0.5);
+    debrisOpts.velocity.x = car.vx * 0.4;
+    debrisOpts.velocity.z = car.vz * 0.4;
+    v3a.set(car.x, car.y + 0.5, car.z);
+    v3b.set(0, 1, 0);
+    try { particles.burst('debris', v3a, v3b, 3 + Math.round(3 * ev.crash), debrisOpts); } catch (_) {}
+    burstAt('smoke', car, 0, 0.4, 0, 4, 0.5);
     if (isP) {
       try { audio.play('crash', { intensity: ev.crash }); } catch (_) {}
       if (shake) shake.add(0.5 * ev.crash);
@@ -1333,7 +1390,7 @@ function showResults() {
     if (R.mode === 'race') rows.push({ label: t('res_takedowns'), value: String(R.stats.takedowns) });
     else rows.push({ label: t('res_drifts'), value: String(R.stats.drifts) });
   }
-  const key = recordKey(R.mode, def.id);
+  const key = recordKey(R.mode, trackKey(def));
   const prev = safeRecord(key);
   let saved = { isBest: false };
   try { saved = store.saveRecord(key, { time, medal, place: R.mode === 'race' ? place : undefined, car: settings.car, bestLap: R.bestLap }); } catch (_) {}
@@ -1341,7 +1398,7 @@ function showResults() {
   if (R.mode === 'tt' && R.ghostRec && saved && saved.isBest) {
     try {
       const str = R.ghostRec.encode({ v: 1, car: settings.car, paint: settings.paint, time: Math.round(time * 1000) / 1000, track: def.id });
-      ghostSaved = !!store.saveGhost(def.id, str);
+      ghostSaved = !!store.saveGhost(trackKey(def), str);
     } catch (_) { ghostSaved = false; }
     if (ghostSaved) rows.push({ label: t('ghost_label'), value: t('res_ghost_saved'), good: true });
   }
@@ -1607,10 +1664,36 @@ function onRender(alpha, dt) {
     updateGhostView();
     if (headlight) {
       const v = R.views[R.pi];
+      const low = camIn.bumper;
       v3a.set(0, 0.75, -1.9).applyQuaternion(v.group.quaternion).add(v.group.position);
       headlight.position.copy(v3a);
-      v3b.set(0, -0.6, -22).applyQuaternion(v.group.quaternion).add(v.group.position);
+      if (low) v3b.set(0, 0.35, -26); else v3b.set(0, -0.6, -22);
+      v3b.applyQuaternion(v.group.quaternion).add(v.group.position);
       headlight.target.position.copy(v3b);
+      headlight.angle = low ? 0.22 : 0.42;
+      const me = R.cars[R.pi];
+      const front = me.params.boxFront;
+      let near = 1e9;
+      hlFwd.set(0, 0, -1).applyQuaternion(v.group.quaternion);
+      for (let k = 0; k < R.n; k++) {
+        if (k === R.pi) continue;
+        hlRel.copy(R.views[k].group.position).sub(v.group.position);
+        const along = hlRel.dot(hlFwd);
+        if (along <= 0 || along > 22) continue;
+        const side = Math.abs(hlRel.x * hlFwd.z - hlRel.z * hlFwd.x);
+        if (side > 1.7 + along * 0.12) continue;
+        near = Math.min(near, along - front - R.cars[k].params.boxRear);
+      }
+      try {
+        const sm = R.track.sample(me.s, hlSample);
+        hlSample = sm;
+        const across = -Math.sin(me.yaw) * sm.rightFlat.x - Math.cos(me.yaw) * sm.rightFlat.z;
+        if (across > 0.04) near = Math.min(near, (sm.width / 2 - me.lateral) / across - front);
+        else if (across < -0.04) near = Math.min(near, (sm.width / 2 + me.lateral) / -across - front);
+      } catch (_) {}
+      const dip = near >= 12 ? 1 : Math.max(0.06, (near - 0.3) / 11.7);
+      headlight.userData.dip = (headlight.userData.dip ?? 1) + (dip - (headlight.userData.dip ?? 1)) * Math.min(1, dt * 10);
+      headlight.intensity = headlight.userData.base * (low ? 0.7 : 1) * headlight.userData.dip;
     }
     const p = R.cars[R.pi];
     const hf = hudFrame;

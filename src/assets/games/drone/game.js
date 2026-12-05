@@ -462,7 +462,6 @@ async function ensureWorld(course) {
   if (postFx && typeof postFx.setPreset === 'function') {
     try { postFx.setPreset(course.env.preset); } catch (_) {}
   }
-  ui.loading(1);
   return w;
 }
 
@@ -547,6 +546,8 @@ function setupRun() {
   if (engine.paused) engine.pause(false);
 }
 
+let warmKey = '';
+
 async function startRun(courseId, kind) {
   const course = courseById(courseId);
   if (!course) return false;
@@ -555,11 +556,17 @@ async function startRun(courseId, kind) {
   run.kind = kind || (course.kind === 'freestyle' ? 'freestyle' : 'race');
   run.course = course;
   hud.show(false);
+  try { engine.holdAdapt(true); } catch (_) {}
+  const warm = course.id + '|' + quality + '|' + run.kind + '|' + settings.view;
+  const needWarm = warm !== warmKey;
+  const cached = world && worldCourseId === course.id && worldQuality === quality;
+  if (cached && needWarm) ui.loading(0.9, t('load.shaders'), { kicker: t('load.kicker'), title: courseName(course), tip: '', image: ART });
   let w = null;
   try {
     w = await ensureWorld(course);
   } catch (err) {
     console.error('[skyrush] world', err);
+    try { engine.holdAdapt(false); } catch (_) {}
     ui.loading(1);
     ui.toast(t('load.error'), { tone: 'warn', ms: 4000 });
     goMenu();
@@ -567,6 +574,13 @@ async function startRun(courseId, kind) {
   }
   if (!w || run.course !== course) return false;
   setupRun();
+  if (needWarm) {
+    try { engine.prewarm(); } catch (_) {}
+    warmKey = warm;
+  } else {
+    try { engine.holdAdapt(false); } catch (_) {}
+  }
+  if (!cached || needWarm) ui.loading(1);
   return true;
 }
 
@@ -1495,6 +1509,7 @@ function boot() {
     engine = KitEngine.createEngine({
       canvas,
       quality,
+      adaptKey: 'fpv-drone',
       fov: settings.fov,
       near: 0.04,
       far: (preset.drawDistance || 1100) * 1.4,

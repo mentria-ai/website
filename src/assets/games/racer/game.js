@@ -11,9 +11,9 @@ import { createParticles, createCameraShake, createPostFx } from '../kit/fx.js';
 import { createTrack } from '../kit/track.js';
 import { createVehicle, vehicleParamsFromStats, stepVehicles } from './vehicle.js';
 import { createAIDriver } from './ai.js';
-import { TRACKS, trackById } from './tracks.js';
+import { TRACKS, OPEN_TRACKS, trackById } from './tracks.js';
 import { createCar, createCarLOD } from './carmesh.js';
-import { CARS, CAR_PAINTS, carById, paintById } from './cars.js';
+import { CARS, CAR_PAINTS, carById, carDims, paintById } from './cars.js';
 import { createRacerHud, formatRacerTime } from './hud.js';
 import { buildRacerWorld } from './world.js';
 import { createGarage, createSettingsStore, engineSpecFor, createCameraRig } from './modes.js';
@@ -164,10 +164,11 @@ const SETTINGS_DEFAULTS = {
   units: 'kmh', ghost: true, car: CARS[0].id, paint: null, track: TRACKS[0].id
 };
 const store = createSettingsStore(SLUG, SETTINGS_DEFAULTS);
+dropRetiredGhosts();
 let settings = store.settings();
 if (!carById(settings.car) || carById(settings.car).id !== settings.car) settings.car = CARS[0].id;
 if (!settings.paint) settings.paint = (carById(settings.car).paints || [CAR_PAINTS[0].id])[0];
-if (!trackById(settings.track) || trackById(settings.track).id !== settings.track) settings.track = TRACKS[0].id;
+if (!trackById(settings.track) || trackById(settings.track).id !== settings.track || trackById(settings.track).hidden) settings.track = OPEN_TRACKS[0].id;
 
 function saveSettings(patch) {
   Object.assign(settings, patch);
@@ -190,6 +191,7 @@ try {
   engine = createEngine({
     canvas,
     quality: qualityName(),
+    adaptKey: 'nitro-racer',
     autoRender: false,
     onStep,
     onRender,
@@ -249,6 +251,9 @@ let stepFrame = -1;
 let lastFrameDt = 1 / 60;
 let mapTick = 0;
 let headlight = null;
+const hlFwd = new THREE.Vector3();
+const hlRel = new THREE.Vector3();
+let hlSample = null;
 let lastResults = null;
 let testAutopilot = false;
 let testAutopilotLevel = 'hard';
@@ -265,6 +270,7 @@ const eul = new THREE.Euler(0, 0, 0, 'YXZ');
 const ghostOut = { pos: { x: 0, y: 0, z: 0 }, quat: { x: 0, y: 0, z: 0, w: 1 }, extra: [0] };
 const ghostExtra = [0];
 const smokeTrail = { kind: 'smoke', rate: 30 };
+const sprayTrail = { kind: 'dust', rate: 30, life: 0.3, size: 2.6, color: 0x5c6478, opacity: 0.1, speed: 1.2, spread: 1.4 };
 const flameTrail = { kind: 'flame', rate: 24, size: [0.1, 0.18], life: [0.1, 0.2], speed: 1.4 };
 const burstOpts = { velocity: { x: 0, y: 0, z: 0 } };
 const frameStats = { calls: 0, triangles: 0 };
@@ -287,7 +293,7 @@ function presetFor(q) {
 function mainSpec() {
   return {
     type: 'menu',
-    art: '/assets/games/art/racer-key.webp',
+    art: world && world.wet ? null : '/assets/games/art/racer-key.webp',
     logo: '/assets/games/sprites/logo-nitro.webp',
     kicker: t('tagline'),
     items: [
@@ -301,13 +307,28 @@ function mainSpec() {
   };
 }
 
+function trackKey(def) {
+  return def.layout > 1 ? def.id + '-v' + def.layout : def.id;
+}
+
+function dropRetiredGhosts() {
+  if (typeof store.clearGhost !== 'function') return;
+  for (let i = 0; i < TRACKS.length; i++) {
+    const def = TRACKS[i];
+    for (let v = 1; v < (def.layout || 1); v++) {
+      const old = v === 1 ? def.id : def.id + '-v' + v;
+      try { if (store.ghost(old)) store.clearGhost(old); } catch (_) {}
+    }
+  }
+}
+
 function recordKey(m, id) {
   return (m === 'tt' ? 'tt-' : 'race-') + id;
 }
 
 function tracksSpec() {
-  const cards = TRACKS.map(function (def) {
-    const rec = safeRecord(recordKey(mode, def.id));
+  const cards = OPEN_TRACKS.map(function (def) {
+    const rec = safeRecord(recordKey(mode, trackKey(def)));
     let km = def.lengthKm;
     if (!km) {
       try { km = createTrackCached(def).length / 1000; } catch (_) { km = 0; }
@@ -320,7 +341,7 @@ function tracksSpec() {
       best: rec && typeof rec.time === 'number' ? rec.time : null,
       medal: rec ? rec.medal : null,
       image: def.env && def.env.backdrop ? '/assets/games/backdrops/' + def.env.backdrop + '.webp' : null,
-      tag: mode === 'tt' && safeGhost(def.id) ? t('track_ghost') : null
+      tag: mode === 'tt' && safeGhost(trackKey(def)) ? t('track_ghost') : null
     };
   });
   return {
@@ -541,6 +562,7 @@ async function ensureWorld(trackId) {
     try {
       postFx = createPostFx(renderer, scene, camera, { quality: preset, preset: (def.env && def.env.preset) || 'day' });
       if (def.env && def.env.preset === 'night' && postFx.setBloom) postFx.setBloom({ strength: 0.5, threshold: 0.85 });
+      if (postFx.setGrade) postFx.setGrade((def.env && def.env.grade) || null);
       engine.setComposer(postFx);
     } catch (err) {
       postFx = null;
@@ -580,6 +602,8 @@ function makeGhostLook(view) {
     const list = Array.isArray(o.material) ? o.material : [o.material];
     const next = list.map(function (m) {
       const c = m.clone();
+      if (m.onBeforeCompile) c.onBeforeCompile = m.onBeforeCompile;
+      if (m.customProgramCacheKey) c.customProgramCacheKey = m.customProgramCacheKey;
       c.transparent = true;
       c.opacity = 0.32;
       c.depthWrite = false;
@@ -641,7 +665,77 @@ function focusStage() {
   } catch (_) {}
 }
 
+let warmKey = '';
+
+let attractCar = null;
+const attractA = { x: 0, y: 0, z: 0 };
+const attractB = { x: 0, y: 0, z: 0 };
+
+function dropAttractCar() {
+  if (!attractCar) return;
+  try { attractCar.view.group.removeFromParent(); attractCar.view.dispose(); } catch (_) {}
+  attractCar = null;
+}
+
+function attractScene(dt) {
+  const tr = world.track;
+  if (attractCar && attractCar.world !== world) dropAttractCar();
+  if (!attractCar) {
+    const spec = carById(settings.car);
+    let view = null;
+    try {
+      view = createCar(spec, { lod: qualityName() === 'low' ? 'low' : 'high', envMap: (world.cityEnv && world.cityEnv.nearest(0, 0)) || world.env.envMap, color: settings.paint || (spec.paints && spec.paints[0]) });
+    } catch (_) { view = null; }
+    if (!view) return false;
+    if (view.setHeadlights) view.setHeadlights(false);
+    view.group.traverse(function (o) { if (o.isMesh) o.castShadow = true; });
+    scene.add(view.group);
+    attractCar = { view, world, s: 60, t: 0, spin: 0 };
+  }
+  const A = attractCar;
+  const v = A.view;
+  A.t += dt;
+  A.s = tr.wrapS(A.s + dt * 21);
+  A.spin += dt * 21 / 0.34;
+  const carLat = -2.4;
+  tr.pointAt(A.s, carLat, 0, attractA);
+  tr.pointAt(A.s + 2.5, carLat, 0, attractB);
+  const yaw = Math.atan2(-(attractB.x - attractA.x), -(attractB.z - attractA.z));
+  v.group.position.set(attractA.x, attractA.y, attractA.z);
+  v.group.rotation.set(0, yaw, 0);
+  if (v.setSpin) v.setSpin(A.spin);
+  if (world.cityEnv && v.setEnvMap) {
+    const env = world.cityEnv.nearest(attractA.x, attractA.z);
+    if (env && v.__cityEnv !== env) { v.__cityEnv = env; v.setEnvMap(env); }
+  }
+  if (world.wet) {
+    const d = v.dims || {};
+    const rear = typeof d.rear === 'number' ? d.rear : 2.3;
+    const hw = (d.width || 1.9) * 0.36;
+    for (let side = 0; side < 2; side++) {
+      v3a.set(side ? hw : -hw, 0.78, rear - 0.05).applyQuaternion(v.group.quaternion).add(v.group.position);
+      world.wet.streaks.setDynamic(side, v3a.x, v3a.y, v3a.z, '#ff2a3a', 0.4, 0.3, 0.32);
+    }
+    world.wet.streaks.flush();
+  }
+  const off = 0.42 + Math.sin(A.t * 0.09) * 0.22;
+  const dist = 5.4 + Math.sin(A.t * 0.06) * 0.8;
+  const half = (tr.widthAt ? tr.widthAt(A.s) : 16) / 2 - 1.4;
+  const camLat = Math.max(-half, Math.min(half, carLat + Math.sin(off) * dist));
+  tr.pointAt(tr.wrapS(A.s + Math.cos(off) * dist), camLat, 0.85 + Math.sin(A.t * 0.08) * 0.18, attractB);
+  camera.position.set(attractB.x, attractB.y, attractB.z);
+  camera.up.set(0, 1, 0);
+  camera.lookAt(attractA.x, attractA.y + 0.55, attractA.z);
+  camera.rotateY(0.32);
+  if (Math.abs(camera.fov - 42) > 0.01) {
+    camera.fov = 42;
+    camera.updateProjectionMatrix();
+  }
+  return true;
+}
+
 async function startRace(m, trackId) {
+  dropAttractCar();
   mode = m === 'tt' ? 'tt' : 'race';
   garage.close();
   focusStage();
@@ -650,20 +744,32 @@ async function startRace(m, trackId) {
   ui.hide();
   hud.show(false);
   setRaceChrome(false);
+  try { engine.holdAdapt(true); } catch (_) {}
   const def = trackById(trackId);
   const ready = world && worldKey === trackId + '|' + qualityName();
-  if (!ready) ui.loading(0.02, t('loading_track'), { kicker: trackName(def), tip: touchDevice ? t('start_hint_touch') : t('start_hint_keys'), image: def.env && def.env.backdrop ? '/assets/games/backdrops/' + def.env.backdrop + '.webp' : '' });
+  const warm = trackId + '|' + qualityName() + '|' + settings.car + '|' + settings.paint + '|' + mode;
+  const loadInfo = { kicker: trackName(def), tip: touchDevice ? t('start_hint_touch') : t('start_hint_keys'), image: def.env && def.env.backdrop ? '/assets/games/backdrops/' + def.env.backdrop + '.webp' : '' };
+  const needWarm = warm !== warmKey;
+  if (!ready) ui.loading(0.02, t('loading_track'), loadInfo);
+  else if (needWarm) ui.loading(0.9, t('loading_track'), loadInfo);
   try {
     await ensureWorld(trackId);
   } catch (err) {
     ui.loading(null);
+    try { engine.holdAdapt(false); } catch (_) {}
     try { console.error('[nitro-racer] world build failed', err); } catch (_) {}
     ui.toast(t('fail_body'), { tone: 'warn', ms: 4000 });
     showMain();
     return;
   }
-  if (!ready) ui.loading(1);
   setupRace(false);
+  if (needWarm) {
+    try { engine.prewarm(); } catch (_) {}
+    warmKey = warm;
+  } else {
+    try { engine.holdAdapt(false); } catch (_) {}
+  }
+  if (!ready || needWarm) ui.loading(1);
 }
 
 function setupRace(quick) {
@@ -694,7 +800,7 @@ function setupRace(quick) {
   for (let i = 0; i < n; i++) {
     const g = grid[i];
     const lat = mode === 'tt' ? 0 : g.lateral;
-    const car = createVehicle(vehicleParamsFromStats(specs[i].stats), { track, s: g.s, lateral: lat, index: i, lap: -1 });
+    const car = createVehicle(vehicleParamsFromStats(specs[i].stats, carDims(specs[i])), { track, s: g.s, lateral: lat, index: i, lap: -1 });
     cars.push(car);
     let view;
     const opts = { lod: i === playerSlot || q === 'high' ? 'high' : 'low', envMap: world.env.envMap, color: paints[i], cheap: q === 'low' };
@@ -758,7 +864,8 @@ function setupRace(quick) {
   if (mode === 'tt') setupGhost();
   setupAudio();
   if (night && qualityName() !== 'low') {
-    headlight = new THREE.SpotLight(0xfff1dc, 1400, 90, 0.42, 0.6, 1.5);
+    headlight = new THREE.SpotLight(0xfff1dc, world.wet ? 650 : 1400, 90, 0.42, 0.6, 1.5);
+    headlight.userData.base = headlight.intensity;
     headlight.castShadow = false;
     scene.add(headlight);
     scene.add(headlight.target);
@@ -769,6 +876,7 @@ function setupRace(quick) {
   hud.reset();
   hud.setUnits(settings.units);
   hud.setTouch(input.method && input.method() === 'touch');
+  if (hud.setLite) hud.setLite(qualityName() === 'low');
   hud.setStandingVisible(mode !== 'tt');
   const mm = track.minimap(220);
   hud.setTrackMap(mm.points, mm.bounds || track.bounds);
@@ -797,7 +905,7 @@ function paintHex(id) {
 
 function setupGhost() {
   race.ghostRec = createRecorder(GHOST_HZ, { maxSeconds: 300 });
-  const str = safeGhost(race.def.id);
+  const str = safeGhost(trackKey(race.def));
   if (!str) return;
   const g = decodeGhost(str);
   if (!g) return;
@@ -1066,6 +1174,34 @@ function burstAt(kind, car, lx, ly, lz, count, up) {
   try { particles.burst(kind, v3a, v3b, count, burstOpts); } catch (_) {}
 }
 
+const sparkOpts = { velocity: { x: 0, y: 0, z: 0 }, speed: 5, spread: 0.3, life: 0.55, size: 0.8, color: '#ffa04a', opacity: 0.9 };
+const sparkDir = new THREE.Vector3();
+const debrisOpts = { velocity: { x: 0, y: 0, z: 0 }, size: 0.35, life: 0.6, speed: 5 };
+
+function scrapeSparks(car, lx, ly, lz, inward, count) {
+  if (!particles) return;
+  const s = Math.sin(car.yaw);
+  const c = Math.cos(car.yaw);
+  v3a.set(car.x + c * lx + s * lz, car.y + ly, car.z - s * lx + c * lz);
+  sparkDir.set(c * inward * 0.55 + s * 0.45, 0.42, -s * inward * 0.55 + c * 0.45);
+  sparkOpts.velocity.x = car.vx * 0.72;
+  sparkOpts.velocity.z = car.vz * 0.72;
+  try { particles.burst('spark', v3a, sparkDir, count, sparkOpts); } catch (_) {}
+}
+
+function bumpSparks(car, other, strength) {
+  if (!particles || !other) return;
+  const s = Math.sin(car.yaw);
+  const c = Math.cos(car.yaw);
+  const dx = other.x - car.x, dz = other.z - car.z;
+  let lx = dx * c - dz * s;
+  let lz = dx * s + dz * c;
+  const pp = car.params;
+  const k = Math.max(Math.abs(lx) / pp.boxHalfWidth, lz < 0 ? -lz / pp.boxFront : lz / pp.boxRear, 1e-3);
+  lx /= k; lz /= k;
+  scrapeSparks(car, lx, 0.32, lz, lx > 0 ? -1 : 1, Math.round(2 + 4 * (strength - 0.45)));
+}
+
 function handleCarEvents(i, dt) {
   const R = race;
   const car = R.cars[i];
@@ -1073,9 +1209,14 @@ function handleCarEvents(i, dt) {
   const isP = i === R.pi;
   const near = isP || camDistance(car) < 90;
   if (ev.scrape > 0.15 && near) {
-    if (Math.random() < 0.35) {
-      const side = car.lateral > 0 ? 1 : -1;
-      burstAt('spark', car, side * 1.0, 0.35, -0.6, 3 + Math.round(ev.scrape * 5), 0.6);
+    car.sparkDue = (car.sparkDue || 0) + dt * 60 * ev.scrape * clamp(car.speed / 40, 0.15, 1);
+    if (car.sparkDue >= 1) {
+      const n = Math.min(4, Math.floor(car.sparkDue));
+      car.sparkDue -= n;
+      const side = ev.scrapeSide || (car.lateral > 0 ? 1 : -1);
+      const pp = car.params;
+      const lz = ev.scrapeZ ? -ev.scrapeZ : (Math.random() * 2 - 1) * pp.boxRear * 0.8;
+      scrapeSparks(car, side * pp.boxHalfWidth, 0.28, lz, -side, n);
     }
     if (isP && !R.scrapeCool) {
       R.scrapeCool = 0.14;
@@ -1090,11 +1231,15 @@ function handleCarEvents(i, dt) {
       if (shake) shake.add(0.18 * ev.bump);
       try { input.feedback('bump'); } catch (_) {}
     }
-    burstAt('spark', car, 0, 0.5, -1.6, 6, 0.8);
+    if (ev.bump > 0.45 && ev.bumpWith >= 0) bumpSparks(car, R.cars[ev.bumpWith], ev.bump);
   }
   if (ev.crash > 0 && near) {
-    burstAt('debris', car, 0, 0.6, 0, 10, 1);
-    burstAt('smoke', car, 0, 0.4, 0, 6, 0.5);
+    debrisOpts.velocity.x = car.vx * 0.4;
+    debrisOpts.velocity.z = car.vz * 0.4;
+    v3a.set(car.x, car.y + 0.5, car.z);
+    v3b.set(0, 1, 0);
+    try { particles.burst('debris', v3a, v3b, 3 + Math.round(3 * ev.crash), debrisOpts); } catch (_) {}
+    burstAt('smoke', car, 0, 0.4, 0, 4, 0.5);
     if (isP) {
       try { audio.play('crash', { intensity: ev.crash }); } catch (_) {}
       if (shake) shake.add(0.5 * ev.crash);
@@ -1245,7 +1390,7 @@ function showResults() {
     if (R.mode === 'race') rows.push({ label: t('res_takedowns'), value: String(R.stats.takedowns) });
     else rows.push({ label: t('res_drifts'), value: String(R.stats.drifts) });
   }
-  const key = recordKey(R.mode, def.id);
+  const key = recordKey(R.mode, trackKey(def));
   const prev = safeRecord(key);
   let saved = { isBest: false };
   try { saved = store.saveRecord(key, { time, medal, place: R.mode === 'race' ? place : undefined, car: settings.car, bestLap: R.bestLap }); } catch (_) {}
@@ -1253,12 +1398,12 @@ function showResults() {
   if (R.mode === 'tt' && R.ghostRec && saved && saved.isBest) {
     try {
       const str = R.ghostRec.encode({ v: 1, car: settings.car, paint: settings.paint, time: Math.round(time * 1000) / 1000, track: def.id });
-      ghostSaved = !!store.saveGhost(def.id, str);
+      ghostSaved = !!store.saveGhost(trackKey(def), str);
     } catch (_) { ghostSaved = false; }
     if (ghostSaved) rows.push({ label: t('ghost_label'), value: t('res_ghost_saved'), good: true });
   }
-  const idx = TRACKS.findIndex(function (d) { return d.id === def.id; });
-  const nextDef = TRACKS[(idx + 1) % TRACKS.length];
+  const idx = OPEN_TRACKS.findIndex(function (d) { return d.id === def.id; });
+  const nextDef = OPEN_TRACKS.length > 1 ? OPEN_TRACKS[(idx + 1) % OPEN_TRACKS.length] : null;
   lastResults = { mode: R.mode, track: def.id, time, place, medal, bestLap: R.bestLap, isBest: !!(saved && saved.isBest), ghostSaved, rows };
   const spec = {
     type: 'results',
@@ -1273,14 +1418,14 @@ function showResults() {
     rows,
     items: [
       { id: 'retry', label: t('res_retry'), primary: true },
-      { id: 'next', label: t('res_next'), hint: trackName(nextDef) },
+      nextDef ? { id: 'next', label: t('res_next'), hint: trackName(nextDef) } : null,
       { id: 'garage', label: t('res_garage') },
       { id: 'menu', label: t('res_menu') }
-    ],
+    ].filter(Boolean),
     onReveal: function (m) { try { audio.play('medal', { medal: m || 'none' }); } catch (_) {} },
     onSelect: function (id) {
       if (id === 'retry') { ui.hide(); restartRace(); }
-      else if (id === 'next') startRace(R.mode, nextDef.id);
+      else if (id === 'next' && nextDef) startRace(R.mode, nextDef.id);
       else if (id === 'garage') { quitToMenu(); onMainSelect('garage'); }
       else if (id === 'menu') quitToMenu();
     },
@@ -1315,8 +1460,24 @@ function syncCarView(i, alpha) {
   v.group.quaternion.copy(qa).multiply(qLean);
   if (v.setSteer) v.setSteer(c.steerAngle);
   if (v.setSpin) v.setSpin(c.wheelSpin);
-  if (v.setBrake) v.setBrake(c.brake > 0.1 || (c.reverse && c.speed > 0.5) ? 1 : 0);
+  const braking = c.brake > 0.1 || (c.reverse && c.speed > 0.5);
+  if (v.setBrake) v.setBrake(braking ? 1 : 0);
   if (v.setNitro) v.setNitro(c.boosting);
+  if (world.cityEnv && v.setEnvMap) {
+    const env = world.cityEnv.nearest(x, z);
+    if (env && v.__cityEnv !== env) { v.__cityEnv = env; v.setEnvMap(env); }
+  }
+  if (world.wet) {
+    const d = v.dims || {};
+    const rear = typeof d.rear === 'number' ? d.rear : 2.3;
+    const hw = (d.width || 1.9) * 0.36;
+    const k = braking ? 1.1 : 0.4;
+    for (let side = 0; side < 2; side++) {
+      v3a.set(side ? hw : -hw, 0.78, rear - 0.05).applyQuaternion(v.group.quaternion).add(v.group.position);
+      world.wet.streaks.setDynamic(i * 2 + side, v3a.x, v3a.y, v3a.z, '#ff2a3a', k, 0.3, 0.32);
+      if (world.wet.trails) world.wet.trails.push(i * 2 + side, v3a.x, v3a.y, v3a.z, clamp((c.speed - 16) / 26, 0, 1) * (braking ? 1.8 : 1.1) * (i === R.pi ? 0.35 : 1));
+    }
+  }
   if (v.setShadowStrength) {
     const lift = c.grounded ? 0 : Math.max(0, c.y - c.surf);
     const k = clamp(1 - lift / 5, 0.15, 1);
@@ -1347,8 +1508,13 @@ function carFx(i, frameDt) {
     const wx = c.x + rx * HALF_TRACK * side - fx * REAR_Z;
     const wz = c.z + rz * HALF_TRACK * side - fz * REAR_Z;
     const id = side < 0 ? ids[2] : ids[3];
-    if (skidding && world.skids) world.skids.add(id, wx, c.y + 0.035, wz, rx, rz, 0.27, clamp(0.25 + c.skid * 0.45, 0, 0.75));
+    if (skidding && world.skids) world.skids.add(id, wx, c.y + 0.035, wz, rx, rz, 0.3, clamp(0.16 + c.skid * 0.34, 0, 0.5));
     else if (world.skids) world.skids.lift(id);
+    if (particles && world.wet && c.grounded && c.speed > 14 && dist < 70 && !(skidding && c.drift)) {
+      v3a.set(wx, c.y + 0.4, wz);
+      sprayTrail.rate = 6 + Math.min(22, (c.speed - 14) * 0.6);
+      try { particles.trail(side < 0 ? ids[0] : ids[1], v3a, sprayTrail); } catch (_) {}
+    }
     if (particles && skidding && c.drift && dist < 90) {
       v3a.set(wx, c.y + 0.25, wz);
       smokeTrail.rate = 22 + 26 * c.skid;
@@ -1488,6 +1654,7 @@ function onRender(alpha, dt) {
     if (!R) return;
     const a = state === 'paused' ? 1 : alpha;
     for (let i = 0; i < R.n; i++) syncCarView(i, a);
+    if (world.wet) world.wet.streaks.flush();
     updateCamera(a, state === 'paused' ? 0 : dt);
     if (state === 'race') {
       for (let i = 0; i < R.n; i++) carFx(i, dt);
@@ -1497,10 +1664,36 @@ function onRender(alpha, dt) {
     updateGhostView();
     if (headlight) {
       const v = R.views[R.pi];
+      const low = camIn.bumper;
       v3a.set(0, 0.75, -1.9).applyQuaternion(v.group.quaternion).add(v.group.position);
       headlight.position.copy(v3a);
-      v3b.set(0, -0.6, -22).applyQuaternion(v.group.quaternion).add(v.group.position);
+      if (low) v3b.set(0, 0.35, -26); else v3b.set(0, -0.6, -22);
+      v3b.applyQuaternion(v.group.quaternion).add(v.group.position);
       headlight.target.position.copy(v3b);
+      headlight.angle = low ? 0.22 : 0.42;
+      const me = R.cars[R.pi];
+      const front = me.params.boxFront;
+      let near = 1e9;
+      hlFwd.set(0, 0, -1).applyQuaternion(v.group.quaternion);
+      for (let k = 0; k < R.n; k++) {
+        if (k === R.pi) continue;
+        hlRel.copy(R.views[k].group.position).sub(v.group.position);
+        const along = hlRel.dot(hlFwd);
+        if (along <= 0 || along > 22) continue;
+        const side = Math.abs(hlRel.x * hlFwd.z - hlRel.z * hlFwd.x);
+        if (side > 1.7 + along * 0.12) continue;
+        near = Math.min(near, along - front - R.cars[k].params.boxRear);
+      }
+      try {
+        const sm = R.track.sample(me.s, hlSample);
+        hlSample = sm;
+        const across = -Math.sin(me.yaw) * sm.rightFlat.x - Math.cos(me.yaw) * sm.rightFlat.z;
+        if (across > 0.04) near = Math.min(near, (sm.width / 2 - me.lateral) / across - front);
+        else if (across < -0.04) near = Math.min(near, (sm.width / 2 + me.lateral) / -across - front);
+      } catch (_) {}
+      const dip = near >= 12 ? 1 : Math.max(0.06, (near - 0.3) / 11.7);
+      headlight.userData.dip = (headlight.userData.dip ?? 1) + (dip - (headlight.userData.dip ?? 1)) * Math.min(1, dt * 10);
+      headlight.intensity = headlight.userData.base * (low ? 0.7 : 1) * headlight.userData.dip;
     }
     const p = R.cars[R.pi];
     const hf = hudFrame;
@@ -1531,7 +1724,7 @@ function onRender(alpha, dt) {
       postFx.setSpeedFx(clamp((kmh - 170) / 150, 0, 1) * 0.55 + (p.boosting ? 0.3 : 0));
     }
   } else {
-    rig.attract(world.track, dt);
+    if (!(world.wet && attractScene(dt))) rig.attract(world.track, dt);
     if (postFx) postFx.setSpeedFx(0);
   }
   if (world.env && typeof world.env.exposure === 'number') renderer.toneMappingExposure = world.env.exposure;
@@ -1589,8 +1782,17 @@ function prebuildWorld() {
   const id = settings.track;
   setTimeout(function () {
     if (world || worldPromise || state === 'loading') return;
-    ensureWorld(id).catch(function (err) {
+    try { engine.holdAdapt(true); } catch (_) {}
+    const release = function () { if (state !== 'loading') { try { engine.holdAdapt(false); } catch (_) {} } };
+    ensureWorld(id).then(function () {
+      release();
+      if (state === 'menu' && world && world.wet) {
+        const art = document.querySelector('.gk-art');
+        if (art) art.classList.remove('is-loaded');
+      }
+    }, function (err) {
       try { console.warn('[nitro-racer] background world build failed: ' + (err && err.message)); } catch (_) {}
+      release();
     });
   }, 450);
 }

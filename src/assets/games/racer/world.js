@@ -7,6 +7,10 @@ import * as props from '../kit/props.js';
 import * as mats from '../kit/materials.js';
 import { buildTrackMeshes } from '../kit/track.js';
 import { detailRoad } from '../kit/roadfx.js';
+import { wetRoad, createMirror, createStreaks, captureCity } from './wet.js';
+import { createRain } from './rain.js';
+import { createTrails } from './trails.js';
+import { buildStreet } from './street.js';
 
 const TRACK_BIOMES = { 'neon-city': 'urban', coast: 'coast', 'canyon-run': 'desert' };
 const PRESET_BIOMES = { night: 'urban', day: 'coast', sunset: 'desert', golden: 'meadow' };
@@ -130,11 +134,15 @@ export function createSkidMarks(scene, opts = {}) {
   const positions = new Float32Array(max * 4 * 3);
   const colors = new Float32Array(max * 4 * 4);
   const index = new Uint32Array(max * 6);
+  const uvs = new Float32Array(max * 4 * 2);
+  const seq = new Float32Array(max * 4);
   for (let i = 0; i < max; i++) {
     const v = i * 4;
     const o = i * 6;
     index[o] = v; index[o + 1] = v + 1; index[o + 2] = v + 2;
     index[o + 3] = v; index[o + 4] = v + 2; index[o + 5] = v + 3;
+    uvs.set([0, 0, 1, 0, 1, 1, 0, 1], v * 2);
+    seq[v] = seq[v + 1] = seq[v + 2] = seq[v + 3] = i;
   }
   const geo = new THREE.BufferGeometry();
   const posAttr = new THREE.BufferAttribute(positions, 3);
@@ -143,13 +151,31 @@ export function createSkidMarks(scene, opts = {}) {
   colAttr.setUsage(THREE.DynamicDrawUsage);
   geo.setAttribute('position', posAttr);
   geo.setAttribute('color', colAttr);
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geo.setAttribute('skidSeq', new THREE.BufferAttribute(seq, 1));
   geo.setIndex(new THREE.BufferAttribute(index, 1));
   geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
   const mat = new THREE.MeshBasicMaterial({
-    color: opts.color == null ? 0x0a0a0a : opts.color,
+    color: opts.color == null ? 0x17130f : opts.color,
     vertexColors: true, transparent: true, depthWrite: false,
     polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3
   });
+  const skidUniforms = { uSkidHead: { value: 0 }, uSkidMax: { value: max } };
+  mat.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, skidUniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float skidSeq;\nvarying float vSkidSeq;\nvarying vec2 vSkidUv;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkidSeq = skidSeq;\nvSkidUv = uv;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uSkidHead;\nuniform float uSkidMax;\nvarying float vSkidSeq;\nvarying vec2 vSkidUv;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+  float skidU = vSkidUv.x;
+  float skidEdge = smoothstep(0.0, 0.28, skidU) * smoothstep(1.0, 0.72, skidU);
+  float skidTread = 0.78 + 0.22 * sin(skidU * 37.0 + vSkidSeq * 0.7);
+  float skidAge = mod(uSkidHead - vSkidSeq - 1.0 + uSkidMax, uSkidMax) / uSkidMax;
+  diffuseColor.a *= skidEdge * skidTread * mix(1.0, 0.18, skidAge);`);
+  };
+  mat.customProgramCacheKey = () => 'nr-skids';
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'nr-skids';
   mesh.frustumCulled = false;
@@ -197,6 +223,7 @@ export function createSkidMarks(scene, opts = {}) {
       colors[c + k * 4 + 3] = alpha;
     }
     mark(q, q);
+    skidUniforms.uSkidHead.value = head;
     t.x = x; t.y = y; t.z = z; t.rx = rx; t.rz = rz;
   }
 
@@ -222,6 +249,7 @@ export function createSkidMarks(scene, opts = {}) {
     colors.fill(0);
     tracks.clear();
     head = 0;
+    skidUniforms.uSkidHead.value = 0;
     posAttr.clearUpdateRanges();
     colAttr.clearUpdateRanges();
     posAttr.needsUpdate = true;
@@ -278,6 +306,7 @@ export async function buildRacerWorld(opts = {}) {
   const onProgress = typeof opts.onProgress === 'function' ? opts.onProgress : function () {};
   const envDef = def.env || {};
   const night = envDef.preset === 'night';
+  const wetOn = night && !!(def.style && def.style.wet);
   const parts = [];
   const timings = {};
   let mark = worldNow();
@@ -359,6 +388,13 @@ export async function buildRacerWorld(opts = {}) {
       if (night) roadMat.envMapIntensity = 0.55;
       if (roadMat) detailRoad(roadMat, { lanes: (def.style && def.style.laneCount) || 2 });
     } catch (_) { roadMat = null; }
+  }
+  let roadFx = null;
+  if (wetOn && roadMat) {
+    try {
+      roadFx = wetRoad(roadMat, { mirror: qualityName === 'high', ripples: qualityName !== 'low', wet: def.style.wet });
+      roadMat.envMapIntensity = 0.9;
+    } catch (_) { roadFx = null; }
   }
   if (roadMat) trackOpts.materials = { road: roadMat };
   const trackMeshes = buildTrackMeshes(THREE, track, trackOpts);
@@ -461,7 +497,7 @@ export async function buildRacerWorld(opts = {}) {
   onProgress(0.88);
 
   let glows = null;
-  if (night) {
+  if (night && !wetOn) {
     const glowItems = [];
     const neon = layout.neonSigns || [];
     for (let i = 0; i < neon.length; i++) {
@@ -481,14 +517,107 @@ export async function buildRacerWorld(opts = {}) {
 
   const skids = createSkidMarks(scene, { max: qualityName === 'low' ? 600 : 1400 });
   parts.push(skids);
+  let wet = null;
+  let street = null;
+  if (wetOn) {
+    try {
+      street = buildStreet(scene, { track, buildings: layout.buildings || [], groundAt, quality: qualityName, seed: (terrainDef.seed || 1) * 13 + 5 });
+      parts.push(street);
+    } catch (err) {
+      street = null;
+      try { console.warn('[nitro-racer] street dressing failed: ' + (err && err.message)); } catch (_) {}
+    }
+    const streaks = createStreaks(900, { gain: qualityName === 'high' ? 0.3 : qualityName === 'low' ? 0.42 : 0.45 });
+    const items = [];
+    const lampTint = (def.style && def.style.lightsColor) || '#ffd8a6';
+    const lamps = layout.lampPosts || [];
+    for (let i = 0; i < lamps.length; i++) {
+      const near = track.nearest(lamps[i].x, lamps[i].z, 45);
+      if (!near) continue;
+      const side = near.lateralFlat >= 0 ? 1 : -1;
+      const head = track.pointAt(near.s, near.lateralFlat - side * 1.5, 8.6);
+      items.push({ x: head.x, y: head.y, z: head.z, color: lampTint, strength: 0.5, len: 0.22, width: 0.55 });
+    }
+    const neon = layout.neonSigns || [];
+    for (let i = 0; i < neon.length; i++) {
+      const tint = NEON_TINTS[(NEON_INDEX[neon[i].image] == null ? i : NEON_INDEX[neon[i].image]) % NEON_TINTS.length];
+      items.push({ x: neon[i].x, y: neon[i].y, z: neon[i].z, color: tint, strength: 0.7, len: 0.18, width: 2.2 });
+    }
+    if (street) for (let i = 0; i < street.lights.length; i++) items.push(street.lights[i]);
+    streaks.setStatic(items);
+    scene.add(streaks.mesh);
+    const rain = createRain({
+      drops: qualityName === 'high' ? 6500 : qualityName === 'medium' ? 2600 : 900,
+      splashes: qualityName === 'high' ? 420 : qualityName === 'medium' ? 160 : 0,
+      alpha: qualityName === 'low' ? 0.32 : 0.42,
+    });
+    scene.add(rain.group);
+    const mirror = roadFx && qualityName === 'high' ? createMirror(renderer, { scale: 0.5 }) : null;
+    if (mirror) roadFx.setMirror(mirror.target.texture, null);
+    const trails = qualityName !== 'low' ? createTrails(16) : null;
+    if (trails) { scene.add(trails.mesh); parts.push(trails); }
+    wet = { streaks, rain, mirror, roadFx, trails, s: 0, hide: [trackMeshes.road, terrain.mesh, skids.mesh, glows ? glows.mesh : null, streaks.mesh, rain.group] };
+    parts.push(streaks, rain);
+    if (mirror) parts.push(mirror);
+  }
   lap('extras');
 
   if (typeof mats.texturesReady === 'function') {
     try { await Promise.race([mats.texturesReady(), new Promise(function (r) { setTimeout(r, 3500); })]); } catch (_) {}
   }
+  let cityEnv = null;
+  const facadeMats = [];
+  if (wet && qualityName !== 'low') {
+    try {
+      const n = qualityName === 'high' ? 4 : 1;
+      const pts = [];
+      for (let i = 0; i < n; i++) pts.push(track.pointAt(track.length * i / n + 20, 0, 2.4));
+      cityEnv = captureCity(renderer, scene, pts, { size: qualityName === 'high' ? 256 : 128, hide: [wet.rain.group, wet.streaks.mesh, wet.trails ? wet.trails.mesh : null] });
+      parts.push(cityEnv);
+      if (roadMat) roadMat.envMap = cityEnv.nearest(pts[0].x, pts[0].z);
+      scene.traverse(function (o) {
+        if (!o.isMesh) return;
+        const m = o.material;
+        if (m && !Array.isArray(m) && /^(kw-facade-.*-night|nr-shopfront)$/.test(m.name || '') && facadeMats.indexOf(m) < 0) facadeMats.push(m);
+      });
+      for (let i = 0; i < facadeMats.length; i++) {
+        facadeMats[i].envMap = cityEnv.nearest(pts[0].x, pts[0].z);
+        facadeMats[i].needsUpdate = true;
+      }
+    } catch (err) {
+      cityEnv = null;
+      try { console.warn('[nitro-racer] city capture failed: ' + (err && err.message)); } catch (_) {}
+    }
+  }
+  lap('capture');
   onProgress(1);
   const buildMs = Math.round(worldNow() - t0);
   let elapsed = 0;
+
+  const wetProbe = { x: 0, y: 0, z: 0 };
+  const wetOut = {};
+  function wetUpdate(camera, dt) {
+    wetProbe.x = camera.position.x;
+    wetProbe.y = camera.position.y;
+    wetProbe.z = camera.position.z;
+    let groundY = 0;
+    try {
+      const pr = track.project(wetProbe, wet.s, wetOut);
+      wet.s = pr.s;
+      groundY = wetProbe.y - pr.height;
+      if (!(groundY === groundY)) groundY = 0;
+    } catch (_) {}
+    if (wet.roadFx) wet.roadFx.update(elapsed);
+    wet.streaks.update(camera, groundY);
+    wet.rain.update(camera, dt, groundY);
+    if (wet.trails) wet.trails.update(camera, dt);
+    if (cityEnv && roadMat) {
+      const tex = cityEnv.nearest(camera.position.x, camera.position.z);
+      if (tex && roadMat.envMap !== tex) roadMat.envMap = tex;
+      for (let i = 0; i < facadeMats.length; i++) if (tex && facadeMats[i].envMap !== tex) facadeMats[i].envMap = tex;
+    }
+    if (wet.mirror && wet.mirror.render(scene, camera, groundY, wet.hide)) wet.roadFx.setMirror(wet.mirror.target.texture, wet.mirror.matrix);
+  }
 
   function update(camera, dt) {
     elapsed += dt;
@@ -501,6 +630,9 @@ export async function buildRacerWorld(opts = {}) {
       if (b && typeof b.update === 'function') {
         try { b.update(camera, dt, elapsed); } catch (_) {}
       }
+    }
+    if (wet) {
+      try { wetUpdate(camera, dt); } catch (_) {}
     }
   }
 
@@ -530,6 +662,8 @@ export async function buildRacerWorld(opts = {}) {
     heightfield,
     trackMeshes,
     skids,
+    wet,
+    cityEnv,
     glows: glows ? glows.mesh : null,
     night,
     biome,

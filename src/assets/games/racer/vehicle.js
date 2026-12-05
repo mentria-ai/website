@@ -78,7 +78,7 @@ export function makeVehicleEvents() {
 }
 
 function resetEvents(ev) {
-  ev.scrape = 0; ev.bump = 0; ev.bumpWith = -1; ev.land = 0; ev.takeoff = false; ev.crash = 0;
+  ev.scrape = 0; ev.scrapeSide = 0; ev.scrapeZ = 0; ev.bump = 0; ev.bumpWith = -1; ev.land = 0; ev.takeoff = false; ev.crash = 0;
   ev.driftStart = false; ev.driftEnd = false; ev.driftTime = 0;
   ev.nitroFull = false; ev.nitroStart = false; ev.nitroEnd = false; ev.nitroGained = 0;
   ev.nearMiss = false; ev.overtake = false; ev.overtaken = false; ev.takedown = false; ev.wrecked = false;
@@ -243,6 +243,7 @@ function keepBody(car) {
   const yaw = car.yaw;
   car.vHeading = headingFromVelocity(car);
   car.slip = wrapAngle(yaw - car.vHeading - (car.reverse ? Math.PI : 0));
+  if (!car.grounded) car.airSlip0 = Math.max(car.airSlip0 || 0, Math.abs(car.slip));
 }
 
 export function stepVehicle(car, input, dt, track) {
@@ -356,9 +357,19 @@ export function stepVehicle(car, input, dt, track) {
   car.s = projScratch.s;
   let lat = projScratch.lateral;
   const sm = track.sample(car.s, sampleScratch);
-  const limit = sm.width / 2 - p.halfWidth;
-  if (Math.abs(lat) > limit) {
-    const side = lat > 0 ? 1 : -1;
+  const cyw = Math.cos(car.yaw), syw = Math.sin(car.yaw);
+  const across = Math.abs(cyw * sm.rightFlat.x - syw * sm.rightFlat.z);
+  const along = -syw * sm.rightFlat.x - cyw * sm.rightFlat.z;
+  const nose = along * p.boxFront, tail = -along * p.boxRear;
+  const sway = across * p.boxHalfWidth - p.boxHalfWidth;
+  const limitR = sm.width / 2 - p.halfWidth - Math.max(0, sway + Math.max(nose, tail));
+  const limitL = sm.width / 2 - p.halfWidth - Math.max(0, sway + Math.max(-nose, -tail));
+  if (lat > limitR || lat < -limitL) {
+    const side = lat > limitR ? 1 : -1;
+    const limit = side > 0 ? limitR : limitL;
+    const reachNose = side > 0 ? nose : -nose, reachTail = side > 0 ? tail : -tail;
+    ev.scrapeSide = side;
+    ev.scrapeZ = Math.max(reachNose, reachTail) <= 0.02 ? 0 : reachNose >= reachTail ? p.boxFront : -p.boxRear;
     const push = (side * limit - lat) * Math.cos(sm.bank);
     car.x += sm.rightFlat.x * push;
     car.z += sm.rightFlat.z * push;

@@ -8,7 +8,7 @@ import { createAIDriver } from '../src/assets/games/racer/ai.js';
 import { mulberry32, wrapAngle } from '../src/assets/games/kit/math.js';
 
 const DT = 1 / 120;
-const GOLDEN = '829eeb37f238675f';
+const GOLDEN = '99ecf30036bc71d7';
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
 
@@ -99,6 +99,32 @@ test('walls: a slow head-on hit does not flip the car', () => {
   car.yaw = -Math.PI / 2; car.vHeading = -Math.PI / 2;
   drive(car, track, 4, { throttle: 0.35 }, steady('head-on'));
   assert.ok(Math.abs(wrapAngle(car.yaw + Math.PI / 2)) < 0.6, 'still facing the wall: yaw ' + car.yaw.toFixed(2));
+});
+
+test('walls: a car sliding or drifting into a wall keeps every corner of its body inside the road edge', () => {
+  const width = 14;
+  let worst = 0, worstAt = '';
+  for (const deg of [4, 12, 22, 35, 55]) {
+    for (const dir of [-1, 1]) {
+      for (const style of ['grip', 'drift']) {
+        const track = flat(width);
+        const p = params();
+        const car = placeVehicle(createVehicle(p), track, 100, 0, 0);
+        const yaw = dir * deg * Math.PI / 180;
+        car.yaw = yaw; car.vHeading = yaw; car.speed = 34;
+        const input = style === 'drift' ? { throttle: 1, steer: dir, drift: true } : { throttle: 1, steer: dir * 0.6 };
+        drive(car, track, 3, input, (c) => {
+          const cy = Math.cos(c.yaw), sy = Math.sin(c.yaw);
+          for (const [fx, fz] of [[p.boxHalfWidth, p.boxFront], [-p.boxHalfWidth, p.boxFront], [p.boxHalfWidth, -p.boxRear], [-p.boxHalfWidth, -p.boxRear]]) {
+            const lat = c.x + cy * fx - sy * fz;
+            const over = Math.abs(lat) - width / 2;
+            if (over > worst) { worst = over; worstAt = deg + 'deg ' + (dir < 0 ? 'right' : 'left') + ' ' + style; }
+          }
+        });
+      }
+    }
+  }
+  assert.ok(worst <= 0.05, 'a body corner went ' + worst.toFixed(2) + ' m into the wall (' + worstAt + ')');
 });
 
 test('braking hard while steering or drifting keeps the car steady', () => {

@@ -158,6 +158,196 @@ function atlasMaterial(map, cols, rows, gain) {
   return mat;
 }
 
+const SHOP_VERT_HEAD = `
+attribute vec2 aCell;
+uniform vec2 uCellScale;
+varying vec2 vShopUv;
+varying vec3 vShopRay;
+varying vec2 vShopSize;
+varying float vShopId;
+`;
+
+const SHOP_VERT_BODY = `
+#ifdef USE_MAP
+vMapUv = uv * uCellScale + aCell;
+#endif
+vShopUv = uv;
+mat4 shopM = modelMatrix;
+#ifdef USE_INSTANCING
+shopM = modelMatrix * instanceMatrix;
+float shopIdx = float( gl_InstanceID );
+#else
+float shopIdx = 0.0;
+#endif
+vec3 shopX = shopM[ 0 ].xyz;
+vec3 shopY = shopM[ 1 ].xyz;
+vec3 shopZ = shopM[ 2 ].xyz;
+vShopSize = vec2( length( shopX ), length( shopY ) );
+vec3 shopV = ( shopM * vec4( position, 1.0 ) ).xyz - cameraPosition;
+vShopRay = vec3( dot( shopV, normalize( shopX ) ), dot( shopV, normalize( shopY ) ), dot( shopV, normalize( shopZ ) ) );
+vShopId = aCell.x * 4.0 + aCell.y * 16.0 + shopIdx * 0.6180339;
+`;
+
+const SHOP_FRAG_HEAD = `
+varying vec2 vShopUv;
+varying vec3 vShopRay;
+varying vec2 vShopSize;
+varying float vShopId;
+float shopHash( vec2 p ) {
+	vec3 p3 = fract( vec3( p.xyx ) * 0.1031 );
+	p3 += dot( p3, p3.yzx + 33.33 );
+	return fract( ( p3.x + p3.y ) * p3.z );
+}
+vec3 shopTint( float h ) {
+	if ( h < 0.3 ) return vec3( 1.0, 0.78, 0.52 );
+	if ( h < 0.55 ) return vec3( 0.88, 0.94, 1.0 );
+	if ( h < 0.7 ) return vec3( 1.0, 0.86, 0.66 );
+	if ( h < 0.82 ) return vec3( 0.72, 1.0, 0.92 );
+	if ( h < 0.92 ) return vec3( 1.0, 0.76, 0.9 );
+	return vec3( 0.95, 0.95, 1.0 );
+}
+vec3 shopInterior( vec2 g, vec3 r, vec2 win, float h ) {
+	float depth = 6.5 + 2.0 * shopHash( vec2( h, 3.1 ) );
+	vec3 lo = vec3( 0.0, -0.32, -depth );
+	vec3 hi = vec3( win.x, win.y + 1.0, 0.0 );
+	vec3 o = vec3( g * win, 0.0 );
+	r = normalize( r + vec3( 1e-5, 1e-5, 0.0 ) );
+	r.z = min( r.z, -0.04 );
+	vec3 t0 = ( lo - o ) / r;
+	vec3 t1 = ( hi - o ) / r;
+	vec3 tf = max( t0, t1 );
+	float t = min( min( tf.x, tf.y ), tf.z );
+	vec3 tint = shopTint( shopHash( vec2( h, 7.7 ) ) );
+	bool closed = shopHash( vec2( h, 11.3 ) ) < 0.22;
+	float kind = shopHash( vec2( h, 19.7 ) );
+	bool store = kind < 0.45;
+	bool eatery = kind >= 0.45 && kind < 0.8;
+	float face = t == tf.z ? 0.0 : t == tf.y ? ( r.y > 0.0 ? 1.0 : 2.0 ) : 3.0;
+	if ( shopHash( vec2( h, 13.9 ) ) < 0.55 ) {
+		float cx0 = win.x * ( 0.12 + 0.3 * shopHash( vec2( h, 17.3 ) ) );
+		vec3 clo = vec3( cx0, -0.32, -2.6 );
+		vec3 chi = vec3( cx0 + min( 3.2, win.x * 0.35 ), 0.68, -1.7 );
+		vec3 c0 = ( clo - o ) / r;
+		vec3 c1 = ( chi - o ) / r;
+		vec3 cn = min( c0, c1 );
+		vec3 cf = max( c0, c1 );
+		float tin = max( max( cn.x, cn.y ), cn.z );
+		float tout = min( min( cf.x, cf.y ), cf.z );
+		if ( tin < tout && tin > 0.0 && tin < t ) {
+			t = tin;
+			face = 4.0 + ( tin == cn.y ? 1.0 : 0.0 );
+		}
+	}
+	for ( int k = 0; k < 2; k++ ) {
+		if ( !store ) break;
+		float za = k == 0 ? 2.6 : 4.6;
+		if ( za > depth - 1.2 ) break;
+		float ta = -za / r.z;
+		if ( ta > 0.0 && ta < t ) {
+			vec3 pa = o + r * ta;
+			float ya = pa.y + 0.32;
+			float fx = pa.x / win.x;
+			float gapA = 0.46 + 0.08 * shopHash( vec2( h, float( k ) + 31.0 ) );
+			if ( ya < 1.55 && fx > 0.07 && fx < 0.93 && abs( fx - gapA ) > 0.07 ) {
+				t = ta;
+				face = 6.0;
+			}
+		}
+	}
+	vec3 p = o + r * t;
+	float lx = fract( p.x / 2.4 + 0.25 );
+	float lz = fract( -p.z / 2.0 + 0.5 );
+	float rowX = exp( -pow( ( lx - 0.5 ) * 6.0, 2.0 ) );
+	float rowZ = exp( -pow( ( lz - 0.5 ) * 5.0, 2.0 ) );
+	float fall = 1.0 / ( 1.0 + 0.035 * p.z * p.z );
+	float yy = p.y + 0.32;
+	float glow = 0.55 + 0.45 * smoothstep( 0.0, 3.2, yy );
+	vec3 wall = vec3( 0.52, 0.5, 0.47 );
+	vec3 col;
+	if ( face == 1.0 ) {
+		float panel = smoothstep( 0.72, 0.85, rowX * rowZ );
+		col = mix( vec3( 0.16 ), vec3( 2.4 ), panel ) * tint;
+	} else if ( face == 2.0 ) {
+		float sheen = pow( rowX, 3.0 ) * pow( rowZ, 2.0 );
+		col = ( vec3( 0.18 ) + vec3( 0.7 ) * sheen ) * tint * fall;
+	} else if ( eatery && ( face == 0.0 || face == 3.0 ) ) {
+		vec3 wood = vec3( 0.36, 0.22, 0.13 );
+		vec3 warm = vec3( 0.62, 0.5, 0.4 );
+		col = mix( wood, warm, step( 1.05, yy ) );
+		col = mix( col, vec3( 0.2, 0.14, 0.1 ), step( 1.0, yy ) * step( yy, 1.1 ) );
+		if ( face == 0.0 ) {
+			float menu = step( 2.15, yy ) * step( yy, 2.75 ) * step( 0.18, p.x / win.x ) * step( p.x / win.x, 0.82 );
+			float lines = step( 0.5, fract( yy * 9.0 ) ) * step( 0.2, fract( p.x * 1.3 ) );
+			col = mix( col, mix( vec3( 0.08 ), vec3( 1.6, 1.45, 1.2 ), lines ), menu );
+		}
+		col *= tint * glow * fall;
+	} else if ( !store && !eatery && ( face == 0.0 || face == 3.0 ) ) {
+		col = vec3( 0.72, 0.71, 0.69 ) * tint * glow * fall;
+		if ( face == 0.0 ) {
+			float fx = fract( p.x / 2.6 );
+			float art = step( 0.3, fx ) * step( fx, 0.7 ) * step( 1.2, yy ) * step( yy, 2.2 );
+			col = mix( col, vec3( 0.3, 0.32, 0.36 ) * tint * fall, art );
+		}
+	} else if ( face == 0.0 || face == 3.0 || face == 6.0 ) {
+		float along = face == 3.0 ? -p.z : p.x;
+		float topShelf = face == 6.0 ? 1.5 : 2.05;
+		float inShelf = step( 0.28, yy ) * step( yy, topShelf );
+		float band = fract( ( yy - 0.28 ) / 0.42 );
+		float board = step( 0.92, band );
+		float item = step( 0.12, band ) * step( band, 0.74 );
+		float slot = fract( along / 0.16 );
+		float gap = step( 0.12, slot ) * step( slot, 0.9 );
+		vec2 cellId = floor( vec2( along / 0.16 + face * 17.0, ( yy - 0.28 ) / 0.42 ) );
+		vec3 goods = vec3( shopHash( cellId + h ), shopHash( cellId + h + 5.1 ), shopHash( cellId + h + 9.3 ) );
+		goods = mix( vec3( 0.55, 0.52, 0.5 ), goods, 0.32 ) * ( 0.75 + 0.35 * shopHash( cellId + h + 2.2 ) );
+		vec3 shelfCol = mix( wall * 0.55, goods, item * gap );
+		shelfCol = mix( shelfCol, vec3( 0.75 ), board );
+		vec3 backing = face == 6.0 ? vec3( 0.3, 0.29, 0.28 ) : wall;
+		col = mix( backing, shelfCol, inShelf ) * tint * glow * fall * ( face == 3.0 ? 0.9 : 1.0 );
+	} else if ( face == 5.0 ) {
+		col = vec3( 0.62, 0.6, 0.56 ) * tint * 0.9;
+	} else {
+		col = vec3( 0.2, 0.17, 0.15 ) * tint * ( 0.7 + 0.3 * smoothstep( -0.3, 0.6, p.y ) );
+	}
+	if ( closed ) col = col * 0.03 + vec3( 0.0, 0.014, 0.007 ) * step( 0.985, fract( p.x * 0.31 ) ) * step( 0.6, yy );
+	return col;
+}
+`;
+
+const SHOP_FRAG_BODY = `
+#include <map_fragment>
+	vec2 shopG = ( vShopUv - vec2( 0.039 ) ) / vec2( 0.922, 0.672 );
+	if ( shopG.x > 0.0 && shopG.x < 1.0 && shopG.y > 0.0 && shopG.y < 1.0 ) {
+		vec2 shopWin = vec2( vShopSize.x * 0.922, vShopSize.y * 0.672 );
+		vec3 shopCol = shopInterior( shopG, vShopRay, shopWin, vShopId );
+		float bays = max( 2.0, floor( shopWin.x / 3.2 ) );
+		float mx = abs( fract( shopG.x * bays + 0.5 ) - 0.5 ) * shopWin.x / bays;
+		float frame = 1.0 - step( 0.05, mx ) * step( 0.05, shopG.y * shopWin.y ) * step( 0.05, ( 1.0 - shopG.y ) * shopWin.y ) * step( 0.06, shopG.x * shopWin.x ) * step( 0.06, ( 1.0 - shopG.x ) * shopWin.x );
+		diffuseColor.rgb = mix( shopCol, vec3( 0.025, 0.026, 0.03 ), frame );
+		shopGlass = 1.0 - frame;
+	}
+`;
+
+function shopMaterial(map) {
+  const mat = new THREE.MeshBasicMaterial({ map, side: THREE.FrontSide });
+  mat.name = 'nr-shopfront';
+  mat.combine = THREE.MixOperation;
+  mat.reflectivity = 1;
+  const scale = { value: new THREE.Vector2(1 / 4, 1 / 4) };
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uCellScale = scale;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\n' + SHOP_VERT_HEAD)
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\n' + SHOP_VERT_BODY);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\n' + SHOP_FRAG_HEAD)
+      .replace('#include <map_fragment>', '\tfloat shopGlass = 0.0;\n' + SHOP_FRAG_BODY)
+      .replace('#include <specularmap_fragment>', '#include <specularmap_fragment>\n\tspecularStrength = shopGlass * ( 0.05 + 0.55 * pow( 1.0 - clamp( -normalize( vShopRay ).z, 0.0, 1.0 ), 4.0 ) );');
+  };
+  mat.customProgramCacheKey = () => 'nr-shopfront-5';
+  return mat;
+}
+
 function instancedQuads(count, material, cells) {
   const geo = new THREE.PlaneGeometry(1, 1);
   geo.setAttribute('aCell', new THREE.InstancedBufferAttribute(cells, 2));
@@ -193,7 +383,7 @@ export function buildStreet(scene, opts) {
   }
 
   const shopTex = shopAtlas();
-  const shopMat = atlasMaterial(shopTex, 4, 4, 0.95);
+  const shopMat = shopMaterial(shopTex);
   disposables.push(shopTex, shopMat);
   const shopCells = new Float32Array(fronts.length * 2);
   fronts.forEach((f, i) => { const k = Math.floor(R() * 16); shopCells[i * 2] = (k % 4) / 4; shopCells[i * 2 + 1] = 0.75 - Math.floor(k / 4) / 4; f.cell = k; });

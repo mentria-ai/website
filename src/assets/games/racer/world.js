@@ -566,6 +566,7 @@ export async function buildRacerWorld(opts = {}) {
     try { await Promise.race([mats.texturesReady(), new Promise(function (r) { setTimeout(r, 3500); })]); } catch (_) {}
   }
   let cityEnv = null;
+  const facadeMats = [];
   if (wet && qualityName !== 'low') {
     try {
       const n = qualityName === 'high' ? 4 : 1;
@@ -574,6 +575,15 @@ export async function buildRacerWorld(opts = {}) {
       cityEnv = captureCity(renderer, scene, pts, { size: qualityName === 'high' ? 256 : 128, hide: [wet.rain.group, wet.streaks.mesh, wet.trails ? wet.trails.mesh : null] });
       parts.push(cityEnv);
       if (roadMat) roadMat.envMap = cityEnv.nearest(pts[0].x, pts[0].z);
+      scene.traverse(function (o) {
+        if (!o.isMesh) return;
+        const m = o.material;
+        if (m && !Array.isArray(m) && /^(kw-facade-.*-night|nr-shopfront)$/.test(m.name || '') && facadeMats.indexOf(m) < 0) facadeMats.push(m);
+      });
+      for (let i = 0; i < facadeMats.length; i++) {
+        facadeMats[i].envMap = cityEnv.nearest(pts[0].x, pts[0].z);
+        facadeMats[i].needsUpdate = true;
+      }
     } catch (err) {
       cityEnv = null;
       try { console.warn('[nitro-racer] city capture failed: ' + (err && err.message)); } catch (_) {}
@@ -604,6 +614,7 @@ export async function buildRacerWorld(opts = {}) {
     if (cityEnv && roadMat) {
       const tex = cityEnv.nearest(camera.position.x, camera.position.z);
       if (tex && roadMat.envMap !== tex) roadMat.envMap = tex;
+      for (let i = 0; i < facadeMats.length; i++) if (tex && facadeMats[i].envMap !== tex) facadeMats[i].envMap = tex;
     }
     if (wet.mirror && wet.mirror.render(scene, camera, groundY, wet.hide)) wet.roadFx.setMirror(wet.mirror.target.texture, wet.mirror.matrix);
   }

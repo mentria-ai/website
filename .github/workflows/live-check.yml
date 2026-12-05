@@ -1,0 +1,34 @@
+name: Live check
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check that mentria.ai loads
+        run: |
+          fail=0
+          for page in / /about/ /ja/ /tools/ /sw.js /assets/release.json /extensions/nitro-racer/app/; do
+            url="https://mentria.ai${page}"
+            code=000
+            for try in 1 2 3; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -A mentria-live-check "${url}?live-check=$(date +%s)" || true)
+              [ "$code" = "200" ] && break
+              [ "$try" = "3" ] || sleep 30
+            done
+            echo "$code $url"
+            [ "$code" = "200" ] || fail=1
+          done
+          tag=$(curl -s --max-time 30 -A mentria-live-check "https://mentria.ai/assets/release.json?live-check=$(date +%s)" | jq -r '.tag // empty' || true)
+          echo "release: ${tag:-none}"
+          [ -n "$tag" ] || fail=1
+          if [ "$fail" = "1" ]; then echo "::error::mentria.ai is not loading for visitors"; fi
+          exit $fail

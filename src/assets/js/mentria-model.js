@@ -51,6 +51,8 @@ const DEFAULT_COPY = {
   failed: 'Couldn’t run an on-device model on this device.',
   chooseTitle: 'Choose your AI model',
   chooseHint: 'Your device can run up to {name}. Bigger models are smarter but download more.',
+  chooseTitleOne: 'Download the AI model?',
+  chooseHintOne: 'The {name} model is the one that fits this device.',
   choosePitch: 'Runs on your device — free, works offline after the one-time download, and your data stays private.',
   chooseSample: 'Ask things like “explain quantum computing simply” and the answer is generated on your own hardware.',
   chooseNotNow: 'Not now',
@@ -338,10 +340,11 @@ function offerUpgradeBar(id) {
 
 function offerTiers(choices) {
   const pref = Tiers.getUserTier();
-  return offerChoice(choices, t('chooseTitle'), [
+  const one = choices.length === 1;
+  return offerChoice(choices, t(one ? 'chooseTitleOne' : 'chooseTitle'), [
     span('mm-gate__pitch', t('choosePitch')),
     span('mm-gate__sample', t('chooseSample')),
-    span('mm-gate__hint', t('chooseHint', { name: tierName(choices[0]) }))
+    span('mm-gate__hint', t(one ? 'chooseHintOne' : 'chooseHint', { name: tierName(choices[0]) }))
   ], null, choices.indexOf(pref) >= 0 ? pref : choices[choices.length - 1]);
 }
 
@@ -513,7 +516,7 @@ async function loadModelFor(engineFactory, opts) {
 
   if (offerUpgrade && (choose || !Tiers.getUserTier())) {
     const choices = await tierChoices();
-    if (choices.length > 1) {
+    if (choices.length > 1 || (choices.length === 1 && !(await Tiers.isTierCached(choices[0])))) {
       const pick = await offerTiers(choices);
       if (pick === 'postpone') { hide(); throw new Error('download-postponed'); }
       if (pick) Tiers.setUserTier(pick);

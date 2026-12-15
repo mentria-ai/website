@@ -108,29 +108,30 @@ localeReload: true
   <section class="reveal">
     <div class="about-section-label">{{ "about.ship_label" | t }}</div>
     <h2 class="about-section-h">{{ "about.ship_h" | t }}</h2>
-    {% set postCount = (collections.post | length) + shelves.deepcuts %}
-    {% set maxCount = shelves.utility if shelves.utility > shelves.games else shelves.games %}
-    {% set maxCount = maxCount if maxCount > shelves.ai else shelves.ai %}
     <div class="about-ship-grid">
       <a class="about-ship-card amber" href="{{ '/tools/' | localeUrl(lang) }}?shelf=tools">
-        <span class="about-ship-num">{{ shelves.utility }}</span>
-        <span class="about-ship-label">{{ "about.shelf_tools" | t }}</span>
-        <div class="about-units" aria-hidden="true">{% for i in range(0, maxCount) %}<i class="unit{% if i < shelves.utility %} on{% endif %}" style="--i:{{ i }}"></i>{% endfor %}</div>
+        {% set shelfWord = ("about.shelf_tools") | tlang(lang) %}
+        <span class="about-ship-num about-ship-word" style="--len:{{ (shelfWord | length) * (1.65 if lang == 'ja' else 1) }}">{{ "about.shelf_tools" | t }}</span>
+        <span class="about-ship-label">{{ "about.shelf_tools_sub" | t }}</span>
+        <div class="about-units" aria-hidden="true">{% for i in range(0, 24) %}<i class="unit on" style="--i:{{ i }}"></i>{% endfor %}</div>
       </a>
       <a class="about-ship-card pink" href="{{ '/tools/' | localeUrl(lang) }}?shelf=games">
-        <span class="about-ship-num">{{ shelves.games }}</span>
-        <span class="about-ship-label">{{ "about.shelf_games" | t }}</span>
-        <div class="about-units" aria-hidden="true">{% for i in range(0, maxCount) %}<i class="unit{% if i < shelves.games %} on{% endif %}" style="--i:{{ i }}"></i>{% endfor %}</div>
+        {% set shelfWord = ("about.shelf_games") | tlang(lang) %}
+        <span class="about-ship-num about-ship-word" style="--len:{{ (shelfWord | length) * (1.65 if lang == 'ja' else 1) }}">{{ "about.shelf_games" | t }}</span>
+        <span class="about-ship-label">{{ "about.shelf_games_sub" | t }}</span>
+        <div class="about-units" aria-hidden="true">{% for i in range(0, 24) %}<i class="unit on" style="--i:{{ i }}"></i>{% endfor %}</div>
       </a>
       <a class="about-ship-card cyan" href="{{ '/tools/' | localeUrl(lang) }}?shelf=ai">
-        <span class="about-ship-num">{{ shelves.ai }}</span>
-        <span class="about-ship-label">{{ "about.shelf_ai" | t }}</span>
-        <div class="about-units" aria-hidden="true">{% for i in range(0, maxCount) %}<i class="unit{% if i < shelves.ai %} on{% endif %}" style="--i:{{ i }}"></i>{% endfor %}</div>
+        {% set shelfWord = ("about.shelf_ai") | tlang(lang) %}
+        <span class="about-ship-num about-ship-word" style="--len:{{ (shelfWord | length) * (1.65 if lang == 'ja' else 1) }}">{{ "about.shelf_ai" | t }}</span>
+        <span class="about-ship-label">{{ "about.shelf_ai_sub" | t }}</span>
+        <div class="about-units" aria-hidden="true">{% for i in range(0, 24) %}<i class="unit on" style="--i:{{ i }}"></i>{% endfor %}</div>
       </a>
       <a class="about-ship-card purple" href="{{ '/learn/' | localeUrl(lang) }}">
-        <span class="about-ship-num">{{ postCount }}</span>
-        <span class="about-ship-label">{{ "about.shelf_writing" | t }}</span>
-        <div class="about-units" aria-hidden="true">{% for i in range(0, maxCount) %}<i class="unit{% if i < postCount %} on{% endif %}" style="--i:{{ i }}"></i>{% endfor %}</div>
+        {% set shelfWord = ("about.shelf_writing") | tlang(lang) %}
+        <span class="about-ship-num about-ship-word" style="--len:{{ (shelfWord | length) * (1.65 if lang == 'ja' else 1) }}">{{ "about.shelf_writing" | t }}</span>
+        <span class="about-ship-label">{{ "about.shelf_writing_sub" | t }}</span>
+        <div class="about-units" aria-hidden="true">{% for i in range(0, 24) %}<i class="unit on" style="--i:{{ i }}"></i>{% endfor %}</div>
       </a>
     </div>
   </section>
@@ -410,6 +411,8 @@ localeReload: true
   .about-ship-card:hover { border-color: rgba(var(--accent-rgb), 0.45); box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.15); transform: translateY(-2px); }
   .about-ship-card:hover::after { color: var(--accent); transform: translate(2px, -2px); }
   .about-ship-num { font-family: var(--font-mono); font-size: 36px; font-weight: 700; line-height: 1; color: var(--accent); letter-spacing: -0.02em; text-shadow: 0 0 14px rgba(var(--accent-rgb), 0.35); }
+  .about-ship-grid .about-ship-card { container-type: inline-size; }
+  .about-ship-num.about-ship-word { font-size: clamp(15px, calc((100cqi - 30px) / (var(--len, 6) * 0.62)), 34px); letter-spacing: 0; padding-right: 22px; white-space: nowrap; }
   .about-ship-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--term-muted); font-weight: 500; }
   .about-units { margin-top: auto; display: flex; align-items: flex-end; gap: clamp(1px, 1.2%, 4px); height: 34px; }
   .about-units .unit { flex: 1 1 0; min-width: 1px; height: 36%; border-radius: 3px; background: rgba(var(--accent-rgb), 0.12); transform-origin: bottom; }

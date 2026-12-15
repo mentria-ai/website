@@ -69,7 +69,7 @@ eleventyComputed:
     <div class="ac__empty" id="ac-empty">
       <div class="ac__empty-icon">&#9670;</div>
       <p>{{ "tool.ai-chat.empty_msg" | t }}</p>
-      <p class="ac__empty-sub">{{ "tool.ai-chat.empty_sub" | t }}</p>
+      <p class="ac__empty-sub">{% tvar "tool.ai-chat.empty_sub", "size", (modelTiers.smallSize | sizeLabel) %}</p>
     </div>
   </div>
 

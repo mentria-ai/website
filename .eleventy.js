@@ -190,7 +190,22 @@ module.exports = function(eleventyConfig) {
     return str == null ? missingKey(key, lang) : str;
   });
 
-  const FR_SIZE_UNITS = { KB: "Ko", MB: "Mo" };
+  const FR_SIZE_UNITS = { KB: "Ko", MB: "Mo", GB: "Go" };
+  eleventyConfig.addFilter("sizeLabel", function (label) {
+    const lang = (this.ctx && this.ctx.lang) || DEFAULT_LANG;
+    const m = /^\s*(\d+(?:\.\d+)?)\s*(KB|MB|GB)\s*$/i.exec(String(label == null ? "" : label));
+    if (!m) return String(label == null ? "" : label);
+    const dot = m[1].indexOf(".");
+    const digits = dot < 0 ? 0 : m[1].length - dot - 1;
+    const unit = m[2].toUpperCase();
+    let num;
+    try {
+      num = new Intl.NumberFormat(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(parseFloat(m[1]));
+    } catch (_) {
+      num = m[1];
+    }
+    return num + "\u00a0" + (lang.startsWith("fr") ? FR_SIZE_UNITS[unit] : unit);
+  });
   eleventyConfig.addFilter("fileSize", function (bytes) {
     const lang = (this.ctx && this.ctx.lang) || DEFAULT_LANG;
     const big = bytes >= 1024 * 1024;

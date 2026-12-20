@@ -1,0 +1,5 @@
+Suit prints for the Wingline pilot (public/src/flyer-mesh.js)
+
+contour.png - 512x512 8-bit height field for the Contour suit print, resampled from the swissALTI3D coarse model of this game (public/terrain/lauterbrunnen/h_coarse.png, window centred x -3200 m, z -1800 m, 3200 m wide) by tools/pilot/contour.mjs. Terrain data ©swisstopo.
+
+Other prints (hex, camo, splinter) are generated in code at run time; ComfyUI prints will be listed here with prompt and seed when they replace them.

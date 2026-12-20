@@ -1,0 +1,4 @@
+Infrastructure data: swissTLM3D 2026-02 (roads and paths, railways, stations and platforms, aerial cableways, chair and drag lifts, material ropes, power lines), Federal Office of Topography swisstopo, https://www.swisstopo.admin.ch, free use with attribution: ©swisstopo.
+Downloaded per member from https://data.geo.admin.ch/ch.swisstopo.swisstlm3d/swisstlm3d_2026-02/swisstlm3d_2026-02_2056_5728.shp.zip by HTTP range requests, clipped to LV95 E 2627600-2642400, N 1149600-1164400, converted by tools/infra/fetch_tlm.py and tools/infra/build_infra.py; raw data was streamed and never stored.
+Heights: swissALTI3D 2 m ©swisstopo (the game's terrain tiles).
+Vehicle, tower and surface looks are procedural (no third-party textures or models).

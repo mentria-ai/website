@@ -4,7 +4,7 @@ eleventyExcludeFromCollections: true
 layout: null
 ---
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
 {%- set listed = collections.all | groupby("url") -%}
 {%- for page in collections.all -%}
 {%- if not page.data.eleventyExcludeFromSitemap and not (page.url | startsWith('/assets/')) and not ((page.data.robots or '') | startsWith('noindex')) -%}
@@ -13,7 +13,7 @@ layout: null
   <url><loc>{{ site.siteUrl }}{{ page.url }}</loc>{% if lastmod %}<lastmod>{{ lastmod }}</lastmod>{% endif %}</url>
 {%- else -%}
 {%- for locale in locales %}
-  <url><loc>{{ site.siteUrl }}{{ locale.pathPrefix }}{{ page.url }}</loc>{% if lastmod %}<lastmod>{{ lastmod }}</lastmod>{% endif %}</url>
+  <url><loc>{{ site.siteUrl }}{{ locale.pathPrefix }}{{ page.url }}</loc>{% if lastmod %}<lastmod>{{ lastmod }}</lastmod>{% endif %}{% if page.url == '/tools/wingline/' %}{% for n in ['01', '02', '03', '04', '05', '06', '07', '08'] %}<image:image><image:loc>{{ site.siteUrl }}/assets/games/wingline/shots/wingline-{{ n }}.webp</image:loc></image:image>{% endfor %}<video:video><video:thumbnail_loc>{{ site.siteUrl }}/assets/games/wingline/poster.webp</video:thumbnail_loc><video:title>{{ 'tool.wingline.trailer' | traw }}</video:title><video:description>{{ 'tools.wingline.lede' | traw }}</video:description><video:content_loc>{{ site.siteUrl }}/assets/games/wingline/trailer.mp4</video:content_loc><video:duration>25</video:duration><video:family_friendly>yes</video:family_friendly></video:video>{% endif %}</url>
 {%- endfor -%}
 {%- endif -%}
 {%- endif -%}

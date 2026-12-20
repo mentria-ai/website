@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Wingline: wingsuit flying over the real Lauterbrunnen valley | Mentria</title>
+<meta name="description" content="Play Wingline free in your browser: fly a wingsuit down the real Lauterbrunnen valley in four seasons, hug the cliffs, then open your canopy and land.">
+<link rel="canonical" href="https://mentria.ai/tools/wingline/">
+<link rel="icon" href="/assets/img/favicon-96x96.png" type="image/png">
+<style>
+  :root { --m: clamp(0.85px, min(100vw / 1600, 100vh / 900), 1.6px); --display: "Bahnschrift", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif; }
+  html, body { margin: 0; height: 100%; background: #0b0f14; overflow: hidden; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: #f2efe8; -webkit-font-smoothing: antialiased; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #hud { position: fixed; inset: 0; pointer-events: none; transition: top .45s cubic-bezier(.3,.7,.3,1), bottom .45s cubic-bezier(.3,.7,.3,1); }
+  #hud.letterbox { top: 5vh; bottom: 5vh; }
+  #msg { position: absolute; left: 50%; bottom: 13%; transform: translateX(-50%); text-align: center; font-size: max(12.5px, calc(var(--m) * 15)); font-weight: 550; letter-spacing: .02em; text-shadow: 0 0 2px rgba(0,0,0,.55), 0 1px 4px rgba(0,0,0,.6); width: max-content; max-width: 86vw; line-height: 2.1; }
+  #msg { isolation: isolate; --plate: 0.42; }
+  html[data-season="winter"] #msg { --plate: 0.58; }
+  html[data-season="spring"] #msg, html[data-season="autumn"] #msg { --plate: 0.48; }
+  #msg:not(:empty)::before { content: ""; position: absolute; z-index: -1; inset: calc(var(--m) * -6) calc(var(--m) * -48); pointer-events: none; background: linear-gradient(90deg, rgba(6,9,13,0) 0%, rgba(6,9,13,var(--plate)) 14%, rgba(6,9,13,var(--plate)) 86%, rgba(6,9,13,0) 100%); -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 24%, #000 76%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 24%, #000 76%, transparent 100%); }
+  #msg .wt { font-family: var(--display); font-stretch: 87.5%; font-size: max(14px, calc(var(--m) * 18)); font-weight: 650; letter-spacing: .06em; }
+  #msg .wh { display: inline-flex; align-items: center; gap: calc(var(--m) * 5); margin: 0 calc(var(--m) * 10); color: rgba(242,239,232,.9); }
+  #msg kbd { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 1.9em; height: 1.6em; padding: 0 .45em; margin: 0 .1em; border: 1px solid rgba(242,239,232,.62); border-radius: .28em; font: 600 max(11px, .82em)/1 ui-sans-serif, system-ui, sans-serif; background: rgba(8,12,16,.5); vertical-align: .08em; }
+  #msg kbd.round { min-width: 1.6em; padding: 0; border-radius: 50%; }
+  #veil { position: fixed; inset: 0; background: #0b0f14; opacity: 0; pointer-events: none; transition: opacity .4s ease-out; }
+  #veil.on { opacity: 1; transition: none; }
+  #loading { position: fixed; inset: 0; z-index: 20; background: #141b22; color: #f2efe8; transition: opacity .5s; overflow: hidden; }
+  #loading .lblur { position: absolute; inset: -2%; background: center / cover no-repeat; filter: blur(14px); transform: scale(1.04); }
+  #loading .lart { position: absolute; inset: 0; background: center / cover no-repeat; opacity: 0; transition: opacity .6s ease; }
+  #loading .lart.ok { opacity: 1; }
+  #loading::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,9,13,0) 42%, rgba(6,9,13,.78) 100%), linear-gradient(90deg, rgba(6,9,13,.5) 0%, rgba(6,9,13,0) 55%); pointer-events: none; }
+  #loading.done { opacity: 0; pointer-events: none; }
+  #loading .lbox { position: absolute; z-index: 1; left: max(28px, 6vw); right: max(28px, 6vw); bottom: max(26px, 8vh); max-width: calc(var(--m) * 640); }
+  #loading .lkick { font: 650 max(12px, calc(var(--m) * 14)) / 1 var(--display); font-stretch: 87.5%; letter-spacing: .24em; text-transform: uppercase; color: rgba(242,239,232,.78); text-shadow: 0 1px 4px rgba(0,0,0,.5); }
+  #loading .lname { margin-top: calc(var(--m) * 12); font: 700 calc(var(--m) * 72) / .95 var(--display); font-stretch: 87.5%; letter-spacing: .13em; text-transform: uppercase; text-shadow: 0 2px 16px rgba(0,0,0,.35); }
+  #loading .lbar { margin-top: calc(var(--m) * 22); height: max(2px, calc(var(--m) * 3)); background: rgba(242,239,232,.2); overflow: hidden; }
+  #loading .lbar i { display: block; height: 100%; width: 100%; background: #ff7a2e; transform-origin: 0 50%; transform: scaleX(0); transition: transform .12s linear; will-change: transform; }
+  #loading .lrow { margin-top: calc(var(--m) * 10); display: flex; justify-content: space-between; gap: 16px; font-size: max(12px, calc(var(--m) * 14)); font-variant-numeric: tabular-nums; letter-spacing: .03em; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+  #loading .lnote { color: rgba(242,239,232,.85); }
+  #loading .lpct { font: 700 max(12px, calc(var(--m) * 15)) / 1.2 var(--display); font-stretch: 87.5%; letter-spacing: .06em; }
+  #loading .ltip { margin-top: calc(var(--m) * 18); min-height: 2.9em; font-size: max(12.5px, calc(var(--m) * 15)); line-height: 1.45; color: rgba(242,239,232,.9); text-shadow: 0 1px 4px rgba(0,0,0,.6); transition: opacity .22s ease; }
+  #loading .ltip b { font: 700 max(11.5px, calc(var(--m) * 12.5)) / 1 var(--display); font-stretch: 87.5%; letter-spacing: .2em; text-transform: uppercase; color: #ff9a5c; margin-right: calc(var(--m) * 10); }
+  #loading .ltip.fade { opacity: 0; }
+  html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
+<script>(function () { var S = { summer: 1, autumn: 1, winter: 1, spring: 1 }, s = 'summer'; try { var w = localStorage.getItem('wl.season'); if (w && w.charAt(0) === '"') w = JSON.parse(w); if (w && S[w]) s = w; else { var st = JSON.parse(localStorage.getItem('wl.settings') || 'null'); if (st && S[st.season]) s = st.season; } } catch (e) {} var i = new Image(); i.fetchPriority = 'high'; i.decoding = 'async'; i.src = './textures/ui/loading-' + s + '.webp'; window.__wlArtImg = i; window.__wlSeason = s; })();</script>
+<!--preloads-->
+<link rel="modulepreload" href="./src/main.js">
+<link rel="modulepreload" href="./vendor/three/three.module.min.js">
+<link rel="modulepreload" href="./vendor/three/three.core.js">
+<link rel="modulepreload" href="./src/terrain.js">
+<link rel="modulepreload" href="./src/png16.js">
+<link rel="modulepreload" href="./src/perf.js">
+<link rel="modulepreload" href="./src/terrain-shader.js">
+<link rel="modulepreload" href="./src/season.js">
+<link rel="modulepreload" href="./src/water.js">
+<link rel="modulepreload" href="./src/world-tex.js">
+<link rel="modulepreload" href="./src/shadows.js">
+<link rel="modulepreload" href="./src/flight.js">
+<link rel="modulepreload" href="./src/input.js">
+<link rel="modulepreload" href="./src/flyer-mesh.js">
+<link rel="modulepreload" href="./src/canopy-mesh.js">
+<link rel="modulepreload" href="./src/lines.js">
+<link rel="modulepreload" href="./src/freeflight.js">
+<link rel="modulepreload" href="./src/tricks.js">
+<link rel="modulepreload" href="./src/hud.js">
+<link rel="modulepreload" href="./src/ui/device.js">
+<link rel="modulepreload" href="./src/streaks.js">
+<link rel="modulepreload" href="./src/trails.js">
+<link rel="modulepreload" href="./src/ghost.js">
+<link rel="modulepreload" href="./src/audio.js">
+<link rel="modulepreload" href="./src/audio/engine.js">
+<link rel="modulepreload" href="./src/audio/core.js">
+<link rel="modulepreload" href="./src/audio/flight.js">
+<link rel="modulepreload" href="./src/audio/canopy.js">
+<link rel="modulepreload" href="./src/audio/synth.js">
+<link rel="modulepreload" href="./src/audio/world.js">
+<link rel="modulepreload" href="./src/audio/score.js">
+<link rel="modulepreload" href="./src/audio/voice.js">
+<link rel="modulepreload" href="./src/audio/vario.js">
+<link rel="modulepreload" href="./src/sky.js">
+<link rel="modulepreload" href="./src/post.js">
+<link rel="modulepreload" href="./src/post/shaders.js">
+<link rel="modulepreload" href="./src/post/temporal.js">
+<link rel="modulepreload" href="./src/post/grade.js">
+<link rel="modulepreload" href="./src/vegetation.js">
+<link rel="modulepreload" href="./src/camera.js">
+<link rel="modulepreload" href="./src/replay.js">
+<link rel="modulepreload" href="./src/ui/front.js">
+<link rel="modulepreload" href="./src/ui/map.js">
+<link rel="modulepreload" href="./src/life.js">
+<link rel="modulepreload" href="./src/buildings.js">
+<link rel="modulepreload" href="./src/vfx.js">
+<link rel="modulepreload" href="./src/photo.js">
+<link rel="modulepreload" href="./src/infra.js">
+<link rel="modulepreload" href="./src/groundcover.js">
+<link rel="modulepreload" href="./src/og.js">
+<link rel="preload" href="./terrain/lauterbrunnen/meta.json" as="fetch" crossorigin="anonymous">
+<link rel="preload" href="./terrain/lauterbrunnen/h_coarse.png" as="fetch" crossorigin="anonymous">
+<link rel="preload" href="./terrain/lauterbrunnen/img_coarse.webp" as="fetch" crossorigin="anonymous">
+<!--/preloads-->
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="veil"></div>
+<div id="hud">
+  <div id="msg"></div>
+</div>
+<div id="loading"><div class="lblur" id="lblur"></div><div class="lart" id="lart"></div><div class="lbox"><div class="lkick" id="lkick">Lauterbrunnen · Switzerland</div><div class="lname">Wingline</div><div class="lbar"><i id="lfill"></i></div><div class="lrow"><span class="lnote" id="lnote">Loading the valley</span><span class="lpct" id="lpct">0%</span></div><div class="ltip" id="ltip"></div></div></div>
+<script>
+(function () {
+  window.__wlArt = { loading: ['autumn', 'spring', 'summer', 'winter'], cards: ['first-autumn', 'first-spring', 'first-summer', 'first-winter', 'free-autumn', 'free-spring', 'free-summer', 'free-winter', 'murren-autumn', 'murren-spring', 'murren-summer', 'murren-winter', 'schwarzmonch-autumn', 'schwarzmonch-spring', 'schwarzmonch-summer', 'schwarzmonch-winter', 'sefinen-autumn', 'sefinen-spring', 'sefinen-summer', 'sefinen-winter', 'staubbach-autumn', 'staubbach-spring', 'staubbach-summer', 'staubbach-winter', 'wengen-autumn', 'wengen-spring', 'wengen-summer', 'wengen-winter'] };
+  var SEASONS = { summer: 'Summer', autumn: 'Autumn', winter: 'Winter', spring: 'Spring' };
+  var BLUR = {"summer": "data:image/webp;base64,UklGRowBAABXRUJQVlA4IIABAADQCQCdASowABsAPp1AmEmlpCKhNUwAsBOJYgC7M3bGctwxf7NWcHxp9wqCy3hrE9NvK243blGcGOs6rC6lr+JDAsFcm/NUq7kXBf8keNorrxhbbVfNwAAA/rP3qn+mzhregm1MYkJM4ZVEm3xNa5Sards2wAulZs+hMOrdQKD/UTG1vZ4ZUdITSMhrYGvvJATLFQ1a1geKyx+ybnmSxktMEZ/dZGS93lPrnjcsxFa7tT1+bN3LhwYz81n/EXh5da3FB62b3DdUdtaEfJO551KZ5s5AL5knj1W7tXlEPgVrKYzkXyE5F7ZqZT6C7ChbmPGCLdpfdOW5NBlbfiaCSJBJK7V5f+atB4FvQeZ4kcZBQIAM/2TXNBNSZXr66+Tp0zpq3MIjIqrYUa9xm8cQjGFou2E10clyvaqDutyPeIr5/g90J5wfw6cIAp5YtsuyhWpUiGZCQvZlEeKOtq1NlbAv8z3aV2npQoJgK6HqyXc2nYpNYeRxmfIoTYo5+CPoAAA=", "autumn": "data:image/webp;base64,UklGRnwBAABXRUJQVlA4IHABAADwCACdASowABsAPq1In0mmJKMhMAqowBWJQBUlqCegPWBwTfJqpsOjPgckYN+YyF1Kk+Mp4BOh/vmflho757iVmbDBt5vPXoIjuo4XSHg0AAD+5/8+WNefPr5JIwafN77ncqpdgte5c8iz+mP6nwHpGoe6QobTqm7igeffJcpnMGuxwZougI59hjdvQiFWncVPRQCOQ88xfiVFin9JOcGeC5XxEWuKgx0VCKADt0roeJlSb+Fyuo+Or3PXgaqi2dXGYYxcXRAfy7bUGR1CboJuCVIValyL0UlnuFLvjaN6Uxm3zEQoOYouFHWA3+NiJpFjTUpK3aa8AKJjPIOkR7bcugxaFYU0CQHoCaT76W4oDaODGPijltHlah2QuMOgZ/EzWVwIeOn2k9fh2JvIqNAtPOPMpE7qbRd/fzHBuxwszKRA2TJ3nG2NVcQdMh+bgpdo/NIKdTUx+qMJOBi4Uvd7C+FQucqlNkn0+bRMfEAAAA==", "winter": "data:image/webp;base64,UklGRtIBAABXRUJQVlA4IMYBAACQCACdASowABsAPqVCmkmmI6KhOrZoAMAUiWMAtvfwXauW6EEs3HJXlxgOx9WwmHWYJe2GpONcuuuYCmcFceVxzCplAzMKo7mCvWRrAAD+8jvKs5K6Hn/3QoBMoJkvd98ku9rVACZkPJZSqYfCb7qagRxVaonJG7EUabWVaxHm/VPlin9bTFsS5bK/c4g7slgymHNuNVtUF7mKdQwaSUW9TuV47LyVSMakkMufcgubPHsXZ+5vnVtfoSeOfJqrkbQOxRegIPDJbfGG4a/N/4zImDfKL+QQAi65fvh3HAZSZNRzs7HXDM7bb9SNAcM7DsbGnlzv5WI/Z8mJJCNUuhJqGcKP0GrMuLXdCpkthLiMA/AeHxrDLmXIQurf3yoczvPLq0DxXGdYeop3bXEdr7mEkjFfzrt2opRsFhdk+OmXUZri3IHTO42pY2VVOXOzXJOkW8/M8g35KnYatpFnfK0ORcvIVnjkxaT1EdLPye7QNfYesDbE6vvAllhQuuWEAlcdI8NbEasfcEAYS4XAqFmnPwg6FtXaajWnv/KnNbGHnEzznzF2KRMQXA/XrwXL9+J1eObt9B36VEZ/A9cWPr7/kP9GQAAA", "spring": "data:image/webp;base64,UklGRoABAABXRUJQVlA4IHQBAACwCACdASowABsAPpk8mEmlo6KhOrzIALATCWYArC/mXZ7gmNTNm97yxPpu3brZK4EVd4+dUZS5zvoGdLVUnJ8phH+jxS1Z7Z5Iph95IAAA/rP3qoQ8tgNXL8ZhPveLxiXuocL4n4V5ZVz8CNPpTx4CJ6+Ya8eHuFz0BwuJtMWQhS4yTfLdMmv4VZ1wUL57lWlkroYFcyE3U6U/F9FoAxJO9SIXvc+uwmGccA84RMERWh81ON43nggDU5aUmHZ+xKkGoxocLZAY3qoLKyoSKPmX2aNAL6uLy6AjSeaNHV+oz3zTJIPLMe/lYj8X7EG4jfho3ikTXphPhy5ROhHbcyPajmi+ZrVDdJelk/W/PsVxHdmAzIC/bZU27e5e+zo9BFg+8GoLxEQUmaX/bbfNbkzvYoKeJtXpf+BZh+7PH0avNWR1+pdZoubzu/y3lfTxdtmziwprDFJZnEBTaQulWL32QzuzBnx+ZsoCSjXl4/BYVZ8kAAA="};
+  var el = document.getElementById('loading');
+  var art = document.getElementById('lart');
+  var blur = document.getElementById('lblur');
+  var fill = document.getElementById('lfill');
+  var note = document.getElementById('lnote');
+  var pct = document.getElementById('lpct');
+  var tip = document.getElementById('ltip');
+  var kick = document.getElementById('lkick');
+  var season = 'summer';
+  try {
+    var ws = localStorage.getItem('wl.season');
+    if (ws && ws.charAt(0) === '"') ws = JSON.parse(ws);
+    if (ws && SEASONS[ws]) season = ws;
+    else { var st = JSON.parse(localStorage.getItem('wl.settings') || 'null'); if (st && SEASONS[st.season]) season = st.season; }
+  } catch (e) {}
+  document.documentElement.dataset.season = season;
+  if (BLUR[season]) blur.style.backgroundImage = 'url(' + BLUR[season] + ')';
+  kick.textContent = 'Lauterbrunnen · ' + SEASONS[season];
+  var img = window.__wlArtImg && window.__wlSeason === season ? window.__wlArtImg : new Image();
+  var showArt = function () { art.style.backgroundImage = 'url(' + img.src + ')'; art.classList.add('ok'); };
+  img.onerror = function () { img.onerror = null; img.onload = showArt; img.src = './textures/loading.webp'; };
+  if (img.complete && img.naturalWidth) showArt();
+  else { img.onload = showArt; if (!img.src) img.src = './textures/ui/loading-' + season + '.webp'; }
+  var TIPS = [
+    'Free flight: pick any exit and go anywhere. Tricks, close passes and new places all score.',
+    'Hold Space in the air to open the wings: an air brake at speed, then a long flat glide.',
+    'Hold Shift to tuck: faster and steeper. Dive for speed, then pull up to trade it for height.',
+    'Shift + A or Shift + D throws a barrel roll. Chain tricks close to the rock for a bigger combo.',
+    'Fly within 40 m of the terrain to build the proximity combo.',
+    'Hold the right mouse button and drag to look around. Let go and the camera swings back.',
+    'Press E to open the canopy, then hold S to flare about 3 to 5 m above the ground.',
+    'Waterfall mist, cable cars, gaps and villages: find them all in free flight.',
+    'Seasons change the whole valley. Pick one on the title screen.',
+    'After a run, V plays the highlights and F the full replay.'
+  ];
+  var ti = Math.floor(Math.random() * TIPS.length);
+  function showTip() { tip.innerHTML = '<b>Tip</b>' + TIPS[ti % TIPS.length]; }
+  showTip();
+  var tipTimer = setInterval(function () {
+    tip.classList.add('fade');
+    setTimeout(function () { ti++; showTip(); tip.classList.remove('fade'); }, 230);
+  }, 5200);
+  var LT_KEY = 'wl.loadT';
+  var last = null;
+  try { last = JSON.parse(localStorage.getItem(LT_KEY) || 'null'); } catch (e) { last = null; }
+  var EXPECT = last && last.bytes > 1e6 && last.bytes < 2e8 ? last.bytes : 9.5e6;
+  var W_PRE = last && last.pre > 0 && last.net > 0 ? Math.min(0.45, Math.max(0.08, last.pre / (last.net + last.pre))) : 0.18;
+  var LAST_PRE = last && last.pre > 0.1 ? Math.min(20, last.pre) : 1.2;
+  var tStart = performance.now(), tPre = 0, netSecs = 0, lastTick = tStart;
+  var bytes = 0, shown = 0, stageFloor = 0, stageText = 'Loading the valley', finished = false, inPre = false, failed = false;
+  function mb(n) { return (n / 1048576).toFixed(1); }
+  function target() {
+    if (finished) return 1;
+    if (inPre) return Math.min(0.99, (1 - W_PRE) + W_PRE * Math.min(0.95, (performance.now() - tPre) / 1000 / LAST_PRE));
+    var net = Math.max(Math.min(0.99, bytes / EXPECT), Math.min(0.99, stageFloor / 0.8));
+    return Math.min(0.99, (1 - W_PRE) * net);
+  }
+  function paint() {
+    fill.style.transform = 'scaleX(' + shown.toFixed(3) + ')';
+    note.textContent = stageText + ' · ' + mb(bytes) + ' MB';
+    pct.textContent = (finished ? 100 : Math.min(99, Math.floor(shown * 100))) + '%';
+  }
+  function tick() {
+    if (failed) return;
+    var now = performance.now();
+    var dt = Math.min(0.25, Math.max(0, (now - lastTick) / 1000));
+    lastTick = now;
+    var t = target();
+    if (t > shown) shown = finished ? t : Math.min(t, shown + 0.6 * dt);
+    paint();
+  }
+  var ticker = setInterval(tick, 50);
+  function add(list) {
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      bytes += e.encodedBodySize || e.transferSize || 0;
+    }
+  }
+  try {
+    var po = new PerformanceObserver(function (l) { add(l.getEntries()); });
+    po.observe({ type: 'resource', buffered: true });
+  } catch (err) {
+    try { add(performance.getEntriesByType('resource')); } catch (e2) {}
+  }
+  window.__wlLoad = {
+    stage: function (text, floor) {
+      stageText = text;
+      stageFloor = Math.max(stageFloor, floor || 0);
+      if (!inPre && (floor || 0) >= 0.8) { inPre = true; tPre = performance.now(); netSecs = (tPre - tStart) / 1000; }
+      tick();
+    },
+    done: function () {
+      if (finished) return;
+      finished = true;
+      stageText = 'Ready';
+      var now = performance.now();
+      if (!inPre) { tPre = now; netSecs = (now - tStart) / 1000; }
+      try { localStorage.setItem(LT_KEY, JSON.stringify({ bytes: Math.round(bytes), net: Math.round(netSecs * 100) / 100, pre: Math.round((now - tPre) / 10) / 100 })); } catch (e) {}
+      shown = 1;
+      paint();
+      clearInterval(ticker);
+      clearInterval(tipTimer);
+    },
+    fail: function (msg) { failed = true; finished = true; clearInterval(ticker); clearInterval(tipTimer); note.textContent = msg; pct.textContent = ''; },
+    get bytes() { return bytes; },
+    get shown() { return shown; }
+  };
+  paint();
+})();
+</script>
+<script src="./vendor/opengame/opengame.js"></script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

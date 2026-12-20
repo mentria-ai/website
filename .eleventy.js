@@ -426,6 +426,8 @@ module.exports = function(eleventyConfig) {
     }]
   });
   eleventyConfig.ignores.add("src/assets/**");
+  eleventyConfig.addPassthroughCopy({ "src/games/wingline": "tools/wingline/play" });
+  eleventyConfig.ignores.add("src/games/**");
   // Passthrough copy for PWA files (sw.js is now a Nunjucks template)
   eleventyConfig.addPassthroughCopy({ "src/manifest.json": "manifest.json" });
   eleventyConfig.addPassthroughCopy({ "src/favicon.ico": "favicon.ico" });

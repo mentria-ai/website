@@ -267,6 +267,15 @@
     "added": "2026-07-31"
   },
   {
+    "slug": "wingline",
+    "title": "Wingline",
+    "summary": "Fly a wingsuit down the real Lauterbrunnen valley in four seasons: proximity lines with medals, tricks, free flight and a canopy landing.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-20",
+    "offline": "network"
+  },
+  {
     "slug": "extensions",
     "title": "Extensions",
     "summary": "Install private single-file extensions on your device — they get a launcher tile, optional command-palette entries, and their own local storage, and are never part of the public site.",

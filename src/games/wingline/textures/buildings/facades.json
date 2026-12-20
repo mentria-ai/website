@@ -1,0 +1,136 @@
+{
+ "size": 512,
+ "layers": [
+  {
+   "key": "timber",
+   "asset": "timber_dark_c.webp",
+   "metres": 2.2,
+   "mean": [
+    0.0942,
+    0.0404,
+    0.018
+   ]
+  },
+  {
+   "key": "barn",
+   "asset": "timber_grey_c.webp",
+   "metres": 2.2,
+   "mean": [
+    0.2853,
+    0.2546,
+    0.2129
+   ]
+  },
+  {
+   "key": "plaster",
+   "asset": "plaster_white_c.webp",
+   "metres": 2,
+   "mean": [
+    0.8038,
+    0.7759,
+    0.6794
+   ]
+  },
+  {
+   "key": "stone",
+   "asset": "stone_base_c.webp",
+   "metres": 5,
+   "mean": [
+    0.2986,
+    0.2784,
+    0.2421
+   ]
+  },
+  {
+   "key": "slate",
+   "asset": "roof_slate_c.webp",
+   "metres": 2.4,
+   "mean": [
+    0.1049,
+    0.1048,
+    0.1115
+   ]
+  },
+  {
+   "key": "tile",
+   "asset": "roof_tile_red_c.webp",
+   "metres": 2.4,
+   "mean": [
+    0.3056,
+    0.0994,
+    0.0581
+   ]
+  },
+  {
+   "key": "metal",
+   "asset": "roof_metal_c.webp",
+   "metres": 2.4,
+   "mean": [
+    0.3024,
+    0.3203,
+    0.337
+   ]
+  },
+  {
+   "key": "shingle",
+   "asset": "roof_shingle_c.webp",
+   "metres": 2.2,
+   "mean": [
+    0.2369,
+    0.1958,
+    0.154
+   ]
+  },
+  {
+   "key": "timber_honey",
+   "asset": "timber_honey_c.webp",
+   "metres": 2.2,
+   "mean": [
+    0.3956,
+    0.1876,
+    0.0648
+   ]
+  },
+  {
+   "key": "timber_log",
+   "asset": "timber_log_c.webp",
+   "metres": 2.2,
+   "mean": [
+    0.1112,
+    0.0557,
+    0.0262
+   ]
+  },
+  {
+   "key": "plaster_cream",
+   "asset": "plaster_cream_c.webp",
+   "metres": 2,
+   "mean": [
+    0.7521,
+    0.6811,
+    0.5209
+   ]
+  },
+  {
+   "key": "tile_brown",
+   "asset": "roof_tile_brown_c.webp",
+   "metres": 2.4,
+   "mean": [
+    0.1332,
+    0.0771,
+    0.0496
+   ]
+  },
+  {
+   "key": "snow",
+   "asset": "plaster_white_c.webp",
+   "metres": 2,
+   "mean": [
+    0.8038,
+    0.7759,
+    0.6794
+   ]
+  }
+ ],
+ "windows": "windows.json"
+}

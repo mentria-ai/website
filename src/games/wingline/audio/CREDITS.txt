@@ -1,0 +1,72 @@
+Wingline pilot voice (public/audio/voice.mp3, clip table voice.json)
+
+All recordings are by the Freesound user Sadiquecat and are released under Creative Commons 0 (CC0 1.0 Universal, public domain dedication), https://creativecommons.org/publicdomain/zero/1.0/ . The licence of every item was read from its Freesound page on 2026-12-16 before download.
+Processing (by the Wingline team): taken from the Freesound HQ previews, high-passed at 85 Hz, trimmed to the voice, faded, levelled to about -16 LUFS momentary maximum with a lookahead limiter under -2 dBTP, joined into one 32 kHz mono MP3.
+Packs: U67 Voice Acting - Generic NPC sounds and words (https://freesound.org/people/Sadiquecat/packs/43317/) and Voice Acting - MKE600 (https://freesound.org/people/Sadiquecat/packs/44017/).
+
+clip name | Freesound id | original title | page | licence
+effort-nugh | 800981 | Hurt - Nugh | https://freesound.org/people/Sadiquecat/sounds/800981/ | CC0 1.0
+effort-hrk | 800988 | Hurt - hrk | https://freesound.org/people/Sadiquecat/sounds/800988/ | CC0 1.0
+effort-uruh | 818200 | Sadiquecat MKE600 - Pain - Uruh 1 | https://freesound.org/people/Sadiquecat/sounds/818200/ | CC0 1.0
+effort-arh | 818195 | Sadiquecat MKE600 - Pain - Arh 1 | https://freesound.org/people/Sadiquecat/sounds/818195/ | CC0 1.0
+inhale | 818133 | Sadiquecat MKE600 - Breath - Inhale | https://freesound.org/people/Sadiquecat/sounds/818133/ | CC0 1.0
+shout-letsgo | 818174 | Sadiquecat MKE600 - Movement - Lets go | https://freesound.org/people/Sadiquecat/sounds/818174/ | CC0 1.0
+shout-whoooo | 818154 | Sadiquecat MKE600 - Happy - Whoooo | https://freesound.org/people/Sadiquecat/sounds/818154/ | CC0 1.0
+shout-whouh | 818155 | Sadiquecat MKE600 - Happy - Whouh | https://freesound.org/people/Sadiquecat/sounds/818155/ | CC0 1.0
+shout-wouhouh | 801291 | Joyful - Wouhouh | https://freesound.org/people/Sadiquecat/sounds/801291/ | CC0 1.0
+shout-hellyeah | 801282 | Joyful - Hell yeah | https://freesound.org/people/Sadiquecat/sounds/801282/ | CC0 1.0
+shout-hellyeah2 | 801281 | Joyful - Hell yeah 2 | https://freesound.org/people/Sadiquecat/sounds/801281/ | CC0 1.0
+shout-yay | 801292 | Joyful - YAY | https://freesound.org/people/Sadiquecat/sounds/801292/ | CC0 1.0
+exhale-1 | 818129 | Sadiquecat MKE600 - Breath - Exhale 1 | https://freesound.org/people/Sadiquecat/sounds/818129/ | CC0 1.0
+exhale-2 | 818132 | Sadiquecat MKE600 - Breath - Exhale | https://freesound.org/people/Sadiquecat/sounds/818132/ | CC0 1.0
+exhale-3 | 818131 | Sadiquecat MKE600 - Breath - Exhale 3 | https://freesound.org/people/Sadiquecat/sounds/818131/ | CC0 1.0
+exhale-4 | 818130 | Sadiquecat MKE600 - Breath - Exhale 2 | https://freesound.org/people/Sadiquecat/sounds/818130/ | CC0 1.0
+wow-wohoah | 818168 | Sadiquecat MKE600 - Impressed - Wohoah | https://freesound.org/people/Sadiquecat/sounds/818168/ | CC0 1.0
+wow-wowahh | 801213 | Surprised - Wowahh | https://freesound.org/people/Sadiquecat/sounds/801213/ | CC0 1.0
+wow-wohoh | 801210 | Surprised - Wohoh | https://freesound.org/people/Sadiquecat/sounds/801210/ | CC0 1.0
+wow-woow | 801211 | Surprised - Woow | https://freesound.org/people/Sadiquecat/sounds/801211/ | CC0 1.0
+wow-wow2 | 801212 | Surprised - Wow 2 | https://freesound.org/people/Sadiquecat/sounds/801212/ | CC0 1.0
+wow-wohah | 801209 | Surprised - Wohah | https://freesound.org/people/Sadiquecat/sounds/801209/ | CC0 1.0
+wow-whohoaha | 801208 | Surprised - WhoHoaha | https://freesound.org/people/Sadiquecat/sounds/801208/ | CC0 1.0
+trick-awesome | 801290 | Joyful - Thats awesome | https://freesound.org/people/Sadiquecat/sounds/801290/ | CC0 1.0
+trick-sweet1 | 801286 | Joyful - Sweet 1 | https://freesound.org/people/Sadiquecat/sounds/801286/ | CC0 1.0
+trick-sweet2 | 801287 | Joyful - Sweet 2 | https://freesound.org/people/Sadiquecat/sounds/801287/ | CC0 1.0
+trick-sweet3 | 801288 | Joyful - Sweet 3 | https://freesound.org/people/Sadiquecat/sounds/801288/ | CC0 1.0
+trick-nice1 | 801284 | Joyful - Nice 1 | https://freesound.org/people/Sadiquecat/sounds/801284/ | CC0 1.0
+trick-nice2 | 801285 | Joyful - Nice 2 | https://freesound.org/people/Sadiquecat/sounds/801285/ | CC0 1.0
+yes-1 | 801293 | Joyful - Yes 1 | https://freesound.org/people/Sadiquecat/sounds/801293/ | CC0 1.0
+yes-2 | 801294 | Joyful - Yes 2 | https://freesound.org/people/Sadiquecat/sounds/801294/ | CC0 1.0
+yes-3 | 801295 | Joyful - Yes 3 | https://freesound.org/people/Sadiquecat/sounds/801295/ | CC0 1.0
+yes-4 | 801296 | Joyful - Yes 4 | https://freesound.org/people/Sadiquecat/sounds/801296/ | CC0 1.0
+yes-5 | 801297 | Joyful - Yes 5 | https://freesound.org/people/Sadiquecat/sounds/801297/ | CC0 1.0
+yes-6 | 801298 | Joyful - Yes 6 | https://freesound.org/people/Sadiquecat/sounds/801298/ | CC0 1.0
+yes-7 | 818123 | Sadiquecat MKE600 - Approval - Yes | https://freesound.org/people/Sadiquecat/sounds/818123/ | CC0 1.0
+yes-8 | 818122 | Sadiquecat MKE600 - Approval - Yes 2 | https://freesound.org/people/Sadiquecat/sounds/818122/ | CC0 1.0
+win-wedidit | 818153 | Sadiquecat MKE600 - Happy - We did it | https://freesound.org/people/Sadiquecat/sounds/818153/ | CC0 1.0
+win-thatshow | 818217 | Sadiquecat MKE600 - Victory - THATS how its done | https://freesound.org/people/Sadiquecat/sounds/818217/ | CC0 1.0
+laugh-haha | 818170 | Sadiquecat MKE600 - Laughing - Hahaha | https://freesound.org/people/Sadiquecat/sounds/818170/ | CC0 1.0
+laugh-huh | 818173 | Sadiquecat MKE600 - Laughing - huhumpfwav | https://freesound.org/people/Sadiquecat/sounds/818173/ | CC0 1.0
+laugh-hu | 818172 | Sadiquecat MKE600 - Laughing - hu humpf | https://freesound.org/people/Sadiquecat/sounds/818172/ | CC0 1.0
+laugh-short | 800973 | Noises - Short laugh | https://freesound.org/people/Sadiquecat/sounds/800973/ | CC0 1.0
+relief-phew | 801147 | Relief - Pheww | https://freesound.org/people/Sadiquecat/sounds/801147/ | CC0 1.0
+relief-ahhh | 801137 | Relief - Ahhh | https://freesound.org/people/Sadiquecat/sounds/801137/ | CC0 1.0
+relief-yeahgood | 801159 | Relief - Yeah okay good | https://freesound.org/people/Sadiquecat/sounds/801159/ | CC0 1.0
+relief-goodgood | 801157 | Relief - Yeah good thats good | https://freesound.org/people/Sadiquecat/sounds/801157/ | CC0 1.0
+relief-okaygood | 801144 | Relief - Okay good | https://freesound.org/people/Sadiquecat/sounds/801144/ | CC0 1.0
+relief-finally | 801162 | Relief - finaly | https://freesound.org/people/Sadiquecat/sounds/801162/ | CC0 1.0
+relief-finally2 | 801138 | Relief - Finally 2 | https://freesound.org/people/Sadiquecat/sounds/801138/ | CC0 1.0
+oof-1 | 800984 | Hurt - Oof | https://freesound.org/people/Sadiquecat/sounds/800984/ | CC0 1.0
+oof-2 | 800982 | Hurt - Oof 2 | https://freesound.org/people/Sadiquecat/sounds/800982/ | CC0 1.0
+oof-3 | 800983 | Hurt - Oof 3 | https://freesound.org/people/Sadiquecat/sounds/800983/ | CC0 1.0
+oof-4 | 818199 | Sadiquecat MKE600 - Pain - Oof 1 | https://freesound.org/people/Sadiquecat/sounds/818199/ | CC0 1.0
+oof-5 | 818196 | Sadiquecat MKE600 - Pain - Arhouf | https://freesound.org/people/Sadiquecat/sounds/818196/ | CC0 1.0
+gasp-1 | 801377 | Fear - Gasp | https://freesound.org/people/Sadiquecat/sounds/801377/ | CC0 1.0
+gasp-2 | 801378 | Fear - Gasp2 | https://freesound.org/people/Sadiquecat/sounds/801378/ | CC0 1.0
+gasp-3 | 800972 | Noises - Gasp | https://freesound.org/people/Sadiquecat/sounds/800972/ | CC0 1.0
+uhoh-1 | 801391 | Fear - uh ohh | https://freesound.org/people/Sadiquecat/sounds/801391/ | CC0 1.0
+uhoh-2 | 801384 | Fear - worry sound | https://freesound.org/people/Sadiquecat/sounds/801384/ | CC0 1.0
+uhoh-3 | 801383 | Fear - Wait | https://freesound.org/people/Sadiquecat/sounds/801383/ | CC0 1.0
+ok-alright | 818117 | Sadiquecat MKE600 - Alright - Alright | https://freesound.org/people/Sadiquecat/sounds/818117/ | CC0 1.0
+ok-olright | 818118 | Sadiquecat MKE600 - Alright - Olright | https://freesound.org/people/Sadiquecat/sounds/818118/ | CC0 1.0
+ok-okay | 801145 | Relief - Okay | https://freesound.org/people/Sadiquecat/sounds/801145/ | CC0 1.0
+ok-ok | 818121 | Sadiquecat MKE600 - Approval - Ok | https://freesound.org/people/Sadiquecat/sounds/818121/ | CC0 1.0

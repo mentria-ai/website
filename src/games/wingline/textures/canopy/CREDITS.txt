@@ -1,0 +1,11 @@
+Canopy prints for public/src/canopy-mesh.js (flat 4-colour masks, recoloured per suit in the shader).
+Generated with Qwen-Image-2.1 in ComfyUI by the comfy agent (raw preset, 1536x512), then quantised to white/red/green/blue, mirrored and resized to 1024x320 lossless WebP by tools/canopy/prints.sh.
+
+print1.webp  id canopy/c7_design1.4401  seed 4401  source canopy_c7_design1_4401_00001.png
+  prompt: A flat 2D livery for the top of a seven-cell parachute canopy laid out flat as one wide rectangle that fills the whole image edge to edge, divided into exactly seven equal vertical columns, mirror-symmetric left to right, made only of flat colours: white, pure red, pure green and pure blue, with large bold clean shapes and crisp hard edges: the centre column solid red, the two columns beside it blue, the outer columns white with one green band across the lower third. No shading. No text anywhere.
+
+print2.webp  id canopy/c7_design2.4401  seed 4401  source canopy_c7_design2_4401_00001.png
+  prompt: A flat 2D livery for the top of a seven-cell parachute canopy laid out flat as one wide rectangle that fills the whole image edge to edge, divided into exactly seven equal vertical columns, mirror-symmetric left to right, made only of flat colours: white, pure red, pure green and pure blue, with large bold clean shapes and crisp hard edges: a broad chevron pointing to the top edge across the five centre columns in red on white, the outer columns blue. No shading. No text anywhere.
+
+print3.webp  id canopy/c7_design3.4401  seed 4401  source canopy_c7_design3_4401_00001.png
+  prompt: A flat 2D livery for the top of a seven-cell parachute canopy laid out flat as one wide rectangle that fills the whole image edge to edge, divided into exactly seven equal vertical columns, mirror-symmetric left to right, made only of flat colours: white, pure red, pure green and pure blue, with large bold clean shapes and crisp hard edges: a jagged mountain ridge silhouette band in blue across all seven columns at mid-height on white, the centre column red above the ridge. No shading. No text anywhere.

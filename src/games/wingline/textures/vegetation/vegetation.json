@@ -1,0 +1,56 @@
+{
+ "size": 1792,
+ "cellM": 7.8125,
+ "attrSize": 896,
+ "forest": "forest.webp grey: forest cover 0..255 (16 levels)",
+ "attrs": "attrs.webp at half size: r broadleaf fraction, g boulder density, b shipped (delit) photo luminance*2 blurred 31 m",
+ "classifiedFrom": "data-raw/orig/img",
+ "source": "swissALTI3D 2 m (2024\u20132025) and SWISSIMAGE 2 m, corridors 0.5 m and 0.25 m (2023\u20132024)",
+ "atlas": {
+  "foliage": {
+   "summer": "foliage-summer.webp",
+   "autumn": "foliage-autumn.webp",
+   "winter": "foliage-winter.webp",
+   "spring": "foliage-spring.webp"
+  },
+  "lo": {
+   "summer": "foliage-summer-lo.webp",
+   "autumn": "foliage-autumn-lo.webp",
+   "winter": "foliage-winter-lo.webp",
+   "spring": "foliage-spring-lo.webp"
+  },
+  "graded": true,
+  "twig": true,
+  "baked": {
+   "summer": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "autumn": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "winter": [
+    0,
+    0,
+    1,
+    1,
+    1
+   ],
+   "spring": [
+    1,
+    0,
+    1,
+    0,
+    0
+   ]
+  },
+  "bark": "bark.webp"
+ }
+}

@@ -1,0 +1,7 @@
+Interface art for Wingline (public/src/ui/front.js, public/index.html), folder owned by ui.
+
+card-<line>-<season>.webp (960x540) and loading-<season>.webp (1920x1080):
+frames rendered from the game itself at its highest quality (3840x2160, scaled down with Lanczos), interface hidden.
+Line cards show the pilot in flight at each line's second gate, the free-flight card Staubbach Falls, the loading
+screens the Lauterbrunnen valley looking south, each in its season. Terrain and imagery (c)swisstopo (swissALTI3D, SWISSIMAGE).
+No generated or painted-over art.

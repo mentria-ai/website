@@ -1,0 +1,8 @@
+Buildings (public/models/buildings/)
+
+Source: swissBUILDINGS3D 3.0 Beta, 2021 tiled release (newest per-tile release on the STAC API), federal office of topography swisstopo, https://www.swisstopo.admin.ch/en/landscape-model-swissbuildings3d-3-0-beta
+Licence: swisstopo open data (free use with attribution). Credit: ©swisstopo
+Downloaded per LK25 sheet from https://data.geo.admin.ch/api/stac/v0.9/collections/ch.swisstopo.swissbuildings3d_3_0 (sheets 1228-32 to 1249-13 over LV95 E 2628000-2642000, N 1150000-1164000), converted by tools/buildings/fetch.mjs and tools/buildings/build.mjs; raw files deleted after conversion.
+Roof colours are sampled from SWISSIMAGE (©swisstopo) under each roof.
+
+Format: index.json (cells, oriented obstacle boxes, chimney spots) + one c<ix>_<iz>.bin per 1 km cell: per vertex u16x4 position (cell-quantized, w = building index), i8x4 normal + part, i16x4 facade coordinates (/32 m), u8x4 material; then u16/u32 indices (walls and roof tops), then u32 vertex ids of gable walls that carry balconies. Roof undersides, fascia boards, balconies and chimneys are generated at load in public/src/buildings.js.

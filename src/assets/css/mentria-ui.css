@@ -28,6 +28,7 @@
 .m-btn--primary:hover {
   background: var(--syn-cyan-soft);
   box-shadow: var(--glow-cyan-soft);
+  color: #041016;
 }
 
 .m-btn--ghost {

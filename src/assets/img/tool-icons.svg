@@ -647,6 +647,20 @@
    <ellipse cx="32" cy="34.4" rx="1.3" ry=".9" transform="rotate(-30 32 34.4)" fill="#fff" opacity=".55"></ellipse>
  </g></symbol>
 <symbol id="tool-phosphor" viewBox="0 0 48 48"><defs><linearGradient id="mnphos" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6EF3C5"></stop><stop offset="1" stop-color="#2BD59E"></stop></linearGradient><linearGradient id="amphos" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCD661"></stop><stop offset="1" stop-color="#F7B015"></stop></linearGradient><linearGradient id="grphos" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A3340"></stop><stop offset="1" stop-color="#141A23"></stop></linearGradient></defs><rect x="4" y="6" width="40" height="31" rx="4.5" fill="url(#grphos)" stroke="url(#mnphos)" stroke-width="2"></rect><path d="M7 12.5h34M7 18.5h34M7 24.5h34M7 30.5h34" stroke="#6EF3C5" stroke-opacity="0.09" stroke-width="1.4"></path><circle cx="24" cy="21.5" r="6.2" fill="none" stroke="url(#mnphos)" stroke-width="2"></circle><circle cx="24" cy="21.5" r="2.3" fill="url(#amphos)"></circle><path d="M24 10.5v4M24 28.5v4M12.5 21.5h4M31.5 21.5h4" stroke="url(#mnphos)" stroke-width="2.2" stroke-linecap="round"></path><path d="M19 41.5h10" stroke="url(#mnphos)" stroke-width="2.2" stroke-linecap="round"></path><path d="M22 37h4v2.5h-4z" fill="#2A3340"></path></symbol>
+<symbol id="tool-wingline" viewBox="0 0 48 48"><defs>
+<linearGradient id="rkwingline" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7C8BA1"></stop><stop offset="1" stop-color="#253041"></stop></linearGradient>
+<linearGradient id="orwingline" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FDBA74"></stop><stop offset="1" stop-color="#EA580C"></stop></linearGradient>
+<filter id="shwingline" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.3" flood-color="#000" flood-opacity="0.32"></feDropShadow></filter>
+</defs><g filter="url(#shwingline)">
+<path d="M3 44 L17 23 L24 32 L32 18 L45 44 Z" fill="url(#rkwingline)"></path>
+<path d="M17 23 L14 27.6 L16.4 26.5 L18.2 28.2 L20.2 26.4 Z" fill="#F1F5F9"></path>
+<path d="M32 18 L28.2 24.7 L30.6 23.6 L32.4 25.4 L34.9 23.7 Z" fill="#F1F5F9"></path>
+<g transform="translate(16.5 12) rotate(118) scale(0.98)">
+<path d="M1.2 -6.2 L8.2 -4.8 L8.2 -3.1 L2.6 1.6 L3.6 7.6 L0 6.1 L-3.6 7.6 L-2.6 1.6 L-8.2 -3.1 L-8.2 -4.8 L-1.2 -6.2 Z" fill="url(#orwingline)"></path>
+<path d="M-0.65 -6.3 L0.65 -6.3 L0.55 6.2 L-0.55 6.2 Z" fill="#1E3A8A"></path>
+<circle cx="0" cy="-8" r="1.75" fill="#F8FAFC"></circle>
+</g>
+</g></symbol>
 <symbol id="tool-console" viewBox="0 0 48 48"><defs>
 <linearGradient id="cyconsole" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67E8F9"></stop><stop offset="1" stop-color="#1FBFDB"></stop></linearGradient>
 <linearGradient id="mtconsole" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FF7DC"></stop><stop offset="1" stop-color="#4ADCAE"></stop></linearGradient>

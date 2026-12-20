@@ -1,0 +1,121 @@
+---
+layout: base.njk
+pagination:
+  data: locales
+  size: 1
+  alias: locale
+permalink: "{{ locale.pathPrefix }}/tools/wingline/index.html"
+eleventyComputed:
+  lang: "{{ locale.code }}"
+  title: "{{ 'tools.wingline.title' | t }}"
+  seoTitle: "{{ 'tools.wingline.seo_title' | t }}"
+  description: "{{ 'tools.wingline.lede' | t }}"
+  seoDescription: "{{ 'tools.wingline.seo_description' | t }}"
+  socialImageOverride: "{{ site.siteUrl }}/assets/games/wingline/social.jpg"
+localeReload: true
+---
+<style>
+.wlp { margin: 0.5rem 0 2.5rem; display: grid; gap: 2rem; }
+.wlp-stage { display: grid; gap: 1rem; }
+.wlp-video { width: 100%; aspect-ratio: 16 / 9; display: block; border-radius: 12px; background: #000; border: 1px solid var(--line, rgba(255,255,255,0.12)); }
+.wlp-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+.wlp-play { font-size: 1.1rem; padding: 0.8rem 1.6rem; text-decoration: none; }
+.wlp-note { margin: 0; color: var(--muted, #9aa5ad); max-width: 52ch; }
+.wlp h2 { margin: 0 0 0.6rem; }
+.wlp p { max-width: 68ch; }
+.wlp-feat { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.4rem; max-width: 70ch; }
+.wlp-keys { display: grid; grid-template-columns: max-content 1fr; gap: 0.45rem 1rem; margin: 0; align-items: baseline; }
+.wlp-keys dt { white-space: nowrap; }
+.wlp-keys dd { margin: 0; color: var(--muted, #9aa5ad); }
+.wlp-keys kbd { font: 600 0.85rem/1 ui-monospace, monospace; padding: 0.2rem 0.45rem; border-radius: 6px; border: 1px solid var(--line, rgba(255,255,255,0.18)); background: rgba(255,255,255,0.04); }
+.wlp-shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.9rem; margin: 0; padding: 0; list-style: none; }
+.wlp-shots figure { margin: 0; }
+.wlp-shots img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 10px; }
+.wlp-shots figcaption { font-size: 0.9rem; color: var(--muted, #9aa5ad); padding-top: 0.35rem; }
+.wlp-small { font-size: 0.92rem; color: var(--muted, #9aa5ad); margin: 0; }
+@media (max-width: 560px) { .wlp-keys { grid-template-columns: 1fr; gap: 0.15rem 0; } .wlp-keys dd { margin-bottom: 0.5rem; } }
+</style>
+
+<section class="hero" style="padding-top:1rem;">
+  <p class="eyebrow eyebrow--crumbs"><a class="eyebrow__link" href="{{ locale.pathPrefix }}/" aria-label="{{ 'nav.home' | t }}">~</a><span class="eyebrow__sep">/</span><a class="eyebrow__link" href="{{ locale.pathPrefix }}/tools/">tools</a><span class="eyebrow__sep">/</span><span class="eyebrow__current">wingline</span></p>
+  <h1>Wingline</h1>
+  <p>{{ "tools.wingline.lede" | t }}</p>
+  {% include "tldr.njk" %}
+</section>
+
+<div class="wlp">
+  <section class="wlp-stage">
+    <video class="wlp-video" controls preload="none" playsinline poster="/assets/games/wingline/poster.webp" aria-label="{{ 'tool.wingline.trailer' | t }}">
+      <source src="/assets/games/wingline/trailer.mp4" type="video/mp4">
+    </video>
+    <div class="wlp-cta">
+      <a class="m-btn m-btn--primary wlp-play" href="/tools/wingline/play/">{{ "tool.wingline.play" | t }}</a>
+      <p class="wlp-note">{{ "tool.wingline.play_note" | t }}</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>{{ "tool.wingline.what_h" | t }}</h2>
+    <p>{{ "tool.wingline.what_p1" | t }}</p>
+    <p>{{ "tool.wingline.what_p2" | t }}</p>
+  </section>
+
+  <section>
+    <h2>{{ "tool.wingline.feat_h" | t }}</h2>
+    <ul class="wlp-feat">
+      {%- for n in [1, 2, 3, 4, 5] %}
+      <li>{{ ("tool.wingline.feat_" ~ n) | t }}</li>
+      {%- endfor %}
+    </ul>
+  </section>
+
+  <section>
+    <h2>{{ "tool.wingline.ctrl_h" | t }}</h2>
+    <dl class="wlp-keys">
+      <dt><kbd>Space</kbd></dt><dd>{{ "tool.wingline.c_jump" | t }}</dd>
+      <dt><kbd>W</kbd> <kbd>S</kbd></dt><dd>{{ "tool.wingline.c_pitch" | t }}</dd>
+      <dt><kbd>A</kbd> <kbd>D</kbd></dt><dd>{{ "tool.wingline.c_bank" | t }}</dd>
+      <dt><kbd>Space</kbd></dt><dd>{{ "tool.wingline.c_open" | t }}</dd>
+      <dt><kbd>Shift</kbd></dt><dd>{{ "tool.wingline.c_tuck" | t }}</dd>
+      <dt><kbd>E</kbd></dt><dd>{{ "tool.wingline.c_canopy" | t }}</dd>
+      <dt><kbd>S</kbd></dt><dd>{{ "tool.wingline.c_brake" | t }}</dd>
+      <dt><kbd>Shift</kbd> + <kbd>A</kbd> <kbd>D</kbd></dt><dd>{{ "tool.wingline.c_roll" | t }}</dd>
+      <dt><kbd>Shift</kbd> + <kbd>W</kbd> <kbd>S</kbd></dt><dd>{{ "tool.wingline.c_flip" | t }}</dd>
+      <dt><kbd>C</kbd></dt><dd>{{ "tool.wingline.c_camera" | t }}</dd>
+    </dl>
+    <p class="wlp-small" style="margin-top:0.8rem;">{{ "tool.wingline.ctrl_pad" | t }}</p>
+  </section>
+
+  <section>
+    <h2>{{ "tool.wingline.shots_h" | t }}</h2>
+    <ul class="wlp-shots">
+      {%- for n in ["01", "02", "03", "04", "05", "06", "07", "08"] %}
+      <li><figure><img src="/assets/games/wingline/shots/wingline-{{ n }}.webp" width="1600" height="900" loading="lazy" decoding="async" alt="{{ ('tool.wingline.shot_' ~ (n | int)) | t }}"><figcaption>{{ ('tool.wingline.shot_' ~ (n | int)) | t }}</figcaption></figure></li>
+      {%- endfor %}
+    </ul>
+  </section>
+
+  <section>
+    <p class="wlp-small">{{ "tool.wingline.credit" | t }}</p>
+    <p class="wlp-small">{{ "tool.wingline.opengame" | t }} <a href="https://opengame.io/g/8ke88pqdm4" rel="noopener">{{ "tool.wingline.opengame_link" | t }}</a></p>
+  </section>
+</div>
+
+{% include "related-tools.njk" %}
+
+{% include "tool-schema.njk" %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "name": {{ ("tool.wingline.trailer" | traw) | dump | safe }},
+  "description": {{ ("tools.wingline.lede" | traw) | dump | safe }},
+  "thumbnailUrl": ["{{ site.siteUrl }}/assets/games/wingline/poster.webp", "{{ site.siteUrl }}/assets/games/wingline/social.jpg"],
+  "uploadDate": "2026-12-20T00:00:00Z",
+  "duration": "PT25S",
+  "contentUrl": "{{ site.siteUrl }}/assets/games/wingline/trailer.mp4",
+  "embedUrl": "{{ site.siteUrl }}{{ page.url }}",
+  "publisher": { "@id": "{{ site.siteUrl }}/#organization" },
+  "inLanguage": "{{ lang | default('en') }}"
+}
+</script>

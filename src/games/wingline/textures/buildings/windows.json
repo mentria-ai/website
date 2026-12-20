@@ -1,0 +1,43 @@
+{
+ "file": "windows.webp",
+ "size": 256,
+ "layers": 19,
+ "boxes": [
+  {
+   "aspect": 1.253,
+   "scale": 1.08
+  },
+  {
+   "aspect": 1.225,
+   "scale": 1.08
+  },
+  {
+   "aspect": 1.229,
+   "scale": 1.08
+  },
+  {
+   "aspect": 0.853,
+   "scale": 1.06
+  },
+  {
+   "aspect": 0.907,
+   "scale": 1.32
+  },
+  {
+   "aspect": 1.013,
+   "scale": 1.3
+  },
+  {
+   "aspect": 1.024,
+   "scale": 1
+  },
+  {
+   "aspect": 0.492,
+   "scale": 1
+  },
+  {
+   "aspect": 0.481,
+   "scale": 1
+  }
+ ]
+}

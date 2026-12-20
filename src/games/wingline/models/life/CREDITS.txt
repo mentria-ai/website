@@ -1,0 +1,1 @@
+cow.json, cow.bin: mesh, skeleton and clips baked by tools/anim/bake-herd.mjs from the Ultimate Animated Animal Pack (Cow) by Quaternius, CC0 1.0, https://quaternius.com

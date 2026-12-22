@@ -26,6 +26,8 @@ export function detectGpu(renderer) {
     vendor = String(ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR) || '');
   } catch (_) {}
   const s = name + ' ' + vendor;
+  const touchApple = typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1 && /apple/i.test(s);
+  if (touchApple) return { name, vendor, kind: 'apple-mobile', tier: 0, scale: 1, maxScale: 1 };
   for (const [re, kind, tier, scale, maxScale] of RULES) if (re.test(s)) return { name, vendor, kind, tier, scale, maxScale: maxScale || 1 };
   return { name, vendor, kind: 'unknown', tier: 0, scale: 1, maxScale: 1 };
 }

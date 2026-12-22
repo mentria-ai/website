@@ -182,6 +182,14 @@ export function createInput(target) {
       state.padNav = navY;
       break;
     }
+    const T = state.touch;
+    if (T && T.active) {
+      const a = T.read();
+      if (a.x !== 0 || a.y !== 0) { pr = a.x; pp = a.y; padStick = true; }
+      if (a.open > open) open = a.open;
+      if (a.tuck > tuck) tuck = a.tuck;
+      for (const c of a.codes) state.pressed.add(c);
+    }
     if (shiftDown() && !shift.combo && clock() - shift.at >= TUCK_DELAY * 1000) tuck = 1;
     if (keys.has('Space')) open = 1;
     const wing = open > 0 && open >= tuck ? WING_NORMAL + (1 - WING_NORMAL) * open : WING_NORMAL - WING_NORMAL * tuck;

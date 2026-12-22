@@ -8,6 +8,12 @@
 <meta name="description" content="Play Wingline free in your browser: fly a wingsuit down the real Lauterbrunnen valley in four seasons, hug the cliffs, then open your canopy and land.">
 <link rel="canonical" href="https://mentria.ai/tools/wingline/">
 <link rel="icon" href="/assets/img/favicon-96x96.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/icon-192x192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wingline">
+<script>window.__wlFullscreen=function(){var d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f)return;try{var p=f.call(d,{navigationUI:'hide'});if(p&&p.then)p.then(function(){try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}catch(e){}}).catch(function(){})}catch(e){}};</script>
 <style>
   :root { --m: clamp(0.85px, min(100vw / 1600, 100vh / 900), 1.6px); --display: "Bahnschrift", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif; }
   html, body { margin: 0; height: 100%; background: #0b0f14; overflow: hidden; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: #f2efe8; -webkit-font-smoothing: antialiased; }
@@ -224,7 +230,6 @@
   paint();
 })();
 </script>
-<script src="./vendor/opengame/opengame.js"></script>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>

@@ -1,6 +1,8 @@
 import { glyph, hold, pollDevice, onDevice, GLYPH_CSS } from './ui/device.js';
 
 const CSS = `
+.wl.wl-lite, .wl.wl-lite * { text-shadow: none !important; filter: none !important; transition: none !important; }
+.wl.wl-lite *:not(.wl-cue):not(.wl-mk-a) { animation: none !important; }
 .wl-hud > .readout, .wl-hud > #prox, .wl-hud > #gates, .wl-hud > #pointer, .wl-hud > #result { display: none !important; }
 .wl { --u: clamp(0.8px, min(100vw / 1600, 100vh / 900), 1.7px); --edge: max(18px, calc(var(--u) * 30)); --ink: #f2efe8; --dim: rgba(242, 239, 232, 0.68); --faint: rgba(242, 239, 232, 0.32); --orange: #ff7a2e; --mint: #7cf0c8; --gold: #e9bd52; --silver: #c9d1d9; --bronze: #c98552; --red: #ff5a4f; --sky: #9fd3ff;
   --display: "Bahnschrift", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif; --fs-xs: max(10.5px, calc(var(--u) * 12)); --fs-s: max(12px, calc(var(--u) * 14)); --ease: cubic-bezier(.16, 1, .3, 1);
@@ -1815,7 +1817,7 @@ export function createHud(root) {
     if (!!warnEl.__c_on !== on) keepDirty = true;
     cls(warnEl, 'on', on);
   }
-  const KEY_TOKEN = /\b(Shift\s*\+\s*[A-Z](?:\s*(?:\/|or)\s*[A-Z](?![a-z]))?|Right-drag|Space|Shift|Enter|Esc|Tab|LT|RT|LB|RB|L1|R1|L2|R2|ZL|ZR|Stick [↑↓←→]|[A-Z](?![a-z]))(?=[\s,.:·)]|$)/g;
+  const KEY_TOKEN = /\b(Shift\s*\+\s*[A-Z](?:\s*(?:\/|or)\s*[A-Z](?![a-z]))?|Right-drag|Space|Shift|Enter|Esc|Tab|LT|RT|LB|RB|L1|R1|L2|R2|ZL|ZR|Stick [↑↓←→]|Tilt [↑↓←→]|Swipe [↑↓←→]|JUMP|WINGS|TUCK|CANOPY|[A-Z](?![a-z]))(?=[\s,.:·)]|$)/g;
   function chipOne(m) {
     return '<kbd class="wl-k' + (m.length > 1 && /^(LT|RT|LB|RB|L1|R1|L2|R2|ZL|ZR|Stick)/.test(m) ? ' pad' : '') + '">' + m + '</kbd>';
   }
@@ -2370,8 +2372,11 @@ export function createHud(root) {
     cls(hint, 'on', false);
   }
 
+  function setLite(on) { cls(wrap, 'wl-lite', !!on); }
+
   return {
     update,
+    setLite,
     popup,
     showResults,
     resultVisitor,

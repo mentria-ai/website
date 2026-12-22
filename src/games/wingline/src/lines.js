@@ -605,23 +605,27 @@ export function achievementState() {
 }
 
 const ACT_KEYS = {
-  jump: { key: ['Space'], pad: ['A'] },
-  dive: { key: ['W'], inv: ['S'], pad: ['Stick ↑'], padInv: ['Stick ↓'] },
-  flare: { key: ['S'], inv: ['W'], pad: ['Stick ↓'], padInv: ['Stick ↑'] },
-  turn: { key: ['A', 'D'], pad: ['Stick ←', 'Stick →'] },
-  fold: { key: ['Shift'], pad: ['LT'] },
-  open: { key: ['Space'], pad: ['A'] },
-  canopy: { key: ['E'], pad: ['X'] },
-  roll: { key: ['Shift + A', 'Shift + D'], pad: ['LB', 'RB'], join: ' or ' },
-  steer: { key: ['A', 'D'], pad: ['Stick ←', 'Stick →'] },
-  brake: { key: ['S'], pad: ['Stick ↓'] },
-  exitpose: { key: ['Space', 'S'], inv: ['Space', 'W'], pad: ['A', 'Stick ↓'], padInv: ['A', 'Stick ↑'], join: ' + ' }
+  jump: { key: ['Space'], pad: ['A'], touch: ['JUMP'] },
+  dive: { key: ['W'], inv: ['S'], pad: ['Stick ↑'], padInv: ['Stick ↓'], touch: ['Stick ↑'], touchInv: ['Stick ↓'] },
+  flare: { key: ['S'], inv: ['W'], pad: ['Stick ↓'], padInv: ['Stick ↑'], touch: ['Stick ↓'], touchInv: ['Stick ↑'] },
+  turn: { key: ['A', 'D'], pad: ['Stick ←', 'Stick →'], touch: ['Stick ←', 'Stick →'] },
+  fold: { key: ['Shift'], pad: ['LT'], touch: ['TUCK'] },
+  open: { key: ['Space'], pad: ['A'], touch: ['WINGS'] },
+  canopy: { key: ['E'], pad: ['X'], touch: ['CANOPY'] },
+  roll: { key: ['Shift + A', 'Shift + D'], pad: ['LB', 'RB'], touch: ['Swipe ←', 'Swipe →'], join: ' or ' },
+  steer: { key: ['A', 'D'], pad: ['Stick ←', 'Stick →'], touch: ['Stick ←', 'Stick →'] },
+  brake: { key: ['S'], pad: ['Stick ↓'], touch: ['Stick ↓'] },
+  exitpose: { key: ['Space', 'S'], inv: ['Space', 'W'], pad: ['A', 'Stick ↓'], padInv: ['A', 'Stick ↑'], touch: ['WINGS', 'Stick ↓'], touchInv: ['WINGS', 'Stick ↑'], join: ' + ' }
 };
 const STEP_AT = (id) => TUTORIAL.findIndex((st) => st.id === id);
 
 export function actionKeys(act, opts = {}) {
   const k = ACT_KEYS[act];
   if (!k) return [];
+  if (opts.touch && k.touch) {
+    const t = (opts.invert && k.touchInv) || k.touch;
+    return opts.tilt ? t.map((x) => x.replace('Stick', 'Tilt')) : t;
+  }
   if (opts.gamepad) return (opts.invert && k.padInv) || k.pad;
   return (opts.invert && k.inv) || k.key;
 }
@@ -2045,12 +2049,14 @@ export class LineRun {
 
   keyOpts() {
     const inp = this.input;
-    return { invert: !!(inp && inp.invertPitch), gamepad: !!(inp && inp.gamepad && inp.padSteer) };
+    const tch = inp && inp.touch && inp.touch.active ? inp.touch : null;
+    return { invert: !!(inp && inp.invertPitch), gamepad: !!(inp && inp.gamepad && inp.padSteer), touch: !!tch, tilt: !!(tch && tch.state && tch.state.tilt) };
   }
 
   tutorLine(st) {
     if (!st) return '';
-    const k = st.act ? actionKeys(st.act, st.act === 'brake' ? { gamepad: this.keyOpts().gamepad } : this.keyOpts()) : [];
+    const ko = this.keyOpts();
+    const k = st.act ? actionKeys(st.act, st.act === 'brake' ? { gamepad: ko.gamepad, touch: ko.touch, tilt: ko.tilt } : ko) : [];
     const def = ACT_KEYS[st.act];
     return k.length ? k.join(def && def.join ? def.join : ' ') + ' · ' + st.text : st.text;
   }
@@ -2058,7 +2064,7 @@ export class LineRun {
   tutorText(text) {
     const o = this.keyOpts();
     return String(text).replace(/\{(\w+)\}/g, (_, act) => {
-      const opts = act === 'brake' ? { gamepad: o.gamepad } : o;
+      const opts = act === 'brake' ? { gamepad: o.gamepad, touch: o.touch, tilt: o.tilt } : o;
       const k = actionKeys(act, opts);
       const def = ACT_KEYS[act];
       return k.length ? k.join(def && def.join ? def.join : act === 'turn' || act === 'steer' ? ' and ' : ' / ') : act;

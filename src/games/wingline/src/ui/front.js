@@ -41,7 +41,8 @@ const SETTING_ROWS = [
   { key: 'shake', label: 'Camera shake', hint: 'Subtle camera shake when flying fast close to terrain.' },
   { key: 'slowmo', label: 'Slow-mo replays', hint: 'Slow motion on close passes, centred gates, tricks and landings.' },
   { key: 'reducedMotion', label: 'Reduced motion', hint: 'Turns off camera shake, speed blur and interface motion.' },
-  { key: 'invertPitch', label: 'Invert pitch', hint: 'Swaps dive and pull-up in wingsuit flight. The canopy keeps brakes and flare where they are.' }
+  { key: 'invertPitch', label: 'Invert pitch', hint: 'Swaps dive and pull-up in wingsuit flight. The canopy keeps brakes and flare where they are.' },
+  { key: 'tilt', label: 'Tilt steering', hint: 'Steer by tilting the phone like a wing. It zeroes to how you hold the phone when you jump. Off uses the thumb stick.' }
 ];
 
 const CONTROL_ROWS = [
@@ -142,6 +143,8 @@ html.reduce-motion .wf-s.on .wf-in { animation: none; }
 .wf-keys { display: flex; flex-wrap: wrap; gap: calc(var(--m) * 6) calc(var(--m) * 20); align-items: center; }
 .wf-keys > span, .wf-keys > button { display: inline-flex; align-items: center; gap: calc(var(--m) * 6); pointer-events: auto; }
 .wf-keys > button:hover { color: var(--ink); }
+html[data-input="touch"] .wf-keys > span { display: none; }
+html[data-input="touch"] .wf-keys > button { min-height: 40px; padding: 0 calc(var(--m) * 10); border: 1px solid var(--rule); border-radius: 8px; }
 .wf-copy { opacity: 0.85; white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
 .wf-foot > button.wf-cred { all: unset; display: inline-flex !important; align-items: center; gap: 0.35em; white-space: nowrap; cursor: pointer; pointer-events: auto; font: inherit; color: inherit; letter-spacing: inherit; }
 .wf-cred u { text-decoration-color: rgba(242, 239, 232, 0.4); text-underline-offset: 0.2em; }
@@ -1144,7 +1147,7 @@ export function createFront(opts) {
     audio.event('uiSlide', { value: v });
   }
   function settingRows() {
-    return SETTING_ROWS.filter((r) => (r.key !== 'suit' || suits()) && (r.key !== 'guide' || (opts.run && typeof opts.run.setGuide === 'function')) && ((r.key !== 'music' && r.key !== 'effects') || hasMix()));
+    return SETTING_ROWS.filter((r) => (r.key !== 'tilt' || device().kind === 'touch' || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)) && (r.key !== 'suit' || suits()) && (r.key !== 'guide' || (opts.run && typeof opts.run.setGuide === 'function')) && ((r.key !== 'music' && r.key !== 'effects') || hasMix()));
   }
   function buildSettings() {
     setNav.textContent = '';

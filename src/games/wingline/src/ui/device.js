@@ -4,6 +4,7 @@ let lastPoll = 0;
 let bound = false;
 
 const NAMES = {
+  touch: { flipF: 'Swipe ↑', flipB: 'Swipe ↓', spin: '2-finger tap', pull: 'Stick ↓', dive: 'Stick ↑', confirm: 'Tap', back: 'Back', jump: 'Jump', canopy: 'Canopy', fold: 'Tuck', open: 'Wings', tuck: 'Tuck', roll: 'Swipe ←→', rollL: 'Swipe ←', rollR: 'Swipe →', flip: 'Double-tap', camera: 'Camera', look: 'Camera', pause: 'Pause', prev: '‹', next: '›', retry: 'Retry', replay: 'Highlights', replayFull: 'Full replay', nextLine: 'Next line', menu: 'Menu', exit: 'Menu', steer: 'Stick ←→', steerL: 'Stick ←', steerR: 'Stick →', pitch: 'Stick ↑↓', brake: 'Stick ↓', flare: 'Stick ↓', restart: 'Pause' },
   kb: { flipF: 'Shift+W', flipB: 'Shift+S', spin: 'Q', pull: 'S', dive: 'W', confirm: 'Enter', back: 'Esc', jump: 'Space', canopy: 'E', fold: 'Shift', open: 'Space', tuck: 'Shift', roll: 'Shift+A D', rollL: 'Shift+A', rollR: 'Shift+D', flip: 'X', camera: 'C', look: 'Right-drag', pause: 'Esc', prev: '←', next: '→', retry: 'R', replay: 'V', replayFull: 'F', nextLine: 'N', menu: 'Esc', exit: 'Tab', steer: 'A D', steerL: 'A', steerR: 'D', pitch: 'W S', brake: 'S', flare: 'S', restart: 'R' },
   xbox: { flipF: 'D-pad ↑', flipB: 'D-pad ↓', spin: 'D-pad ←→', pull: 'LS ↓', dive: 'LS ↑', confirm: 'A', back: 'B', jump: 'A', canopy: 'X', fold: 'LT', open: 'A', tuck: 'LT', roll: 'LB RB', rollL: 'LB', rollR: 'RB', flip: 'L3', camera: 'Y', look: 'RS', pause: 'Menu', prev: 'LB', next: 'RB', retry: 'A', replay: 'A', replayFull: 'A', nextLine: 'A', menu: 'B', exit: 'View', steer: 'LS', steerL: 'LS ←', steerR: 'LS →', pitch: 'LS', brake: 'LS', flare: 'LS', restart: 'Menu' },
   ps: { flipF: 'D-pad ↑', flipB: 'D-pad ↓', spin: 'D-pad ←→', pull: 'L ↓', dive: 'L ↑', confirm: '✕', back: '○', jump: '✕', canopy: '□', fold: 'L2', open: '✕', tuck: 'L2', roll: 'L1 R1', rollL: 'L1', rollR: 'R1', flip: 'L3', camera: '△', look: 'R', pause: 'Options', prev: 'L1', next: 'R1', retry: '✕', replay: '✕', replayFull: '✕', nextLine: '✕', menu: '○', exit: 'Create', steer: 'L', steerL: 'L ←', steerR: 'L →', pitch: 'L', brake: 'L', flare: 'L', restart: 'Options' },
@@ -24,7 +25,7 @@ function set(kind, family) {
   state.kind = kind;
   if (family) state.family = family;
   state.changedAt = performance.now();
-  try { document.documentElement.dataset.input = kind === 'pad' ? 'pad-' + state.family : 'kb'; } catch (_) {}
+  try { document.documentElement.dataset.input = kind === 'pad' ? 'pad-' + state.family : kind; } catch (_) {}
   for (const f of subs) { try { f(state); } catch (_) {} }
 }
 
@@ -32,7 +33,7 @@ function bind() {
   if (bound || typeof window === 'undefined') return;
   bound = true;
   window.addEventListener('keydown', () => set('kb'), true);
-  window.addEventListener('pointerdown', () => set('kb'), true);
+  window.addEventListener('pointerdown', (e) => set(e.pointerType === 'touch' ? 'touch' : 'kb'), true);
   window.addEventListener('mousemove', (e) => { if (Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0) > 4) set('kb'); }, true);
   window.addEventListener('gamepadconnected', (e) => { if (e.gamepad) state.family = familyOf(e.gamepad.id); });
   try { document.documentElement.dataset.input = 'kb'; } catch (_) {}
@@ -64,9 +65,13 @@ export function onDevice(fn) {
   return () => subs.delete(fn);
 }
 
+let tiltOn = false;
+export function setTouchTilt(on) { tiltOn = !!on; }
+
 export function keyName(action) {
-  const t = state.kind === 'pad' ? NAMES[state.family] || NAMES.xbox : NAMES.kb;
-  return t[action] || NAMES.kb[action] || action;
+  const t = state.kind === 'pad' ? NAMES[state.family] || NAMES.xbox : state.kind === 'touch' ? NAMES.touch : NAMES.kb;
+  const n = t[action] || NAMES.kb[action] || action;
+  return state.kind === 'touch' && tiltOn ? String(n).replace('Stick', 'Tilt') : n;
 }
 
 function esc(s) {
@@ -83,7 +88,7 @@ export function glyphOf(name, pad) {
 }
 
 export function glyph(action) {
-  return glyphOf(keyName(action), state.kind === 'pad');
+  return glyphOf(keyName(action), state.kind !== 'kb');
 }
 
 export function hold(action) {

@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { Terrain } from './terrain.js';
 import { createFlyer, placeFlyer, jump, openCanopy, stepFlyer, setObstacleQuery, setSurfaceQuery, setThermalSun, startAirborne, flareCue, setWind, setColliders, createColliderSet, createMoverSet, buildingPrims, setSeason as setAirSeason, WIND_SEASON } from './flight.js';
 import { createInput } from './input.js';
+import { createTouch } from './touch.js';
+import { device as inputDevice, setTouchTilt } from './ui/device.js';
 import { createFlyerMesh, animateFlyerMesh, orientFlyerMesh, setFlyerQuality, setFlyerTerrain, flyerAnchors, SUITS, setFlyerSuit, setFlyerSeason, defaultSuitFor, setCanopyWind, setFlyerEnv, setFlyerContactShadow, loadPilotClips } from './flyer-mesh.js';
 import { LINES, LineRun, lineSummary, FREE_EXITS, exitPose, exitRunway, ghostKey, getRecord, ACHIEVEMENTS, LEADERBOARDS, achievementState, menuLines, lineObjectives, suitState, grantAchievement } from './lines.js';
 import { createTricks } from './tricks.js';
@@ -42,13 +44,13 @@ const TIER_NAMES = ['Low', 'Medium', 'High'];
 const prefersReduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 const settings = loadSettings();
 function loadSettings() {
-  const s = { quality: 'auto', volume: 0.7, shake: true, slowmo: true, reducedMotion: prefersReduced, invertPitch: false, suit: null };
+  const s = { quality: 'auto', volume: 0.7, shake: true, slowmo: true, reducedMotion: prefersReduced, invertPitch: false, tilt: false, suit: null };
   let saved = null;
   try { saved = JSON.parse(store.get(SETTINGS_KEY) || 'null'); } catch (_) { saved = null; }
   if (saved && typeof saved === 'object') {
     if (QUALITY_OPTS.includes(saved.quality)) s.quality = saved.quality;
     if (typeof saved.volume === 'number' && saved.volume >= 0 && saved.volume <= 1) s.volume = Math.round(saved.volume * 10) / 10;
-    for (const k of ['shake', 'slowmo', 'reducedMotion', 'invertPitch']) if (typeof saved[k] === 'boolean') s[k] = saved[k];
+    for (const k of ['shake', 'slowmo', 'reducedMotion', 'invertPitch', 'tilt']) if (typeof saved[k] === 'boolean') s[k] = saved[k];
     if (typeof saved.suit === 'string' && SUITS.some((x) => x.id === saved.suit)) s.suit = saved.suit;
   }
   return s;
@@ -159,6 +161,35 @@ shadows.setCloudSource(() => (env.cloudShadow && env.cloudShadowAmt && env.cloud
 shadows.setTreeSource(() => { const t = vegetation && vegetation.treeShadow ? vegetation.treeShadow() : null; return t && t.uniforms.treeShadow.value ? { texture: t.uniforms.treeShadow.value, win: t.uniforms.treeShadowWin.value, version: t.count } : null; });
 scene.add(flyerMesh);
 const input = createInput(window);
+const touch = createTouch();
+input.touch = touch;
+setTouchTilt(settings.tilt);
+let tiltArmed = !!settings.tilt;
+let touchModePrev = '';
+window.addEventListener('pointerdown', (e) => {
+  if (!tiltArmed || e.pointerType !== 'touch') return;
+  tiltArmed = false;
+  touch.setTilt(true).then((ok) => { if (!ok) { settings.tilt = false; setTouchTilt(false); saveSettings(); } });
+}, true);
+function wantFull() {
+  if (inputDevice().kind !== 'touch' || innerWidth < innerHeight) return;
+  if (document.fullscreenElement || document.webkitFullscreenElement) return;
+  if (ogl.goFull && ogl.goFull()) return;
+  if (typeof window.__wlFullscreen === 'function') window.__wlFullscreen();
+}
+window.addEventListener('click', (e) => {
+  const t = e.target && e.target.closest ? e.target.closest('[data-act="fly"], [data-act="first"], [data-act="flyfree"], [data-act="flykey"], [data-act="drop"]') : null;
+  if (t) wantFull();
+}, true);
+touch.onStart = wantFull;
+function syncTouch() {
+  const m = flyer.mode === 'ready' ? 'ready' : flyer.mode === 'canopy' ? 'canopy' : 'wingsuit';
+  const on = screen === 'play' && inputDevice().kind === 'touch' && !isPaused() && !hud.resultsOpen && !replay.active && !photo.busy && !camRig.introActive && flyer.mode !== 'landed' && flyer.mode !== 'crashed';
+  if (touchModePrev === 'ready' && m === 'wingsuit' && touch.state.tilt) touch.calibrate();
+  touchModePrev = m;
+  touch.setVisible(on, m);
+  hud.setLite(inputDevice().kind === 'touch');
+}
 const streaks = createStreaks(scene);
 const trails = createTrails(scene, flyerMesh);
 setFlyerTerrain(flyerMesh, terrain);
@@ -311,6 +342,11 @@ function changeSetting(key, dir, wrap) {
     if (v / 10 === settings.volume) return;
     settings.volume = v / 10;
   } else settings[key] = !settings[key];
+  if (key === 'tilt') {
+    setTouchTilt(settings.tilt);
+    tiltArmed = false;
+    touch.setTilt(settings.tilt).then((ok) => { if (!ok && settings.tilt) { settings.tilt = false; setTouchTilt(false); saveSettings(); front.paintSettings(); } });
+  }
   saveSettings();
   applySettings();
   front.paintSettings();
@@ -814,6 +850,7 @@ function frame(now) {
   perf.begin(now);
   input.menuRepeat = screen !== 'play' || hud.resultsOpen;
   input.invertPitch = !!settings.invertPitch && flyer.mode !== 'canopy';
+  syncTouch();
   input.update(dt);
   pollPadNav(dt);
   const photoOn = photo.busy;

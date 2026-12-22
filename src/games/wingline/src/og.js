@@ -339,7 +339,14 @@ export function createOg(opts = {}) {
     for (const k of Object.keys(listeners)) listeners[k].clear();
   }
 
+  function goFull() {
+    const e = env();
+    if (!sdk || !e.embedded) return false;
+    return safe(() => { const fs = sdk.fullscreen; if (fs && typeof fs.request === 'function' && !fs.active) { fs.request(); return true; } return !!(fs && fs.active); }, false);
+  }
+
   return {
+    goFull,
     sdk,
     started,
     ready,

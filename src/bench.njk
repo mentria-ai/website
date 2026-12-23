@@ -178,7 +178,7 @@ async function runTier(id, vision, runs, force, profile, quick, label) {
     const tInit = performance.now();
     run.initOptions = parseJson($('#bench-init').value);
     run.genOptions = genConfigs();
-    const initRes = run.initOptions ? await engine.init(run.initOptions) : await engine.init();
+    const initRes = await engine.init(Object.assign({}, Tiers.engineInitOptions(), run.initOptions || {}));
     run.initResult = compact(initRes, 0);
     run.initS = +((performance.now() - tInit) / 1000).toFixed(2);
     const opts = await Tiers.loadOptionsFor(id, { vision });

@@ -36,7 +36,7 @@
       const dx = x - f.x;
       f.x = x;
       f.far = Math.max(f.far, Math.hypot(x - f.x0, y - f.y0));
-      if (dx) this.turn(-dx * RATE);
+      if (dx && id === [...this.fingers.keys()].pop()) this.turn(-dx * RATE);
     }
 
     up(id, x, y, t) {

@@ -2346,7 +2346,8 @@
       "ref_100": "Show ao vivo",
       "ref_110": "Motosserra",
       "honesty_note": "Microfones de celular e de notebook não são instrumentos calibrados. As leituras aqui são estimativas — realmente úteis para comparar um ambiente, uma máquina ou um momento com outro, mas não valem como medição trabalhista, legal ou médica.",
-      "privacy_note": "O som é analisado ao vivo no seu aparelho e descartado quadro a quadro. O som não é gravado, armazenado nem enviado para lugar nenhum."
+      "privacy_note": "O som é analisado ao vivo no seu aparelho e descartado quadro a quadro. O som não é gravado, armazenado nem enviado para lugar nenhum.",
+      "stopped_note": "Parado. Seus resultados ficam aqui até você zerar."
     },
     "compass": {
       "btn_start": "Iniciar bússola",

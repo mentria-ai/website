@@ -2346,7 +2346,8 @@
       "ref_100": "Live concert",
       "ref_110": "Chainsaw",
       "honesty_note": "Phone and laptop microphones are not calibrated instruments. The readings here are estimates — genuinely useful for comparing one room, machine or moment with another, but not valid as workplace, legal or medical measurements.",
-      "privacy_note": "Sound is analysed live on your device and discarded frame by frame. The sound isn't recorded, stored or sent anywhere."
+      "privacy_note": "Sound is analysed live on your device and discarded frame by frame. The sound isn't recorded, stored or sent anywhere.",
+      "stopped_note": "Stopped. Your results stay here until you reset them."
     },
     "compass": {
       "btn_start": "Start compass",

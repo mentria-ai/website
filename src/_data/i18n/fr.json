@@ -2346,7 +2346,8 @@
       "ref_100": "Concert live",
       "ref_110": "Tronçonneuse",
       "honesty_note": "Les micros de téléphone et d'ordinateur ne sont pas des instruments étalonnés. Les valeurs affichées ici sont des estimations : très utiles pour comparer une pièce, une machine ou un moment à un autre, mais sans valeur pour une mesure professionnelle, légale ou médicale.",
-      "privacy_note": "Le son est analysé en direct sur votre appareil et jeté image par image. Le son n'est ni enregistré, ni stocké, ni envoyé où que ce soit."
+      "privacy_note": "Le son est analysé en direct sur votre appareil et jeté image par image. Le son n'est ni enregistré, ni stocké, ni envoyé où que ce soit.",
+      "stopped_note": "Arrêté. Vos résultats restent ici jusqu'à la réinitialisation."
     },
     "compass": {
       "btn_start": "Démarrer la boussole",

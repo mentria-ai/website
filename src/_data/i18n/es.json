@@ -2346,7 +2346,8 @@
       "ref_100": "Concierto en directo",
       "ref_110": "Motosierra",
       "honesty_note": "Los micrófonos de móviles y portátiles no son instrumentos calibrados. Las lecturas de aquí son estimaciones: sirven de verdad para comparar una sala, una máquina o un momento con otro, pero no valen como mediciones laborales, legales ni médicas.",
-      "privacy_note": "El sonido se analiza en directo en tu dispositivo y se descarta fotograma a fotograma. El sonido no se graba, no se guarda ni se envía a ningún sitio."
+      "privacy_note": "El sonido se analiza en directo en tu dispositivo y se descarta fotograma a fotograma. El sonido no se graba, no se guarda ni se envía a ningún sitio.",
+      "stopped_note": "Detenido. Tus resultados siguen aquí hasta que los reinicies."
     },
     "compass": {
       "btn_start": "Iniciar brújula",

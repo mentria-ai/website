@@ -14,6 +14,8 @@
   z-index: 9999;
 }
 
+.scanlines.clear-view::after { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .scanlines::after { display: none; }
 }

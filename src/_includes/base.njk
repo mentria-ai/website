@@ -290,7 +290,8 @@
     </script>
     {%- endif %}
 </head>
-<body class="scanlines">
+{%- set mediaPages = ["ai-chat", "annotate-image", "color-picker", "comms", "exif", "extension", "extensions-run", "files", "gallery", "image-compressor", "learn", "music-player", "pdf", "qr-scanner", "radio", "totp", "video-player", "wingline"] %}
+<body class="scanlines{% if clearView or feedLayout or page.fileSlug in mediaPages %} clear-view{% endif %}">
     <script src="/assets/js/mentria-store.js?v={{ buildHash }}"></script>
     <script src="/assets/js/mentria-caps.js?v={{ buildHash }}"></script>
     <script src="/assets/js/mentria-ui.js?v={{ buildHash }}"></script>

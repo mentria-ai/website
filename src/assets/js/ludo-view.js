@@ -8,6 +8,7 @@
   const PAIR = [[-0.21, 0.8], [0.21, 0.8]];
   const BASE = 1.32;
   const PODIUM = 2.15;
+  const AROUND = 0.75;
   const CELLS = TRACK.concat(...LANE).map((at) => ({ at, far: Math.hypot(at[0] - 7.5, at[1] - 7.5) }));
   const arc = (q) => 4 * q * (1 - q);
   const nameOf = (m) => `${m.p}-${m.t}`;
@@ -247,9 +248,9 @@
       this.px = px;
       this.host.style.setProperty('--s', `${px}px`);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const wide = Math.round(15 * px * dpr);
+      const wide = Math.round((15 + AROUND * 2) * px * dpr);
       for (const c of [this.el.under, this.el.over]) if (c.width !== wide) { c.width = wide; c.height = wide; }
-      this.scale = wide / 15;
+      this.scale = wide / (15 + AROUND * 2);
       this.paint();
     }
 
@@ -394,7 +395,7 @@
         c.setTransform(1, 0, 0, 1, 0, 0);
         c.globalAlpha = 1;
         c.clearRect(0, 0, node.width, node.height);
-        c.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+        c.setTransform(this.scale, 0, 0, this.scale, AROUND * this.scale, AROUND * this.scale);
         return c;
       });
       if (live) for (const track of this.tracks) for (const fn of track.draws) fn(pens[0], pens[1], track.t);

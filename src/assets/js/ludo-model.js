@@ -157,7 +157,7 @@
   }
 
   const REPLAY = {
-    save: { mode: 'ai', active: [0, 1, 2, 3], tokens: [[7, -1, 53, -1], [22, 4, -1, 56], [38, 17, -1, -1], [31, -1, 53, -1]], turnIdx: 0, sixStreak: 0, rolled: false, dice: 0 },
+    save: { mode: 'ai', active: [0, 1, 2, 3], tokens: [[14, -1, 53, -1], [22, 30, -1, 56], [45, 17, -1, -1], [36, -1, 54, -1]], turnIdx: 0, sixStreak: 0, rolled: false, dice: 0 },
     steps: [{ roll: 6, t: 1 }, { roll: 5, t: 0 }, { roll: 3, t: 2 }]
   };
 

@@ -1,0 +1,606 @@
+(() => {
+  'use strict';
+  const T = window.LUDO_I18N;
+  const Model = window.LudoModel;
+  const Fx = window.LudoFx;
+  const { TONE, token } = window.LudoArt;
+  const { Board } = window.LudoView;
+  const { Dice } = window.LudoDice;
+  const { HOME } = Model;
+  const $ = (id) => document.getElementById(id);
+  const root = document.documentElement;
+  const params = new URLSearchParams(location.search);
+  const filming = params.get('replay') === 'moves';
+
+  const app = $('ludo-app');
+  const stage = $('stage');
+  const card = $('card');
+  const help = $('ludo-help');
+  const saved = $('saved');
+  const rollBtn = $('roll');
+  const NAMES = [T.p_cyan, T.p_amber, T.p_pink, T.p_green];
+  const GAME = 'ludo';
+  const OLD_KEY = 'mentria_ludo_v1';
+
+  const State = {
+    g: Model.create(), run: 0, auto: true, method: '', press: null, pick: null, stop: -1,
+    held: false, drawn: 0, queue: [], script: filming ? Model.REPLAY.steps.slice() : null
+  };
+  let asking = false;
+  let covered = false;
+  let dismissed = false;
+  let spoken = '';
+
+  const fill = (text, values) => Object.entries(values).reduce((s, [k, v]) => s.split(`{${k}}`).join(v), text);
+  const human = (p) => Model.isHuman(State.g, p);
+  const you = (p) => State.g.mode === 'ai' && p === 0;
+  const nameOf = (p) => (you(p) ? T.you : NAMES[p]);
+
+  function storeGet(ns, key, old) {
+    try {
+      const kept = window.MentriaStore ? window.MentriaStore.get(ns, key) : null;
+      if (kept !== null && kept !== undefined) return kept;
+      return JSON.parse(localStorage.getItem(old));
+    } catch (e) { return null; }
+  }
+  function storeSet(ns, key, value, old) {
+    if (filming) return;
+    try {
+      if (window.MentriaStore) window.MentriaStore.set(ns, key, value);
+      else localStorage.setItem(old, JSON.stringify(value));
+    } catch (e) { return; }
+  }
+  const prefGet = (key) => storeGet('tools', key, `mentria_${key}`);
+  const prefSet = (key, value) => storeSet('tools', key, value, `mentria_${key}`);
+
+  const save = () => storeSet('games', GAME, Model.encodeSave(State.g), OLD_KEY);
+  function forget() {
+    if (filming) return;
+    try {
+      if (window.MentriaStore) window.MentriaStore.remove('games', GAME);
+      localStorage.removeItem(OLD_KEY);
+    } catch (e) { return; }
+  }
+  function rememberSetup() {
+    const { mode, count, quick } = State.g;
+    const was = prefGet('ludo_setup');
+    if (was && was.mode === mode && was.players === count && !!was.quick === quick) return;
+    prefSet('ludo_setup', { mode, players: count, quick });
+  }
+
+  function announce(text) {
+    if (text === spoken) return;
+    spoken = text;
+    $('ludo-live').textContent = text;
+  }
+
+  function write(id, text) {
+    const el = $(id);
+    if (el.textContent !== text) el.textContent = text;
+  }
+
+  function say(p, who, what, aloud = human(p)) {
+    [rollBtn, card].forEach((el) => {
+      el.style.setProperty('--tone', TONE[p].glow);
+      el.style.setProperty('--soft', TONE[p].core);
+    });
+    write('say-who', who);
+    write('say-what', what);
+    if (aloud) announce(`${who}. ${what}`);
+  }
+
+  function label(m) {
+    const values = { t: m.t + 1, n: m.to - m.from };
+    if (m.from < 0) return fill(T.a11y_out, values);
+    if (m.to === HOME) return fill(T.a11y_home, values);
+    if (m.hits.length) return fill(T.a11y_capture, values);
+    return fill(Model.isSafe(m.p, m.to) ? T.a11y_star : T.a11y_move, values);
+  }
+
+  const board = new Board($('board'), { label });
+  const dice = new Dice($('tray'), { value: 6, rand: filming ? Fx.random(20) : null });
+
+  function roster() {
+    const { g } = State;
+    const goal = Model.goal(g);
+    const now = Model.current(g);
+    $('players').innerHTML = g.seats.map((p) => {
+      const n = Model.homeCount(g, p);
+      const on = g.won < 0 ? p === now : p === g.won;
+      const dots = Array.from({ length: goal }, (_, i) => `<i${i < n ? ' class="is-in"' : ''}></i>`).join('');
+      return `<li class="ld-player${on ? ' is-on' : ''}" data-seat="${p}" style="--tone:${TONE[p].glow};--soft:${TONE[p].core}">${token(p)}<span class="ld-name">${nameOf(p)}</span><span class="ld-home" role="img" aria-label="${fill(T.home_count, { n, goal })}">${dots}</span></li>`;
+    }).join('');
+    write('ludo-summary', `${g.seats.map((p) => {
+      const base = g.pos[p].filter((v) => v < 0).length;
+      const home = Model.homeCount(g, p);
+      return fill(T.a11y_summary, { name: nameOf(p), home, base, board: 4 - home - base });
+    }).join('. ')}.`);
+  }
+
+  function ready(on) {
+    rollBtn.classList.toggle('is-ready', on);
+    rollBtn.setAttribute('aria-disabled', String(!on));
+  }
+
+  function draw() {
+    State.drawn = State.script ? (State.script[0] || {}).roll || 0 : 1 + Math.floor(Math.random() * 6);
+    if (State.drawn) dice.expect(State.drawn);
+  }
+
+  const pressed = () => new Promise((go) => {
+    ready(true);
+    State.press = () => {
+      State.press = null;
+      ready(false);
+      go();
+    };
+  });
+
+  const byKeys = () => State.method === 'keyboard' || State.method === 'gamepad';
+
+  const chosen = (moves) => new Promise((go) => {
+    board.choose(moves);
+    rollBtn.classList.add('is-asking');
+    State.stop = -1;
+    State.pick = (m) => {
+      State.pick = null;
+      State.stop = -1;
+      rollBtn.classList.remove('is-asking');
+      if (board.host.contains(document.activeElement)) rollBtn.focus({ preventScroll: true });
+      go(m);
+    };
+    if (byKeys() && !blocked()) stopAt(0);
+  });
+
+  function stopAt(i) {
+    State.stop = i;
+    board.cursor(board.stops[i], true);
+  }
+
+  function step(direction) {
+    if (!State.pick) return;
+    stopAt(State.stop < 0 ? 0 : Model.step(board.stops, State.stop, direction));
+  }
+
+  function confirmStop() {
+    if (!State.pick) return;
+    if (State.stop < 0) stopAt(0);
+    else State.pick(board.stops[State.stop]);
+  }
+
+  const clear = () => new Promise((go) => {
+    const look = () => { if (document.hidden || blocked() || helpOpen()) setTimeout(look, 150); else go(); };
+    look();
+  });
+
+  async function scripted(moves) {
+    const { t } = State.script.shift();
+    const m = moves.find((o) => o.t === t);
+    board.choose(moves);
+    await Fx.wait(620);
+    board.cursor(m);
+    await Fx.wait(380);
+    return m;
+  }
+
+  async function decide(p, moves, rolled) {
+    const { g } = State;
+    const single = Model.choices(moves).length === 1;
+    board.raise(p);
+    if (State.script) {
+      say(p, rolled, T.choose);
+      return scripted(moves);
+    }
+    if (!human(p)) {
+      say(p, rolled, T.moving);
+      await Fx.wait(260);
+      return Model.pick(g, moves);
+    }
+    if (!single || !State.auto) {
+      say(p, rolled, T.choose);
+      return chosen(moves);
+    }
+    say(p, rolled, T.only_move);
+    board.choose(moves);
+    await Fx.wait(320);
+    return moves[0];
+  }
+
+  function reason(p, why, hits) {
+    if (!why) return ['', false];
+    if (human(p)) return [{ six: T.why_six, home: T.why_home, capture: T.why_capture }[why], false];
+    const mine = hits.some((h) => you(h.p));
+    if (why === 'capture') return [mine ? T.bot_capture_you : fill(T.bot_capture, { name: nameOf(hits[0].p) }), mine];
+    return [why === 'home' ? T.bot_home : T.bot_six, false];
+  }
+
+  async function loop() {
+    const run = ++State.run;
+    const off = () => run !== State.run;
+    const { g } = State;
+    let why = '';
+    let aloud = false;
+    let last = -1;
+    ready(false);
+    draw();
+    for (;;) {
+      const p = Model.current(g);
+      const own = human(p);
+      if (p !== last) {
+        why = '';
+        aloud = false;
+        last = p;
+        board.turnTo(p);
+        dice.hue(p);
+        roster();
+      }
+      if (!g.rolled) {
+        dice.glow(0);
+        if (own) say(p, why || (you(p) ? T.turn_you : fill(T.turn_name, { name: NAMES[p] })), why ? T.roll_again : T.roll);
+        else say(p, NAMES[p], why || T.rolling, aloud);
+        if (State.script) {
+          if (!State.script.length) { app.dataset.replay = 'done'; return; }
+          await Fx.wait(700);
+        } else if (own) await pressed();
+        else {
+          await Fx.wait(why ? 420 : 300);
+          if (!off()) await clear();
+        }
+        if (off()) return;
+        const value = State.queue.shift() || State.drawn;
+        Model.roll(g, value);
+        save();
+        await dice.roll(value, { pace: own ? 1 : 1.35 }).done;
+        if (off()) return;
+        draw();
+      }
+      const moves = Model.moves(g);
+      const rolled = you(p) ? fill(T.rolled_you, { n: g.die }) : fill(T.rolled_name, { name: NAMES[p], n: g.die });
+      if (!moves.length) {
+        const bust = g.sixes > 2;
+        if (bust) say(p, T.three_sixes, T.three_sixes_end);
+        else say(p, rolled, own ? T.no_move_you : T.no_move_bot);
+        await Fx.wait(bust ? (own ? 1300 : 900) : own ? 900 : 480);
+        if (off()) return;
+        Model.pass(g);
+        save();
+        last = -1;
+        continue;
+      }
+      const m = await decide(p, moves, rolled);
+      if (off()) return;
+      const end = Model.play(g, m);
+      if (end.won) forget(); else save();
+      await board.go(m).ready;
+      if (off()) return;
+      roster();
+      if (end.won) { finish(run, p); return; }
+      [why, aloud] = reason(p, end.why, m.hits);
+    }
+  }
+
+  const winText = (p) => (you(p) ? T.win_you : fill(T.win_name, { name: NAMES[p] }));
+
+  async function finish(run, p) {
+    const { g } = State;
+    say(p, winText(p), g.quick ? T.quick_home : T.all_home, true);
+    dice.glow(0);
+    await board.win(p).done;
+    if (run !== State.run) return;
+    write('card-title', winText(p));
+    write('card-rolls', String(g.rolls));
+    write('card-takes', String(g.takes));
+    write('card-takes-name', g.mode === 'ai' ? T.captures_you : T.captures);
+    card.hidden = false;
+    if (!blocked() && !helpOpen()) $('btn-card-new').focus({ preventScroll: true });
+  }
+
+  function seeBoard() {
+    if (card.hidden) return;
+    card.hidden = true;
+    const { g } = State;
+    say(g.won, winText(g.won), T.play_again, false);
+    ready(true);
+    State.press = () => fresh();
+    rollBtn.focus({ preventScroll: true });
+  }
+
+  function lay() {
+    const { g } = State;
+    State.run++;
+    State.press = null;
+    State.pick = null;
+    State.stop = -1;
+    rollBtn.classList.remove('is-asking');
+    card.hidden = true;
+    board.load(g.seats, g.pos);
+    dice.finish();
+    if (g.rolled) dice.set(g.die);
+    tabs();
+    roster();
+  }
+
+  function fresh(setup = {}) {
+    const inside = [card, saved, board.host].some((el) => el.contains(document.activeElement));
+    const { mode, count, quick } = { ...State.g, ...setup };
+    State.g = Model.create({ mode, count, quick });
+    hold(false);
+    lay();
+    save();
+    rememberSetup();
+    if (inside) rollBtn.focus({ preventScroll: true });
+    loop();
+  }
+
+  function hold(on) {
+    State.held = on;
+    saved.hidden = !on;
+    rollBtn.parentElement.classList.toggle('is-held', on);
+  }
+
+  function resume() {
+    if (!State.held) return;
+    const inside = saved.contains(document.activeElement);
+    hold(false);
+    if (inside) rollBtn.focus({ preventScroll: true });
+    loop();
+  }
+
+  const running = () => State.g.won < 0 && Model.begun(State.g);
+  async function change(setup) {
+    if (asking) return;
+    if (running() && window.mentriaConfirm) {
+      asking = true;
+      let yes = false;
+      try { yes = !!(await window.mentriaConfirm(T.confirm_restart, { danger: true })); } catch (e) { yes = false; }
+      asking = false;
+      if (!yes) return;
+    }
+    fresh(setup);
+  }
+
+  function tabs() {
+    const { g } = State;
+    const mark = (host, key, value) => $(host).querySelectorAll('button').forEach((b) => {
+      const on = b.dataset[key] === String(value);
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on);
+    });
+    mark('mode-tabs', 'mode', g.mode);
+    mark('count-tabs', 'count', g.count);
+    $('btn-quick').setAttribute('aria-checked', g.quick);
+    $('btn-auto').setAttribute('aria-checked', State.auto);
+  }
+
+  function flipAuto() {
+    State.auto = !State.auto;
+    prefSet('ludo_auto_move', State.auto);
+    tabs();
+  }
+
+  function blocked() {
+    if (asking || covered) return true;
+    const dialog = $('m-dialog');
+    if (!dialog) return false;
+    if (dialog.hasAttribute('data-open')) return true;
+    try { return dialog.matches(':popover-open'); } catch (e) { return false; }
+  }
+  function helpOpen() { try { return help.matches(':popover-open'); } catch (e) { return false; } }
+  function openHelp() {
+    if (!help.showPopover || helpOpen()) return;
+    help.showPopover();
+    help.querySelector('.game-help-x').focus({ preventScroll: true });
+  }
+
+  function paintMethod() {
+    help.querySelectorAll('[data-method]').forEach((el) => el.classList.toggle('is-active', el.dataset.method === State.method));
+  }
+  function setMethod(method) {
+    if (State.method === method) return;
+    State.method = method;
+    if (method === 'touch' && State.stop >= 0) {
+      State.stop = -1;
+      board.cursor(null);
+    }
+    prefSet('ludo_last_input', method);
+    paintMethod();
+  }
+
+  const press = () => { if (State.press && card.hidden && !State.held && !blocked() && !helpOpen()) State.press(); };
+
+  function onClick(e) {
+    if (dismissed) {
+      dismissed = false;
+      return;
+    }
+    const b = e.target.closest('button');
+    if (!b) {
+      if (!State.pick || !board.host.contains(e.target)) return;
+      const pawn = e.detail === 0 && e.target.closest('.tk.is-live');
+      const m = pawn ? board.moves.find((o) => `${o.p}-${o.t}` === pawn.dataset.pawn) : board.find(e.clientX, e.clientY);
+      if (m) State.pick(m);
+    } else if (b.dataset.mode) { if (b.dataset.mode !== State.g.mode) change({ mode: b.dataset.mode }); }
+    else if (b.dataset.count) { if (Number(b.dataset.count) !== State.g.count) change({ count: Number(b.dataset.count) }); }
+    else if (b === rollBtn) press();
+    else if (b.id === 'btn-new') change({});
+    else if (b.id === 'btn-quick') change({ quick: !State.g.quick });
+    else if (b.id === 'btn-auto') flipAuto();
+    else if (b.id === 'btn-card-new' || b.id === 'btn-saved-new') fresh();
+    else if (b.id === 'btn-card-see') seeBoard();
+    else if (b.id === 'btn-resume') resume();
+  }
+
+  const ARROWS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
+
+  function onCardKey(e) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      seeBoard();
+      return true;
+    }
+    if (e.key !== 'Tab') return false;
+    e.preventDefault();
+    const list = [$('btn-card-see'), $('btn-card-new')];
+    list[document.activeElement === list[0] ? 1 : 0].focus();
+    return true;
+  }
+
+  function onKey(e) {
+    if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey || blocked() || helpOpen()) return;
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    const k = e.key;
+    const free = e.target === document.body || e.target === root;
+    const pawn = e.target.closest && e.target.closest('.tk.is-live');
+    const go = k === 'Enter' || k === ' ';
+    if (go && e.repeat) { e.preventDefault(); return; }
+    if (go || ARROWS[k]) setMethod('keyboard');
+    if (!card.hidden && onCardKey(e)) return;
+    if (ARROWS[k]) {
+      if (!State.pick || !(free || pawn || e.target === rollBtn)) return;
+      e.preventDefault();
+      step(ARROWS[k]);
+    } else if (go) {
+      if (!free && !pawn && !(e.target === rollBtn && State.pick)) return;
+      e.preventDefault();
+      if (!card.hidden) fresh();
+      else if (State.held) resume();
+      else if (State.pick) confirmStop();
+      else press();
+    } else if (e.repeat) return;
+    else if (k === '?') openHelp();
+    else if (k.toLowerCase() === 'n') change({});
+  }
+
+  function wirePad() {
+    window.mentriaPadCapture = true;
+    window.addEventListener('mentria:gamepad:direction', (e) => {
+      const direction = e.detail && e.detail.direction;
+      if (!direction || blocked()) return;
+      setMethod('gamepad');
+      if (helpOpen()) return;
+      const pair = !card.hidden ? [$('btn-card-see'), $('btn-card-new')] : State.held ? [$('btn-saved-new'), $('btn-resume')] : null;
+      if (pair) pair[document.activeElement === pair[1] ? 0 : 1].focus({ preventScroll: true });
+      else step(direction);
+    });
+    window.addEventListener('mentria:gamepad:button', (e) => {
+      if (!e.detail || !e.detail.pressed || blocked()) return;
+      const n = e.detail.name;
+      if (!['a', 'b', 'start'].includes(n)) return;
+      setMethod('gamepad');
+      if (helpOpen()) help.hidePopover();
+      else if (n === 'start') openHelp();
+      else if (!card.hidden) { if (n === 'b' || document.activeElement === $('btn-card-see')) seeBoard(); else fresh(); }
+      else if (n === 'b') return;
+      else if (State.held) { if (document.activeElement === $('btn-saved-new')) fresh(); else resume(); }
+      else if (State.pick) confirmStop();
+      else press();
+    });
+  }
+
+  function fit() {
+    const w = stage.clientWidth;
+    const h = stage.clientHeight;
+    if (!w || !h) return;
+    const dpr = window.devicePixelRatio || 1;
+    const px = Math.floor(Math.min(w / 15, h / 15.3) * dpr) / dpr;
+    if (px !== board.px || !board.scale) board.size(px);
+  }
+
+  function wire() {
+    app.addEventListener('click', onClick);
+    app.addEventListener('pointerdown', () => {
+      dismissed = helpOpen();
+      setMethod('touch');
+    }, true);
+    app.addEventListener('contextmenu', (e) => { if (board.host.contains(e.target)) e.preventDefault(); });
+    board.host.addEventListener('focusin', (e) => {
+      const pawn = e.target.closest('.tk');
+      const i = pawn ? board.stops.findIndex((m) => `${m.p}-${m.t}` === pawn.dataset.pawn) : -1;
+      if (i >= 0 && i !== State.stop) {
+        State.stop = i;
+        board.cursor(board.stops[i]);
+      }
+    });
+    document.addEventListener('keydown', onKey);
+    wirePad();
+    new ResizeObserver(fit).observe(stage);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) return;
+      board.finish();
+      dice.finish();
+    });
+    document.addEventListener('mentria:overlay', (e) => { covered = !!(e.detail && e.detail.open); });
+    help.addEventListener('toggle', paintMethod);
+  }
+
+  function facts() {
+    const { g } = State;
+    return {
+      ...g, now: Model.current(g), moves: Model.moves(g), stops: board.stops, stop: State.stop, auto: State.auto, method: State.method,
+      ready: !!State.press, choosing: !!State.pick, held: State.held, card: !card.hidden, busy: Fx.Clock.live.size,
+      px: board.px, dice: dice.value, fallbacks: dice.fallbacks, who: $('say-who').textContent, what: $('say-what').textContent
+    };
+  }
+
+  function check() {
+    const { g } = State;
+    const wrong = [];
+    const box = board.host.getBoundingClientRect();
+    const { pawns, crowds } = board.rests();
+    let off = 0;
+    if (JSON.stringify(board.pos) !== JSON.stringify(g.pos)) wrong.push(`board ${JSON.stringify(board.pos)}, game ${JSON.stringify(g.pos)}`);
+    if (board.pawns.size !== g.seats.length * 4) wrong.push(`${board.pawns.size} pawns`);
+    if (!Fx.Clock.live.size) {
+      board.pawns.forEach(({ el }, key) => {
+        const r = pawns.get(key);
+        const b = el.getBoundingClientRect();
+        const far = Math.max(Math.abs((b.left + b.right) / 2 - box.left - r.x * board.px), Math.abs((b.top + b.bottom) / 2 - box.top - r.y * board.px), Math.abs(b.width - r.k * board.px));
+        off = Math.max(off, far);
+        if (far > 0.75) wrong.push(`${key} is ${far.toFixed(2)}px off`);
+        if (Math.abs(getComputedStyle(el).opacity - r.o) > 0.01) wrong.push(`${key} opacity ${getComputedStyle(el).opacity}, not ${r.o}`);
+        if (el.getAnimations({ subtree: true }).some((a) => !(a instanceof CSSTransition) && !(a instanceof CSSAnimation))) wrong.push(`${key} still moving`);
+      });
+      const counts = [...board.host.querySelectorAll('.lb-count')].map((el) => el.textContent).sort().join();
+      if (counts !== [...crowds.values()].map((c) => String(c.n)).sort().join()) wrong.push(`counts ${counts}`);
+      if ([board.el.under, board.el.over].some((c) => getComputedStyle(c).display !== 'none')) wrong.push('canvas left on');
+      if (g.rolled && dice.value !== g.die) wrong.push(`die ${dice.value}, not ${g.die}`);
+    }
+    const dots = [...$('players').children].map((li) => li.querySelectorAll('.is-in').length).join();
+    if (!Fx.Clock.live.size && dots !== g.seats.map((p) => Model.homeCount(g, p)).join()) wrong.push(`dots ${dots}`);
+    if (!$('players').querySelector(`[data-seat="${g.won < 0 ? Model.current(g) : g.won}"].is-on`) && !Fx.Clock.live.size) wrong.push('player row');
+    return { ok: !wrong.length, wrong, off, ...facts() };
+  }
+
+  function boot() {
+    const kept = filming ? Model.decodeSave(Model.REPLAY.save) : Model.decodeSave(storeGet('games', GAME, OLD_KEY));
+    const setup = prefGet('ludo_setup') || {};
+    State.auto = prefGet('ludo_auto_move') !== false;
+    State.method = prefGet('ludo_last_input') || '';
+    State.g = kept || Model.create({ mode: setup.mode === 'hotseat' ? 'hotseat' : 'ai', count: [2, 3, 4].includes(setup.players) ? setup.players : 4, quick: setup.quick === true });
+    lay();
+    fit();
+    wire();
+    paintMethod();
+    setTimeout(() => board.warm(), 300);
+    if (params.get('qa') === '1') window.__ludo = { check, facts, queue: State.queue, board, dice };
+    if (filming) {
+      app.inert = true;
+      app.dataset.replay = 'playing';
+      Fx.Clock.pace(1 / Math.min(10, Math.max(1, Number(params.get('slow')) || 1)));
+      loop();
+      return;
+    }
+    const p = Model.current(State.g);
+    board.turnTo(p);
+    dice.hue(p);
+    if (kept && Model.begun(kept)) {
+      say(p, T.turn_you, T.roll, false);
+      hold(true);
+      return;
+    }
+    save();
+    rememberSetup();
+    loop();
+  }
+  boot();
+})();

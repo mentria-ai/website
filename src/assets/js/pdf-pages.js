@@ -167,8 +167,40 @@ export function amend(b, turns) {
 
 const cant = () => Object.assign(new Error('cannot rewrite'), { code: 'cant' });
 
-async function copied({ lib, sources, entries }) {
-  const { PDFDocument, degrees } = await lib();
+const DETAILS = ['Title', 'Author', 'Subject', 'Keywords', 'Creator', 'Producer', 'CreationDate'];
+function keepDetails(doc, { PDFDict, PDFName, PDFString, PDFHexString }, { info, metadata }) {
+  const ctx = doc.context;
+  let dict = ctx.lookup(ctx.trailerInfo.Info);
+  if (!(dict instanceof PDFDict)) {
+    dict = ctx.obj({});
+    ctx.trailerInfo.Info = ctx.register(dict);
+  }
+  const text = (v) => (/^D:[\dZz+'-]+$/.test(v) ? PDFString.of(v) : PDFHexString.fromText(v));
+  const from = { ...info, Title: info.Title || (metadata && metadata.get('dc:title')) };
+  for (const k of DETAILS) {
+    if (typeof from[k] === 'string' && from[k]) dict.set(PDFName.of(k), text(from[k]));
+    else dict.delete(PDFName.of(k));
+  }
+  for (const [k, v] of Object.entries(info.Custom || {})) if (typeof v === 'string') dict.set(PDFName.of(k), text(v));
+  dict.set(PDFName.of('ModDate'), PDFString.fromDate(new Date()));
+  if (info.Language) doc.setLanguage(info.Language);
+}
+
+export async function fieldNames(doc) {
+  const all = await doc.getFieldObjects();
+  return new Set(!all ? [] : all instanceof Map ? all.keys() : Object.keys(all));
+}
+async function countFields(doc, pages) {
+  const all = await doc.getFieldObjects();
+  if (!all) return 0;
+  let n = 0;
+  for (const list of all instanceof Map ? all.values() : Object.values(all)) for (const f of list) if (pages ? pages.has(f.page) : f.page >= 0) n++;
+  return n;
+}
+
+async function copied({ lib, sources, entries }, details) {
+  const L = await lib();
+  const { PDFDocument, degrees } = L;
   const out = await PDFDocument.create({ updateMetadata: false });
   const pages = [];
   for (const s of new Set(entries.map((e) => e.s))) {
@@ -182,6 +214,7 @@ async function copied({ lib, sources, entries }) {
     if (entries[k].rot) p.setRotation(degrees(((p.getRotation().angle || 0) + entries[k].rot) % 360));
     out.addPage(p);
   });
+  keepDetails(out, L, details);
   return out.save({ objectsPerTick: 1500 });
 }
 
@@ -195,14 +228,18 @@ export async function composePages({ open, lib, sources, entries }) {
     list.sort((x, y) => x.i - y.i);
     return { document: s === main ? null : sources[s].bytes, includePages: list.map((x) => x.i), pageIndices: list.map((x) => x.at) };
   });
+  const details = await sources[0].doc.getMetadata();
+  let fields = 0;
+  for (const [s, list] of used) fields += await countFields(sources[s].doc, new Set(list.map((x) => x.i)));
   const raw = await sources[main].doc.extractPages(infos);
-  if (!raw) return copied({ lib, sources, entries });
+  if (!raw) return { bytes: await copied({ lib, sources, entries }, details), lost: fields };
 
   const made = await open(raw);
   let bytes = raw;
   const turns = new Map();
   try {
     if (made.numPages !== entries.length) throw broken();
+    fields -= await countFields(made);
     const locked = (await made.getMetadata()).info.EncryptFilterName;
     for (let k = 0; k < entries.length; k++) {
       if (!entries[k].rot) continue;
@@ -210,13 +247,14 @@ export async function composePages({ open, lib, sources, entries }) {
       turns.set(k, { num: page.ref.num, angle: (page.rotate + entries[k].rot) % 360 });
     }
     if (locked) bytes = amend(raw, new Map([...turns.values()].map((t) => [t.num, t.angle])));
-    else if (turns.size) {
-      const { PDFDocument, degrees } = await lib();
-      const doc = await PDFDocument.load(raw, { updateMetadata: false, parseSpeed: 1500 });
+    else {
+      const L = await lib();
+      const doc = await L.PDFDocument.load(raw, { updateMetadata: false, parseSpeed: 1500 });
       const pages = doc.getPages();
-      for (const [k, t] of turns) pages[k].setRotation(degrees(t.angle));
+      for (const [k, t] of turns) pages[k].setRotation(L.degrees(t.angle));
+      keepDetails(doc, L, details);
       bytes = await doc.save({ objectsPerTick: 1500 });
     }
   } finally { await shut(made); }
-  return bytes;
+  return { bytes, lost: Math.max(0, fields) };
 }

@@ -2129,7 +2129,7 @@ function runApp(MentriaEngine, Tiers) {
       lastBubble.remove();
     }
     if (messages.length < 2 || messages[messages.length - 1].role !== 'user') return;
-    await runGeneration();
+    await runGeneration({ fresh: true });
   }
 
   async function continueAnswer() {
@@ -2147,7 +2147,7 @@ function runApp(MentriaEngine, Tiers) {
     if (abortCtrl) abortCtrl.abort();
   }
 
-  async function runGeneration({ resume = null } = {}) {
+  async function runGeneration({ resume = null, fresh = false } = {}) {
     const epoch = genEpoch;
     const deepThink = !resume && deepThinkActive();
     generating = true;
@@ -2430,9 +2430,9 @@ function runApp(MentriaEngine, Tiers) {
             : (pinned && num(pinned.maxTokens, 0) > 0) ? pinned.maxTokens
             : deepThink ? thinkBudget
             : replyCap,
-          temperature: smp ? num(smp.temperature, 0.7) : deepThink ? 0.7 : 0,
-          topK: smp ? num(smp.topK, 50) : deepThink ? 20 : 1,
-          topP: smp ? num(smp.topP, 0.9) : deepThink ? 0.95 : 1.0,
+          temperature: smp ? num(smp.temperature, 0.7) : deepThink || fresh ? 0.7 : 0,
+          topK: smp ? num(smp.topK, 50) : deepThink || fresh ? 20 : 1,
+          topP: smp ? num(smp.topP, 0.9) : deepThink ? 0.95 : fresh ? 0.9 : 1.0,
           repetitionPenalty: smp ? num(smp.repetitionPenalty, 1.0) : 1.0,
           enableThinking: pinned ? !!pinned.enableThinking : deepThink,
           signal: abortCtrl.signal,

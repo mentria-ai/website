@@ -2,7 +2,7 @@
   'use strict';
   const T = window.RINGBREAK_I18N;
   const here = document.currentScript ? document.currentScript.src : '';
-  const { World, SIZE, smooth, pack, unpack, tickOn } = window.RingModel;
+  const { World, SIZE, smooth, pack, unpack, mark, untouched, tickOn } = window.RingModel;
   const { Fx, calm } = window.RingFx;
   const { Painter, Slide } = window.RingView;
   const $ = (id) => document.getElementById(id);
@@ -38,7 +38,8 @@
     } catch (e) { return; }
   }
   function forget() {
-    if (filming || read('games', GAME) == null) return;
+    const game = filming ? null : unpack(read('games', GAME));
+    if (!game || mark(game) !== State.saved) return;
     try {
       if (window.MentriaStore) window.MentriaStore.remove('games', GAME);
       else localStorage.removeItem(`mentria_games_${GAME}`);
@@ -53,7 +54,7 @@
     best: !filming && Number.isFinite(kept) && kept > 0 ? Math.floor(kept) : 0, fresh: false,
     method: read('tools', 'ringbreak_last_method') || (coarse.matches ? 'touch' : 'mouse'),
     touch: chosen('touch'), landing: chosen('landing'), sound: read('tools', 'ringbreak_sound') !== false,
-    frame: 0, last: 0, held: false, pad: false, clicked: false
+    frame: 0, last: 0, held: false, pad: false, clicked: false, saved: null
   };
 
   const painter = new Painter($('arena'), { level: (n) => fill(T.level_n, n), number: num });
@@ -82,7 +83,9 @@
 
   function save() {
     const game = pack(world, State.fresh);
-    if (game) write('games', GAME, game); else forget();
+    if (!game || untouched(world) || mark(game) === State.saved) return;
+    State.saved = mark(game);
+    write('games', GAME, game);
   }
   function keepBest() {
     if (State.fresh && State.best > (Number(read('games', BEST)) || 0)) write('games', BEST, State.best);
@@ -145,6 +148,7 @@
     world.arc.half = world.wantHalf(from ? from.level : 1, 0);
     world.arc.owe = 0;
     if (from) world.resume(from); else world.begin(1);
+    State.saved = from ? mark(pack(world, false)) : null;
     pause(world.phase === 'play', true);
     hint();
     wake();
@@ -185,6 +189,7 @@
       try { yes = await window.mentriaConfirm(T.confirm_new, { danger: true }); } catch (e) { yes = false; }
       State.asking = false;
       if (!yes) return;
+      forget();
     }
     begin();
   }

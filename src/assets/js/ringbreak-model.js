@@ -593,6 +593,11 @@
     return save;
   }
 
+  const mark = (save) => JSON.stringify([save.level, save.score, save.lives, save.hp, save.balls || 0, save.wide || 0]);
+
+  const untouched = (world) => world.level === 1 && !world.score && world.lives === RULE.lives
+    && world.rings.every((ring) => ring.bricks.every((b) => b.hp === b.max));
+
   const whole = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
   const within = (v, a, b) => Number.isFinite(v) && v >= a && v <= b;
   const flies = (b) => Array.isArray(b) && b.length === 5 && b.every(Number.isFinite)
@@ -614,5 +619,5 @@
     return { ...save, balls: balls.map((b) => [...b]), wide, arc };
   }
 
-  window.RingModel = { World, SIZE, RULE, TIME, LEVELS, TAU, RAD, clamp, mod, wrap, smooth, random, speedAt, arcAt, tickOn, pack, unpack };
+  window.RingModel = { World, SIZE, RULE, TIME, LEVELS, TAU, RAD, clamp, mod, wrap, smooth, random, speedAt, arcAt, tickOn, pack, unpack, mark, untouched };
 })();

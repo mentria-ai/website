@@ -385,6 +385,7 @@ async function offerTiers(choices, vision) {
 
 async function tierChoices() {
   const d = await Tiers.decideTier();
+  if (!d.tier) return [];
   const set = new Set([d.tier].concat(d.eligible || []));
   set.add(Tiers.SMALL_TIER);
   return Tiers.TIER_CHAIN.filter((id) => set.has(id));

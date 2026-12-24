@@ -984,6 +984,30 @@
     if (added.length) put('added_tools', added);
     S.set('ui', 'tools_set', 1);
   }
+  function follow() {
+    var moved = window.MENTRIA_MOVED || {}, olds = Object.keys(moved), usage = null, changed = false;
+    if (!S || !olds.length) return;
+    ['pinned_tools', 'added_tools', 'removed_tools'].forEach(function (key) {
+      var list = arr(key);
+      if (!list.some(function (s) { return olds.indexOf(s) !== -1; })) return;
+      put(key, list.map(function (s) { return olds.indexOf(s) !== -1 ? moved[s] : s; }).filter(function (s, i, all) { return all.indexOf(s) === i; }));
+    });
+    try { usage = JSON.parse(localStorage.getItem('mentria_tool_usage')); } catch (_) {}
+    olds.forEach(function (old) {
+      var to = moved[old], full = S.get('ui', 'fullscreen.' + old);
+      if (full !== null) {
+        if (S.get('ui', 'fullscreen.' + to) === null) S.set('ui', 'fullscreen.' + to, full);
+        S.remove('ui', 'fullscreen.' + old);
+      }
+      if (!usage || !usage[old]) return;
+      var a = usage[old], b = usage[to] || {};
+      usage[to] = { count: (a.count || 0) + (b.count || 0), last: Math.max(a.last || 0, b.last || 0) };
+      delete usage[old];
+      changed = true;
+    });
+    if (changed) try { localStorage.setItem('mentria_tool_usage', JSON.stringify(usage)); } catch (_) {}
+  }
+  follow();
   migrate();
   window.MentriaApps = { has: has, add: add, remove: remove, isLibrary: isLibrary };
 })();

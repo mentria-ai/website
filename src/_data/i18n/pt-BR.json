@@ -694,9 +694,10 @@
     },
     "annotate-image": {
       "title": "Anotar imagem",
-      "lede": "Envie uma imagem e obtenha na hora uma descrição de IA, texto alternativo, transcrição ou tags — com prompts testados de um toque. Roda localmente no seu navegador, e a imagem fica no seu dispositivo.",
-      "tldr": "Um complemento focado e com visão para o AI Chat: solte uma imagem e um prompt testado roda automaticamente — sem precisar escrever um. Alterne entre Descrever, Ler texto (OCR), Texto alternativo e Objetos/tags com um toque. Ele roda o mesmo modelo local do AI Chat, com sua parte de visão (cache compartilhado — se você já mostrou uma imagem ao AI Chat, não há download extra), inteiramente no seu navegador via WebGPU. A imagem é processada no seu dispositivo, e seus dados continuam privados. Arraste e solte, cole, escolha um arquivo ou use «abrir com» no seu gerenciador de arquivos depois de instalado. Copie ou baixe o resultado. Requer WebGPU (Chrome/Edge recente ou Safari 26+).",
-      "seo_title": "Anotação de imagens com IA: texto alternativo e OCR"
+      "lede": "Envie uma imagem e receba com um toque uma descrição de IA, texto alternativo, o texto que aparece nela ou etiquetas. Roda localmente no seu navegador, e a imagem fica no seu dispositivo.",
+      "tldr": "Um complemento focado e com visão para o AI Chat: solte uma imagem e um prompt testado roda automaticamente — sem precisar escrever um. Alterne entre Descrever, Ler texto (OCR), Texto alternativo e Objetos/tags com um toque. Ele roda o mesmo modelo local do AI Chat, com sua parte de visão (cache compartilhado — se você já mostrou uma imagem ao AI Chat, não há download extra), inteiramente no seu navegador via WebGPU. A imagem é processada no seu dispositivo, e seus dados continuam privados. Arraste e solte, cole, escolha um arquivo ou use «abrir com» no seu gerenciador de arquivos depois de instalado. Copie ou baixe o resultado. Requer WebGPU (Chrome/Edge recente ou Safari 26+). Ler texto funciona melhor com letras grandes e nítidas, então confira os números e as letras miúdas.",
+      "seo_title": "Anotação de imagens com IA: texto alternativo e OCR",
+      "seo_description": "Descreva uma foto, escreva o texto alternativo, leia o texto que ela contém ou liste o que aparece com uma IA que roda no navegador. A imagem fica no aparelho."
     },
     "files": {
       "title": "Arquivos",
@@ -2135,7 +2136,8 @@
       "save_setup_btn": "Configurar",
       "save_unlock": "Desbloqueie para guardar este chat",
       "save_unlock_btn": "Desbloquear",
-      "save_lost": "As mensagens não salvas se perdem quando você sai desta página."
+      "save_lost": "As mensagens não salvas se perdem quando você sai desta página.",
+      "check_text": "Letras miúdas e números podem sair errados. Confira antes de confiar neles."
     },
     "files": {
       "db_group": "Bancos de dados",

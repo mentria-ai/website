@@ -694,9 +694,10 @@
     },
     "annotate-image": {
       "title": "Annoter une image",
-      "lede": "Importez une image et obtenez instantanément une description IA, un texte alternatif, une transcription ou des étiquettes — avec des prompts testés en un toucher. S'exécute localement dans votre navigateur, et l'image reste sur votre appareil.",
-      "tldr": "Un compagnon ciblé doté de vision pour AI Chat : déposez une image et un prompt testé s'exécute automatiquement — pas besoin d'en écrire un. Basculez entre Décrire, Lire le texte (OCR), Texte alternatif et Objets/étiquettes en un toucher. Il exécute le même modèle local qu'AI Chat, avec sa partie vision (cache partagé — si vous avez déjà montré une image à AI Chat, aucun téléchargement supplémentaire), entièrement dans votre navigateur via WebGPU. L'image est traitée sur votre appareil, et vos données restent privées. Glisser-déposer, coller, choisir un fichier, ou « ouvrir avec » depuis votre gestionnaire de fichiers une fois installé. Copiez ou téléchargez le résultat. WebGPU requis (Chrome/Edge récent, ou Safari 26+).",
-      "seo_title": "Annotation d’images par IA : texte alternatif et OCR"
+      "lede": "Importez une image et obtenez en un toucher une description IA, un texte alternatif, le texte qu’elle contient ou des étiquettes. S’exécute localement dans votre navigateur, et l’image reste sur votre appareil.",
+      "tldr": "Un compagnon ciblé doté de vision pour AI Chat : déposez une image et un prompt testé s'exécute automatiquement — pas besoin d'en écrire un. Basculez entre Décrire, Lire le texte (OCR), Texte alternatif et Objets/étiquettes en un toucher. Il exécute le même modèle local qu'AI Chat, avec sa partie vision (cache partagé — si vous avez déjà montré une image à AI Chat, aucun téléchargement supplémentaire), entièrement dans votre navigateur via WebGPU. L'image est traitée sur votre appareil, et vos données restent privées. Glisser-déposer, coller, choisir un fichier, ou « ouvrir avec » depuis votre gestionnaire de fichiers une fois installé. Copiez ou téléchargez le résultat. WebGPU requis (Chrome/Edge récent, ou Safari 26+). La lecture de texte marche mieux avec de grands caractères nets : vérifiez les chiffres et les petits caractères.",
+      "seo_title": "Annotation d’images par IA : texte alternatif et OCR",
+      "seo_description": "Décrivez une image, rédigez son texte alternatif, lisez le texte qu’elle contient ou listez ses éléments avec une IA dans votre navigateur. Elle reste chez vous."
     },
     "files": {
       "title": "Fichiers",
@@ -2135,7 +2136,8 @@
       "save_setup_btn": "Configurer",
       "save_unlock": "Déverrouillez pour garder cette discussion",
       "save_unlock_btn": "Déverrouiller",
-      "save_lost": "Les messages non enregistrés sont perdus quand vous quittez cette page."
+      "save_lost": "Les messages non enregistrés sont perdus quand vous quittez cette page.",
+      "check_text": "Les petits caractères et les chiffres peuvent être mal lus. Vérifiez-les avant de vous y fier."
     },
     "files": {
       "db_group": "Bases de données",

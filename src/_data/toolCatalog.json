@@ -133,7 +133,7 @@
   {
     "slug": "annotate-image",
     "title": "Annotate Image",
-    "summary": "Upload an image, get an instant on-device AI description, alt-text, transcription, or tags — tested one-tap prompts, and the image stays on your device. Open images straight from your file manager.",
+    "summary": "Upload an image and get an on-device AI description, alt text, the text it shows, or tags in one tap. The image stays on your device. Open images straight from your file manager.",
     "category": "AI",
     "group": "AI",
     "offline": "model"

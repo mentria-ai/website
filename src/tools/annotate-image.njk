@@ -9,11 +9,12 @@ eleventyComputed:
   lang: "{{ locale.code }}"
   title: "{{ 'tools.annotate-image.title' | t }}"
   seoTitle: "{{ 'tools.annotate-image.seo_title' | t }}"
+  seoDescription: "{{ 'tools.annotate-image.seo_description' | t }}"
   description: "{{ 'tools.annotate-image.lede' | t }}"
 ---
 <section class="hero" style="padding-top:1rem;">
   <p class="eyebrow eyebrow--crumbs"><a class="eyebrow__link" href="{{ locale.pathPrefix }}/" aria-label="{{ 'nav.home' | t }}">~</a><span class="eyebrow__sep">/</span><a class="eyebrow__link" href="{{ locale.pathPrefix }}/tools/">tools</a><span class="eyebrow__sep">/</span><span class="eyebrow__current">annotate-image</span></p>
-  <h1>{{ "tools.annotate-image.title" | t }}<span style="color:var(--syn-cyan)">.</span>js</h1>
+  <h1>{{ "tools.annotate-image.title" | t }}</h1>
   <p>{{ "tools.annotate-image.lede" | t }}</p>
   {% include "tldr.njk" %}
 </section>
@@ -56,6 +57,7 @@ eleventyComputed:
       </div>
     </div>
     <div class="an-result" id="an-result"></div>
+    <p class="an-note" id="an-note" hidden>{{ "tool.annotate-image.check_text" | t }}</p>
   </div>
 
   <div class="an-savebar" id="an-savebar" role="status" hidden>
@@ -102,7 +104,9 @@ eleventyComputed:
   .an-result-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--term-divider); }
   .an-result-label { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--syn-cyan); }
   .an-result-actions { margin-left: auto; display: flex; gap: 6px; }
-  .an-result { padding: 14px 16px; font-size: 14px; line-height: 1.6; color: var(--term-fg); min-height: 48px; white-space: normal; word-break: break-word; }
+  .an-note { margin: 0.6rem 0 0; font-size: 0.78rem; line-height: 1.5; color: var(--term-muted); }
+.an-note[hidden] { display: none; }
+.an-result { padding: 14px 16px; font-size: 14px; line-height: 1.6; color: var(--term-fg); min-height: 48px; white-space: normal; word-break: break-word; }
   .an-result p { margin: 0 0 0.6em; } .an-result p:last-child { margin-bottom: 0; }
   .an-result ul, .an-result ol { margin: 0.3em 0; padding-left: 1.3em; }
   .an-result pre { background: var(--term-surface-2); border: 1px solid var(--term-border); border-radius: 5px; padding: 0.55rem 0.7rem; overflow-x: auto; font-size: 0.85em; white-space: pre-wrap; }
@@ -205,6 +209,7 @@ eleventyComputed:
   const resultWrap = document.getElementById('an-result-wrap');
   const resultEl = document.getElementById('an-result');
   const resultLabel = document.getElementById('an-result-label');
+  const noteEl = document.getElementById('an-note');
   const deleteBtn = document.getElementById('an-delete');
 
   function setStatus(state, text){ dot.className = 'an-status-dot an-status-dot--' + state; statusText.textContent = text; }
@@ -532,6 +537,7 @@ eleventyComputed:
     resultWrap.hidden = false;
     resultLabel.textContent = COPY.labels[mode] || '';
     resultLabel.setAttribute('data-mode', mode);
+    noteEl.hidden = mode !== 'ocr';
     resultEl.innerHTML = '<span class="an-cursor"></span>';
   }
 

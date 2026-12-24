@@ -694,9 +694,10 @@
     },
     "annotate-image": {
       "title": "Anotar imagen",
-      "lede": "Sube una imagen y obtén al instante una descripción de IA, texto alternativo, transcripción o etiquetas — con prompts probados de un toque. Se ejecuta localmente en tu navegador y la imagen se queda en tu dispositivo.",
-      "tldr": "Un complemento enfocado y con visión para AI Chat: suelta una imagen y se ejecuta automáticamente un prompt probado — sin necesidad de escribir uno. Cambia entre Describir, Leer texto (OCR), Texto alternativo y Objetos/etiquetas con un toque. Ejecuta el mismo modelo local que AI Chat, con su parte de visión (caché compartida — si ya le has mostrado una imagen a AI Chat, no hay descarga extra), enteramente en tu navegador mediante WebGPU. La imagen se procesa en tu dispositivo, y tus datos se mantienen privados. Arrastra y suelta, pega, elige un archivo o usa «abrir con» desde tu gestor de archivos una vez instalado. Copia o descarga el resultado. Requiere WebGPU (Chrome/Edge reciente o Safari 26+).",
-      "seo_title": "Anotación de imágenes con IA: texto alternativo y OCR"
+      "lede": "Sube una imagen y obtén con un toque una descripción de IA, texto alternativo, el texto que aparece o etiquetas. Se ejecuta localmente en tu navegador y la imagen se queda en tu dispositivo.",
+      "tldr": "Un complemento enfocado y con visión para AI Chat: suelta una imagen y se ejecuta automáticamente un prompt probado — sin necesidad de escribir uno. Cambia entre Describir, Leer texto (OCR), Texto alternativo y Objetos/etiquetas con un toque. Ejecuta el mismo modelo local que AI Chat, con su parte de visión (caché compartida — si ya le has mostrado una imagen a AI Chat, no hay descarga extra), enteramente en tu navegador mediante WebGPU. La imagen se procesa en tu dispositivo, y tus datos se mantienen privados. Arrastra y suelta, pega, elige un archivo o usa «abrir con» desde tu gestor de archivos una vez instalado. Copia o descarga el resultado. Requiere WebGPU (Chrome/Edge reciente o Safari 26+). Leer texto funciona mejor con letras grandes y nítidas, así que revisa los números y la letra pequeña.",
+      "seo_title": "Anotación de imágenes con IA: texto alternativo y OCR",
+      "seo_description": "Describe una foto, escribe su texto alternativo, lee el texto que contiene o saca etiquetas con una IA que funciona en tu navegador. La imagen se queda contigo."
     },
     "files": {
       "title": "Archivos",
@@ -2135,7 +2136,8 @@
       "save_setup_btn": "Configurar",
       "save_unlock": "Desbloquea para guardar este chat",
       "save_unlock_btn": "Desbloquear",
-      "save_lost": "Los mensajes sin guardar se pierden al salir de esta página."
+      "save_lost": "Los mensajes sin guardar se pierden al salir de esta página.",
+      "check_text": "La letra pequeña y los números pueden salir mal. Revísalos antes de fiarte de ellos."
     },
     "files": {
       "db_group": "Bases de datos",

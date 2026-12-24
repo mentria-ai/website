@@ -602,7 +602,11 @@
       "offlineHint": "El modelo {name} necesita conexión para descargarse. Vuelve a intentarlo cuando tengas conexión.",
       "interruptedTitle": "Descarga interrumpida",
       "interruptedHint": "Se cortó la conexión mientras se descargaba el modelo {name}. Tu dispositivo está bien.",
-      "tryAgain": "Reintentar"
+      "tryAgain": "Reintentar",
+      "descSmall": "El más pequeño y el que antes empieza. Bueno para preguntas cortas, borradores e imágenes sencillas.",
+      "descMid": "Un paso más: respuestas más claras y menos errores, con una descarga más larga.",
+      "descLarge": "Fuerte con preguntas largas y difíciles. Mejor en un ordenador reciente.",
+      "descTop": "El más capaz. Necesita un ordenador con buena tarjeta gráfica y 16 GB de memoria o más."
     },
     "quote": {
       "title": "Cita motivadora",

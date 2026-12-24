@@ -602,7 +602,11 @@
       "offlineHint": "The {name} model needs a connection to download. Try again when you’re back online.",
       "interruptedTitle": "Download interrupted",
       "interruptedHint": "The connection dropped while the {name} model was downloading. Your device is fine.",
-      "tryAgain": "Try again"
+      "tryAgain": "Try again",
+      "descSmall": "The smallest and quickest to start. Good for short questions, drafts and simple pictures.",
+      "descMid": "A step up: clearer answers and fewer mistakes, for a longer download.",
+      "descLarge": "Strong at longer and harder questions. Best on a recent computer.",
+      "descTop": "The most capable one. Needs a computer with a strong graphics chip and 16 GB of memory or more."
     },
     "quote": {
       "title": "Motivational Quote",

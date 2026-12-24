@@ -602,7 +602,11 @@
       "offlineHint": "O modelo {name} precisa de conexão para ser baixado. Tente de novo quando estiver online.",
       "interruptedTitle": "Download interrompido",
       "interruptedHint": "A conexão caiu enquanto o modelo {name} era baixado. Seu aparelho está bem.",
-      "tryAgain": "Tentar de novo"
+      "tryAgain": "Tentar de novo",
+      "descSmall": "O menor e o mais rápido para começar. Bom para perguntas curtas, rascunhos e imagens simples.",
+      "descMid": "Um passo acima: respostas mais claras e menos erros, com um download mais longo.",
+      "descLarge": "Forte em perguntas longas e difíceis. Melhor em um computador recente.",
+      "descTop": "O mais capaz. Precisa de um computador com boa placa de vídeo e 16 GB de memória ou mais."
     },
     "quote": {
       "title": "Frase motivacional",

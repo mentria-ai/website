@@ -852,7 +852,7 @@ import { newThreadId, titleFrom } from '/assets/js/comms/ai-thread.js';
 import { createLocalEngine } from '/assets/js/comms/ai-local.js';
 import { showHostBar } from '/assets/js/comms/ai-hostbar.js';
 import { answerTurns } from '/assets/js/ai-answer.js';
-import { TIERS as AI_TIERS, TIER_CHAIN as AI_CHAIN, SMALL_TIER as AI_SMALL, isTierCached, isLegacyTier, setUserTier } from '/assets/js/mentria-tiers.js';
+import { TIERS as AI_TIERS, TIER_CHAIN as AI_CHAIN, SMALL_TIER as AI_SMALL, isTierCached, isLegacyTier, setUserTier, downloadLabel } from '/assets/js/mentria-tiers.js';
 import { openSheet } from '/assets/js/comms/sheet.js';
 import { openViewer, renderMediaGrid, downloadFile } from '/assets/js/comms/viewer.js';
 import { selfRoomFor, deviceInfo, Presence, SELF_THREAD, HistorySync } from '/assets/js/comms/self.js';
@@ -2541,7 +2541,7 @@ const aiSendMode = (stop) => {
 const aiViewFor = () => aiView || (aiView = createAiView({ els, T, getStore: () => commsStore, client: aiClient, device: myDevice, renderLine, sys, renderBody, onChange: () => { refreshHomeThreads(); }, onBusy: aiSendMode, prefix: PREFIX }));
 const aiLocalTiers = async () => {
   const ids = AI_HOSTING ? AI_CHAIN.filter((id) => !isLegacyTier(id)) : [AI_SMALL];
-  return Promise.all(ids.map(async (tier) => ({ tier, cached: await isTierCached(tier), sizeLabel: (AI_TIERS[tier] && AI_TIERS[tier].sizeLabel) || '' })));
+  return Promise.all(ids.map(async (tier) => ({ tier, cached: await isTierCached(tier), sizeLabel: await downloadLabel(tier, { vision: true }) })));
 };
 const aiNewThread = async (route, body) => {
   if (!commsStore) return null;

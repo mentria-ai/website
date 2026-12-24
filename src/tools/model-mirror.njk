@@ -127,10 +127,10 @@ eleventyComputed:
   const boostBtn = document.getElementById('mm-boost');
   const boostIp = document.getElementById('mm-boost-ip');
   const UI = window.MentriaUI || {};
-  const mb = (n) => UI.formatNumber ? UI.formatNumber(n / 1048576, 1) : (n / 1048576).toFixed(1);
+  const mb = (n) => UI.formatNumber ? UI.formatNumber(n / 1e6, 1) : (n / 1e6).toFixed(1);
   const gb = (n) => {
-    if (UI.formatSize) return n >= 1e9 ? UI.formatSize(n / 1073741824, 'GB', 1) : UI.formatSize(Math.round(n / 1048576), 'MB', 0);
-    return n >= 1e9 ? (n / 1073741824).toFixed(1) + ' GB' : Math.round(n / 1048576) + ' MB';
+    if (UI.formatSize) return n >= 1e9 ? UI.formatSize(n / 1e9, 'GB', 1) : UI.formatSize(Math.round(n / 1e6), 'MB', 0);
+    return n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.round(n / 1e6) + ' MB';
   };
   function labelSeed(btn) {
     const text = COPY.seedTitle.replace('{name}', btn.dataset.name);
@@ -160,7 +160,7 @@ eleventyComputed:
     const man = await (await fetch('/assets/models-manifest.json')).json();
     listEl.textContent = '';
     listEl.setAttribute('aria-busy', 'false');
-    for (const name of Object.keys(man)) {
+    for (const name of Object.keys(man).filter((n) => man[n].torrent)) {
       const entry = man[name];
       const item = document.createElement('div');
       item.className = 'mm__item';

@@ -1794,20 +1794,22 @@ function runApp(MentriaEngine, Tiers) {
 
   const emptySubEl = document.querySelector('.ac__empty-sub');
   const sizeText = (label) => (window.MentriaUI && window.MentriaUI.sizeLabel ? window.MentriaUI.sizeLabel(label) : label);
+  const sizes = {};
+  const sizesReady = Promise.all(Tiers.TIER_CHAIN.map(async (id) => { sizes[id] = await Tiers.downloadLabel(id, { vision: true }); }));
   function updateEmptySub(id) {
     if (!emptySubEl) return;
     const tier = Tiers.TIERS[id || currentTier || (tierDecision && tierDecision.tier) || Tiers.SMALL_TIER];
     if (!tier) return;
-    emptySubEl.textContent = COPY.emptySub.replace('{size}', sizeText(tier.sizeLabel));
+    emptySubEl.textContent = COPY.emptySub.replace('{size}', sizeText(sizes[tier.id] || tier.sizeLabel));
   }
-  updateEmptySub(Tiers.getUserTier() || Tiers.SMALL_TIER);
+  sizesReady.then(() => updateEmptySub(currentTier || Tiers.getUserTier() || Tiers.SMALL_TIER));
 
   function tierOptionLabel(id) {
     const t = Tiers.TIERS[id];
     if (t.legacy) return t.name + ' · ' + COPY.tierOld;
     const slot = Tiers.TIER_CHAIN.length - 1 - Tiers.TIER_CHAIN.indexOf(id);
     const quality = [COPY.tierFast, COPY.tierBetter, COPY.tierBest][slot] || COPY.tierMax;
-    return id === Tiers.SMALL_TIER ? (t.name + ' · ' + quality) : (t.name + ' · ' + quality + ' · ' + sizeText(t.sizeLabel));
+    return id === Tiers.SMALL_TIER ? (t.name + ' · ' + quality) : (t.name + ' · ' + quality + ' · ' + sizeText(sizes[id] || t.sizeLabel));
   }
 
   function syncTierSelector() {
@@ -1829,7 +1831,7 @@ function runApp(MentriaEngine, Tiers) {
     const id = tierSel.value;
     if (id === currentTier || generating || recovering) { tierSel.value = currentTier; return; }
     if (id !== Tiers.SMALL_TIER && !(await Tiers.isTierCached(id))) {
-      const ok = await window.mentriaConfirm(COPY.tierConfirm.replace('{size}', sizeText(Tiers.TIERS[id].sizeLabel)));
+      const ok = await window.mentriaConfirm(COPY.tierConfirm.replace('{size}', sizeText(sizes[id] || Tiers.TIERS[id].sizeLabel)));
       if (!ok) { tierSel.value = currentTier; return; }
     }
     Tiers.setUserTier(id);
@@ -2628,7 +2630,7 @@ function runApp(MentriaEngine, Tiers) {
 
   /* ── Init ────────────────────────────────────────── */
   (async () => {
-    tierDecision = await Tiers.decideTier();
+    [tierDecision] = await Promise.all([Tiers.decideTier(), sizesReady]);
     if (!tierDecision.tier) {
       showUnsupportedError('errNoWebGpu');
       return;

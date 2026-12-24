@@ -169,6 +169,37 @@ for (const id of Object.keys(TIERS)) {
   TIERS[id].legacy = i < 0;
 }
 
+export function sizeFromManifest(manifest, id, { vision = false } = {}) {
+  const t = TIERS[id];
+  if (!t) return 0;
+  let bytes = 0;
+  for (const file of t.shards.concat(vision ? t.visionShards || [] : [], 'tokenizer.json')) {
+    const entry = manifest && manifest[file];
+    if (!entry || !(entry.bytes > 0)) return 0;
+    bytes += entry.bytes;
+  }
+  return bytes;
+}
+
+export function byteLabel(bytes) {
+  return bytes >= 1e9 ? (bytes / 1e9).toFixed(1) + ' GB' : Math.round(bytes / 1e7) * 10 + ' MB';
+}
+
+let manifestLoad = null;
+function modelManifest() {
+  if (!manifestLoad) {
+    manifestLoad = fetch('/assets/models-manifest.json')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('manifest ' + r.status))))
+      .catch(() => { manifestLoad = null; return {}; });
+  }
+  return manifestLoad;
+}
+
+export async function downloadLabel(id, opts) {
+  const bytes = sizeFromManifest(await modelManifest(), id, opts);
+  return bytes ? byteLabel(bytes) : ((TIERS[id] && TIERS[id].sizeLabel) || '');
+}
+
 export function isLegacyTier(id) { return !!(TIERS[id] && TIERS[id].legacy); }
 
 const SLOT_MAP = { '0.8b': 'b2-2b', '2b': 'b2-4b', '4b': 'b2-9b' };

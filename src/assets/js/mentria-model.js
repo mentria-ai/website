@@ -55,6 +55,10 @@ const DEFAULT_COPY = {
   chooseHintOne: 'The {name} model is the one that fits this device.',
   choosePitch: 'Runs on your device — free, works offline after the one-time download, and your data stays private.',
   chooseSample: 'Ask things like “explain quantum computing simply” and the answer is generated on your own hardware.',
+  descSmall: 'The smallest and quickest to start. Good for short questions, drafts and simple pictures.',
+  descMid: 'A step up: clearer answers and fewer mistakes, for a longer download.',
+  descLarge: 'Strong at longer and harder questions. Best on a recent computer.',
+  descTop: 'The most capable one. Needs a computer with a strong graphics chip and 16 GB of memory or more.',
   chooseNotNow: 'Not now',
   continueBg: 'Continue in background',
   stop: 'Stop',
@@ -142,13 +146,16 @@ function plainNetworkError(e) {
 }
 
 function tierName(id) { return (Tiers.TIERS[id] && Tiers.TIERS[id].name) || id; }
-function tierSize(id) { return sizeText((Tiers.TIERS[id] && Tiers.TIERS[id].sizeLabel) || ''); }
+function tierDesc(id) {
+  const key = ['descTop', 'descLarge', 'descMid', 'descSmall'][Tiers.TIER_CHAIN.indexOf(id)];
+  return key ? t(key) : '';
+}
 
 function ensureOverlayStyle() {
   if (document.getElementById('mm-gate-style')) return;
   const st = document.createElement('style');
   st.id = 'mm-gate-style';
-  st.textContent = '.mm-gate{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);font-family:var(--font-mono,monospace)}.mm-gate[hidden]{display:none}.mm-gate__card{position:relative;background:var(--term-bg-raised,#0d1014);border:1px solid var(--term-border-strong,#2a3138);border-radius:var(--radius-md,10px);padding:1.1rem 1.25rem 1.15rem;width:100%;max-width:24rem;display:flex;flex-direction:column;gap:.7rem}.mm-gate__title{font-size:.9rem;color:var(--accent,#6ef3c5)}.mm-gate__strip{display:flex;flex-direction:column}.mm-gate__strip:empty{display:none}.mm-gate__strip .es{border-bottom:0;padding:.2rem 0 .3rem}.mm-gate__detail{font-size:.75rem;color:var(--term-muted,#9ba6b1);display:flex;flex-direction:column;gap:.45rem}.mm-gate__detail:empty{display:none}.mm-gate__hint-line{font-size:.72rem;color:var(--term-subtle,var(--term-muted,#9ba6b1));line-height:1.5}.mm-gate__hint-line[hidden]{display:none}.mm-gate__actions{display:flex;flex-direction:column;gap:.5rem;margin-top:.2rem}.mm-gate__actions[hidden]{display:none}.mm-gate__actions--row{flex-direction:row;align-items:stretch}.mm-gate__actions--row .mm-gate__btn{flex:1 1 auto;align-items:center;justify-content:center;text-align:center;line-height:1.35;padding:.55rem .7rem}.mm-gate__actions--row .mm-gate__btn--stop{flex:0 0 auto;min-width:5.5rem}.mm-gate__btn{font:inherit;font-size:.8rem;text-align:left;background:var(--term-bg,#0a0d10);border:1px solid var(--term-border-strong,#2a3138);color:var(--term-fg-strong,#e6edf3);padding:.6rem .8rem;border-radius:var(--radius-sm,8px);cursor:pointer;display:flex;justify-content:space-between;gap:1rem}.mm-gate__btn:hover{border-color:var(--accent,#6ef3c5);color:var(--accent,#6ef3c5)}.mm-gate__btn-size{color:var(--term-muted,#9ba6b1);font-size:.78rem}.mm-gate__btn--stop{color:var(--syn-pink,#f472b6);border-color:rgba(244,114,182,.5)}.mm-gate__btn--stop:hover{border-color:var(--syn-pink,#f472b6);color:var(--syn-pink,#f472b6)}.mm-gate__pitch{color:var(--term-fg-strong,#e6edf3)}.mm-gate__sample{color:var(--term-muted,#9ba6b1);font-style:italic}.mm-gate__hint{color:var(--term-muted,#9ba6b1)}.mm-gate__btn--ghost{justify-content:center;color:var(--term-muted,#9ba6b1);border-style:dashed}.mm-gate__btn:focus{outline:2px solid var(--accent,#6ef3c5);outline-offset:2px}';
+  st.textContent = '.mm-gate{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);font-family:var(--font-mono,monospace)}.mm-gate[hidden]{display:none}.mm-gate__card{position:relative;background:var(--term-bg-raised,#0d1014);border:1px solid var(--term-border-strong,#2a3138);border-radius:var(--radius-md,10px);padding:1.1rem 1.25rem 1.15rem;width:100%;max-width:24rem;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:.7rem}.mm-gate__title{font-size:.9rem;color:var(--accent,#6ef3c5)}.mm-gate__strip{display:flex;flex-direction:column}.mm-gate__strip:empty{display:none}.mm-gate__strip .es{border-bottom:0;padding:.2rem 0 .3rem}.mm-gate__detail{font-size:.75rem;color:var(--term-muted,#9ba6b1);display:flex;flex-direction:column;gap:.45rem}.mm-gate__detail:empty{display:none}.mm-gate__hint-line{font-size:.72rem;color:var(--term-subtle,var(--term-muted,#9ba6b1));line-height:1.5}.mm-gate__hint-line[hidden]{display:none}.mm-gate__actions{display:flex;flex-direction:column;gap:.5rem;margin-top:.2rem}.mm-gate__actions[hidden]{display:none}.mm-gate__actions--row{flex-direction:row;align-items:stretch}.mm-gate__actions--row .mm-gate__btn{flex:1 1 auto;align-items:center;justify-content:center;text-align:center;line-height:1.35;padding:.55rem .7rem}.mm-gate__actions--row .mm-gate__btn--stop{flex:0 0 auto;min-width:5.5rem}.mm-gate__btn{font:inherit;font-size:.8rem;text-align:left;background:var(--term-bg,#0a0d10);border:1px solid var(--term-border-strong,#2a3138);color:var(--term-fg-strong,#e6edf3);padding:.6rem .8rem;border-radius:var(--radius-sm,8px);cursor:pointer;display:flex;justify-content:space-between;gap:1rem}.mm-gate__btn:hover{border-color:var(--accent,#6ef3c5);color:var(--accent,#6ef3c5)}.mm-gate__btn-size{color:var(--term-muted,#9ba6b1);font-size:.78rem;white-space:nowrap}.mm-gate__btn--tier{flex-wrap:wrap;gap:.2rem 1rem}.mm-gate__btn-desc{flex:1 0 100%;font-size:.72rem;line-height:1.45;color:var(--term-muted,#9ba6b1)}.mm-gate__btn--stop{color:var(--syn-pink,#f472b6);border-color:rgba(244,114,182,.5)}.mm-gate__btn--stop:hover{border-color:var(--syn-pink,#f472b6);color:var(--syn-pink,#f472b6)}.mm-gate__pitch{color:var(--term-fg-strong,#e6edf3)}.mm-gate__sample{color:var(--term-muted,#9ba6b1);font-style:italic}.mm-gate__hint{color:var(--term-muted,#9ba6b1)}.mm-gate__btn--ghost{justify-content:center;color:var(--term-muted,#9ba6b1);border-style:dashed}.mm-gate__btn:focus{outline:2px solid var(--accent,#6ef3c5);outline-offset:2px}';
   document.head.appendChild(st);
 }
 
@@ -266,7 +273,13 @@ function showCheck(candidate, ctl, cached) {
   return release;
 }
 
-function offerChoice(choices, titleText, detailNodes, labelFor, focusId) {
+async function sizesOf(ids, vision) {
+  const out = {};
+  await Promise.all(ids.map(async (id) => { out[id] = await Tiers.downloadLabel(id, { vision }); }));
+  return out;
+}
+
+function offerChoice(choices, sizes, titleText, detailNodes, labelFor, focusId) {
   const el = overlay();
   setTitle(el, titleText);
   setHint(el, '');
@@ -297,8 +310,12 @@ function offerChoice(choices, titleText, detailNodes, labelFor, focusId) {
       nm.textContent = labelFor ? labelFor(id) : tierName(id);
       const sz = document.createElement('span');
       sz.className = 'mm-gate__btn-size';
-      sz.textContent = tierSize(id);
+      sz.textContent = sizeText(sizes[id] || '');
       b.append(nm, sz);
+      if (!labelFor) {
+        b.className += ' mm-gate__btn--tier';
+        b.appendChild(span('mm-gate__btn-desc', tierDesc(id)));
+      }
       b.addEventListener('click', () => finish(id));
       actions.appendChild(b);
       if (id === focusId) focusBtn = b;
@@ -322,9 +339,10 @@ function upgradeRequested() {
   return upgradeAsked;
 }
 
-function offerUpgradeBar(id) {
+async function offerUpgradeBar(id, vision) {
   try { if (sessionStorage.getItem(UPGRADE_LATER)) return; } catch (_) {}
   if (document.getElementById('mm-upgrade') || document.querySelector('.m-ubar')) return;
+  const size = (await sizesOf([id], vision))[id];
   const text = span('m-update__text', '');
   const go = button('', '', () => {
     try { sessionStorage.setItem(UPGRADE_NOW, '1'); } catch (_) {}
@@ -344,7 +362,7 @@ function offerUpgradeBar(id) {
   root.setAttribute('aria-live', 'polite');
   root.append(text, go, x);
   function paint() {
-    text.textContent = say('upgradeText', { name: tierName(id), size: tierSize(id) }).replace(/ ·/g, ' ·');
+    text.textContent = say('upgradeText', { name: tierName(id), size: sizeText(size) }).replace(/ ·/g, ' ·');
     go.textContent = say('upgradeGo');
     x.setAttribute('aria-label', say('chooseNotNow'));
     x.title = say('chooseNotNow');
@@ -354,10 +372,10 @@ function offerUpgradeBar(id) {
   document.body.appendChild(root);
 }
 
-function offerTiers(choices) {
+async function offerTiers(choices, vision) {
   const pref = Tiers.getUserTier();
   const one = choices.length === 1;
-  return offerChoice(choices, t(one ? 'chooseTitleOne' : 'chooseTitle'), [
+  return offerChoice(choices, await sizesOf(choices, vision), t(one ? 'chooseTitleOne' : 'chooseTitle'), [
     span('mm-gate__pitch', t('choosePitch')),
     span('mm-gate__sample', t('chooseSample')),
     span('mm-gate__hint', t(one ? 'chooseHintOne' : 'chooseHint', { name: tierName(choices[0]) }))
@@ -526,7 +544,7 @@ async function loadModelFor(engineFactory, opts) {
       const old = await Tiers.effectiveTier({ cachedOnly: true });
       if (old && Tiers.isLegacyTier(old)) {
         const res = await loadCached(old);
-        offerUpgradeBar(want);
+        offerUpgradeBar(want, vision);
         return res;
       }
     }
@@ -548,7 +566,7 @@ async function loadModelFor(engineFactory, opts) {
   if (offerUpgrade && (ask || !Tiers.getUserTier())) {
     const choices = await tierChoices();
     if (choices.length > 1 || (choices.length === 1 && !(await Tiers.isTierCached(choices[0])))) {
-      const pick = await offerTiers(choices);
+      const pick = await offerTiers(choices, vision);
       if (pick === 'postpone') { Tiers.holdDownloads(); hide(); throw new Error('download-postponed'); }
       if (pick) Tiers.setUserTier(pick);
     }
@@ -634,7 +652,7 @@ async function loadModelFor(engineFactory, opts) {
     const wasStopped = stopped || (e && e.message === 'stopped');
     if (!wasStopped && Tiers.isNetworkError(e)) {
       const off = offline();
-      const again = await offerChoice([candidate], t(off ? 'offlineTitle' : 'interruptedTitle'), [
+      const again = await offerChoice([candidate], await sizesOf([candidate], vision), t(off ? 'offlineTitle' : 'interruptedTitle'), [
         span('mm-gate__pitch', t(off ? 'offlineHint' : 'interruptedHint', { name: tierName(candidate) }))
       ], () => t('tryAgain'));
       hide();
@@ -647,7 +665,7 @@ async function loadModelFor(engineFactory, opts) {
     const nodes = wasStopped
       ? [span('mm-gate__hint', t(later ? 'stoppedHintLater' : 'stoppedHint'))]
       : [span('mm-gate__pitch', String(e && e.message || t('failed'))), span('mm-gate__hint', t(later ? 'failedHintLater' : 'failedHint'))];
-    const pick = await offerChoice(smaller, wasStopped ? t('stoppedTitle') : t('failedTitle', { name: tierName(candidate) }), nodes, (id) => t('tryTier', { name: tierName(id) }));
+    const pick = await offerChoice(smaller, await sizesOf(smaller, vision), wasStopped ? t('stoppedTitle') : t('failedTitle', { name: tierName(candidate) }), nodes, (id) => t('tryTier', { name: tierName(id) }));
     if (pick && pick !== 'postpone') {
       Tiers.setUserTier(pick);
       hide();

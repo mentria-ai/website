@@ -458,6 +458,10 @@
     for (const name of ['left', 'right', 'down']) if (keys[name].has('pad') && !padHolds(name)) release(name, 'pad');
     if (!keys.way) return;
     keys.t += dt;
+    if (phase !== 'fall') {
+      keys.t = Math.min(keys.t, REPEAT.wait);
+      return;
+    }
     while (keys.t >= REPEAT.wait) {
       keys.t -= REPEAT.each;
       if (!act(keys.way < 0 ? 'left' : 'right')) {

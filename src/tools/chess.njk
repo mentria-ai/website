@@ -110,7 +110,7 @@ localeReload: true
         <svg id="hint-arrow" viewBox="0 0 8 8" aria-hidden="true"></svg>
         <button type="button" class="ch-live ch-cap" id="btn-live" hidden>{{ "tool.chess.back_to_live" | t }}</button>
         <div class="ch-promo" id="promo" role="group" aria-label="{{ 'tool.chess.promo_label' | t }}" hidden></div>
-        <div class="ch-end" id="end-card" role="dialog" aria-labelledby="end-title" aria-describedby="end-reason" tabindex="-1" hidden>
+        <div class="ch-end" id="end-card" role="dialog" aria-modal="true" aria-labelledby="end-title" aria-describedby="end-reason" tabindex="-1" hidden>
           <h2 id="end-title"></h2>
           <p id="end-reason" class="ch-cap"></p>
           <div class="ch-end-row"><button type="button" class="ch-pill ch-pill--on" id="btn-rematch"><span class="ch-cap">{{ "tool.chess.rematch" | t }}</span></button><button type="button" class="ch-pill" id="btn-see-board"><span class="ch-cap">{{ "tool.chess.see_board" | t }}</span></button></div>

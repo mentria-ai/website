@@ -444,7 +444,7 @@
       "lede": "Encode and decode text or files to and from Base64. Supports images, documents, and any file type. Everything runs locally in your browser.",
       "tldr": "A privacy-first encoder and decoder for text and files. Encoding and decoding both happen in your browser using vanilla JavaScript, so your text and files aren't uploaded. Drag a file in or paste a Base64 string and copy or download the result. Works offline, with no size limit beyond browser memory.",
       "seo_title": "Base64 Encoder and Decoder for Text and Files",
-      "seo_description": "Encode text or any file to Base64, or decode Base64 back to text, images and documents. It all runs in your browser, so your files are not uploaded anywhere."
+      "seo_description": "Encode text or any file to Base64, or decode Base64 back to text, images and documents. It all runs in your browser, so your files aren't uploaded."
     },
     "extensions": {
       "title": "Extensions",
@@ -617,7 +617,7 @@
     "exif": {
       "title": "EXIF Inspector",
       "lede": "See what a photo secretly carries — camera details, timestamps, GPS location — and download a clean copy with it all removed. Your photos aren't uploaded.",
-      "tldr": "Reads EXIF, XMP, IPTC and other embedded metadata from JPEG, PNG and WebP images entirely in your browser: camera model, capture time, and the GPS position many phones embed silently. One tap produces a stripped copy with the metadata removed at byte level — pixels untouched, color profile kept — and the copy is re-parsed to verify it is clean before download. Your photos are never uploaded.",
+      "tldr": "Reads EXIF, XMP, IPTC and other embedded metadata from JPEG, PNG and WebP images entirely in your browser: camera model, capture time, and the GPS position many phones embed silently. One tap produces a stripped copy with the metadata removed at byte level — pixels untouched, color profile kept — and the copy is re-parsed to verify it is clean before download. Your photos aren't uploaded.",
       "seo_title": "EXIF Viewer and Remover: See and Strip Photo Data"
     },
     "radio": {
@@ -817,7 +817,7 @@
       "title": "JSON Formatter & Validator",
       "short": "JSON Formatter",
       "lede": "A JSON formatter and validator online with no app to install — pretty-print, minify or sort keys, and see the exact line and column where invalid JSON breaks. It runs on your device, so your JSON isn't uploaded.",
-      "tldr": "Paste JSON, drop a file or open one, and it is checked as you type: invalid input gets the exact line and column plus the offending snippet with a caret under the mistake. Format it with 2 spaces, 4 spaces or tabs, minify it, or sort every object's keys, then copy the result or download it as a .json file. The tree view opens large documents one level at a time and copies the path of any value, like $.items[3].name. Numbers too big or too precise for JavaScript are flagged and kept digit for digit instead of being silently rounded. Everything runs in your browser, so the JSON never leaves your device.",
+      "tldr": "Paste JSON, drop a file or open one, and it is checked as you type: invalid input gets the exact line and column plus the offending snippet with a caret under the mistake. Format it with 2 spaces, 4 spaces or tabs, minify it, or sort every object's keys, then copy the result or download it as a .json file. The tree view opens large documents one level at a time and copies the path of any value, like $.items[3].name. Numbers too big or too precise for JavaScript are flagged and kept digit for digit instead of being silently rounded. Everything runs in your browser, so your JSON isn't uploaded.",
       "seo_title": "JSON Formatter and Validator Online"
     },
     "video-player": {
@@ -1786,7 +1786,7 @@
     },
     "exif": {
       "aria_drop": "Image dropzone",
-      "drop_prompt": "Drop a photo here, paste one, or browse — it never leaves your device.",
+      "drop_prompt": "Drop a photo here, paste one, or browse. It's read in your browser and isn't uploaded.",
       "btn_browse": "Choose image",
       "field_type": "Type",
       "field_dimensions": "Dimensions",
@@ -3340,7 +3340,7 @@
       "drop_title": "Drop images here or paste them",
       "drop_hint": "JPEG, PNG, WebP, GIF, AVIF, HEIC — whatever your browser can open. Add as many as you like.",
       "btn_choose": "Choose images",
-      "privacy_note": "Images never leave this device. Re-encoding also strips EXIF metadata, so the copies don't carry GPS location, camera model or capture time.",
+      "privacy_note": "Your images are compressed in your browser and aren't uploaded. Re-encoding also strips EXIF metadata, so the copies don't carry GPS location, camera model or capture time.",
       "settings_legend": "Output settings",
       "label_format": "Format",
       "note_jpeg": "JPEG has no transparency, so see-through areas are filled with white.",

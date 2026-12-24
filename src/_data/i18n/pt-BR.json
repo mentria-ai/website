@@ -660,7 +660,7 @@
     "exif": {
       "title": "Inspetor EXIF",
       "lede": "Veja o que uma foto carrega em segredo — dados da câmera, datas, localização GPS — e baixe uma cópia limpa sem nada disso. Suas fotos não são enviadas.",
-      "tldr": "Lê metadados EXIF, XMP, IPTC e outros incorporados em imagens JPEG, PNG e WebP inteiramente no seu navegador: modelo da câmera, data da captura e a posição GPS que muitos celulares gravam em silêncio. Um toque gera uma cópia com os metadados removidos em nível de bytes — pixels intactos, perfil de cores mantido — e a cópia é reanalisada para confirmar que está limpa antes do download. Suas fotos nunca são enviadas.",
+      "tldr": "Lê metadados EXIF, XMP, IPTC e outros incorporados em imagens JPEG, PNG e WebP inteiramente no seu navegador: modelo da câmera, data da captura e a posição GPS que muitos celulares gravam em silêncio. Um toque gera uma cópia com os metadados removidos em nível de bytes — pixels intactos, perfil de cores mantido — e a cópia é reanalisada para confirmar que está limpa antes do download. Suas fotos não são enviadas.",
       "seo_title": "Ver e remover EXIF: metadados de fotos online"
     },
     "sudoku": {
@@ -817,7 +817,7 @@
       "title": "Formatador e validador de JSON",
       "short": "Formatador JSON",
       "lede": "Um formatador e validador de JSON online sem instalar nada: formate, minifique ou ordene as chaves e veja a linha e a coluna exatas onde um JSON inválido quebra. Tudo roda no seu dispositivo, então seu JSON não é enviado.",
-      "tldr": "Cole JSON, solte um arquivo ou abra um, e ele é validado enquanto você digita: quando algo está errado, você vê a linha e a coluna exatas e o trecho com problema, com um ^ embaixo do erro. Formate com 2 espaços, 4 espaços ou tabulações, minifique ou ordene as chaves de cada objeto e depois copie o resultado ou baixe como arquivo .json. A visualização em árvore abre documentos grandes um nível por vez e copia o caminho de qualquer valor, como $.items[3].name. Números grandes ou precisos demais para o JavaScript são sinalizados e mantidos dígito por dígito, em vez de arredondados sem aviso. Tudo roda no seu navegador, então o JSON nunca sai do seu dispositivo.",
+      "tldr": "Cole JSON, solte um arquivo ou abra um, e ele é validado enquanto você digita: quando algo está errado, você vê a linha e a coluna exatas e o trecho com problema, com um ^ embaixo do erro. Formate com 2 espaços, 4 espaços ou tabulações, minifique ou ordene as chaves de cada objeto e depois copie o resultado ou baixe como arquivo .json. A visualização em árvore abre documentos grandes um nível por vez e copia o caminho de qualquer valor, como $.items[3].name. Números grandes ou precisos demais para o JavaScript são sinalizados e mantidos dígito por dígito, em vez de arredondados sem aviso. Tudo roda no seu navegador, então seu JSON não é enviado.",
       "seo_title": "Formatador e validador de JSON online"
     },
     "video-player": {
@@ -1786,7 +1786,7 @@
     },
     "exif": {
       "aria_drop": "Área para soltar imagens",
-      "drop_prompt": "Solte uma foto aqui, cole ou procure — ela nunca sai do seu dispositivo.",
+      "drop_prompt": "Solte uma foto aqui, cole ou procure. Ela é lida no seu navegador e não é enviada.",
       "btn_browse": "Escolher imagem",
       "field_type": "Tipo",
       "field_dimensions": "Dimensões",
@@ -3340,7 +3340,7 @@
       "drop_title": "Solte as imagens aqui ou cole",
       "drop_hint": "JPEG, PNG, WebP, GIF, AVIF, HEIC: qualquer formato que o seu navegador consiga abrir. Adicione quantas quiser.",
       "btn_choose": "Escolher imagens",
-      "privacy_note": "As imagens nunca saem deste dispositivo. A recodificação também remove os metadados EXIF, então as cópias não levam localização GPS, modelo da câmera nem data da foto.",
+      "privacy_note": "Suas imagens são comprimidas no seu navegador e não são enviadas. A recodificação também remove os metadados EXIF, então as cópias não levam localização GPS, modelo da câmera nem data da foto.",
       "settings_legend": "Configurações de saída",
       "label_format": "Formato",
       "note_jpeg": "JPEG não tem transparência, então as áreas transparentes ficam brancas.",

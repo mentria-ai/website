@@ -444,7 +444,7 @@
       "lede": "Codifica y decodifica texto o archivos en Base64. Compatible con imágenes, documentos y cualquier tipo de archivo. Todo se ejecuta localmente en tu navegador.",
       "tldr": "Codificador y decodificador para texto y archivos enfocado en privacidad. La codificación y decodificación ocurren en tu navegador con JavaScript estándar, así que tus textos y archivos no se suben. Arrastra un archivo o pega una cadena Base64 y copia o descarga el resultado. Funciona sin conexión, sin más límite de tamaño que la memoria del navegador.",
       "seo_title": "Base64: codificar y decodificar texto y archivos",
-      "seo_description": "Codifica texto o archivos en Base64, o decodifícalo a texto, imágenes y documentos. Funciona en tu navegador, así que tus archivos no se suben a ningún sitio."
+      "seo_description": "Codifica texto o archivos en Base64, o decodifícalo a texto, imágenes y documentos. Funciona en tu navegador, así que tus archivos no se suben."
     },
     "extensions": {
       "title": "Extensiones",
@@ -660,7 +660,7 @@
     "exif": {
       "title": "Inspector EXIF",
       "lede": "Descubre lo que una foto lleva oculto — datos de cámara, fechas, ubicación GPS — y descarga una copia limpia sin nada de eso. Tus fotos no se suben.",
-      "tldr": "Lee metadatos EXIF, XMP, IPTC y otros incrustados en imágenes JPEG, PNG y WebP directamente en tu navegador: modelo de cámara, fecha de captura y la posición GPS que muchos teléfonos añaden en silencio. Con un toque genera una copia con los metadatos eliminados a nivel de bytes — los píxeles no se tocan y el perfil de color se conserva — y la copia se vuelve a analizar para verificar que está limpia antes de descargarla. Tus fotos nunca se suben.",
+      "tldr": "Lee metadatos EXIF, XMP, IPTC y otros incrustados en imágenes JPEG, PNG y WebP directamente en tu navegador: modelo de cámara, fecha de captura y la posición GPS que muchos teléfonos añaden en silencio. Con un toque genera una copia con los metadatos eliminados a nivel de bytes — los píxeles no se tocan y el perfil de color se conserva — y la copia se vuelve a analizar para verificar que está limpia antes de descargarla. Tus fotos no se suben.",
       "seo_title": "Inspector EXIF: ve y borra los datos de tus fotos"
     },
     "sudoku": {
@@ -817,7 +817,7 @@
       "title": "Formateador y validador de JSON",
       "short": "Formateador JSON",
       "lede": "Un formateador y validador de JSON online sin instalar nada: embellece, minifica u ordena las claves, y ve la línea y la columna exactas donde falla un JSON no válido. Funciona en tu dispositivo, así que tu JSON no se sube.",
-      "tldr": "Pega JSON, suelta un archivo o ábrelo, y se valida mientras escribes: si algo falla, verás la línea y la columna exactas junto al fragmento problemático, con un ^ bajo el error. Formatéalo con 2 espacios, 4 espacios o tabulaciones, minifícalo u ordena las claves de cada objeto, y luego copia el resultado o descárgalo como archivo .json. La vista de árbol abre los documentos grandes nivel a nivel y copia la ruta de cualquier valor, como $.items[3].name. Los números demasiado grandes o precisos para JavaScript se señalan y se conservan cifra a cifra en lugar de redondearse en silencio. Todo ocurre en tu navegador, así que el JSON nunca sale de tu dispositivo.",
+      "tldr": "Pega JSON, suelta un archivo o ábrelo, y se valida mientras escribes: si algo falla, verás la línea y la columna exactas junto al fragmento problemático, con un ^ bajo el error. Formatéalo con 2 espacios, 4 espacios o tabulaciones, minifícalo u ordena las claves de cada objeto, y luego copia el resultado o descárgalo como archivo .json. La vista de árbol abre los documentos grandes nivel a nivel y copia la ruta de cualquier valor, como $.items[3].name. Los números demasiado grandes o precisos para JavaScript se señalan y se conservan cifra a cifra en lugar de redondearse en silencio. Todo ocurre en tu navegador, así que tu JSON no se sube.",
       "seo_title": "Formateador y validador de JSON online"
     },
     "video-player": {
@@ -1786,7 +1786,7 @@
     },
     "exif": {
       "aria_drop": "Zona para soltar imágenes",
-      "drop_prompt": "Suelta una foto aquí, pégala o búscala — nunca sale de tu dispositivo.",
+      "drop_prompt": "Suelta una foto aquí, pégala o búscala. Se lee en tu navegador y no se sube.",
       "btn_browse": "Elegir imagen",
       "field_type": "Tipo",
       "field_dimensions": "Dimensiones",
@@ -3340,7 +3340,7 @@
       "drop_title": "Suelta aquí las imágenes o pégalas",
       "drop_hint": "JPEG, PNG, WebP, GIF, AVIF, HEIC: cualquier formato que tu navegador pueda abrir. Añade todas las que quieras.",
       "btn_choose": "Elegir imágenes",
-      "privacy_note": "Las imágenes nunca salen de este dispositivo. Al recodificarlas también se eliminan los metadatos EXIF, así que las copias no llevan la ubicación GPS, el modelo de cámara ni la fecha de la foto.",
+      "privacy_note": "Tus imágenes se comprimen en tu navegador y no se suben. Al recodificarlas también se eliminan los metadatos EXIF, así que las copias no llevan la ubicación GPS, el modelo de cámara ni la fecha de la foto.",
       "settings_legend": "Ajustes de salida",
       "label_format": "Formato",
       "note_jpeg": "JPEG no admite transparencia, así que las zonas transparentes se rellenan de blanco.",

@@ -2536,7 +2536,7 @@
       "guide": "Landing guide",
       "on": "On",
       "off": "Off",
-      "help_note": "When the ring runs out, the well turns clockwise: the right wall, lit in amber, becomes the floor. A turn never ends your game."
+      "help_note": "When the ring is full, the well turns clockwise: the right wall, lit in amber, becomes the floor. A turn never ends your game."
     },
     "flappy": {
       "score": "Score",

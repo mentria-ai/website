@@ -615,7 +615,7 @@
     },
     "pivotfall": {
       "title": "Pivotfall",
-      "lede": "Empilez les blocs qui tombent et complétez des lignes dans un puits carré. Toutes les quelques lignes, le puits entier bascule sur le côté et les blocs libres tombent vers le nouveau sol.",
+      "lede": "Empilez les blocs qui tombent et complétez des lignes dans un puits carré. Régulièrement, le puits entier bascule sur le côté et les blocs libres tombent vers le nouveau sol.",
       "tldr": "Pivotfall est un jeu de blocs qui tombent, avec une différence : le puits lui-même tourne. Vous empilez des blocs dans un carré de 12 sur 12 et complétez des lignes. Après les 6 premières lignes, puis toutes les 10, le puits tourne dans le sens horaire. Le mur de droite devient le sol, les blocs libres tombent et bouchent les trous situés dessous, et le rythme monte d'un niveau. Un anneau décompte les lignes avant le prochain tour, et une petite image montre à quoi ressemblera votre pile. Jouez au toucher, au clavier ou à la manette. Votre record et la partie en cours sont gardés dans ce navigateur, et le jeu marche hors ligne une fois la page chargée.",
       "seo_title": "Pivotfall : des blocs qui tombent, un puits qui tourne",
       "seo_description": "Empilez les blocs et complétez des lignes dans un puits carré qui bascule sur le côté. Jeu de blocs gratuit en ligne, au toucher, au clavier ou à la manette."

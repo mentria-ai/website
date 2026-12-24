@@ -102,6 +102,15 @@ export function historyBudget(contextTokens, deepThink) {
   return { chars, tokens: Math.max(256, contextTokens - replyReserve - 160) };
 }
 
+export function continueTail(text, most) {
+  const s = String(text || '');
+  if (s.length <= most) return s;
+  const tail = s.slice(-Math.max(1, most));
+  const start = /\n\s*\n|\n|[.!?\u3002\uff01\uff1f]\s*/.exec(tail);
+  const at = start ? start.index + start[0].length : 0;
+  return at > 0 && at < tail.length / 2 ? tail.slice(at) : tail.replace(/^[^\s]*\s+/, '') || tail;
+}
+
 export function trimRepeatTail(text) {
   const n = text.length;
   const maxLen = Math.min(1200, Math.floor(n / 4));

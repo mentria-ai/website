@@ -203,6 +203,8 @@ eleventyComputed:
   thoughtFor:             "tool.ai-chat.thought_for",
   thinkCut:               "tool.ai-chat.think_cut",
   repeatCut:              "tool.ai-chat.repeat_cut",
+  lengthCut:              "tool.ai-chat.length_cut",
+  btnContinue:            "tool.ai-chat.btn_continue",
   saveSetup:              "tool.ai-chat.save_setup",
   saveSetupBtn:           "tool.ai-chat.save_setup_btn",
   saveUnlock:             "tool.ai-chat.save_unlock",
@@ -220,7 +222,7 @@ import { openStore } from '/assets/js/comms/store.js';
 import { newThreadId, titleFrom, turnToMessage, messagesToTurns, messageIndex, legacyThreadId } from '/assets/js/comms/ai-thread.js';
 import { HANDOFF_KEY } from '/assets/js/comms/mention.js';
 import { startPageHost } from '/assets/js/comms/ai-page-host.js';
-import { modelFamilyFor, isSmallTier, isB2Tier, labelPrefix, asksAboutSite, systemPromptFor, replyLanguage, historyBudget, trimRepeatTail } from '/assets/js/ai-turn.js';
+import { modelFamilyFor, isSmallTier, isB2Tier, labelPrefix, asksAboutSite, systemPromptFor, replyLanguage, historyBudget, trimRepeatTail, continueTail } from '/assets/js/ai-turn.js';
 const PREFIX = {{ locale.pathPrefix | dump | safe }};
 const COPY_KEYS = {{ acCopy | dump | safe }};
 const COPY = {
@@ -238,6 +240,7 @@ const IMG_MAX = IS_IOS ? 256 : 448;
 const PREVIEW_MAX = 1024;
 const IOS_IMAGES = 1;
 const MAX_TOKENS = 512;
+const CONTINUE_ASK = 'Continue your last answer from exactly where it stopped. Do not repeat anything and do not start over.';
 
 /* ── Status helpers ────────────────────────────────────────────────────── */
 const statusDot  = document.getElementById('ac-status-dot');
@@ -441,6 +444,8 @@ function runApp(MentriaEngine, Tiers) {
   let conversationImages = [];
   const assistantModels = new WeakMap();
   const repeatCutReplies = new WeakSet();
+  const lengthCutReplies = new WeakSet();
+  const rawReplies = new WeakMap();
   let messages = [
     { role: 'system', content: systemPromptFor(null) },
   ];
@@ -493,6 +498,7 @@ function runApp(MentriaEngine, Tiers) {
     if (t.img) out.img = true;
     if (t.model) out.model = t.model;
     if (t.repeatCut) out.repeatCut = true;
+    if (t.lengthCut) out.lengthCut = true;
     return out;
   }
 
@@ -597,6 +603,7 @@ function runApp(MentriaEngine, Tiers) {
         const model = assistantModels.get(m);
         if (model) turn.model = model;
         if (repeatCutReplies.has(m)) turn.repeatCut = true;
+        if (lengthCutReplies.has(m)) turn.lengthCut = true;
       }
       out.push({ msg: m, turn });
     }
@@ -604,7 +611,7 @@ function runApp(MentriaEngine, Tiers) {
   }
 
   const sameTurn = (a, b) => !!a && !!b && a.role === b.role && a.text === b.text && (a.model || '') === (b.model || '') &&
-    !!a.repeatCut === !!b.repeatCut && !!a.img === !!b.img && (a.thumb || '') === (b.thumb || '');
+    !!a.repeatCut === !!b.repeatCut && !!a.lengthCut === !!b.lengthCut && !!a.img === !!b.img && (a.thumb || '') === (b.thumb || '');
 
   async function blobHash(blob) {
     const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()));
@@ -721,6 +728,10 @@ function runApp(MentriaEngine, Tiers) {
         if (t.repeatCut) {
           repeatCutReplies.add(msg);
           addRepeatNote(bodyEl);
+        }
+        if (t.lengthCut) {
+          lengthCutReplies.add(msg);
+          addCutNote(bodyEl, i === turns.length - 1);
         }
         addAssistantActions(bodyEl, () => t.text);
       }
@@ -937,6 +948,25 @@ function runApp(MentriaEngine, Tiers) {
     note.className = 'ac__msg-note ac__msg-note--quiet';
     note.dataset.copy = 'repeatCut';
     note.textContent = COPY.repeatCut;
+    bodyEl.after(note);
+  }
+
+  function addCutNote(bodyEl, offer) {
+    const note = document.createElement('div');
+    note.className = 'ac__msg-note ac__msg-note--quiet ac__msg-cut';
+    const text = document.createElement('span');
+    text.dataset.copy = 'lengthCut';
+    text.textContent = COPY.lengthCut;
+    note.appendChild(text);
+    if (offer) {
+      const go = document.createElement('button');
+      go.type = 'button';
+      go.className = 'ac__msg-continue';
+      go.dataset.copy = 'btnContinue';
+      go.textContent = COPY.btnContinue;
+      go.addEventListener('click', continueAnswer);
+      note.appendChild(go);
+    }
     bodyEl.after(note);
   }
 
@@ -2102,13 +2132,24 @@ function runApp(MentriaEngine, Tiers) {
     await runGeneration();
   }
 
+  async function continueAnswer() {
+    if (generating || sending) return;
+    if (deviceLost) { recoverModel(continueAnswer); return; }
+    const msg = messages[messages.length - 1];
+    if (!engine || !msg || msg.role !== 'assistant' || !lengthCutReplies.has(msg)) return;
+    const bubbles = messagesEl.querySelectorAll('.ac__msg--assistant');
+    const bodyEl = bubbles.length ? bubbles[bubbles.length - 1].querySelector('.ac__msg-body') : null;
+    if (!bodyEl) return;
+    await runGeneration({ resume: { msg, bodyEl, text: rawReplies.get(msg) || String(msg.content || '') } });
+  }
+
   function stopGeneration() {
     if (abortCtrl) abortCtrl.abort();
   }
 
-  async function runGeneration() {
+  async function runGeneration({ resume = null } = {}) {
     const epoch = genEpoch;
-    const deepThink = deepThinkActive();
+    const deepThink = !resume && deepThinkActive();
     generating = true;
     setSendMode(true);
     setStatus('generating', deepThink ? 'thinking' : 'statusGenerating');
@@ -2124,12 +2165,20 @@ function runApp(MentriaEngine, Tiers) {
       return;
     }
 
-    const bodyEl = addMessage('assistant', '');
+    messagesEl.querySelectorAll('.ac__msg-continue').forEach((b) => b.remove());
+    const bodyEl = resume ? resume.bodyEl : addMessage('assistant', '');
+    if (resume) {
+      messages.pop();
+      if (msgIndex.has(resume.msg)) reuseIndex = msgIndex.get(resume.msg);
+      bodyEl.parentNode.querySelectorAll('.ac__msg-note, .ac__msg-actions').forEach((n) => n.remove());
+      scrollToBottom();
+    }
     bodyEl.parentNode.setAttribute('aria-hidden', 'true');
     bodyEl.inert = true;
     bodyEl.classList.add('ac__streaming');
-    let fullText = '';
+    let fullText = resume ? resume.text : '';
     let loopCut = false;
+    let lengthCut = false;
     let pendingPaint = false;
 
     const genStart = performance.now();
@@ -2187,7 +2236,8 @@ function runApp(MentriaEngine, Tiers) {
       if (stick) scrollToBottom();
     }
 
-    function finalize(mode) {
+    function finalize(ended) {
+      const mode = ended === 'lost' && resume ? 'stopped' : ended;
       bodyEl.classList.remove('ac__streaming');
       const stick = isNearBottom();
       let display;
@@ -2249,6 +2299,12 @@ function runApp(MentriaEngine, Tiers) {
         repeatCutReplies.add(msg);
         addRepeatNote(bodyEl);
       }
+      if (!deepThink && fullText.trim() === display) rawReplies.set(msg, fullText);
+      const untouched = !!resume && fullText === resume.text;
+      if (display && !loopCut && (untouched ? mode !== 'done' : lengthCut)) {
+        lengthCutReplies.add(msg);
+        addCutNote(bodyEl, true);
+      }
       persistConversation();
       addAssistantActions(bodyEl, () => display);
       if (stick) scrollToBottom();
@@ -2265,7 +2321,23 @@ function runApp(MentriaEngine, Tiers) {
       ? m.content.filter(p => p && p.type === 'image').length
       : 0;
     const rest = messages.slice(1);
-    const historyTokenBudget = limits.tokens;
+    const replyTokens = bigContext ? 768 : contextTokens >= 2048 ? MAX_TOKENS : 320;
+    const tokensIn = async (text) => {
+      try { return (await engine.encodeChat([{ role: 'user', content: text }], { enableThinking: false })).ids.length; }
+      catch (_) { return Math.ceil(text.length / 3); }
+    };
+    let lead = '';
+    let leadTokens = 0;
+    const setLead = async (most) => {
+      if (leadTokens <= most && lead) return;
+      if (!lead) { lead = resume.text; leadTokens = await tokensIn(lead); }
+      if (leadTokens > most) {
+        lead = continueTail(lead, Math.floor(lead.length * most / leadTokens));
+        leadTokens = await tokensIn(lead);
+      }
+    };
+    if (resume) await setLead(Math.max(200, Math.floor((contextTokens - replyTokens - 160) * 0.6)));
+    const historyTokenBudget = limits.tokens - leadTokens;
     const textOnly = (m) => ({ role: m.role, content: turnText(m) });
     const countTokens = async (turns) => {
       if (!engine || typeof engine.encodeChat !== 'function') return null;
@@ -2311,7 +2383,14 @@ function runApp(MentriaEngine, Tiers) {
     const imagesForRequest = windowImages.length ? windowImages : undefined;
 
     const keptChars = kept.reduce((a, m) => a + turnText(m).length, 0);
-    const searchActive = webSearchOn && !pinned && !!(getSearchCfg() || {}).url;
+    let replyCap = replyTokens;
+    if (resume) {
+      const promptTokens = exactPromptTokens != null ? exactPromptTokens : Math.ceil((messages[0].content.length + keptChars) / 3.5) + windowImages.length * 300;
+      const spare = contextTokens - promptTokens - 48;
+      await setLead(Math.max(96, spare - replyTokens));
+      replyCap = Math.max(64, Math.min(replyTokens, spare - leadTokens));
+    }
+    const searchActive = !resume && webSearchOn && !pinned && !!(getSearchCfg() || {}).url;
     const routed = searchActive && currentTier === '27b' && !loraFused && !imagesForRequest;
     if (routed && rest.length > 1) setStatus('generating', 'statusRereading');
     const routeAsk = () => routeTurn(turnText(rest[rest.length - 1]));
@@ -2339,18 +2418,18 @@ function runApp(MentriaEngine, Tiers) {
     try {
       for (let round = 0; round < 3; round++) {
         const toolChars = toolTurns.reduce((a, m) => a + m.content.length, 0);
-        const estPromptTokens = exactPromptTokens != null
+        const estPromptTokens = leadTokens + (exactPromptTokens != null
           ? exactPromptTokens + Math.ceil((toolChars + (useTool ? SEARCH_TOOL_PROMPT.length : 0)) / 3.5) + 16
-          : Math.ceil((systemContent.length + keptChars + toolChars) / 3.5) + windowImages.length * 300 + 80;
+          : Math.ceil((systemContent.length + keptChars + toolChars) / 3.5) + windowImages.length * 300 + 80);
         const thinkBudget = Math.max(512, Math.min(hugeContext ? 6000 : 3400, contextTokens - estPromptTokens - 120));
         const smp = (pinned && pinned.sampling) || null;
         const num = (v, d) => (typeof v === 'number' && isFinite(v) ? v : d);
         const params = {
-          messages: [{ role: 'system', content: systemContent }, ...sendTurns, ...toolTurns],
+          messages: [{ role: 'system', content: systemContent }, ...sendTurns, ...toolTurns, ...(resume ? [{ role: 'assistant', content: lead }] : [])],
           maxTokens: (imagesForRequest && IS_IOS) ? 256
             : (pinned && num(pinned.maxTokens, 0) > 0) ? pinned.maxTokens
             : deepThink ? thinkBudget
-            : (bigContext ? 768 : contextTokens >= 2048 ? MAX_TOKENS : 320),
+            : replyCap,
           temperature: smp ? num(smp.temperature, 0.7) : deepThink ? 0.7 : 0,
           topK: smp ? num(smp.topK, 50) : deepThink ? 20 : 1,
           topP: smp ? num(smp.topP, 0.9) : deepThink ? 0.95 : 1.0,
@@ -2362,22 +2441,31 @@ function runApp(MentriaEngine, Tiers) {
         lastParams = Object.assign({}, params);
         TUNE_KEEP.forEach((k) => { delete lastParams[k]; });
         if (imagesForRequest) params.images = imagesForRequest;
+        if (resume && imagesForRequest) params.messages.push({ role: 'user', content: CONTINUE_ASK });
+        else if (resume) params.continueLast = true;
 
         let promptIds = null;
         if (prefixCache && !imagesForRequest) {
-          try { promptIds = (await engine.encodeChat(params.messages, { enableThinking: deepThink })).ids; } catch (_) { promptIds = null; }
+          try { promptIds = (await engine.encodeChat(params.messages, { enableThinking: deepThink, continueLast: !!params.continueLast })).ids; } catch (_) { promptIds = null; }
         }
         const replyIds = [];
         let committedTokens = 0;
+        lengthCut = false;
+        let joined = !resume || !imagesForRequest;
         await engine.generate(params, (event) => {
           if (loopCut) return;
           if (typeof event.tokenId === 'number' && event.tokenId >= 0) replyIds.push(event.tokenId);
           if (event.finished && typeof event.committedTokens === 'number') committedTokens = event.committedTokens;
+          if (event.finished && event.finishReason === 'length') lengthCut = true;
           if (typeof event.token === 'string' && event.token.length > 0) {
             // Skip Qwen special tokens (<|im_end|>, <|endoftext|>, etc) from the visible stream
             if (/^<\|[^|]*\|>$/.test(event.token)) return;
             counterTick();
             if (strip) strip.token(counterN, { ctxUsed: estPromptTokens + counterN, ctxWindow: contextTokens });
+            if (!joined) {
+              joined = true;
+              if (/[\p{L}\p{N}.,;:!?]$/u.test(fullText) && /^[\p{Script=Latin}\p{N}]/u.test(event.token)) fullText += ' ';
+            }
             fullText += event.token;
             const cut = trimRepeatTail(fullText);
             if (cut !== null) {
@@ -2910,6 +2998,25 @@ function runApp(MentriaEngine, Tiers) {
   color: var(--term-muted);
 }
 
+.ac__msg-cut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.7rem;
+}
+.ac__msg-continue {
+  font: inherit;
+  font-style: normal;
+  font-size: 0.75rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--term-border-strong, var(--term-border));
+  border-radius: 6px;
+  background: transparent;
+  color: var(--syn-cyan);
+  cursor: pointer;
+}
+.ac__msg-continue:hover { border-color: var(--syn-cyan); }
+.ac__msg-continue:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
 .ac__msg-actions {
   display: flex;
   gap: 0.35rem;

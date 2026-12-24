@@ -1482,7 +1482,9 @@
       "photo_chat": "Photo chat",
       "host_answering": "Answering for your {device}",
       "host_loading": "Loading {model} for your {device}…",
-      "host_stop": "Stop"
+      "host_stop": "Stop",
+      "length_cut": "Cut short: this answer reached its length limit.",
+      "btn_continue": "Continue"
     },
     "extensions": {
       "install_heading": "Install an extension",

@@ -1482,7 +1482,9 @@
       "photo_chat": "Discussion photo",
       "host_answering": "Réponse en cours pour votre {device}",
       "host_loading": "Chargement de {model} pour votre {device}…",
-      "host_stop": "Arrêter"
+      "host_stop": "Arrêter",
+      "length_cut": "Coupée : cette réponse a atteint sa longueur maximale.",
+      "btn_continue": "Continuer"
     },
     "extensions": {
       "install_heading": "Installer une extension",

@@ -1482,7 +1482,9 @@
       "photo_chat": "写真チャット",
       "host_answering": "{device}のために回答しています",
       "host_loading": "{device}のために{model}を読み込んでいます…",
-      "host_stop": "停止"
+      "host_stop": "停止",
+      "length_cut": "回答が長さの上限に達したため、途中で切れています。",
+      "btn_continue": "続きを書く"
     },
     "extensions": {
       "install_heading": "拡張機能をインストール",

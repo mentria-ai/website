@@ -965,6 +965,8 @@
       "title_pick_color": "Click to pick a color",
       "aria_pick_color": "Pick a color",
       "aria_hex_value": "Hex color value",
+      "alpha_dropped": "This tool works with solid colors, so the transparency was left out.",
+      "not_color": "That isn't a color this tool can read. Try #0a141e, rgb(10, 20, 30) or hsl(210, 50%, 8%).",
       "title_copy_hex": "Copy HEX",
       "title_copy_rgb": "Copy RGB",
       "title_copy_hsl": "Copy HSL",

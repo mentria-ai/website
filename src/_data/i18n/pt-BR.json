@@ -965,6 +965,8 @@
       "title_pick_color": "Clique para escolher uma cor",
       "aria_pick_color": "Escolher uma cor",
       "aria_hex_value": "Valor de cor hexadecimal",
+      "alpha_dropped": "Esta ferramenta trabalha com cores sólidas, então a transparência ficou de fora.",
+      "not_color": "Esta ferramenta não reconhece essa cor. Tente #0a141e, rgb(10, 20, 30) ou hsl(210, 50%, 8%).",
       "title_copy_hex": "Copiar HEX",
       "title_copy_rgb": "Copiar RGB",
       "title_copy_hsl": "Copiar HSL",

@@ -965,6 +965,8 @@
       "title_pick_color": "クリックして色を選択",
       "aria_pick_color": "色を選択",
       "aria_hex_value": "16進数カラー値",
+      "alpha_dropped": "このツールは不透明な色だけを扱うため、透明度は省きました。",
+      "not_color": "この色は読み取れませんでした。#0a141e、rgb(10, 20, 30)、hsl(210, 50%, 8%) のように入力してください。",
       "title_copy_hex": "HEXをコピー",
       "title_copy_rgb": "RGBをコピー",
       "title_copy_hsl": "HSLをコピー",

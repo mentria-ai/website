@@ -316,12 +316,15 @@
   }
 
   let record = false;
-  function keepBest() {
-    forget();
-    record = game.score > best;
-    if (!record) return;
+  function storeBest() {
+    if (game.score <= best) return false;
     best = game.score;
     if (!filming) storeSet('games', BEST, best);
+    return true;
+  }
+  function keepBest() {
+    forget();
+    record = storeBest();
   }
 
   async function finish() {
@@ -361,6 +364,7 @@
   }
 
   function start() {
+    if (running()) storeBest();
     reset(phase === 'idle' ? game : new Game());
     forget();
     deal('');

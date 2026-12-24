@@ -513,8 +513,8 @@
     },
     "minesweeper": {
       "title": "Minesweeper",
-      "lede": "Classic logic puzzle in terminal dress. Click to dig, right-click (or F-mode) to flag. Numbers count adjacent mines. Don't pop the pink ones.",
-      "tldr": "Classic Minesweeper rebuilt with a synthwave terminal aesthetic. Difficulty presets (easy, medium, hard, extreme), keyboard and touch controls, persistent best times via localStorage. No installs, no signup, no analytics; the game logic and timer all run locally in your browser. Works offline once the page loads.",
+      "lede": "The classic mine-finding puzzle. Dig a tile and its number tells you how many mines touch it. Flag the mines with a right-click or a long press, and open everything else.",
+      "tldr": "Minesweeper is a logic puzzle on a grid. Some tiles hide mines, and each number you open counts the mines touching it. Work out where the mines are, flag them and open every safe tile. The first dig is always safe. Pick a board from easy to extreme, and play with a mouse, touch, a keyboard or a controller. On the big boards, pinch to zoom in. Your best times and your unfinished game are saved on this device. There's nothing to install and no account, and it works offline once the page has loaded.",
       "seo_title": "Minesweeper Online: Easy to Extreme",
       "seo_description": "Play classic Minesweeper in your browser, from easy to extreme. Click to dig, right-click or F mode to flag, with mouse, touch and keyboard. Best times are saved."
     },

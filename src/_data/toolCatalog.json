@@ -233,7 +233,7 @@
   {
     "slug": "minesweeper",
     "title": "Minesweeper",
-    "summary": "Classic logic puzzle in terminal dress. Three difficulties, mouse + touch input, best-time tracking. Plays offline.",
+    "summary": "The classic mine-finding puzzle, from easy to extreme. Play with a mouse, touch, a keyboard or a controller, and beat your best times. Plays offline.",
     "category": "Game",
     "group": "Games"
   },

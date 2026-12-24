@@ -513,8 +513,8 @@
     },
     "minesweeper": {
       "title": "Démineur",
-      "lede": "Casse-tête logique classique en tenue de terminal. Cliquez pour creuser, clic droit (ou mode F) pour marquer un drapeau. Les chiffres comptent les mines adjacentes. Ne touchez pas aux roses.",
-      "tldr": "Le Démineur classique reconstruit avec une esthétique synthwave/terminal. Préréglages de difficulté (facile, moyen, difficile, extrême), commandes clavier et tactiles, meilleurs temps persistants dans localStorage. Pas d'installation, pas d'inscription, pas d'analytique ; la logique de jeu et le chrono fonctionnent localement. Hors ligne une fois la page chargée.",
+      "lede": "Le grand classique où il faut trouver les mines. Creusez une case : son chiffre indique combien de mines la touchent. Marquez les mines d'un clic droit ou d'un appui long, et ouvrez tout le reste.",
+      "tldr": "Le Démineur est un jeu de logique sur une grille. Certaines cases cachent des mines, et chaque chiffre que vous ouvrez compte les mines qui le touchent. Trouvez où elles sont, marquez-les et ouvrez toutes les cases sûres. La première case creusée est toujours sûre. Choisissez une grille, de facile à extrême, et jouez à la souris, au toucher, au clavier ou à la manette. Sur les grandes grilles, pincez pour zoomer. Vos meilleurs temps et votre partie en cours sont enregistrés sur cet appareil. Rien à installer, pas de compte, et le jeu fonctionne hors ligne une fois la page chargée.",
       "seo_title": "Démineur en ligne : de facile à extrême",
       "seo_description": "Le Démineur classique en ligne, de facile à extrême. Clic pour creuser, clic droit ou mode F pour un drapeau, souris, tactile ou clavier. Records enregistrés."
     },

@@ -513,8 +513,8 @@
     },
     "minesweeper": {
       "title": "Campo Minado",
-      "lede": "Quebra-cabeça lógico clássico em traje de terminal. Clique para escavar, clique-direito (ou modo F) para marcar bandeira. Os números contam minas adjacentes. Não toque nas rosas.",
-      "tldr": "Campo Minado clássico reconstruído com estética synthwave/terminal. Presets de dificuldade (fácil, médio, difícil, extremo), controles por teclado e toque, melhores tempos persistentes via localStorage. Sem instalação, sem cadastro, sem analítica; lógica do jogo e cronômetro rodam localmente no navegador. Funciona offline depois que a página carrega.",
+      "lede": "O clássico jogo de encontrar minas. Cave uma casa e o número mostra quantas minas encostam nela. Marque as minas com o botão direito ou com um toque longo, e abra todo o resto.",
+      "tldr": "O Campo Minado é um jogo de lógica em uma grade. Algumas casas escondem minas, e cada número que você abre conta as minas que encostam nele. Descubra onde elas estão, marque-as e abra todas as casas seguras. A primeira casa que você cava é sempre segura. Escolha um tabuleiro, do fácil ao extremo, e jogue com mouse, toque, teclado ou controle. Nos tabuleiros grandes, use a pinça para aproximar. Seus melhores tempos e o jogo em andamento ficam salvos neste dispositivo. Não há nada para instalar nem conta para criar, e funciona offline depois que a página carrega.",
       "seo_title": "Campo Minado online: do fácil ao extremo",
       "seo_description": "Campo Minado clássico no navegador, do fácil ao extremo. Clique para cavar, botão direito ou modo F para marcar, com mouse, toque e teclado. Salva os recordes."
     },

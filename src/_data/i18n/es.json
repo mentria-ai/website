@@ -513,8 +513,8 @@
     },
     "minesweeper": {
       "title": "Buscaminas",
-      "lede": "Clásico rompecabezas lógico con vestimenta de terminal. Haz clic para cavar, clic derecho (o modo F) para marcar bandera. Los números cuentan minas adyacentes. No pulses los rosas.",
-      "tldr": "El clásico Buscaminas reconstruido con estética synthwave/terminal. Niveles preestablecidos (fácil, medio, difícil, extremo), controles de teclado y táctil, mejores tiempos persistentes en localStorage. Sin instalación, sin registro, sin analítica; la lógica del juego y el cronómetro se ejecutan localmente en tu navegador. Funciona sin conexión una vez cargada la página.",
+      "lede": "El clásico juego de encontrar minas. Cava una casilla y su número te dice cuántas minas la tocan. Marca las minas con clic derecho o manteniendo pulsado, y abre todo lo demás.",
+      "tldr": "El Buscaminas es un juego de lógica sobre una cuadrícula. Algunas casillas esconden minas, y cada número que abres cuenta las minas que lo tocan. Averigua dónde están, márcalas y abre todas las casillas seguras. La primera casilla que cavas siempre es segura. Elige un tablero, de fácil a extremo, y juega con ratón, pantalla táctil, teclado o mando. En los tableros grandes, pellizca para acercar. Tus mejores tiempos y la partida a medias se guardan en este dispositivo. No hay nada que instalar ni cuenta que crear, y funciona sin conexión una vez cargada la página.",
       "seo_title": "Buscaminas online: de fácil a extremo, con teclado",
       "seo_description": "Buscaminas clásico online, de fácil a extremo. Clic para cavar, clic derecho o modo F para marcar, con ratón, táctil o teclado. Se guardan tus mejores tiempos."
     },

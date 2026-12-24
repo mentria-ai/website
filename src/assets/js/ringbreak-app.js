@@ -1,6 +1,7 @@
 (() => {
   'use strict';
   const T = window.RINGBREAK_I18N;
+  const here = document.currentScript ? document.currentScript.src : '';
   const { World, SIZE, smooth, pack, unpack, tickOn } = window.RingModel;
   const { Fx, calm } = window.RingFx;
   const { Painter, Slide } = window.RingView;
@@ -49,7 +50,7 @@
 
   const State = {
     paused: false, ramp: 1, seen: true, covered: false, asking: false,
-    best: Number.isFinite(kept) && kept > 0 ? Math.floor(kept) : 0, fresh: false,
+    best: !filming && Number.isFinite(kept) && kept > 0 ? Math.floor(kept) : 0, fresh: false,
     method: read('tools', 'ringbreak_last_method') || (coarse.matches ? 'touch' : 'mouse'),
     touch: chosen('touch'), landing: chosen('landing'), sound: read('tools', 'ringbreak_sound') !== false,
     frame: 0, last: 0, held: false, pad: false
@@ -231,9 +232,13 @@
     paintChoices();
   }
 
-  function size() {
-    if (!painter.size(stage.clientWidth, stage.clientHeight, coarse.matches)) return;
+  function fit() {
+    if (!painter.size(stage.clientWidth, stage.clientHeight, coarse.matches && !filming)) return false;
     app.style.setProperty('--cy', `${painter.cy}px`);
+    return true;
+  }
+  function size() {
+    if (!fit()) return;
     painter.warm(world);
     painter.draw(world, fx, 0);
   }
@@ -457,20 +462,66 @@
     coarse.addEventListener('change', size);
   }
 
+  function load(src) {
+    return new Promise((ok, no) => {
+      const el = document.createElement('script');
+      el.src = src;
+      el.onload = ok;
+      el.onerror = no;
+      document.head.append(el);
+    });
+  }
+
+  async function film() {
+    app.inert = true;
+    app.dataset.replay = '1';
+    await load(here.replace('ringbreak-app', 'ringbreak-rally'));
+    const { LEVELS, STEP, Pilot } = window.RingRally;
+    const rate = 1 / Math.min(10, Math.max(1, Number(params.get('slow')) || 1));
+    const pilot = new Pilot();
+    let last = performance.now();
+    let owed = 0;
+    let after = 0;
+    world.levels = LEVELS;
+    State.landing = 'never';
+    begin();
+    State.held = true;
+    cancelAnimationFrame(State.frame);
+    const frame = (now) => {
+      const dt = Math.min(Math.max(0, now - last), 50) / 1000 * rate;
+      last = now;
+      for (owed += dt; owed >= STEP; owed -= STEP) {
+        if (world.phase === 'clear' && world.t > 1.7) after += STEP;
+        else {
+          pilot.steer(world, STEP);
+          world.advance(STEP);
+        }
+        fx.advance(STEP);
+      }
+      painter.draw(world, fx, dt);
+      if (after > 1) app.dataset.replay = 'done'; else requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+
   function boot() {
-    const game = unpack(read('games', GAME));
+    const game = filming ? null : unpack(read('games', GAME));
     put('s-best', num(State.best));
     paintChoices();
     paintMethod();
-    painter.size(stage.clientWidth, stage.clientHeight, coarse.matches);
-    app.style.setProperty('--cy', `${painter.cy}px`);
-    wireTouch();
-    wireMouse();
-    wireKeys();
-    wirePad();
-    wireButtons();
-    wireAway();
-    begin(game);
+    fit();
+    if (filming) {
+      new ResizeObserver(size).observe(stage);
+      film();
+    } else {
+      wireTouch();
+      wireMouse();
+      wireKeys();
+      wirePad();
+      wireButtons();
+      wireAway();
+      begin(game);
+    }
     if (document.fonts && document.fonts.load) document.fonts.load('600 20px "JetBrains Mono"').catch(() => null);
     if (params.get('qa') === '1') {
       window.__rb = {

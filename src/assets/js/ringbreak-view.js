@@ -10,10 +10,10 @@
   const TAP = { slip: 10, long: 500 };
 
   function place(w, h, thumb) {
-    const scale = Math.min(w, h) / 2 / SIZE.edge;
-    const reach = scale * SIZE.edge;
-    const free = h - reach * 2;
-    const cy = thumb && h > w ? reach + Math.min(free * 0.16, 44) : h / 2;
+    const tall = thumb && h > w;
+    const reach = Math.min(w, h) / 2;
+    const scale = reach / (SIZE.edge + (tall ? 0 : 5));
+    const cy = tall ? reach + Math.min((h - w) * 0.16, 44) : h / 2;
     return { scale, cx: w / 2, cy, spare: h - cy - reach };
   }
 

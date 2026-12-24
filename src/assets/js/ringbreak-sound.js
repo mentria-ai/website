@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const LEVEL = 0.3;
+  const LEVEL = 0.4;
   const APART = 0.028;
   const MOST = 10;
   const STEPS = [523.25, 587.33, 659.25, 783.99, 880];
@@ -60,8 +60,8 @@
   const SOUNDS = {
     arc(ctx, out, t, d) {
       const up = 1 + 0.09 * Math.abs(d.u || 0);
-      tone(ctx, out, t, { from: 250 * up, to: 196 * up, fall: 0.085, level: 0.42 });
-      return tone(ctx, out, t, { type: 'triangle', from: 500 * up, to: 392 * up, fall: 0.045, level: 0.1 });
+      tone(ctx, out, t, { from: 330 * up, to: 262 * up, fall: 0.09, level: 0.36 });
+      return tone(ctx, out, t, { type: 'triangle', from: 660 * up, to: 524 * up, fall: 0.05, level: 0.12 });
     },
     break(ctx, out, t, d) {
       const f = STEPS[Math.min(STEPS.length, Math.max(1, d.chain || 1)) - 1];

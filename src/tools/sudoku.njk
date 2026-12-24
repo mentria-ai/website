@@ -140,7 +140,7 @@ localeReload: true
   <div class="sk-keys">
     <div class="sk-pad" id="pad" role="group" aria-label="{{ 'tool.sudoku.pad_label' | t }}">
       {%- for d in [1, 2, 3, 4, 5, 6, 7, 8, 9] %}
-      <button type="button" class="sk-key" data-d="{{ d }}"><span>{{ d }}</span><small></small></button>
+      <button type="button" class="sk-key" data-d="{{ d }}"><span aria-hidden="true">{{ d }}</span><small aria-hidden="true"></small><i class="sr-only"></i></button>
       {%- endfor %}
       <button type="button" class="sk-key sk-key--erase" data-d="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h10.5v12H9l-5-6zM11.5 9.7l4.6 4.6M16.1 9.7l-4.6 4.6"/></svg><em>{{ "tool.sudoku.erase" | t }}</em></button>
     </div>

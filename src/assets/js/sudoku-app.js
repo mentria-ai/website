@@ -153,10 +153,10 @@
       key.classList.toggle('is-padsel', S.padOpen && k === S.padAt);
       if (!d) return;
       const left = Math.max(0, 9 - counts[d]);
-      key.lastElementChild.textContent = left || '';
+      key.querySelector('small').textContent = left || '';
+      key.lastElementChild.textContent = fill(left ? T.pad_key_aria : T.pad_key_done, { n: d, left });
       key.classList.toggle('is-done', !left);
       key.classList.toggle('is-same', d === same);
-      key.setAttribute('aria-label', left ? fill(T.pad_key_aria, { n: d, left }) : fill(T.pad_key_done, { n: d }));
     });
   }
   function labelOf(i) {
@@ -511,7 +511,7 @@
     const cols = getComputedStyle(pad).gridTemplateColumns.split(' ').length;
     S.padAt = Model.padStep(S.padAt, way, cols);
     paint();
-    tell(keys[S.padAt].getAttribute('aria-label') || keys[S.padAt].textContent.trim());
+    tell(keys[S.padAt].lastElementChild.textContent);
   }
 
   function paintMethod() {

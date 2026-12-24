@@ -162,7 +162,7 @@ eleventyComputed:
 
 {% include "tool-schema.njk" %}
 
-{% set pdfKeys = ["pages_count", "pages_one", "selected", "edited", "saved", "find_count", "find_none", "no_outline", "hint_highlight", "hint_text", "hint_draw", "hint_image", "hint_sign", "hint_none", "p_hint", "p_hint_touch", "p_from", "p_need_sel", "p_split_need", "p_deleted", "p_deleted_one", "p_undo", "p_keep_one", "p_locked", "p_cant", "p_working", "p_extracted", "p_split_done", "p_images_done", "page_label", "pass_need", "pass_wrong", "loading", "opening", "not_pdf", "bad_pdf", "offline_first", "load_failed", "save_failed", "sig_empty", "part", "color", "pages_name", "extract_name"] %}
+{% set pdfKeys = ["pages_count", "pages_one", "selected", "edited", "saved", "replace_ask", "replace_ok", "find_count", "find_none", "no_outline", "hint_highlight", "hint_text", "hint_draw", "hint_image", "hint_sign", "hint_none", "p_hint", "p_hint_touch", "p_from", "p_need_sel", "p_split_need", "p_deleted", "p_deleted_one", "p_undo", "p_keep_one", "p_locked", "p_cant", "p_working", "p_extracted", "p_split_done", "p_images_done", "page_label", "pass_need", "pass_wrong", "loading", "opening", "not_pdf", "bad_pdf", "offline_first", "load_failed", "save_failed", "sig_empty", "part", "color", "pages_name", "extract_name"] %}
 <script>
 window.MENTRIA_PDF_COPY = {
 {%- for k in pdfKeys %}
@@ -186,7 +186,7 @@ const PEN_COLORS = ['#111827', '#1d4ed8', '#dc2626', '#15803d'];
 const st = {
   core: null, view: null, doc: null, bytes: null, name: '', size: 0, locked: false,
   viewer: null, bus: null, link: null, find: null,
-  mode: 'read', tool: null, dirty: false, hl: HL_COLORS[0], pen: PEN_COLORS[0],
+  mode: 'read', tool: null, dirty: false, unsaved: false, changed: false, edits: 0, hl: HL_COLORS[0], pen: PEN_COLORS[0],
   sources: [], pages: [], sel: new Set(), pagesDirty: false, nextId: 1, pageCount: 0
 };
 
@@ -229,7 +229,6 @@ function docArgs(bytes) {
 let passCb = null;
 function askPassword(update, reason) {
   const P = st.core.PasswordResponses;
-  st.locked = true;
   passCb = update;
   $('pdf-pass-msg').textContent = reason === P.INCORRECT_PASSWORD ? C.pass_wrong : C.pass_need;
   $('pdf-pass').hidden = false;
@@ -253,17 +252,33 @@ async function loadDoc(bytes) {
   const L = await lib();
   const task = L.core.getDocument(docArgs(bytes));
   passTask = task;
-  st.locked = false;
-  task.onPassword = (update, reason) => askPassword(update, reason);
+  let locked = false;
+  task.onPassword = (update, reason) => { locked = true; askPassword(update, reason); };
   const doc = await task.promise;
   $('pdf-pass').hidden = true;
   passCb = null;
-  return doc;
+  return { doc, locked };
+}
+
+let asking = false;
+async function mayReplace() {
+  if (!st.unsaved) return true;
+  if (asking || typeof window.mentriaConfirm !== 'function') return false;
+  asking = true;
+  try { return !!(await window.mentriaConfirm(C.replace_ask, { ok: C.replace_ok, danger: true })); } finally { asking = false; }
+}
+const holdPage = (e) => { e.preventDefault(); e.returnValue = ''; };
+function setUnsaved(v) {
+  if (v) { st.edits++; st.changed = true; }
+  if (st.unsaved !== v) (v ? window.addEventListener : window.removeEventListener).call(window, 'beforeunload', holdPage);
+  st.unsaved = v;
+  updateMeta();
 }
 
 async function openFiles(files, toPages) {
   const list = Array.from(files || []).filter(isPdf);
   if (!list.length) { if (files && files.length) toast(C.not_pdf); return; }
+  if (!(await mayReplace())) return;
   const first = list[0];
   const ok = await openBytes(new Uint8Array(await first.arrayBuffer()), first.name || 'document.pdf', { fresh: true });
   if (!ok) return;
@@ -277,8 +292,9 @@ async function openBytes(bytes, name, opts) {
   const o = opts || {};
   say(st.core ? C.opening : C.loading);
   let doc;
+  let locked;
   try {
-    doc = await loadDoc(bytes);
+    ({ doc, locked } = await loadDoc(bytes));
   } catch (e) {
     $('pdf-pass').hidden = true;
     if (!st.doc) { $('pdf-start').hidden = false; $('pdf-app').hidden = true; }
@@ -289,17 +305,21 @@ async function openBytes(bytes, name, opts) {
   if (st.doc && st.doc !== doc) { try { await st.doc.destroy(); } catch (_) {} }
   st.doc = doc;
   st.bytes = bytes;
+  st.locked = locked;
   st.pageCount = doc.numPages;
+  st.dirty = false;
   if (o.fresh) {
+    st.mode = 'read';
+    st.changed = false;
     st.name = name;
     st.size = bytes.byteLength;
     st.sources = [];
     st.pages = [];
     st.sel.clear();
     st.pagesDirty = false;
+    setUnsaved(false);
   }
-  setDirty(false);
-  doc.annotationStorage.onSetModified = () => setDirty(true);
+  doc.annotationStorage.onSetModified = () => { st.dirty = true; setUnsaved(true); };
   say('');
   $('pdf-start').hidden = true;
   $('pdf-app').hidden = false;
@@ -409,14 +429,9 @@ function updateMeta() {
   const n = st.mode === 'pages' && st.pages.length ? st.pages.length : st.pageCount;
   const parts = [n === 1 ? C.pages_one : fill(C.pages_count, { n })];
   if (st.mode === 'pages' && st.sel.size) parts.push(fill(C.selected, { n: st.sel.size }));
-  else if (st.dirty || st.pagesDirty) parts.push(C.edited);
+  else if (st.unsaved) parts.push(C.edited);
   $('pdf-meta').textContent = parts.join(' · ');
-  $('pdf-name').classList.toggle('is-dirty', !!(st.dirty || st.pagesDirty));
-}
-
-function setDirty(v) {
-  st.dirty = !!v;
-  updateMeta();
+  $('pdf-name').classList.toggle('is-dirty', st.unsaved);
 }
 
 const thumbIO = 'IntersectionObserver' in window ? new IntersectionObserver((ents) => {
@@ -740,16 +755,24 @@ async function currentBytes() {
   return st.bytes;
 }
 function outName(suffix) { return baseName() + (suffix ? '-' + suffix : '') + '.pdf'; }
+async function handOver(name, bytes, share) {
+  const file = new File([bytes], name, { type: 'application/pdf' });
+  if (share) {
+    try { await navigator.share({ files: [file] }); return true; } catch (e) { if (e && e.name === 'AbortError') return false; }
+  }
+  window.MentriaUI.downloadFile(name, file);
+  return true;
+}
 async function savePdf(share) {
   if (!st.doc) return;
   say(C.p_working);
   try {
+    const edits = st.edits;
     const bytes = await currentBytes();
-    const blob = new Blob([bytes], { type: 'application/pdf' });
-    const name = outName(st.dirty || st.pagesDirty ? C.pages_name : '');
-    if (share && window.MentriaUI) await window.MentriaUI.shareFile(name, blob);
-    else if (window.MentriaUI) window.MentriaUI.downloadFile(name, blob);
+    const done = await handOver(outName(st.changed ? C.pages_name : ''), bytes, share);
     say('');
+    if (!done) return;
+    if (st.edits === edits) setUnsaved(false);
     toast(C.saved);
   } catch (e) {
     say(reason(e));
@@ -765,17 +788,15 @@ async function bake() {
   if (!st.dirty) return true;
   const bytes = await st.doc.saveDocument();
   const page = st.viewer ? st.viewer.currentPageNumber : 1;
-  const ok = await openBytes(bytes, st.name, { page });
-  if (ok) setDirty(false);
-  return ok;
+  return openBytes(bytes, st.name, { page });
 }
 async function setMode(mode) {
   if (!st.doc || mode === st.mode) { if (mode === st.mode) applyMode(); return; }
   if (mode === 'pages') {
     if (st.locked) { toast(C.p_locked); return; }
     if (st.tool) setTool(null);
-    await bake();
-    if (!st.pages.length || !st.sources.length) startPages();
+    try { if (!(await bake())) return; } catch (e) { say(reason(e)); return; }
+    startPages();
     st.mode = 'pages';
     applyMode();
     renderGrid();
@@ -830,7 +851,11 @@ async function addSource(file) {
   const s = st.sources.length;
   st.sources.push({ bytes, name: file.name || 'document.pdf', doc, tag: TAGS[(s - 1) % TAGS.length] });
   for (let i = 0; i < doc.numPages; i++) st.pages.push({ id: st.nextId++, s, i, rot: 0 });
+  pagesChanged();
+}
+function pagesChanged() {
   st.pagesDirty = true;
+  setUnsaved(true);
   renderGrid();
 }
 
@@ -874,8 +899,7 @@ function movePage(id, toIndex) {
   if (from < 0) return;
   const [p] = st.pages.splice(from, 1);
   st.pages.splice(Math.max(0, Math.min(st.pages.length, toIndex > from ? toIndex - 1 : toIndex)), 0, p);
-  st.pagesDirty = true;
-  renderGrid();
+  pagesChanged();
 }
 
 let drag = null;
@@ -972,21 +996,27 @@ async function pageAction(act) {
   if (act === 'rotate') {
     const list = sel.length ? sel : st.pages;
     for (const p of list) p.rot = (p.rot + 90) % 360;
-    st.pagesDirty = true;
-    renderGrid();
+    pagesChanged();
     return;
   }
   if (act === 'delete') {
     if (!sel.length) { toast(C.p_need_sel); return; }
     if (sel.length >= st.pages.length) { toast(C.p_keep_one); return; }
     const before = st.pages.slice();
-    const wasDirty = st.pagesDirty;
+    const was = { sources: st.sources, dirty: st.pagesDirty, unsaved: st.unsaved, changed: st.changed, edits: st.edits + 1 };
     st.pages = st.pages.filter((p) => !st.sel.has(p.id));
     st.sel.clear();
-    st.pagesDirty = true;
-    renderGrid();
+    pagesChanged();
     const msg = sel.length === 1 ? C.p_deleted_one : fill(C.p_deleted, { n: sel.length });
-    if (window.MentriaUI && window.MentriaUI.undoToast) window.MentriaUI.undoToast(msg, () => { st.pages = before; st.pagesDirty = wasDirty; renderGrid(); }, { label: C.p_undo });
+    if (window.MentriaUI && window.MentriaUI.undoToast) window.MentriaUI.undoToast(msg, () => {
+      if (st.sources !== was.sources) return;
+      st.pages = before;
+      if (st.edits !== was.edits) { pagesChanged(); return; }
+      st.pagesDirty = was.dirty;
+      setUnsaved(was.unsaved);
+      st.changed = was.changed;
+      renderGrid();
+    }, { label: C.p_undo });
     else toast(msg);
     return;
   }
@@ -1036,13 +1066,12 @@ document.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click
 $('pdf-open').addEventListener('click', () => $('pdf-file').click());
 $('pdf-another').addEventListener('click', () => $('pdf-file').click());
 $('pdf-combine').addEventListener('click', () => { $('pdf-files').dataset.purpose = 'combine'; $('pdf-files').click(); });
-$('pdf-file').addEventListener('change', (e) => { const f = Array.from(e.target.files || []); e.target.value = ''; if (f.length) { st.mode = 'read'; openFiles(f, false); } });
+$('pdf-file').addEventListener('change', (e) => { const f = Array.from(e.target.files || []); e.target.value = ''; if (f.length) openFiles(f, false); });
 $('pdf-files').addEventListener('change', async (e) => {
   const f = Array.from(e.target.files || []);
   e.target.value = '';
   if (!f.length) return;
   if (e.target.dataset.purpose === 'add' && st.doc) { for (const x of f) await addSource(x); return; }
-  st.mode = 'read';
   openFiles(f, true);
 });
 
@@ -1055,7 +1084,6 @@ root.addEventListener('drop', async (e) => {
   root.classList.remove('is-drop');
   const files = Array.from(e.dataTransfer.files);
   if (st.doc && st.mode === 'pages') { for (const f of files) await addSource(f); return; }
-  st.mode = 'read';
   openFiles(files, files.length > 1);
 });
 
@@ -1063,12 +1091,11 @@ if ('launchQueue' in window && window.launchQueue && typeof window.launchQueue.s
   window.launchQueue.setConsumer(async (params) => {
     if (!params || !params.files || !params.files.length) return;
     const files = await Promise.all(params.files.map((h) => h.getFile()));
-    st.mode = 'read';
     openFiles(files, files.length > 1);
   });
 }
 if (window.MentriaUI && window.MentriaUI.consumeShared) {
-  window.MentriaUI.consumeShared((file) => { st.mode = 'read'; openFiles([file], false); });
+  window.MentriaUI.consumeShared((file) => { openFiles([file], false); });
 }
 
 window.__mentriaPdf = { st, openBytes, setMode, compose, pageAction, setTool };

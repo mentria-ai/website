@@ -1282,6 +1282,8 @@
       "selected": "{n} seleccionadas",
       "edited": "Editado · aún sin guardar",
       "saved": "Guardado",
+      "replace_ask": "Los cambios de este PDF aún no se han guardado. Si abres otro archivo ahora, se perderán.",
+      "replace_ok": "Abrir igualmente",
       "pass_title": "Este PDF está protegido",
       "pass_need": "Escribe su contraseña para abrirlo.",
       "pass_wrong": "Esa contraseña no funcionó. Inténtalo de nuevo.",

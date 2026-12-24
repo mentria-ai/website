@@ -1282,6 +1282,8 @@
       "selected": "{n} selected",
       "edited": "Edited · not saved yet",
       "saved": "Saved",
+      "replace_ask": "Your changes to this PDF aren't saved yet. If you open another file now, they're lost.",
+      "replace_ok": "Open anyway",
       "pass_title": "This PDF is protected",
       "pass_need": "Enter its password to open it.",
       "pass_wrong": "That password didn't work. Try again.",

@@ -1282,6 +1282,8 @@
       "selected": "{n} sélectionnées",
       "edited": "Modifié · pas encore enregistré",
       "saved": "Enregistré",
+      "replace_ask": "Les modifications de ce PDF ne sont pas encore enregistrées. Si vous ouvrez un autre fichier maintenant, elles seront perdues.",
+      "replace_ok": "Ouvrir quand même",
       "pass_title": "Ce PDF est protégé",
       "pass_need": "Saisissez son mot de passe pour l’ouvrir.",
       "pass_wrong": "Ce mot de passe n'a pas fonctionné. Réessayez.",

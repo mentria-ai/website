@@ -53,6 +53,7 @@
   let asking = false;
   let covered = false;
   let manual = false;
+  let newer = false;
   const waiting = [];
   const keys = { left: new Set(), right: new Set(), down: new Set(), way: 0, t: 0, stale: false };
 
@@ -81,10 +82,10 @@
   }
 
   function save() {
-    if (!filming && running() && !game.spilled()) storeSet('games', GAME, encode(game));
+    if (!filming && !newer && running() && !game.spilled()) storeSet('games', GAME, encode(game));
   }
   function forget() {
-    if (!filming && storeGet('games', GAME) != null) storeRemove('games', GAME);
+    if (!filming && !newer && storeGet('games', GAME) != null) storeRemove('games', GAME);
   }
 
   const shown = {};
@@ -811,7 +812,9 @@
     fit();
     wire();
     paintMethod();
-    if (filming || !open(storeGet('games', GAME))) {
+    const kept = filming ? null : storeGet('games', GAME);
+    newer = Boolean(kept && kept.v > 1);
+    if (!open(kept)) {
       if (!filming) forget();
       deal('idle');
       hud();

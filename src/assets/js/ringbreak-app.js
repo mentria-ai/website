@@ -144,7 +144,7 @@
     finger.id = null;
     fx.clear();
     painter.reset();
-    State.fresh = !!(from && from.fresh);
+    State.fresh = !!(from && from.fresh && from.score >= State.best);
     world.arc.half = world.wantHalf(from ? from.level : 1, 0);
     world.arc.owe = 0;
     if (from) world.resume(from); else world.begin(1);

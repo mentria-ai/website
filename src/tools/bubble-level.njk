@@ -529,7 +529,10 @@ relatedInFrame: true
   function measureViewport() {
     var h = window.innerHeight || 0;
     var vv = window.visualViewport;
-    if (vv && vv.height) h = Math.min(h || vv.height, vv.height);
+    if (vv && vv.height) {
+      var seen = vv.height * (vv.scale || 1);
+      h = vv.scale > 1.01 ? seen : Math.min(h || seen, seen);
+    }
     if (!h || Math.abs(h - lastVp) < 4) return;
     lastVp = h;
     root.style.setProperty('--bl-h-js', h + 'px');

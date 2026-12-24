@@ -449,7 +449,7 @@
     "extensions": {
       "title": "Extensões",
       "lede": "Instale extensões privadas em um único arquivo neste dispositivo. Elas aparecem no seu lançador e na paleta de comandos — e nunca no site público.",
-      "tldr": "Uma plataforma traga-sua-própria-ferramenta. Uma extensão é um arquivo HTML com um manifesto embutido; instale aqui e ela ganha um bloco no seu lançador, entradas opcionais na paleta de comandos e seu próprio armazenamento local incluído no seu backup criptografado. As extensões rodam com acesso total neste dispositivo, então instale apenas arquivos de quem você confia. Instalar uma não a envia para lugar nenhum, mas uma extensão pode usar a rede por conta própria.",
+      "tldr": "Uma plataforma traga-sua-própria-ferramenta. Uma extensão é um arquivo HTML com um manifesto embutido; instale aqui e ela ganha um bloco no seu lançador, entradas opcionais na paleta de comandos e seu próprio armazenamento local incluído no seu backup criptografado. As extensões rodam com acesso total neste dispositivo, então instale apenas arquivos de quem você confia. Instalar uma não a envia para a internet, mas uma extensão pode usar a rede por conta própria.",
       "seo_title": "Extensões Mentria: instale pequenos apps privados",
       "seo_description": "Instale extensões privadas de um arquivo neste aparelho, fora do site público. Cada uma tem bloco no lançador, comandos opcionais e armazenamento próprio."
     },
@@ -718,21 +718,21 @@
     "decibel-meter": {
       "title": "Medidor de decibéis",
       "lede": "Um medidor de som no navegador: meça o ruído em dB com o microfone do celular ou do notebook, sem instalar nenhum app.",
-      "tldr": "Aponte o microfone do celular ou do notebook para o que está fazendo barulho e o nível aparece em decibéis, ao vivo, junto com o mínimo, a média e o pico da sessão e uma escala de sons do dia a dia para dar contexto. Microfones de celular não são instrumentos calibrados, então os números são boas estimativas para comparar ambientes, não medições legais. Nada é gravado: o som é analisado no seu aparelho, quadro a quadro, e nunca sai dele.",
+      "tldr": "Aponte o microfone do celular ou do notebook para o que está fazendo barulho e o nível aparece em decibéis, ao vivo, junto com o mínimo, a média e o pico da sessão e uma escala de sons do dia a dia para dar contexto. Microfones de celular não são instrumentos calibrados, então os números são boas estimativas para comparar ambientes, não medições legais. Nada é gravado: o som é analisado no seu aparelho, quadro a quadro, e não é enviado.",
       "seo_title": "Medidor de decibéis online: meça o ruído em dB",
       "seo_description": "Meça ruído em decibéis pelo microfone do celular ou notebook, sem app. Nível em dB ao vivo, pico retido e mínimo, média e pico da sessão. O áudio não é gravado."
     },
     "compass": {
       "title": "Bússola",
       "lede": "Uma bússola online sem app para instalar: abra no navegador e leia seu rumo magnético direto do sensor do celular.",
-      "tldr": "Aponte o celular e leia o rumo. Esta bússola funciona inteiramente no seu navegador usando o magnetômetro do aparelho, então não há nada para instalar, nenhuma conta, e as leituras não são enviadas para lugar nenhum. A rosa dos ventos gira para que o seu rumo fique sempre embaixo da marca do topo, e um toque trava o rumo que você quiser guardar. Ela aponta o norte magnético, que se afasta do norte geográfico conforme a declinação da sua região.",
+      "tldr": "Aponte o celular e leia o rumo. Esta bússola funciona inteiramente no seu navegador usando o magnetômetro do aparelho, então não há nada para instalar, nenhuma conta, e as leituras não são enviadas. A rosa dos ventos gira para que o seu rumo fique sempre embaixo da marca do topo, e um toque trava o rumo que você quiser guardar. Ela aponta o norte magnético, que se afasta do norte geográfico conforme a declinação da sua região.",
       "seo_title": "Bússola online: funciona no navegador do celular",
       "seo_description": "Uma bússola online sem instalar app. Abra no navegador do celular para ler seu rumo magnético pelo sensor do aparelho, travar uma direção e seguir em frente."
     },
     "speedometer": {
       "title": "Velocímetro GPS",
       "lede": "Um velocímetro online por GPS, sem instalar aplicativo. Velocidade ao vivo em km/h, mph ou nós, com a distância do percurso, tudo calculado no seu aparelho.",
-      "tldr": "Transforme qualquer celular em velocímetro: a ferramenta lê o GPS do aparelho pelo navegador e mostra sua velocidade ao vivo em um mostrador grande, em km/h, mph ou nós. Ela também acompanha o percurso — distância, tempo em movimento, média e velocidade máxima — e mantém tudo mesmo se você recarregar a página. Sua posição nunca sai do aparelho, e não precisa de conta.",
+      "tldr": "Transforme qualquer celular em velocímetro: a ferramenta lê o GPS do aparelho pelo navegador e mostra sua velocidade ao vivo em um mostrador grande, em km/h, mph ou nós. Ela também acompanha o percurso — distância, tempo em movimento, média e velocidade máxima — e mantém tudo mesmo se você recarregar a página. Sua posição não é enviada, e não precisa de conta.",
       "seo_title": "Velocímetro GPS online: velocidade em km/h ou mph",
       "seo_description": "Velocímetro GPS online sem instalar app. Velocidade ao vivo em km/h, mph ou nós num mostrador grande, com distância, tempo em movimento, média e máxima."
     },
@@ -781,7 +781,7 @@
       "title": "Conversor de unidades",
       "short": "Conversor de unidades",
       "lede": "Um conversor de unidades online, sem instalar aplicativo: comprimento, peso, temperatura, volume, dados, consumo de combustível e mais, calculado no seu aparelho.",
-      "tldr": "Digite um número em qualquer um dos lados e o outro se atualiza enquanto você digita, em doze categorias que vão de centímetros e libras a gibibytes, psi e milhas por galão. Os fatores seguem as definições oficiais exatas (uma polegada tem exatamente 25,4 mm e um galão americano, exatamente 3,785411784 litros), e uma linha abaixo dos campos mostra o fator ou a fórmula do par escolhido. Temperatura e consumo de combustível não são simples multiplicações, então usam as fórmulas certas, incluindo a relação inversa entre L/100 km e mpg. Tudo roda no seu navegador e funciona offline: nada do que você digita é enviado, e só a última categoria e as unidades ficam salvas neste aparelho.",
+      "tldr": "Digite um número em qualquer um dos lados e o outro se atualiza enquanto você digita, em doze categorias que vão de centímetros e libras a gibibytes, psi e milhas por galão. Os fatores seguem as definições oficiais exatas (uma polegada tem exatamente 25,4 mm e um galão americano, exatamente 3,785411784 litros), e uma linha abaixo dos campos mostra o fator ou a fórmula do par escolhido. Temperatura e consumo de combustível não são simples multiplicações, então usam as fórmulas certas, incluindo a relação inversa entre L/100 km e mpg. Tudo roda no seu navegador e funciona offline: o que você digita não é enviado, e só a última categoria e as unidades ficam salvas neste aparelho.",
       "seo_title": "Converter unidades: comprimento, peso, temperatura",
       "seo_description": "Converta comprimento, peso, temperatura, volume, área, velocidade, dados, pressão, energia e consumo de combustível. Veja a fórmula e use até offline."
     },
@@ -797,7 +797,7 @@
       "h1": "Gerador de senhas",
       "short": "Gerador de senhas",
       "lede": "Um gerador de senhas online sem app para instalar: crie senhas aleatórias fortes ou frases secretas fáceis de digitar direto no seu dispositivo, sem salvar as senhas.",
-      "tldr": "Escolha o tamanho e os tipos de caractere que quiser, ou mude para o modo frase secreta e receba algumas palavras sorteadas da lista curta da EFF. Cada caractere e cada palavra são sorteados sem viés pelo gerador criptográfico de números aleatórios do seu navegador, e toda senha tem a garantia de trazer pelo menos um caractere de cada conjunto que você ativar. O indicador de entropia mostra quanto esforço de adivinhação as suas configurações exigem, para você ver o que ganha com mais caracteres ou uma palavra a mais. Tudo roda no seu dispositivo: só as configurações ficam guardadas, e as senhas geradas nunca são salvas, registradas nem enviadas para lugar nenhum.",
+      "tldr": "Escolha o tamanho e os tipos de caractere que quiser, ou mude para o modo frase secreta e receba algumas palavras sorteadas da lista curta da EFF. Cada caractere e cada palavra são sorteados sem viés pelo gerador criptográfico de números aleatórios do seu navegador, e toda senha tem a garantia de trazer pelo menos um caractere de cada conjunto que você ativar. O indicador de entropia mostra quanto esforço de adivinhação as suas configurações exigem, para você ver o que ganha com mais caracteres ou uma palavra a mais. Tudo roda no seu dispositivo: só as configurações ficam guardadas, e as senhas geradas não são salvas nem enviadas.",
       "seo_title": "Gerador de senhas fortes e frases secretas",
       "seo_description": "Gere senhas fortes e aleatórias online, grátis e sem app: escolha tamanho, símbolos e números, ou crie frases secretas. As senhas não são salvas."
     },
@@ -809,8 +809,8 @@
     },
     "calculator": {
       "title": "Calculadora",
-      "lede": "Uma calculadora online sem app para instalar: digite ou toque uma conta e veja o resultado na hora, com funções científicas, e nada do que você digita sai do seu aparelho.",
-      "tldr": "Uma calculadora que roda inteiramente no seu navegador: nada para instalar, nenhuma conta, e nada do que você digita sai do seu aparelho. Digite a conta no teclado ou toque no teclado da calculadora e o resultado aparece enquanto você digita; aperte = ou Enter para guardá-la no histórico e escolha qualquer cálculo anterior para usá-lo de novo. Ela entende parênteses, potências, raízes quadradas, seno, cosseno e tangente em graus ou radianos, ln, log, π e o número e, e lê 2π ou 2(3+4) do jeito que você escreveria no papel. A porcentagem funciona como numa calculadora de mesa (200 + 10% dá 220, enquanto 10% sozinho é 0,1) e os resultados são arredondados para 12 algarismos significativos, então 0,1 + 0,2 mostra 0,3.",
+      "lede": "Uma calculadora online sem app para instalar: digite ou toque uma conta e veja o resultado na hora, com funções científicas. Suas contas continuam privadas.",
+      "tldr": "Uma calculadora que roda inteiramente no seu navegador: nada para instalar, nenhum cadastro, e suas contas continuam privadas. Digite a conta no teclado ou toque no teclado da calculadora e o resultado aparece enquanto você digita; aperte = ou Enter para guardá-la no histórico e escolha qualquer cálculo anterior para usá-lo de novo. Ela entende parênteses, potências, raízes quadradas, seno, cosseno e tangente em graus ou radianos, ln, log, π e o número e, e lê 2π ou 2(3+4) do jeito que você escreveria no papel. A porcentagem funciona como numa calculadora de mesa (200 + 10% dá 220, enquanto 10% sozinho é 0,1) e os resultados são arredondados para 12 algarismos significativos, então 0,1 + 0,2 mostra 0,3.",
       "seo_title": "Calculadora online com funções científicas"
     },
     "json-formatter": {
@@ -822,20 +822,20 @@
     },
     "video-player": {
       "title": "Player de vídeo",
-      "lede": "Assista aos vídeos do seu celular ou computador com retomada, controle de velocidade, legendas e picture-in-picture. Seus arquivos nunca saem do seu dispositivo.",
+      "lede": "Assista aos vídeos do seu celular ou computador com retomada, controle de velocidade, legendas e picture-in-picture. Seus arquivos não são enviados.",
       "tldr": "Abra alguns vídeos ou uma pasta inteira e eles viram uma playlist com miniaturas. A Mentria lembra onde você parou em cada um para você continuar depois e, no computador ou no Android, também pode lembrar a pasta. Mude a velocidade de 0,25× a 3×, pule 10 segundos, carregue legendas .srt ou .vtt e ajuste a sincronia, ou abra o vídeo em picture-in-picture. Seus vídeos não são enviados: o player lê os arquivos direto do seu dispositivo e avisa quando um arquivo usa um formato que o seu navegador não consegue reproduzir.",
       "seo_title": "Player de vídeo online para os seus arquivos",
       "seo_description": "Assista aos vídeos do celular ou PC no navegador. Abra uma pasta inteira, continue de onde parou, mude a velocidade, carregue legendas e use picture-in-picture."
     },
     "gallery": {
       "title": "Galeria",
-      "lede": "Veja as fotos e vídeos do seu celular ou computador em uma grade rápida agrupada por mês, com zoom, apresentação de slides e detalhes de cada foto. Seus arquivos nunca saem do seu dispositivo.",
+      "lede": "Veja as fotos e vídeos do seu celular ou computador em uma grade rápida agrupada por mês, com zoom, apresentação de slides e detalhes de cada foto. Seus arquivos não são enviados.",
       "tldr": "Abra uma pasta, ou escolha algumas fotos e vídeos, e eles aparecem em uma grade agrupada pelo mês em que cada foto foi tirada. Toque em uma para vê-la em tela cheia: deslize entre as fotos, faça pinça ou toque duas vezes para dar zoom, assista aos vídeos ali mesmo ou inicie uma apresentação que mantém a tela ligada. Detalhes mostra a câmera, a lente, a exposição e o local salvos na foto. No computador ou no Android, a Mentria pode lembrar suas pastas; nos outros, ela guarda miniaturas e datas, então as mesmas fotos abrem mais rápido da próxima vez. Suas fotos não são enviadas: a galeria lê os arquivos direto do seu dispositivo.",
       "seo_title": "Galeria de fotos e visualizador de imagens online"
     },
     "music-player": {
       "title": "Player de música",
-      "lede": "Ouça as músicas do seu celular ou computador com álbuns, artistas, playlists, modo aleatório e timer para dormir. Seus arquivos nunca saem do seu dispositivo.",
+      "lede": "Ouça as músicas do seu celular ou computador com álbuns, artistas, playlists, modo aleatório e timer para dormir. Seus arquivos não são enviados.",
       "tldr": "Abra algumas músicas ou uma pasta inteira e a Mentria monta uma biblioteca com as tags delas: músicas, álbuns com capa e artistas, com busca. Toque em ordem ou no aleatório, repita, coloque músicas na fila e mantenha playlists que você pode exportar em M3U. Os controles da tela de bloqueio e dos fones funcionam, o timer abaixa a música até parar e, no computador, um miniplayer pode flutuar sobre outras janelas. Lê MP3, AAC, FLAC, Ogg, Opus e WAV; Apple Lossless e AIFF tocam em dispositivos Apple. Suas músicas não são enviadas: o player lê os arquivos direto do seu dispositivo.",
       "seo_title": "Player de música para seus arquivos no navegador",
       "seo_description": "Ouça músicas do celular ou PC: álbuns, artistas, playlists em M3U, aleatório, controles na tela bloqueada e timer para dormir. Seus arquivos não são enviados."
@@ -2382,7 +2382,7 @@
       "ref_100": "Show ao vivo",
       "ref_110": "Motosserra",
       "honesty_note": "Microfones de celular e de notebook não são instrumentos calibrados. As leituras aqui são estimativas — realmente úteis para comparar um ambiente, uma máquina ou um momento com outro, mas não valem como medição trabalhista, legal ou médica.",
-      "privacy_note": "O som é analisado ao vivo no seu aparelho e descartado quadro a quadro. O som não é gravado, armazenado nem enviado para lugar nenhum."
+      "privacy_note": "O som é analisado ao vivo no seu aparelho e descartado quadro a quadro. O som não é gravado nem enviado."
     },
     "compass": {
       "btn_start": "Iniciar bússola",
@@ -2973,7 +2973,7 @@
       "too_big": "Esse número é grande demais para converter.",
       "negative_fuel": "O consumo de combustível não pode ser negativo.",
       "below_zero": "Isso está abaixo do zero absoluto: nenhuma temperatura real é tão baixa.",
-      "privacy_note": "As conversões acontecem neste aparelho. Nada do que você digita é enviado.",
+      "privacy_note": "As conversões acontecem neste aparelho. O que você digita não é enviado.",
       "opt_fmt": "{name} ({sym})",
       "cat_length": "Comprimento",
       "cat_mass": "Peso",
@@ -3315,7 +3315,7 @@
       "capitalize_label": "Inicial maiúscula em cada palavra",
       "number_label": "Adicionar um número no final",
       "attribution": "Palavras em inglês da <a href=\"https://www.eff.org/dice\" target=\"_blank\" rel=\"noopener\">Short Wordlist #1 da EFF</a> (Electronic Frontier Foundation), sob a licença <a href=\"https://creativecommons.org/licenses/by/3.0/us/\" target=\"_blank\" rel=\"noopener\">CC BY 3.0 US</a>.",
-      "privacy_note": "Gerado neste dispositivo pelo gerador criptográfico de números aleatórios do seu navegador. Só as configurações ficam salvas aqui; as senhas nunca são armazenadas, registradas nem enviadas.",
+      "privacy_note": "Gerado neste dispositivo pelo gerador criptográfico de números aleatórios do seu navegador. Só as configurações ficam salvas aqui; as senhas não são salvas nem enviadas.",
       "bits_value": "{bits} bits de entropia",
       "strength_weak": "Fraca",
       "strength_fair": "Razoável",
@@ -4168,7 +4168,7 @@
         "restore": "Restaurar de um arquivo de backup",
         "step": "Etapa {n} de {of}",
         "pass_title": "Escolha uma frase secreta",
-        "pass_body": "Você vai digitá-la para desbloquear o app Finanças. Ela nunca sai deste dispositivo, e a Mentria não consegue redefini-la.",
+        "pass_body": "Você vai digitá-la para desbloquear o app Finanças. Ela não é enviada à Mentria, então não conseguimos redefini-la.",
         "pass_label": "Frase secreta",
         "pass_ph": "Pelo menos 12 caracteres",
         "pass_again": "Digite de novo",
@@ -4944,7 +4944,7 @@
         "into": "Importar para",
         "drop": "Escolha ou arraste um arquivo de extrato",
         "formats": "CSV, OFX, QFX, QIF ou CAMT.053 do seu banco ou corretora",
-        "privacy": "O arquivo é lido neste navegador e nunca é enviado. O app Finanças guarda as transações, não o arquivo.",
+        "privacy": "O arquivo é lido neste navegador e não é enviado. O app Finanças guarda as transações, não o arquivo.",
         "too_big": "Esse arquivo tem mais de 12 MB. Exporte um período menor.",
         "mapping": "Colunas",
         "preset_used": "Layout salvo",
@@ -6675,7 +6675,7 @@
     "device_files_b": "Arquivos que você abre.",
     "device_files": "Fotos, vídeos, músicas, PDFs e documentos são lidos dentro da página. As ferramentas que alteram um arquivo entregam uma cópia nova para salvar, sem enviá-lo.",
     "device_sensors_b": "Câmera, microfone, movimento e localização.",
-    "device_sensors": "As ferramentas para celular leem esses dados dentro da página enquanto você usa, e as leituras não são enviadas para lugar nenhum.",
+    "device_sensors": "As ferramentas para celular leem esses dados dentro da página enquanto você usa, e as leituras não são enviadas a um servidor.",
     "device_saved_b": "O que você salva.",
     "device_saved": "Notas, configurações, progresso de aprendizado, pacotes importados, as extensões que você adiciona, jogos salvos e sua identidade Mentria ficam no armazenamento deste navegador. Apagar os dados do site remove tudo isso.",
     "device_backup_b": "Backups.",

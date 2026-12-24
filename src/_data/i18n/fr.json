@@ -449,7 +449,7 @@
     "extensions": {
       "title": "Extensions",
       "lede": "Installez des extensions privées en un seul fichier sur cet appareil. Elles apparaissent dans votre lanceur et votre palette de commandes — jamais sur le site public.",
-      "tldr": "Une plateforme où vous apportez vos propres outils. Une extension est un fichier HTML avec un manifeste intégré ; installez-la ici et elle obtient une tuile dans votre lanceur, des entrées optionnelles dans la palette de commandes, et son propre stockage local inclus dans votre sauvegarde chiffrée. Les extensions s'exécutent avec un accès complet sur cet appareil : n'installez que des fichiers de personnes en qui vous avez confiance. L'installer ne l'envoie nulle part, mais une extension peut elle-même utiliser le réseau.",
+      "tldr": "Une plateforme où vous apportez vos propres outils. Une extension est un fichier HTML avec un manifeste intégré ; installez-la ici et elle obtient une tuile dans votre lanceur, des entrées optionnelles dans la palette de commandes, et son propre stockage local inclus dans votre sauvegarde chiffrée. Les extensions s'exécutent avec un accès complet sur cet appareil : n'installez que des fichiers de personnes en qui vous avez confiance. L'installer ne l'envoie pas en ligne, mais une extension peut elle-même utiliser le réseau.",
       "seo_title": "Extensions Mentria : installez des applis privées",
       "seo_description": "Installez des extensions privées d’un seul fichier sur cet appareil, chacune avec sa tuile, ses commandes facultatives et son stockage, hors du site public."
     },
@@ -718,21 +718,21 @@
     "decibel-meter": {
       "title": "Sonomètre",
       "lede": "Un sonomètre en ligne dans votre navigateur : mesurez le bruit en dB avec le micro de votre téléphone ou de votre ordinateur, sans installer d'application.",
-      "tldr": "Dirigez le micro de votre téléphone ou de votre ordinateur vers ce qui fait du bruit : le niveau s'affiche en décibels en temps réel, avec le minimum, la moyenne et le pic de la session, plus une échelle de sons du quotidien pour situer la mesure. Les micros de téléphone ne sont pas des instruments étalonnés : ces chiffres sont de bonnes estimations pour comparer deux pièces ou deux moments, pas des mesures légales. Rien n'est enregistré : le son est analysé sur votre appareil, image par image, et n'en sort jamais.",
+      "tldr": "Dirigez le micro de votre téléphone ou de votre ordinateur vers ce qui fait du bruit : le niveau s'affiche en décibels en temps réel, avec le minimum, la moyenne et le pic de la session, plus une échelle de sons du quotidien pour situer la mesure. Les micros de téléphone ne sont pas des instruments étalonnés : ces chiffres sont de bonnes estimations pour comparer deux pièces ou deux moments, pas des mesures légales. Rien n'est enregistré : le son est analysé sur votre appareil, image par image, et n'est pas envoyé.",
       "seo_title": "Sonomètre en ligne : mesurez le bruit en dB",
-      "seo_description": "Mesurez le bruit en dB avec le micro du téléphone ou du PC, sans appli. Niveau en direct, pic maintenu, min, moyenne et max. Le son n’est jamais enregistré."
+      "seo_description": "Mesurez le bruit en dB avec le micro du téléphone ou du PC, sans appli. Niveau en direct, pic maintenu, min, moyenne et max. Le son n’est pas enregistré."
     },
     "compass": {
       "title": "Boussole",
       "lede": "Une boussole en ligne sans application à installer : ouvrez-la dans le navigateur et lisez votre cap magnétique directement depuis le capteur du téléphone.",
-      "tldr": "Pointez votre téléphone et lisez le cap. Cette boussole fonctionne entièrement dans votre navigateur grâce au magnétomètre du téléphone : rien à installer, aucun compte, et les mesures ne sont envoyées nulle part. La rose tourne pour que votre cap reste toujours sous le repère du haut, et une simple pression fige le cap que vous voulez garder. Elle indique le nord magnétique, qui s'écarte du nord géographique selon la déclinaison locale.",
+      "tldr": "Pointez votre téléphone et lisez le cap. Cette boussole fonctionne entièrement dans votre navigateur grâce au magnétomètre du téléphone : rien à installer, aucun compte, et les mesures ne sont pas envoyées. La rose tourne pour que votre cap reste toujours sous le repère du haut, et une simple pression fige le cap que vous voulez garder. Elle indique le nord magnétique, qui s'écarte du nord géographique selon la déclinaison locale.",
       "seo_title": "Boussole en ligne dans le navigateur du téléphone",
       "seo_description": "Une boussole en ligne sans application à installer. Dans le navigateur du téléphone, lisez votre cap magnétique via le capteur, fixez un azimut et suivez-le."
     },
     "speedometer": {
       "title": "Compteur de vitesse GPS",
       "lede": "Un compteur de vitesse en ligne par GPS, sans installer d'application. Votre vitesse en direct en km/h, mph ou nœuds, avec la distance du trajet, calculée sur votre appareil.",
-      "tldr": "Transformez n'importe quel téléphone en compteur de vitesse : l'outil lit le GPS de l'appareil via le navigateur et affiche votre vitesse en direct sur un grand cadran, en km/h, mph ou nœuds. Il suit aussi votre trajet — distance, temps en mouvement, moyenne et vitesse maximale — et le conserve après un rechargement. Votre position ne quitte jamais l'appareil, et aucun compte n'est nécessaire.",
+      "tldr": "Transformez n'importe quel téléphone en compteur de vitesse : l'outil lit le GPS de l'appareil via le navigateur et affiche votre vitesse en direct sur un grand cadran, en km/h, mph ou nœuds. Il suit aussi votre trajet — distance, temps en mouvement, moyenne et vitesse maximale — et le conserve après un rechargement. Votre position n'est pas envoyée, et aucun compte n'est nécessaire.",
       "seo_title": "Compteur de vitesse GPS en ligne : km/h ou mph",
       "seo_description": "Compteur de vitesse GPS en ligne, sans appli. Vitesse en direct en km/h, mph ou nœuds sur un grand cadran, avec distance, temps en mouvement, moyenne et max."
     },
@@ -781,7 +781,7 @@
       "title": "Convertisseur d’unités",
       "short": "Conversion d’unités",
       "lede": "Un convertisseur d’unités en ligne, sans application à installer : longueur, poids, température, volume, données, consommation de carburant et plus encore, calculés sur votre appareil.",
-      "tldr": "Saisissez un nombre d’un côté ou de l’autre : l’autre côté se met à jour pendant la frappe, dans douze catégories qui vont des centimètres et des livres aux gibioctets, aux psi et aux miles par gallon. Les facteurs suivent les définitions officielles exactes (un pouce vaut exactement 25,4 mm, un gallon US exactement 3,785411784 litres), et une ligne sous les champs affiche le facteur ou la formule de la paire choisie. La température et la consommation de carburant ne sont pas de simples multiplications : elles utilisent les bonnes formules, y compris le passage réciproque des L/100 km aux mpg. Tout fonctionne dans votre navigateur, même hors ligne ; rien de ce que vous saisissez n’est envoyé, et seules votre dernière catégorie et vos unités sont mémorisées sur cet appareil.",
+      "tldr": "Saisissez un nombre d’un côté ou de l’autre : l’autre côté se met à jour pendant la frappe, dans douze catégories qui vont des centimètres et des livres aux gibioctets, aux psi et aux miles par gallon. Les facteurs suivent les définitions officielles exactes (un pouce vaut exactement 25,4 mm, un gallon US exactement 3,785411784 litres), et une ligne sous les champs affiche le facteur ou la formule de la paire choisie. La température et la consommation de carburant ne sont pas de simples multiplications : elles utilisent les bonnes formules, y compris le passage réciproque des L/100 km aux mpg. Tout fonctionne dans votre navigateur, même hors ligne ; ce que vous saisissez n’est pas envoyé, et seules votre dernière catégorie et vos unités sont mémorisées sur cet appareil.",
       "seo_title": "Convertisseur d’unités en ligne : longueur, poids",
       "seo_description": "Longueur, poids, température, volume, surface, vitesse, données, pression, énergie, consommation : tapez dans un champ, voyez la formule, même hors ligne."
     },
@@ -797,7 +797,7 @@
       "h1": "Générateur de mots de passe",
       "short": "Mots de passe",
       "lede": "Un générateur de mots de passe en ligne, sans application à installer : créez des mots de passe aléatoires robustes ou des phrases de passe faciles à taper, directement sur votre appareil, sans enregistrer les mots de passe.",
-      "tldr": "Choisissez la longueur et les types de caractères voulus, ou passez en mode phrase de passe pour obtenir quelques mots tirés au hasard dans la liste courte de l’EFF. Chaque caractère et chaque mot est tiré sans biais par le générateur de nombres aléatoires cryptographique de votre navigateur, et chaque mot de passe contient forcément au moins un caractère de chaque jeu activé. L’indicateur d’entropie montre combien de tentatives vos réglages imposent à un attaquant : vous voyez ainsi ce que rapporte un peu plus de longueur ou un mot supplémentaire. Tout se passe sur votre appareil : seuls vos réglages sont mémorisés, et les mots de passe générés ne sont jamais enregistrés, journalisés ni envoyés nulle part.",
+      "tldr": "Choisissez la longueur et les types de caractères voulus, ou passez en mode phrase de passe pour obtenir quelques mots tirés au hasard dans la liste courte de l’EFF. Chaque caractère et chaque mot est tiré sans biais par le générateur de nombres aléatoires cryptographique de votre navigateur, et chaque mot de passe contient forcément au moins un caractère de chaque jeu activé. L’indicateur d’entropie montre combien de tentatives vos réglages imposent à un attaquant : vous voyez ainsi ce que rapporte un peu plus de longueur ou un mot supplémentaire. Tout se passe sur votre appareil : seuls vos réglages sont mémorisés, et les mots de passe générés ne sont ni enregistrés ni envoyés.",
       "seo_title": "Générateur de mot de passe fort et phrase de passe",
       "seo_description": "Créez des mots de passe forts et aléatoires en ligne, sans appli : longueur, symboles et chiffres au choix, ou phrase de passe. Aucun n’est enregistré."
     },
@@ -809,8 +809,8 @@
     },
     "calculator": {
       "title": "Calculatrice",
-      "lede": "Une calculatrice en ligne sans application à installer : tapez ou touchez une opération et voyez le résultat au fil de la saisie, avec des fonctions scientifiques, sans que rien ne quitte votre appareil.",
-      "tldr": "Une calculatrice qui fonctionne entièrement dans votre navigateur : rien à installer, aucun compte, et rien de ce que vous tapez ne quitte votre appareil. Saisissez une opération au clavier ou touchez le pavé, et le résultat s’affiche au fur et à mesure ; appuyez sur = ou Entrée pour la garder dans l’historique, puis choisissez un calcul précédent pour le réutiliser. Elle gère les parenthèses, les puissances, les racines carrées, sin, cos et tan en degrés ou en radians, ln, log, π et e, et comprend 2π ou 2(3+4) comme vous les écririez sur papier. Le pourcentage fonctionne comme sur une calculatrice de bureau (200 + 10 % donne 220, alors que 10 % seul vaut 0,1) et les résultats sont arrondis à 12 chiffres significatifs, donc 0,1 + 0,2 affiche 0,3.",
+      "lede": "Une calculatrice en ligne sans application à installer : tapez ou touchez une opération et voyez le résultat au fil de la saisie, avec des fonctions scientifiques. Vos calculs restent privés.",
+      "tldr": "Une calculatrice qui fonctionne entièrement dans votre navigateur : rien à installer, aucun compte, et vos calculs restent privés. Saisissez une opération au clavier ou touchez le pavé, et le résultat s’affiche au fur et à mesure ; appuyez sur = ou Entrée pour la garder dans l’historique, puis choisissez un calcul précédent pour le réutiliser. Elle gère les parenthèses, les puissances, les racines carrées, sin, cos et tan en degrés ou en radians, ln, log, π et e, et comprend 2π ou 2(3+4) comme vous les écririez sur papier. Le pourcentage fonctionne comme sur une calculatrice de bureau (200 + 10 % donne 220, alors que 10 % seul vaut 0,1) et les résultats sont arrondis à 12 chiffres significatifs, donc 0,1 + 0,2 affiche 0,3.",
       "seo_title": "Calculatrice en ligne avec fonctions scientifiques"
     },
     "json-formatter": {
@@ -822,20 +822,20 @@
     },
     "video-player": {
       "title": "Lecteur vidéo",
-      "lede": "Lisez les vidéos de votre téléphone ou de votre ordinateur, avec reprise, vitesse, sous-titres et image dans l’image. Vos fichiers ne quittent jamais votre appareil.",
+      "lede": "Lisez les vidéos de votre téléphone ou de votre ordinateur, avec reprise, vitesse, sous-titres et image dans l’image. Vos fichiers ne sont pas envoyés.",
       "tldr": "Ouvrez quelques vidéos ou un dossier entier : ils deviennent une liste de lecture avec miniatures. Mentria retient où vous vous êtes arrêté dans chacune pour reprendre plus tard, et sur un ordinateur ou un téléphone Android il peut aussi retenir le dossier. Réglez la vitesse de 0,25× à 3×, sautez de 10 secondes, chargez des sous-titres .srt ou .vtt et ajustez leur synchronisation, ou détachez la vidéo en image dans l’image. Vos vidéos ne sont pas envoyées : le lecteur lit les fichiers directement depuis votre appareil et vous prévient quand un fichier utilise un format que votre navigateur ne sait pas lire.",
       "seo_title": "Lecteur vidéo en ligne pour vos fichiers",
       "seo_description": "Lisez dans le navigateur les vidéos de votre téléphone ou ordinateur : dossier entier, reprise où vous en étiez, vitesse, sous-titres et image dans l’image."
     },
     "gallery": {
       "title": "Galerie",
-      "lede": "Parcourez les photos et vidéos de votre téléphone ou de votre ordinateur dans une grille rapide classée par mois, avec zoom, diaporama et détails de chaque photo. Vos fichiers ne quittent jamais votre appareil.",
+      "lede": "Parcourez les photos et vidéos de votre téléphone ou de votre ordinateur dans une grille rapide classée par mois, avec zoom, diaporama et détails de chaque photo. Vos fichiers ne sont pas envoyés.",
       "tldr": "Ouvrez un dossier, ou choisissez quelques photos et vidéos : elles s’affichent dans une grille classée par mois de prise de vue. Touchez-en une pour la voir en plein écran : balayez d’une photo à l’autre, pincez ou touchez deux fois pour zoomer, lisez les vidéos sur place ou lancez un diaporama qui garde l’écran allumé. Détails affiche l’appareil, l’objectif, l’exposition et le lieu enregistrés dans la photo. Sur un ordinateur ou un téléphone Android, Mentria peut retenir vos dossiers ; ailleurs, il garde les miniatures et les dates, pour que les mêmes photos s’ouvrent plus vite la fois suivante. Vos photos ne sont pas envoyées : la galerie lit les fichiers directement depuis votre appareil.",
       "seo_title": "Galerie photo et visionneuse d’images"
     },
     "music-player": {
       "title": "Lecteur de musique",
-      "lede": "Écoutez la musique de votre téléphone ou de votre ordinateur avec albums, artistes, playlists, lecture aléatoire et minuterie de veille. Vos fichiers ne quittent jamais votre appareil.",
+      "lede": "Écoutez la musique de votre téléphone ou de votre ordinateur avec albums, artistes, playlists, lecture aléatoire et minuterie de veille. Vos fichiers ne sont pas envoyés.",
       "tldr": "Ouvrez quelques morceaux ou un dossier entier : Mentria crée une bibliothèque à partir de leurs tags, avec morceaux, albums illustrés et artistes, et une recherche. Lisez dans l’ordre ou en aléatoire, répétez, mettez des morceaux en file d’attente et gardez des playlists exportables en M3U. Les commandes de l’écran verrouillé et des écouteurs fonctionnent, la minuterie baisse la musique jusqu’à l’arrêt et, sur un ordinateur, un mini-lecteur peut flotter au-dessus des autres fenêtres. Il lit le MP3, l’AAC, le FLAC, l’Ogg, l’Opus et le WAV ; l’Apple Lossless et l’AIFF se lisent sur les appareils Apple. Votre musique n’est pas envoyée : le lecteur lit les fichiers directement depuis votre appareil.",
       "seo_title": "Lecteur de musique en ligne pour vos fichiers",
       "seo_description": "Votre musique sur mobile ou PC : albums, artistes, playlists et export M3U, aléatoire, écran verrouillé, minuterie de veille. Vos fichiers ne sont pas envoyés."
@@ -2382,7 +2382,7 @@
       "ref_100": "Concert live",
       "ref_110": "Tronçonneuse",
       "honesty_note": "Les micros de téléphone et d'ordinateur ne sont pas des instruments étalonnés. Les valeurs affichées ici sont des estimations : très utiles pour comparer une pièce, une machine ou un moment à un autre, mais sans valeur pour une mesure professionnelle, légale ou médicale.",
-      "privacy_note": "Le son est analysé en direct sur votre appareil et jeté image par image. Le son n'est ni enregistré, ni stocké, ni envoyé où que ce soit."
+      "privacy_note": "Le son est analysé en direct sur votre appareil et jeté image par image. Le son n'est ni enregistré ni envoyé."
     },
     "compass": {
       "btn_start": "Démarrer la boussole",
@@ -2973,7 +2973,7 @@
       "too_big": "Ce nombre est trop grand pour être converti.",
       "negative_fuel": "La consommation de carburant ne peut pas être négative.",
       "below_zero": "C’est en dessous du zéro absolu : aucune température réelle n’est aussi basse.",
-      "privacy_note": "Les conversions se font sur cet appareil. Rien de ce que vous saisissez n’est envoyé.",
+      "privacy_note": "Les conversions se font sur cet appareil. Ce que vous saisissez n’est pas envoyé.",
       "opt_fmt": "{name} ({sym})",
       "cat_length": "Longueur",
       "cat_mass": "Poids",
@@ -3315,7 +3315,7 @@
       "capitalize_label": "Majuscule à chaque mot",
       "number_label": "Ajouter un nombre à la fin",
       "attribution": "Mots anglais tirés de la <a href=\"https://www.eff.org/dice\" target=\"_blank\" rel=\"noopener\">Short Wordlist #1 de l’EFF</a> (Electronic Frontier Foundation), sous licence <a href=\"https://creativecommons.org/licenses/by/3.0/us/\" target=\"_blank\" rel=\"noopener\">CC BY 3.0 US</a>.",
-      "privacy_note": "Généré sur cet appareil par le générateur de nombres aléatoires cryptographique de votre navigateur. Seuls vos réglages sont conservés ici ; les mots de passe ne sont jamais enregistrés, journalisés ni envoyés.",
+      "privacy_note": "Généré sur cet appareil par le générateur de nombres aléatoires cryptographique de votre navigateur. Seuls vos réglages sont conservés ici ; les mots de passe ne sont ni enregistrés ni envoyés.",
       "bits_value": "{bits} bits d’entropie",
       "strength_weak": "Faible",
       "strength_fair": "Passable",
@@ -4168,7 +4168,7 @@
         "restore": "Restaurer depuis un fichier de sauvegarde",
         "step": "Étape {n} sur {of}",
         "pass_title": "Choisissez une phrase secrète",
-        "pass_body": "Vous la saisirez pour déverrouiller Finances. Elle ne quitte jamais cet appareil, et Mentria ne peut pas la réinitialiser.",
+        "pass_body": "Vous la saisirez pour déverrouiller Finances. Elle n'est pas envoyée à Mentria, qui ne peut donc pas la réinitialiser.",
         "pass_label": "Phrase secrète",
         "pass_ph": "Au moins 12 caractères",
         "pass_again": "Saisissez-la à nouveau",
@@ -4944,7 +4944,7 @@
         "into": "Importer dans",
         "drop": "Choisissez ou déposez un fichier de relevé",
         "formats": "CSV, OFX, QFX, QIF ou CAMT.053 de votre banque ou courtier",
-        "privacy": "Le fichier est lu dans ce navigateur et n'est jamais envoyé. Finances garde les opérations, pas le fichier.",
+        "privacy": "Le fichier est lu dans ce navigateur et n'est pas envoyé. Finances garde les opérations, pas le fichier.",
         "too_big": "Ce fichier dépasse 12 Mo. Exportez une période plus courte.",
         "mapping": "Colonnes",
         "preset_used": "Format enregistré",
@@ -6675,7 +6675,7 @@
     "device_files_b": "Les fichiers que vous ouvrez.",
     "device_files": "Photos, vidéos, musique, PDF et documents sont lus dans la page. Les outils qui modifient un fichier vous en donnent une nouvelle copie à enregistrer, sans le mettre en ligne.",
     "device_sensors_b": "Caméra, micro, mouvement et position.",
-    "device_sensors": "Les outils pour téléphone les lisent dans la page pendant que vous les utilisez, et les mesures ne sont envoyées nulle part.",
+    "device_sensors": "Les outils pour téléphone les lisent dans la page pendant que vous les utilisez, et les mesures ne sont pas envoyées à un serveur.",
     "device_saved_b": "Ce que vous enregistrez.",
     "device_saved": "Notes, réglages, progression d’apprentissage, packs importés, extensions que vous ajoutez, sauvegardes de jeux et votre identité Mentria restent dans le stockage de ce navigateur. Effacer les données du site les supprime.",
     "device_backup_b": "Sauvegardes.",

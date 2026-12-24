@@ -42,7 +42,6 @@
     const mine = new Set(cells.map((c) => c.y * 100 + c.x));
     const under = cells.filter((c) => !rows.includes(c.y) && !mine.has((c.y + 1) * 100 + c.x) && (c.y + 1 >= HIGH || taken.has((c.y + 1) * 100 + c.x)));
     const tone = TONES[kind];
-    const { ratio } = well;
     const dust = [];
     if (force && under.length && !calm.matches) {
       const rnd = random(cells[0].x * 31 + cells[0].y * 7 + kind);
@@ -55,9 +54,9 @@
         dust.push({ x: c.x + (side < 0 ? 0.04 : 0.96), y: c.y + 0.95, dx: side * lerp(0.25, 1.05, rnd()) * force, dy: -lerp(0.04, 0.34, rnd()), life: lerp(170, 300, rnd()), s: lerp(0.06, 0.11, rnd()) });
       }
     }
-    const { px, pad } = well;
     return well.run(DUR.lock + 60, {
       over: (g, t) => {
+        const { px, pad, ratio } = well;
         const p = soft(span(t, 0, DUR.lock));
         g.globalAlpha = 1 - p;
         for (const c of form) well.tiles.put(g, 'live', c, pad + c.x * px, pad + c.y * px);
@@ -89,7 +88,6 @@
     const { rows, before, falls } = report;
     const n = rows.length;
     const big = n >= 4;
-    const { px, pad, tiles } = well;
     const full = cellsOf(before).filter((c) => rows.includes(c.y));
     const shift = new Map(falls.map((f) => [f.from + f.by, f.by]));
     const after = cellsOf(grid);
@@ -99,6 +97,7 @@
       well.setStack(grid);
       points(well, text, ox, rows);
       await well.run(QUICK, { over: (g, t) => {
+        const { px, pad, tiles } = well;
         g.globalAlpha = 1 - soft(t / QUICK);
         for (const c of full) tiles.put(g, 'lit', c, pad + c.x * px, pad + c.y * px);
       } }).done;
@@ -123,6 +122,7 @@
     points(well, text, ox, rows);
     const track = well.run(len, {});
     well.painter = (g) => {
+      const { px, pad, tiles } = well;
       const t = track.t;
       for (const c of after) {
         const by = shift.get(c.y) || 0;
@@ -151,7 +151,6 @@
   }
 
   function shatter(well, cells, ox, charge, big, rows) {
-    const { px, pad } = well;
     const rnd = random(cells.length * 13 + Math.round(ox * 2));
     const bits = [];
     const cy = (Math.min(...rows) + Math.max(...rows) + 1) / 2;
@@ -188,6 +187,7 @@
     const origin = cells[0] ? TONES[cells.find((c) => c.wait === Math.min(...cells.map((q) => q.wait))).kind] : PALE;
     well.run(len, {
       over: (g, t) => {
+        const { px, pad } = well;
         for (const c of cells) {
           const p = (t - c.wait - charge * 0.5) / 300;
           const a = bell(p);
@@ -222,29 +222,28 @@
 
   function points(well, text, ox, rows) {
     if (!text) return;
-    const { px, pad } = well;
     const big = rows.length >= 4;
     const tall = big ? 1.15 : 0.78;
-    const font = `600 ${Math.round(px * tall)}px ${FONT}`;
     const half = Math.min(SIZE / 2, text.length * tall * 0.31 + 0.3);
-    const x = pad + clamp(ox, half, SIZE - half) * px;
-    const y = pad + (Math.min(...rows) + rows.length / 2) * px;
     const len = big ? 1250 : 700;
     well.run(len, {
       above: (g, t) => {
+        const { px, pad } = well;
         const a = soft(span(t, 90, 230)) * (1 - soft(span(t, len - 380, len)));
         if (a <= 0) return;
-        g.font = font;
+        const lift = calm.matches ? 0 : out(span(t, 60, len)) * 0.7;
+        const x = pad + clamp(ox, half, SIZE - half) * px;
+        const y = pad + (Math.min(...rows) + rows.length / 2 - lift) * px;
+        g.font = `600 ${Math.round(px * tall)}px ${FONT}`;
         g.textAlign = 'center';
         g.textBaseline = 'middle';
         g.globalAlpha = a;
-        const lift = calm.matches ? 0 : out(span(t, 60, len)) * 0.7 * px;
         g.lineWidth = px * 0.2;
         g.lineJoin = 'round';
         g.strokeStyle = 'rgba(7, 9, 11, 0.85)';
-        g.strokeText(text, x, y - lift);
+        g.strokeText(text, x, y);
         g.fillStyle = css(PALE);
-        g.fillText(text, x, y - lift);
+        g.fillText(text, x, y);
       }
     });
   }
@@ -253,21 +252,19 @@
     well.warned = 1;
     well.toEdges(SHUT, 380);
     const len = calm.matches ? 420 : DUR.warn;
-    const { px, pad, ratio } = well;
-    const cx = pad + px * SIZE / 2;
-    const cy = pad + px * (MOUTH + SIZE * 0.3);
-    const shade = well.g.createRadialGradient(0, 0, 0, 0, 0, px * 3.4);
-    [[0, 0.82], [0.55, 0.62], [1, 0]].forEach(([at, a]) => shade.addColorStop(at, `rgba(7, 9, 11, ${a})`));
     well.run(len + 200, {
       over: (g, t) => {
         const a = soft(span(t, 40, 200)) * (1 - soft(span(t, len, len + 200)));
         if (a <= 0) return;
+        const { px, pad, ratio } = well;
+        const shade = g.createRadialGradient(0, 0, 0, 0, 0, px * 3.4);
+        [[0, 0.82], [0.55, 0.62], [1, 0]].forEach(([at, dark]) => shade.addColorStop(at, `rgba(7, 9, 11, ${dark})`));
         const r = px * 1.9;
         const p = calm.matches ? 1 : heavy(span(t, 60, len - 40));
         const from = -Math.PI * 0.86;
         const to = from + Math.PI * 1.45 * lerp(0.35, 1, p);
         g.save();
-        g.translate(cx, cy);
+        g.translate(pad + px * SIZE / 2, pad + px * (MOUTH + SIZE * 0.3));
         g.lineCap = 'round';
         g.lineJoin = 'round';
         g.globalAlpha = a;
@@ -293,7 +290,6 @@
   }
 
   async function turn(well, report, hue) {
-    const { px, pad, tiles } = well;
     const before = cellsOf(report.before);
     const grid = report.settled;
     const after = cellsOf(grid);
@@ -313,6 +309,7 @@
       const track = well.run(QUICK * 1.4, {
         tick: (t) => { well.hue = mix(was, hue, t / (QUICK * 1.4)); },
         over: (g, t) => {
+          const { px, pad, tiles } = well;
           const p = soft(t / (QUICK * 1.4));
           g.globalAlpha = 1 - p;
           for (const c of before) tiles.put(g, 'rest', c, pad + c.x * px, pad + c.y * px);
@@ -355,6 +352,7 @@
         g.drawImage(well.baked(), 0, 0);
         return;
       }
+      const { px, pad, tiles } = well;
       const u = track.t - settle;
       for (const c of after) {
         const gone = Math.min(c.by, 0.5 * PULL * u * u);
@@ -379,14 +377,13 @@
   }
 
   function level(well, hue, label) {
-    const { px, pad } = well;
     const was = well.hue.slice();
     const len = DUR.level;
     const mid = (SIZE - 1) / 2;
-    const font = `600 ${Math.round(px * 1.2)}px ${FONT}`;
     return well.run(len, {
       tick: (t) => { well.hue = mix(was, hue, soft(span(t, 0, 420))); },
       under: (g, t) => {
+        const { px, pad } = well;
         if (!calm.matches) {
           g.fillStyle = css(hue);
           const inset = px * 0.09;
@@ -403,7 +400,7 @@
         const a = soft(span(t, 60, 240)) * (1 - soft(span(t, len - 330, len)));
         if (a > 0 && label) {
           g.globalAlpha = a;
-          g.font = font;
+          g.font = `600 ${Math.round(px * 1.2)}px ${FONT}`;
           g.textAlign = 'center';
           g.textBaseline = 'middle';
           g.fillStyle = css(mix(hue, PALE, 0.55));
@@ -415,7 +412,6 @@
   }
 
   async function lights(well) {
-    const { px, pad, tiles } = well;
     const list = well.cells.slice();
     const top = Math.min(HIGH, ...list.map((c) => c.y));
     const step = calm.matches ? 0 : 52;
@@ -423,6 +419,7 @@
     const len = (HIGH - top) * step + one;
     const track = well.run(len, { tick: (t) => { well.dim = soft(t / len); } });
     well.painter = (g) => {
+      const { px, pad, tiles } = well;
       for (const c of list) {
         const u = track.t - (c.y - top) * step;
         const p = soft(span(u, 40, one));

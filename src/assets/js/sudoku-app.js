@@ -11,7 +11,7 @@
   const params = new URLSearchParams(location.search);
   const filming = params.get('replay') === 'solve';
   const coarse = window.matchMedia('(pointer: coarse)');
-  const slim = window.matchMedia('(max-width: 800px)');
+  const slim = window.matchMedia('(max-width: 800px), (max-width: 1100px) and (orientation: portrait)');
   const low = window.matchMedia('(max-height: 500px) and (pointer: coarse) and (min-width: 560px)');
   const HOLD = 420;
   const DEEP = 60;
@@ -640,9 +640,9 @@
     const row = (name) => app.querySelector(`.sk-${name}`).offsetHeight;
     let room;
     if (low.matches) room = Math.min(tall - padY, wide - 300);
-    else if (slim.matches) room = Math.min(wide - 14, tall - parseFloat(css.paddingTop) - 12 - ['tabs', 'reads', 'say', 'acts', 'keys'].reduce((sum, name) => sum + row(name), 0));
+    else if (slim.matches) room = Math.min(wide - 14, tall - parseFloat(css.paddingTop) - 12 - ['tabs', 'reads', 'say', 'acts', 'keys', ...(wide > 600 ? ['show'] : [])].reduce((sum, name) => sum + row(name), 0));
     else room = Math.min(wide - 376, Math.max(396, tall - padY - row('tabs') - parseFloat(css.rowGap) - 4));
-    board.size(Math.floor(Fx.clamp(room / 9, 28, 76)));
+    board.size(Math.floor(Fx.clamp(room / 9, 28, 84)));
   }
 
   function wire() {

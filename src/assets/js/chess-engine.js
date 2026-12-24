@@ -1,6 +1,3 @@
-/* chess-engine.js — rules + search worker source. Classic script: globals shared with chess-app.js. */
-// Board: 0..63, a8=0, h1=63. Pieces: lowercase=black, uppercase=white. " "=empty.
-
 const FILES = "abcdefgh";
 const PIECE_GLYPH = { K:'♔', Q:'♕', R:'♖', B:'♗', N:'♘', P:'♙', k:'♚', q:'♛', r:'♜', b:'♝', n:'♞', p:'♟' };
 

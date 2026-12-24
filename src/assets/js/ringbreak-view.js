@@ -66,6 +66,11 @@
       this.arcDim = 1;
     }
 
+    reset() {
+      Object.assign(this, { word: null, next: null, after: false, hub: 0, arcDim: 1, lamps: [1, 1, 1] });
+      this.marks.clear();
+    }
+
     size(w, h, thumb) {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       if (!w || !h || (w === this.w && h === this.h && dpr === this.dpr && thumb === this.thumb)) return false;

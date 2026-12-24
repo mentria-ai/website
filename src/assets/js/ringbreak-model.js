@@ -167,6 +167,14 @@
       });
       this.say('score', { score: this.score });
       this.say('lives', { lives: this.lives });
+      if (save.balls) {
+        this.balls = save.balls.map(([x, y, dx, dy, rally]) => ({ x, y, dx, dy, rally, hold: 0, stuck: false, age: 1, id: ++this.id }));
+        this.wide = save.wide;
+        this.arc.a = save.arc;
+        this.arc.half = this.wantHalf();
+        this.spin = 1;
+        this.enter('play');
+      }
       return true;
     }
 
@@ -564,32 +572,46 @@
 
   const MOST = 999;
 
+  const round = (v, k) => Math.round(v * k) / k;
+
   function pack(world, fresh) {
     if (world.phase === 'idle' || world.phase === 'over') return null;
-    const next = world.phase === 'clear' || !world.left();
-    const save = { v: 1, level: world.level + (next ? 1 : 0), score: world.score, lives: world.lives, fresh: !!fresh };
-    if (next) return save;
-    save.hp = world.rings.map((ring) => ring.bricks.map((b) => (b.max ? b.hp : '.')).join(''));
-    save.a = world.rings.map((ring) => Math.round(ring.a * 1e4) / 1e4);
+    let from = world;
+    if (world.phase === 'clear' || !world.left()) {
+      from = new World();
+      from.load(world.level + 1);
+    }
+    const save = {
+      v: 1, level: from.level, score: world.score, lives: world.lives, fresh: !!fresh,
+      hp: from.rings.map((ring) => ring.bricks.map((b) => (b.max ? b.hp : '.')).join('')),
+      a: from.rings.map((ring) => round(ring.a, 1e4))
+    };
+    if (world.phase !== 'play') return save;
+    save.balls = world.balls.map((b) => [round(b.x, 1e4), round(b.y, 1e4), round(b.dx, 1e6), round(b.dy, 1e6), round(b.rally, 1e4)]);
+    save.wide = round(Math.max(0, world.wide), 1e3);
+    save.arc = round(world.arc.a, 1e4);
     return save;
   }
 
+  const whole = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+  const within = (v, a, b) => Number.isFinite(v) && v >= a && v <= b;
+  const flies = (b) => Array.isArray(b) && b.length === 5 && b.every(Number.isFinite)
+    && Math.hypot(b[0], b[1]) <= SIZE.face + SIZE.late + 1 && Math.abs(Math.hypot(b[2], b[3]) - 1) < 1e-3 && within(b[4], 1, RULE.rallyTop);
+
   function unpack(raw) {
-    const whole = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
     if (!raw || typeof raw !== 'object' || raw.v !== 1) return null;
     if (!whole(raw.level, 1, MOST) || !whole(raw.score, 0, 1e9) || !whole(raw.lives, 1, RULE.lives)) return null;
-    const save = { v: 1, level: raw.level, score: raw.score, lives: raw.lives, fresh: raw.fresh === true };
-    if (raw.hp === undefined && raw.a === undefined) return save;
-    const { hp, a } = raw;
+    const { hp, a, balls, wide, arc } = raw;
     const world = new World();
     world.load(raw.level);
     const { rings } = world;
     if (!Array.isArray(hp) || !Array.isArray(a) || hp.length !== rings.length || a.length !== rings.length || !a.every(Number.isFinite)) return null;
     const fits = rings.every((ring, k) => typeof hp[k] === 'string' && hp[k].length === ring.n && ring.bricks.every((b, i) => (b.max ? whole(Number(hp[k][i]), 0, b.max) && hp[k][i] !== '.' : hp[k][i] === '.')));
     if (!fits || !hp.some((row) => /[1-9]/.test(row))) return null;
-    save.hp = [...hp];
-    save.a = [...a];
-    return save;
+    const save = { v: 1, level: raw.level, score: raw.score, lives: raw.lives, fresh: raw.fresh === true, hp: [...hp], a: [...a] };
+    if (balls === undefined) return save;
+    if (!Array.isArray(balls) || !whole(balls.length, 1, RULE.balls) || !balls.every(flies) || !within(wide, 0, RULE.wideFor) || !Number.isFinite(arc)) return null;
+    return { ...save, balls: balls.map((b) => [...b]), wide, arc };
   }
 
   window.RingModel = { World, SIZE, RULE, TIME, LEVELS, TAU, RAD, clamp, mod, wrap, smooth, random, speedAt, arcAt, tickOn, pack, unpack };

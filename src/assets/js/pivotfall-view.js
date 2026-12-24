@@ -57,6 +57,7 @@
   const SLIP = 11;
   const TAP = 320;
   const FLICK = { speed: 0.55, least: 26, look: 90 };
+  const YOUNG = 160;
 
   class Reader {
     constructor({ step, act, piece }) {
@@ -65,6 +66,15 @@
     }
     down(key, x, y, t) {
       this.fingers.set(key, { x, y, x0: x, y0: y, at: t, id: this.piece(), moved: false, trail: [{ x, y, t }] });
+    }
+    adopt(f, id, x, y, t) {
+      f.id = id;
+      f.x = x;
+      f.y = y;
+      if (t - f.at <= YOUNG) return;
+      f.x0 = x;
+      f.y0 = y;
+      f.trail = [{ x, y, t }];
     }
     move(key, x, y, t) {
       const f = this.fingers.get(key);
@@ -78,6 +88,7 @@
         f.y = y;
         return;
       }
+      if (!f.id) this.adopt(f, id, x, y, t);
       const wide = Math.max(20, this.step() * 0.88);
       const tall = Math.max(20, this.step() * 0.9);
       let dx = x - f.x;
@@ -104,6 +115,8 @@
       const f = this.fingers.get(key);
       if (!f) return;
       this.fingers.delete(key);
+      const id = this.piece();
+      if (!f.id && id) this.adopt(f, id, x, y, t);
       if (!f.moved && t - f.at < TAP) {
         this.act('spin');
         return;
@@ -112,7 +125,7 @@
       const time = Math.max(8, t - a.t);
       const vy = (y - a.y) / time;
       const vx = Math.abs(x - a.x) / time;
-      if (vy > FLICK.speed && vy > vx * 1.5 && y - f.y0 > FLICK.least && this.piece() && this.piece() === f.id) this.act('drop');
+      if (vy > FLICK.speed && vy > vx * 1.5 && y - f.y0 > FLICK.least && id === f.id) this.act('drop');
     }
     cancel(key) {
       this.fingers.delete(key);

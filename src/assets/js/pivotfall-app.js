@@ -40,6 +40,7 @@
   let paused = false;
   let turning = false;
   let stalled = false;
+  let slamming = false;
   let run = 0;
   let grace = 0;
   let clock = 0;
@@ -245,6 +246,7 @@
     const mine = run;
     const rows = game.depth();
     phase = 'busy';
+    slamming = true;
     game.piece = { ...game.piece, y: game.piece.y + rows };
     game.score += rows * 2;
     paintScore();
@@ -262,6 +264,7 @@
   async function land(force) {
     const mine = run;
     phase = 'busy';
+    slamming = false;
     const { kind } = game.piece;
     const cells = game.lock();
     well.setPiece(null);
@@ -272,6 +275,7 @@
     else save();
     Fx.lock(well, cells, kind, force, report ? report.rows : []);
     if (report) {
+      waiting.splice(0, waiting.length, ...waiting.filter((w) => w.name !== 'drop'));
       hud();
       buzz(report.rows.length);
       if (report.rows.length > 1) say(fill(T.a11y_lines, report.rows.length));
@@ -360,6 +364,7 @@
     paused = false;
     turning = false;
     stalled = false;
+    slamming = false;
     record = false;
     grace = 0;
     waiting.length = 0;
@@ -500,9 +505,14 @@
     raf = requestAnimationFrame(tick);
   }
 
+  function touch(name) {
+    if (name !== 'drop' || phase !== 'busy') return act(name);
+    if (slamming && !paused) waiting.push({ name, at: clock });
+    return false;
+  }
   const reader = new Reader({
     step: () => well.cell || 24,
-    act,
+    act: touch,
     piece: () => (phase === 'fall' && !paused ? game.piece.id : 0)
   });
 

@@ -987,16 +987,20 @@
   function follow() {
     var moved = window.MENTRIA_MOVED || {}, olds = Object.keys(moved), usage = null, changed = false;
     if (!S || !olds.length) return;
+    function rename(from, to, value) {
+      var meta = S.getMeta('ui', from);
+      S.set('ui', to, value, { mtime: (meta ? meta.mtime : 0) + 1 });
+    }
     ['pinned_tools', 'added_tools', 'removed_tools'].forEach(function (key) {
       var list = arr(key);
       if (!list.some(function (s) { return olds.indexOf(s) !== -1; })) return;
-      put(key, list.map(function (s) { return olds.indexOf(s) !== -1 ? moved[s] : s; }).filter(function (s, i, all) { return all.indexOf(s) === i; }));
+      rename(key, key, list.map(function (s) { return olds.indexOf(s) !== -1 ? moved[s] : s; }).filter(function (s, i, all) { return all.indexOf(s) === i; }));
     });
     try { usage = JSON.parse(localStorage.getItem('mentria_tool_usage')); } catch (_) {}
     olds.forEach(function (old) {
       var to = moved[old], full = S.get('ui', 'fullscreen.' + old);
       if (full !== null) {
-        if (S.get('ui', 'fullscreen.' + to) === null) S.set('ui', 'fullscreen.' + to, full);
+        if (S.get('ui', 'fullscreen.' + to) === null) rename('fullscreen.' + old, 'fullscreen.' + to, full);
         S.remove('ui', 'fullscreen.' + old);
       }
       if (!usage || !usage[old]) return;

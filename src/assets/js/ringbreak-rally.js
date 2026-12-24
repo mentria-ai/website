@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const { SIZE, RULE, RAD, TAU, wrap, clamp, random } = window.RingModel;
+  const { SIZE, RULE, RAD, wrap, clamp, random } = window.RingModel;
   const STEP = 1 / 480;
   const PICK = 1888;
   const LEVELS = [{ rings: [
@@ -84,5 +84,5 @@
     }
   }
 
-  window.RingRally = { LEVELS, STEP, PICK, Pilot, TAU };
+  window.RingRally = { LEVELS, STEP, Pilot };
 })();

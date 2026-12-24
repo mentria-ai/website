@@ -26,7 +26,7 @@
   const pips = new Marks($('pips'), LIMIT);
 
   const S = {
-    level: 'medium', show: 'live', mode: 'number', lost: 0, hints: HINTS, free: false, undo: [],
+    level: 'medium', show: 'live', mode: 'number', lost: 0, hints: HINTS, free: false, carried: false, undo: [],
     spent: 0, from: 0, running: false, started: false, over: null, paused: false, waiting: true,
     epoch: 0, method: '', padOpen: false, padAt: 0, result: null
   };
@@ -271,7 +271,7 @@
     finish('won');
     const seconds = Math.floor(S.spent);
     const record = filming ? null : best(S.level);
-    const fresh = !filming && !S.free && (record === null || seconds < record);
+    const fresh = !filming && !S.free && !S.carried && (record === null || seconds < record);
     if (fresh) storeSet('games', Model.bestKey(S.level), seconds);
     storeRemove('games', 'sudoku');
     S.result = { seconds, record: fresh ? seconds : record, fresh };
@@ -306,7 +306,7 @@
     const time = Model.fmtTime(seconds);
     const used = [[T.mistakes, lost], [T.hints_used, HINTS - S.hints]];
     if (fresh) return [[T.new_best, time, 'is-new'], ...used];
-    if (S.free || record === null) return [[T.time, time], ...used];
+    if (S.free || S.carried || record === null) return [[T.time, time], ...used];
     return [[T.time, time], [T.best, Model.fmtTime(record)], used[0]];
   }
   function showCard() {
@@ -320,7 +320,7 @@
       row.append(Object.assign(document.createElement('dt'), { textContent: name }), Object.assign(document.createElement('dd'), { textContent: value }));
       return row;
     }));
-    const text = won ? (S.free ? T.free_note : '') : T.lost_text;
+    const text = !won ? T.lost_text : S.free ? T.free_note : S.carried ? T.carried_note : '';
     $('card-text').hidden = !text;
     write('card-text', text);
     $('card-go').hidden = won;
@@ -366,7 +366,7 @@
   }
 
   function begin(made) {
-    Object.assign(S, { lost: 0, hints: HINTS, free: false, undo: [], spent: 0, running: false, started: false, over: null, paused: false, waiting: false, padOpen: false, result: null });
+    Object.assign(S, { lost: 0, hints: HINTS, free: false, carried: false, undo: [], spent: 0, running: false, started: false, over: null, paused: false, waiting: false, padOpen: false, result: null });
     app.classList.remove('is-busy');
     hideCard();
     pips.set(0);
@@ -794,7 +794,7 @@
     if (Model.SHOWS.includes(show) && !filming) S.show = show;
     S.method = storeGet('games', 'sudoku_last_input') || '';
     const kept = filming ? null : savedGame();
-    if (kept) Object.assign(S, { level: kept.level, show: kept.show, mode: kept.mode, lost: kept.lost, hints: kept.hints, free: kept.free, spent: kept.seconds, started: kept.seconds > 0 || kept.paused, paused: kept.paused, waiting: false });
+    if (kept) Object.assign(S, { level: kept.level, show: kept.show, mode: kept.mode, lost: kept.lost, hints: kept.hints, free: kept.free, carried: Maker.grade(kept.g.puzzle).level !== kept.level, spent: kept.seconds, started: kept.seconds > 0 || kept.paused, paused: kept.paused, waiting: false });
     board.show = S.show;
     const blank = new Array(81).fill(0);
     board.load(kept ? kept.g : Model.create({ puzzle: blank, solution: blank }));

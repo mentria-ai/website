@@ -1866,6 +1866,7 @@
       "new_best": "New best",
       "hints_used": "Hints",
       "free_note": "You kept going after three mistakes, so this puzzle sets no best time.",
+      "carried_note": "This puzzle is from before the levels changed, so it sets no best time.",
       "lost_title": "Three mistakes",
       "lost_text": "You can keep going with no limit, but this puzzle will not set a best time.",
       "keep_going": "Keep going",

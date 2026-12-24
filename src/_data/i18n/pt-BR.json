@@ -1866,6 +1866,7 @@
       "new_best": "Novo recorde",
       "hints_used": "Dicas",
       "free_note": "Você continuou depois de três erros, então este sudoku não conta para o melhor tempo.",
+      "carried_note": "Este sudoku é de antes da mudança dos níveis, então não conta para o melhor tempo.",
       "lost_title": "Três erros",
       "lost_text": "Você pode continuar sem limite, mas este sudoku não contará para o melhor tempo.",
       "keep_going": "Continuar",

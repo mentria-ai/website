@@ -154,7 +154,7 @@
       this.tracks = new Set();
       this.piece = null;
       this.ghost = -1;
-      this.guide = true;
+      this.guide = false;
       this.tw = { x: null, y: null, a: null, in: null };
       this.pose = { a: 0, s: 1 };
       this.hue = HUES[0].slice();

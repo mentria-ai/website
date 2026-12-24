@@ -806,7 +806,7 @@
   function boot() {
     method = storeGet('tools', METHOD) || '';
     readBest();
-    setGuide(storeGet('tools', GUIDE) !== false, true);
+    setGuide(!filming && storeGet('tools', GUIDE) === true, true);
     well.reset(game.grid);
     well.look(hueOf(1));
     fit();

@@ -589,6 +589,7 @@ async function loadModelFor(engineFactory, opts) {
   }
 
   let stopReject = null;
+  let peers = null;
   const stopSignal = new Promise((_, rej) => { stopReject = rej; });
   stopSignal.catch(() => {});
   let release = () => {};
@@ -597,6 +598,7 @@ async function loadModelFor(engineFactory, opts) {
     stop: () => {
       stopped = true;
       Tiers.holdDownloads();
+      if (peers) peers.stopPrefetch();
       try { lastEngine && lastEngine.terminate && lastEngine.terminate(); } catch (_) {}
       stopReject(new Error('stopped'));
     }
@@ -609,6 +611,8 @@ async function loadModelFor(engineFactory, opts) {
   requestPersistentStorage();
   try {
     const P2P = await import('/assets/js/mentria-p2p-models.js');
+    peers = P2P;
+    if (stopped) throw new Error('stopped');
     await Promise.race([
       P2P.prefetchTier(Tiers, candidate, { vision, onStatus: (st) => { if (gateStrip) gateStrip.onProgress({ stage: 'download', progress: st.progress || 0, downSpeed: st.downSpeed }); } }),
       new Promise((r) => setTimeout(r, 480000)),

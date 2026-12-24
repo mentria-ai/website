@@ -16,6 +16,15 @@ const STALL_MS = 45000;
 let client = null;
 let manifestPromise = null;
 const active = new Map();
+let fetching = null;
+let halted = false;
+
+export function stopPrefetch() {
+  halted = true;
+  const torrent = fetching;
+  fetching = null;
+  if (torrent) { try { torrent.destroy(); } catch (_) {} }
+}
 
 function loadManifest() {
   if (!manifestPromise) {
@@ -140,12 +149,15 @@ export function ensureShardViaP2P(url, onStatus) {
     if (!canTorrent(entry.bytes)) return { skipped: 'gated' };
     if (await shardCached(url)) return { skipped: 'cached' };
     const torrent = await addTorrent(entry.torrent, peersEnabled());
+    if (halted) { try { torrent.destroy(); } catch (_) {} return { skipped: 'stopped' }; }
+    fetching = torrent;
     let lastBytes = 0;
     let lastMove = Date.now();
     const finished = new Promise((resolve, reject) => {
       if (torrent.done) resolve();
       torrent.on('done', resolve);
       torrent.on('error', reject);
+      torrent.on('close', () => reject(new Error('closed')));
       const iv = setInterval(() => {
         if (torrent.downloaded > lastBytes) { lastBytes = torrent.downloaded; lastMove = Date.now(); }
         else if (Date.now() - lastMove > STALL_MS) { clearInterval(iv); reject(new Error('stalled')); return; }
@@ -157,6 +169,8 @@ export function ensureShardViaP2P(url, onStatus) {
     catch (err) {
       try { torrent.destroy(); } catch (_) {}
       return { skipped: 'stalled' };
+    } finally {
+      if (fetching === torrent) fetching = null;
     }
     const bytes = torrent.files[0].length;
     try {
@@ -193,7 +207,9 @@ async function fetchTier(Tiers, tierId, opts) {
   const files = t.shards.slice();
   if (o.vision && t.visionShards) files.push(...t.visionShards);
   const out = [];
+  halted = false;
   for (const shard of files) {
+    if (halted) break;
     out.push(await ensureShardViaP2P(base + shard, o.onStatus));
   }
   return { base, results: out };

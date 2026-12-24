@@ -215,7 +215,7 @@
   }
 
   function remember() {
-    S.undo.push({ g: Model.copy(board.state), sel: board.sel, lost: S.lost, hints: S.hints });
+    S.undo.push({ g: Model.copy(board.state), sel: board.sel });
     if (S.undo.length > DEEP) S.undo.shift();
   }
 
@@ -439,11 +439,6 @@
     board.sel = was.sel;
     board.act((g) => { Object.assign(g, { val: was.g.val, note: was.g.note, hint: was.g.hint, flag: was.g.flag }); }, { quiet: true });
     board.moveRing(was.sel);
-    if (was.lost !== S.lost) {
-      S.lost = was.lost;
-      pips.set(S.lost);
-    }
-    S.hints = was.hints;
     rest();
     tell(T.a11y_undo);
     settle();

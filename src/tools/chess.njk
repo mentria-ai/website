@@ -321,8 +321,9 @@ localeReload: true
   .ch-bar.is-turn .pb-name { color: var(--term-fg-strong); }
   .pb-state { flex: none; font-size: 0.72rem; }
   .ch-bar.is-check .pb-state { color: var(--syn-pink); }
-  .pb-captured { display: flex; justify-content: flex-end; min-width: 0; margin-left: auto; }
-  .pb-captured span { flex: none; width: 22px; height: 22px; margin-left: -8px; }
+  .pb-captured { flex: none; display: flex; margin-left: auto; }
+  .pb-captured span { flex: none; width: 22px; height: 22px; }
+  .pb-captured span + span { margin-left: -8px; }
   .pb-captured span.is-new { animation: ch-in 210ms var(--ease-in-out); }
   .pb-lead { flex: none; font-weight: 500; font-size: 0.78rem; color: var(--term-fg); }
   .pb-lead:empty { display: none; }
@@ -421,6 +422,7 @@ localeReload: true
   html.is-fullscreen-tool .ch-grid { --b: clamp(320px, min(100cqw - 48px - var(--side) - 28px - 40px, 100svh - 250px), 1000px); --side: clamp(260px, 24cqw, 340px); }
 
   @media (max-width: 960px) {
+    .pb-captured.is-many span + span { margin-left: -13px; }
     .ch-acts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; }
     .ch-acts button { flex-direction: column; justify-content: center; gap: 2px; min-width: 0; height: 54px; padding: 0; font-size: 0.68rem; line-height: 1.15; white-space: normal; text-align: center; }
   }

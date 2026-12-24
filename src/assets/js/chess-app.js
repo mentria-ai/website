@@ -301,6 +301,7 @@
       if (pile.dataset.key === key) continue;
       const mark = fresh ? taken[color].lastIndexOf(fresh) : -1;
       pile.dataset.key = key;
+      pile.classList.toggle('is-many', taken[color].length > 8);
       pile.innerHTML = taken[color].map((p, i) => `<span${i === mark ? ' class="is-new"' : ''}>${Art.svg(p)}</span>`).join('');
     }
   }
@@ -873,6 +874,7 @@
     const [title, why] = endText(State.over);
     $('end-title').textContent = title;
     $('end-reason').textContent = why;
+    if (phone.matches) { openSheet(false); openSettings(false); }
     if (card.hidden) endReturn = document.activeElement;
     card.hidden = false;
     card.focus({ preventScroll: true });

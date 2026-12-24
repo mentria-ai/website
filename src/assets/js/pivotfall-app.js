@@ -146,12 +146,14 @@
     paintAhead();
   }
 
-  const paintScore = () => put('s-score', num(game.score));
+  function paintScore() {
+    put('s-score', num(game.score));
+    put('s-best', num(Math.max(best, game.score)));
+  }
 
   function hud() {
     paintScore();
     put('s-lines', num(game.lines));
-    put('s-best', num(Math.max(best, game.score)));
     if (put('s-level', String(game.level)) && !calm.matches && running()) {
       $('s-level').animate([{ opacity: 0, transform: 'translateY(55%)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(0.18, 0.75, 0.3, 1)' });
     }
@@ -523,33 +525,39 @@
   const MOVES = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowDown: 'down', KeyS: 'down' };
   const ACTS = { ArrowUp: 'spin', KeyX: 'spin', KeyW: 'spin', KeyZ: 'back', Space: 'drop', KeyC: 'hold', ShiftLeft: 'hold', ShiftRight: 'hold' };
 
+  const nameOf = (e) => (/^[a-z]$/i.test(e.key) ? `Key${e.key.toUpperCase()}` : e.code);
+  function inSight() {
+    const box = canvas.getBoundingClientRect();
+    return box.bottom > box.height * 0.35 && box.top < window.innerHeight * 0.65;
+  }
   const tabbing = () => Boolean(window.MentriaUI && typeof window.MentriaUI.tabFocused === 'function' && window.MentriaUI.tabFocused());
 
   function onKey(e) {
-    if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey || blocked() || helpOpen()) return;
+    if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey || blocked() || helpOpen() || !inSight()) return;
+    const code = nameOf(e);
     const at = e.target.closest ? e.target : document.body;
     if (at.closest('input, textarea, select, [contenteditable="true"]')) return;
-    const enters = e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter';
+    const enters = code === 'Space' || code === 'Enter' || code === 'NumpadEnter';
     const inCard = at.closest('.pf-card');
     if (enters && at.closest('button, a[href], summary') && (tabbing() || (inCard && phase !== 'over'))) return;
-    if (phase === 'over' && (MOVES[e.code] || ACTS[e.code] || enters) && (cards.over.hidden || performance.now() - ended < GUARD)) {
+    if (phase === 'over' && (MOVES[code] || ACTS[code] || enters || code === 'KeyR') && (cards.over.hidden || performance.now() - ended < GUARD)) {
       e.preventDefault();
       return;
     }
-    if (enters && !running()) {
+    if ((enters || (phase === 'over' && code === 'KeyR')) && !running()) {
       e.preventDefault();
       setMethod('keyboard');
       if (!e.repeat) start();
       return;
     }
     if (!running()) return;
-    if (e.code === 'KeyP' || e.code === 'Escape') {
+    if (code === 'KeyP' || code === 'Escape') {
       e.preventDefault();
       setMethod('keyboard');
       if (!e.repeat) pause(!paused);
       return;
     }
-    if (e.code === 'KeyR') {
+    if (code === 'KeyR') {
       if (!e.repeat) restart();
       return;
     }
@@ -559,17 +567,17 @@
       if (!e.repeat) pause(false);
       return;
     }
-    if (e.code === 'KeyG') {
+    if (code === 'KeyG') {
       if (!e.repeat) setGuide(!well.guide);
       return;
     }
-    const move = MOVES[e.code];
-    const name = ACTS[e.code];
+    const move = MOVES[code];
+    const name = ACTS[code];
     if (!move && !name) return;
     e.preventDefault();
     setMethod('keyboard');
     if (e.repeat) return;
-    if (move) press(move, e.code);
+    if (move) press(move, code);
     else act(name);
   }
 
@@ -660,7 +668,9 @@
     app.addEventListener('click', onTap);
     $('btn-guide').addEventListener('click', () => setGuide(!well.guide));
     document.addEventListener('keydown', onKey);
-    document.addEventListener('keyup', (e) => { if (MOVES[e.code]) release(MOVES[e.code], e.code); });
+    document.addEventListener('keyup', (e) => {
+      for (const code of new Set([nameOf(e), e.code])) if (MOVES[code]) release(MOVES[code], code);
+    });
     window.mentriaPadCapture = true;
     window.addEventListener('mentria:gamepad:direction', onPadDirection);
     window.addEventListener('mentria:gamepad:button', onPadButton);
@@ -675,6 +685,9 @@
       paintMethod();
       if (e.newState === 'open') pause(true);
     });
+    new IntersectionObserver((list) => {
+      if (list[list.length - 1].intersectionRatio < 0.4) pause(true);
+    }, { threshold: [0, 0.4, 0.8] }).observe(canvas);
     let wait = 0;
     const relayout = () => { cancelAnimationFrame(wait); wait = requestAnimationFrame(fit); };
     new ResizeObserver(relayout).observe(app);

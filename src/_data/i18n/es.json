@@ -2303,7 +2303,10 @@
       "unsupported_body": "Un nivel de burbuja necesita un sensor de inclinación y este dispositivo no lo tiene. Escanea el código con el móvil para abrir el nivel allí.",
       "unsupported_qr": "Escanea para abrir el nivel en tu móvil.",
       "insecure_title": "Se necesita una conexión segura",
-      "insecure_body": "Los sensores de movimiento solo funcionan con HTTPS. Abre esta herramienta en el sitio publicado (https://mentria.ai)."
+      "insecure_body": "Los sensores de movimiento solo funcionan con HTTPS. Abre esta herramienta en el sitio publicado (https://mentria.ai).",
+      "wait_title": "Aún no hay lectura de inclinación",
+      "wait_body": "Tu móvil no ha enviado ninguna lectura de inclinación. Comprueba que este sitio puede usar los sensores de movimiento y vuelve a intentarlo. El nivel empieza solo en cuanto llegue una lectura.",
+      "btn_retry": "Reintentar"
     },
     "decibel-meter": {
       "start_title": "Mide el sonido que te rodea",

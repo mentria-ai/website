@@ -2303,7 +2303,10 @@
       "unsupported_body": "Um nível de bolha precisa de sensor de inclinação, e este aparelho não tem. Escaneie o código com o celular para abrir o nível por lá.",
       "unsupported_qr": "Escaneie para abrir o nível no celular.",
       "insecure_title": "Precisa de conexão segura",
-      "insecure_body": "Sensores de movimento só funcionam em HTTPS. Abra esta ferramenta no site publicado (https://mentria.ai)."
+      "insecure_body": "Sensores de movimento só funcionam em HTTPS. Abra esta ferramenta no site publicado (https://mentria.ai).",
+      "wait_title": "Ainda sem leitura de inclinação",
+      "wait_body": "Seu celular ainda não enviou a leitura de inclinação. Confira se este site pode usar os sensores de movimento e tente de novo. O nível começa sozinho assim que chegar uma leitura.",
+      "btn_retry": "Tentar de novo"
     },
     "decibel-meter": {
       "start_title": "Meça o som ao seu redor",

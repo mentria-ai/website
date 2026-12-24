@@ -112,6 +112,12 @@ relatedInFrame: true
     <p class="bl__panel-body">{{ "tool.bubble-level.denied_body" | t }}</p>
   </div>
 
+  <div class="bl__panel" id="bl-wait" role="status" hidden>
+    <h2 class="bl__panel-title bl__panel-title--warn">{{ "tool.bubble-level.wait_title" | t }}</h2>
+    <p class="bl__panel-body">{{ "tool.bubble-level.wait_body" | t }}</p>
+    <button type="button" class="m-btn m-btn--primary m-btn--pill" id="bl-retry">{{ "tool.bubble-level.btn_retry" | t }}</button>
+  </div>
+
   <div class="bl__panel" id="bl-unsupported" hidden>
     <h2 class="bl__panel-title bl__panel-title--warn">{{ "tool.bubble-level.unsupported_title" | t }}</h2>
     <p class="bl__panel-body">{{ "tool.bubble-level.unsupported_body" | t }}</p>
@@ -153,6 +159,7 @@ relatedInFrame: true
   var TO_EDGE = 55;
   var TO_FLAT = 35;
   var SENSOR_TIMEOUT = 1500;
+  var PHONE_TIMEOUT = 4000;
 
   function el(id) { return document.getElementById(id); }
 
@@ -162,6 +169,8 @@ relatedInFrame: true
   var panelDenied = el('bl-denied');
   var panelUnsup = el('bl-unsupported');
   var panelInsec = el('bl-insecure');
+  var panelWait = el('bl-wait');
+  var retryBtn = el('bl-retry');
   var permBtn = el('bl-perm-btn');
   var stage = el('bl-stage');
   var viewFlat = el('bl-view-flat');
@@ -346,7 +355,12 @@ relatedInFrame: true
       gx = a.x; gy = a.y; gz = a.z;
       hasSample = true;
       root.classList.remove('is-waiting');
-      if (watchdog) { clearTimeout(watchdog); watchdog = 0; }
+      unwatch();
+      if (liveEl.hidden) {
+        showPanel(null);
+        startLoop();
+        syncWakeLock();
+      }
       setMode(Math.atan2(Math.hypot(gx, gy), Math.abs(gz)) * TO_DEG > 45 ? 'edge' : 'flat');
       return;
     }
@@ -357,7 +371,7 @@ relatedInFrame: true
 
   function syncWakeLock() {
     if (!('wakeLock' in navigator)) return;
-    if (active && document.visibilityState === 'visible') {
+    if (active && !liveEl.hidden && document.visibilityState === 'visible') {
       if (wakeLock) return;
       navigator.wakeLock.request('screen').then(function (lock) {
         wakeLock = lock;
@@ -409,13 +423,36 @@ relatedInFrame: true
     panelDenied.hidden = name !== 'denied';
     panelUnsup.hidden = name !== 'unsupported';
     panelInsec.hidden = name !== 'insecure';
+    panelWait.hidden = name !== 'wait';
     if (name === 'unsupported') drawQR();
+  }
+
+  function unwatch() {
+    if (!watchdog) return;
+    clearTimeout(watchdog);
+    watchdog = 0;
+  }
+
+  function isPhone() {
+    return (navigator.maxTouchPoints || 0) > 0 && !!window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  }
+
+  function watch() {
+    unwatch();
+    if (!active || hasSample || liveEl.hidden || document.visibilityState !== 'visible') return;
+    watchdog = setTimeout(function () {
+      watchdog = 0;
+      if (hasSample) return;
+      stopLoop();
+      showPanel(isPhone() ? 'wait' : 'unsupported');
+      syncWakeLock();
+    }, isPhone() ? PHONE_TIMEOUT : SENSOR_TIMEOUT);
   }
 
   function stopSensor() {
     active = false;
     window.removeEventListener('devicemotion', onMotion);
-    if (watchdog) { clearTimeout(watchdog); watchdog = 0; }
+    unwatch();
     stopLoop();
     syncWakeLock();
   }
@@ -427,12 +464,16 @@ relatedInFrame: true
     window.addEventListener('devicemotion', onMotion);
     startLoop();
     syncWakeLock();
-    watchdog = setTimeout(function () {
-      watchdog = 0;
-      if (hasSample) return;
-      stopSensor();
-      showPanel('unsupported');
-    }, SENSOR_TIMEOUT);
+    watch();
+  }
+
+  function askSensor() {
+    DeviceMotionEvent.requestPermission().then(function (res) {
+      if (res === 'granted') startSensor();
+      else showPanel('denied');
+    }).catch(function () {
+      showPanel('denied');
+    });
   }
 
   function boot() {
@@ -446,13 +487,12 @@ relatedInFrame: true
     startSensor();
   }
 
-  permBtn.addEventListener('click', function () {
-    DeviceMotionEvent.requestPermission().then(function (res) {
-      if (res === 'granted') startSensor();
-      else showPanel('denied');
-    }).catch(function () {
-      showPanel('denied');
-    });
+  permBtn.addEventListener('click', askSensor);
+
+  retryBtn.addEventListener('click', function () {
+    stopSensor();
+    if (typeof DeviceMotionEvent.requestPermission === 'function') askSensor();
+    else startSensor();
   });
 
   stage.addEventListener('click', function () {
@@ -502,10 +542,12 @@ relatedInFrame: true
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'visible') {
       measureViewport();
-      if (active) startLoop();
+      if (active && !liveEl.hidden) startLoop();
+      watch();
       syncWakeLock();
     } else {
       stopLoop();
+      unwatch();
       syncWakeLock();
     }
   });

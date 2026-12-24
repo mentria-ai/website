@@ -2303,7 +2303,10 @@
       "unsupported_body": "Un niveau à bulle a besoin d'un capteur d'inclinaison, et cet appareil n'en a pas. Scannez le code avec votre téléphone pour y ouvrir le niveau.",
       "unsupported_qr": "Scannez pour ouvrir le niveau sur votre téléphone.",
       "insecure_title": "Connexion sécurisée requise",
-      "insecure_body": "Les capteurs de mouvement ne fonctionnent qu'en HTTPS. Ouvrez cet outil sur le site en ligne (https://mentria.ai)."
+      "insecure_body": "Les capteurs de mouvement ne fonctionnent qu'en HTTPS. Ouvrez cet outil sur le site en ligne (https://mentria.ai).",
+      "wait_title": "Pas encore de mesure d'inclinaison",
+      "wait_body": "Votre téléphone n'a pas envoyé de mesure d'inclinaison. Vérifiez que ce site peut utiliser les capteurs de mouvement, puis réessayez. Le niveau démarre seul dès qu'une mesure arrive.",
+      "btn_retry": "Réessayer"
     },
     "decibel-meter": {
       "start_title": "Mesurez le bruit autour de vous",

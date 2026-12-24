@@ -2303,7 +2303,10 @@
       "unsupported_body": "A spirit level needs a tilt sensor, and this device doesn't have one. Scan the code with your phone to open the level there.",
       "unsupported_qr": "Scan to open the level on your phone.",
       "insecure_title": "Secure connection needed",
-      "insecure_body": "Motion sensors only work over HTTPS. Open this tool on the live site (https://mentria.ai)."
+      "insecure_body": "Motion sensors only work over HTTPS. Open this tool on the live site (https://mentria.ai).",
+      "wait_title": "No tilt reading yet",
+      "wait_body": "Your phone hasn't sent a tilt reading. Check that this site is allowed to use motion sensors, then try again. The level starts by itself as soon as a reading arrives.",
+      "btn_retry": "Try again"
     },
     "decibel-meter": {
       "start_title": "Measure the sound around you",

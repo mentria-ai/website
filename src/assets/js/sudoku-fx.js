@@ -54,7 +54,7 @@
       Clock.last = now;
       const owners = new Set();
       for (const track of [...Clock.live]) {
-        track.t += step;
+        track.t = track.t < 0 ? 0 : track.t + step;
         track.beat();
         owners.add(track.owner);
         if (track.t >= track.len) track.end(true);
@@ -83,7 +83,7 @@
       this.beats = [];
       this.draws = [];
       this.tidy = [];
-      this.t = 0;
+      this.t = -1;
       this.len = 1;
       this.over = false;
       this.done = new Promise((res) => { this.res = res; });
@@ -178,7 +178,7 @@
       pen.setTransform(k, 0, 0, k, pad * ratio, pad * ratio);
       for (const t of jobs) for (const fn of t.draws) {
         pen.globalAlpha = 1;
-        fn(pen, t.t);
+        fn(pen, Math.max(0, t.t));
       }
       pen.globalAlpha = 1;
     }

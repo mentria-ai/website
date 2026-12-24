@@ -38,8 +38,11 @@
     "s1_label": "qué es esto",
     "s1_p1": "Mentria es un estudio de una sola persona que construye software a la manera artesanal: hecho a mano, publicado cuando está listo y sin rendir cuentas a nadie más que a quienes lo usan. El sitio que estás leyendo es una aplicación web progresiva. Las herramientas integradas, los juegos y la IA se ejecutan en el dispositivo que tienes delante. No hay un backend enviando tus prompts a una granja de servidores. No hay rastreadores midiendo cuánto tiempo miraste la página de inicio.",
     "s1_p2": "Hago <strong>herramientas que te respetan</strong>: notas, temporizadores, un escáner QR, un autenticador, un generador de facturas, una estantería de juegos, chat de IA que se ejecuta por completo en tu navegador, una radio infinita y un feed diario de explicaciones visuales. Sin cuentas, sin captura de correo, sin aviso de cookies. Si algo aquí te resulta útil, sigue siéndolo cuando se corta tu wifi, y sigue siéndolo dentro de cinco años, cuando la startup en la que te registraste haya pivotado, caducado o desaparecido.",
+    "since": "Desde 2025",
     "maker_label": "quién lo hace",
     "maker_h": "Una persona detrás de todo",
+    "maker_q1": "¿Quién hace esto?",
+    "maker_q2": "¿Por qué?",
     "maker_role": "dev en solitario",
     "maker_name_hidden": "nombre reservado",
     "maker_p1": "Detrás de Mentria hay una sola persona que prefiere seguir en el anonimato. No hay inversores ni equipo, y tampoco una cara que ponerle. El trabajo debe hablar por sí mismo, y mantener mi identidad en privado nace de la misma convicción que mantener privada la tuya.",
@@ -83,7 +86,7 @@
     "principle_1": "la ia funciona en tu dispositivo",
     "principle_2": "sin cuentas, sin analíticas",
     "principle_3": "código en github",
-    "contact": "contacto",
+    "contact": "Contacto",
     "update_check": "Buscar actualizaciones",
     "update_checking": "Comprobando…",
     "update_updating": "Actualizando…",
@@ -285,8 +288,8 @@
     "gamepad_connected": "🎮 mando conectado",
     "gamepad_disconnected": "🎮 mando desconectado",
     "offline_title": "Sin conexión",
-    "offline_msg": "Estás sin conexión y esta página aún no está en caché.",
-    "offline_home": "Ir a la página de inicio en caché",
+    "offline_msg": "Estás sin conexión y esta página aún no está guardada en tu dispositivo.",
+    "offline_home": "Ir a la página de inicio",
     "offline_retry": "Reintentar",
     "offline_strip": "Sin conexión · mostrando lo que este dispositivo tiene guardado",
     "offline_works": "Esto sigue funcionando sin conexión",
@@ -364,8 +367,7 @@
       "name": "nombre",
       "summary": "resumen"
     },
-    "empty_cmd": "$ ls -la tools/",
-    "empty_msg": "> no se encontraron herramientas.",
+    "empty_msg": "Todavía no hay herramientas.",
     "related_heading": "Más herramientas",
     "related_all": "Todas las herramientas",
     "search_label": "Buscar herramientas",
@@ -386,17 +388,14 @@
   },
   "feed_page": {
     "title": "Feed",
-    "lede": "Transmisiones visuales del estudio Mentria.",
-    "empty_cmd": "$ feed --list",
-    "empty_msg": "> no hay transmisiones todavía. vuelve pronto.",
     "chapter_badge": "CAPÍTULO · APRENDE",
     "mute_toggle": "Activar/desactivar sonido",
     "video_progress": "Progreso del vídeo"
   },
   "errors": {
-    "not_found_cmd_prefix": "$ navigate",
-    "not_found_msg": "página no encontrada",
-    "try_these": "> prueba con una de estas:"
+    "not_found_msg": "No encontramos esta página.",
+    "not_found_hint": "Puede que el enlace sea antiguo o que la dirección tenga una errata.",
+    "try_these": "Puedes seguir por aquí:"
   },
   "pwa": {
     "banner_title": "Instalar Mentria",
@@ -520,7 +519,7 @@
     "quick-notes": {
       "title": "Notas rápidas",
       "lede": "Una libreta mínima que vive en tu navegador. Crea múltiples notas, guardadas automáticamente en cada pulsación.",
-      "tldr": "Un bloc de notas centrado en el teclado que autoguarda cada pulsación en el localStorage del navegador. Múltiples notas, estética synthwave oscura. Las notas se guardan en este navegador, sin necesidad de cuenta. Úsalo como cuaderno para tareas, fragmentos o ideas a las que volver en una pestaña.",
+      "tldr": "Un bloc de notas centrado en el teclado que autoguarda cada pulsación en el localStorage del navegador. Varias notas a la vez, con un tema oscuro y tranquilo. Las notas se guardan en este navegador, sin necesidad de cuenta. Úsalo como cuaderno para tareas, fragmentos o ideas a las que volver en una pestaña.",
       "seo_title": "Bloc de notas online: se guarda mientras escribes",
       "seo_description": "Bloc de notas online minimalista que vive en tu navegador. Varias notas, guardadas en cada pulsación, sin cuenta ni registro. Tus notas se mantienen privadas."
     },
@@ -5943,7 +5942,7 @@
         "filter_people": "Personas",
         "filter_ai": "IA",
         "at_none": "Sin resultados",
-        "prompt": "escribe a alguien o pregunta a la IA",
+        "prompt": "Escribe a alguien o pregunta a la IA",
         "placeholder": "Escribe a quien quieras o pregunta a la IA",
         "placeholder_desk": "Escribe a quien quieras o pregunta a la IA. Escribe @ para elegir a quién.",
         "hint": "Sin @, se abre un chat nuevo con la IA en este dispositivo.",

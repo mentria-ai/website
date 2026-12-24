@@ -48,9 +48,8 @@ eleventyExcludeFromSitemap: true
 {%- endif %}
 <section class="hero" style="padding-top:3rem;">
   <div style="font-family: var(--font-mono); text-align: center;">
-    <p style="color: var(--syn-amber); font-size: 0.9rem;">$ ping mentria.ai</p>
     <h1 style="font-size: clamp(2.4rem, 7vw, 4rem); margin: 1rem 0;">{{ "common.offline_title" | t }}</h1>
-    <p style="color: var(--term-muted);">{{ "common.offline_msg" | t }}<span class="cursor-blink"></span></p>
+    <p style="color: var(--term-muted);">{{ "common.offline_msg" | t }}</p>
     <p class="offline-actions">
       <button type="button" class="m-btn m-btn--ghost m-btn--pill" id="offline-retry" hidden>{{ "common.offline_retry" | t }}</button>
       <a href="{{ locale.pathPrefix }}/">{{ "common.offline_home" | t }}</a>

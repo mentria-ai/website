@@ -38,8 +38,11 @@
     "s1_label": "ce que c'est",
     "s1_p1": "Mentria est un studio d'une seule personne qui fabrique des logiciels de façon artisanale : faits main, publiés quand ils sont prêts, et qui ne rendent de comptes qu'aux personnes qui les utilisent. Le site que vous lisez est une application web progressive. Les outils intégrés, les jeux et l'IA s'exécutent sur l'appareil devant vous. Aucun backend n'envoie vos prompts vers une ferme de serveurs. Aucun traqueur ne mesure le temps passé à regarder la page d'accueil.",
     "s1_p2": "Je crée des <strong>outils qui vous respectent</strong> : des notes, des minuteurs, un scanner QR, un authentificateur, un générateur de factures, une étagère de jeux, un chat IA qui s'exécute entièrement dans votre navigateur, une radio infinie et un fil quotidien d'explications visuelles. Pas de comptes, pas de capture d'e-mail, pas de bandeau cookies. Si quelque chose ici vous est utile, ça le reste quand votre wifi coupe, et ça le reste dans cinq ans, quand la startup à laquelle vous vous êtes inscrit aura pivoté, périclité ou disparu.",
+    "since": "Depuis 2025",
     "maker_label": "qui est derrière",
     "maker_h": "Une seule personne derrière tout ça",
+    "maker_q1": "Qui fait tout ça ?",
+    "maker_q2": "Pourquoi ?",
     "maker_role": "dev en solo",
     "maker_name_hidden": "nom masqué",
     "maker_p1": "Derrière Mentria, il y a une seule personne, qui préfère rester anonyme. Pas d'investisseurs, pas d'équipe, et pas de visage à mettre dessus. Le travail doit parler de lui-même, et garder mon identité privée part de la même conviction que garder la vôtre privée.",
@@ -83,7 +86,7 @@
     "principle_1": "l'ia tourne sur votre appareil",
     "principle_2": "aucun compte, aucun script d'analyse",
     "principle_3": "code source sur github",
-    "contact": "contact",
+    "contact": "Contact",
     "update_check": "Vérifier les mises à jour",
     "update_checking": "Vérification…",
     "update_updating": "Mise à jour…",
@@ -285,8 +288,8 @@
     "gamepad_connected": "🎮 manette connectée",
     "gamepad_disconnected": "🎮 manette déconnectée",
     "offline_title": "Hors ligne",
-    "offline_msg": "Vous êtes hors ligne et cette page n'est pas encore en cache.",
-    "offline_home": "Aller à la page d'accueil en cache",
+    "offline_msg": "Vous êtes hors ligne et cette page n'est pas encore enregistrée sur votre appareil.",
+    "offline_home": "Aller à la page d'accueil",
     "offline_retry": "Réessayer",
     "offline_strip": "Hors ligne · affichage de ce que cet appareil a enregistré",
     "offline_works": "Ceci fonctionne encore hors ligne",
@@ -364,8 +367,7 @@
       "name": "nom",
       "summary": "résumé"
     },
-    "empty_cmd": "$ ls -la tools/",
-    "empty_msg": "> aucun outil trouvé.",
+    "empty_msg": "Aucun outil pour le moment.",
     "related_heading": "Plus d'outils",
     "related_all": "Tous les outils",
     "search_label": "Rechercher un outil",
@@ -386,17 +388,14 @@
   },
   "feed_page": {
     "title": "Fil",
-    "lede": "Transmissions visuelles du studio Mentria.",
-    "empty_cmd": "$ feed --list",
-    "empty_msg": "> aucune transmission pour le moment. revenez bientôt.",
     "chapter_badge": "CHAPITRE · APPRENDRE",
     "mute_toggle": "Activer/couper le son",
     "video_progress": "Progression de la vidéo"
   },
   "errors": {
-    "not_found_cmd_prefix": "$ navigate",
-    "not_found_msg": "page introuvable",
-    "try_these": "> essayez l'une de celles-ci :"
+    "not_found_msg": "Cette page est introuvable.",
+    "not_found_hint": "Le lien est peut-être ancien, ou l'adresse contient une faute de frappe.",
+    "try_these": "Vous pouvez continuer par ici :"
   },
   "pwa": {
     "banner_title": "Installer Mentria",
@@ -520,7 +519,7 @@
     "quick-notes": {
       "title": "Notes rapides",
       "lede": "Un bloc-notes minimaliste qui vit dans votre navigateur. Créez plusieurs notes, sauvegardées à chaque frappe.",
-      "tldr": "Un bloc-notes pensé clavier qui auto-enregistre chaque frappe dans le localStorage du navigateur. Notes multiples, esthétique synthwave sombre. Vos notes sont enregistrées dans ce navigateur, sans compte. À utiliser comme brouillon pour tâches, snippets ou pensées à reprendre dans un onglet.",
+      "tldr": "Un bloc-notes pensé clavier qui auto-enregistre chaque frappe dans le localStorage du navigateur. Plusieurs notes à la fois, dans un thème sombre et apaisant. Vos notes sont enregistrées dans ce navigateur, sans compte. À utiliser comme brouillon pour tâches, snippets ou pensées à reprendre dans un onglet.",
       "seo_title": "Notes rapides : bloc-notes en ligne autosauvegardé",
       "seo_description": "Un bloc-notes en ligne minimaliste dans votre navigateur. Plusieurs notes, enregistrées à chaque frappe, sans compte ni inscription. Vos notes restent privées."
     },
@@ -5943,7 +5942,7 @@
         "filter_people": "Personnes",
         "filter_ai": "IA",
         "at_none": "Aucun résultat",
-        "prompt": "écrivez à quelqu’un ou demandez à l’IA",
+        "prompt": "Écrivez à quelqu’un ou demandez à l’IA",
         "placeholder": "Écrivez à n’importe qui ou demandez à l’IA",
         "placeholder_desk": "Écrivez à n’importe qui ou demandez à l’IA. Tapez @ pour choisir le destinataire.",
         "hint": "Sans @, une nouvelle discussion avec l’IA démarre sur cet appareil.",

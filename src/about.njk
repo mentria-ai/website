@@ -16,7 +16,7 @@ localeReload: true
 
   <div class="about-hero reveal">
     <p class="about-crumb"><a href="{{ locale.pathPrefix }}/" aria-label="{{ 'nav.home' | t }}">~</a><span class="slash">/</span>about</p>
-    <h1 class="about-wordmark">MENTRIA<span class="underscore">_</span></h1>
+    <h1 class="about-wordmark">MENTRIA<span class="underscore" aria-hidden="true">_</span></h1>
     <p class="about-tagline">{{ "about.tagline" | t }}</p>
   </div>
 
@@ -63,20 +63,23 @@ localeReload: true
     <div class="about-essay">
       <p>{{ "about.s1_p1" | t }}</p>
       <p>{{ "about.s1_p2" | t | safe }}</p>
-      <span class="about-estd">estd. 2025</span>
+      <span class="about-estd">{{ "about.since" | t }}</span>
     </div>
   </section>
 
   <section class="reveal about-maker" id="about-maker" aria-labelledby="about-maker-h">
     <div class="about-section-label">{{ "about.maker_label" | t }}</div>
     <h2 class="about-section-h" id="about-maker-h">{{ "about.maker_h" | t }}</h2>
+    {%- set makerQ1 = ("about.maker_q1") | tlang(lang) %}
+    {%- set makerQ2 = ("about.maker_q2") | tlang(lang) %}
+    {%- set makerCh = 1.7 if lang == "ja" else 1 %}
     <div class="about-maker__term">
-      <div class="about-maker__bar" aria-hidden="true"><i></i><i></i><i></i><span>~/about</span></div>
+      <div class="about-maker__bar" aria-hidden="true"><i></i><i></i><i></i><span>Mentria</span></div>
       <div class="about-maker__screen">
         <div class="about-maker__cmds">
-          <div class="about-maker__ln about-maker__ln--1" aria-hidden="true"><span class="about-maker__ps">$</span> <span class="about-maker__cmd" style="--n:6">whoami</span><span class="about-maker__cur about-maker__cur--1"></span></div>
+          <div class="about-maker__ln about-maker__ln--1" aria-hidden="true"><span class="about-maker__cmd" style="--n:{{ (makerQ1 | length) * makerCh }};--s:{{ makerQ1 | length }}">{{ "about.maker_q1" | t }}</span><span class="about-maker__cur about-maker__cur--1"></span></div>
           <div class="about-maker__ln about-maker__ln--2"><span class="about-maker__redact" aria-hidden="true"><span class="about-maker__glyphs">##########</span></span> <span class="about-maker__sep" aria-hidden="true">·</span> <span class="about-maker__role" aria-hidden="true">{{ "about.maker_role" | t }}</span><span class="sr-only">{{ "about.maker_role" | t }}, {{ "about.maker_name_hidden" | t }}</span></div>
-          <div class="about-maker__ln about-maker__ln--3" aria-hidden="true"><span class="about-maker__ps">$</span> <span class="about-maker__cmd" style="--n:11">cat why.txt</span><span class="about-maker__cur about-maker__cur--3"></span></div>
+          <div class="about-maker__ln about-maker__ln--3" aria-hidden="true"><span class="about-maker__cmd" style="--n:{{ (makerQ2 | length) * makerCh }};--s:{{ makerQ2 | length }}">{{ "about.maker_q2" | t }}</span><span class="about-maker__cur about-maker__cur--3"></span></div>
         </div>
         <div class="about-maker__face" aria-hidden="true"><canvas></canvas></div>
         <div class="about-maker__essay">
@@ -84,7 +87,6 @@ localeReload: true
           <p style="--p:1">{{ "about.maker_p2" | t }}</p>
           <p style="--p:2">{{ "about.maker_p3" | t }}</p>
         </div>
-        <div class="about-maker__ln about-maker__ln--4" aria-hidden="true"><span class="about-maker__ps">$</span> <span class="about-maker__cur about-maker__cur--4"></span></div>
       </div>
     </div>
     <div class="about-maker__flow">
@@ -399,7 +401,6 @@ localeReload: true
   .about-essay p { color: var(--term-fg); font-size: 16px; line-height: 1.7; margin: 0 0 18px; }
   .about-essay strong { color: var(--term-fg-strong); font-weight: 600; }
   .about-estd { display: block; margin-top: 28px; font-family: var(--font-mono); font-size: 11px; color: var(--term-muted); letter-spacing: 0.18em; text-transform: uppercase; }
-  .about-estd::before { content: "// "; color: var(--syn-cyan); }
 
   .about-ship-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
   .about-ship-card { --accent: var(--syn-cyan); --accent-rgb: 34,211,238; background: var(--term-bg-raised); border: 1px solid var(--term-border); border-radius: var(--radius-lg); padding: 22px 20px 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px; transition: border-color 200ms, box-shadow 200ms, transform 200ms; position: relative; overflow: hidden; }
@@ -479,7 +480,6 @@ localeReload: true
   @media (prefers-reduced-motion: reduce) { .about-refresh.is-busy svg { animation: none; } }
   .about-contact-link { font-family: var(--font-mono); font-size: 13px; padding: 8px 14px; border: 1px solid var(--term-border); border-radius: 8px; transition: color 120ms, border-color 120ms, box-shadow 150ms; }
   .about-contact-link:hover { border-color: var(--syn-cyan); box-shadow: var(--glow-cyan-soft); }
-  .about-contact-link::before { content: "$ "; color: var(--syn-cyan); }
 
   .about-advanced { margin-top: 60px; border: 1px solid var(--term-border); border-radius: 10px; background: var(--term-bg-raised); }
   .about-advanced__summary { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 20px; cursor: pointer; list-style: none; font-family: var(--font-mono); }
@@ -578,14 +578,11 @@ localeReload: true
   .about-maker__bar i:nth-child(2) { background: #febc2e; }
   .about-maker__bar i:nth-child(3) { background: #28c840; }
   .about-maker__bar span { margin-left: auto; letter-spacing: 0.08em; }
-  .about-maker__screen { display: grid; grid-template-columns: minmax(0, 1fr) clamp(190px, 31%, 290px); grid-template-areas: "cmds face" "essay face" "prompt face"; column-gap: 32px; padding: 18px 22px 18px; font-family: var(--font-mono); font-size: 14px; line-height: 1.75; color: var(--term-fg); }
+  .about-maker__screen { display: grid; grid-template-columns: minmax(0, 1fr) clamp(190px, 31%, 290px); grid-template-areas: "cmds face" "essay face"; column-gap: 32px; padding: 18px 22px 18px; font-family: var(--font-mono); font-size: 14px; line-height: 1.75; color: var(--term-fg); }
   .about-maker__cmds { grid-area: cmds; min-width: 0; }
   .about-maker__ln { white-space: nowrap; min-height: 1.75em; }
-  .about-maker__ln--4 { grid-area: prompt; }
-  .about-maker__ps { color: var(--syn-cyan); font-weight: 700; }
   .about-maker__cmd { display: inline-block; vertical-align: bottom; overflow: hidden; white-space: nowrap; width: calc(var(--n) * 1ch); color: var(--term-fg-strong); }
   .about-maker__cur { display: inline-block; width: 0.6em; height: 1.15em; margin-left: 1px; vertical-align: -0.22em; background: var(--syn-cyan); visibility: hidden; }
-  .about-maker__cur--4 { visibility: visible; animation: about-blink 1s steps(2, end) infinite; }
   .about-maker__redact { position: relative; display: inline-block; vertical-align: bottom; width: 10ch; overflow: hidden; color: var(--syn-cyan); }
   .about-maker__redact::after { content: ""; position: absolute; left: 0; right: 0; top: 0.24em; bottom: 0.24em; border-radius: 2px; background: var(--term-fg); transform-origin: left center; }
   .about-maker__sep { color: var(--term-subtle); }
@@ -604,12 +601,10 @@ localeReload: true
   .about-maker__ln--1 { --at: 0.1s; }
   .about-maker__ln--2 { --at: 0.75s; }
   .about-maker__ln--3 { --at: 1.75s; }
-  .about-maker__ln--4 { --at: 3s; }
-  .about-maker.is-on .about-maker__ln--1 .about-maker__cmd { animation: about-maker-type 0.42s steps(6, end) 0.15s both; }
-  .about-maker.is-on .about-maker__ln--3 .about-maker__cmd { animation: about-maker-type 0.5s steps(11, end) 1.8s both; }
+  .about-maker.is-on .about-maker__ln--1 .about-maker__cmd { animation: about-maker-type 0.42s steps(var(--s), end) 0.15s both; }
+  .about-maker.is-on .about-maker__ln--3 .about-maker__cmd { animation: about-maker-type 0.5s steps(var(--s), end) 1.8s both; }
   .about-maker.is-on .about-maker__cur--1 { animation: about-maker-on 0s 0.1s forwards, about-maker-off 0s 0.75s forwards; }
   .about-maker.is-on .about-maker__cur--3 { animation: about-maker-on 0s 1.75s forwards, about-maker-off 0s 2.4s forwards; }
-  .about-maker.is-on .about-maker__cur--4 { animation: about-blink 1s steps(2, end) 3s infinite; }
   .about-maker.is-on .about-maker__redact::after { transform: scaleX(1); transition: transform 0.32s cubic-bezier(0.2, 1, 0.3, 1) 1.35s; }
   .about-maker.is-on .about-maker__essay p { opacity: 1; transform: none; transition: opacity 0.6s ease, transform 0.6s ease; transition-delay: calc(2.4s + var(--p) * 0.18s); }
   @keyframes about-maker-type { from { width: 0; } to { width: calc(var(--n) * 1ch); } }
@@ -656,10 +651,10 @@ localeReload: true
   @keyframes about-maker-burst { 0% { opacity: 0.9; transform: scale(0.4); } 100% { opacity: 0; transform: scale(1.6); } }
   @keyframes about-maker-beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.28); } 30% { transform: scale(1); } 45% { transform: scale(1.18); } 60% { transform: scale(1); } }
 
-  .about-maker:not(.is-seen) .about-maker__dot::after, .about-maker:not(.is-seen) .about-maker__cur--4 { animation-play-state: paused; }
+  .about-maker:not(.is-seen) .about-maker__dot::after { animation-play-state: paused; }
 
   @media (max-width: 720px) {
-    .about-maker__screen { grid-template-columns: minmax(0, 1fr) 76px; grid-template-areas: "cmds face" "essay essay" "prompt prompt"; column-gap: 10px; padding: 14px 14px 14px; font-size: 13px; }
+    .about-maker__screen { grid-template-columns: minmax(0, 1fr) 76px; grid-template-areas: "cmds face" "essay essay"; column-gap: 10px; padding: 14px 14px 14px; font-size: 13px; }
     .about-maker__face { align-self: center; }
     .about-maker__redact { width: 6ch; }
     .about-maker__essay { margin-top: 12px; }
@@ -687,7 +682,7 @@ localeReload: true
     .about-maker .about-maker__dot { transform: none !important; transition: none !important; }
     .about-maker .about-maker__node--goal .about-maker__dot { transform: rotate(45deg) !important; }
     .about-maker .about-maker__cur--1, .about-maker .about-maker__cur--3 { animation: none !important; visibility: hidden !important; }
-    .about-maker .about-maker__cur--4, .about-maker .about-maker__dot::after, .about-maker .about-maker__ico svg, .about-maker .about-maker__ico::after { animation: none !important; transition: none !important; }
+    .about-maker .about-maker__dot::after, .about-maker .about-maker__ico svg, .about-maker .about-maker__ico::after { animation: none !important; transition: none !important; }
   }
 
   @media (max-width: 760px) {

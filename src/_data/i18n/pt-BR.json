@@ -38,8 +38,11 @@
     "s1_label": "o que é isto",
     "s1_p1": "A Mentria é um estúdio de uma pessoa só que faz software do jeito artesanal: feito à mão, publicado quando está pronto e sem dever satisfação a ninguém além de quem o usa. O site que você está lendo é um progressive web app. As ferramentas integradas, os jogos e a IA rodam no dispositivo à sua frente. Não há um backend enviando seus prompts para um data center. Não há rastreadores medindo quanto tempo você encarou a página inicial.",
     "s1_p2": "Faço <strong>ferramentas que respeitam você</strong>: notas, timers, um leitor de QR, um autenticador, um gerador de faturas, uma prateleira de jogos, chat de IA que roda inteiramente no seu navegador, uma rádio infinita e um feed diário de explicações visuais. Sem contas, sem captura de e-mail, sem aviso de cookies. Se algo aqui é útil para você, continua útil quando o wifi cai, e continua útil daqui a cinco anos, quando a startup em que você se cadastrou tiver pivotado, expirado ou desaparecido.",
+    "since": "Desde 2025",
     "maker_label": "quem faz",
     "maker_h": "Uma pessoa por trás de tudo",
+    "maker_q1": "Quem faz isto?",
+    "maker_q2": "Por quê?",
     "maker_role": "dev independente",
     "maker_name_hidden": "nome reservado",
     "maker_p1": "A Mentria é feita por uma única pessoa, que prefere continuar anônima. Não há investidores nem equipe, e também não há um rosto por trás. O trabalho deve falar por si, e manter minha identidade privada vem da mesma convicção de manter a sua privada.",
@@ -83,7 +86,7 @@
     "principle_1": "a ia roda no seu dispositivo",
     "principle_2": "sem contas, sem analytics",
     "principle_3": "código no github",
-    "contact": "contato",
+    "contact": "Contato",
     "update_check": "Verificar atualizações",
     "update_checking": "Verificando…",
     "update_updating": "Atualizando…",
@@ -285,8 +288,8 @@
     "gamepad_connected": "🎮 controle conectado",
     "gamepad_disconnected": "🎮 controle desconectado",
     "offline_title": "Off-line",
-    "offline_msg": "Você está off-line e esta página ainda não está em cache.",
-    "offline_home": "Ir para a página inicial em cache",
+    "offline_msg": "Você está off-line, e esta página ainda não está salva no seu dispositivo.",
+    "offline_home": "Ir para a página inicial",
     "offline_retry": "Tentar de novo",
     "offline_strip": "Offline · mostrando o que este aparelho tem salvo",
     "offline_works": "Isto ainda funciona offline",
@@ -364,8 +367,7 @@
       "name": "nome",
       "summary": "resumo"
     },
-    "empty_cmd": "$ ls -la tools/",
-    "empty_msg": "> nenhuma ferramenta encontrada.",
+    "empty_msg": "Ainda não há ferramentas.",
     "related_heading": "Mais ferramentas",
     "related_all": "Todas as ferramentas",
     "search_label": "Buscar ferramentas",
@@ -386,17 +388,14 @@
   },
   "feed_page": {
     "title": "Feed",
-    "lede": "Transmissões visuais do estúdio Mentria.",
-    "empty_cmd": "$ feed --list",
-    "empty_msg": "> sem transmissões por enquanto. volte em breve.",
     "chapter_badge": "CAPÍTULO · APRENDA",
     "mute_toggle": "Alternar som",
     "video_progress": "Progresso do vídeo"
   },
   "errors": {
-    "not_found_cmd_prefix": "$ navigate",
-    "not_found_msg": "página não encontrada",
-    "try_these": "> tente uma destas:"
+    "not_found_msg": "Não encontramos esta página.",
+    "not_found_hint": "O link pode ser antigo, ou o endereço pode ter um erro de digitação.",
+    "try_these": "Você pode continuar por aqui:"
   },
   "pwa": {
     "banner_title": "Instalar Mentria",
@@ -520,7 +519,7 @@
     "quick-notes": {
       "title": "Notas rápidas",
       "lede": "Um bloco de notas mínimo que vive no seu navegador. Crie várias notas, salvas automaticamente a cada tecla pressionada.",
-      "tldr": "Um bloco de notas focado em teclado que salva automaticamente cada tecla no localStorage do navegador. Várias notas, estética synthwave escura. As notas ficam salvas neste navegador, sem precisar de conta. Use como rascunho para tarefas, trechos de código ou ideias que você vai retomar em uma aba.",
+      "tldr": "Um bloco de notas focado em teclado que salva automaticamente cada tecla no localStorage do navegador. Várias notas ao mesmo tempo, em um tema escuro e tranquilo. As notas ficam salvas neste navegador, sem precisar de conta. Use como rascunho para tarefas, trechos de código ou ideias que você vai retomar em uma aba.",
       "seo_title": "Bloco de notas online que salva enquanto digita",
       "seo_description": "Um bloco de notas online minimalista no seu navegador. Crie várias notas, cada uma salva a cada tecla, sem conta nem cadastro. Suas notas continuam privadas."
     },
@@ -5943,7 +5942,7 @@
         "filter_people": "Pessoas",
         "filter_ai": "IA",
         "at_none": "Nenhum resultado",
-        "prompt": "mande uma mensagem ou pergunte à IA",
+        "prompt": "Mande uma mensagem ou pergunte à IA",
         "placeholder": "Mande mensagem para qualquer pessoa ou pergunte à IA",
         "placeholder_desk": "Mande mensagem para qualquer pessoa ou pergunte à IA. Digite @ para escolher quem.",
         "hint": "Sem @, um novo chat com a IA começa neste aparelho.",

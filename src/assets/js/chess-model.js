@@ -84,7 +84,7 @@
 
   function read(rows, turn) {
     const b = [];
-    for (const ch of rows.replace(/\//g, '')) {
+    for (const ch of rows.split('/').join('')) {
       if (ch >= '1' && ch <= '8') for (let i = 0; i < +ch; i++) b.push(' ');
       else b.push(ch);
     }

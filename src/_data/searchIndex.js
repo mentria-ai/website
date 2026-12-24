@@ -5,7 +5,7 @@ const locales = require("./locales.js");
 const tools = require("./tools.js");
 const extensions = require("./extensions.js");
 const chapters = require("./chapter_list.json");
-const keywords = require("./searchKeywords.json");
+const toolWords = require("./toolWords.json");
 
 const I18N_DIR = path.join(__dirname, "i18n");
 const dicts = {};
@@ -17,6 +17,12 @@ for (const loc of locales) {
 
 const GAME_WORDS = { en: "game games play", es: "juego juegos jugar", fr: "jeu jeux jouer", ja: "ゲーム 遊ぶ", "pt-BR": "jogo jogos jogar" };
 
+const MORE_WORDS = {
+  calculator: { en: "split a bill, tip, share", es: "dividir la cuenta, propina, repartir", fr: "partager l'addition, pourboire", ja: "割り勘, チップ", "pt-BR": "dividir a conta, gorjeta, rachar" },
+  "annotate-image": { en: "picture, photo, read text", es: "foto, imagen, leer texto", fr: "photo, image, lire du texte", ja: "写真, 画像, 文字を読む", "pt-BR": "foto, imagem, ler texto" },
+  "decibel-meter": { en: "measure noise", es: "medir ruido", fr: "mesurer le bruit", ja: "騒音を測る", "pt-BR": "medir barulho" }
+};
+
 function lookup(dict, key) {
   return key.split(".").reduce((o, k) => (o == null ? undefined : o[k]), dict);
 }
@@ -26,7 +32,11 @@ module.exports = function () {
   for (const loc of locales) {
     const items = [];
     const t = key => lookup(dicts[loc.code], key) ?? lookup(dicts.en, key) ?? null;
-    const words = (slug, game) => [keywords[slug] && (keywords[slug][loc.code] || keywords[slug].en), game && (GAME_WORDS[loc.code] || GAME_WORDS.en)].filter(Boolean).join(" ");
+    const words = (slug, game) => {
+      const own = toolWords[slug] || {};
+      const more = MORE_WORDS[slug] || {};
+      return Array.from(new Set([own[loc.code], more[loc.code], game && GAME_WORDS[loc.code], own.en])).filter(Boolean).join(", ");
+    };
     const tags = keys => Array.from(new Set(keys.map(t).filter(v => typeof v === "string" && v))).join(" ");
     for (const tool of tools) {
       items.push({
@@ -54,7 +64,7 @@ module.exports = function () {
         description: t(`tool.ext_gallery.desc.${ext.id}`) || ext.manifest.description || "",
         tldr: "",
         category: game ? "Game" : "Extension",
-        keywords: words(ext.id, game),
+        keywords: words("ext:" + ext.id, game),
         tags: tags(["store.kind", "home.launcher.extensions"].concat(game ? ["category.Game", "home.launcher.games"] : []))
       });
     }

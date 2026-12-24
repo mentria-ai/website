@@ -1,0 +1,415 @@
+{
+  "search": {
+    "en": "find, look up, lookup",
+    "es": "buscar, encontrar, buscador",
+    "pt-BR": "buscar, encontrar, pesquisar",
+    "fr": "chercher, trouver, rechercher",
+    "ja": "探す, 見つける, さがす"
+  },
+  "step-counter": {
+    "en": "pedometer, steps, walking, walk, fitness, daily steps",
+    "es": "podómetro, cuentapasos, pasos, caminar, andar",
+    "pt-BR": "podômetro, contador de passos, passos, caminhada, andar",
+    "fr": "podomètre, compteur de pas, pas, marche, marcher",
+    "ja": "歩数計, 万歩計, 歩数, ウォーキング, 散歩"
+  },
+  "qr-scanner": {
+    "en": "qr code, qr reader, qr maker, make qr, scan code, barcode reader, wifi qr",
+    "es": "código qr, lector qr, leer qr, crear qr, escanear código, código de barras, escanear",
+    "pt-BR": "código qr, leitor de qr, ler qr, criar qr, escanear código, código de barras",
+    "fr": "code qr, lecteur qr, lire un qr, créer un qr, code-barres, scanner un code",
+    "ja": "QRコード, QR読み取り, QR作成, バーコード, 読み取り, スキャン"
+  },
+  "decision-wheel": {
+    "en": "spin the wheel, spinner, wheel of names, name picker, random picker, random choice, roulette, raffle, draw",
+    "es": "ruleta, girar la ruleta, ruleta de nombres, sorteo, elegir al azar, aleatorio, azar",
+    "pt-BR": "roleta, girar a roleta, roleta de nomes, sorteio, sortear, escolher ao acaso, aleatório",
+    "fr": "roulette, roue, tourner la roue, roue des prénoms, tirage au sort, choix au hasard, aléatoire",
+    "ja": "ルーレット, 抽選, くじ引き, ランダム, 選ぶ, 名前ルーレット, 決める"
+  },
+  "countdown-timer": {
+    "en": "stopwatch, timer, alarm, kitchen timer, egg timer, chronometer, countdown, minutes, seconds",
+    "es": "cronómetro, temporizador, cuenta atrás, cuenta regresiva, alarma, minutos, segundos, reloj",
+    "pt-BR": "cronômetro, temporizador, contagem regressiva, alarme, minutos, segundos, relógio",
+    "fr": "chronomètre, chrono, minuteur, compte à rebours, alarme, minutes, secondes",
+    "ja": "ストップウォッチ, タイマー, カウントダウン, アラーム, キッチンタイマー, 時間, 秒"
+  },
+  "coin-flip": {
+    "en": "heads or tails, coin toss, flip a coin, toss, random, yes or no",
+    "es": "cara o cruz, lanzar moneda, tirar moneda, moneda, azar, sí o no",
+    "pt-BR": "cara ou coroa, jogar moeda, lançar moeda, moeda, sorte, sim ou não",
+    "fr": "pile ou face, lancer une pièce, pièce, tirage, hasard, oui ou non",
+    "ja": "コイントス, 表か裏, コイン, ランダム, 運だめし"
+  },
+  "calculator": {
+    "en": "calc, math, maths, sum, percent, percentage, add, subtract, multiply, divide, scientific",
+    "es": "calcular, cuentas, matemáticas, sumar, restar, multiplicar, dividir, porcentaje, científica",
+    "pt-BR": "calcular, conta, matemática, somar, subtrair, multiplicar, dividir, porcentagem, científica",
+    "fr": "calculette, calculer, maths, addition, soustraction, multiplier, diviser, pourcentage, scientifique",
+    "ja": "計算機, 電卓, 計算, 足し算, 引き算, 掛け算, 割り算, パーセント, 関数電卓"
+  },
+  "unit-converter": {
+    "en": "convert, conversion, metric, imperial, cm to inches, kg to lbs, miles to km, celsius to fahrenheit, length, weight, temperature",
+    "es": "convertir, conversión, unidades, medidas, cm a pulgadas, kg a libras, millas a km, longitud, peso, temperatura",
+    "pt-BR": "converter, conversão, unidades, medidas, cm para polegadas, kg para libras, milhas para km, comprimento, peso, temperatura",
+    "fr": "convertir, conversion, unités, mesures, cm en pouces, kg en livres, miles en km, longueur, poids, température",
+    "ja": "変換, 換算, 単位, 長さ, 重さ, 温度, インチ, ポンド, マイル, センチ"
+  },
+  "world-clock": {
+    "en": "time zone, timezone, time difference, current time, what time is it, gmt, utc, meeting planner",
+    "es": "huso horario, zona horaria, diferencia horaria, hora actual, qué hora es, reloj, reloj mundial",
+    "pt-BR": "fuso horário, diferença de horário, hora atual, que horas são, relógio, horário mundial",
+    "fr": "fuseau horaire, décalage horaire, heure actuelle, quelle heure, horloge, heure dans le monde",
+    "ja": "時差, タイムゾーン, 現在時刻, 今何時, 世界の時間, 時計"
+  },
+  "quick-notes": {
+    "en": "notepad, notes, memo, todo, to-do list, scratchpad, sticky notes, text editor, write",
+    "es": "bloc de notas, notas, apuntes, lista de tareas, tareas, recordatorio, escribir, editor de texto",
+    "pt-BR": "bloco de notas, notas, anotações, lista de tarefas, tarefas, lembrete, escrever, editor de texto",
+    "fr": "bloc-notes, bloc notes, notes, mémo, liste de tâches, tâches, pense-bête, écrire, éditeur de texte",
+    "ja": "メモ, メモ帳, ノート, やることリスト, 付箋, 書く, テキスト"
+  },
+  "base64-codec": {
+    "en": "encode, decode, encoder, decoder, base 64, data url, text to base64",
+    "es": "codificar, decodificar, codificador, decodificador, base 64, texto a base64",
+    "pt-BR": "codificar, decodificar, codificador, decodificador, base 64, texto para base64",
+    "fr": "encoder, décoder, encodeur, décodeur, base 64, texte en base64",
+    "ja": "エンコード, デコード, 符号化, 復号, ベース64"
+  },
+  "json-formatter": {
+    "en": "json viewer, pretty print, beautify, validate, validator, minify, lint, json checker, format json",
+    "es": "visor json, formatear json, validar json, embellecer, minificar, comprobar json",
+    "pt-BR": "visualizador json, formatar json, validar json, embelezar, minificar, verificar json",
+    "fr": "visionneuse json, formater json, valider json, embellir, minifier, vérifier json",
+    "ja": "JSON整形, JSON検証, 整形, 検証, フォーマット, 圧縮"
+  },
+  "totp": {
+    "en": "2fa, mfa, two-factor, two-step, otp, one-time code, authenticator, verification code, login code",
+    "es": "2fa, dos pasos, verificación en dos pasos, doble factor, código de verificación, autenticador, otp",
+    "pt-BR": "2fa, duas etapas, verificação em duas etapas, dois fatores, código de verificação, autenticador, otp",
+    "fr": "2fa, double authentification, deux facteurs, code de vérification, authentificateur, otp, a2f",
+    "ja": "2段階認証, 二段階認証, 認証コード, ワンタイムパスワード, 認証アプリ, 確認コード"
+  },
+  "password-generator": {
+    "en": "random password, strong password, secure password, passphrase, password maker, pin, passcode",
+    "es": "contraseña segura, contraseña aleatoria, generar contraseña, clave, frase de contraseña, pin",
+    "pt-BR": "senha forte, senha segura, senha aleatória, gerar senha, criar senha, frase secreta, pin",
+    "fr": "mot de passe fort, mot de passe sécurisé, mot de passe aléatoire, créer un mot de passe, phrase secrète, code pin",
+    "ja": "パスワード作成, パスワード生成, 強いパスワード, ランダム, パスフレーズ, 暗証番号"
+  },
+  "exif": {
+    "en": "photo metadata, remove metadata, strip exif, photo location, gps, image info, camera info, photo privacy",
+    "es": "metadatos, quitar metadatos, borrar metadatos, ubicación de la foto, gps, datos de la foto, información de imagen",
+    "pt-BR": "metadados, remover metadados, apagar metadados, localização da foto, gps, dados da foto, informações da imagem",
+    "fr": "métadonnées, supprimer les métadonnées, position de la photo, gps, infos de la photo, données exif",
+    "ja": "メタデータ, 位置情報, 写真の情報, 位置情報 削除, 撮影場所, GPS"
+  },
+  "color-picker": {
+    "en": "colour, colour picker, hex, rgb, hsl, palette, color code, color palette, shades, eyedropper",
+    "es": "colores, selector de color, paleta, código de color, hexadecimal, rgb, tonos, cuentagotas",
+    "pt-BR": "cores, seletor de cor, paleta, código de cor, hexadecimal, rgb, tons, conta-gotas",
+    "fr": "couleurs, sélecteur de couleur, palette, code couleur, hexadécimal, rvb, nuances, pipette",
+    "ja": "カラーコード, 色, 配色, パレット, カラーパレット, 色見本, スポイト"
+  },
+  "image-compressor": {
+    "en": "compress jpg, compress photo, reduce image size, resize image, shrink photo, png to jpg, jpg to png, webp to jpg, convert image",
+    "es": "comprimir imagen, comprimir foto, reducir tamaño, redimensionar, cambiar tamaño, png a jpg, jpg a png, convertir imagen",
+    "pt-BR": "comprimir imagem, comprimir foto, reduzir tamanho, redimensionar, diminuir foto, png para jpg, jpg para png, converter imagem",
+    "fr": "compresser une image, compresser une photo, réduire la taille, redimensionner, png en jpg, jpg en png, convertir une image",
+    "ja": "画像圧縮, 写真 圧縮, サイズ変更, リサイズ, 容量を減らす, PNG JPG 変換, 画像変換, 縮小"
+  },
+  "annotate-image": {
+    "en": "describe image, alt text, caption, image to text, ocr, read text from photo, photo description",
+    "es": "describir imagen, texto alternativo, imagen a texto, ocr, leer texto de una foto, descripción de foto",
+    "pt-BR": "descrever imagem, texto alternativo, imagem para texto, ocr, ler texto de foto, descrição de foto",
+    "fr": "décrire une image, texte alternatif, image en texte, ocr, lire le texte d'une photo, légende",
+    "ja": "画像の説明, 代替テキスト, 文字起こし, OCR, 画像からテキスト, キャプション"
+  },
+  "ai-chat": {
+    "en": "chatbot, assistant, ask ai, talk to ai, local ai, offline ai, llm, questions",
+    "es": "chatbot, asistente, preguntar a la ia, inteligencia artificial, ia local, ia sin conexión",
+    "pt-BR": "chatbot, assistente, perguntar à ia, inteligência artificial, ia local, ia offline",
+    "fr": "chatbot, assistant, demander à l'ia, intelligence artificielle, ia locale, ia hors ligne",
+    "ja": "チャットボット, アシスタント, AIに質問, 人工知能, 対話, 生成AI"
+  },
+  "forge": {
+    "en": "3d, scene, three.js, generate code",
+    "es": "3d, escena, generar código",
+    "pt-BR": "3d, cena, gerar código",
+    "fr": "3d, scène, générer du code",
+    "ja": "3D, シーン, コード生成"
+  },
+  "console": {
+    "en": "ai agent, agent, assistant, phone screen, test user",
+    "es": "agente de ia, agente, asistente, pantalla de móvil, usuario de prueba",
+    "pt-BR": "agente de ia, agente, assistente, tela de celular, usuário de teste",
+    "fr": "agent ia, agent, assistant, écran de téléphone, utilisateur test",
+    "ja": "AIエージェント, エージェント, アシスタント, スマホ画面"
+  },
+  "model-mirror": {
+    "en": "share model, seed, peer to peer, p2p, torrent, help download",
+    "es": "compartir modelo, semilla, p2p, torrent, ayudar a descargar",
+    "pt-BR": "compartilhar modelo, semear, p2p, torrent, ajudar a baixar",
+    "fr": "partager un modèle, p2p, torrent, aider au téléchargement",
+    "ja": "モデル共有, P2P, 配布, ダウンロード支援"
+  },
+  "quote": {
+    "en": "inspiration, motivation, daily quote, inspirational quotes, sayings, words of wisdom",
+    "es": "frases, frase del día, frases motivadoras, inspiración, motivación, citas",
+    "pt-BR": "frases, frase do dia, frases motivacionais, inspiração, motivação, citações",
+    "fr": "citation, citation du jour, inspiration, motivation, phrases inspirantes",
+    "ja": "名言, 格言, 今日の言葉, やる気, モチベーション, 励まし"
+  },
+  "radio": {
+    "en": "music, background music, focus music, study music, ambient, soundtrack, stream",
+    "es": "música, música de fondo, música para concentrarse, música para estudiar, ambiente, banda sonora",
+    "pt-BR": "música, música de fundo, música para concentrar, música para estudar, ambiente, trilha sonora",
+    "fr": "musique, musique de fond, musique pour se concentrer, musique pour étudier, ambiance, bande-son",
+    "ja": "音楽, BGM, 作業用BGM, 集中, 勉強用, 環境音"
+  },
+  "invoice": {
+    "en": "bill, billing, receipt, invoice maker, estimate, freelance, tax invoice",
+    "es": "factura, facturación, recibo, hacer factura, presupuesto, autónomo, cobro",
+    "pt-BR": "fatura, nota, recibo, fazer fatura, orçamento, autônomo, cobrança, cobrar",
+    "fr": "facture, facturation, reçu, faire une facture, devis, indépendant, freelance",
+    "ja": "請求書, 領収書, 見積書, 請求書作成, フリーランス"
+  },
+  "markdown-pdf": {
+    "en": "md to pdf, markdown editor, convert markdown, document, export pdf, text to pdf",
+    "es": "md a pdf, editor markdown, convertir markdown, documento, exportar pdf, texto a pdf",
+    "pt-BR": "md para pdf, editor markdown, converter markdown, documento, exportar pdf, texto para pdf",
+    "fr": "md en pdf, éditeur markdown, convertir markdown, document, exporter en pdf, texte en pdf",
+    "ja": "マークダウン, MD PDF 変換, 文書作成, PDF書き出し, テキストからPDF"
+  },
+  "pdf": {
+    "en": "pdf editor, merge pdf, combine pdf, split pdf, sign pdf, signature, fill form, annotate, highlight, pdf viewer, rotate pages, reorder pages",
+    "es": "editar pdf, unir pdf, juntar pdf, dividir pdf, firmar pdf, firma, rellenar formulario, subrayar, visor pdf, girar páginas",
+    "pt-BR": "editar pdf, juntar pdf, unir pdf, dividir pdf, assinar pdf, assinatura, preencher formulário, destacar, leitor pdf, girar páginas",
+    "fr": "modifier un pdf, fusionner des pdf, diviser un pdf, signer un pdf, signature, remplir un formulaire, surligner, lecteur pdf, pivoter",
+    "ja": "PDF編集, PDF結合, PDF分割, PDF署名, サイン, フォーム入力, ハイライト, PDF閲覧, ページ回転"
+  },
+  "tetris": {
+    "en": "falling blocks, block puzzle, stacking, lines, arcade",
+    "es": "bloques que caen, puzle de bloques, apilar, líneas, arcade",
+    "pt-BR": "blocos que caem, quebra-cabeça de blocos, empilhar, linhas, arcade",
+    "fr": "blocs qui tombent, puzzle de blocs, empiler, lignes, arcade",
+    "ja": "落ちものパズル, ブロック, 積む, ライン, アーケード"
+  },
+  "pivotfall": {
+    "en": "falling blocks, block puzzle, stacking, lines, arcade",
+    "es": "bloques que caen, puzle de bloques, apilar, líneas, arcade",
+    "pt-BR": "blocos que caem, quebra-cabeça de blocos, empilhar, linhas, arcade",
+    "fr": "blocs qui tombent, puzzle de blocs, empiler, lignes, arcade",
+    "ja": "落ちものパズル, ブロック, 積む, ライン, アーケード"
+  },
+  "breakout": {
+    "en": "brick breaker, block breaker, ball, paddle, bricks, arcade",
+    "es": "romper ladrillos, rompeladrillos, pelota, pala, bloques, arcade",
+    "pt-BR": "quebrar tijolos, quebra-tijolos, bola, raquete, blocos, arcade",
+    "fr": "casse-briques, balle, raquette, briques, arcade",
+    "ja": "ブロック崩し, ボール, パドル, アーケード"
+  },
+  "ringbreak": {
+    "en": "brick breaker, block breaker, ball, paddle, bricks, arcade",
+    "es": "romper ladrillos, rompeladrillos, pelota, pala, bloques, arcade",
+    "pt-BR": "quebrar tijolos, quebra-tijolos, bola, raquete, blocos, arcade",
+    "fr": "casse-briques, balle, raquette, briques, arcade",
+    "ja": "ブロック崩し, ボール, パドル, アーケード"
+  },
+  "flappy": {
+    "en": "paper plane, flying game, one tap, endless, arcade",
+    "es": "avión de papel, juego de volar, un toque, sin fin, arcade",
+    "pt-BR": "avião de papel, jogo de voar, um toque, sem fim, arcade",
+    "fr": "avion en papier, jeu de vol, un seul bouton, sans fin, arcade",
+    "ja": "紙飛行機, 飛ぶゲーム, ワンタップ, エンドレス, アーケード"
+  },
+  "glideline": {
+    "en": "paper plane, flying game, one tap, endless, arcade",
+    "es": "avión de papel, juego de volar, un toque, sin fin, arcade",
+    "pt-BR": "avião de papel, jogo de voar, um toque, sem fim, arcade",
+    "fr": "avion en papier, jeu de vol, un seul bouton, sans fin, arcade",
+    "ja": "紙飛行機, 飛ぶゲーム, ワンタップ, エンドレス, アーケード"
+  },
+  "minesweeper": {
+    "en": "mines, bombs, logic puzzle, puzzle",
+    "es": "minas, bombas, puzle de lógica, rompecabezas",
+    "pt-BR": "minas, bombas, campo minado, quebra-cabeça de lógica",
+    "fr": "mines, bombes, jeu de logique, puzzle",
+    "ja": "マインスイーパー, 地雷, 爆弾, パズル, 論理"
+  },
+  "sudoku": {
+    "en": "number puzzle, logic puzzle, brain game, 9x9",
+    "es": "puzle de números, lógica, juego mental, rompecabezas",
+    "pt-BR": "quebra-cabeça de números, lógica, jogo mental, passatempo",
+    "fr": "puzzle de chiffres, logique, casse-tête, jeu de réflexion",
+    "ja": "数独, ナンプレ, 数字パズル, 脳トレ, ロジック"
+  },
+  "ludo": {
+    "en": "board game, dice, pachisi, family game, two players",
+    "es": "juego de mesa, dados, parchís, juego en familia, dos jugadores",
+    "pt-BR": "jogo de tabuleiro, dados, jogo em família, dois jogadores",
+    "fr": "jeu de société, petits chevaux, dés, jeu en famille, deux joueurs",
+    "ja": "ボードゲーム, すごろく, サイコロ, 家族, 二人用"
+  },
+  "chess": {
+    "en": "board game, checkmate, strategy, two players, play against computer",
+    "es": "juego de mesa, jaque mate, estrategia, dos jugadores, contra el ordenador",
+    "pt-BR": "jogo de tabuleiro, xeque-mate, estratégia, dois jogadores, contra o computador",
+    "fr": "jeu de société, échec et mat, stratégie, deux joueurs, contre l'ordinateur",
+    "ja": "チェス, ボードゲーム, 二人用, 対戦, コンピュータ対戦"
+  },
+  "phosphor": {
+    "en": "shooter, fps, speedrun, parkour, action, first person",
+    "es": "shooter, disparos, tiros, fps, carrera contra el tiempo, acción, primera persona",
+    "pt-BR": "tiro, fps, corrida contra o tempo, ação, primeira pessoa, atirar",
+    "fr": "tir, fps, course contre la montre, action, première personne",
+    "ja": "シューティング, FPS, タイムアタック, アクション, 一人称"
+  },
+  "wingline": {
+    "en": "wingsuit, flying, flight, gliding, parachute, base jump, mountains",
+    "es": "wingsuit, traje aéreo, volar, vuelo, planear, paracaídas, montañas",
+    "pt-BR": "wingsuit, voar, voo, planar, paraquedas, montanhas",
+    "fr": "wingsuit, combinaison ailée, voler, vol, planer, parachute, montagnes",
+    "ja": "ウイングスーツ, 飛行, 滑空, パラシュート, 空, 山"
+  },
+  "extensions": {
+    "en": "add-ons, addons, plugins, apps, install, store",
+    "es": "complementos, plugins, aplicaciones, instalar, tienda",
+    "pt-BR": "complementos, plugins, aplicativos, instalar, loja",
+    "fr": "modules, plugins, applications, installer, boutique",
+    "ja": "アドオン, プラグイン, アプリ, インストール, ストア"
+  },
+  "files": {
+    "en": "storage, export, backup, delete data, saved data, my data, file manager",
+    "es": "almacenamiento, exportar, copia de seguridad, borrar datos, mis datos, archivos guardados",
+    "pt-BR": "armazenamento, exportar, backup, apagar dados, meus dados, arquivos salvos",
+    "fr": "stockage, exporter, sauvegarde, supprimer les données, mes données, fichiers enregistrés",
+    "ja": "保存データ, ストレージ, 書き出し, バックアップ, データ削除, ファイル管理"
+  },
+  "comms": {
+    "en": "chat, message, messenger, video call, voice call, group call, send files, share files, file transfer",
+    "es": "chat, mensajes, mensajería, videollamada, llamada, enviar archivos, compartir archivos, transferir archivos",
+    "pt-BR": "chat, mensagens, videochamada, chamada, ligação, enviar arquivos, compartilhar arquivos, transferir arquivos",
+    "fr": "chat, messages, messagerie, appel vidéo, visio, appel, envoyer des fichiers, partager des fichiers, transfert",
+    "ja": "チャット, メッセージ, ビデオ通話, 音声通話, 通話, ファイル送信, ファイル共有"
+  },
+  "bubble-level": {
+    "en": "spirit level, level, tilt, angle, inclinometer, straight, hang a picture",
+    "es": "nivel, nivel de burbuja, inclinación, ángulo, inclinómetro, recto, colgar un cuadro",
+    "pt-BR": "nível, nível de bolha, prumo, inclinação, ângulo, inclinômetro, reto, pendurar quadro",
+    "fr": "niveau, niveau à bulle, inclinaison, angle, inclinomètre, droit, accrocher un cadre",
+    "ja": "水準器, 水平器, 傾き, 角度, 水平, まっすぐ"
+  },
+  "decibel-meter": {
+    "en": "sound level meter, sound meter, noise meter, noise, loudness, db, how loud",
+    "es": "sonómetro, medidor de ruido, medidor de sonido, ruido, volumen, db, decibelios",
+    "pt-BR": "sonômetro, decibelímetro, medidor de ruído, medidor de som, ruído, barulho, volume, db",
+    "fr": "sonomètre, mesure du bruit, bruit, volume, niveau sonore, db, décibels",
+    "ja": "騒音計, 騒音測定, 音量, デシベル, うるさい, 音の大きさ, dB"
+  },
+  "compass": {
+    "en": "north, direction, heading, bearing, navigation, azimuth",
+    "es": "norte, dirección, rumbo, orientación, navegación, acimut",
+    "pt-BR": "norte, direção, rumo, orientação, navegação, azimute",
+    "fr": "nord, direction, cap, orientation, navigation, azimut",
+    "ja": "方位磁石, コンパス, 方角, 北, 方位, 方向"
+  },
+  "speedometer": {
+    "en": "speed, how fast, kmh, mph, gps speed, driving, trip distance",
+    "es": "velocidad, a qué velocidad, kmh, gps, conducir, distancia, cuentakilómetros",
+    "pt-BR": "velocidade, quão rápido, kmh, gps, dirigir, distância, velocímetro gps",
+    "fr": "vitesse, à quelle vitesse, kmh, gps, conduire, distance, compteur de vitesse",
+    "ja": "速度計, スピードメーター, 時速, 速さ, GPS, 走行距離"
+  },
+  "ruler": {
+    "en": "measure, measuring, cm, mm, inches, actual size, screen ruler, length, tape measure",
+    "es": "regla, medir, medida, cm, mm, pulgadas, tamaño real, longitud, cinta métrica",
+    "pt-BR": "régua, medir, medida, cm, mm, polegadas, tamanho real, comprimento, trena, fita métrica",
+    "fr": "règle, mesurer, mesure, cm, mm, pouces, taille réelle, longueur, mètre ruban",
+    "ja": "定規, ものさし, 物差し, 測る, 長さ, 実寸, センチ, ミリ, メジャー"
+  },
+  "gallery": {
+    "en": "photos, pictures, images, photo viewer, album, slideshow",
+    "es": "fotos, imágenes, visor de fotos, álbum, presentación",
+    "pt-BR": "fotos, imagens, visualizador de fotos, álbum, apresentação",
+    "fr": "photos, images, visionneuse, album, diaporama",
+    "ja": "写真, 画像, アルバム, スライドショー, 写真ビューアー"
+  },
+  "video-player": {
+    "en": "mp4, movie, film, watch video, media player, subtitles, srt, webm",
+    "es": "mp4, película, ver vídeo, ver video, reproductor multimedia, subtítulos, srt",
+    "pt-BR": "mp4, filme, assistir vídeo, reprodutor de vídeo, tocador, legendas, srt",
+    "fr": "mp4, film, regarder une vidéo, lecteur multimédia, sous-titres, srt",
+    "ja": "動画再生, 動画, 映画, MP4, 字幕, プレーヤー"
+  },
+  "music-player": {
+    "en": "mp3, songs, audio player, playlist, listen, flac, albums",
+    "es": "mp3, canciones, reproductor de audio, lista de reproducción, escuchar, flac, álbumes",
+    "pt-BR": "mp3, músicas, reprodutor de áudio, tocador de música, playlist, ouvir, flac",
+    "fr": "mp3, chansons, lecteur audio, playlist, liste de lecture, écouter, flac",
+    "ja": "MP3, 曲, 音楽再生, オーディオ, プレイリスト, 聴く"
+  },
+  "ext:pomodoro-timer": {
+    "en": "focus timer, study timer, work timer, break, stopwatch, productivity",
+    "es": "pomodoro, temporizador de estudio, concentración, estudiar, descanso, cronómetro, productividad",
+    "pt-BR": "pomodoro, timer de estudo, foco, concentração, estudar, pausa, cronômetro, produtividade",
+    "fr": "pomodoro, minuteur de travail, concentration, réviser, pause, chronomètre, productivité",
+    "ja": "ポモドーロ, 集中タイマー, 勉強タイマー, 休憩, 作業, ストップウォッチ"
+  },
+  "ext:dice-roller": {
+    "en": "dice, d20, d6, roll, random number, randomizer, tabletop, rpg",
+    "es": "dados, tirar dados, lanzar dados, número aleatorio, azar, juego de rol",
+    "pt-BR": "dados, rolar dados, jogar dados, número aleatório, sorte, rpg",
+    "fr": "dés, lancer les dés, nombre aléatoire, hasard, jeu de rôle",
+    "ja": "サイコロ, ダイス, さいころ, 乱数, ランダムな数字, TRPG"
+  },
+  "ext:image-gen": {
+    "en": "ai image, text to image, ai art, generate picture, create image, draw, illustration",
+    "es": "imagen con ia, texto a imagen, arte con ia, crear imagen, dibujar, ilustración",
+    "pt-BR": "imagem com ia, texto para imagem, arte com ia, criar imagem, desenhar, ilustração",
+    "fr": "image ia, texte en image, art ia, créer une image, dessiner, illustration",
+    "ja": "AI画像, 画像生成, 文章から画像, AIイラスト, 絵, イラスト"
+  },
+  "ext:story-studio": {
+    "en": "story maker, slideshow, carousel, slides, captions, comic, presentation",
+    "es": "crear historias, historia, carrusel, diapositivas, subtítulos, cómic, presentación",
+    "pt-BR": "criar histórias, história, carrossel, slides, legendas, quadrinhos, apresentação",
+    "fr": "créer une histoire, histoire, carrousel, diapositives, légendes, bd, présentation",
+    "ja": "ストーリー作成, スライド, カルーセル, キャプション, 漫画, プレゼン"
+  },
+  "ext:meal-planner": {
+    "en": "recipes, food, grocery list, shopping list, menu, diet, nutrition, calories, cooking",
+    "es": "recetas, comida, lista de la compra, lista de compras, menú semanal, dieta, nutrición, calorías, cocinar",
+    "pt-BR": "receitas, comida, lista de compras, cardápio, dieta, nutrição, calorias, cozinhar",
+    "fr": "recettes, repas, liste de courses, menu de la semaine, régime, nutrition, calories, cuisiner",
+    "ja": "献立, レシピ, 買い物リスト, 料理, 食事, 栄養, カロリー, メニュー"
+  },
+  "ext:scanner": {
+    "en": "scan to pdf, scan document, camera scanner, photo to pdf, scan receipt, paper, scan",
+    "es": "escanear, escanear documento, escáner, foto a pdf, escanear a pdf, papel, recibo",
+    "pt-BR": "escanear, digitalizar documento, scanner, foto para pdf, escanear para pdf, papel, recibo",
+    "fr": "scanner, numériser, numériser un document, photo en pdf, scan, papier, reçu",
+    "ja": "スキャン, 書類スキャン, スキャナー, 写真をPDFに, 紙, レシート"
+  },
+  "ext:fpv-drone": {
+    "en": "drone, quadcopter, fpv, flying, racing, simulator",
+    "es": "dron, drones, volar, carreras, simulador de vuelo",
+    "pt-BR": "drone, voar, corrida, simulador de voo",
+    "fr": "drone, voler, course, simulateur de vol",
+    "ja": "ドローン, 飛行, レース, シミュレーター"
+  },
+  "ext:nitro-racer": {
+    "en": "car, racing, race, driving, drift",
+    "es": "coche, carro, carreras, conducir, derrapar",
+    "pt-BR": "carro, corrida, dirigir, drift",
+    "fr": "voiture, course, conduire, drift",
+    "ja": "車, レース, カーレース, 運転, ドリフト"
+  },
+  "ext:finance": {
+    "en": "budget, budgeting, expenses, expense tracker, spending, money, savings, investments, tax, bills",
+    "es": "presupuesto, gastos, control de gastos, dinero, ahorro, inversiones, impuestos, facturas, finanzas",
+    "pt-BR": "orçamento, gastos, controle de gastos, despesas, dinheiro, economia, investimentos, impostos, contas, finanças",
+    "fr": "budget, dépenses, suivi des dépenses, argent, épargne, placements, impôts, factures, finances",
+    "ja": "家計簿, 予算, 支出, お金, 貯金, 節約, 投資, 税金, 支払い"
+  }
+}

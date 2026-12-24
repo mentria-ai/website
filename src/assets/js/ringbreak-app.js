@@ -77,7 +77,8 @@
 
   function hint() {
     const how = { touch: State.touch === 'point' ? T.hint_point : T.hint_slide, keyboard: T.hint_keys, gamepad: T.hint_pad }[State.method] || T.hint_mouse;
-    put('hint', world.phase === 'play' ? (world.level < 3 ? T.hint_play : '') : how);
+    const quiet = world.phase === 'over' || (world.phase === 'play' && world.level > 2);
+    put('hint', quiet ? '' : world.phase === 'play' ? T.hint_play : how);
     app.dataset.phase = world.phase;
   }
 

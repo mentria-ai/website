@@ -278,6 +278,18 @@ function docArgs(bytes) {
   return { data: bytes.slice(), cMapUrl: V + 'cmaps/', cMapPacked: true, standardFontDataUrl: V + 'standard_fonts/', wasmUrl: V + 'wasm/', iccUrl: V + 'iccs/', isEvalSupported: false, enableXfa: false };
 }
 
+const openDocs = new Set();
+async function settle(task) {
+  try { return await task.promise; } catch (e) { task.destroy().catch(() => {}); throw e; }
+}
+function freeDocs() {
+  for (const doc of openDocs) {
+    if (doc === st.doc || st.sources.some((s) => s.doc === doc)) continue;
+    openDocs.delete(doc);
+    doc.loadingTask.destroy().catch(() => {});
+  }
+}
+
 let passCb = null;
 function askPassword(update, reason) {
   const P = st.core.PasswordResponses;
@@ -296,7 +308,7 @@ $('pdf-pass').addEventListener('submit', (e) => {
 $('pdf-pass-cancel').addEventListener('click', () => {
   $('pdf-pass').hidden = true;
   passCb = null;
-  if (passTask) { try { passTask.destroy(); } catch (_) {} }
+  if (passTask) passTask.destroy().catch(() => {});
   if (!st.doc) $('pdf-start').hidden = false;
 });
 
@@ -306,7 +318,8 @@ async function loadDoc(bytes) {
   passTask = task;
   let locked = false;
   task.onPassword = (update, reason) => { locked = true; askPassword(update, reason); };
-  const doc = await task.promise;
+  const doc = await settle(task);
+  openDocs.add(doc);
   $('pdf-pass').hidden = true;
   passCb = null;
   return { doc, locked };
@@ -354,7 +367,6 @@ async function openBytes(bytes, name, opts) {
     else say(e && e.name === 'PasswordException' ? '' : C.bad_pdf);
     return false;
   }
-  if (st.doc && st.doc !== doc) { try { await st.doc.destroy(); } catch (_) {} }
   st.doc = doc;
   st.bytes = bytes;
   st.locked = locked;
@@ -377,6 +389,7 @@ async function openBytes(bytes, name, opts) {
   $('pdf-app').hidden = false;
   mountViewer(o.page || null);
   loadRail();
+  freeDocs();
   return true;
 }
 
@@ -867,7 +880,7 @@ async function setMode(mode) {
       if (!bytes) { say(''); return; }
       st.mode = mode;
       const ok = await openBytes(bytes, st.name, {});
-      if (ok) { st.pages = []; st.sources = []; st.sel.clear(); st.pagesDirty = false; st.pageCount = st.doc.numPages; }
+      if (ok) { st.pages = []; st.sources = []; st.sel.clear(); st.pagesDirty = false; st.pageCount = st.doc.numPages; freeDocs(); }
     } catch (e) { say(reason(e)); return; }
     say('');
   }
@@ -899,19 +912,24 @@ function startPages() {
   for (let i = 0; i < st.doc.numPages; i++) st.pages.push({ id: st.nextId++, s: 0, i, rot: 0 });
   st.sel.clear();
   st.pagesDirty = false;
+  freeDocs();
 }
 const TAGS = 'BCDEFGHIJKLMNOPQRSTUVWXYZ';
 async function addSource(file) {
   if (!isPdf(file)) { toast(C.not_pdf); return; }
+  const sources = st.sources;
   const bytes = new Uint8Array(await file.arrayBuffer());
   let doc;
-  try { doc = await (await lib()).core.getDocument(docArgs(bytes)).promise; }
+  try { doc = await settle((await lib()).core.getDocument(docArgs(bytes))); }
   catch (_) { toast(C.bad_pdf); return; }
   const { fieldNames } = await pagesLib();
-  st.sources[0].fields ||= await fieldNames(st.sources[0].doc);
-  const fields = await fieldNames(doc);
-  const s = st.sources.length;
-  st.sources.push({ bytes, name: file.name || 'document.pdf', doc, fields, tag: TAGS[(s - 1) % TAGS.length] });
+  const names = (d) => fieldNames(d).catch(() => new Set());
+  sources[0].fields ||= await names(sources[0].doc);
+  const fields = await names(doc);
+  if (st.sources !== sources) { doc.loadingTask.destroy().catch(() => {}); return; }
+  openDocs.add(doc);
+  const s = sources.length;
+  sources.push({ bytes, name: file.name || 'document.pdf', doc, fields, tag: TAGS[(s - 1) % TAGS.length] });
   for (let i = 0; i < doc.numPages; i++) st.pages.push({ id: st.nextId++, s, i, rot: 0 });
   pagesChanged();
 }
@@ -1047,7 +1065,7 @@ const pagesLib = () => import('/assets/js/pdf-pages.js');
 async function compose(entries) {
   const { composePages } = await pagesLib();
   const made = await composePages({
-    open: (bytes) => st.core.getDocument(docArgs(bytes)).promise,
+    open: (bytes) => settle(st.core.getDocument(docArgs(bytes))),
     lib: pdfLib,
     sources: st.sources,
     entries

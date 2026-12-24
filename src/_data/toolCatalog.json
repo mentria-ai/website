@@ -223,7 +223,7 @@
     "category": "Game",
     "group": "Games",
     "added": "2026-12-25",
-    "was": ["breakout"]
+    "was": ["breakout", "pong"]
   },
   {
     "slug": "flappy",

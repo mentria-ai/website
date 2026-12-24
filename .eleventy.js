@@ -239,6 +239,27 @@ module.exports = function(eleventyConfig) {
     return content.slice(0, headEnd) + styles.join("\n") + cleanedBody;
   });
 
+  eleventyConfig.addTransform("preloadBodyFiles", function (content) {
+    if (!this.page.outputPath || !this.page.outputPath.endsWith(".html")) return content;
+    const headEnd = content.indexOf("</head>");
+    if (headEnd === -1 || !content.slice(0, headEnd).includes('http-equiv="Content-Security-Policy"')) return content;
+    const body = content.slice(headEnd);
+    const contentEnd = body.indexOf("</main>");
+    const links = new Map();
+    for (const m of body.matchAll(/<!--[\s\S]*?-->|<template\b[\s\S]*?<\/template>|<noscript\b[\s\S]*?<\/noscript>|<script\b([^>]*)>[\s\S]*?<\/script>|<link\b([^>]*)>/g)) {
+      const script = m[1] !== undefined;
+      const attrs = script ? m[1] : m[2];
+      if (!attrs || (script ? /\s(?:defer|async)\b|type="module"/.test(attrs) : !/rel="stylesheet"/.test(attrs))) continue;
+      const url = (script ? /\ssrc="(\/[^"]+)"/ : /\shref="(\/[^"]+)"/).exec(attrs);
+      if (!url || links.has(url[1])) continue;
+      const low = contentEnd !== -1 && m.index > contentEnd ? ' fetchpriority="low"' : "";
+      links.set(url[1], `<link rel="preload" as="${script ? "script" : "style"}" href="${url[1]}"${low}>`);
+    }
+    const at = content.slice(0, headEnd).search(/<link rel="(?:preload" href="\/assets\/fonts\/|stylesheet")/);
+    if (!links.size || at === -1) return content;
+    return content.slice(0, at) + [...links.values()].join("\n    ") + "\n    " + content.slice(at);
+  });
+
   eleventyConfig.addFilter("chapterExists", function (chapterId) {
     return chapterCatalog.some(ch => ch.id === chapterId);
   });

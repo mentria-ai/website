@@ -65,7 +65,7 @@
       this.fingers = new Map();
     }
     down(key, x, y, t) {
-      this.fingers.set(key, { x, y, x0: x, y0: y, at: t, id: this.piece(), moved: false, trail: [{ x, y, t }] });
+      this.fingers.set(key, { x, y, x0: x, y0: y, at: t, id: this.piece(), moved: false, wall: 0, far: x, trail: [{ x, y, t }] });
     }
     adopt(f, id, x, y, t) {
       f.id = id;
@@ -86,16 +86,23 @@
       if (!id) {
         f.x = x;
         f.y = y;
+        f.wall = 0;
         return;
       }
       if (!f.id) this.adopt(f, id, x, y, t);
+      if (f.wall && (x - f.far) * f.wall < 0) {
+        f.x = f.far;
+        f.wall = 0;
+      } else if (f.wall) f.far = x;
       const wide = Math.max(20, this.step() * 0.88);
       const tall = Math.max(20, this.step() * 0.9);
       let dx = x - f.x;
       while (Math.abs(dx) >= wide && Math.abs(dx) > Math.abs(y - f.y) * 0.7) {
         const way = Math.sign(dx);
         if (!this.act(way < 0 ? 'left' : 'right')) {
-          f.x = x - way * wide * 0.4;
+          f.x = x;
+          f.far = x;
+          f.wall = way;
           break;
         }
         f.x += way * wide;

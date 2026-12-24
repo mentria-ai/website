@@ -907,7 +907,9 @@
       "result_heads": "Cara",
       "result_tails": "Cruz",
       "result_heads_wins": "¡Cara gana la serie!",
-      "result_tails_wins": "¡Cruz gana la serie!"
+      "result_tails_wins": "¡Cruz gana la serie!",
+      "letter_heads": "Ca",
+      "letter_tails": "Cr"
     },
     "quick-notes": {
       "note_deleted": "Se eliminó «{name}».",

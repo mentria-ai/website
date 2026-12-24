@@ -907,7 +907,9 @@
       "result_heads": "Heads",
       "result_tails": "Tails",
       "result_heads_wins": "Heads wins the series!",
-      "result_tails_wins": "Tails wins the series!"
+      "result_tails_wins": "Tails wins the series!",
+      "letter_heads": "H",
+      "letter_tails": "T"
     },
     "quick-notes": {
       "note_deleted": "Deleted “{name}”.",

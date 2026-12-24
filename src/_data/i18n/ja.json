@@ -907,7 +907,9 @@
       "result_heads": "表",
       "result_tails": "裏",
       "result_heads_wins": "表がシリーズに勝ちました!",
-      "result_tails_wins": "裏がシリーズに勝ちました!"
+      "result_tails_wins": "裏がシリーズに勝ちました!",
+      "letter_heads": "表",
+      "letter_tails": "裏"
     },
     "quick-notes": {
       "note_deleted": "「{name}」を削除しました。",

@@ -907,7 +907,9 @@
       "result_heads": "Face",
       "result_tails": "Pile",
       "result_heads_wins": "Face gagne la série !",
-      "result_tails_wins": "Pile gagne la série !"
+      "result_tails_wins": "Pile gagne la série !",
+      "letter_heads": "F",
+      "letter_tails": "P"
     },
     "quick-notes": {
       "note_deleted": "« {name} » supprimée.",

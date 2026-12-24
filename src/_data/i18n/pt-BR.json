@@ -1589,7 +1589,10 @@
       "pocket_note": "O modo bolso mantém a tela acesa, mas em preto puro — os passos continuam sendo contados no bolso. Ideal em telas OLED. Deslize o ponto na parte de baixo para sair.",
       "pocket_exit": "Deslize para sair",
       "est_label": "est.",
-      "est_explain": "Estimativa com base no seu ritmo de caminhada enquanto a tela estava bloqueada"
+      "est_explain": "Estimativa com base no seu ritmo de caminhada enquanto a tela estava bloqueada",
+      "units_label": "Distância em",
+      "units_km": "Quilômetros",
+      "units_mi": "Milhas"
     },
     "qr-scanner": {
       "aria_video": "Pré-visualização da câmera ao vivo",

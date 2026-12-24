@@ -1589,7 +1589,10 @@
       "pocket_note": "El modo bolsillo mantiene la pantalla encendida pero en negro puro, y los pasos se siguen contando en el bolsillo. Ideal en pantallas OLED. Desliza el punto de abajo para salir.",
       "pocket_exit": "Desliza para salir",
       "est_label": "est.",
-      "est_explain": "Estimación según tu ritmo de marcha mientras la pantalla estaba bloqueada"
+      "est_explain": "Estimación según tu ritmo de marcha mientras la pantalla estaba bloqueada",
+      "units_label": "Distancia en",
+      "units_km": "Kilómetros",
+      "units_mi": "Millas"
     },
     "qr-scanner": {
       "aria_video": "Vista previa de la cámara en vivo",

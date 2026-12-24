@@ -1589,7 +1589,10 @@
       "pocket_note": "Le mode poche garde l'écran allumé mais tout noir : les pas continuent d'être comptés dans la poche. Idéal sur écran OLED. Faites glisser le point en bas pour quitter.",
       "pocket_exit": "Glissez pour quitter",
       "est_label": "est.",
-      "est_explain": "Estimation d'après votre cadence de marche pendant que l'écran était verrouillé"
+      "est_explain": "Estimation d'après votre cadence de marche pendant que l'écran était verrouillé",
+      "units_label": "Distance en",
+      "units_km": "Kilomètres",
+      "units_mi": "Miles"
     },
     "qr-scanner": {
       "aria_video": "Aperçu de la caméra en direct",

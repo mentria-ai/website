@@ -254,6 +254,12 @@
     if (State.g.won >= 0) forget(); else save();
   }
 
+  function face(p) {
+    board.turnTo(p);
+    dice.hue(p);
+    if (human(p)) board.raise(p);
+  }
+
   async function loop() {
     const run = ++State.run;
     const off = () => run !== State.run;
@@ -266,8 +272,7 @@
       const seat = seatOf(p);
       if (p !== last) {
         last = p;
-        board.turnTo(p);
-        dice.hue(p);
+        face(p);
         roster();
       }
       if (!State.g.rolled) {
@@ -622,8 +627,7 @@
       return;
     }
     const p = Model.current(State.g);
-    board.turnTo(p);
-    dice.hue(p);
+    face(p);
     if (kept && Model.begun(kept)) {
       say(p, T.turn_you, T.roll, false);
       hold(true);

@@ -4,6 +4,9 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const toolsCatalog = require("./src/_data/tools.js");
 const chapterCatalog = require("./src/_data/chapter_list.json");
+const extensionCatalog = require("./src/_data/extensions.js");
+const relatedPairs = require("./src/_data/relatedPairs.json");
+const RETIRED_TOOLS = ["tetris", "breakout", "flappy"];
 
 module.exports = function(eleventyConfig) {
   const readBuildHash = () => {
@@ -245,14 +248,17 @@ module.exports = function(eleventyConfig) {
     const current = toolsCatalog.find(t =>
       t.url ? pageUrl.includes(t.url) : pageUrl.includes("/tools/" + t.slug + "/"));
     if (!current) return [];
-    const picked = (current.related || []).map(slug => toolsCatalog.find(t => t.slug === slug)).filter(Boolean);
-    const taken = new Set([current.slug].concat(picked.map(t => t.slug)));
-    const same = toolsCatalog.filter(t => !taken.has(t.slug) && t.category === current.category);
-    const rest = toolsCatalog.filter(t => !taken.has(t.slug) && t.category !== current.category);
-    const seed = current.slug.length + current.slug.charCodeAt(0);
-    const rot = arr => arr.length ? arr.slice(seed % arr.length).concat(arr.slice(0, seed % arr.length)) : arr;
+    const ofSlug = (slug) => {
+      if (!slug.startsWith("ext:")) return toolsCatalog.find(t => t.slug === slug);
+      const ext = extensionCatalog.find(e => e.id === slug.slice(4));
+      return ext && { slug, ext: true, name: ext.name, url: "/extensions/" + ext.id + "/" };
+    };
+    const picked = (current.related || relatedPairs[current.slug] || []).map(ofSlug).filter(Boolean);
     if (picked.length >= 3) return picked.slice(0, 4);
-    return picked.concat(rot(same).slice(0, Math.max(0, 3 - picked.length)), rot(rest)).slice(0, 4);
+    const taken = new Set([current.slug, ...RETIRED_TOOLS].concat(picked.map(t => t.slug)));
+    const same = toolsCatalog.filter(t => !taken.has(t.slug) && t.category === current.category);
+    const rest = toolsCatalog.filter(t => !taken.has(t.slug) && t.category !== current.category && t.group === current.group);
+    return picked.concat(same, rest).slice(0, 4);
   });
 
   eleventyConfig.addFilter("localeUrl", function (urlPath, lang) {

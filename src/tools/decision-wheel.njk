@@ -134,9 +134,9 @@ localeReload: true
 
   function wedgeClip(a0, a1) {
     const pts = ["50% 50%"];
-    const step = Math.min(22.5, a1 - a0);
-    for (let a = a0; a < a1 + 0.01; a += step) {
-      const ang = Math.min(a, a1) * Math.PI / 180;
+    const steps = Math.max(1, Math.ceil((a1 - a0) / 22.5));
+    for (let k = 0; k <= steps; k++) {
+      const ang = (a0 + (a1 - a0) * k / steps) * Math.PI / 180;
       const x = 50 + 150 * Math.sin(ang);
       const y = 50 - 150 * Math.cos(ang);
       pts.push(x.toFixed(2) + "% " + y.toFixed(2) + "%");
@@ -160,6 +160,14 @@ localeReload: true
       segWrap.appendChild(d);
       segments.push(d);
     });
+    if (options.length > 1) {
+      options.forEach((_, i) => {
+        const line = document.createElement("div");
+        line.className = "dw__divider";
+        line.style.transform = "translateX(-50%) rotate(" + (i * angle) + "deg)";
+        segWrap.appendChild(line);
+      });
+    }
   }
 
   function renderOptions() {
@@ -634,23 +642,13 @@ localeReload: true
   box-shadow: 0 0 6px currentColor;
 }
 
-.dw__wheel::before {
-  content: '';
+.dw__divider {
   position: absolute;
   top: 0; left: 50%;
   width: 1px;
-  height: 100%;
+  height: 50%;
   background: var(--term-divider);
-  z-index: 1;
-}
-.dw__wheel::after {
-  content: '';
-  position: absolute;
-  top: 50%; left: 0;
-  width: 100%;
-  height: 1px;
-  background: var(--term-divider);
-  z-index: 1;
+  transform-origin: 50% 100%;
 }
 
 @media (max-width: 480px) {

@@ -2856,7 +2856,7 @@
       "status_working": "trabajando…",
       "not_supported": "la Consola necesita el modelo 27B local — no compatible con este dispositivo",
       "offer_27b": "La Consola funciona con el modelo 27B en el dispositivo: unos 3,8 GB, descargados una vez y guardados en este dispositivo (probado en Apple Silicon con 16 GB+ de memoria y GPUs NVIDIA con 6 GB+). ¿Descargarlo ahora?",
-      "postponed_27b": "la descarga del 27B se pospuso — recarga la Consola cuando quieras volver a intentarlo.",
+      "postponed_27b": "La Consola necesita el modelo 27B, que aún no está en este dispositivo. Envía una tarea o inicia una sesión de prueba cuando quieras descargarlo.",
       "no_webgpu": "WebGPU no está disponible en este navegador",
       "you": "tú",
       "model": "mentria",

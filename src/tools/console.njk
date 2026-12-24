@@ -321,16 +321,18 @@ eleventyComputed:
   }
   const raws = [];
   const MENTRIA_DIST_BASE = '/assets/mentria/dist/';
+  async function canRun27b(Tiers) {
+    const decision = await Tiers.decideTier();
+    return decision.tier === '27b' || (decision.eligible || []).includes('27b');
+  }
   async function loadModel() {
     if (engine) return engine;
     if (loading) return loading;
     loading = (async () => {
       if (!navigator.gpu) throw new Error(COPY.noWebgpu);
       const Tiers = await import('/assets/js/mentria-tiers.js');
-      if ((await Tiers.effectiveTier()) !== '27b' && !(await Tiers.isTierCached('27b'))) {
-        const decision = await Tiers.decideTier();
-        const eligible = new Set([decision.tier].concat(decision.eligible || []));
-        if (!eligible.has('27b') || typeof window.mentriaConfirm !== 'function') throw new Error(COPY.notSupported);
+      if (!(await Tiers.isTierCached('27b'))) {
+        if (!(await canRun27b(Tiers)) || typeof window.mentriaConfirm !== 'function') throw new Error(COPY.notSupported);
         const okDl = await window.mentriaConfirm(COPY.offer27b);
         if (!okDl) throw new Error(COPY.postponed27b);
         Tiers.setUserTier('27b');
@@ -354,7 +356,11 @@ eleventyComputed:
         onDeviceLost: () => { engine = null; setStatus('error', COPY.notSupported); }
       });
       if (res.tier !== '27b') { try { if (res.engine.terminate) res.engine.terminate(); else if (res.engine.unload) res.engine.unload(); } catch (_) {} throw new Error(COPY.notSupported); }
-      } catch (err) { try { frame.src = parkedRoute; } catch (_) {} throw err; }
+      } catch (err) {
+        try { frame.src = parkedRoute; } catch (_) {}
+        if (csStrip) csStrip.hide();
+        throw err && err.message === 'download-postponed' ? new Error(COPY.postponed27b) : err;
+      }
       engine = res.engine; engineCtx = res.maxSeq || 2048;
       try {
         const LocalAsk = await import('/assets/js/mentria-local-ask.js');
@@ -714,11 +720,16 @@ eleventyComputed:
     if (!task) throw new Error('task is required');
     if (testing || busy) throw new Error(COPY.testBusy);
     testing = true;
-    const started = Date.now();
+    let started = Date.now();
     try {
       if (!navigator.gpu) throw new Error(COPY.noWebgpu);
       const Tiers = await import('/assets/js/mentria-tiers.js');
-      if ((await Tiers.effectiveTier()) !== '27b') throw new Error(COPY.notSupported);
+      if (o.byHand && !engine) {
+        await loadModel();
+        started = Date.now();
+      } else if (!engine && !(await Tiers.isTierCached('27b'))) {
+        throw new Error(await canRun27b(Tiers) ? COPY.postponed27b : COPY.notSupported);
+      }
       const deadline = started + (Number(o.budgetMs) || TEST_BUDGET_MS);
       const persona = resolvePersona(o.persona);
       { const target = (o.app ? findApp(o.app) : findApp(task)) || home; if (target && currentSlug() !== target.slug) { const p = loaded(); frame.src = routeFor(target.slug); await p; } }
@@ -779,7 +790,7 @@ eleventyComputed:
     if (busy || testing) return;
     const slug = appSel.value || APPS[Math.floor(Math.random() * APPS.length)].slug;
     const task = SESSION_TASKS[Math.floor(Math.random() * SESSION_TASKS.length)];
-    try { await testSession({ task, persona: 'random', app: slug }); } catch (err) { addMsg('model', String(err && err.message || err)); }
+    try { await testSession({ task, persona: 'random', app: slug, byHand: true }); } catch (err) { if (!engine) setStatus('idle', COPY.statusIdle); addMsg('model', String(err && err.message || err)); }
   }
   function renderVerdict(app, persona, v, raw, steps) {
     const body = addMsg('model', '');

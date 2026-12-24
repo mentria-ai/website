@@ -53,7 +53,7 @@
     best: !filming && Number.isFinite(kept) && kept > 0 ? Math.floor(kept) : 0, fresh: false,
     method: read('tools', 'ringbreak_last_method') || (coarse.matches ? 'touch' : 'mouse'),
     touch: chosen('touch'), landing: chosen('landing'), sound: read('tools', 'ringbreak_sound') !== false,
-    frame: 0, last: 0, held: false, pad: false
+    frame: 0, last: 0, held: false, pad: false, clicked: false
   };
 
   const painter = new Painter($('arena'), { level: (n) => fill(T.level_n, n), number: num });
@@ -84,7 +84,9 @@
     const game = pack(world, State.fresh);
     if (game) write('games', GAME, game); else forget();
   }
-  function keepBest() { if (State.fresh) write('games', BEST, State.best); }
+  function keepBest() {
+    if (State.fresh && State.best > (Number(read('games', BEST)) || 0)) write('games', BEST, State.best);
+  }
 
   function say(kind, d) {
     fx.say(kind, d);
@@ -279,7 +281,12 @@
 
   function wireTouch() {
     app.addEventListener('pointerdown', (e) => {
-      if (e.pointerType !== 'touch' || onUi(e.target) || State.paused || blocked() || app.classList.contains('is-setting')) return;
+      if (e.pointerType !== 'touch' || onUi(e.target) || blocked()) return;
+      if (app.classList.contains('is-setting')) {
+        settings(false);
+        return;
+      }
+      if (State.paused) return;
       use('touch');
       drop();
       try { app.setPointerCapture(e.pointerId); } catch (err) { finger.id = null; }
@@ -449,7 +456,12 @@
       State.covered = !!(e.detail && e.detail.open);
       if (State.covered) rest();
     });
-    help.addEventListener('toggle', () => { if (helpOpen()) rest(); });
+    const bar = document.querySelector('.terminal-frame__titlebar');
+    if (bar) bar.addEventListener('click', (e) => { State.clicked = e.detail > 0; });
+    help.addEventListener('toggle', () => {
+      if (helpOpen()) rest();
+      else if (State.clicked) drop();
+    });
     new IntersectionObserver((list) => {
       const seen = list[list.length - 1].intersectionRatio > 0.35;
       if (seen === State.seen) return;

@@ -482,6 +482,10 @@
       });
     }
 
+    swap(track, pawn, a, b) {
+      track.add(pawn.el, [{ transform: tf(a), opacity: a.o, offset: 0 }, { transform: tf(a), opacity: 0, offset: 0.48 }, { transform: tf(b), opacity: 0, offset: 0.52 }, { transform: tf(b), opacity: b.o, offset: 1 }], { delay: 0, duration: 300, easing: 'linear' });
+    }
+
     legs(m, first, last) {
       if (m.from < 0) return [{ t0: 0, t1: 520, a: first, b: last, h: 1.5, lean: 9, at: point(m.p, 0) }];
       const out = [];
@@ -519,7 +523,7 @@
           const b = after.pawns.get(key);
           this.rest(pawn, b);
           if (same(a, b)) continue;
-          track.add(pawn.el, [{ transform: tf(a), opacity: a.o, offset: 0 }, { transform: tf(a), opacity: 0, offset: 0.48 }, { transform: tf(b), opacity: 0, offset: 0.52 }, { transform: tf(b), opacity: b.o, offset: 1 }], { delay: 0, duration: 300, easing: 'linear' });
+          this.swap(track, pawn, a, b);
         }
         this.recount(track, before.crowds, after.crowds, first.cell, 0);
         this.shiftStars(track, 0);
@@ -691,6 +695,25 @@
         }
       });
       return track.play();
+    }
+
+    unveil() {
+      const p = this.won;
+      if (p < 0) return;
+      const track = new Track(this);
+      const before = this.rests().pawns;
+      this.won = -1;
+      const after = this.rests().pawns;
+      for (const el of [this.el.veil, this.el.podium]) {
+        el.style.opacity = 0;
+        track.move(el, [{ opacity: 1 }, { opacity: 0 }], 0, 300, CURVE.inOut);
+      }
+      this.order[p].forEach((t) => {
+        const key = `${p}-${t}`;
+        this.rest(this.pawns.get(key), after.get(key));
+        this.swap(track, this.pawns.get(key), before.get(key), after.get(key));
+      });
+      track.play();
     }
 
     warm() {

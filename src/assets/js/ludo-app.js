@@ -330,6 +330,7 @@
   function seeBoard() {
     if (card.hidden) return;
     card.hidden = true;
+    board.unveil();
     const { g } = State;
     say(g.won, winText(g.won), T.play_again, false);
     ready(true);

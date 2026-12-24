@@ -54,7 +54,10 @@
     };
   }
 
-  const initialMode = (saved) => (saved ? (saved.mode === 'engine' ? 'engine' : 'hotseat') : 'engine');
+  function initialMode(saved) {
+    const begun = saved && ((saved.history && saved.history.length > 0) || (saved.pos && posKey(saved.pos) !== posKey(startPos())));
+    return begun && saved.mode !== 'engine' ? 'hotseat' : 'engine';
+  }
 
   function missing(pos, white) {
     const count = { Q: 0, R: 0, B: 0, N: 0, P: 0 };

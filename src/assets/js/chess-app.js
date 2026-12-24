@@ -1469,6 +1469,7 @@
     const saved = filming ? null : loadSaved();
     if (saved) Object.assign(State, saved);
     State.mode = filming ? 'hotseat' : initialMode(saved);
+    if (saved && saved.mode !== State.mode) State.flipped = State.humanColor === 'b';
     State.over = gameStatus(State.pos, State.history) || State.over;
     State.focusSq = homeSquare();
     if (window.MentriaGamepad && window.MentriaGamepad.isConnected()) State.inputMethod = 'gamepad';

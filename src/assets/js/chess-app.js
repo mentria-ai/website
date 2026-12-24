@@ -1137,10 +1137,16 @@
     room: null, action: null, role: null, color: null, peers: new Set(), relaySockets: null, view: 'start', turn: 0, asked: 0,
 
     send(obj) {
-      if (this.action) Promise.resolve(this.action.send(obj)).catch(() => {});
+      return this.action ? Promise.resolve(this.action.send(obj)).catch(() => {}) : Promise.resolve();
     },
 
-    sync() { this.send({ kind: 'sync', pos: State.pos, history: packHistory() }); },
+    sync() { return this.send({ kind: 'sync', pos: State.pos, history: packHistory() }); },
+
+    async welcome() {
+      const turn = this.turn;
+      await this.sync();
+      if (turn === this.turn && State.over && State.over.type === 'resigned') this.send({ kind: 'resign', winner: State.over.winner });
+    },
 
     cleanup() {
       this.turn++;
@@ -1208,7 +1214,7 @@
 
     joined(id) {
       this.peers.add(id);
-      if (this.role === 'host') { this.view = 'host'; this.sync(); }
+      if (this.role === 'host') { this.view = 'host'; this.welcome(); }
       setStatus('live', T.peer_connected);
       if (phone.matches) openSheet(false);
       drawRoom();

@@ -666,7 +666,7 @@
     "sudoku": {
       "title": "Sudoku",
       "lede": "Sudoku puzzles from Easy to Expert, graded by how they solve. One solution each, never a guess. Runs in your browser and works offline.",
-      "tldr": "Classic 9×9 Sudoku with four levels. A level is set by the thinking a puzzle needs, not by how many numbers it starts with. Easy falls one number at a time, Medium needs pairs, Hard needs triples or an X-Wing, and Expert needs an XY-Wing, a Swordfish or a chain. Every puzzle has exactly one solution and never needs a guess. Write notes, undo moves, take up to three hints, and choose whether mistakes show as you play, when you check, or never. Your game and your best times are saved on your device. Play by touch, mouse, keyboard or controller. It keeps working offline once the page has loaded.",
+      "tldr": "Classic 9×9 Sudoku with four levels. A level is set by the thinking a puzzle needs, not by how many numbers it starts with. Easy: one number at a time. Medium: pairs, and numbers that line up inside a box. Hard: triples, or an X-Wing and its relatives. Expert: an XY-Wing, a Swordfish or a chain. Every puzzle has exactly one solution and never needs a guess. Write notes, undo moves, take up to three hints, and choose whether mistakes show as you play, when you check, or never. Your game and your best times are saved on your device. Play by touch, mouse, keyboard or controller. It keeps working offline once the page has loaded.",
       "seo_title": "Sudoku Online: Free Puzzles from Easy to Expert",
       "seo_description": "Play free Sudoku in your browser, from Easy to Expert. Every puzzle has one solution and never needs a guess. Notes, hints and best times, even offline."
     },

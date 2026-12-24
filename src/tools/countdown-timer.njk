@@ -48,6 +48,7 @@ localeReload: true
     <div class="ct-widget__title" contenteditable="true" spellcheck="false" data-placeholder="Timer"></div>
 
     <div class="ct-widget__display-wrap">
+      <div class="ct-widget__days" data-role="days" hidden></div>
       <div class="ct-widget__display">
         <span class="ct-widget__seg" data-role="hours">00</span>
         <span class="ct-widget__colon">:</span>
@@ -56,6 +57,7 @@ localeReload: true
         <span class="ct-widget__seg" data-role="secs">00</span>
       </div>
       <div class="ct-widget__status">{{ "tool.countdown-timer.status_ready" | t }}</div>
+      <p class="ct-widget__note" data-role="note" hidden>{{ "tool.countdown-timer.long_note" | t }}</p>
     </div>
 
     <div class="ct-widget__mode-toggle m-seg">
@@ -120,7 +122,10 @@ localeReload: true
     btnResume:      {{ ("tool.countdown-timer.btn_resume"       | t) | dump | safe }},
     errPickDt:      {{ ("tool.countdown-timer.err_pick_dt"      | t) | dump | safe }},
     errPassed:      {{ ("tool.countdown-timer.err_passed"       | t) | dump | safe }},
-    errMax99:       {{ ("tool.countdown-timer.err_max_99"       | t) | dump | safe }},
+    dayOne:         {{ ("tool.countdown-timer.day_one"          | t) | dump | safe }},
+    dayOther:       {{ ("tool.countdown-timer.day_other"        | t) | dump | safe }},
+    endedAt:        {{ ("tool.countdown-timer.ended_at"         | t) | dump | safe }},
+    endedOn:        {{ ("tool.countdown-timer.ended_on"         | t) | dump | safe }},
     errSetTime:     {{ ("tool.countdown-timer.err_set_time"     | t) | dump | safe }},
     errMax99Brief:  {{ ("tool.countdown-timer.err_max_99_brief" | t) | dump | safe }},
     timerDefault:   {{ ("tool.countdown-timer.timer_default"    | t) | dump | safe }},
@@ -151,6 +156,9 @@ localeReload: true
 
   const MAX_WIDGETS = 4;
   const MAX_SECONDS = 99 * 3600;
+  const DAY_SECONDS = 86400;
+  const LATE_MS = 60000;
+  const LANG = document.documentElement.lang || undefined;
   const grid = document.getElementById('ct-grid');
   const addBtn = document.getElementById('ct-add-btn');
   const tpl = document.getElementById('ct-widget-tpl');
@@ -265,11 +273,75 @@ localeReload: true
   document.addEventListener('visibilitychange', refreshNotifBar);
   refreshNotifBar();
 
+  const clock = (() => {
+    const jobs = new Map();
+    let last = 0;
+    let worker = null;
+    let plain = false;
+    const own = (id) => {
+      const job = jobs.get(id);
+      if (job && !job.timer) job.timer = setInterval(job.fn, job.ms);
+    };
+    const hire = () => {
+      if (worker || plain) return;
+      try {
+        const code = 'const t = new Map(); onmessage = (e) => { const id = e.data[0]; const ms = e.data[1]; clearInterval(t.get(id)); t.delete(id); if (ms) t.set(id, setInterval(() => postMessage(id), ms)); };';
+        const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+        worker = new Worker(url);
+        worker.onmessage = (e) => { const job = jobs.get(e.data); if (job) job.fn(); };
+        worker.onerror = () => { worker = null; plain = true; jobs.forEach((_, id) => own(id)); };
+      } catch (_) { worker = null; plain = true; }
+    };
+    return {
+      every(ms, fn) {
+        const id = ++last;
+        jobs.set(id, { ms, fn, timer: null });
+        hire();
+        if (worker) worker.postMessage([id, ms]);
+        else own(id);
+        return id;
+      },
+      stop(id) {
+        const job = jobs.get(id);
+        if (!job) return;
+        jobs.delete(id);
+        if (job.timer) clearInterval(job.timer);
+        if (!worker) return;
+        if (jobs.size) { worker.postMessage([id, 0]); return; }
+        worker.terminate();
+        worker = null;
+      }
+    };
+  })();
+
   let audioCtx = null;
+  let audioWaking = false;
 
   function initAudio() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     return audioCtx;
+  }
+
+  function wakeAudio(then) {
+    const ctx = initAudio();
+    if (ctx.state === 'running') { if (then) then(); return; }
+    if (audioWaking && then) return;
+    audioWaking = audioWaking || !!then;
+    ctx.resume().then(() => {
+      if (!then) return;
+      audioWaking = false;
+      then();
+    }, () => { if (then) audioWaking = false; });
+  }
+
+  ['pointerup', 'touchend', 'keydown', 'click'].forEach((type) => window.addEventListener(type, () => {
+    for (const [, s] of widgets) { if (s.countdown || s.isAlarming) { wakeAudio(); return; } }
+  }, { capture: true, passive: true }));
+
+  function ringBell() {
+    wakeAudio(() => {
+      for (const [, s] of widgets) { if (s.isAlarming) { playBellOnce(); return; } }
+    });
   }
 
   function playBellOnce() {
@@ -302,16 +374,47 @@ localeReload: true
   function startAlarmFor(state) {
     if (state.isAlarming) return;
     state.isAlarming = true;
-    playBellOnce();
-    state.alarmInterval = setInterval(() => { if (state.isAlarming) playBellOnce(); }, 1200);
+    ringBell();
+    state.alarmInterval = clock.every(1200, () => { if (state.isAlarming) ringBell(); });
   }
 
   function stopAlarmFor(state) {
     state.isAlarming = false;
-    if (state.alarmInterval) { clearInterval(state.alarmInterval); state.alarmInterval = null; }
+    if (state.alarmInterval) { clock.stop(state.alarmInterval); state.alarmInterval = null; }
   }
 
   const pad = n => String(n).padStart(2, '0');
+
+  function splitTime(total, byDay) {
+    const d = byDay || total > MAX_SECONDS ? Math.floor(total / DAY_SECONDS) : 0;
+    const rest = total - d * DAY_SECONDS;
+    return { d, h: Math.floor(rest / 3600), m: Math.floor((rest % 3600) / 60), s: rest % 60 };
+  }
+
+  function localInput(ms) {
+    return new Date(ms - new Date(ms).getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  }
+
+  function daysText(n) {
+    if (!n) return '';
+    let one = n === 1;
+    let shown = String(n);
+    try {
+      one = new Intl.PluralRules(LANG).select(n) === 'one';
+      shown = n.toLocaleString(LANG);
+    } catch (_) {}
+    return (one ? COPY.dayOne : COPY.dayOther).replace('{n}', shown);
+  }
+
+  function endedText(at) {
+    const when = new Date(at);
+    const time = when.toLocaleTimeString(LANG, { hour: 'numeric', minute: '2-digit' });
+    const now = new Date();
+    if (when.toDateString() === now.toDateString()) return COPY.endedAt.replace('{time}', time);
+    const opts = { day: 'numeric', month: 'short' };
+    if (when.getFullYear() !== now.getFullYear()) opts.year = 'numeric';
+    return COPY.endedOn.replace('{date}', when.toLocaleDateString(LANG, opts)).replace('{time}', time);
+  }
 
   function updatePageTitle() {
     for (const [, s] of widgets) {
@@ -319,10 +422,8 @@ localeReload: true
     }
     for (const [, s] of widgets) {
       if (s.countdown && s.totalSeconds > 0) {
-        const h = Math.floor(s.totalSeconds / 3600);
-        const m = Math.floor((s.totalSeconds % 3600) / 60);
-        const sc = s.totalSeconds % 60;
-        document.title = COPY.titleRunFmt.replace('{time}', `${pad(h)}:${pad(m)}:${pad(sc)}`);
+        const p = splitTime(s.totalSeconds, s.mode === 'datetime');
+        document.title = COPY.titleRunFmt.replace('{time}', `${daysText(p.d)} ${pad(p.h)}:${pad(p.m)}:${pad(p.s)}`.trim());
         return;
       }
     }
@@ -331,7 +432,7 @@ localeReload: true
 
   let wakeLock = null;
   function anyRunning() {
-    for (const [, s2] of widgets) { if (s2.countdown) return true; }
+    for (const [, s2] of widgets) { if (s2.countdown && s2.endAt - Date.now() < DAY_SECONDS * 1000) return true; }
     return false;
   }
   async function syncWakeLock() {
@@ -346,7 +447,9 @@ localeReload: true
     }
   }
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') syncWakeLock();
+    if (document.visibilityState !== 'visible') return;
+    for (const [, s] of widgets) { if (s.countdown) s.tick(); }
+    syncWakeLock();
   });
 
   const PRESETS_KEY = 'countdown_presets';
@@ -425,6 +528,8 @@ localeReload: true
     const displayM = $('[data-role="mins"]');
     const displayS = $('[data-role="secs"]');
     const statusEl = $('.ct-widget__status');
+    const daysEl = $('[data-role="days"]');
+    const noteEl = $('[data-role="note"]');
     const displayWrap = $('.ct-widget__display');
     const panelDuration = $('[data-panel="duration"]');
     const panelDatetime = $('[data-panel="datetime"]');
@@ -460,7 +565,7 @@ localeReload: true
         height: 180,
         title: COPY.floatDocTitle,
         css: '.pip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:100%;padding:10px;box-sizing:border-box;text-align:center}' +
-          '.pip__title{max-width:100%;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+          '.pip__title,.pip__days{max-width:100%;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
           '.pip__time{font-size:clamp(28px,16vw,56px);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}' +
           '.pip__status{font-size:11px;color:var(--muted)}.is-done .pip__time{color:var(--pink)}' +
           '.pip__row{display:flex;gap:8px;margin-top:4px}'
@@ -468,10 +573,11 @@ localeReload: true
       if (!win) return;
       floatWin = win;
       const d = win.document;
-      d.body.innerHTML = '<main class="pip"><div class="pip__title"></div><div class="pip__time" role="timer"></div><div class="pip__status" aria-live="polite"></div><div class="pip__row"><button type="button" data-act="toggle"></button><button type="button" data-act="reset"></button></div></main>';
+      d.body.innerHTML = '<main class="pip"><div class="pip__title"></div><div class="pip__days"></div><div class="pip__time" role="timer"></div><div class="pip__status" aria-live="polite"></div><div class="pip__row"><button type="button" data-act="toggle"></button><button type="button" data-act="reset"></button></div></main>';
       const sync = () => {
         if (!floatWin || floatWin.closed || floatWin !== win) { clearInterval(timer); return; }
         d.querySelector('.pip__title').textContent = (titleEl.textContent || '').trim() || fmtTimer(state.id);
+        d.querySelector('.pip__days').textContent = daysEl.textContent;
         d.querySelector('.pip__time').textContent = displayH.textContent + ':' + displayM.textContent + ':' + displayS.textContent;
         d.querySelector('.pip__status').textContent = statusEl.textContent;
         const toggle = d.querySelector('[data-act="toggle"]');
@@ -504,6 +610,8 @@ localeReload: true
       id,
       totalSeconds: 0,
       duration: 0,
+      target: 0,
+      endedAt: 0,
       countdown: null,
       isPaused: false,
       isAlarming: false,
@@ -514,12 +622,14 @@ localeReload: true
     widgets.set(id, state);
 
     function updateDisplay() {
-      const h = Math.floor(state.totalSeconds / 3600);
-      const m = Math.floor((state.totalSeconds % 3600) / 60);
-      const s = state.totalSeconds % 60;
-      displayH.textContent = pad(h);
-      displayM.textContent = pad(m);
-      displayS.textContent = pad(s);
+      const p = splitTime(state.totalSeconds, state.mode === 'datetime');
+      displayH.textContent = pad(p.h);
+      displayM.textContent = pad(p.m);
+      displayS.textContent = pad(p.s);
+      const days = daysText(p.d);
+      if (daysEl.textContent !== days) daysEl.textContent = days;
+      daysEl.hidden = !days;
+      noteEl.hidden = !(state.countdown && state.totalSeconds > DAY_SECONDS);
       updatePageTitle();
     }
 
@@ -528,16 +638,16 @@ localeReload: true
       if (state.totalSeconds > 0) {
         updateDisplay();
       } else {
-        updateDisplay();
-        clearInterval(state.countdown);
+        clock.stop(state.countdown);
         state.countdown = null;
-        statusEl.textContent = COPY.statusTimesUp;
+        updateDisplay();
+        statusEl.textContent = Date.now() - state.endAt > LATE_MS ? endedText(state.endAt) : COPY.statusTimesUp;
         syncWakeLock();
         displayWrap.classList.add('ct-widget__display--finished');
         startAlarmFor(state);
-        btnStart.textContent = COPY.btnStart;
-        btnStart.disabled = true;
-        btnReset.disabled = false;
+        btnStart.textContent = COPY.notifStopAlarm;
+        el.classList.add('is-ringing');
+        btnReset.disabled = true;
         updatePageTitle();
         const label = (titleEl.textContent || '').trim() || fmtTimer(state.id);
         notifyTimerFinished(state, label);
@@ -545,6 +655,8 @@ localeReload: true
         persistActive();
       }
     }
+
+    state.tick = tick;
 
     function pushSpecFor(state) {
       const label = (titleEl.textContent || '').trim() || fmtTimer(state.id);
@@ -572,34 +684,37 @@ localeReload: true
       const target = new Date(val).getTime();
       const diff = Math.floor((target - Date.now()) / 1000);
       if (diff <= 0) { dtError.textContent = COPY.errPassed; return -1; }
-      if (diff > MAX_SECONDS) { dtError.textContent = COPY.errMax99; return -1; }
       dtError.textContent = '';
       return diff;
     }
 
     function startTimer() {
-      initAudio();
+      if (state.isAlarming) { resetTimer(); return; }
+      wakeAudio();
 
       if (state.countdown) {
-        clearInterval(state.countdown);
+        clock.stop(state.countdown);
         state.countdown = null;
         state.isPaused = true;
         disarmServerPush(state);
         syncWakeLock();
         btnStart.textContent = COPY.btnResume;
         statusEl.textContent = COPY.statusPaused;
+        updateDisplay();
         persistActive();
         return;
       }
 
       if (state.isPaused && state.totalSeconds > 0) {
         state.isPaused = false;
-        state.endAt = Date.now() + state.totalSeconds * 1000;
-        state.countdown = setInterval(tick, 1000);
-        armServerPush(state);
-        syncWakeLock();
+        state.endAt = state.target || Date.now() + state.totalSeconds * 1000;
+        state.countdown = clock.every(1000, tick);
         btnStart.textContent = COPY.btnPause;
         statusEl.textContent = COPY.statusRunning;
+        tick();
+        if (!state.countdown) return;
+        armServerPush(state);
+        syncWakeLock();
         persistActive();
         return;
       }
@@ -608,8 +723,10 @@ localeReload: true
         const secs = getSecondsFromDatetime();
         if (secs < 0) return;
         state.totalSeconds = secs;
+        state.target = new Date(inputDT.value).getTime();
       } else {
         state.totalSeconds = durationSeconds();
+        state.target = 0;
       }
 
       if (state.totalSeconds <= 0) {
@@ -617,18 +734,19 @@ localeReload: true
         setTimeout(() => { if (!state.countdown) statusEl.textContent = COPY.statusReady; }, 2000);
         return;
       }
-      if (state.totalSeconds > MAX_SECONDS) {
+      if (!state.target && state.totalSeconds > MAX_SECONDS) {
         statusEl.textContent = COPY.errMax99Brief;
         setTimeout(() => { if (!state.countdown) statusEl.textContent = COPY.statusReady; }, 2000);
         return;
       }
 
       state.duration = state.mode === 'duration' ? state.totalSeconds : 0;
+      state.endedAt = 0;
       displayWrap.classList.remove('ct-widget__display--finished');
       statusEl.textContent = COPY.statusRunning;
+      state.endAt = state.target || Date.now() + state.totalSeconds * 1000;
+      state.countdown = clock.every(1000, tick);
       updateDisplay();
-      state.endAt = Date.now() + state.totalSeconds * 1000;
-      state.countdown = setInterval(tick, 1000);
       armServerPush(state);
       syncWakeLock();
       btnStart.textContent = COPY.btnPause;
@@ -642,7 +760,7 @@ localeReload: true
     function resetTimer() {
       closeFloat();
       stopAlarmFor(state);
-      if (state.countdown) { clearInterval(state.countdown); state.countdown = null; }
+      if (state.countdown) { clock.stop(state.countdown); state.countdown = null; }
       disarmServerPush(state);
       syncWakeLock();
       showReady();
@@ -651,21 +769,36 @@ localeReload: true
 
     function showReady() {
       state.isPaused = false;
+      state.target = 0;
+      state.endedAt = 0;
       state.totalSeconds = state.mode === 'duration' ? durationSeconds() : 0;
       updateDisplay();
       statusEl.textContent = COPY.statusReady;
       displayWrap.classList.remove('ct-widget__display--finished');
+      el.classList.remove('is-ringing');
       btnStart.textContent = COPY.btnStart;
       btnStart.disabled = false;
       btnReset.disabled = true;
       presetButtons.forEach(b => b.disabled = false);
       dtError.textContent = '';
-      if (state.mode === 'duration') {
-        panelDuration.classList.remove('ct-widget__inputs--hidden');
-      } else {
-        panelDatetime.classList.remove('ct-widget__inputs--hidden');
-      }
+      panelDuration.classList.toggle('ct-widget__inputs--hidden', state.mode !== 'duration');
+      panelDatetime.classList.toggle('ct-widget__inputs--hidden', state.mode !== 'datetime');
       updatePageTitle();
+    }
+
+    function showEnded(at) {
+      showReady();
+      state.endedAt = at;
+      state.totalSeconds = 0;
+      updateDisplay();
+      statusEl.textContent = endedText(at);
+      btnReset.disabled = false;
+    }
+
+    function clearEnded() {
+      if (!state.endedAt) return;
+      showReady();
+      persistActive();
     }
 
     function setInputs(seconds) {
@@ -690,8 +823,11 @@ localeReload: true
     state.getSnapshot = () => {
       const title = titleEl.dataset.isDefault === '1' ? '' : (titleEl.textContent || '').trim().slice(0, 60);
       const dur = state.duration || undefined;
-      if (state.countdown) return { mode: 'run', endAt: state.endAt, title, id: state.id, dur };
-      if (state.isPaused && state.totalSeconds > 0) return { mode: 'pause', remaining: state.totalSeconds, title, id: state.id, dur };
+      const target = state.target || undefined;
+      if (state.countdown) return { mode: 'run', endAt: state.endAt, title, id: state.id, dur, target };
+      if (state.isPaused && state.totalSeconds > 0) return { mode: 'pause', remaining: state.totalSeconds, title, id: state.id, dur, target };
+      const ended = state.isAlarming ? state.endAt : state.endedAt;
+      if (ended) return { mode: 'done', endAt: ended, title, id: state.id, dur, target };
       return null;
     };
 
@@ -705,6 +841,18 @@ localeReload: true
         state.duration = dur;
         setInputs(dur);
       }
+      const target = Number(entry.target) || 0;
+      if (target) {
+        state.mode = 'datetime';
+        modeSeg.set('datetime');
+        inputDT.value = localInput(target);
+      }
+      if (entry.mode === 'done' || (entry.mode === 'run' && entry.endAt - Date.now() < 500)) {
+        const at = Number(entry.endAt);
+        if (at > 0) showEnded(at); else showReady();
+        return;
+      }
+      state.target = target;
       const remaining = entry.mode === 'run'
         ? Math.round((entry.endAt - Date.now()) / 1000)
         : Math.max(0, Math.floor(entry.remaining) || 0);
@@ -716,9 +864,9 @@ localeReload: true
       state.totalSeconds = remaining;
       if (entry.mode === 'run') {
         state.endAt = entry.endAt;
-        updateDisplay();
         statusEl.textContent = COPY.statusRunning;
-        state.countdown = setInterval(tick, 1000);
+        state.countdown = clock.every(1000, tick);
+        updateDisplay();
         armServerPush(state);
         syncWakeLock();
         btnStart.textContent = COPY.btnPause;
@@ -747,8 +895,9 @@ localeReload: true
     btnClose.addEventListener('click', () => { closeFloat(); removeWidget(id); });
 
     const modeSeg = MentriaUI.segmented(modeToggle, (mode) => {
-      if (state.countdown || state.isPaused) { modeSeg.set(state.mode); return; }
+      if (state.countdown || state.isPaused || state.isAlarming) { modeSeg.set(state.mode); return; }
       state.mode = mode;
+      clearEnded();
       panelDuration.classList.toggle('ct-widget__inputs--hidden', state.mode !== 'duration');
       panelDatetime.classList.toggle('ct-widget__inputs--hidden', state.mode !== 'datetime');
     });
@@ -756,6 +905,7 @@ localeReload: true
     [inputH, inputM, inputS].forEach(inp => {
       inp.addEventListener('input', () => {
         if (!state.countdown && !state.isPaused) {
+          clearEnded();
           state.totalSeconds = durationSeconds();
           updateDisplay();
         }
@@ -769,6 +919,7 @@ localeReload: true
 
     inputDT.addEventListener('input', () => {
       if (!state.countdown && !state.isPaused) {
+        clearEnded();
         const secs = getSecondsFromDatetime();
         if (secs > 0) { state.totalSeconds = secs; updateDisplay(); }
       }
@@ -837,9 +988,7 @@ localeReload: true
       if (e.key === 'Enter') { e.preventDefault(); titleEl.blur(); }
     });
 
-    const now = new Date(Date.now() + 5 * 60 * 1000);
-    const iso = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-    inputDT.value = iso;
+    inputDT.value = localInput(Date.now() + 5 * 60 * 1000);
 
     grid.appendChild(el);
     refreshAddBtn();
@@ -850,7 +999,7 @@ localeReload: true
     const state = widgets.get(id);
     if (!state) return;
     stopAlarmFor(state);
-    if (state.countdown) clearInterval(state.countdown);
+    if (state.countdown) clock.stop(state.countdown);
     if (window.MentriaPush) MentriaPush.cancel('ct-' + state.id);
     widgets.delete(id);
     const el = grid.querySelector(`[data-widget-id="${id}"]`);
@@ -882,7 +1031,7 @@ localeReload: true
     persistActive();
     const active = window.MentriaStore && window.MentriaStore.get('tools', 'countdown_active');
     if (!window.MentriaMini) return;
-    if (!Array.isArray(active) || !active.length) { window.MentriaMini.minimizeTool(); return; }
+    if (!Array.isArray(active) || !active.some((e) => e && (e.mode === 'run' || e.mode === 'pause'))) { window.MentriaMini.minimizeTool(); return; }
     window.MentriaMini.start('timer', location.pathname);
     window.MentriaMini.leave();
   });
@@ -892,7 +1041,7 @@ localeReload: true
     const saved = window.MentriaStore && window.MentriaStore.get('tools', 'countdown_active');
     if (!Array.isArray(saved) || !saved.length) return;
     saved.slice(0, MAX_WIDGETS).forEach((entry) => {
-      if (!entry || (entry.mode !== 'run' && entry.mode !== 'pause')) return;
+      if (!entry || ['run', 'pause', 'done'].indexOf(entry.mode) < 0) return;
       const states = [...widgets.values()];
       let target = states[restoredActive];
       if (!target) {
@@ -917,9 +1066,13 @@ localeReload: true
     if (restoredActive > 0) {
       const before = widgets.size;
       addWidget();
-      if (widgets.size === before) return;
       const all = document.querySelectorAll('.ct-widget');
       w = all[all.length - 1];
+      if (widgets.size === before) {
+        const ended = [...widgets.values()].find((s) => s.endedAt);
+        if (!ended) return;
+        w = grid.querySelector(`[data-widget-id="${ended.id}"]`);
+      }
     }
     if (!w) return;
     const setInput = (name, v) => {
@@ -1100,6 +1253,21 @@ localeReload: true
   padding: 0.15em 0;
   transition: all 0.3s ease;
 }
+.ct-widget__days {
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--syn-orange);
+}
+.ct-widget__days[hidden] { display: none; }
+.ct-widget__note {
+  margin: var(--space-2) auto 0;
+  max-width: 34ch;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--term-muted);
+}
+.ct-widget__note[hidden] { display: none; }
 .ct-widget__display--finished {
   animation: ct-flash 0.5s ease-in-out infinite alternate;
 }
@@ -1228,6 +1396,11 @@ localeReload: true
   gap: 0.6rem;
   flex-wrap: wrap;
   justify-content: center;
+}
+.ct-widget.is-ringing [data-action="start"] {
+  min-height: 48px;
+  min-width: 11rem;
+  font-size: var(--text-base);
 }
 
 @media (max-width: 640px) {

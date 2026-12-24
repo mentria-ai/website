@@ -1063,7 +1063,6 @@
       "presets_label": "Predefinidos:",
       "err_pick_dt": "Elige fecha y hora.",
       "err_passed": "Esta hora ya ha pasado.",
-      "err_max_99": "La cuenta atrás máxima es 99 horas.",
       "err_set_time": "¡Define una hora primero!",
       "err_max_99_brief": "¡Máx. 99 horas!",
       "timer_default": "Temporizador {n}",
@@ -1090,7 +1089,12 @@
       "preset_1hr": "1 h",
       "preset_save_aria": "Guardar la duración actual como preajuste",
       "preset_remove_aria": "Eliminar preajuste {label}",
-      "preset_save_invalid": "Define una duración primero y luego guárdala"
+      "preset_save_invalid": "Define una duración primero y luego guárdala",
+      "day_one": "{n} día",
+      "day_other": "{n} días",
+      "ended_at": "Terminó: {time}",
+      "ended_on": "Terminó: {date}, {time}",
+      "long_note": "La cuenta atrás se guarda aquí. Para oír la alarma, ten esta página abierta cuando termine."
     },
     "invoice": {
       "btn_new": "Nueva factura",

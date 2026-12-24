@@ -1063,7 +1063,6 @@
       "presets_label": "Predefinições:",
       "err_pick_dt": "Escolha data e hora.",
       "err_passed": "Esse horário já passou.",
-      "err_max_99": "Contagem máxima é de 99 horas.",
       "err_set_time": "Defina um horário primeiro!",
       "err_max_99_brief": "Máx. 99 horas!",
       "timer_default": "Cronômetro {n}",
@@ -1090,7 +1089,12 @@
       "preset_1hr": "1 h",
       "preset_save_aria": "Salvar a duração atual como predefinição",
       "preset_remove_aria": "Remover predefinição {label}",
-      "preset_save_invalid": "Defina uma duração primeiro e depois salve"
+      "preset_save_invalid": "Defina uma duração primeiro e depois salve",
+      "day_one": "{n} dia",
+      "day_other": "{n} dias",
+      "ended_at": "Terminou: {time}",
+      "ended_on": "Terminou: {date}, {time}",
+      "long_note": "A contagem fica salva aqui. Para ouvir o alarme, deixe esta página aberta quando ela terminar."
     },
     "invoice": {
       "btn_new": "Nova fatura",

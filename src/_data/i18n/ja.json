@@ -1063,7 +1063,6 @@
       "presets_label": "プリセット:",
       "err_pick_dt": "日時を選んでください。",
       "err_passed": "この時刻はすでに過ぎています。",
-      "err_max_99": "最大カウントダウンは99時間です。",
       "err_set_time": "先に時間を設定してください!",
       "err_max_99_brief": "最大99時間!",
       "timer_default": "タイマー {n}",
@@ -1090,7 +1089,12 @@
       "preset_1hr": "1時間",
       "preset_save_aria": "現在の時間をプリセットとして保存",
       "preset_remove_aria": "プリセット {label} を削除",
-      "preset_save_invalid": "先に時間を設定してから保存してください"
+      "preset_save_invalid": "先に時間を設定してから保存してください",
+      "day_one": "{n}日",
+      "day_other": "{n}日",
+      "ended_at": "{time} に終了しました",
+      "ended_on": "{date} {time} に終了しました",
+      "long_note": "カウントダウンはここに保存されます。アラームを鳴らすには、終了時にこのページを開いておいてください。"
     },
     "invoice": {
       "btn_new": "新しい請求書",

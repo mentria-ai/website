@@ -1063,7 +1063,6 @@
       "presets_label": "Préréglages :",
       "err_pick_dt": "Choisissez une date et une heure.",
       "err_passed": "Cette heure est déjà passée.",
-      "err_max_99": "Le compte à rebours maximum est de 99 heures.",
       "err_set_time": "Définissez d'abord une heure !",
       "err_max_99_brief": "Max 99 heures !",
       "timer_default": "Minuteur {n}",
@@ -1090,7 +1089,12 @@
       "preset_1hr": "1 h",
       "preset_save_aria": "Enregistrer la durée actuelle comme préréglage",
       "preset_remove_aria": "Supprimer le préréglage {label}",
-      "preset_save_invalid": "Définissez d’abord une durée, puis enregistrez-la"
+      "preset_save_invalid": "Définissez d’abord une durée, puis enregistrez-la",
+      "day_one": "{n} jour",
+      "day_other": "{n} jours",
+      "ended_at": "Terminé à {time}",
+      "ended_on": "Terminé le {date} à {time}",
+      "long_note": "Le compte à rebours est enregistré ici. Pour entendre l'alarme, gardez cette page ouverte au moment de la fin."
     },
     "invoice": {
       "btn_new": "Nouvelle facture",

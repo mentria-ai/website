@@ -1063,7 +1063,6 @@
       "presets_label": "Presets:",
       "err_pick_dt": "Pick a date & time.",
       "err_passed": "This time has already passed.",
-      "err_max_99": "Maximum countdown is 99 hours.",
       "err_set_time": "Set a time first!",
       "err_max_99_brief": "Max 99 hours!",
       "timer_default": "Timer {n}",
@@ -1090,7 +1089,12 @@
       "preset_1hr": "1 hr",
       "preset_save_aria": "Save the current duration as a preset",
       "preset_remove_aria": "Remove preset {label}",
-      "preset_save_invalid": "Set a duration first, then save it"
+      "preset_save_invalid": "Set a duration first, then save it",
+      "day_one": "{n} day",
+      "day_other": "{n} days",
+      "ended_at": "Ended at {time}",
+      "ended_on": "Ended on {date} at {time}",
+      "long_note": "The countdown is saved here. To hear the alarm, have this page open when it ends."
     },
     "invoice": {
       "btn_new": "New invoice",

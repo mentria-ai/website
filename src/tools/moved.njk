@@ -1,0 +1,25 @@
+---
+layout: null
+pagination:
+  data: movedTools
+  size: 1
+  alias: move
+permalink: "{{ move.from }}index.html"
+eleventyExcludeFromCollections: true
+---
+<!doctype html>
+<html lang="{{ move.lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ move.title }}</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="{{ site.siteUrl }}{{ move.to }}">
+<script>location.replace({{ move.to | dump | safe }} + location.search + location.hash);</script>
+<meta http-equiv="refresh" content="0;url={{ move.to }}">
+<style>body { margin: 2rem; background: #0a0a0a; color: #e2e8f0; font: 1rem/1.6 system-ui, sans-serif; } a { color: #6ef3c5; }</style>
+</head>
+<body>
+<p><a href="{{ move.to }}">{{ move.title }}</a></p>
+</body>
+</html>

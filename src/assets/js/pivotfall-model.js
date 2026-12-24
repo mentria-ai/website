@@ -260,7 +260,6 @@
       this.fell = 0;
       this.rest = 0;
       this.nudges = 0;
-      this.tire = 0;
       this.lowest = piece ? piece.y : 0;
     }
     touched(piece) {
@@ -270,7 +269,6 @@
       } else if (this.nudges >= REST.nudges) return;
       else this.nudges++;
       this.rest = 0;
-      this.tire = 0;
     }
     step(game, dt, soft) {
       if (soft) this.wait = 0;
@@ -282,7 +280,6 @@
         const limit = soft ? REST.held : REST.slow;
         this.fell = 0;
         this.rest += dt;
-        this.tire = Math.min(1, this.rest / limit);
         return { rows: 0, land: this.rest >= limit };
       }
       const pace = paceOf(game.level);
@@ -296,7 +293,6 @@
           this.lowest = game.piece.y;
           this.nudges = 0;
           this.rest = 0;
-          this.tire = 0;
         }
       }
       if (soft) game.score += rows;

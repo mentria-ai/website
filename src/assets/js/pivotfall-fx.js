@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const { SIZE, MOUTH, HIGH, random } = window.PivotModel;
+  const { SIZE, MOUTH, HIGH, S, random } = window.PivotModel;
   const { PIECES, TONES, WARM, PALE, cellsOf, light, mix, css } = window.PivotArt;
   const { REST, QUICK, calm, ease: { clamp, lerp, soft, out } } = window.PivotView;
 
@@ -27,20 +27,26 @@
           if (t < back) continue;
           const y = at(t - back);
           g.globalAlpha = alpha;
-          for (const c of cells) well.tiles.put(g, 'live', c, well.pad + (piece.x + c.x) * well.px, well.pad + (y + c.y) * well.px);
+          for (const c of cells) well.tiles.put(g, 'block', c, well.pad + (piece.x + c.x) * well.px, well.pad + (y + c.y) * well.px);
         }
       }
     }).done;
   }
 
+  function touchdown(g, well, cells, alpha) {
+    const { px, pad, ratio } = well;
+    const h = 2 * ratio;
+    g.globalAlpha = alpha;
+    for (const c of cells) {
+      g.fillStyle = css(mix(TONES[c.kind], PALE, 0.6));
+      g.fillRect(pad + (c.x + 0.07) * px, pad + (c.y + 1) * px - h / 2, px * 0.86, h);
+    }
+  }
+
   function lock(well, cells, kind, force = 0, rows = []) {
-    const form = cells.filter((c) => !rows.includes(c.y)).map((c) => {
-      const own = well.cells.find((q) => q.x === c.x && q.y === c.y);
-      return own || { ...c, kind, corners: 0 };
-    });
     const taken = new Set(well.cells.map((c) => c.y * 100 + c.x));
     const mine = new Set(cells.map((c) => c.y * 100 + c.x));
-    const under = cells.filter((c) => !rows.includes(c.y) && !mine.has((c.y + 1) * 100 + c.x) && (c.y + 1 >= HIGH || taken.has((c.y + 1) * 100 + c.x)));
+    const under = cells.filter((c) => !rows.includes(c.y) && !mine.has((c.y + 1) * 100 + c.x) && (c.y + 1 >= HIGH || taken.has((c.y + 1) * 100 + c.x))).map((c) => ({ ...c, kind }));
     const tone = TONES[kind];
     const dust = [];
     if (force && under.length && !calm.matches) {
@@ -56,22 +62,9 @@
     }
     return well.run(DUR.lock + 60, {
       over: (g, t) => {
-        const { px, pad, ratio } = well;
-        const p = soft(span(t, 0, DUR.lock));
-        g.globalAlpha = 1 - p;
-        for (const c of form) well.tiles.put(g, 'live', c, pad + c.x * px, pad + c.y * px);
-        const hot = 1 - out(span(t, 0, 200));
-        if (hot > 0.01) {
-          g.globalAlpha = hot * (force ? 0.72 : 0.42);
-          for (const c of form) well.tiles.put(g, 'lit', c, pad + c.x * px, pad + c.y * px);
-        }
+        const { px, pad } = well;
         const touch = 1 - soft(span(t, 40, 280));
-        if (touch > 0) {
-          g.globalAlpha = touch * 0.95;
-          g.fillStyle = css(mix(tone, PALE, 0.6));
-          const h = 2 * ratio;
-          for (const c of under) g.fillRect(pad + (c.x + 0.07) * px, pad + (c.y + 1) * px - h / 2, px * 0.86, h);
-        }
+        if (touch > 0) touchdown(g, well, under, touch * 0.95);
         g.fillStyle = css(tone);
         for (const d of dust) {
           const q = span(t, 0, d.life);
@@ -127,7 +120,7 @@
       for (const c of after) {
         const by = shift.get(c.y) || 0;
         const p = by ? span(t, go, go + fall(by)) : 1;
-        tiles.put(g, 'rest', c, pad + c.x * px, pad + (c.y - by * (1 - p * p)) * px);
+        tiles.put(g, 'block', c, pad + c.x * px, pad + (c.y - by * (1 - p * p)) * px);
       }
       for (const c of full) {
         const u = t - c.wait;
@@ -135,7 +128,7 @@
         const x = pad + c.x * px;
         const y = pad + c.y * px;
         g.globalAlpha = 1;
-        tiles.put(g, 'rest', c, x, y);
+        tiles.put(g, 'block', c, x, y);
         if (u > 0) {
           g.globalAlpha = soft(u / charge);
           tiles.put(g, 'lit', c, x, y);
@@ -312,9 +305,9 @@
           const { px, pad, tiles } = well;
           const p = soft(t / (QUICK * 1.4));
           g.globalAlpha = 1 - p;
-          for (const c of before) tiles.put(g, 'rest', c, pad + c.x * px, pad + c.y * px);
+          for (const c of before) tiles.put(g, 'block', c, pad + c.x * px, pad + c.y * px);
           g.globalAlpha = p;
-          for (const c of after) tiles.put(g, 'rest', c, pad + c.x * px, pad + c.y * px);
+          for (const c of after) tiles.put(g, 'block', c, pad + c.x * px, pad + c.y * px);
         }
       });
       const { gen } = well;
@@ -354,20 +347,16 @@
       }
       const { px, pad, tiles } = well;
       const u = track.t - settle;
+      const landed = [];
       for (const c of after) {
         const gone = Math.min(c.by, 0.5 * PULL * u * u);
         const x = pad + c.x * px;
         const y = pad + (c.y - c.by + gone) * px;
         g.globalAlpha = 1;
-        tiles.put(g, 'rest', c, x, y);
-        if (c.by && gone >= c.by) {
-          const a = 1 - soft(span(u - time(c.by), 0, 170));
-          if (a > 0) {
-            g.globalAlpha = a * 0.34;
-            tiles.put(g, 'lit', c, x, y);
-          }
-        }
+        tiles.put(g, 'block', c, x, y);
+        if (c.by && gone >= c.by && !(c.links & S)) landed.push([c, 1 - soft(span(u - time(c.by), 0, 170))]);
       }
+      for (const [c, a] of landed) if (a > 0) touchdown(g, well, [c], a * 0.8);
     };
     const { gen } = well;
     await track.done;
@@ -427,7 +416,7 @@
         const y = pad + c.y * px;
         if (p < 1) {
           g.globalAlpha = 1 - p;
-          tiles.put(g, 'rest', c, x, y);
+          tiles.put(g, 'block', c, x, y);
         }
         if (p > 0) {
           g.globalAlpha = p;

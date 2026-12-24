@@ -160,7 +160,6 @@
       this.hue = HUES[0].slice();
       this.edges = { a: REST.a.slice(), w: REST.w.slice() };
       this.warned = 0;
-      this.tire = 0;
       this.boost = null;
       this.dim = 0;
       this.gen = 0;
@@ -225,7 +224,6 @@
       }
       if (!was || was.id !== piece.id || was.kind !== piece.kind) {
         this.tw = { x: null, y: null, a: null, in: calm.matches ? null : { t: 0, len: 130 } };
-        this.tire = 0;
       } else if (!calm.matches) {
         const now = this.shown();
         if (was.x !== piece.x) this.tw.x = { from: now.x - piece.x, t: 0, len: 72 };
@@ -236,12 +234,6 @@
         }
       }
       this.piece = { ...piece };
-    }
-
-    setTire(tire) {
-      if (tire === this.tire) return;
-      this.tire = tire;
-      this.stale = true;
     }
 
     setGuide(on) {
@@ -324,7 +316,7 @@
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, this.stack.width, this.stack.height);
       const { px, pad, tiles } = this;
-      for (const c of this.cells) tiles.put(g, c.style || 'rest', c, pad + c.x * px, pad + c.y * px);
+      for (const c of this.cells) tiles.put(g, c.style || 'block', c, pad + c.x * px, pad + c.y * px);
       this.fresh = true;
       return this.stack;
     }
@@ -479,12 +471,8 @@
         g.rotate(now.a);
         g.translate(-cx, -cy);
       }
-      const put = (style, alpha) => {
-        g.globalAlpha = alpha * now.alpha;
-        for (const c of cells) tiles.put(g, style, c, pad + (now.x + c.x) * px, pad + (now.y + c.y) * px);
-      };
-      put('live', 1);
-      if (this.tire > 0) put('rest', this.tire * 0.8);
+      g.globalAlpha = now.alpha;
+      for (const c of cells) tiles.put(g, 'block', c, pad + (now.x + c.x) * px, pad + (now.y + c.y) * px);
       if (spinning) g.restore();
     }
   }

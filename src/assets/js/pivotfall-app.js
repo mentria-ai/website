@@ -191,7 +191,6 @@
     fall.begin(game.piece, grace);
     grace = 0;
     keys.stale = keys.down.size > 0;
-    well.setTire(0);
     show();
   }
 
@@ -207,7 +206,6 @@
 
   function moved(pace) {
     fall.touched(game.piece);
-    well.setTire(0);
     show(pace);
     return true;
   }
@@ -482,7 +480,6 @@
     repeat(dt);
     if (phase === 'fall') {
       const { rows, land: set } = fall.step(game, dt, soft());
-      well.setTire(fall.tire);
       if (rows) {
         show();
         if (soft()) paintScore();

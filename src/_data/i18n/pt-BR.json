@@ -1553,7 +1553,8 @@
       "type_chapter": "Capítulos",
       "label_tool": "Ferramenta",
       "label_post": "Post",
-      "label_chapter": "Capítulo"
+      "label_chapter": "Capítulo",
+      "no_close_match": "Nada parecido com isso. Tente uma ou duas palavras, como “timer” ou “PDF”."
     },
     "common": {
       "controls": "Controles"

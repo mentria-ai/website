@@ -1,1067 +1,1545 @@
-/* chess-app.js — UI, game state, engine driver, Trystero P2P. Depends on chess-engine.js globals + window.CHESS_I18N. */
 (() => {
   'use strict';
+  const T = window.CHESS_I18N;
+  const { migrateSaved, initialMode, captured, materialLead, breakupFor, peerAction, REPLAY } = window.ChessModel;
+  const Fx = window.ChessFx;
+  const Art = window.ChessPieces;
   const $ = (id) => document.getElementById(id);
-  const T = Object.assign({
-    win_white: 'White wins', win_black: 'Black wins', draw: 'Draw',
-    by_checkmate: 'by checkmate', by_stalemate: 'by stalemate', by_resignation: 'by resignation',
-    draw_50move: 'by 50-move rule', draw_insufficient: 'by insufficient material', draw_threefold: 'by threefold repetition',
-    eyebrow_checkmate: 'checkmate', eyebrow_stalemate: 'stalemate', eyebrow_draw: 'draw', eyebrow_resigned: 'resigned',
-    no_moves_yet: 'no moves yet — make your move',
-    confirm_resign: 'Resign the game?', confirm_new_color: 'Start a new game as {color}?',
-    confirm_new: 'Start a new game? The game in progress will be lost.',
-    color_white: 'white', color_black: 'black',
-    chat_you: 'you', chat_peer: 'peer',
-    peer_offline: 'offline', peer_waiting: 'waiting for opponent', peer_connecting: 'connecting…',
-    peer_connected: 'connected', peer_disconnected: 'opponent left', peer_error: 'connection error',
-    relay_unreachable: "can't reach the game relay", copy_fen: 'copy FEN',
-    room_invalid: 'invalid room code', copied: 'copied',
-    play_black: 'play black', play_white: 'play white',
-    board_label: 'chess board', a11y_empty: 'empty', a11y_target: 'legal move',
-    a11y_check: 'check', a11y_turn: '{color} to move', promo_label: 'promote pawn',
-    piece_king: 'king', piece_queen: 'queen', piece_rook: 'rook',
-    piece_bishop: 'bishop', piece_knight: 'knight', piece_pawn: 'pawn',
-    copy_failed: 'copy failed'
-  }, window.CHESS_I18N || {});
+  const all = (q) => [...document.querySelectorAll(q)];
+  const params = new URLSearchParams(location.search);
+  const filming = params.get('replay') === 'captures';
+  const phone = window.matchMedia('(max-width: 640px)');
+  const lang = document.documentElement.lang || undefined;
+
   const PIECE_NAMES = { K: T.piece_king, Q: T.piece_queen, R: T.piece_rook, B: T.piece_bishop, N: T.piece_knight, P: T.piece_pawn };
-  function squareLabel(idx, pos, opts){
-    opts = opts || {};
-    const p = pos.b[idx];
-    let label = sqName(idx) + ', ';
-    if (p === ' ') label += T.a11y_empty;
-    else label += (isW(p) ? T.color_white : T.color_black) + ' ' + PIECE_NAMES[p.toUpperCase()];
-    if (opts.target) label += ', ' + T.a11y_target;
-    return label;
-  }
-  const liveEl = () => document.getElementById('chess-live');
-  function announce(msg){ const el = liveEl(); if (el){ el.textContent = ''; el.textContent = msg; } }
+  const SKILL_NAMES = [T.skill_beginner, T.skill_casual, T.skill_strong, T.skill_brutal];
+  const SKILL_DEPTH = [1, 2, 3, 5];
+  const DROP_MS = 130;
+  const REMATCH_WAIT = 5000;
+  const TICKS = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M5 25V5H25M75 5H95V25M95 75V95H75M25 95H5V75"/></svg>';
 
   const State = {
     pos: startPos(), history: [], cursor: -1, flipped: false,
-    mode: 'hotseat', humanColor: 'w', skill: 1,
-    pendingPromo: null, selected: -1, legalForSel: [], ghostMove: null, over: null,
-    focusSq: 60, inputMethod: 'pointer', coords: true,
+    mode: 'engine', humanColor: 'w', skill: 1, over: null,
+    selected: -1, focusSq: 60, inputMethod: 'pointer', busy: false, promo: null, local: null
   };
-  let cellEls = [];
-  const SKILL_CFG = [
-    { depth: 1, label: 'Beginner', random: 0.3 },
-    { depth: 2, label: 'Casual', random: 0 },
-    { depth: 3, label: 'Strong', random: 0 },
-    { depth: 5, label: 'Brutal', random: 0 },
-  ];
 
-  /* ===== persistence (MentriaStore) ===== */
-  function save(){
-    if (State.mode === 'online') return;
-    const resigned = State.over && State.over.type === 'resigned' ? { type: 'resigned', winner: State.over.winner } : null;
-    const data = { pos: State.pos, history: State.history.map(h=>({move:h.move,san:h.san,key:h.key,prePos:h.prePos})), mode: State.mode, humanColor: State.humanColor, flipped: State.flipped, skill: State.skill, over: resigned };
-    try {
-      if (window.MentriaStore) window.MentriaStore.set('games', 'chess', data);
-      else localStorage.setItem('mentria_chess_v1', JSON.stringify(data));
-    } catch(e){}
-  }
-  function load(){
-    try {
-      let d = window.MentriaStore ? window.MentriaStore.get('games', 'chess') : null;
-      if (!d){ const raw = localStorage.getItem('mentria_chess_v1'); if (raw) d = JSON.parse(raw); }
-      if (!d || !d.pos) return false;
-      State.pos = d.pos; State.history = d.history || [];
-      State.mode = d.mode === 'online' ? 'hotseat' : (d.mode || 'hotseat');
-      State.humanColor = d.humanColor || 'w'; State.flipped = !!d.flipped; State.skill = d.skill ?? 1;
-      const o = d.over;
-      State.over = o && o.type === 'resigned' && (o.winner === 'w' || o.winner === 'b') ? { type: 'resigned', winner: o.winner } : null;
-      return true;
-    } catch(e){ return false; }
-  }
-  function prefGet(key){
-    try { if (window.MentriaStore) return window.MentriaStore.get('tools', key); } catch(e){}
-    return null;
-  }
-  function prefSet(key, value){
-    try { if (window.MentriaStore) window.MentriaStore.set('tools', key, value); } catch(e){}
-  }
+  const app = $('chess-app');
+  const board = $('board');
+  const shell = board.parentNode;
+  const field = shell.parentNode;
+  const squares = board.querySelector('.cb-squares');
+  const markLayer = board.querySelector('.cb-marks');
+  const pieces = board.querySelector('.cb-pieces');
+  const fxLayer = $('fx-layer');
+  const cells = [];
+  const els = new Array(64).fill(null);
+  let legal = [];
+  let drag = null;
 
-  function cursorVisible(){ return State.inputMethod === 'keyboard' || State.inputMethod === 'gamepad'; }
-  function focusIsVisible(el){
-    try { return el.matches(':focus-visible'); } catch(e){ return false; }
-  }
-  function setInputMethod(m){
-    if (State.inputMethod === m) return;
-    State.inputMethod = m;
-    updateHelpBadge();
-    paintCursor();
-  }
-  function paintCursor(){
-    const show = cursorVisible();
-    for (let i=0;i<cellEls.length;i++){
-      cellEls[i].classList.toggle('cursor', show && +cellEls[i].dataset.sq === State.focusSq);
-    }
-  }
-  function playerColor(){
+  const viewPly = () => (State.cursor >= 0 ? State.cursor : State.history.length);
+  const viewPos = () => (State.cursor >= 0 ? State.history[State.cursor].prePos : State.pos);
+  const lastMove = () => (viewPly() > 0 ? State.history[viewPly() - 1].move : null);
+  const colorWord = (c) => (c === 'w' ? T.color_white : T.color_black);
+  const mover = (pos) => (pos.turn === 'w' ? 'w' : 'b');
+  const other = (c) => (c === 'w' ? 'b' : 'w');
+  const at = (sq) => { const v = State.flipped ? 63 - sq : sq; return { x: v % 8, y: Math.floor(v / 8) }; };
+  const from = (x, y) => { const v = y * 8 + x; return State.flipped ? 63 - v : v; };
+  const cellFor = (sq) => cells[State.flipped ? 63 - sq : sq];
+  const squareSize = () => pieces.getBoundingClientRect().width / 8;
+  const movesFrom = (sq) => legal.filter((m) => m.from === sq);
+  const engineTurn = () => State.mode === 'engine' && !State.over && State.pos.turn !== State.humanColor;
+
+  function playerColor() {
     if (State.mode === 'online') return P2P.color || 'w';
-    if (State.mode === 'engine') return State.humanColor;
-    return State.pos.turn;
+    return State.mode === 'engine' ? State.humanColor : State.pos.turn;
   }
-  function homeSquare(){ return playerColor() === 'b' ? 4 : 60; }
-  function viewIndexOf(sq){
-    for (let i=0;i<cellEls.length;i++) if (+cellEls[i].dataset.sq === sq) return i;
-    return -1;
-  }
-  function moveCursor(dir){
-    const v = viewIndexOf(State.focusSq);
-    let r = v < 0 ? 7 : Math.floor(v/8);
-    let c = v < 0 ? 4 : v%8;
-    if (dir === 'up') r = Math.max(0, r-1);
-    else if (dir === 'down') r = Math.min(7, r+1);
-    else if (dir === 'left') c = Math.max(0, c-1);
-    else if (dir === 'right') c = Math.min(7, c+1);
-    const target = cellEls[r*8+c];
-    if (!target) return;
-    focusSquare(+target.dataset.sq);
-  }
+  const homeSquare = () => (playerColor() === 'b' ? 4 : 60);
 
-  let helpShown = false;
-  const HELP_NATIVE = (function(){
-    try { return typeof document.createElement('div').showPopover === 'function'; } catch(e){ return false; }
-  })();
-  function updateHelpBadge(){
-    const m = cursorVisible() ? State.inputMethod : 'pointer';
-    document.querySelectorAll('.chess-help__method').forEach((el) => {
-      el.classList.toggle('is-active', el.dataset.method === m);
-    });
-  }
-  function popoverIsOpen(el){
-    try { return el.matches(':popover-open'); } catch(e){ return helpShown; }
-  }
-  function openHelp(){
-    const el = $('chess-help'); if (!el) return;
-    if (HELP_NATIVE){ if (!helpShown){ try { el.showPopover(); helpShown = true; } catch(e){} } }
-    else { el.classList.add('is-open'); helpShown = true; }
-    updateHelpBadge();
-    prefSet('chess_help_seen', 1);
-  }
-  function closeHelp(){
-    const el = $('chess-help'); if (!el) return;
-    if (HELP_NATIVE){ try { el.hidePopover(); } catch(e){} helpShown = false; }
-    else { el.classList.remove('is-open'); helpShown = false; }
-  }
-  function toggleHelp(){ if (helpShown) closeHelp(); else openHelp(); }
-  function syncHelpState(){
-    if (helpShown && HELP_NATIVE){ const el = $('chess-help'); if (el && !popoverIsOpen(el)) helpShown = false; }
-  }
-
-  function setCoords(on){
-    State.coords = !!on;
-    $('board-shell').classList.toggle('no-coords', !State.coords);
-    const b = $('btn-coords');
-    if (b){ b.classList.toggle('on', State.coords); b.setAttribute('aria-pressed', State.coords ? 'true' : 'false'); }
-    prefSet('chess_coords', State.coords ? 1 : 0);
-  }
-
-  /* ===== engine worker ===== */
-  let worker = null, workerUrl = null, jobSeq = 0, engineTimer = null;
-  const jobs = new Map();
-  function bootWorker(){
-    if (worker){ worker.onmessage = null; worker.terminate(); }
-    jobs.clear();
-    if (!workerUrl) workerUrl = URL.createObjectURL(new Blob([workerSource], { type:'application/javascript' }));
-    worker = new Worker(workerUrl);
-    worker.onmessage = onWorkerMessage;
-  }
-  function engineTurn(){ return State.mode === 'engine' && !State.over && State.pos.turn !== State.humanColor; }
-  function onWorkerMessage(e){
-    const d = e.data;
-    if (!d || d.type !== 'best') return;
-    const job = jobs.get(d.id);
-    if (!job) return;
-    jobs.delete(d.id);
-    if (job.key !== posKey(State.pos)) return;
-    $('stat-depth').textContent = d.depth ?? '—';
-    $('stat-nodes').textContent = (d.nodes||0).toLocaleString(document.documentElement.lang || undefined);
-    $('stat-time').textContent = (d.time||0) + 'ms';
-    const nps = d.time ? Math.round((d.nodes||0)/(d.time/1000)) : 0;
-    $('stat-nps').textContent = nps.toLocaleString(document.documentElement.lang || undefined);
-    const ev = d.eval || 0;
-    setEval(State.pos.turn === 'w' ? ev : -ev, d.depth);
-    renderLines(d.lines || [], State.pos.turn, d.depth);
-    if (job.kinds.has('hint') && d.move) drawHintArrow(d.move.from, d.move.to);
-    if (job.kinds.has('move') && d.move && engineTurn()) doMove(d.move);
-  }
-  function askEngine(kind){
-    const key = posKey(State.pos);
-    if (!worker) bootWorker();
-    for (const job of jobs.values()){ if (job.key !== key){ bootWorker(); break; } }
-    for (const job of jobs.values()){ if (job.skill === State.skill){ job.kinds.add(kind); return; } }
-    const id = ++jobSeq;
-    jobs.set(id, { key, skill: State.skill, kinds: new Set([kind]) });
-    worker.postMessage({ type:'go', id, pos: State.pos, depth: SKILL_CFG[State.skill].depth, skill: State.skill });
-  }
-  function cancelPendingEngine(){
-    if (engineTimer){ clearTimeout(engineTimer); engineTimer = null; }
-    for (const job of jobs.values()) job.kinds.delete('move');
-  }
-  function engineMove(){
-    if (State.over) return;
-    if (engineTimer) clearTimeout(engineTimer);
-    engineTimer = setTimeout(() => { engineTimer = null; if (engineTurn()) askEngine('move'); }, 250 + Math.random()*350);
-  }
-  function analyze(){ askEngine('analyze'); }
-  function requestHint(){ askEngine('hint'); }
-
-  /* ===== eval bar ===== */
-  function mateMoves(cp, depth){
-    const plies = Math.max(1, (depth || 0) - (Math.abs(cp) - 29000));
-    return Math.max(1, Math.ceil(plies / 2));
-  }
-  function setEval(cp, depth){
-    const clamped = Math.max(-1000, Math.min(1000, cp));
-    const pct = 50 + (clamped/2000)*100;
-    $('evalWhite').style.height = Math.max(2, Math.min(98, pct)) + '%';
-    let label;
-    if (Math.abs(cp) > 28000){ label = (cp>0?'+M':'-M') + mateMoves(cp, depth); }
-    else label = (cp>=0?'+':'') + (cp/100).toFixed(2);
-    $('evalLabel').textContent = label;
-  }
-  function renderLines(lines, turn, depth){
-    const c = $('cand-lines'); c.innerHTML = '';
-    lines.forEach((ln, i) => {
-      const btn = document.createElement('button'); btn.className = 'line';
-      const cp = ln.score; const orient = turn === 'w' ? cp : -cp;
-      let evStr;
-      if (Math.abs(cp) > 28000) evStr = (orient>0?'+M':'-M') + mateMoves(cp, depth);
-      else evStr = (orient>=0?'+':'') + (orient/100).toFixed(2);
-      btn.innerHTML = `<span class="rank">${i+1}.</span><span class="ev">${evStr}</span><span class="pv">${ln.pv}</span>`;
-      btn.onmouseenter = () => { State.ghostMove = ln.move; render(); };
-      btn.onmouseleave = () => { State.ghostMove = null; render(); };
-      btn.onclick = () => { State.ghostMove = ln.move; render(); };
-      c.appendChild(btn);
-    });
-  }
-
-  /* ===== move execution ===== */
-  function doMove(m){
-    const allMoves = genMoves(State.pos);
-    const move = m && allMoves.find(x => x.from === m.from && x.to === m.to && (x.promo || '') === (m.promo || ''));
-    if (!move) return false;
-    const prePos = clonePos(State.pos);
-    const san = moveToSAN(State.pos, move, allMoves);
-    State.pos = applyMove(State.pos, move);
-    State.history.push({ move, san, key: posKey(State.pos), prePos });
-    State.cursor = -1; State.selected = -1; State.legalForSel = []; State.ghostMove = null;
-    hideHintArrow(); render(); save();
-    const status = gameStatus(State.pos, State.history);
-    if (status){ State.over = status; showEnd(status); }
-    announceMove(san, status);
-    if (State.mode === 'online' && P2P.action && !m.fromPeer){ P2P.send({ kind:'move', move }); }
-    if (status) return true;
-    if (State.mode === 'engine' && State.pos.turn !== State.humanColor) engineMove();
-    else analyze();
+  function canMove() {
+    if (State.over || State.cursor >= 0 || filming) return false;
+    if (State.mode === 'engine') return State.pos.turn === State.humanColor;
+    if (State.mode === 'online') return P2P.peers.size > 0 && P2P.color === State.pos.turn;
     return true;
   }
 
-  /* ===== render ===== */
-  function buildBoardCells(){
-    const board = $('board'); board.innerHTML = '';
-    board.setAttribute('role', 'grid');
-    board.setAttribute('aria-label', T.board_label);
-    cellEls = [];
-    for (let r=0;r<8;r++){
-      const rowEl = document.createElement('div');
-      rowEl.className = 'sq-row'; rowEl.setAttribute('role', 'row');
-      for (let c=0;c<8;c++){
-        const sq = document.createElement('div');
-        sq.className = 'sq ' + (((r+c)%2===0)?'light':'dark');
-        sq.dataset.sq = State.flipped ? rcSq(7-r, 7-c) : rcSq(r,c);
-        sq.setAttribute('role', 'gridcell');
-        sq.tabIndex = -1;
-        sq.addEventListener('pointerdown', onSqDown);
-        rowEl.appendChild(sq);
-        cellEls.push(sq);
-      }
-      board.appendChild(rowEl);
-    }
-    const ranks = $('coords-ranks'); ranks.innerHTML = '';
-    const files = $('coords-files'); files.innerHTML = '';
-    for (let i=0;i<8;i++){
-      const rk = document.createElement('div'); rk.textContent = State.flipped ? (i+1) : (8-i); ranks.appendChild(rk);
-      const fl = document.createElement('div'); fl.textContent = State.flipped ? FILES[7-i] : FILES[i]; files.appendChild(fl);
-    }
-  }
-  function render(){
-    const cells = cellEls;
-    const viewPos = State.cursor >= 0 ? State.history[State.cursor].prePos : State.pos;
-    const last = (State.cursor < 0 ? State.history[State.history.length-1] : State.history[State.cursor-1])?.move;
-    const checkColor = inCheck(viewPos, viewPos.turn) ? viewPos.turn : null;
-    const kingSq = checkColor ? findKing(viewPos, checkColor) : -1;
-    for (let i=0;i<64;i++){
-      const cell = cells[i]; const idx = +cell.dataset.sq;
-      cell.classList.remove('sel','last','dot','ring','check'); cell.innerHTML = '';
-      const p = viewPos.b[idx];
-      if (p !== ' '){ const sp = document.createElement('span'); sp.className = 'pc ' + (isW(p)?'w':'b'); sp.textContent = PIECE_GLYPH[p]; cell.appendChild(sp); }
-      if (last && (last.from === idx || last.to === idx)) cell.classList.add('last');
-      if (idx === kingSq) cell.classList.add('check');
-    }
-    if (State.selected >= 0 && State.cursor < 0){
-      for (let i=0;i<64;i++){ if (+cells[i].dataset.sq === State.selected) cells[i].classList.add('sel'); }
-      for (const m of State.legalForSel){
-        for (let i=0;i<64;i++){ if (+cells[i].dataset.sq === m.to) cells[i].classList.add(m.capture || m.ep ? 'ring' : 'dot'); }
-      }
-    }
-    if (State.ghostMove){
-      const g = State.ghostMove;
-      for (let i=0;i<64;i++){
-        if (+cells[i].dataset.sq === g.to){
-          const piece = State.pos.b[g.from];
-          if (piece && piece !== ' '){ const sp = document.createElement('span'); sp.className = 'pc ghost ' + (isW(piece)?'w':'b'); sp.textContent = PIECE_GLYPH[piece]; cells[i].innerHTML = ''; cells[i].appendChild(sp); }
-        }
-      }
-    }
-    const targets = (State.selected >= 0 && State.cursor < 0) ? new Set(State.legalForSel.map(m=>m.to)) : null;
-    for (let i=0;i<64;i++){
-      const cell = cells[i]; const idx = +cell.dataset.sq;
-      cell.setAttribute('aria-label', squareLabel(idx, viewPos, { target: targets ? targets.has(idx) : false }));
-      cell.setAttribute('aria-selected', (State.selected === idx && State.cursor < 0) ? 'true' : 'false');
-      cell.tabIndex = (idx === State.focusSq) ? 0 : -1;
-    }
-    paintCursor();
-    renderCaptured(viewPos);
-    renderMoves();
-    $('scrub-back').classList.toggle('show', State.cursor >= 0);
-    $('btn-undo').disabled = State.history.length === 0 || State.mode === 'online';
-  }
-  function updateTabindex(){
-    for (const cell of cellEls) cell.tabIndex = (+cell.dataset.sq === State.focusSq) ? 0 : -1;
-  }
-  function focusSquare(idx){
-    const cell = cellEls.find(c => +c.dataset.sq === idx);
-    if (cell){ State.focusSq = idx; updateTabindex(); paintCursor(); cell.focus(); }
-  }
-  function renderCaptured(viewPos){
-    const startCounts = { P:8, N:2, B:2, R:2, Q:1, p:8, n:2, b:2, r:2, q:1 };
-    const VAL = { P:1, N:3, B:3, R:5, Q:9 };
-    const upto = State.cursor >= 0 ? State.cursor : State.history.length;
-    let promoMat = 0;
-    for (let i=0;i<upto;i++){
-      const mv = State.history[i] && State.history[i].move;
-      if (mv && mv.promo){
-        const t = mv.promo.toUpperCase();
-        if (i % 2 === 0){ startCounts.P -= 1; startCounts[t] += 1; promoMat += VAL[t] - VAL.P; }
-        else { startCounts.p -= 1; startCounts[t.toLowerCase()] += 1; promoMat -= VAL[t] - VAL.P; }
-      }
-    }
-    const cur = {};
-    for (const p of viewPos.b) if (p !== ' ' && p.toUpperCase() !== 'K') cur[p] = (cur[p]||0)+1;
-    const capByWhite = [], capByBlack = []; let mat = promoMat;
-    for (const k of Object.keys(startCounts)){
-      const missing = startCounts[k] - (cur[k]||0);
-      for (let i=0;i<missing;i++){ if (isW(k)) capByBlack.push(k); else capByWhite.push(k); mat += isW(k) ? -VAL[k.toUpperCase()] : VAL[k.toUpperCase()]; }
-    }
-    capByWhite.sort((a,b)=>VAL[b.toUpperCase()]-VAL[a.toUpperCase()]);
-    capByBlack.sort((a,b)=>VAL[b.toUpperCase()]-VAL[a.toUpperCase()]);
-    const topPile = State.flipped ? capByBlack : capByWhite;
-    const botPile = State.flipped ? capByWhite : capByBlack;
-    $('cap-top').className = 'captured ' + (State.flipped ? 'white' : 'black');
-    $('cap-bot').className = 'captured ' + (State.flipped ? 'black' : 'white');
-    $('cap-top').innerHTML = topPile.map(p => `<span>${PIECE_GLYPH[p]}</span>`).join('');
-    $('cap-bot').innerHTML = botPile.map(p => `<span>${PIECE_GLYPH[p]}</span>`).join('');
-    const advTop = State.flipped ? -mat : mat; const advBot = -advTop;
-    if (advTop > 0) $('cap-top').innerHTML += `<span class="adv">+${advTop}</span>`;
-    if (advBot > 0) $('cap-bot').innerHTML += `<span class="adv">+${advBot}</span>`;
-  }
-  function renderMoves(){
-    const t = $('moves-table'); t.innerHTML = '';
-    if (State.history.length === 0){ t.innerHTML = `<div class="empty">${T.no_moves_yet}</div>`; return; }
-    for (let i=0;i<State.history.length;i+=2){
-      const row = document.createElement('div'); row.className = 'row';
-      const w = State.history[i], b = State.history[i+1];
-      const wActive = State.cursor === i+1 || (State.cursor < 0 && i+1 === State.history.length);
-      const bActive = b && (State.cursor === i+2 || (State.cursor < 0 && i+2 === State.history.length));
-      row.innerHTML = `<span class="n">${(i/2)+1}.</span>
-        <span class="m ${wActive?'cur':''}" data-step="${i+1}">${escapeHtml(w.san)}</span>
-        ${b ? `<span class="m ${bActive?'cur':''}" data-step="${i+2}">${escapeHtml(b.san)}</span>` : '<span></span>'}`;
-      t.appendChild(row);
-    }
-    t.querySelectorAll('.m[data-step]').forEach(el => { el.onclick = () => scrubTo(+el.dataset.step); });
-    scrollMovesToCurrent(t);
-  }
-  function scrollMovesToCurrent(t){
-    const cur = t.querySelector('.m.cur');
-    if (!cur){ t.scrollTop = t.scrollHeight; return; }
-    const cr = cur.getBoundingClientRect(), tr = t.getBoundingClientRect();
-    if (!tr.height){ t.scrollTop = t.scrollHeight; return; }
-    t.scrollTop = t.scrollTop + (cr.top - tr.top) - (tr.height / 2) + (cr.height / 2);
+  function announce(msg) {
+    const el = $('chess-live');
+    el.textContent = '';
+    el.textContent = msg;
   }
 
-  /* ===== interaction ===== */
-  let dragInfo = null;
-  function onSqDown(e){
-    setInputMethod('pointer');
-    if (State.over || State.cursor >= 0) return;
-    if (State.mode === 'engine' && State.pos.turn !== State.humanColor) return;
-    if (State.mode === 'online' && P2P.color && P2P.color !== State.pos.turn) return;
-    const idx = +e.currentTarget.dataset.sq;
-    const piece = State.pos.b[idx];
-    if (State.selected >= 0){
-      const move = State.legalForSel.find(m => m.to === idx);
-      if (move){
-        const target = e.currentTarget;
-        target.setPointerCapture(e.pointerId);
-        const onTapUp = (up) => {
-          target.removeEventListener('pointerup', onTapUp);
-          target.removeEventListener('pointercancel', onTapCancel);
-          const overEl = document.elementFromPoint(up.clientX, up.clientY);
-          const cell = overEl && overEl.closest('.sq');
-          if (!cell || +cell.dataset.sq !== idx) return;
-          if (move.promo){ openPromo(move, target); return; }
-          doMove(move);
-        };
-        const onTapCancel = () => {
-          target.removeEventListener('pointerup', onTapUp);
-          target.removeEventListener('pointercancel', onTapCancel);
-        };
-        target.addEventListener('pointerup', onTapUp);
-        target.addEventListener('pointercancel', onTapCancel);
-        return;
-      }
-      if (piece !== ' ' && colorOf(piece) === State.pos.turn){ selectSq(idx); return; }
-      State.selected = -1; State.legalForSel = []; render(); return;
-    }
-    if (piece !== ' ' && colorOf(piece) === State.pos.turn){
-      selectSq(idx);
-      dragInfo = { from: idx, startX: e.clientX, startY: e.clientY };
-      e.currentTarget.setPointerCapture(e.pointerId);
-      e.currentTarget.addEventListener('pointermove', onPointerMove);
-      e.currentTarget.addEventListener('pointerup', onPointerUp);
-      e.currentTarget.addEventListener('pointercancel', onPointerUp);
-    }
-  }
-  function onPointerMove(e){
-    if (!dragInfo) return;
-    if (!dragInfo.dragging && (Math.abs(e.clientX - dragInfo.startX)>4 || Math.abs(e.clientY - dragInfo.startY)>4)) dragInfo.dragging = true;
-  }
-  function onPointerUp(e){
-    if (!dragInfo) return;
-    const wasDragging = dragInfo.dragging, fromIdx = dragInfo.from;
-    e.currentTarget.removeEventListener('pointermove', onPointerMove);
-    e.currentTarget.removeEventListener('pointerup', onPointerUp);
-    e.currentTarget.removeEventListener('pointercancel', onPointerUp);
-    dragInfo = null;
-    if (!wasDragging) return;
-    const el = document.elementFromPoint(e.clientX, e.clientY); if (!el) return;
-    const cell = el.closest('.sq'); if (!cell) return;
-    const toIdx = +cell.dataset.sq; if (fromIdx === toIdx) return;
-    const move = State.legalForSel.find(m => m.to === toIdx);
-    if (!move){ State.selected = -1; State.legalForSel = []; render(); return; }
-    if (move.promo){ openPromo(move, cell); return; }
-    doMove(move);
-  }
-  function selectSq(idx){ State.selected = idx; State.legalForSel = genMoves(State.pos).filter(m => m.from === idx); render(); }
-  function activateSquare(idx){
-    if (State.over || State.cursor >= 0) return;
-    if (State.mode === 'engine' && State.pos.turn !== State.humanColor) return;
-    if (State.mode === 'online' && P2P.color && P2P.color !== State.pos.turn) return;
-    const piece = State.pos.b[idx];
-    if (State.selected >= 0){
-      const move = State.legalForSel.find(m => m.to === idx);
-      if (move){
-        if (move.promo){ openPromo(move, cellEls.find(c => +c.dataset.sq === idx), true); return; }
-        doMove(move); focusSquare(idx); return;
-      }
-      if (piece !== ' ' && colorOf(piece) === State.pos.turn){ selectSq(idx); return; }
-      State.selected = -1; State.legalForSel = []; render(); return;
-    }
-    if (piece !== ' ' && colorOf(piece) === State.pos.turn) selectSq(idx);
-  }
-  function onBoardKey(e){
-    const cell = e.target.closest && e.target.closest('.sq');
-    if (!cell) return;
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'){
-      e.preventDefault(); e.stopPropagation();
-      setInputMethod('keyboard');
-      activateSquare(+cell.dataset.sq); return;
-    }
-    if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
-    const v = cellEls.indexOf(cell);
-    if (v < 0) return;
-    let r = Math.floor(v/8), c = v%8, handled = true;
-    switch (e.key){
-      case 'ArrowUp': r = Math.max(0, r-1); break;
-      case 'ArrowDown': r = Math.min(7, r+1); break;
-      case 'ArrowLeft': c = Math.max(0, c-1); break;
-      case 'ArrowRight': c = Math.min(7, c+1); break;
-      case 'Home': c = 0; break;
-      case 'End': c = 7; break;
-      default: handled = false;
-    }
-    if (!handled) return;
-    e.preventDefault(); e.stopPropagation();
-    setInputMethod('keyboard');
-    const target = cellEls[r*8+c];
-    focusSquare(+target.dataset.sq);
+  function squareLabel(sq, pos, target) {
+    const p = pos.b[sq];
+    const what = p === ' ' ? T.a11y_empty : `${colorWord(isW(p) ? 'w' : 'b')} ${PIECE_NAMES[p.toUpperCase()]}`;
+    return `${sqName(sq)}, ${what}${target ? `, ${T.a11y_target}` : ''}`;
   }
 
-  /* ===== promotion ===== */
-  function closePromo(){ const pop = $('promo'); pop.style.display = 'none'; pop.onkeydown = null; State.pendingPromo = null; }
-  function openPromo(m, cell, viaKeyboard){
-    const pop = $('promo');
-    pop.style.display = 'flex';
-    pop.className = 'promo-popover ' + (State.pos.turn === 'b' ? 'b' : '');
-    pop.setAttribute('role', 'group');
-    pop.setAttribute('aria-label', T.promo_label);
-    pop.innerHTML = '';
-    State.pendingPromo = { move: m, viaKeyboard: !!viaKeyboard };
-    const colorWord = State.pos.turn === 'w' ? T.color_white : T.color_black;
-    const pieces = State.pos.turn === 'w' ? ['Q','R','B','N'] : ['q','r','b','n'];
-    pieces.forEach((p) => {
-      const btn = document.createElement('button'); btn.textContent = PIECE_GLYPH[p];
-      btn.setAttribute('aria-label', colorWord + ' ' + PIECE_NAMES[p.toUpperCase()]);
-      btn.onclick = () => { closePromo(); doMove({ ...m, promo: p.toUpperCase() }); if (viaKeyboard) focusSquare(m.to); };
-      pop.appendChild(btn);
-    });
-    const shell = $('board-shell');
-    const r = cell.getBoundingClientRect(), sr = shell.getBoundingClientRect();
-    pop.style.left = Math.min(sr.width - 180, Math.max(4, r.left - sr.left)) + 'px';
-    pop.style.top = Math.min(sr.height - 60, r.bottom - sr.top + 4) + 'px';
-    pop.onkeydown = (e) => {
-      const btns = Array.from(pop.querySelectorAll('button'));
-      const i = btns.indexOf(document.activeElement);
-      if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); const from = State.selected; closePromo(); if (viaKeyboard) focusSquare(from >= 0 ? from : m.from); }
-      else if (e.key === 'ArrowRight' || e.key === 'ArrowDown'){ e.preventDefault(); e.stopPropagation(); btns[(i+1+btns.length)%btns.length].focus(); }
-      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp'){ e.preventDefault(); e.stopPropagation(); btns[(i-1+btns.length)%btns.length].focus(); }
+  const packHistory = () => State.history.map((h) => ({ move: h.move, san: h.san, key: h.key, prePos: h.prePos }));
+
+  function save() {
+    if (State.mode === 'online' || filming) return;
+    const over = State.over && State.over.type === 'resigned' ? { type: 'resigned', winner: State.over.winner } : null;
+    const data = {
+      pos: State.pos, history: packHistory(),
+      mode: State.mode, humanColor: State.humanColor, flipped: State.flipped, skill: State.skill, over
     };
-    if (viaKeyboard){ const first = pop.querySelector('button'); if (first) first.focus(); }
-  }
-  function promoButtons(){ return Array.from($('promo').querySelectorAll('button')); }
-  function promoNav(dir){
-    const btns = promoButtons(); if (!btns.length) return;
-    let i = btns.indexOf(document.activeElement);
-    if (i < 0) i = 0;
-    const step = (dir === 'right' || dir === 'down') ? 1 : -1;
-    btns[(i + step + btns.length) % btns.length].focus();
-  }
-  function promoPick(){
-    const btns = promoButtons(); if (!btns.length) return;
-    const i = btns.indexOf(document.activeElement);
-    btns[i >= 0 ? i : 0].click();
-  }
-  function promoCancel(){
-    const from = State.selected >= 0 ? State.selected : State.focusSq;
-    closePromo();
-    focusSquare(from);
+    try {
+      if (window.MentriaStore) window.MentriaStore.set('games', 'chess', data);
+      else localStorage.setItem('mentria_chess_v1', JSON.stringify(data));
+    } catch (e) { return; }
   }
 
-  /* ===== hint arrow ===== */
-  function drawHintArrow(from, to){
-    const svg = $('hint-arrow'); svg.style.display = 'block'; svg.setAttribute('viewBox', '0 0 8 8');
-    const fr = State.flipped ? 7 - Math.floor(from/8) : Math.floor(from/8);
-    const fc = State.flipped ? 7 - (from%8) : from%8;
-    const tr = State.flipped ? 7 - Math.floor(to/8) : Math.floor(to/8);
-    const tc = State.flipped ? 7 - (to%8) : to%8;
-    const x1 = fc + 0.5, y1 = fr + 0.5, x2 = tc + 0.5, y2 = tr + 0.5;
-    svg.innerHTML = `<defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#22D3EE"/></marker></defs>
-      <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#22D3EE" stroke-width="0.16" stroke-linecap="round" marker-end="url(#ah)" opacity="0.8" />`;
-    setTimeout(hideHintArrow, 3000);
+  function loadSaved() {
+    try {
+      const kept = window.MentriaStore ? window.MentriaStore.get('games', 'chess') : null;
+      return migrateSaved(kept || JSON.parse(localStorage.getItem('mentria_chess_v1') || 'null'));
+    } catch (e) { return null; }
   }
-  function hideHintArrow(){ $('hint-arrow').style.display = 'none'; }
 
-  /* ===== scrubbing ===== */
-  function scrubTo(step){
-    if (step < 0 || step > State.history.length) return;
-    State.cursor = (step === State.history.length) ? -1 : step;
-    State.selected = -1; State.legalForSel = []; render();
+  function prefGet(key) {
+    try { return window.MentriaStore ? window.MentriaStore.get('tools', key) : null; } catch (e) { return null; }
   }
-  function backToLive(){ State.cursor = -1; render(); }
-  function undo(){
-    if (State.history.length === 0 || State.mode === 'online') return;
-    cancelPendingEngine();
-    closePromo();
-    const posAt = () => State.history.length ? applyMove(State.history[State.history.length-1].prePos, State.history[State.history.length-1].move) : startPos();
-    State.history.pop();
-    if (State.mode === 'engine'){
-      while (State.history.length && posAt().turn !== State.humanColor) State.history.pop();
+  function prefSet(key, value) {
+    try { if (window.MentriaStore) window.MentriaStore.set('tools', key, value); } catch (e) { return; }
+  }
+
+  function buildSquares() {
+    squares.setAttribute('role', 'grid');
+    squares.setAttribute('aria-label', T.board_label);
+    for (let y = 0; y < 8; y++) {
+      const row = document.createElement('div');
+      row.className = 'cb-row';
+      row.setAttribute('role', 'row');
+      for (let x = 0; x < 8; x++) {
+        const cell = document.createElement('div');
+        cell.className = `cb-sq ${(x + y) % 2 ? 'dark' : 'light'}`;
+        cell.setAttribute('role', 'gridcell');
+        row.append(cell);
+        cells.push(cell);
+      }
+      squares.append(row);
     }
-    State.pos = posAt();
-    State.cursor = -1; State.selected = -1; State.legalForSel = []; State.over = null;
-    closeEndDialog();
-    render(); save();
-    if (State.mode === 'engine' && State.pos.turn !== State.humanColor) engineMove(); else analyze();
+    nameSquares();
   }
 
-  /* ===== game flow ===== */
-  function newGame(keepMode = true){
-    cancelPendingEngine();
-    closePromo();
-    State.pos = startPos(); State.history = []; State.cursor = -1;
-    State.selected = -1; State.legalForSel = []; State.over = null; State.ghostMove = null;
-    if (!keepMode){ State.mode = 'hotseat'; State.humanColor = 'w'; State.flipped = false; }
-    State.focusSq = homeSquare();
-    closeEndDialog(); hideHintArrow();
-    render(); save();
-    if (State.mode === 'online' && P2P.action && P2P.role === 'host'){ P2P.send({ kind:'sync', pos: State.pos, history: [] }); }
-    if (State.mode === 'engine' && State.humanColor === 'b') engineMove(); else analyze();
+  function nameSquares() {
+    cells.forEach((cell, i) => {
+      const sq = State.flipped ? 63 - i : i;
+      cell.dataset.sq = sq;
+      if (i % 8 === 0) cell.dataset.rank = 8 - Math.floor(sq / 8);
+      if (i >= 56) cell.dataset.file = FILES[sq % 8];
+    });
+    field.classList.toggle('is-flipped', State.flipped);
   }
-  let askingNew = false;
-  async function requestNewGame(){
-    if (State.history.length > 0 && !State.over && window.mentriaConfirm){
-      if (askingNew) return;
-      askingNew = true;
-      let ok = false;
-      try { ok = await window.mentriaConfirm(T.confirm_new, { danger: true }); } catch(e){ ok = false; }
-      askingNew = false;
-      if (!ok) return;
+
+  function makePiece(p) {
+    const el = document.createElement('div');
+    el.innerHTML = `<i class="pc-shadow"></i><div class="pc-body">${Art.svg(p)}</div>`;
+    el.kind = p;
+    return el;
+  }
+
+  function rest(el, sq) {
+    el.className = 'pc';
+    el.removeAttribute('style');
+    Fx.home(el, at(sq));
+  }
+
+  function layPieces(pos) {
+    for (let sq = 0; sq < 64; sq++) {
+      const p = pos.b[sq];
+      if (els[sq] && els[sq].kind !== p) els[sq] = null;
+      if (p === ' ') continue;
+      if (!els[sq]) els[sq] = makePiece(p);
+      rest(els[sq], sq);
+      if (els[sq].parentNode !== pieces) pieces.append(els[sq]);
     }
-    newGame(true);
+    const live = new Set(els);
+    for (const el of [...pieces.children]) if (!live.has(el)) el.remove();
   }
-  async function resign(){
-    if (State.over || State.history.length === 0) return;
-    const ok = window.mentriaConfirm ? await window.mentriaConfirm(T.confirm_resign, { danger: true }) : true;
-    if (!ok || State.over || State.history.length === 0) return;
-    const loser = State.mode === 'online' ? P2P.color : (State.mode === 'engine' ? State.humanColor : State.pos.turn);
-    const winner = loser === 'w' ? 'b' : 'w';
-    State.over = { type:'resigned', winner };
+
+  function settle() {
+    Fx.cancelAll();
+    State.busy = false;
+    if (drag) board.classList.remove('is-dragging');
+    drag = null;
+    closePromo();
+    layPieces(viewPos());
+  }
+
+  let runId = 0;
+  let running = null;
+  function animate(runs, done) {
+    const id = ++runId;
+    State.busy = true;
+    running = Promise.all(runs).then(() => {
+      if (id !== runId) return;
+      State.busy = false;
+      layPieces(viewPos());
+      render();
+      if (done) done();
+    });
+  }
+
+  function scaled(p, size) { return { x: p.x * size, y: p.y * size, h: p.h || 0 }; }
+
+  function morph() {
+    const pos = viewPos();
+    const size = squareSize();
+    const spare = new Map();
+    const need = [];
+    const runs = [];
+    for (let sq = 0; sq < 64; sq++) {
+      const el = els[sq];
+      if (el && el.kind === pos.b[sq]) continue;
+      if (el) spare.set(sq, el);
+      els[sq] = null;
+      if (pos.b[sq] !== ' ') need.push(sq);
+    }
+    for (const sq of need) {
+      const b = at(sq);
+      let best = -1;
+      let near = 99;
+      for (const [i, el] of spare) {
+        const a = at(i);
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (el.kind === pos.b[sq] && d < near) { best = i; near = d; }
+      }
+      if (best >= 0) {
+        els[sq] = spare.get(best);
+        spare.delete(best);
+        runs.push(Fx.glide(els[sq], scaled(at(best), size), scaled(b, size), { ms: 240 }));
+        continue;
+      }
+      els[sq] = makePiece(pos.b[sq]);
+      rest(els[sq], sq);
+      els[sq].classList.add('is-in');
+      pieces.append(els[sq]);
+    }
+    for (const el of spare.values()) {
+      el.querySelector('.cp').removeAttribute('data-piece');
+      el.classList.add('is-out');
+    }
+    animate(runs, showDueCard);
+  }
+
+  const cursorVisible = () => State.inputMethod === 'keyboard' || State.inputMethod === 'gamepad';
+
+  function drawMarks(still) {
+    const pos = viewPos();
+    const last = lastMove();
+    const list = [];
+    if (last) list.push(['from', last.from], ['to', last.to]);
+    if (inCheck(pos, pos.turn)) list.push(['check', findKing(pos, pos.turn)]);
+    if (State.selected >= 0) {
+      list.push(['sel', State.selected]);
+      new Map(movesFrom(State.selected).map((m) => [m.to, m])).forEach((m) => list.push([m.capture ? 'take' : 'dot', m.to]));
+    }
+    if (drag && drag.over >= 0) list.push(['over', drag.over]);
+    if (cursorVisible()) list.push(['cur', State.focusSq]);
+    markLayer.innerHTML = list.map(([type, sq]) => {
+      const v = at(sq);
+      const inner = type === 'to' || type === 'sel' || type === 'take' ? TICKS : type === 'dot' ? '<b></b>' : '';
+      return `<div class="mk mk-${type}${still || type === 'over' || type === 'cur' ? ' still' : ''}" style="left:${v.x * 12.5}%;top:${v.y * 12.5}%">${inner}</div>`;
+    }).join('');
+  }
+
+  function drawCells() {
+    const pos = viewPos();
+    const open = canMove();
+    const targets = new Set(State.selected >= 0 ? movesFrom(State.selected).map((m) => m.to) : []);
+    const movable = new Set(open ? legal.map((m) => m.from) : []);
+    for (const cell of cells) {
+      const sq = +cell.dataset.sq;
+      cell.classList.toggle('mine', movable.has(sq));
+      cell.setAttribute('aria-label', squareLabel(sq, pos, targets.has(sq)));
+      cell.setAttribute('aria-selected', State.selected === sq);
+      cell.tabIndex = sq === State.focusSq ? 0 : -1;
+    }
+  }
+
+  function drawBoard(still = true) {
+    drawMarks(still);
+    drawCells();
+  }
+
+  function nameOf(color) {
+    if (State.mode === 'engine') return color === State.humanColor ? T.chat_you : `${T.engine} \u00b7 ${SKILL_NAMES[State.skill]}`;
+    if (State.mode === 'online') return color === playerColor() ? T.chat_you : P2P.room && !P2P.peers.size ? T.peer_waiting : T.friend;
+    return colorWord(color);
+  }
+
+  const barFor = (color) => $((color === 'w') === State.flipped ? 'bar-top' : 'bar-bot');
+
+  function drawBars() {
+    const pos = viewPos();
+    const waiting = State.mode === 'online' && !P2P.peers.size;
+    for (const color of ['w', 'b']) {
+      const bar = barFor(color);
+      const turn = !State.over && !waiting && pos.turn === color;
+      const check = turn && inCheck(pos, color);
+      bar.classList.toggle('is-turn', turn);
+      bar.classList.toggle('is-check', check);
+      if (bar.dataset.side !== color) {
+        bar.dataset.side = color;
+        bar.querySelector('.pb-piece').innerHTML = Art.svg(color === 'w' ? 'K' : 'k');
+      }
+      bar.querySelector('.pb-name').textContent = nameOf(color);
+      bar.querySelector('.pb-state').textContent = check ? T.a11y_check : !turn ? '' : engineTurn() && State.cursor < 0 ? T.thinking : T.to_move;
+    }
+  }
+
+  function drawPiles(fresh) {
+    const pos = viewPos();
+    const taken = captured(pos, State.history.slice(0, viewPly()));
+    const lead = materialLead(pos);
+    for (const color of ['w', 'b']) {
+      const bar = barFor(color);
+      const pile = bar.querySelector('.pb-captured');
+      const key = color + taken[color].join('');
+      bar.querySelector('.pb-lead').textContent = lead[color] ? `+${lead[color]}` : '';
+      if (pile.dataset.key === key) continue;
+      const mark = fresh ? taken[color].lastIndexOf(fresh) : -1;
+      pile.dataset.key = key;
+      pile.classList.toggle('is-many', taken[color].length > 8);
+      pile.innerHTML = taken[color].map((p, i) => `<span${i === mark ? ' class="is-new"' : ''}>${Art.svg(p)}</span>`).join('');
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function drawMoves() {
+    const host = $('moves');
+    if (!State.history.length) {
+      host.innerHTML = `<p class="ch-cap">${escapeHtml(T.no_moves_yet)}</p>`;
+      return;
+    }
+    const now = viewPly();
+    const cell = (i) => (State.history[i] ? `<button type="button" data-ply="${i + 1}"${i + 1 === now ? ' class="is-on" aria-current="true"' : ''}>${escapeHtml(State.history[i].san)}</button>` : '<span></span>');
+    let html = '';
+    for (let i = 0; i < State.history.length; i += 2) html += `<div class="ch-mv"><span>${i / 2 + 1}</span>${cell(i)}${cell(i + 1)}</div>`;
+    const held = document.activeElement && host.contains(document.activeElement) ? document.activeElement.dataset.ply : '';
+    host.innerHTML = html;
+    const on = host.querySelector('.is-on');
+    if (held) (on || host.querySelector(`[data-ply="${held}"]`) || host.querySelector('button')).focus({ preventScroll: true });
+    if (on) host.scrollTop = on.parentNode.offsetTop - host.offsetTop - host.clientHeight / 2 + 20;
+    else if (!now) host.scrollTop = 0;
+  }
+
+  function press(b, on) {
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', on);
+  }
+
+  function drawChrome() {
+    app.dataset.mode = State.mode;
+    app.dataset.stepped = filming || (State.history.length && !State.over && State.cursor < 0 && $('settings').hidden) ? '1' : '0';
+    app.classList.toggle('is-review', State.cursor >= 0);
+    $('btn-live').hidden = State.cursor < 0;
+    all('#modes [data-mode]').forEach((b) => press(b, b.dataset.mode === State.mode));
+    all('[data-skill]').forEach((b) => press(b, +b.dataset.skill === State.skill));
+    all('[data-human]').forEach((b) => press(b, b.dataset.human === State.humanColor));
+    $('skills').hidden = State.mode !== 'engine';
+    all('[data-for="engine"]').forEach((el) => { el.hidden = State.mode !== 'engine'; });
+    const guest = State.mode === 'online' && P2P.role === 'guest';
+    act('new').querySelector('span').textContent = guest ? T.ask_rematch : T.new_game;
+    act('new').disabled = State.mode === 'online' && (!P2P.peers.size || !!P2P.asked);
+    $('btn-rematch').firstElementChild.textContent = !guest ? T.rematch : P2P.asked ? T.rematch_sent : T.ask_rematch;
+    $('btn-rematch').disabled = State.mode === 'online' && (!P2P.peers.size || !!P2P.asked);
+    if ($('btn-rematch').disabled && document.activeElement === $('btn-rematch')) $('btn-see-board').focus({ preventScroll: true });
+    act('undo').disabled = !State.history.length || State.mode === 'online';
+    act('hint').disabled = !!State.over || hinting || engineTurn() || (State.mode === 'online' && !P2P.peers.size);
+    act('resign').disabled = !State.history.length || !!State.over;
+  }
+
+  const act = (name) => document.querySelector(`#actions [data-act="${name}"]`);
+
+  function render(still = true) {
+    legal = State.over ? [] : genMoves(State.pos);
+    drawBoard(still);
+    drawBars();
+    drawPiles();
+    drawMoves();
+    drawChrome();
+  }
+
+  const engine = { worker: null, url: '', seq: 0, jobs: new Map(), answer: null, timer: 0, lines: [], linesKey: '' };
+
+  function bootWorker() {
+    if (engine.worker) { engine.worker.onmessage = null; engine.worker.terminate(); }
+    engine.jobs.clear();
+    if (!engine.url) engine.url = URL.createObjectURL(new Blob([workerSource], { type: 'application/javascript' }));
+    engine.worker = new Worker(engine.url);
+    engine.worker.onmessage = (e) => {
+      const d = e.data;
+      const job = d && d.type === 'best' ? engine.jobs.get(d.id) : null;
+      if (!job) return;
+      engine.jobs.delete(d.id);
+      engine.answer = { key: job.key, skill: job.skill, d };
+      if (job.key === posKey(State.pos)) deliver(job.kinds, d, job.key);
+    };
+  }
+
+  function ask(kind) {
+    const key = posKey(State.pos);
+    const kept = engine.answer;
+    if (kept && kept.key === key && kept.skill === State.skill) { deliver(new Set([kind]), kept.d, key); return; }
+    if (!engine.worker) bootWorker();
+    for (const job of engine.jobs.values()) if (job.key !== key || job.skill !== State.skill) { bootWorker(); break; }
+    for (const job of engine.jobs.values()) { job.kinds.add(kind); return; }
+    const id = ++engine.seq;
+    engine.jobs.set(id, { key, skill: State.skill, kinds: new Set([kind]) });
+    engine.worker.postMessage({ type: 'go', id, pos: State.pos, depth: SKILL_DEPTH[State.skill], skill: State.skill });
+  }
+
+  function deliver(kinds, d, key) {
+    report(d);
+    if (kinds.has('hint')) setHinting(false);
+    if (!d.move) return;
+    if (kinds.has('hint')) drawHint(d.move, key);
+    if (kinds.has('move') && engineTurn()) play(d.move);
+  }
+
+  function stopEngine() {
+    clearTimeout(engine.timer);
+    cancelHint();
+    for (const job of engine.jobs.values()) job.kinds.clear();
+  }
+
+  function think(after = 0) {
+    clearTimeout(engine.timer);
+    if (State.over) return;
+    ask('analyze');
+    if (engineTurn()) engine.timer = setTimeout(() => { if (engineTurn()) ask('move'); }, after + 250 + Math.random() * 350);
+  }
+
+  function scoreText(cp, depth) {
+    if (Math.abs(cp) > 28000) return `${cp > 0 ? '+M' : '-M'}${Math.max(1, Math.ceil(Math.max(1, (depth || 0) - (Math.abs(cp) - 29000)) / 2))}`;
+    return `${cp >= 0 ? '+' : ''}${(cp / 100).toFixed(2)}`;
+  }
+
+  function report(d) {
+    const way = State.pos.turn === 'w' ? 1 : -1;
+    const cp = way * (d.eval || 0);
+    const text = scoreText(cp, d.depth);
+    const stat = (name, value) => { document.querySelector(`#engine-stats [data-stat="${name}"]`).textContent = value; };
+    $('eval-bar').style.setProperty('--e', Math.max(0.02, Math.min(0.98, 0.5 + Math.max(-1000, Math.min(1000, cp)) / 2000)));
+    $('eval-bar').setAttribute('aria-label', `${T.eval_label} ${text}`);
+    $('eval-num').textContent = text;
+    $('engine-sum').textContent = text;
+    stat('depth', d.depth || '\u2013');
+    stat('nodes', (d.nodes || 0).toLocaleString(lang));
+    stat('nps', d.time ? Math.round((d.nodes || 0) / (d.time / 1000)).toLocaleString(lang) : '\u2013');
+    stat('time', `${d.time || 0} ms`);
+    engine.lines = d.lines || [];
+    engine.linesKey = posKey(State.pos);
+    $('engine-lines').innerHTML = engine.lines.map((l, i) => `<button type="button" data-line="${i}"><b>${scoreText(way * l.score, d.depth)}</b><span>${escapeHtml(l.pv)}</span></button>`).join('');
+  }
+
+  let hintTimer = 0;
+  let hinting = false;
+  let hintHeld = false;
+
+  function setHinting(on) {
+    if (hinting === on) return;
+    const b = act('hint');
+    if (on) hintHeld = document.activeElement === b;
+    hinting = on;
+    drawChrome();
+    if (!on && hintHeld && !b.disabled && document.activeElement === document.body) b.focus({ preventScroll: true });
+  }
+
+  function drawArrow(m) {
+    const a = at(m.from);
+    const b = at(m.to);
+    const d = Math.hypot(b.x - a.x, b.y - a.y);
+    const ux = (b.x - a.x) / d;
+    const uy = (b.y - a.y) / d;
+    const p = (k, n) => `${(b.x + 0.5 - ux * k - uy * n).toFixed(3)} ${(b.y + 0.5 - uy * k + ux * n).toFixed(3)}`;
+    $('hint-arrow').innerHTML = `<path class="shaft" d="M${(a.x + 0.5 + ux * 0.38).toFixed(3)} ${(a.y + 0.5 + uy * 0.38).toFixed(3)}L${p(0.42, 0)}"/><path class="head" d="M${p(0.46, 0.17)}L${p(0.14, 0)}L${p(0.46, -0.17)}Z"/>`;
+    $('hint-arrow').classList.add('is-on');
+  }
+
+  function drawHint(m, key) {
+    if (State.cursor >= 0 || key !== posKey(State.pos)) return;
+    clearHint();
+    drawArrow(m);
+    announce(T.hint_say.replace('{from}', sqName(m.from)).replace('{to}', sqName(m.to)));
+    hintTimer = setTimeout(clearHint, 3000);
+  }
+
+  function clearHint() {
+    clearTimeout(hintTimer);
+    $('hint-arrow').classList.remove('is-on');
+    ghost(null);
+    all('#engine-lines .is-on').forEach((b) => b.classList.remove('is-on'));
+  }
+
+  function cancelHint() {
+    for (const job of engine.jobs.values()) job.kinds.delete('hint');
+    setHinting(false);
+    clearHint();
+  }
+
+  function requestHint() {
+    if (act('hint').disabled) return;
+    if (State.cursor >= 0) review(State.history.length);
+    setHinting(true);
+    ask('hint');
+  }
+
+  function ghost(m) {
+    pieces.querySelectorAll('.is-ghost').forEach((el) => el.remove());
+    if (!m || State.busy || State.cursor >= 0 || State.pos.b[m.from] === ' ') return;
+    const el = makePiece(State.pos.b[m.from]);
+    rest(el, m.to);
+    el.classList.add('is-ghost');
+    el.querySelector('.cp').removeAttribute('data-piece');
+    pieces.append(el);
+  }
+
+  function lineAt(b) {
+    return b && engine.linesKey === posKey(State.pos) ? engine.lines[+b.dataset.line] : null;
+  }
+
+  function pickLine(b) {
+    const on = b.classList.contains('is-on');
+    clearHint();
+    const l = lineAt(b);
+    if (on || !l || State.busy || State.cursor >= 0) return;
+    b.classList.add('is-on');
+    ghost(l.move);
+    drawArrow(l.move);
+  }
+
+  function play(wanted, opts = {}) {
+    if (State.over || !wanted) return false;
+    const options = genMoves(State.pos);
+    const move = options.find((m) => m.from === wanted.from && m.to === wanted.to && (m.promo || '') === (wanted.promo || ''));
+    if (!move) return false;
+    cancelHint();
+    State.cursor = -1;
+    settle();
+    const prePos = State.pos;
+    const side = mover(prePos);
+    const san = moveToSAN(prePos, move, options);
+    State.pos = applyMove(prePos, move);
+    State.history.push({ move, san, key: posKey(State.pos), prePos });
+    State.over = gameStatus(State.pos, State.history);
+    cardDue = !!State.over;
+    State.selected = -1;
     save();
-    if (State.mode === 'online' && P2P.action) P2P.send({ kind:'resign', winner });
-    showEnd(State.over);
+    if (State.mode === 'online' && !opts.remote) P2P.send({ kind: 'move', move });
+    announceMove(san);
+
+    const size = squareSize();
+    const hit = move.ep ? move.to + (side === 'w' ? 8 : -8) : move.to;
+    const el = els[move.from];
+    const victim = move.capture ? els[hit] : null;
+    const a = scaled(at(move.from), size);
+    const b = scaled(at(move.to), size);
+    const drop = opts.drop ? scaled(opts.drop, size) : null;
+    const runs = [];
+    let ms = Fx.durationOf('move', Math.hypot(b.x - a.x, b.y - a.y) / size);
+    if (victim) els[hit] = null;
+    els[move.from] = null;
+    els[move.to] = el;
+    if (victim) {
+      ms = Fx.durationOf(breakupFor(el.kind));
+      runs.push(Fx.capture({
+        layer: fxLayer, attackerEl: el, victimEl: victim, attacker: el.kind, victim: victim.kind,
+        from: a, to: b, at: scaled(at(hit), size), drop, size,
+        onTaken: () => { if (State.cursor < 0 && State.history.length && State.history[State.history.length - 1].prePos === prePos) drawPiles(victim.kind); }
+      }));
+    } else {
+      runs.push(Fx.glide(el, drop || a, b, drop ? { ms: DROP_MS } : undefined));
+    }
+    if (move.castle) {
+      const row = side === 'w' ? 56 : 0;
+      const short = move.castle.toUpperCase() === 'K';
+      const [r0, r1] = short ? [row + 7, row + 5] : [row, row + 3];
+      els[r1] = els[r0];
+      els[r0] = null;
+      runs.push(Fx.glide(els[r1], scaled(at(r0), size), scaled(at(r1), size)));
+    }
+    legal = State.over ? [] : genMoves(State.pos);
+    drawBoard(false);
+    drawBars();
+    if (!victim) drawPiles();
+    drawMoves();
+    drawChrome();
+    animate(runs, showDueCard);
+    think(ms);
+    return true;
   }
-  function endStrings(s){
-    let eyebrow = '', title = '', reason = '';
-    if (s.type === 'checkmate'){ eyebrow = T.eyebrow_checkmate; title = s.winner==='w'?T.win_white:T.win_black; reason = T.by_checkmate; }
-    else if (s.type === 'stalemate'){ eyebrow = T.eyebrow_stalemate; title = T.draw; reason = T.by_stalemate; }
-    else if (s.type === 'draw'){ eyebrow = T.eyebrow_draw; title = T.draw; reason = T['draw_'+s.reason] || T.draw; }
-    else if (s.type === 'resigned'){ eyebrow = T.eyebrow_resigned; title = s.winner==='w'?T.win_white:T.win_black; reason = T.by_resignation; }
-    return { eyebrow, title, reason };
+
+  function closePromo() {
+    if (!State.promo) return;
+    State.promo = null;
+    const held = $('promo').contains(document.activeElement);
+    $('promo').hidden = true;
+    if (held) focusSquare(State.focusSq);
   }
-  function showEnd(s){
-    const { eyebrow, title, reason } = endStrings(s);
-    $('end-eyebrow').textContent = eyebrow; $('end-title').textContent = title; $('end-reason').textContent = reason;
-    openEndDialog();
+
+  function cancelPromo() {
+    closePromo();
+    settle();
+    drawBoard();
   }
-  let endReturnFocus = null, endBgPress = false;
-  function openEndDialog(){
-    const bg = $('end-modal');
-    if (!bg.classList.contains('show')){ endReturnFocus = document.activeElement; endBgPress = false; }
-    bg.classList.add('show');
-    const btn = $('btn-rematch');
-    setTimeout(() => { try { btn.focus(); } catch(e){} }, 0);
+
+  function openPromo(move, dropped) {
+    const spot = at(move.to);
+    const low = spot.y >= 4;
+    const host = $('promo');
+    const side = mover(State.pos);
+    State.promo = { from: move.from, to: move.to, low, dropped };
+    State.selected = -1;
+    drawBoard();
+    if (dropped) { const el = els[move.from]; el.style.zIndex = 30; Fx.home(el, spot); }
+    host.style.left = `${spot.x * 12.5}%`;
+    host.style.top = low ? 'auto' : '0';
+    host.style.bottom = low ? '0' : 'auto';
+    host.style.flexDirection = low ? 'column-reverse' : 'column';
+    host.innerHTML = ['Q', 'R', 'B', 'N'].map((p) => `<button type="button" data-promo="${p}" aria-label="${escapeHtml(`${colorWord(side)} ${PIECE_NAMES[p]}`)}">${Art.svg(side === 'w' ? p : p.toLowerCase())}</button>`).join('');
+    host.hidden = false;
+    host.querySelector('button').focus({ preventScroll: true });
   }
-  function closeEndDialog(){
-    const bg = $('end-modal');
-    if (!bg.classList.contains('show')) return;
-    bg.classList.remove('show');
-    const ret = endReturnFocus; endReturnFocus = null;
-    if (ret && document.contains(ret) && ret !== document.body){ try { ret.focus(); } catch(e){} }
+
+  const promoButtons = () => [...$('promo').querySelectorAll('button')];
+
+  function promoNav(dir) {
+    const btns = promoButtons();
+    const i = Math.max(0, btns.indexOf(document.activeElement));
+    const back = dir === 'left' || dir === (State.promo.low ? 'down' : 'up');
+    btns[(i + (back ? -1 : 1) + btns.length) % btns.length].focus();
+  }
+
+  function pickPromo(piece) {
+    const { from: a, to: b, dropped } = State.promo;
+    const spot = dropped ? { ...at(b), h: 0 } : null;
+    closePromo();
+    play({ from: a, to: b, promo: piece }, { drop: spot });
+  }
+
+  function commit(move, drop) {
+    if (move.promo) openPromo(move, !!drop);
+    else play(move, { drop });
+  }
+
+  function choose(sq) {
+    if (!canMove()) return '';
+    const p = State.pos.b[sq];
+    if (p !== ' ' && colorOf(p) === State.pos.turn) {
+      const again = State.selected === sq;
+      State.selected = sq;
+      drawBoard(again);
+      return again ? 'again' : 'picked';
+    }
+    if (State.selected < 0) return '';
+    if (movesFrom(State.selected).some((m) => m.to === sq)) return 'move';
+    deselect();
+    return '';
+  }
+
+  function deselect() {
+    State.selected = -1;
+    drawBoard();
+  }
+
+  const targetFrom = (a, b) => movesFrom(a).find((m) => m.to === b);
+
+  function locate(e) {
+    const r = pieces.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width * 8;
+    const y = (e.clientY - r.top) / r.height * 8;
+    const inside = x >= 0 && y >= 0 && x < 8 && y < 8;
+    return { x, y, sq: inside ? from(Math.floor(x), Math.floor(y)) : -1 };
+  }
+
+  function held(e) {
+    const p = locate(e);
+    return { x: p.x - 0.5, y: p.y - 0.56 - (e.pointerType === 'touch' ? 0.42 : 0.06), h: 0.16 };
+  }
+
+  function onDown(e) {
+    if (e.button || !e.isPrimary) return;
+    if (State.promo) { cancelPromo(); return; }
+    if (State.busy) { settle(); render(); }
+    clearHint();
+    const { sq } = locate(e);
+    if (sq < 0) return;
+    State.focusSq = sq;
+    const got = choose(sq);
+    if (!got) { drawCells(); return; }
+    drag = { sq, id: e.pointerId, x: e.clientX, y: e.clientY, on: false, over: -1, again: got === 'again', tap: got === 'move', el: els[sq] };
+    board.setPointerCapture(e.pointerId);
+  }
+
+  function onMove(e) {
+    const d = drag;
+    if (!d || d.id !== e.pointerId || d.tap) return;
+    if (!d.on) {
+      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return;
+      d.on = true;
+      d.el.style.zIndex = 50;
+      d.el.style.willChange = 'transform';
+      board.classList.add('is-dragging');
+    }
+    Fx.put(d.el, held(e), squareSize());
+    const { sq } = locate(e);
+    const over = targetFrom(d.sq, sq) ? sq : -1;
+    if (over !== d.over) { d.over = over; drawMarks(true); }
+  }
+
+  function onUp(e) {
+    const d = drag;
+    if (!d || d.id !== e.pointerId) return;
+    drag = null;
+    board.classList.remove('is-dragging');
+    const up = e.type === 'pointerup';
+    const { sq } = locate(e);
+    if (d.tap) {
+      const move = up && sq === d.sq && targetFrom(State.selected, sq);
+      if (move) commit(move);
+      return;
+    }
+    if (!d.on) {
+      if (d.again && up) deselect();
+      return;
+    }
+    const spot = held(e);
+    const move = up && targetFrom(d.sq, sq);
+    if (move) { commit(move, spot); return; }
+    const size = squareSize();
+    drawMarks(true);
+    animate([Fx.glide(d.el, scaled(spot, size), scaled(at(d.sq), size), { ms: 200 })]);
+  }
+
+  function setInputMethod(m) {
+    if (State.inputMethod === m) return;
+    State.inputMethod = m;
+    updateHelpBadge();
+    drawMarks(true);
+  }
+
+  function focusSquare(sq) {
+    State.focusSq = sq;
+    drawCells();
+    drawMarks(true);
+    cellFor(sq).focus({ preventScroll: true });
+  }
+
+  function moveCursor(dir) {
+    const v = at(State.focusSq);
+    const x = Math.max(0, Math.min(7, v.x + (dir === 'right') - (dir === 'left')));
+    const y = Math.max(0, Math.min(7, v.y + (dir === 'down') - (dir === 'up')));
+    focusSquare(from(x, y));
+  }
+
+  function activate(sq) {
+    if (State.busy) { settle(); render(); }
+    const got = choose(sq);
+    if (got === 'again') deselect();
+    else if (got === 'move') commit(targetFrom(State.selected, sq));
+    if (!State.promo) focusSquare(sq);
+  }
+
+  function review(ply) {
+    if (ply < 0 || ply > State.history.length || ply === viewPly()) return;
+    cancelHint();
+    settle();
+    closeEnd();
+    State.cursor = ply === State.history.length ? -1 : ply;
+    State.selected = -1;
+    render();
+    morph();
+  }
+  const step = (n) => review(viewPly() + n);
+
+  function undo() {
+    if (!State.history.length || State.mode === 'online') return;
+    stopEngine();
+    clearHint();
+    settle();
+    closeEnd();
+    const back = () => { State.pos = State.history.pop().prePos; };
+    back();
+    while (State.mode === 'engine' && State.history.length && State.pos.turn !== State.humanColor) back();
+    State.cursor = -1;
+    State.selected = -1;
+    State.over = null;
+    save();
+    render();
+    morph();
+    think(240);
+  }
+
+  function flip() {
+    clearHint();
+    settle();
+    State.flipped = !State.flipped;
+    save();
+    turnBoard();
+    render();
+    if (pieces.animate && !Fx.reduced()) pieces.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+  }
+
+  function turnBoard() {
+    const held = board.contains(document.activeElement);
+    nameSquares();
+    layPieces(viewPos());
+    if (held) cellFor(State.focusSq).focus({ preventScroll: true });
+  }
+
+  const freshBoard = () => Object.assign(State, { pos: startPos(), history: [], cursor: -1, selected: -1, over: null });
+
+  function showPosition() {
+    settle();
+    State.focusSq = homeSquare();
+    turnBoard();
+    save();
+    render();
+    if (State.over) showEnd(); else think();
+  }
+
+  function newGame() {
+    stopEngine();
+    clearHint();
+    closeEnd();
+    freshBoard();
+    showPosition();
+    if (State.mode === 'online' && P2P.role === 'host') {
+      $('rematch-ask').hidden = true;
+      P2P.sync();
+    }
+  }
+
+  let asking = false;
+  async function sure(text, danger) {
+    if (asking) return false;
+    if (!window.mentriaConfirm) return true;
+    asking = true;
+    try { return await window.mentriaConfirm(text, { danger }); } catch (e) { return false; } finally { asking = false; }
+  }
+  const inProgress = () => State.history.length > 0 && !State.over;
+
+  async function requestNew() {
+    if (State.mode === 'online' && P2P.role === 'guest') { P2P.askRematch(); return; }
+    if (inProgress() && !(await sure(T.confirm_new, true))) return;
+    newGame();
+  }
+
+  async function resign() {
+    if (!inProgress() || !(await sure(T.confirm_resign, true)) || !inProgress()) return;
+    const loser = playerColor();
+    stopEngine();
+    clearHint();
+    State.cursor = -1;
+    State.selected = -1;
+    State.over = { type: 'resigned', winner: other(loser) };
+    settle();
+    save();
+    if (State.mode === 'online') P2P.send({ kind: 'resign', winner: State.over.winner });
+    render();
+    announce(endText(State.over).join(' '));
+    showEnd();
+  }
+
+  async function setHuman(color) {
+    if (color === State.humanColor) return;
+    if (inProgress() && !(await sure(T.confirm_new_color.replace('{color}', colorWord(color)), true))) return;
+    State.humanColor = color;
+    State.flipped = color === 'b';
+    newGame();
+  }
+
+  function setSkill(i) {
+    State.skill = i;
+    save();
+    drawBars();
+    drawChrome();
+    stopEngine();
+    think();
+  }
+
+  function setMode(m) {
+    if (m === State.mode) { if (m === 'online') showTab('online'); return; }
+    stopEngine();
+    clearHint();
+    closeEnd();
+    if (m === 'online') {
+      State.local = { pos: State.pos, history: State.history, humanColor: State.humanColor, flipped: State.flipped, skill: State.skill, over: State.over };
+      freshBoard();
+      State.flipped = false;
+    } else if (State.mode === 'online') {
+      P2P.cleanup();
+      Object.assign(State, State.local, { local: null });
+      if (app.dataset.tab === 'online') setTab('moves');
+    }
+    State.mode = m;
+    State.cursor = -1;
+    State.selected = -1;
+    showPosition();
+    if (m === 'online') { drawRoom(); showTab('online'); }
+  }
+
+  function endText(s) {
+    if (s.type === 'checkmate') return [s.winner === 'w' ? T.win_white : T.win_black, T.by_checkmate];
+    if (s.type === 'resigned') return [s.winner === 'w' ? T.win_white : T.win_black, T.by_resignation];
+    if (s.type === 'stalemate') return [T.draw, T.by_stalemate];
+    return [T.draw, { '50-move': T.draw_50move, insufficient: T.draw_insufficient, threefold: T.draw_threefold }[s.reason] || ''];
+  }
+
+  const cardButtons = () => [...$('end-card').querySelectorAll('button')].filter((b) => !b.disabled);
+  let endReturn = null;
+  let cardDue = false;
+  function showDueCard() {
+    if (cardDue && State.over && State.cursor < 0) showEnd();
+  }
+
+  function showEnd() {
+    cardDue = false;
+    const card = $('end-card');
+    const [title, why] = endText(State.over);
+    $('end-title').textContent = title;
+    $('end-reason').textContent = why;
+    if (phone.matches) { openSheet(false); openSettings(false); }
+    if (card.hidden) endReturn = document.activeElement;
+    card.hidden = false;
+    cardButtons()[0].focus({ preventScroll: true });
+  }
+
+  function closeEnd() {
+    const card = $('end-card');
+    if (card.hidden) return;
+    const held = card.contains(document.activeElement);
+    card.hidden = true;
+    if (!held) return;
+    if (endReturn && endReturn !== document.body && endReturn.isConnected && !endReturn.disabled) endReturn.focus({ preventScroll: true });
     else focusSquare(State.focusSq);
   }
-  function announceMove(san, status){
-    let msg = san;
-    if (status){
-      const s = endStrings(status);
-      msg += '. ' + s.title + ' ' + s.reason;
-    } else {
-      if (inCheck(State.pos, State.pos.turn)) msg += ', ' + T.a11y_check;
-      msg += '. ' + T.a11y_turn.replace('{color}', State.pos.turn === 'w' ? T.color_white : T.color_black);
-    }
-    announce(msg);
+
+  function announceMove(san) {
+    if (State.over) { announce(`${san}. ${endText(State.over).join(' ')}`); return; }
+    const check = inCheck(State.pos, State.pos.turn) ? `, ${T.a11y_check}` : '';
+    announce(`${san}${check}. ${T.a11y_turn.replace('{color}', colorWord(State.pos.turn))}`);
   }
 
-  /* ===== modes ===== */
-  function setMode(m){
-    State.mode = m;
-    document.querySelectorAll('.modes button').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
-    $('btn-swap').style.display = m === 'engine' ? '' : 'none';
-    if (m === 'online'){ document.querySelectorAll('.mobile-tabs button').forEach(b => { if (b.dataset.tab==='connect') b.click(); }); }
-    if (m !== 'online'){ if (P2P.room) P2P.cleanup(); const hp = $('host-panel'), gp = $('guest-panel'); if (hp) hp.style.display = 'none'; if (gp) gp.style.display = 'none'; }
-    if (m !== 'engine') cancelPendingEngine();
-    save();
-    if (engineTurn()) engineMove();
-  }
-  function flip(){ State.flipped = !State.flipped; buildBoardCells(); render(); save(); }
-  async function swapHumanColor(){
-    const target = State.humanColor==='w' ? T.color_black : T.color_white;
-    if (State.history.length > 0){
-      const msg = T.confirm_new_color.replace('{color}', target);
-      const ok = window.mentriaConfirm ? await window.mentriaConfirm(msg, { danger: !State.over }) : true;
-      if (!ok) return;
-    }
-    State.humanColor = State.humanColor === 'w' ? 'b' : 'w';
-    State.flipped = State.humanColor === 'b';
-    buildBoardCells();
-    $('btn-swap').textContent = State.humanColor === 'w' ? T.play_black : T.play_white;
-    newGame(true);
-  }
-
-  function toFEN(pos){
+  function toFEN(pos) {
     const rows = [];
-    for (let r = 0; r < 8; r++){
-      let row = '', empty = 0;
-      for (let c = 0; c < 8; c++){
-        const p = pos.b[r * 8 + c];
-        if (p === ' ') empty++;
-        else { if (empty) { row += empty; empty = 0; } row += p; }
-      }
-      if (empty) row += empty;
-      rows.push(row);
-    }
-    return rows.join('/') + ' ' + pos.turn + ' ' + (pos.cas || '-') + ' ' + (pos.ep >= 0 ? sqName(pos.ep) : '-') + ' ' + (pos.half || 0) + ' ' + (pos.full || 1);
-  }
-  function pgnResult(over){
-    if (!over) return '*';
-    if (over.winner === 'w') return '1-0';
-    if (over.winner === 'b') return '0-1';
-    return '1/2-1/2';
-  }
-  function toPGN(){
-    const d = new Date();
-    const pad = (n) => String(n).padStart(2, '0');
-    let white = 'White', black = 'Black';
-    if (State.mode === 'engine'){
-      const eng = 'Mentria engine (level ' + State.skill + ')';
-      white = State.humanColor === 'w' ? 'You' : eng;
-      black = State.humanColor === 'w' ? eng : 'You';
-    } else if (State.mode === 'online' && P2P.color){
-      white = P2P.color === 'w' ? 'You' : 'Opponent';
-      black = P2P.color === 'w' ? 'Opponent' : 'You';
-    }
-    const result = pgnResult(State.over);
-    const tags = [['Event', 'Casual game'], ['Site', 'mentria.ai'], ['Date', d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate())], ['Round', '-'], ['White', white], ['Black', black], ['Result', result]];
-    const tokens = [];
-    State.history.forEach((h, i) => {
-      if (i % 2 === 0) tokens.push((i / 2 + 1) + '.');
-      tokens.push(h.san);
-    });
-    tokens.push(result);
-    const lines = [];
-    let line = '';
-    tokens.forEach((t) => {
-      if (line && (line + ' ' + t).length > 79){ lines.push(line); line = t; }
-      else line = line ? line + ' ' + t : t;
-    });
-    if (line) lines.push(line);
-    return tags.map(([k, v]) => '[' + k + ' "' + String(v).replace(/[\\"]/g, '') + '"]').join('\n') + '\n\n' + lines.join('\n') + '\n';
+    for (let r = 0; r < 8; r++) rows.push(pos.b.slice(r * 8, r * 8 + 8).join('').replace(/ +/g, (m) => m.length));
+    return `${rows.join('/')} ${pos.turn} ${pos.cas || '-'} ${pos.ep >= 0 ? sqName(pos.ep) : '-'} ${pos.half || 0} ${pos.full || 1}`;
   }
 
-  /* ===== P2P (Trystero) ===== */
-  let iceCache = null, iceExp = 0;
-  async function getIce(){
-    const now = Date.now()/1000;
+  function toPGN() {
+    const day = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const names = { w: 'White', b: 'Black' };
+    if (State.mode === 'engine') {
+      names[State.humanColor] = 'You';
+      names[other(State.humanColor)] = `Mentria engine (level ${State.skill})`;
+    } else if (State.mode === 'online' && P2P.color) {
+      names[P2P.color] = 'You';
+      names[other(P2P.color)] = 'Opponent';
+    }
+    const result = !State.over ? '*' : State.over.winner === 'w' ? '1-0' : State.over.winner === 'b' ? '0-1' : '1/2-1/2';
+    const tags = [['Event', 'Casual game'], ['Site', 'mentria.ai'], ['Date', `${day.getFullYear()}.${pad(day.getMonth() + 1)}.${pad(day.getDate())}`], ['Round', '-'], ['White', names.w], ['Black', names.b], ['Result', result]];
+    const words = State.history.flatMap((h, i) => (i % 2 ? [h.san] : [`${i / 2 + 1}.`, h.san])).concat(result);
+    const lines = [''];
+    for (const w of words) {
+      const cur = lines[lines.length - 1];
+      if (cur && cur.length + w.length >= 79) lines.push(w);
+      else lines[lines.length - 1] = cur ? `${cur} ${w}` : w;
+    }
+    return `${tags.map(([k, v]) => `[${k} "${v}"]`).join('\n')}\n\n${lines.join('\n')}\n`;
+  }
+
+  function flash(b, text) {
+    const label = b.querySelector('span');
+    const old = b.dataset.label || label.textContent;
+    b.dataset.label = old;
+    label.textContent = text;
+    clearTimeout(b.timer);
+    b.timer = setTimeout(() => { label.textContent = old; }, 1400);
+  }
+
+  async function copyText(b, text, done) {
+    try { await navigator.clipboard.writeText(text); } catch (e) { flash(b, T.copy_failed); return; }
+    flash(b, done);
+  }
+
+  function setCoords(on) {
+    shell.classList.toggle('no-coords', !on);
+    $('btn-coords').setAttribute('aria-checked', on);
+  }
+
+  function openSettings(on) {
+    const el = $('settings');
+    if (el.hidden === !on) return;
+    const held = el.contains(document.activeElement);
+    el.hidden = !on;
+    $('settings-scrim').hidden = !on;
+    $('btn-settings').setAttribute('aria-expanded', on);
+    if (on) { openSheet(false); $('btn-settings-close').focus({ preventScroll: true }); }
+    else if (held) $('btn-settings').focus({ preventScroll: true });
+    drawChrome();
+  }
+
+  function setFold(name, on) {
+    const sec = document.querySelector(`[data-sec="${name}"]`);
+    sec.classList.toggle('is-open', on);
+    sec.querySelector('.ch-sec-h').setAttribute('aria-expanded', on);
+  }
+
+  const sheet = $('sheet');
+  const side = sheet.parentNode;
+  const strip = sheet.querySelector('.ch-sheet-bar');
+  let sheetOpen = false;
+
+  function openSheet(on) {
+    const was = sheetOpen;
+    sheetOpen = on;
+    sheet.classList.remove('is-drag');
+    sheet.style.transform = '';
+    sheet.classList.toggle('is-open', on);
+    if (on) sheet.classList.remove('is-rest');
+    else if (!was || Fx.reduced() || !phone.matches) sheet.classList.add('is-rest');
+    $('btn-sheet').setAttribute('aria-expanded', on);
+    $('btn-sheet').setAttribute('aria-label', on ? T.panel_close : T.panel_open);
+    if (on || !was) drawMoves();
+  }
+
+  function setTab(name) {
+    app.dataset.tab = name;
+    all('#sheet button[data-tab]').forEach((b) => press(b, b.dataset.tab === name));
+  }
+
+  function showTab(name) {
+    setTab(name);
+    if (phone.matches) openSheet(true);
+    else if (name === 'online') setFold('online', true);
+  }
+
+  function wireSheet() {
+    let slide = null;
+    sheet.addEventListener('transitionend', (e) => {
+      if (e.target === sheet && e.propertyName === 'transform' && !sheetOpen) { sheet.classList.add('is-rest'); drawMoves(); }
+    });
+    strip.addEventListener('pointerdown', (e) => {
+      if (!phone.matches || e.button || !e.isPrimary) return;
+      const full = sheet.offsetHeight - side.offsetHeight;
+      slide = { y: e.clientY, last: e.clientY, id: e.pointerId, full, from: sheetOpen ? 0 : full, now: sheetOpen ? 0 : full, on: false, way: 0 };
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!slide || slide.id !== e.pointerId) return;
+      if (!slide.on) {
+        if (Math.abs(e.clientY - slide.y) < 7) return;
+        slide.on = true;
+        sheet.classList.add('is-drag');
+        sheet.classList.remove('is-rest');
+        strip.setPointerCapture(e.pointerId);
+      }
+      if (e.clientY !== slide.last) slide.way = Math.sign(e.clientY - slide.last);
+      slide.last = e.clientY;
+      slide.now = Math.max(0, Math.min(slide.full, slide.from + e.clientY - slide.y));
+      sheet.style.transform = `translateY(${slide.now}px)`;
+    });
+    const letGo = (e) => {
+      if (!slide || slide.id !== e.pointerId) return;
+      const s = slide;
+      slide = null;
+      if (!s.on) return;
+      sheetOpen = true;
+      openSheet(s.way ? s.way < 0 : s.now < s.full / 2);
+      strip.dataset.moved = '1';
+      setTimeout(() => { delete strip.dataset.moved; }, 60);
+    };
+    window.addEventListener('pointerup', letGo);
+    window.addEventListener('pointercancel', letGo);
+    phone.addEventListener('change', () => { openSheet(false); drawMoves(); });
+    new ResizeObserver(([entry]) => app.style.setProperty('--rest', `${entry.contentRect.height}px`)).observe(side);
+  }
+
+  const help = $('chess-help');
+  const NATIVE_HELP = typeof help.showPopover === 'function';
+  const helpOpen = () => (NATIVE_HELP ? help.matches(':popover-open') : help.classList.contains('is-open'));
+  function openHelp(on) {
+    if (on === helpOpen()) return;
+    if (!NATIVE_HELP) help.classList.toggle('is-open', on);
+    else if (on) help.showPopover();
+    else help.hidePopover();
+    updateHelpBadge();
+  }
+  function updateHelpBadge() {
+    const m = cursorVisible() ? State.inputMethod : 'pointer';
+    help.querySelectorAll('.chess-help__method').forEach((el) => el.classList.toggle('is-active', el.dataset.method === m));
+  }
+
+  let iceCache = null;
+  let iceExp = 0;
+  async function getIce() {
+    const now = Date.now() / 1000;
     if (iceCache && now < iceExp - 60) return iceCache;
-    try { const r = await fetch('https://relay.mentria.ai/turn-cred', { cache:'no-store' }); const d = await r.json(); iceExp = now + (d.ttl||3600); iceCache = d.iceServers || [{ urls:'stun:turn.mentria.ai:3478' }]; }
-    catch(_){ iceCache = [{ urls:'stun:turn.mentria.ai:3478' }]; }
+    const fallback = [{ urls: 'stun:turn.mentria.ai:3478' }];
+    try {
+      const d = await (await fetch('https://relay.mentria.ai/turn-cred', { cache: 'no-store' })).json();
+      iceExp = now + (d.ttl || 3600);
+      iceCache = d.iceServers || fallback;
+    } catch (e) { iceCache = fallback; }
     return iceCache;
   }
-  function randCode(){
-    const b = crypto.getRandomValues(new Uint8Array(5)); const alpha='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    let s=''; let bits=0,val=0; for (const x of b){ val=(val<<8)|x; bits+=8; while(bits>=5){ s+=alpha[(val>>>(bits-5))&31]; bits-=5; } } return s.slice(0,8);
+
+  function randCode() {
+    const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    return [...crypto.getRandomValues(new Uint8Array(8))].map((n) => letters[n & 31]).join('');
   }
+  const cleanCode = (v) => String(v || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+  function setStatus(kind, text) {
+    $('room-status').querySelector('i').className = `ch-led${kind ? ` is-${kind}` : ''}`;
+    $('room-status').querySelector('span').textContent = text;
+  }
+
+  function drawRoom() {
+    const live = P2P.peers.size > 0;
+    const host = P2P.view === 'host';
+    $('room-start').hidden = P2P.view !== 'start';
+    $('room-form').hidden = live || (!host && P2P.view !== 'join');
+    $('room-label').textContent = host ? T.share_code : T.enter_code;
+    $('room-code').readOnly = host;
+    $('btn-join').hidden = host;
+    for (const id of ['btn-copy-code', 'btn-share-link', 'room-note']) $(id).hidden = !host;
+    $('btn-leave').hidden = P2P.view === 'start';
+    $('chat-input').disabled = !live;
+    $('btn-chat-send').disabled = !live;
+  }
+
+  function chatLine(mine, text) {
+    const host = $('chat-log');
+    const p = document.createElement('p');
+    const who = document.createElement('b');
+    p.className = mine ? '' : 'is-peer';
+    who.textContent = mine ? T.chat_you : T.chat_peer;
+    p.append(who, text);
+    host.append(p);
+    host.scrollTop = host.scrollHeight;
+  }
+
+  function tell(text, duration) {
+    if (window.MentriaUI && window.MentriaUI.toast) window.MentriaUI.toast(text, { duration });
+    else announce(text);
+  }
+
   const P2P = {
-    room: null, action: null, role: null, color: null, peers: new Set(),
-    setLed(state, label){ $('peer-led').className = 'dot-led ' + (state||''); $('peer-status').textContent = label; },
-    cleanup(){
-      if (this.room){ try { this.room.leave(); } catch(e){} }
-      this.room = null; this.action = null; this.role = null; this.color = null; this.peers = new Set();
-      this.setLed('', T.peer_offline);
+    room: null, action: null, role: null, color: null, peers: new Set(), relaySockets: null, view: 'start', turn: 0, asked: 0,
+
+    send(obj) {
+      return this.action ? Promise.resolve(this.action.send(obj)).catch(() => {}) : Promise.resolve();
     },
-    relaySockets: null,
-    async waitRelay(ms){
-      const deadline = Date.now() + ms;
-      while (Date.now() < deadline){
-        if (!this.room) return false;
-        const socks = this.relaySockets ? Object.values(this.relaySockets() || {}) : [];
-        if (socks.some(ws => ws && ws.readyState === 1)) return true;
-        await new Promise(r => setTimeout(r, 200));
+
+    sync() { return this.send({ kind: 'sync', pos: State.pos, history: packHistory() }); },
+
+    async welcome() {
+      const turn = this.turn;
+      await this.sync();
+      if (turn === this.turn && State.over && State.over.type === 'resigned') this.send({ kind: 'resign', winner: State.over.winner });
+    },
+
+    cleanup() {
+      this.turn++;
+      if (this.room) { try { Promise.resolve(this.room.leave()).catch(() => {}); } catch (e) { this.room = null; } }
+      clearTimeout(this.asked);
+      Object.assign(this, { room: null, action: null, role: null, color: null, peers: new Set(), view: 'start', asked: 0 });
+      $('rematch-ask').hidden = true;
+      $('chat-log').textContent = '';
+      setStatus('', T.peer_offline);
+      drawRoom();
+    },
+
+    async relayUp(ms, turn) {
+      const until = Date.now() + ms;
+      while (Date.now() < until && turn === this.turn) {
+        if (Object.values((this.relaySockets && this.relaySockets()) || {}).some((ws) => ws && ws.readyState === 1)) return true;
+        await new Promise((r) => setTimeout(r, 200));
       }
       return false;
     },
-    async start(role, code){
+
+    fail(text) {
       this.cleanup();
-      if (navigator.onLine === false){ this.setLed('warn', T.relay_unreachable); return false; }
-      const { joinRoom, getRelaySockets } = await import('/assets/vendor/trystero-nostr.js');
-      this.relaySockets = getRelaySockets;
-      const ice = await getIce();
-      this.role = role; this.color = role === 'host' ? 'w' : 'b';
-      this.room = joinRoom({ appId:'mentria-chess', relayConfig:{ urls:['wss://relay.mentria.ai'] }, rtcConfig:{ iceServers: ice } }, 'chess-' + code);
-      this.action = this.room.makeAction('mv');
-      this.action.onMessage = (data) => this.onMsg(data);
-      this.room.onPeerJoin = (id) => {
-        this.peers.add(id); this.setLed('on', T.peer_connected);
-        if (this.role === 'host'){ this.send({ kind:'sync', pos: State.pos, history: State.history.map(h=>({move:h.move,san:h.san,key:h.key,prePos:h.prePos})) }); }
-      };
-      this.room.onPeerLeave = (id) => { this.peers.delete(id); this.setLed('warn', T.peer_disconnected); };
-      State.mode = 'online';
-      document.querySelectorAll('.modes button').forEach(b => b.classList.toggle('active', b.dataset.mode === 'online'));
-      $('btn-swap').style.display = 'none';
-      if (role === 'guest'){ State.flipped = true; buildBoardCells(); }
-      else { State.flipped = false; buildBoardCells(); }
-      State.focusSq = homeSquare();
+      setStatus('wait', text);
       render();
-      this.setLed('warn', T.peer_connecting);
-      if (!(await this.waitRelay(10000))){
-        this.cleanup();
-        this.setLed('warn', T.relay_unreachable);
-        return false;
-      }
-      if (!this.peers.size) this.setLed('warn', role === 'host' ? T.peer_waiting : T.peer_connecting);
-      return true;
     },
-    send(obj){ if (this.action) this.action.send(obj); },
-    onMsg(m){
-      if (!m || typeof m !== 'object') return;
-      if (m.kind === 'move'){ doMove({ ...m.move, fromPeer: true }); }
-      else if (m.kind === 'chat'){ appendChat('peer', m.text); }
-      else if (m.kind === 'resign'){ State.over = { type:'resigned', winner: (m.winner === 'w' || m.winner === 'b') ? m.winner : P2P.color }; showEnd(State.over); }
-      else if (m.kind === 'sync'){
-        if (!m.pos || typeof m.pos !== 'object') return;
-        State.pos = m.pos;
-        State.history = Array.isArray(m.history) ? m.history.filter((h) => h && typeof h.san === 'string' && h.san.length <= 12).slice(0, 2000) : [];
-        State.over = null; closeEndDialog(); render();
-      }
-    }
-  };
-  function appendChat(who, text){
-    const list = $('chat-list');
-    const div = document.createElement('div'); div.className = 'msg ' + (who === 'peer' ? 'peer' : '');
-    div.innerHTML = `<span class="who">${who === 'peer' ? T.chat_peer : T.chat_you}:</span> ${escapeHtml(text)}`;
-    list.appendChild(div); list.scrollTop = list.scrollHeight;
-  }
-  function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-  function sendChat(){
-    const inp = $('chat-input'); const v = inp.value.trim(); if (!v) return;
-    inp.value = ''; appendChat('you', v);
-    if (P2P.action) P2P.send({ kind:'chat', text: v.slice(0,200) });
-  }
 
-  /* ===== wire UI ===== */
-  function wire(){
-    $('btn-newgame').onclick = requestNewGame;
-    $('btn-flip').onclick = flip;
-    $('btn-coords').onclick = () => setCoords(!State.coords);
-    $('btn-undo').onclick = undo;
-    $('btn-resign').onclick = resign;
-    $('btn-swap').onclick = swapHumanColor;
-    $('btn-rematch').onclick = () => newGame(true);
-    $('btn-end-close').onclick = closeEndDialog;
-    $('btn-hint').onclick = requestHint;
-    $('scrub-back').onclick = backToLive;
-    $('btn-pgn').onclick = () => {
-      const name = 'mentria-chess-' + new Date().toISOString().slice(0, 10) + '.pgn';
-      const blob = new Blob([toPGN()], { type: 'application/x-chess-pgn' });
-      if (window.MentriaUI && window.MentriaUI.downloadFile) window.MentriaUI.downloadFile(name, blob);
-    };
-    $('btn-fen').onclick = () => {
-      const b = $('btn-fen');
-      navigator.clipboard.writeText(toFEN(State.pos)).then(
-        () => { b.textContent = T.copied; },
-        () => { b.textContent = T.copy_failed; }
-      ).then(() => { setTimeout(() => { b.textContent = T.copy_fen; }, 1200); });
-    };
-
-    document.querySelectorAll('.modes button').forEach(b => { b.onclick = () => setMode(b.dataset.mode); });
-    document.querySelectorAll('#skill-pills button').forEach(b => {
-      b.onclick = () => { State.skill = +b.dataset.skill; document.querySelectorAll('#skill-pills button').forEach(x => x.classList.toggle('active', x === b)); save(); };
-    });
-
-    $('btn-host').onclick = async () => {
-      const code = randCode();
-      $('room-code').value = code; $('host-panel').style.display = 'none'; $('guest-panel').style.display = 'none';
-      try { if (await P2P.start('host', code)) $('host-panel').style.display = 'flex'; } catch(e){ P2P.setLed('warn', T.peer_error); }
-    };
-    $('btn-guest').onclick = () => { $('guest-panel').style.display = 'flex'; $('host-panel').style.display = 'none'; setTimeout(()=>$('join-code').focus(), 50); };
-    $('btn-join').onclick = async () => {
-      const code = ($('join-code').value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
-      if (code.length < 6){ P2P.setLed('warn', T.room_invalid); return; }
-      try { await P2P.start('guest', code); } catch(e){ P2P.setLed('warn', T.peer_error); }
-    };
-    $('btn-copy-code').onclick = () => {
-      const b = $('btn-copy-code');
-      navigator.clipboard.writeText($('room-code').value).then(
-        () => { b.textContent = T.copied; },
-        () => { b.textContent = T.copy_failed; }
-      ).then(() => { setTimeout(() => { b.textContent = T.copy; }, 1200); });
-    };
-    $('btn-share-link').onclick = async () => {
-      const code = $('room-code').value; if (!code) return;
-      const url = location.origin + location.pathname + '?room=' + code;
-      if (navigator.share){ try { await navigator.share({ title: document.title, url }); return; } catch (e){ if (e && e.name === 'AbortError') return; } }
-      const b = $('btn-share-link');
-      let ok = true;
-      try { await navigator.clipboard.writeText(url); } catch (e){ ok = false; }
-      b.textContent = ok ? T.link_copied : T.copy_failed;
-      setTimeout(() => b.textContent = T.share_link, 1400);
-    };
-
-    $('btn-send').onclick = sendChat;
-    $('chat-input').addEventListener('keydown', (e) => { if (e.isComposing || e.keyCode === 229) return; if (e.key === 'Enter') sendChat(); });
-
-    document.querySelectorAll('#mobile-tabs button').forEach(b => {
-      b.onclick = () => {
-        document.querySelectorAll('#mobile-tabs button').forEach(x => x.classList.toggle('active', x === b));
-        const tab = b.dataset.tab;
-        document.querySelectorAll('.right-col .panel').forEach(p => p.classList.toggle('show-tab', p.dataset.tab === tab));
-        document.querySelector('.left-col').classList.toggle('show-tab', tab === 'engine');
-      };
-    });
-    if (window.matchMedia('(max-width: 1024px)').matches){ document.querySelector('.right-col [data-tab="moves"]').classList.add('show-tab'); }
-
-    const boardEl = $('board');
-    boardEl.addEventListener('keydown', onBoardKey);
-    boardEl.addEventListener('focusin', (e) => {
-      const cell = e.target.closest && e.target.closest('.sq');
-      if (!cell) return;
-      State.focusSq = +cell.dataset.sq; updateTabindex();
-      if (focusIsVisible(cell)) setInputMethod('keyboard');
-      paintCursor();
-    });
-    const endBg = $('end-modal');
-    endBg.addEventListener('keydown', (e) => {
-      if (!endModalOpen()) return;
-      if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); closeEndDialog(); }
-      else if (e.key === 'Tab'){ e.preventDefault(); (document.activeElement === $('btn-rematch') ? $('btn-end-close') : $('btn-rematch')).focus(); }
-    });
-    endBg.addEventListener('pointerdown', (e) => { endBgPress = e.target === endBg; });
-    endBg.addEventListener('click', (e) => {
-      const fromBackdrop = endBgPress && e.target === endBg;
-      endBgPress = false;
-      if (fromBackdrop) closeEndDialog();
-    });
-
-    const helpEl = $('chess-help');
-    if (helpEl){
-      helpEl.addEventListener('toggle', (e) => {
-        helpShown = e.newState === 'open' || (e.newState === undefined && popoverIsOpen(helpEl));
-        if (helpShown){ updateHelpBadge(); prefSet('chess_help_seen', 1); }
-      });
-      if (!HELP_NATIVE){
-        helpEl.classList.add('chess-help--fallback');
-        const chip = document.querySelector('.terminal-frame__help');
-        if (chip) chip.addEventListener('click', (e) => { e.preventDefault(); toggleHelp(); });
-      }
-      const closeBtn = $('chess-help-close');
-      if (closeBtn) closeBtn.onclick = closeHelp;
-    }
-
-    document.addEventListener('pointerdown', () => setInputMethod('pointer'), true);
-
-    document.addEventListener('keydown', (e) => {
-      if (e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const k = e.key;
-      syncHelpState();
-      if (helpShown){ if (k === 'Escape'){ closeHelp(); } return; }
-      if (endModalOpen()){
-        if (k === 'Escape'){ e.preventDefault(); closeEndDialog(); }
-        else if (k === 'Tab' && !endBg.contains(e.target)){ e.preventDefault(); $('btn-rematch').focus(); }
-        return;
-      }
-      if (k === 'Escape'){
-        if (State.pendingPromo) closePromo();
-        State.selected = -1; State.legalForSel = []; render();
-        return;
-      }
-      if (State.pendingPromo) return;
-      if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowDown'){
-        if (e.shiftKey){
-          if (k === 'ArrowLeft'){ const cur = State.cursor < 0 ? State.history.length : State.cursor; if (cur > 0) scrubTo(cur - 1); }
-          else if (k === 'ArrowRight'){ const cur = State.cursor < 0 ? State.history.length : State.cursor; if (cur < State.history.length) scrubTo(cur + 1); }
-          e.preventDefault();
+    async start(role, code) {
+      this.cleanup();
+      const turn = this.turn;
+      if (navigator.onLine === false) { this.fail(T.relay_unreachable); return; }
+      this.view = 'dial';
+      drawRoom();
+      setStatus('wait', T.peer_connecting);
+      try {
+        const { joinRoom, getRelaySockets } = await import('/assets/vendor/trystero-nostr.js');
+        const ice = await getIce();
+        if (turn !== this.turn) return;
+        this.relaySockets = getRelaySockets;
+        this.role = role;
+        this.color = role === 'host' ? 'w' : 'b';
+        if (role === 'host') $('room-code').value = code;
+        this.room = joinRoom({ appId: 'mentria-chess', relayConfig: { urls: ['wss://relay.mentria.ai'] }, rtcConfig: { iceServers: ice } }, `chess-${code}`);
+        this.action = this.room.makeAction('mv');
+        this.action.onMessage = (data) => { if (turn === this.turn) this.receive(data); };
+        this.room.onPeerJoin = (id) => { if (turn === this.turn) this.joined(id); };
+        this.room.onPeerLeave = (id) => { if (turn === this.turn) this.left(id); };
+        stopEngine();
+        closeEnd();
+        freshBoard();
+        State.flipped = role === 'guest';
+        showPosition();
+        if (!(await this.relayUp(10000, turn))) {
+          if (turn === this.turn) this.fail(T.relay_unreachable);
           return;
         }
-        e.preventDefault();
-        setInputMethod('keyboard');
-        moveCursor(k === 'ArrowUp' ? 'up' : k === 'ArrowDown' ? 'down' : k === 'ArrowLeft' ? 'left' : 'right');
-        return;
+        if (this.peers.size) return;
+        if (role === 'host') this.view = 'host';
+        setStatus('wait', role === 'host' ? T.peer_waiting : T.peer_connecting);
+        drawRoom();
+      } catch (e) {
+        if (turn === this.turn) this.fail(T.peer_error);
       }
-      if (k === 'Enter' || k === ' ' || k === 'Spacebar'){
-        if (e.target && e.target.closest && e.target.closest('button, a, [role="button"]')) return;
-        e.preventDefault();
-        const wasVisible = cursorVisible();
-        setInputMethod('keyboard');
-        if (!wasVisible){ focusSquare(State.focusSq); return; }
-        activateSquare(State.focusSq);
-        if (!State.pendingPromo) focusSquare(State.focusSq);
-        return;
-      }
-      if (k === 'r' || k === 'R'){ resign(); }
-      else if (k === 'f' || k === 'F'){ flip(); }
-      else if (k === 'h' || k === 'H'){ requestHint(); }
-      else if (k === '?'){ toggleHelp(); }
-    });
+    },
 
-    wirePad();
+    joined(id) {
+      this.peers.add(id);
+      if (this.role === 'host') { this.view = 'host'; this.welcome(); }
+      setStatus('live', T.peer_connected);
+      if (phone.matches) openSheet(false);
+      drawRoom();
+      render();
+    },
+
+    left(id) {
+      this.peers.delete(id);
+      if (this.peers.size) return;
+      clearTimeout(this.asked);
+      this.asked = 0;
+      $('rematch-ask').hidden = true;
+      setStatus('wait', T.peer_disconnected);
+      drawRoom();
+      render();
+    },
+
+    receive(data) {
+      const a = peerAction(data, { role: this.role });
+      if (a.type === 'move') { if (State.pos.turn !== this.color) play(a.move, { remote: true }); }
+      else if (a.type === 'chat') { if (a.text) chatLine(false, a.text); }
+      else if (a.type === 'resign') this.resigned(a.winner || this.color);
+      else if (a.type === 'sync') { if (this.role === 'guest') this.takeSync(a); }
+      else if (a.type === 'rematch') { $('rematch-ask').hidden = false; announce(T.rematch_wanted); }
+    },
+
+    resigned(winner) {
+      if (State.over) return;
+      stopEngine();
+      clearHint();
+      State.cursor = -1;
+      State.selected = -1;
+      State.over = { type: 'resigned', winner };
+      settle();
+      render();
+      announce(endText(State.over).join(' '));
+      showEnd();
+    },
+
+    takeSync(a) {
+      clearTimeout(this.asked);
+      this.asked = 0;
+      stopEngine();
+      clearHint();
+      closeEnd();
+      Object.assign(State, { pos: a.pos, history: a.history, cursor: -1, selected: -1, over: gameStatus(a.pos, a.history) });
+      showPosition();
+    },
+
+    askRematch() {
+      if (!this.peers.size || this.asked) return;
+      this.send({ kind: 'rematch' });
+      this.asked = setTimeout(() => {
+        this.asked = 0;
+        drawChrome();
+        tell(T.rematch_fallback, 6000);
+      }, REMATCH_WAIT);
+      drawChrome();
+      tell(T.rematch_sent, 2600);
+    }
+  };
+
+  function joinRoomByCode(value) {
+    const code = cleanCode(value);
+    if (code.length < 6) { setStatus('wait', T.room_invalid); return; }
+    P2P.start('guest', code);
   }
 
-  function padBusy(){
-    const ae = document.activeElement;
-    return !!(ae && ae.closest && ae.closest('input, textarea, select, [contenteditable="true"]'));
+  async function shareLink(b) {
+    const url = `${location.origin}${location.pathname}?room=${$('room-code').value}`;
+    if (navigator.share) {
+      try { await navigator.share({ title: document.title, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    copyText(b, url, T.link_copied);
   }
-  function endModalOpen(){ return $('end-modal').classList.contains('show'); }
-  function wirePad(){
+
+  function goBack() {
+    if (!$('end-card').hidden) closeEnd();
+    else if (!$('settings').hidden) openSettings(false);
+    else if (State.promo) cancelPromo();
+    else if (sheetOpen) openSheet(false);
+    else if (State.selected >= 0) deselect();
+    else return false;
+    return true;
+  }
+
+  const ACTIONS = { new: requestNew, undo, flip, hint: requestHint, resign };
+
+  function onClick(e) {
+    const b = e.target.closest('button');
+    if (!b) { if (e.target === $('settings-scrim')) openSettings(false); return; }
+    if (strip.contains(b) && strip.dataset.moved) return;
+    const d = b.dataset;
+    if (d.act) ACTIONS[d.act]();
+    else if (d.ply) { if (phone.matches) openSheet(false); review(+d.ply); }
+    else if (d.promo) pickPromo(d.promo);
+    else if (d.line) pickLine(b);
+    else if (d.mode) setMode(d.mode);
+    else if (d.skill) setSkill(+d.skill);
+    else if (d.human) setHuman(d.human);
+    else if (d.tab) { if (sheetOpen && app.dataset.tab === d.tab) openSheet(false); else showTab(d.tab); }
+    else if (d.fold) setFold(d.fold, b.getAttribute('aria-expanded') !== 'true');
+    else if (BUTTONS[b.id]) BUTTONS[b.id](b);
+  }
+
+  const BUTTONS = {
+    'btn-settings': () => openSettings($('settings').hidden),
+    'btn-settings-close': () => openSettings(false),
+    'btn-sheet': () => openSheet(!sheetOpen),
+    'btn-live': () => review(State.history.length),
+    'btn-rematch': () => (P2P.role === 'guest' ? P2P.askRematch() : newGame()),
+    'btn-see-board': closeEnd,
+    'btn-coords': (b) => { const on = b.getAttribute('aria-checked') !== 'true'; setCoords(on); prefSet('chess_coords', on ? 1 : 0); },
+    'btn-pgn': () => window.MentriaUI.downloadFile(`mentria-chess-${new Date().toISOString().slice(0, 10)}.pgn`, new Blob([toPGN()], { type: 'application/x-chess-pgn' })),
+    'btn-fen': (b) => copyText(b, toFEN(State.pos), T.copied),
+    'btn-host': () => { setMode('online'); P2P.start('host', randCode()); },
+    'btn-guest': () => { setMode('online'); P2P.view = 'join'; $('room-code').value = ''; drawRoom(); $('room-code').focus({ preventScroll: true }); },
+    'btn-leave': () => { stopEngine(); clearHint(); closeEnd(); P2P.cleanup(); freshBoard(); State.flipped = false; showPosition(); },
+    'btn-copy-code': (b) => copyText(b, $('room-code').value, T.copied),
+    'btn-share-link': shareLink,
+    'btn-accept': () => newGame(),
+    'btn-ask-close': () => { $('rematch-ask').hidden = true; }
+  };
+
+  const ARROWS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+
+  function onKey(e) {
+    if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    const k = e.key;
+    if (helpOpen()) {
+      if (k === 'Escape' && !NATIVE_HELP) { e.preventDefault(); openHelp(false); }
+      return;
+    }
+    if (NATIVE_HELP && document.querySelector(':popover-open')) return;
+    if (k === 'Escape') { if (goBack()) e.preventDefault(); return; }
+    if (!$('end-card').hidden) {
+      if (k !== 'Tab') return;
+      e.preventDefault();
+      const btns = cardButtons();
+      btns[(btns.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + btns.length) % btns.length].focus();
+      return;
+    }
+    const dir = ARROWS[k];
+    if (State.promo) {
+      if (dir) { e.preventDefault(); promoNav(dir); }
+      return;
+    }
+    if (dir) {
+      e.preventDefault();
+      if (e.shiftKey) { if (dir === 'left') step(-1); else if (dir === 'right') step(1); return; }
+      setInputMethod('keyboard');
+      moveCursor(dir);
+      return;
+    }
+    if (squares.contains(e.target) && (k === 'Home' || k === 'End')) {
+      e.preventDefault();
+      focusSquare(from(k === 'Home' ? 0 : 7, at(State.focusSq).y));
+      return;
+    }
+    if (k === 'Enter' || k === ' ') {
+      if (e.target.closest && e.target.closest('button, a, summary, [role="button"]')) return;
+      e.preventDefault();
+      const shown = cursorVisible();
+      setInputMethod('keyboard');
+      if (shown) activate(State.focusSq); else focusSquare(State.focusSq);
+      return;
+    }
+    const key = k.toLowerCase();
+    if (key === 'r') resign();
+    else if (key === 'f') flip();
+    else if (key === 'h') requestHint();
+    else if (key === '?') openHelp(true);
+  }
+
+  function wirePad() {
+    const typing = () => !!(document.activeElement && document.activeElement.closest('input, textarea, select, [contenteditable="true"]'));
+    window.mentriaPadCapture = true;
     window.addEventListener('mentria:gamepad:connect', () => setInputMethod('gamepad'));
     window.addEventListener('mentria:gamepad:direction', (e) => {
       const d = e.detail && e.detail.direction;
-      if (!d || padBusy()) return;
+      if (!d || typing()) return;
       setInputMethod('gamepad');
-      syncHelpState();
-      if (helpShown || endModalOpen()) return;
-      if (State.pendingPromo){ promoNav(d); return; }
-      moveCursor(d);
+      if (helpOpen() || !$('end-card').hidden) return;
+      if (State.promo) promoNav(d); else moveCursor(d);
     });
     window.addEventListener('mentria:gamepad:button', (e) => {
       const det = e.detail;
-      if (!det || !det.pressed || padBusy()) return;
+      if (!det || !det.pressed || typing()) return;
       setInputMethod('gamepad');
-      syncHelpState();
       const n = det.name;
-      if (helpShown){ if (n === 'a' || n === 'b' || n === 'start') closeHelp(); return; }
-      if (n === 'start'){ toggleHelp(); return; }
-      if (State.pendingPromo){
-        if (n === 'a') promoPick();
-        else if (n === 'b') promoCancel();
-        return;
-      }
-      if (endModalOpen()){
-        if (n === 'a') $('btn-rematch').click();
-        else if (n === 'b') closeEndDialog();
-        return;
-      }
-      if (n === 'a'){ activateSquare(State.focusSq); if (!State.pendingPromo) focusSquare(State.focusSq); }
-      else if (n === 'b'){ State.selected = -1; State.legalForSel = []; render(); }
-      else if (n === 'x'){ flip(); }
-      else if (n === 'y'){ requestHint(); }
-      else if (n === 'lb'){ const cur = State.cursor < 0 ? State.history.length : State.cursor; if (cur > 0) scrubTo(cur - 1); }
-      else if (n === 'rb'){ const cur = State.cursor < 0 ? State.history.length : State.cursor; if (cur < State.history.length) scrubTo(cur + 1); }
+      if (helpOpen()) { if (n === 'a' || n === 'b' || n === 'start') openHelp(false); return; }
+      if (n === 'start') openHelp(true);
+      else if (n === 'b') goBack();
+      else if (!$('end-card').hidden) { if (n === 'a') $('btn-rematch').click(); }
+      else if (State.promo) { if (n === 'a') (promoButtons().find((b) => b === document.activeElement) || promoButtons()[0]).click(); }
+      else if (n === 'a') activate(State.focusSq);
+      else if (n === 'x') flip();
+      else if (n === 'y') requestHint();
+      else if (n === 'lb') step(-1);
+      else if (n === 'rb') step(1);
     });
   }
 
-  /* ===== boot ===== */
-  function boot(){
-    if (!load()) State.pos = startPos();
-    document.querySelectorAll('#skill-pills button').forEach(b => b.classList.toggle('active', +b.dataset.skill === State.skill));
-    document.querySelectorAll('.modes button').forEach(b => b.classList.toggle('active', b.dataset.mode === State.mode));
-    $('btn-swap').style.display = State.mode === 'engine' ? '' : 'none';
-    $('btn-swap').textContent = State.humanColor === 'w' ? T.play_black : T.play_white;
-    buildBoardCells(); bootWorker();
-    const savedCoords = prefGet('chess_coords');
-    setCoords(savedCoords === null || savedCoords === undefined ? true : !!savedCoords);
+  function wire() {
+    app.addEventListener('click', onClick);
+    board.addEventListener('pointerdown', onDown);
+    board.addEventListener('pointermove', onMove);
+    board.addEventListener('pointerup', onUp);
+    board.addEventListener('pointercancel', onUp);
+    squares.addEventListener('focusin', (e) => {
+      const cell = e.target.closest('.cb-sq');
+      if (!cell) return;
+      State.focusSq = +cell.dataset.sq;
+      if (cell.matches(':focus-visible')) setInputMethod(State.inputMethod === 'gamepad' ? 'gamepad' : 'keyboard');
+      drawMarks(true);
+    });
+    document.addEventListener('pointerdown', () => setInputMethod('pointer'), true);
+    document.addEventListener('keydown', onKey);
+    $('room-form').addEventListener('submit', (e) => { e.preventDefault(); if (P2P.view === 'join') joinRoomByCode($('room-code').value); });
+    $('chat-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = $('chat-input').value.trim().slice(0, 200);
+      if (!text || !P2P.peers.size) return;
+      $('chat-input').value = '';
+      chatLine(true, text);
+      P2P.send({ kind: 'chat', text });
+    });
+
+    if (window.matchMedia('(hover: hover)').matches) {
+      $('engine-lines').addEventListener('pointerover', (e) => {
+        const l = e.pointerType === 'mouse' ? lineAt(e.target.closest('button')) : null;
+        if (l) ghost(l.move);
+      });
+      $('engine-lines').addEventListener('pointerleave', () => { if (!document.querySelector('#engine-lines .is-on')) ghost(null); });
+    }
+
+    all('.ch-top, .ch-under, .ch-side').forEach((zone) => {
+      let timer = 0;
+      zone.addEventListener('pointerdown', () => {
+        clearTimeout(timer);
+        zone.classList.add('is-awake');
+        timer = setTimeout(() => zone.classList.remove('is-awake'), 3500);
+      });
+    });
+
+    if (!NATIVE_HELP) {
+      help.classList.add('chess-help--fallback');
+      document.querySelector('.terminal-frame__help').addEventListener('click', () => openHelp(!helpOpen()));
+      $('chess-help-close').addEventListener('click', () => openHelp(false));
+    }
+    wireSheet();
+    wirePad();
+  }
+
+  function check() {
+    const pos = viewPos();
+    const r = pieces.getBoundingClientRect();
+    const seen = new Array(64).fill(' ');
+    const wrong = [];
+    for (const art of board.querySelectorAll('[data-piece]')) {
+      const el = art.closest('.pc');
+      const box = el.getBoundingClientRect();
+      const x = (box.left + box.width / 2 - r.left) / r.width * 8;
+      const y = (box.top + box.height / 2 - r.top) / r.height * 8;
+      const sq = from(Math.floor(x), Math.floor(y));
+      const css = getComputedStyle(el);
+      if (!cellFor(sq)) { wrong.push(`${art.dataset.piece} off the board`); continue; }
+      const cell = cellFor(sq).getBoundingClientRect();
+      const off = Math.max(Math.abs(box.left + box.width / 2 - cell.left - cell.width / 2), Math.abs(box.top + box.height / 2 - cell.top - cell.height / 2));
+      if (off > 0.5) wrong.push(`${art.dataset.piece} ${off.toFixed(2)}px off ${sqName(sq)}`);
+      if (css.opacity !== '1' || css.visibility !== 'visible') wrong.push(`${art.dataset.piece} hidden on ${sqName(sq)}`);
+      if (seen[sq] !== ' ') wrong.push(`two on ${sqName(sq)}`);
+      seen[sq] = art.dataset.piece;
+    }
+    for (let sq = 0; sq < 64; sq++) if (seen[sq] !== pos.b[sq]) wrong.push(`${sqName(sq)}: ${seen[sq]} not ${pos.b[sq]}`);
+    return { ok: !wrong.length && !fxLayer.children.length && pieces.children.length === pos.b.filter((p) => p !== ' ').length, wrong, canvases: fxLayer.children.length, busy: State.busy, fen: toFEN(pos), mode: State.mode, plies: State.history.length, over: State.over };
+  }
+
+  async function film() {
+    const hold = (ms) => new Promise((r) => setTimeout(r, ms));
+    app.inert = true;
+    Fx.setSlow(Math.min(10, Math.max(1, Number(params.get('slow')) || 1)));
+    for (const [i, scene] of REPLAY.entries()) {
+      app.dataset.replay = i + 1;
+      freshBoard();
+      State.pos = clonePos(scene.pos);
+      layPieces(State.pos);
+      render();
+      await hold(700);
+      play(scene);
+      await running;
+      await hold(1200);
+    }
+    app.dataset.replay = 'done';
+  }
+
+  function boot() {
+    const saved = filming ? null : loadSaved();
+    if (saved) Object.assign(State, saved);
+    State.mode = filming ? 'hotseat' : initialMode(saved);
+    if (saved && saved.mode !== State.mode) State.flipped = State.humanColor === 'b';
+    State.over = gameStatus(State.pos, State.history) || State.over;
     State.focusSq = homeSquare();
     if (window.MentriaGamepad && window.MentriaGamepad.isConnected()) State.inputMethod = 'gamepad';
+    const coords = prefGet('chess_coords');
+    setCoords(coords === null || coords === undefined ? true : !!coords);
+    buildSquares();
+    layPieces(State.pos);
+    setTab('moves');
     updateHelpBadge();
-    render(); wire();
-    const status = gameStatus(State.pos, State.history);
-    if (status){ State.over = status; showEnd(status); }
-    else if (State.over) showEnd(State.over);
-    else if (State.mode === 'engine' && State.pos.turn !== State.humanColor) engineMove();
-    else analyze();
-
-    const roomParam = (new URLSearchParams(location.search).get('room') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (roomParam.length >= 6){
+    wire();
+    openSheet(false);
+    render();
+    if (params.get('qa') === '1') window.__chessCheck = check;
+    Fx.warm(pieces, squareSize());
+    drawRoom();
+    if (filming) { film(); return; }
+    const code = cleanCode(params.get('room'));
+    if (code.length >= 6) {
       history.replaceState(null, '', location.pathname);
-      $('join-code').value = roomParam;
       setMode('online');
-      P2P.start('guest', roomParam).catch(() => P2P.setLed('warn', T.peer_error));
-    }
-    if (roomParam.length < 6 && !prefGet('chess_help_seen')) setTimeout(openHelp, 600);
+      P2P.start('guest', code);
+    } else if (State.over) showEnd();
+    else think();
   }
   boot();
 })();

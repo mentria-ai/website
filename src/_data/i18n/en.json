@@ -1358,7 +1358,9 @@
       "untitled": "Untitled",
       "progress_aria": "Playback position",
       "retry": "Retry",
-      "err_format": "This browser can't play the radio's audio format. On iPhone and iPad it needs iOS 18.4 or later."
+      "err_format": "This browser can't play the radio's audio format. On iPhone and iPad it needs iOS 18.4 or later.",
+      "source": "Original track",
+      "made_with_ai": "made with AI"
     },
     "ai-chat": {
       "tldr_heading": "What is AI Chat?",

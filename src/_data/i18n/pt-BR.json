@@ -1358,7 +1358,9 @@
       "untitled": "Sem título",
       "progress_aria": "Posição de reprodução",
       "retry": "Tentar novamente",
-      "err_format": "Este navegador não reproduz o formato de áudio da rádio. No iPhone e iPad é preciso iOS 18.4 ou mais recente."
+      "err_format": "Este navegador não reproduz o formato de áudio da rádio. No iPhone e iPad é preciso iOS 18.4 ou mais recente.",
+      "source": "Faixa original",
+      "made_with_ai": "feita com IA"
     },
     "ai-chat": {
       "tldr_heading": "O que é AI Chat?",

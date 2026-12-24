@@ -24,6 +24,7 @@ const PACK_PAGE = /^\/(?:(?:{{ localeAlt }})\/)?learn\/(?!play\/|format\/)([^/]+
 const LOCALE_PATH = /^\/({{ localeAlt }})(\/|$)/;
 const LOCALE_PREFIXES = '{{ localeAlt }}'.split('|');
 const LEARN_PAGE = /^\/(?:(?:{{ localeAlt }})\/)?learn\/(?!format\/)[^/]+\/$/;
+const MOVED = { {%- for m in movedTools %}{{ m.from | dump | safe }}: {{ m.to | dump | safe }}{% if not loop.last %}, {% endif %}{% endfor -%} };
 const FEED_INDEX = /^\/search-index-feed\.[A-Za-z-]+\.json$/;
 const ASSETS = [
   '/',
@@ -931,7 +932,14 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  if (event.request.mode === 'navigate') event.waitUntil(keepModelsOffline());
+  if (event.request.mode === 'navigate') {
+    const to = MOVED[url.pathname.replace(/(\/index\.html|\/)?$/, '/')];
+    if (to) {
+      event.respondWith(Response.redirect(new URL(to + url.search, url.origin), 302));
+      return;
+    }
+    event.waitUntil(keepModelsOffline());
+  }
   if (url.pathname.startsWith('/assets/mentria/dist/')) event.waitUntil(keepEngineOffline());
 
   event.respondWith((async () => {

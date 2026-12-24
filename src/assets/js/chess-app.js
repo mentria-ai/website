@@ -290,8 +290,9 @@
     }
   }
 
-  function drawPiles(pos, fresh) {
-    const taken = captured(pos);
+  function drawPiles(fresh) {
+    const pos = viewPos();
+    const taken = captured(pos, State.history.slice(0, viewPly()));
     const lead = materialLead(pos);
     for (const color of ['w', 'b']) {
       const bar = barFor(color);
@@ -359,7 +360,7 @@
     legal = State.over ? [] : genMoves(State.pos);
     drawBoard(still);
     drawBars();
-    drawPiles(viewPos());
+    drawPiles();
     drawMoves();
     drawChrome();
   }
@@ -527,7 +528,7 @@
       runs.push(Fx.capture({
         layer: fxLayer, attackerEl: el, victimEl: victim, attacker: el.kind, victim: victim.kind,
         from: a, to: b, at: scaled(at(hit), size), drop, size,
-        onTaken: () => { if (State.cursor < 0 && State.history.length && State.history[State.history.length - 1].prePos === prePos) drawPiles(State.pos, victim.kind); }
+        onTaken: () => { if (State.cursor < 0 && State.history.length && State.history[State.history.length - 1].prePos === prePos) drawPiles(victim.kind); }
       }));
     } else {
       runs.push(Fx.glide(el, drop || a, b, drop ? { ms: DROP_MS } : undefined));
@@ -543,7 +544,7 @@
     legal = State.over ? [] : genMoves(State.pos);
     drawBoard(false);
     drawBars();
-    if (!victim) drawPiles(State.pos);
+    if (!victim) drawPiles();
     drawMoves();
     drawChrome();
     animate(runs, () => { if (State.over && State.cursor < 0) showEnd(); });

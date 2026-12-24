@@ -72,7 +72,25 @@
     return out;
   }
 
-  const captured = (pos) => ({ w: missing(pos, false), b: missing(pos, true) });
+  function takenBy({ move, prePos }) {
+    const { b } = prePos;
+    if (b[move.to] !== ' ') return b[move.to];
+    const enPassant = b[move.from].toUpperCase() === 'P' && (move.from - move.to) % 8 !== 0;
+    return enPassant ? (b[move.from] === 'P' ? 'p' : 'P') : '';
+  }
+
+  function captured(pos, history) {
+    const past = history || [];
+    const first = past.length ? past[0].prePos : pos;
+    const out = { w: missing(first, false), b: missing(first, true) };
+    for (const h of past) {
+      const p = takenBy(h);
+      if (p) out[isW(p) ? 'b' : 'w'].push(p);
+    }
+    const rank = (p) => ORDER.indexOf(p.toUpperCase());
+    for (const side of ['w', 'b']) out[side].sort((p, q) => rank(p) - rank(q));
+    return out;
+  }
 
   function materialLead(pos) {
     let sum = 0;

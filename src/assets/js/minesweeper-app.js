@@ -175,7 +175,7 @@
   const view = View.create({
     stage,
     board: field,
-    ready: () => !State.game.over && !State.paused,
+    ready: () => !State.game.over && !State.paused && !blocked() && !helpOpen(),
     portrait: () => phone.matches && window.innerHeight > window.innerWidth,
     room() {
       if (full()) stage.style.height = '';

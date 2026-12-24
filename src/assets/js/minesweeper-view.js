@@ -243,6 +243,7 @@
     let pressed = -1;
     let timer = 0;
     let glowing = [];
+    let shut = false;
 
     function drop() {
       clearTimeout(timer);
@@ -300,6 +301,7 @@
 
     stage.addEventListener('pointerdown', (e) => {
       pointer = e.pointerType;
+      shut = !ready();
       guard.held = false;
       guard.until = 0;
       const mouse = e.pointerType === 'mouse';
@@ -380,8 +382,10 @@
       drop();
       if (g && !g.kind) g.kind = 'none';
       const i = toCell(e.clientX, e.clientY);
-      if (i >= 0 && ready()) (o.onMenu || o.onHold)(i);
+      if (i >= 0 && !shut && ready()) (o.onMenu || o.onHold)(i);
     });
+    stage.addEventListener('mousedown', (e) => { if (shut) e.preventDefault(); });
+    stage.addEventListener('keydown', () => { shut = false; });
 
     stage.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
     stage.addEventListener('touchend', (e) => { if (guard.held && e.cancelable) e.preventDefault(); }, { passive: false });

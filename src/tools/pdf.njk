@@ -162,7 +162,7 @@ eleventyComputed:
 
 {% include "tool-schema.njk" %}
 
-{% set pdfKeys = ["pages_count", "pages_one", "selected", "edited", "saved", "find_count", "find_none", "no_outline", "hint_highlight", "hint_text", "hint_draw", "hint_image", "hint_sign", "hint_none", "p_hint", "p_hint_touch", "p_from", "p_need_sel", "p_split_need", "p_deleted", "p_deleted_one", "p_undo", "p_keep_one", "p_locked", "p_working", "p_extracted", "p_split_done", "p_images_done", "page_label", "pass_need", "pass_wrong", "loading", "opening", "not_pdf", "bad_pdf", "offline_first", "load_failed", "save_failed", "sig_empty", "part", "color", "pages_name", "extract_name"] %}
+{% set pdfKeys = ["pages_count", "pages_one", "selected", "edited", "saved", "find_count", "find_none", "no_outline", "hint_highlight", "hint_text", "hint_draw", "hint_image", "hint_sign", "hint_none", "p_hint", "p_hint_touch", "p_from", "p_need_sel", "p_split_need", "p_deleted", "p_deleted_one", "p_undo", "p_keep_one", "p_locked", "p_cant", "p_working", "p_extracted", "p_split_done", "p_images_done", "page_label", "pass_need", "pass_wrong", "loading", "opening", "not_pdf", "bad_pdf", "offline_first", "load_failed", "save_failed", "sig_empty", "part", "color", "pages_name", "extract_name"] %}
 <script>
 window.MENTRIA_PDF_COPY = {
 {%- for k in pdfKeys %}
@@ -218,6 +218,7 @@ function pdfLib() {
   return plP;
 }
 
+function reason(e) { return e && e.code === 'cant' ? C.p_cant : fill(C.save_failed, { reason: (e && e.message) || e }); }
 function baseName() { return (st.name || 'document.pdf').replace(/\.pdf$/i, ''); }
 function isPdf(f) { return !!f && (/pdf$/i.test(f.type || '') || /\.pdf$/i.test(f.name || '')); }
 
@@ -751,7 +752,7 @@ async function savePdf(share) {
     say('');
     toast(C.saved);
   } catch (e) {
-    say(fill(C.save_failed, { reason: (e && e.message) || e }));
+    say(reason(e));
   }
 }
 $('pdf-save').addEventListener('click', () => savePdf(false));
@@ -787,7 +788,7 @@ async function setMode(mode) {
       st.mode = mode;
       const ok = await openBytes(bytes, st.name, {});
       if (ok) { st.pages = []; st.sources = []; st.sel.clear(); st.pagesDirty = false; st.pageCount = st.doc.numPages; }
-    } catch (e) { say(fill(C.save_failed, { reason: (e && e.message) || e })); return; }
+    } catch (e) { say(reason(e)); return; }
     say('');
   }
   st.mode = mode;
@@ -950,25 +951,13 @@ grid.addEventListener('keydown', (e) => {
 });
 
 async function compose(entries) {
-  const { PDFDocument, degrees } = await pdfLib();
-  const out = await PDFDocument.create();
-  const loaded = new Map();
-  const bySource = new Map();
-  for (const e of entries) { if (!bySource.has(e.s)) bySource.set(e.s, new Set()); bySource.get(e.s).add(e.i); }
-  const copied = new Map();
-  for (const [s, set] of bySource) {
-    let src = loaded.get(s);
-    if (!src) { src = await PDFDocument.load(st.sources[s].bytes, { ignoreEncryption: true, updateMetadata: false }); loaded.set(s, src); }
-    const idx = Array.from(set);
-    const pages = await out.copyPages(src, idx);
-    idx.forEach((i, k) => copied.set(s + ':' + i, pages[k]));
-  }
-  for (const e of entries) {
-    const p = copied.get(e.s + ':' + e.i);
-    if (e.rot) p.setRotation(degrees(((p.getRotation().angle || 0) + e.rot) % 360));
-    out.addPage(p);
-  }
-  return out.save();
+  const { composePages } = await import('/assets/js/pdf-pages.js');
+  return composePages({
+    open: (bytes) => st.core.getDocument(docArgs(bytes)).promise,
+    lib: pdfLib,
+    sources: st.sources,
+    entries
+  });
 }
 async function deliver(files) {
   const share = COARSE && navigator.canShare && navigator.canShare({ files });
@@ -1008,7 +997,7 @@ async function pageAction(act) {
       const bytes = await compose(sel);
       await deliver([new File([bytes], outName(C.extract_name), { type: 'application/pdf' })]);
       toast(fill(C.p_extracted, { n: sel.length }));
-    } catch (e) { toast(fill(C.save_failed, { reason: (e && e.message) || e })); }
+    } catch (e) { toast(reason(e)); }
     say('');
     return;
   }
@@ -1021,7 +1010,7 @@ async function pageAction(act) {
       const b = await compose(st.pages.slice(at));
       await deliver([new File([a], outName(C.part + '-1'), { type: 'application/pdf' }), new File([b], outName(C.part + '-2'), { type: 'application/pdf' })]);
       toast(C.p_split_done);
-    } catch (e) { toast(fill(C.save_failed, { reason: (e && e.message) || e })); }
+    } catch (e) { toast(reason(e)); }
     say('');
     return;
   }
@@ -1038,7 +1027,7 @@ async function pageAction(act) {
       }
       await deliver(files);
       toast(fill(C.p_images_done, { n: files.length }));
-    } catch (e) { toast(fill(C.save_failed, { reason: (e && e.message) || e })); }
+    } catch (e) { toast(reason(e)); }
     say('');
   }
 }

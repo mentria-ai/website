@@ -1,0 +1,222 @@
+const SPACE = new Set([0, 9, 10, 12, 13, 32]);
+const DELIM = new Set([40, 41, 60, 62, 91, 93, 123, 125, 47, 37]);
+
+function latin(b, from, to) {
+  let s = '';
+  for (let i = from; i < to; i += 8192) s += String.fromCharCode(...b.subarray(i, Math.min(to, i + 8192)));
+  return s;
+}
+function toBytes(s) {
+  const b = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i) & 255;
+  return b;
+}
+function skipSpace(b, i) {
+  while (i < b.length && SPACE.has(b[i])) i++;
+  return i;
+}
+function skipToken(b, i) {
+  while (i < b.length && !SPACE.has(b[i]) && !DELIM.has(b[i])) i++;
+  return i;
+}
+function broken() { return new Error('unreadable object'); }
+function skipDigits(b, i) {
+  const from = i;
+  while (b[i] >= 48 && b[i] <= 57) i++;
+  return i > from ? i : -1;
+}
+function skipReference(b, i) {
+  let p = skipDigits(b, i);
+  if (p < 0 || !SPACE.has(b[p])) return -1;
+  p = skipDigits(b, skipSpace(b, p));
+  if (p < 0 || !SPACE.has(b[p])) return -1;
+  p = skipSpace(b, p);
+  const end = b[p + 1];
+  return b[p] === 82 && (end === undefined || SPACE.has(end) || DELIM.has(end)) ? p + 1 : -1;
+}
+function skipText(b, i) {
+  let depth = 0;
+  for (; i < b.length; i++) {
+    if (b[i] === 92) i++;
+    else if (b[i] === 40) depth++;
+    else if (b[i] === 41 && --depth === 0) return i + 1;
+  }
+  throw broken();
+}
+function skipValue(b, i) {
+  const c = b[i];
+  if (c === 60 && b[i + 1] === 60) return readDict(b, i).end;
+  if (c === 60) { const e = b.indexOf(62, i); if (e < 0) throw broken(); return e + 1; }
+  if (c === 40) return skipText(b, i);
+  if (c === 47) return skipToken(b, i + 1);
+  if (c === 91) {
+    i = skipSpace(b, i + 1);
+    while (b[i] !== 93) {
+      if (i >= b.length) throw broken();
+      i = skipSpace(b, skipValue(b, i));
+    }
+    return i + 1;
+  }
+  const ref = skipReference(b, i);
+  if (ref > 0) return ref;
+  const e = skipToken(b, i);
+  if (e === i) throw broken();
+  return e;
+}
+export function readDict(b, at) {
+  if (b[at] !== 60 || b[at + 1] !== 60) throw broken();
+  const keys = new Map();
+  let i = skipSpace(b, at + 2);
+  while (!(b[i] === 62 && b[i + 1] === 62)) {
+    if (b[i] !== 47) throw broken();
+    const key = i;
+    i = skipToken(b, i + 1);
+    const name = latin(b, key + 1, i);
+    const from = skipSpace(b, i);
+    const to = skipValue(b, from);
+    keys.set(name, { key, from, to, text: () => latin(b, from, to) });
+    i = skipSpace(b, to);
+  }
+  return { at, end: i + 2, keys };
+}
+
+function findObjects(b, wanted) {
+  const found = new Map();
+  for (let i = b.indexOf(60); i >= 0 && i < b.length - 1; i = b.indexOf(60, i + 1)) {
+    if (b[i + 1] !== 60 || !SPACE.has(b[i - 1])) continue;
+    const head = latin(b, Math.max(0, i - 24), i);
+    const m = /(?:^|[\r\n])(\d+) 0 obj\s$/.exec(head);
+    if (!m || !wanted.has(Number(m[1]))) continue;
+    const num = Number(m[1]);
+    let dict;
+    try { dict = readDict(b, i); } catch (_) { continue; }
+    if (!wanted.get(num)(dict)) continue;
+    if (found.has(num)) throw broken();
+    found.set(num, dict);
+  }
+  if (found.size !== wanted.size) throw broken();
+  return found;
+}
+
+function rewritten(b, dict, set, drop) {
+  const edits = [];
+  for (const [name, value] of Object.entries(set)) {
+    const at = dict.keys.get(name);
+    if (!at) throw broken();
+    edits.push({ from: at.from, to: at.to, value });
+  }
+  for (const name of drop) {
+    const at = dict.keys.get(name);
+    if (at) edits.push({ from: at.key, to: at.to, value: '' });
+  }
+  edits.sort((x, y) => x.from - y.from);
+  let out = '';
+  let pos = dict.at;
+  for (const e of edits) { out += latin(b, pos, e.from) + e.value; pos = e.to; }
+  return out + latin(b, pos, dict.end);
+}
+
+export function amend(b, turns) {
+  const tail = latin(b, Math.max(0, b.length - 64), b.length);
+  const start = /startxref\s+(\d+)\s+%%EOF\s*$/.exec(tail);
+  if (!start) throw broken();
+  const prev = Number(start[1]);
+  const open = /^\s*\d+ 0 obj\s*/.exec(latin(b, prev, Math.min(b.length, prev + 40)));
+  if (!open) throw broken();
+  const trailer = readDict(b, prev + open[0].length);
+  const get = (name) => { const v = trailer.keys.get(name); return v ? v.text() : ''; };
+  if (get('Type') !== '/XRef') throw broken();
+  const size = Number(get('Size'));
+  const info = Number((/^(\d+) 0 R$/.exec(get('Info')) || [])[1]);
+  const wanted = new Map();
+  for (const num of turns.keys()) wanted.set(num, (d) => d.keys.has('Rotate') && d.keys.get('Type').text() === '/Page');
+  if (info) wanted.set(info, (d) => !d.keys.has('Type'));
+  const found = findObjects(b, wanted);
+
+  const parts = [];
+  const rows = [];
+  let at = b.length;
+  const put = (num, body) => {
+    const chunk = toBytes(`${num} 0 obj\n${body}\nendobj\n`);
+    rows.push([num, at]);
+    parts.push(chunk);
+    at += chunk.length;
+  };
+  for (const num of [...found.keys()].sort((x, y) => x - y)) {
+    if (num === info) put(num, rewritten(b, found.get(num), {}, ['Creator', 'Producer']));
+    else put(num, rewritten(b, found.get(num), { Rotate: String(turns.get(num)) }, []));
+  }
+  rows.push([size, at]);
+  const table = new Uint8Array(rows.length * 7);
+  rows.forEach(([, off], k) => {
+    table[k * 7] = 1;
+    new DataView(table.buffer).setUint32(k * 7 + 1, off);
+  });
+  const keep = ['Root', 'Info', 'Encrypt', 'ID'].filter((n) => trailer.keys.has(n)).map((n) => `/${n} ${get(n)}`).join(' ');
+  parts.push(
+    toBytes(`${size} 0 obj\n<</Type /XRef /Size ${size + 1} /Prev ${prev} ${keep} /W [1 4 2] /Index [${rows.map(([n]) => `${n} 1`).join(' ')}] /Length ${table.length}>> stream\n`),
+    table,
+    toBytes(`\nendstream\nendobj\nstartxref\n${at}\n%%EOF\n`)
+  );
+  const out = new Uint8Array(b.length + parts.reduce((n, p) => n + p.length, 0));
+  out.set(b);
+  let pos = b.length;
+  for (const p of parts) { out.set(p, pos); pos += p.length; }
+  return out;
+}
+
+const cant = () => Object.assign(new Error('cannot rewrite'), { code: 'cant' });
+
+async function copied({ lib, sources, entries }) {
+  const { PDFDocument, degrees } = await lib();
+  const out = await PDFDocument.create({ updateMetadata: false });
+  const pages = [];
+  for (const s of new Set(entries.map((e) => e.s))) {
+    let src;
+    try { src = await PDFDocument.load(sources[s].bytes, { updateMetadata: false, parseSpeed: 1500 }); } catch (_) { throw cant(); }
+    const at = entries.flatMap((e, k) => (e.s === s ? [k] : []));
+    const got = await out.copyPages(src, at.map((k) => entries[k].i));
+    at.forEach((k, n) => { pages[k] = got[n]; });
+  }
+  pages.forEach((p, k) => {
+    if (entries[k].rot) p.setRotation(degrees(((p.getRotation().angle || 0) + entries[k].rot) % 360));
+    out.addPage(p);
+  });
+  return out.save({ objectsPerTick: 1500 });
+}
+
+const shut = (doc) => { try { return doc.loadingTask.destroy(); } catch (_) { return null; } };
+
+export async function composePages({ open, lib, sources, entries }) {
+  const used = new Map();
+  entries.forEach((e, at) => { if (!used.has(e.s)) used.set(e.s, []); used.get(e.s).push({ i: e.i, at }); });
+  const main = used.has(0) ? 0 : entries[0].s;
+  const infos = [...used].map(([s, list]) => {
+    list.sort((x, y) => x.i - y.i);
+    return { document: s === main ? null : sources[s].bytes, includePages: list.map((x) => x.i), pageIndices: list.map((x) => x.at) };
+  });
+  const raw = await sources[main].doc.extractPages(infos);
+  if (!raw) return copied({ lib, sources, entries });
+
+  const made = await open(raw);
+  let bytes = raw;
+  const turns = new Map();
+  try {
+    if (made.numPages !== entries.length) throw broken();
+    const locked = (await made.getMetadata()).info.EncryptFilterName;
+    for (let k = 0; k < entries.length; k++) {
+      if (!entries[k].rot) continue;
+      const page = await made.getPage(k + 1);
+      turns.set(k, { num: page.ref.num, angle: (page.rotate + entries[k].rot) % 360 });
+    }
+    if (locked) bytes = amend(raw, new Map([...turns.values()].map((t) => [t.num, t.angle])));
+    else if (turns.size) {
+      const { PDFDocument, degrees } = await lib();
+      const doc = await PDFDocument.load(raw, { updateMetadata: false, parseSpeed: 1500 });
+      const pages = doc.getPages();
+      for (const [k, t] of turns) pages[k].setRotation(degrees(t.angle));
+      bytes = await doc.save({ objectsPerTick: 1500 });
+    }
+  } finally { await shut(made); }
+  return bytes;
+}

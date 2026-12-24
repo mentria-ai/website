@@ -1271,6 +1271,7 @@
       "p_undo": "Deshacer",
       "p_keep_one": "Un PDF necesita al menos una página.",
       "p_locked": "Las herramientas de páginas aún no pueden cambiar un PDF protegido con contraseña.",
+      "p_cant": "No se pueden reescribir estas páginas por la forma en que este PDF está protegido. No se guardó nada y tu archivo original sigue igual.",
       "p_working": "Procesando…",
       "p_extracted": "{n} páginas guardadas en un PDF nuevo",
       "p_split_done": "Dividido en dos PDF",

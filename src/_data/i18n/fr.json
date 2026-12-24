@@ -1271,6 +1271,7 @@
       "p_undo": "Annuler",
       "p_keep_one": "Un PDF doit garder au moins une page.",
       "p_locked": "Les outils de pages ne peuvent pas encore modifier un PDF protégé par mot de passe.",
+      "p_cant": "Ces pages ne peuvent pas être réécrites à cause de la protection de ce PDF. Rien n'a été enregistré et votre fichier d'origine est inchangé.",
       "p_working": "Traitement…",
       "p_extracted": "{n} pages enregistrées dans un nouveau PDF",
       "p_split_done": "Découpé en deux PDF",

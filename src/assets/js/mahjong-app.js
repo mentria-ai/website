@@ -67,7 +67,7 @@
   function rest() {
     clearTimeout(quiet);
     quiet = 0;
-    const idle = S.method === 'controller' ? T.idle_pad : coarse.matches ? T.idle_touch : S.method === 'keyboard' ? T.idle_keys : T.idle_mouse;
+    const idle = S.method === 'gamepad' ? T.idle_pad : coarse.matches ? T.idle_touch : S.method === 'keyboard' ? T.idle_keys : T.idle_mouse;
     write('hint', S.over || filming ? '' : idle);
   }
   function say(text, ms = 2800) {
@@ -87,7 +87,7 @@
   }
   function tick() {
     const now = performance.now();
-    if (S.started && !S.over && !document.hidden && !reading() && !blocked()) S.ms += Math.min(1000, now - S.last);
+    if (S.started && !S.over && !document.hidden && !reading() && !blocked()) S.ms += Math.min(1000, now - S.last) * Clock.rate;
     S.last = now;
     write('s-time', Model.fmtTime(seconds()));
   }
@@ -121,7 +121,7 @@
     return fill(T.tile, { name: nameOf(tile.face), state });
   }
   const buttonOf = (id) => keys.querySelector(`[data-id="${id}"]`);
-  const byKeys = () => S.method === 'keyboard' || S.method === 'controller';
+  const byKeys = () => S.method === 'keyboard' || S.method === 'gamepad';
 
   function names() {
     if (!S.layout) return;
@@ -162,7 +162,9 @@
   }
   function focusSpot() {
     const el = buttonOf(S.spot);
-    if (el) el.focus({ preventScroll: true });
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    ring();
   }
   let ringed = null;
   function ring() {
@@ -522,7 +524,7 @@
     window.addEventListener('mentria:gamepad:direction', (e) => {
       const way = e.detail && e.detail.direction;
       if (!way || blocked()) return;
-      setMethod('controller');
+      setMethod('gamepad');
       if (reading()) return;
       const list = choices();
       if (list) cycle(list, way === 'left' || way === 'up' ? -1 : 1);
@@ -530,7 +532,7 @@
     });
     window.addEventListener('mentria:gamepad:button', (e) => {
       if (!e.detail || !e.detail.pressed || blocked()) return;
-      setMethod('controller');
+      setMethod('gamepad');
       const n = e.detail.name;
       if (reading()) {
         if (n === 'a' || n === 'b' || n === 'start') [help, settings].filter(open).forEach((el) => el.hidePopover());
@@ -558,7 +560,7 @@
   function wire() {
     document.addEventListener('pointerdown', (e) => {
       shade = reading() || blocked();
-      if (app.contains(e.target)) setMethod(e.pointerType === 'mouse' ? 'mouse' : 'touch');
+      if (app.contains(e.target)) setMethod(e.pointerType === 'mouse' ? 'pointer' : 'touch');
     }, true);
     app.addEventListener('click', (e) => {
       if (!shade || !e.detail) return;
@@ -607,7 +609,6 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
     document.addEventListener('mentria:overlay', (e) => { covered = !!(e.detail && e.detail.open); });
     window.addEventListener('pagehide', save);
-    setInterval(tick, 250);
   }
 
   function facts() {
@@ -696,6 +697,7 @@
     const saved = filming ? null : Model.decodeSave(storeGet('mahjong'));
     if (saved) prefs.layout = saved.layout;
     if (params.get('qa') === '1') window.__mahjong = { S, prefs, board, view, facts, check, act, start, lay };
+    setInterval(tick, 250);
     if (filming) { film(); Art.font.then(dress); return; }
     wire();
     if (saved) {

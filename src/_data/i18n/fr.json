@@ -228,7 +228,7 @@
     "download_postponed": "Pas encore de modèle d’IA. Vous pourrez en choisir un quand vous voudrez.",
     "ai_engine_offline": "Vous êtes hors ligne et le moteur d'IA n'est pas encore enregistré sur cet appareil. Connectez-vous une fois pour l'installer ; ensuite, il fonctionne hors ligne.",
     "ai_engine_failed": "Impossible de charger le moteur d'IA. Vérifiez votre connexion ou votre bloqueur de publicités, puis rechargez la page.",
-    "ai_model_offline": "Vous êtes hors ligne. Le modèle se téléchargera dès que vous serez de nouveau en ligne.",
+    "ai_model_offline": "Vous êtes hors ligne. Le modèle pourra se télécharger une fois de nouveau en ligne.",
     "data_areas": {
       "invoice": "factures",
       "totp": "comptes 2FA",
@@ -597,7 +597,12 @@
       "failedHintLater": "Vous pouvez passer pour l’instant et réessayer plus tard.",
       "still": "Toujours en cours : le premier lancement compile les shaders et peut prendre une à deux minutes sur téléphone.",
       "upgradeText": "Un meilleur modèle {name} est disponible · {size}",
-      "upgradeGo": "Télécharger"
+      "upgradeGo": "Télécharger",
+      "offlineTitle": "Vous êtes hors ligne",
+      "offlineHint": "Le modèle {name} a besoin d’une connexion pour se télécharger. Réessayez une fois de nouveau en ligne.",
+      "interruptedTitle": "Téléchargement interrompu",
+      "interruptedHint": "La connexion a été coupée pendant le téléchargement du modèle {name}. Votre appareil n’est pas en cause.",
+      "tryAgain": "Réessayer"
     },
     "quote": {
       "title": "Citation motivante",

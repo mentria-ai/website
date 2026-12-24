@@ -585,6 +585,32 @@ async function compactTier(t, vision) {
   } catch (err) { console.warn('[mentria-tiers] cache re-split skipped', err); }
 }
 
+const NETWORK_ERRORS = [
+  /failed to fetch/i,
+  /^(typeerror: )?load failed\b/i,
+  /network ?error/i,
+  /(network|internet) connection/i,
+  /err_(network|internet|connection|timed_out|name_not)/i,
+  /connection (was )?(lost|reset|closed|refused|interrupted)/i,
+  /error in (body|input) stream/i,
+  /request timed out/i,
+  /importing a module script failed/i,
+  /^streamsafetensors: \d{3}\b/i,
+  /\bfetch \S+?:? (failed: |-> http )?\d{3}\b/i
+];
+
+export function isNetworkError(err) {
+  if (!err) return false;
+  if (err.network) return true;
+  const msg = String(err.message || err);
+  return NETWORK_ERRORS.some((re) => re.test(msg));
+}
+
+async function wasNetwork(err, id, vision) {
+  if (isNetworkError(err)) return true;
+  return typeof navigator !== 'undefined' && navigator.onLine === false && !(await isTierCached(id, { vision }));
+}
+
 export async function loadWithFallback(createEngine, startTier, opts) {
   const release = holdAwake();
   try {
@@ -624,6 +650,10 @@ async function loadChain(createEngine, startTier, { vision = true, onFallback = 
       lastErr = err;
       try { engine.terminate(); } catch (_) {}
       if (aborted && aborted()) throw err;
+      if (await wasNetwork(err, id, vision)) {
+        console.warn('[mentria-tiers] the connection failed while loading ' + id, err);
+        throw Object.assign(new Error(String((err && err.message) || err)), { network: true, cause: err });
+      }
       const next = chain[i + 1];
       const lower = TIERS[id].legacy ? null : TIER_CHAIN[TIER_CHAIN.indexOf(id) + 1];
       console.warn('[mentria-tiers] load failed for ' + id +

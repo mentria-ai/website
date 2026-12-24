@@ -228,7 +228,7 @@
     "download_postponed": "Aún no hay modelo de IA. Puedes elegir uno cuando quieras.",
     "ai_engine_offline": "Estás sin conexión y el motor de IA aún no está guardado en este dispositivo. Conéctate una vez para configurarlo; después funciona sin conexión.",
     "ai_engine_failed": "No se pudo cargar el motor de IA. Revisa tu conexión o el bloqueador de anuncios y vuelve a cargar la página.",
-    "ai_model_offline": "Estás sin conexión. El modelo se descargará cuando vuelvas a tener conexión.",
+    "ai_model_offline": "Estás sin conexión. El modelo se podrá descargar cuando vuelvas a tener conexión.",
     "data_areas": {
       "invoice": "facturas",
       "totp": "cuentas 2FA",
@@ -597,7 +597,12 @@
       "failedHintLater": "Puedes omitirlo por ahora y volver a intentarlo más tarde.",
       "still": "Sigue en marcha: la primera ejecución compila los sombreadores y puede tardar uno o dos minutos en el móvil.",
       "upgradeText": "Hay un modelo {name} mejor disponible · {size}",
-      "upgradeGo": "Descargar"
+      "upgradeGo": "Descargar",
+      "offlineTitle": "Estás sin conexión",
+      "offlineHint": "El modelo {name} necesita conexión para descargarse. Vuelve a intentarlo cuando tengas conexión.",
+      "interruptedTitle": "Descarga interrumpida",
+      "interruptedHint": "Se cortó la conexión mientras se descargaba el modelo {name}. Tu dispositivo está bien.",
+      "tryAgain": "Reintentar"
     },
     "quote": {
       "title": "Cita motivadora",

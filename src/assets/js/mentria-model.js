@@ -65,6 +65,11 @@ const DEFAULT_COPY = {
   failedTitle: '{name} didn’t run on this device',
   failedHint: 'You can try a smaller model or skip for now.',
   failedHintLater: 'You can skip for now and try again later.',
+  offlineTitle: 'You’re offline',
+  offlineHint: 'The {name} model needs a connection to download. Try again when you’re back online.',
+  interruptedTitle: 'Download interrupted',
+  interruptedHint: 'The connection dropped while the {name} model was downloading. Your device is fine.',
+  tryAgain: 'Try again',
   upgradeText: 'A better {name} model is ready · {size}',
   upgradeGo: 'Download'
 };
@@ -123,6 +128,17 @@ export const stripThink = Tiers.stripThink;
 
 export class NoWebGpuError extends Error {
   constructor() { super('no-webgpu'); this.name = 'NoWebGpuError'; }
+}
+
+function offline() { return typeof navigator !== 'undefined' && navigator.onLine === false; }
+
+function plainNetworkError(e) {
+  if (!Tiers.isNetworkError(e) || e.name === 'ModelNetworkError') return e;
+  const err = new Error(say(offline() ? 'offlineTitle' : 'interruptedTitle'));
+  err.name = 'ModelNetworkError';
+  err.network = true;
+  err.cause = e;
+  return err;
 }
 
 function tierName(id) { return (Tiers.TIERS[id] && Tiers.TIERS[id].name) || id; }
@@ -439,6 +455,8 @@ export async function ensureModel(engineFactory, opts) {
   markLoading(true);
   try {
     return await loadModelFor(engineFactory, opts);
+  } catch (e) {
+    throw plainNetworkError(e);
   } finally {
     markLoading(false);
   }
@@ -581,6 +599,7 @@ async function loadModelFor(engineFactory, opts) {
   } catch (_) {}
   try {
     if (stopped) throw new Error('stopped');
+    if (offline() && !(await Tiers.isTierCached(candidate, { vision }))) throw Object.assign(new Error('offline'), { network: true });
     const res = await Promise.race([
       Tiers.loadWithFallback(makeEngine, candidate, {
         vision,
@@ -612,8 +631,18 @@ async function loadModelFor(engineFactory, opts) {
     try { lastEngine && lastEngine.terminate && lastEngine.terminate(); } catch (_) {}
     const el = document.getElementById('mm-gate');
     if (el) el.hidden = false;
-    const smaller = await smallerChoices(candidate);
     const wasStopped = stopped || (e && e.message === 'stopped');
+    if (!wasStopped && Tiers.isNetworkError(e)) {
+      const off = offline();
+      const again = await offerChoice([candidate], t(off ? 'offlineTitle' : 'interruptedTitle'), [
+        span('mm-gate__pitch', t(off ? 'offlineHint' : 'interruptedHint', { name: tierName(candidate) }))
+      ], () => t('tryAgain'));
+      hide();
+      if (again !== 'postpone') return ensureModel(engineFactory, Object.assign({}, opts, { choose: false, auto: false }));
+      Tiers.holdDownloads();
+      throw new Error('download-postponed');
+    }
+    const smaller = await smallerChoices(candidate);
     const later = !smaller.length;
     const nodes = wasStopped
       ? [span('mm-gate__hint', t(later ? 'stoppedHintLater' : 'stoppedHint'))]

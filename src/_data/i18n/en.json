@@ -228,7 +228,7 @@
     "download_postponed": "No AI model yet. You can choose one when you’re ready.",
     "ai_engine_offline": "You're offline and the AI engine isn't saved on this device yet. Connect once to set it up; after that it works offline.",
     "ai_engine_failed": "Couldn't load the AI engine. Check your connection or ad blocker, then reload the page.",
-    "ai_model_offline": "You're offline. The model downloads once you're back online.",
+    "ai_model_offline": "You’re offline. The model can download once you’re back online.",
     "data_areas": {
       "invoice": "invoices",
       "totp": "2FA accounts",
@@ -597,7 +597,12 @@
       "failedHintLater": "You can skip for now and try again later.",
       "still": "Still working — the first run compiles shaders and can take a minute or two on phones.",
       "upgradeText": "A better {name} model is ready · {size}",
-      "upgradeGo": "Download"
+      "upgradeGo": "Download",
+      "offlineTitle": "You’re offline",
+      "offlineHint": "The {name} model needs a connection to download. Try again when you’re back online.",
+      "interruptedTitle": "Download interrupted",
+      "interruptedHint": "The connection dropped while the {name} model was downloading. Your device is fine.",
+      "tryAgain": "Try again"
     },
     "quote": {
       "title": "Motivational Quote",

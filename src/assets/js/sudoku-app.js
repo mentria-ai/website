@@ -557,8 +557,10 @@
       return;
     }
     if (e.repeat) return;
-    const run = /^[1-9]$/.test(k) ? () => press(Number(k))
-      : { 0: () => press(0), backspace: () => press(0), delete: () => press(0), n: flipMode, h: hint, u: undo, c: check, p: () => setPaused(!S.paused), '?': openHelp }[key];
+    const code = e.shiftKey ? null : /^Digit(\d)$/.exec(e.code || '');
+    const digit = /^\d$/.test(k) ? k : code && code[1];
+    const run = digit ? () => press(Number(digit))
+      : { backspace: () => press(0), delete: () => press(0), n: flipMode, h: hint, u: undo, c: check, p: () => setPaused(!S.paused), '?': openHelp }[key];
     if (!run) return;
     e.preventDefault();
     if (key !== '?') setMethod('keyboard');

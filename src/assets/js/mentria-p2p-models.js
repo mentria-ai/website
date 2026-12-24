@@ -1,4 +1,5 @@
 import { holdAwake } from './mentria-wake.js';
+import { savePieces } from './mentria-model-cache.js';
 
 const CACHE = 'mentria-models';
 const TRACKER = 'wss://relay.mentria.ai/tracker';
@@ -10,7 +11,6 @@ export function peersEnabled() {
 export function setPeersEnabled(on) {
   try { localStorage.setItem(PEERS_KEY, on ? 'on' : 'off'); } catch (_) {}
 }
-const SEGMENT_BYTES = 256 * 1024 * 1024;
 const STALL_MS = 45000;
 
 let client = null;
@@ -62,9 +62,7 @@ export async function entryFor(url) {
 export function canTorrent(bytes) {
   if (typeof RTCPeerConnection === 'undefined') return false;
   if (navigator.connection && navigator.connection.saveData) return false;
-  const memGB = navigator.deviceMemory || 4;
-  if (bytes > Math.min(2 * 1024 * 1024 * 1024, memGB * 0.30 * 1e9)) return false;
-  return true;
+  return memoryAllows(bytes);
 }
 
 export async function shardCached(url) {
@@ -82,16 +80,40 @@ export async function sha256Hex(buf) {
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-async function writeSegmented(url, blob) {
-  const c = await caches.open(CACHE);
-  const sep = url.includes('?') ? '&' : '?';
-  const segments = Math.ceil(blob.size / SEGMENT_BYTES) || 1;
-  for (let k = 0; k < segments; k++) {
-    const part = blob.slice(k * SEGMENT_BYTES, Math.min((k + 1) * SEGMENT_BYTES, blob.size));
-    await c.put(url + sep + 'mentria_seg=' + k, new Response(part, { headers: { 'content-type': 'application/octet-stream' } }));
+function memoryAllows(bytes) {
+  return bytes <= Math.min(2 * 1024 * 1024 * 1024, (navigator.deviceMemory || 4) * 0.30 * 1e9);
+}
+
+async function saveDownload(torrent, entry, url) {
+  const file = torrent.files[0];
+  if (entry.sha256 && memoryAllows(file.length)) {
+    if ((await sha256Hex(await file.arrayBuffer())) !== entry.sha256) {
+      throw Object.assign(new Error('p2p integrity check failed: sha256 mismatch'), { mismatch: true });
+    }
   }
-  await c.delete(url).catch(() => {});
-  await c.put(url + sep + 'mentria_seg=meta', new Response(JSON.stringify({ v: 1, segments, totalBytes: blob.size }), { headers: { 'content-type': 'application/json' } }));
+  await savePieces(url, file.length, (from, to) => file.arrayBuffer({ start: from, end: to - 1 }));
+}
+
+function drop(torrent, destroyStore) {
+  return new Promise((resolve) => {
+    setTimeout(resolve, 4000);
+    try { torrent.destroy({ destroyStore }, () => resolve()); } catch (_) { resolve(); }
+  });
+}
+
+async function shareSaved(cl, entry, url) {
+  const [{ blobs, totalBytes }, tbuf] = await Promise.all([
+    segmentBlobs(url),
+    fetch(entry.torrent).then((r) => r.arrayBuffer())
+  ]);
+  const torrent = await new Promise((resolve, reject) => {
+    const t = cl.add(new Uint8Array(tbuf), { announce: [TRACKER], store: makeCacheStore(blobs, totalBytes), skipVerify: true });
+    t.on('ready', () => resolve(t));
+    t.on('error', reject);
+  });
+  torrent.mentriaPath = entry.torrent;
+  torrent.mentriaFromCache = true;
+  return torrent;
 }
 
 async function addTorrent(torrentPath, withPeers) {
@@ -136,15 +158,17 @@ export function ensureShardViaP2P(url, onStatus) {
       try { torrent.destroy(); } catch (_) {}
       return { skipped: 'stalled' };
     }
-    const blob = await torrent.files[0].blob();
-    const digest = await sha256Hex(await blob.arrayBuffer());
-    if (entry.sha256 && digest !== entry.sha256) {
-      try { torrent.destroy(); } catch (_) {}
-      throw new Error('p2p integrity check failed: sha256 mismatch');
+    const bytes = torrent.files[0].length;
+    try {
+      await saveDownload(torrent, entry, url);
+    } catch (err) {
+      await drop(torrent, true);
+      throw err;
     }
-    await writeSegmented(url, blob);
     if (onStatus) onStatus({ progress: 1, peers: torrent.numPeers, upBytes: torrent.uploaded, done: true });
-    return { p2p: true, bytes: blob.size, seeding: true };
+    await drop(torrent, true);
+    const seeding = await shareSaved(await getClient(), entry, url).then(() => true, () => false);
+    return { p2p: true, bytes, seeding };
   })();
   active.set(url, run);
   run.catch(() => {}).finally(() => { if (active.get(url) === run) active.delete(url); });
@@ -192,6 +216,14 @@ export async function findCachedUrl(name) {
     }
   } catch (_) {}
   return null;
+}
+
+async function homeFor(name, man) {
+  const repo = man[name].repo;
+  const bases = [CDN_BASE + repo + '/', HF_BASE + repo + '/resolve/main/'];
+  const siblings = Object.keys(man).filter((n) => n !== name && man[n].repo === repo);
+  for (const base of bases) for (const s of siblings) if (await shardCached(base + s)) return base + name;
+  return bases[0] + name;
 }
 
 async function segmentBlobs(url) {
@@ -245,28 +277,49 @@ export async function seedShard(name, onStatus) {
   const entry = man[name];
   if (!entry) throw new Error('unknown shard: ' + name);
   const cl = await getClient();
-  const existing = cl.torrents.find((t) => t.mentriaPath === entry.torrent);
-  let torrent = existing;
+  let torrent = cl.torrents.find((t) => t.mentriaPath === entry.torrent);
+  let saved = !!(torrent && torrent.mentriaFromCache);
+  let failed = null;
+  let stopped = false;
   if (!torrent) {
     const cachedUrl = await findCachedUrl(name);
-    const tbuf = new Uint8Array(await (await fetch(entry.torrent)).arrayBuffer());
-    const opts = { announce: [TRACKER] };
     if (cachedUrl) {
-      const { blobs, totalBytes } = await segmentBlobs(cachedUrl);
-      opts.store = makeCacheStore(blobs, totalBytes);
-      opts.skipVerify = true;
-    }
-    torrent = await new Promise((resolve, reject) => {
-      const t = cl.add(tbuf, opts);
-      t.on('ready', () => resolve(t));
-      t.on('error', reject);
-    });
-    torrent.mentriaPath = entry.torrent;
+      torrent = await shareSaved(cl, entry, cachedUrl);
+      saved = true;
+    } else torrent = await addTorrent(entry.torrent, true);
   }
-  const iv = setInterval(() => {
-    if (onStatus) onStatus({ progress: torrent.progress, peers: torrent.numPeers, downSpeed: torrent.downloadSpeed, upSpeed: torrent.uploadSpeed, upBytes: torrent.uploaded, done: torrent.done, fromCache: !!torrent.mentriaFromCache });
-  }, 1000);
-  return { torrent, stop: () => { clearInterval(iv); try { torrent.destroy(); } catch (_) {} } };
+  const report = () => {
+    if (!onStatus || stopped) return;
+    onStatus({ progress: torrent.progress, peers: torrent.numPeers, downSpeed: torrent.downloadSpeed, upSpeed: torrent.uploadSpeed, upBytes: torrent.uploaded, done: torrent.done, saved, failed });
+  };
+  const keep = async () => {
+    if (stopped || saved) return;
+    const release = holdAwake();
+    try {
+      const url = await homeFor(name, man);
+      await saveDownload(torrent, entry, url);
+      saved = true;
+      if (stopped) return;
+      const first = torrent;
+      await drop(first, true);
+      const again = await shareSaved(cl, entry, url);
+      if (stopped) drop(again, false);
+      else torrent = again;
+    } catch (err) {
+      console.warn('[mentria-p2p] could not keep ' + name, err);
+      if (!saved) failed = err && err.mismatch ? 'mismatch' : 'unsaved';
+      if (err && err.mismatch) { await drop(torrent, true); }
+    } finally {
+      release();
+      report();
+    }
+  };
+  if (!saved) {
+    if (torrent.done) keep();
+    else torrent.on('done', keep);
+  }
+  const iv = setInterval(report, 1000);
+  return { stop: () => { stopped = true; clearInterval(iv); try { torrent.destroy(); } catch (_) {} } };
 }
 
 if (typeof window !== 'undefined') window.MentriaP2PModels = { ensureShardViaP2P, prefetchTier, seedShard, shardCached, entryFor, canTorrent, peersEnabled, setPeersEnabled };

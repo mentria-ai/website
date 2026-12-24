@@ -7,6 +7,30 @@ function key(url, k) {
   return url + (url.includes('?') ? '&' : '?') + 'mentria_seg=' + k;
 }
 
+const MIRROR_DIR = /^.+\.safetensors - [0-9a-f]{8}$/;
+
+export async function clearMirrorStore() {
+  try {
+    const root = await navigator.storage.getDirectory();
+    const names = [];
+    for await (const [name, handle] of root.entries()) if (handle.kind === 'directory' && MIRROR_DIR.test(name)) names.push(name);
+    for (const name of names) await root.removeEntry(name, { recursive: true }).catch(() => {});
+  } catch (_) {}
+}
+
+export async function savePieces(url, totalBytes, read) {
+  const c = await caches.open(CACHE);
+  const segments = Math.ceil(totalBytes / PIECE) || 1;
+  try {
+    for (let k = 0; k < segments; k++) await put(c, url, k, await read(k * PIECE, Math.min((k + 1) * PIECE, totalBytes)));
+    await c.delete(url).catch(() => {});
+    await put(c, url, 'meta', JSON.stringify({ v: 1, segments, totalBytes }), 'application/json');
+  } catch (err) {
+    await dropShard(c, url, segments);
+    throw err;
+  }
+}
+
 async function readJson(c, k) {
   const r = await c.match(k);
   if (!r) return null;

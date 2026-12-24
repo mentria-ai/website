@@ -2841,13 +2841,15 @@
       "state_seeding": "compartilhando — mantenha esta aba aberta",
       "peers": "pares",
       "uploaded": "compartilhado",
-      "note": "O modelo é baixado uma vez — de pares quando disponíveis, senão da fonte oficial — e esta aba o serve a outros visitantes. Feche a aba para parar. Os pares podem ver os endereços IP uns dos outros, como em qualquer rede P2P; cada bloco é verificado por hash antes do uso.",
+      "note": "O modelo é baixado uma vez — de pares quando disponíveis, senão da fonte oficial — e esta aba o serve a outros visitantes. Feche a aba para parar. Os pares podem ver os endereços IP uns dos outros, como em qualquer rede P2P; cada bloco é verificado por hash antes do uso. Os arquivos que você espelha também ficam prontos para as ferramentas de IA deste aparelho, e Excluir modelo os remove.",
       "err_prefix": "erro: ",
       "peer_boost": "Impulso entre pares",
       "peer_boost_desc": "Desligado: os downloads vêm só de espelhos oficiais. Ligado: outros visitantes também ajudam — geralmente mais rápido.",
       "peer_boost_ip": "Enquanto estiver ligado, os pares podem ver seu endereço IP.",
       "on_device": "neste dispositivo",
-      "seed_title": "compartilhar {name} com outros visitantes"
+      "seed_title": "compartilhar {name} com outros visitantes",
+      "unsaved": "Compartilhado só a partir desta aba: o navegador não conseguiu salvar o arquivo, então ele some quando você fechá-la.",
+      "mismatch": "O arquivo não bateu com a soma de verificação e foi descartado. Tente de novo."
     },
     "console": {
       "status_idle": "modelo ocioso",

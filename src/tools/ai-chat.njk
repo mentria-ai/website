@@ -2498,6 +2498,7 @@ function runApp(MentriaEngine, Tiers) {
         }
       }
       Tiers.holdDownloads();
+      await (await import('/assets/js/mentria-model-cache.js')).clearMirrorStore();
       const dbs = (typeof indexedDB.databases === 'function') ? await indexedDB.databases() : [];
       for (const db of dbs) {
         if (db.name && (db.name === 'mentria-engine' || db.name.includes('transformers') || db.name.includes('onnxruntime'))) {

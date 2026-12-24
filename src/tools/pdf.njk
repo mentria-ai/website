@@ -163,11 +163,17 @@ eleventyComputed:
 {% include "tool-schema.njk" %}
 
 {% set pdfKeys = ["pages_count", "pages_one", "selected", "edited", "saved", "replace_ask", "replace_ok", "find_count", "find_none", "no_outline", "hint_highlight", "hint_text", "hint_draw", "hint_image", "hint_sign", "hint_none", "p_hint", "p_hint_touch", "p_from", "p_need_sel", "p_split_need", "p_deleted", "p_deleted_one", "p_undo", "p_keep_one", "p_locked", "p_cant", "p_fields_lost", "p_fields_ok", "p_same_fields", "p_working", "p_extracted", "p_split_done", "p_images_done", "page_label", "pass_need", "pass_wrong", "loading", "opening", "not_pdf", "bad_pdf", "offline_first", "load_failed", "save_failed", "sig_empty", "part", "color", "pages_name", "extract_name"] %}
+{% set pdfEditorKeys = ["page", "alt_text", "alt_text_edit", "color", "colors", "green", "yellow", "pink", "blue", "text_color", "draw_color", "item_text", "item_highlight", "item_draw", "item_image", "typing", "added_text", "added_highlight", "added_draw", "added_image", "remove_text", "remove_highlight", "remove_draw", "remove_image", "top_left", "top_middle", "top_right", "middle_right", "bottom_right", "bottom_middle", "bottom_left", "middle_left"] %}
 <script>
 window.MENTRIA_PDF_COPY = {
 {%- for k in pdfKeys %}
   {{ k }}: {{ ("tool.pdf." + k) | t | dump | safe }},
 {%- endfor %}
+  editor: {
+{%- for k in pdfEditorKeys %}
+    {{ k }}: {{ ("tool.pdf.editor." + k) | t | dump | safe }},
+{%- endfor %}
+  }
 };
 </script>
 <script type="module">
@@ -182,10 +188,45 @@ const toast = (m) => { if (window.MentriaUI && window.MentriaUI.toast) window.Me
 const say = (m) => { $('pdf-status').textContent = m || ''; };
 const HL_COLORS = ['#6ef3c5', '#fbbf24', '#f472b6', '#67e8f9'];
 const PEN_COLORS = ['#111827', '#1d4ed8', '#dc2626', '#15803d'];
+const HL_NAMES = ['green', 'yellow', 'pink', 'blue'];
+const EDITOR_WORDS = {
+  'page-landmark': { 'aria-label': 'page' },
+  'free-text2': { 'aria-label': 'item_text', 'default-content': 'typing' },
+  'editor-alt-text-button': { 'aria-label': 'alt_text' },
+  'editor-alt-text-button-label': 'alt_text',
+  'editor-alt-text-edit-button': { 'aria-label': 'alt_text_edit' },
+  'editor-colorpicker-button': { title: 'color' },
+  'editor-colorpicker-dropdown': { 'aria-label': 'colors' },
+  'editor-colorpicker-green': { title: 'green' },
+  'editor-colorpicker-yellow': { title: 'yellow' },
+  'editor-colorpicker-pink': { title: 'pink' },
+  'editor-colorpicker-blue': { title: 'blue' },
+  'editor-color-picker-free-text-input': { title: 'text_color' },
+  'editor-color-picker-ink-input': { title: 'draw_color' },
+  'editor-highlight-editor': { 'aria-label': 'item_highlight' },
+  'editor-ink-editor': { 'aria-label': 'item_draw' },
+  'editor-stamp-editor': { 'aria-label': 'item_image' },
+  'editor-freetext-added-alert': 'added_text',
+  'editor-highlight-added-alert': 'added_highlight',
+  'editor-ink-added-alert': 'added_draw',
+  'editor-stamp-added-alert': 'added_image',
+  'editor-remove-freetext-button': { title: 'remove_text' },
+  'editor-remove-highlight-button': { title: 'remove_highlight' },
+  'editor-remove-ink-button': { title: 'remove_draw' },
+  'editor-remove-stamp-button': { title: 'remove_image' },
+  'editor-resizer-top-left': { 'aria-label': 'top_left' },
+  'editor-resizer-top-middle': { 'aria-label': 'top_middle' },
+  'editor-resizer-top-right': { 'aria-label': 'top_right' },
+  'editor-resizer-middle-right': { 'aria-label': 'middle_right' },
+  'editor-resizer-bottom-right': { 'aria-label': 'bottom_right' },
+  'editor-resizer-bottom-middle': { 'aria-label': 'bottom_middle' },
+  'editor-resizer-bottom-left': { 'aria-label': 'bottom_left' },
+  'editor-resizer-middle-left': { 'aria-label': 'middle_left' }
+};
 
 const st = {
   core: null, view: null, doc: null, bytes: null, name: '', size: 0, locked: false,
-  viewer: null, bus: null, link: null, find: null,
+  viewer: null, bus: null, link: null, find: null, words: null,
   mode: 'read', tool: null, dirty: false, unsaved: false, changed: false, edits: 0, hl: HL_COLORS[0], pen: PEN_COLORS[0],
   sources: [], pages: [], sel: new Set(), pagesDirty: false, nextId: 1, pageCount: 0
 };
@@ -211,6 +252,20 @@ function lib() {
     })().catch((e) => { libP = null; throw e; });
   }
   return libP;
+}
+function editorWords(view) {
+  const lang = (document.documentElement.lang || 'en').split('-')[0] + '-x-mentria';
+  if (!document.getElementById('pdf-words')) {
+    const say = (k) => C.editor[k].replace('{n}', '{ $page }');
+    const lines = Object.entries(EDITOR_WORDS).map(([id, to]) => 'pdfjs-' + id + ' =' + (typeof to === 'string' ? ' ' + say(to) : Object.entries(to).map(([at, k]) => '\n    .' + at + ' = ' + say(k)).join('')));
+    const blob = (text, type) => URL.createObjectURL(new Blob([text], { type }));
+    const l = document.createElement('link');
+    l.id = 'pdf-words';
+    l.type = 'application/l10n';
+    l.href = blob(JSON.stringify({ [lang]: blob(lines.join('\n') + '\n', 'text/plain') }), 'application/json');
+    document.head.appendChild(l);
+  }
+  return new view.GenericL10n(lang);
 }
 let plP = null;
 function pdfLib() {
@@ -365,6 +420,9 @@ function mountViewer(page) {
   const { box, inner } = freshScroll();
   const bus = new view.EventBus();
   const link = new view.PDFLinkService({ eventBus: bus });
+  if (st.words) st.words.destroy();
+  st.words = editorWords(view);
+  st.words.translate(box);
   const find = new view.PDFFindController({ eventBus: bus, linkService: link });
   const viewer = new view.PDFViewer({
     container: box,
@@ -372,10 +430,11 @@ function mountViewer(page) {
     eventBus: bus,
     linkService: link,
     findController: find,
+    l10n: st.words,
     textLayerMode: 1,
     annotationMode: core.AnnotationMode.ENABLE_FORMS,
     annotationEditorMode: core.AnnotationEditorType.NONE,
-    annotationEditorHighlightColors: HL_COLORS.map((c, i) => 'c' + i + '=' + c).join(','),
+    annotationEditorHighlightColors: HL_COLORS.map((c, i) => HL_NAMES[i] + '=' + c).join(','),
     enableHighlightFloatingButton: false,
     maxCanvasPixels: IS_IOS ? 4194304 : 16777216,
     removePageBorders: false

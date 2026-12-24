@@ -379,14 +379,14 @@
       if (!job) return;
       engine.jobs.delete(d.id);
       engine.answer = { key: job.key, skill: job.skill, d };
-      if (job.key === posKey(State.pos)) deliver(job.kinds, d);
+      if (job.key === posKey(State.pos)) deliver(job.kinds, d, job.key);
     };
   }
 
   function ask(kind) {
     const key = posKey(State.pos);
     const kept = engine.answer;
-    if (kept && kept.key === key && kept.skill === State.skill) { deliver(new Set([kind]), kept.d); return; }
+    if (kept && kept.key === key && kept.skill === State.skill) { deliver(new Set([kind]), kept.d, key); return; }
     if (!engine.worker) bootWorker();
     for (const job of engine.jobs.values()) if (job.key !== key || job.skill !== State.skill) { bootWorker(); break; }
     for (const job of engine.jobs.values()) { job.kinds.add(kind); return; }
@@ -395,15 +395,16 @@
     engine.worker.postMessage({ type: 'go', id, pos: State.pos, depth: SKILL_DEPTH[State.skill], skill: State.skill });
   }
 
-  function deliver(kinds, d) {
+  function deliver(kinds, d, key) {
     report(d);
     if (!d.move) return;
-    if (kinds.has('hint')) drawHint(d.move);
+    if (kinds.has('hint')) drawHint(d.move, key);
     if (kinds.has('move') && engineTurn()) play(d.move);
   }
 
   function stopEngine() {
     clearTimeout(engine.timer);
+    cancelHint();
     for (const job of engine.jobs.values()) job.kinds.clear();
   }
 
@@ -449,7 +450,8 @@
     $('hint-arrow').classList.add('is-on');
   }
 
-  function drawHint(m) {
+  function drawHint(m, key) {
+    if (State.cursor >= 0 || key !== posKey(State.pos)) return;
     clearHint();
     drawArrow(m);
     announce(T.hint_say.replace('{from}', sqName(m.from)).replace('{to}', sqName(m.to)));
@@ -461,6 +463,11 @@
     $('hint-arrow').classList.remove('is-on');
     ghost(null);
     all('#engine-lines .is-on').forEach((b) => b.classList.remove('is-on'));
+  }
+
+  function cancelHint() {
+    for (const job of engine.jobs.values()) job.kinds.delete('hint');
+    clearHint();
   }
 
   function requestHint() {
@@ -498,7 +505,7 @@
     const options = genMoves(State.pos);
     const move = options.find((m) => m.from === wanted.from && m.to === wanted.to && (m.promo || '') === (wanted.promo || ''));
     if (!move) return false;
-    clearHint();
+    cancelHint();
     State.cursor = -1;
     settle();
     const prePos = State.pos;
@@ -726,7 +733,7 @@
 
   function review(ply) {
     if (ply < 0 || ply > State.history.length || ply === viewPly()) return;
-    clearHint();
+    cancelHint();
     settle();
     closeEnd();
     State.cursor = ply === State.history.length ? -1 : ply;

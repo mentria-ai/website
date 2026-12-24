@@ -67,7 +67,7 @@
   const LOOK = {
     live: { body: 0.2, halo: 1, ink: 1, wide: 6.5, inner: 0.34 },
     rest: { body: 0.12, halo: 0.42, ink: 0.74, wide: 5.5, inner: 0.15 },
-    ghost: { body: 0.05, halo: 0, ink: 0.42, wide: 4, inner: 0, clear: true },
+    ghost: { body: 0.06, halo: 0, ink: 0.58, wide: 4.5, inner: 0, clear: true },
     dead: { body: 0.05, halo: 0, ink: 0.42, wide: 5, inner: 0.08 },
     lit: { body: 0.92, halo: 1.5, ink: 1, wide: 6, inner: 0, hot: true }
   };

@@ -351,7 +351,7 @@
     $('btn-rematch').disabled = State.mode === 'online' && (!P2P.peers.size || !!P2P.asked);
     if ($('btn-rematch').disabled && document.activeElement === $('btn-rematch')) $('btn-see-board').focus({ preventScroll: true });
     act('undo').disabled = !State.history.length || State.mode === 'online';
-    act('hint').disabled = !!State.over || (State.mode === 'online' && !P2P.peers.size);
+    act('hint').disabled = !!State.over || hinting || engineTurn() || (State.mode === 'online' && !P2P.peers.size);
     act('resign').disabled = !State.history.length || !!State.over;
   }
 
@@ -397,6 +397,7 @@
 
   function deliver(kinds, d, key) {
     report(d);
+    if (kinds.has('hint')) setHinting(false);
     if (!d.move) return;
     if (kinds.has('hint')) drawHint(d.move, key);
     if (kinds.has('move') && engineTurn()) play(d.move);
@@ -439,6 +440,18 @@
   }
 
   let hintTimer = 0;
+  let hinting = false;
+  let hintHeld = false;
+
+  function setHinting(on) {
+    if (hinting === on) return;
+    const b = act('hint');
+    if (on) hintHeld = document.activeElement === b;
+    hinting = on;
+    drawChrome();
+    if (!on && hintHeld && !b.disabled && document.activeElement === document.body) b.focus({ preventScroll: true });
+  }
+
   function drawArrow(m) {
     const a = at(m.from);
     const b = at(m.to);
@@ -467,12 +480,14 @@
 
   function cancelHint() {
     for (const job of engine.jobs.values()) job.kinds.delete('hint');
+    setHinting(false);
     clearHint();
   }
 
   function requestHint() {
-    if (act('hint').disabled || engineTurn()) return;
+    if (act('hint').disabled) return;
     if (State.cursor >= 0) review(State.history.length);
+    setHinting(true);
     ask('hint');
   }
 

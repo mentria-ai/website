@@ -611,7 +611,7 @@
     "quote": {
       "title": "Cita motivadora",
       "lede": "Citas originales generadas por IA, ejecutándose localmente en tu navegador.",
-      "tldr": "Frase Motivacional genera aforismos originales con el mismo modelo local que AI Chat, ejecutándose por completo en tu navegador mediante WebGPU. Sin servidor, sin clave de API, sin cuenta. El modelo se descarga en la primera visita y queda en caché localmente para reutilizarlo al instante.",
+      "tldr": "Cita motivadora muestra frases ya preparadas al instante y puede escribir otras originales con el mismo modelo local que AI Chat, ejecutándose en tu navegador mediante WebGPU. Sin clave de API y sin cuenta. El modelo solo se descarga cuando lo eliges, y después se queda en este dispositivo.",
       "seo_title": "Generador de frases motivadoras con IA online",
       "seo_description": "Frases motivadoras originales escritas por un modelo de IA que funciona en local en tu navegador. Genera una nueva cuando quieras y comparte tus favoritas."
     },
@@ -1333,7 +1333,9 @@
       "err_device_lost": "GPU perdida — recarga para recuperar",
       "err_load_prefix": "Fallo al cargar: ",
       "err_no_quote": "No se pudo generar una frase. Inténtalo de nuevo.",
-      "err_generation": "Error al generar la frase. Inténtalo de nuevo."
+      "err_generation": "Error al generar la frase. Inténtalo de nuevo.",
+      "btn_ai": "Escribir una con IA",
+      "status_ready_made": "Frases ya preparadas"
     },
     "radio": {
       "float_doc_title": "Radio infinita",

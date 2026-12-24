@@ -35,6 +35,7 @@ eleventyComputed:
 
   <div class="mq__actions">
     <button class="mq__btn mq__btn--primary" id="mq-new" disabled>{{ "tool.quote.btn_new" | t }}</button>
+    <button class="mq__btn mq__btn--secondary" id="mq-ai" hidden>{{ "tool.quote.btn_ai" | t }}</button>
     <button class="mq__btn mq__btn--secondary" id="mq-copy" style="display:none;">{{ "tool.quote.btn_copy" | t }}</button>
     <button class="mq__btn mq__btn--secondary" id="mq-share" style="display:none;">{{ "common.share" | t }}</button>
   </div>
@@ -46,6 +47,7 @@ eleventyComputed:
 <script src="/assets/js/markdown.js?v={{ buildHash }}"></script>
 
 <script type="module">
+import { readyQuotes, quoteMessages, inLanguage, goodQuote } from '/assets/js/quote-lines.js';
 const COPY = {
   statusLoadingModel: {{ ("tool.quote.status_loading_model" | t) | dump | safe }},
   statusReady:        {{ ("tool.quote.status_ready"         | t) | dump | safe }},
@@ -64,7 +66,7 @@ const COPY = {
   errLoadPrefix:      {{ ("tool.quote.err_load_prefix"      | t) | dump | safe }},
   errNoQuote:         {{ ("tool.quote.err_no_quote"         | t) | dump | safe }},
   errGeneration:      {{ ("tool.quote.err_generation"       | t) | dump | safe }},
-  downloadPostponed:  {{ ("common.download_postponed"       | t) | dump | safe }}
+  statusReadyMade:    {{ ("tool.quote.status_ready_made"    | t) | dump | safe }}
 };
 const COPY_KEYS = {
   statusLoadingModel: 'tool.quote.status_loading_model',
@@ -84,50 +86,13 @@ const COPY_KEYS = {
   errLoadPrefix: 'tool.quote.err_load_prefix',
   errNoQuote: 'tool.quote.err_no_quote',
   errGeneration: 'tool.quote.err_generation',
-  downloadPostponed: 'common.download_postponed'
+  statusReadyMade: 'tool.quote.status_ready_made'
 };
 
 const MENTRIA_DIST_BASE  = '/assets/mentria/dist/';
 
-const SYSTEM_PROMPT =
-  'You are a poetic thinker. Write one short, original motivational quote ' +
-  '(1-2 sentences). Do not attribute it to anyone. No preamble, no ' +
-  'quotation marks \u2014 just the quote itself.';
 const MAX_TOKENS = 128;
-const THEMES = ['patience', 'courage', 'starting over', 'small steps', 'failure', 'curiosity', 'rest', 'discipline',
-  'kindness', 'change', 'focus', 'learning', 'hope', 'gratitude', 'friendship', 'fear', 'growth', 'time',
-  'creativity', 'resilience', 'honesty', 'balance', 'ambition', 'letting go'];
-const ANCHORS = ['a kettle coming to the boil', 'a key that no longer fits its lock', 'frost on a window', 'a paper boat in a gutter',
-  'moss on the north side of a tree', "a lighthouse keeper's log", 'a borrowed ladder', 'a seed packet in a drawer',
-  'a bicycle with one flat tyre', 'a bridge half built', 'a candle in a power cut', 'bread rising under a cloth',
-  'a compass in a coat pocket', 'a garden after rain', 'a map with folds worn white', 'a violin left out of its case',
-  'a tide coming in', 'a kite caught in a tree', 'footprints in fresh snow', 'a jar of buttons', 'an unfinished letter',
-  'a train platform at dawn', 'a sourdough starter', 'a sprained ankle healing', 'a river stone worn smooth',
-  'a cracked teacup mended with gold', 'a night bus', 'a pencil worn to a stub', 'a beehive in winter',
-  'a sailboat waiting for wind', 'a chess pawn reaching the last row', 'a lantern on a hill path', 'a dog-eared library book',
-  'roots splitting a pavement', 'a clock with a missing hand', 'a fishing line in still water', 'a scarf being knitted',
-  'a staircase in the dark', 'a puddle reflecting the sky', 'a door left ajar', 'a mountain hut with one bed',
-  'a recipe card stained with flour', 'a bird testing a branch', 'a quiet street after a parade', 'a pair of muddy boots',
-  'an orchard in blossom', 'a rowing boat with one oar', 'a first draft full of crossings-out', 'a well with a long rope',
-  'a sunflower turning', 'a tent pitched in wind', 'a radio finding a station', 'a glass of water on a bedside table',
-  'a swing still moving', 'a mapmaker at a coastline', 'a snail crossing a path', 'a pottery wheel spinning',
-  'a ship in a bottle', 'a field after the harvest', 'a balcony full of herbs'];
-const REJECT = [/^\W*true\b/i, /\bis not\b[\s\S]*\b(but|it's)\b/i, /absence of fear|great work is to love|thousand miles/i];
 let lastTheme = -1;
-function quoteRequest() {
-  const theme = nextTheme();
-  const anchor = ANCHORS[Math.floor(Math.random() * ANCHORS.length)];
-  return 'Write one original motivational line of at most 22 words. Build it on this image: ' + anchor + '. ' +
-    'Let it quietly be about ' + theme + ' without using the word "' + theme + '" or its forms. ' +
-    'Do not use the shape "X is not Y, but Z". Do not begin with "True". ' +
-    'No famous sayings, no attribution, no quotation marks. Only the line.';
-}
-function nextTheme() {
-  let i = Math.floor(Math.random() * THEMES.length);
-  if (i === lastTheme) i = (i + 1) % THEMES.length;
-  lastTheme = i;
-  return THEMES[i];
-}
 
 /* \u2500\u2500 Status helpers \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */
 const statusDot  = document.getElementById('mq-status-dot');
@@ -198,6 +163,7 @@ function runApp(MentriaEngine) {
   const newBtn         = document.getElementById('mq-new');
   const copyBtn        = document.getElementById('mq-copy');
   const shareBtn       = document.getElementById('mq-share');
+  const aiBtn          = document.getElementById('mq-ai');
 
   let engine = null;
   let stripThink = (s) => s;
@@ -205,7 +171,18 @@ function runApp(MentriaEngine) {
   let loading = null;
   let blocked = false;
   let onlineRetry = false;
+  let readyMade = true;
+  let readyAt = -1;
 
+  function showReadyMade(step) {
+    const lines = readyQuotes(document.documentElement.lang);
+    readyAt = readyAt < 0 ? Math.floor(Math.random() * lines.length) : (readyAt + step) % lines.length;
+    shownNote = null;
+    quoteEl.textContent = lines[readyAt];
+    quoteEl.dataset.ready = '1';
+    copyBtn.style.display = '';
+    if (navigator.share) shareBtn.style.display = '';
+  }
 
   function onEngineProgress(p) { if (strip) strip.onProgress(p); }
 
@@ -236,6 +213,7 @@ function runApp(MentriaEngine) {
   /* Load engine + model */
   async function startModel(auto) {
     blocked = false;
+    aiBtn.hidden = true;
     setStatus('loading', 'statusLoadingModel');
     await ensureStrip();
     try {
@@ -255,16 +233,18 @@ function runApp(MentriaEngine) {
         onDeviceLost
       });
       engine = res.engine;
+      readyMade = false;
       strip.done({ prime: COPY.statusReady, linger: 1200 });
       setStatus('ready', 'statusReady');
       newBtn.disabled = false;
     } catch (err) {
       if (strip) strip.hide();
       console.error('Model load error:', err);
-      if (err && err.message === 'download-postponed') { blocked = true; setStatus('idle', 'downloadPostponed'); }
+      if (err && err.message === 'download-postponed') { readyMade = true; aiBtn.hidden = false; setStatus('idle', 'statusReadyMade'); }
       else if (err && (err.message === 'no-webgpu' || err.name === 'NoWebGpuError' || err.name === 'WebGPUUnsupportedError')) { blocked = true; showUnsupportedError('errNoWebGpu'); }
       else {
         const offline = navigator.onLine === false;
+        readyMade = false;
         if (offline) setStatus('error', 'modelOffline');
         else setStatus('error', 'errLoadPrefix', String(err.message || err));
         newBtn.disabled = generating;
@@ -288,6 +268,7 @@ function runApp(MentriaEngine) {
     copyBtn.style.display = 'none';
     shareBtn.style.display = 'none';
     shownNote = null;
+    delete quoteEl.dataset.ready;
     quoteEl.textContent = '';
     quoteEl.classList.add('mq__quote--typing');
     setStatus('generating', 'statusGenerating');
@@ -308,13 +289,12 @@ function runApp(MentriaEngine) {
     }
     const close = () => { open = false; if (frame) { cancelAnimationFrame(frame); frame = 0; } };
 
+    const lang = document.documentElement.lang;
     try {
       let display = '';
       for (let attempt = 0; attempt < 3; attempt++) {
-        const messages = [
-          { role: 'system', content: SYSTEM_PROMPT },
-          { role: 'user',   content: quoteRequest() },
-        ];
+        const { theme, messages } = quoteMessages(lang, { avoidTheme: lastTheme });
+        lastTheme = theme;
         fullText = '';
         open = true;
         await eng.generate({
@@ -343,9 +323,13 @@ function runApp(MentriaEngine) {
           .replace(/<think>[\s\S]*?<\/think>/g, ''))
           .replace(/<\|[^|]*\|>/g, '')
           .trim());
-        if (!display || !REJECT.some((re) => re.test(display))) break;
+        if (!display || goodQuote(display, lang)) break;
       }
       if (strip) strip.done({ tokens: nTok });
+      if (display && !inLanguage(display, lang)) {
+        showReadyMade(1);
+        display = quoteEl.textContent;
+      }
       const html = display && window.renderMarkdown ? renderMarkdown(display) : '';
       if (!display || (window.renderMarkdown && !html)) showNote('errNoQuote');
       else if (window.renderMarkdown) quoteEl.innerHTML = html;
@@ -396,12 +380,19 @@ function runApp(MentriaEngine) {
   }
 
   /* Events */
-  newBtn.addEventListener('click', generateQuote);
+  newBtn.addEventListener('click', () => { if (!engine && readyMade) showReadyMade(1); else generateQuote(); });
+  aiBtn.addEventListener('click', async () => {
+    await loadModel();
+    if (engine) generateQuote();
+  });
+  document.addEventListener('mentria:localechange', () => { if (quoteEl.dataset.ready) showReadyMade(0); });
   copyBtn.addEventListener('click', copyQuote);
   shareBtn.addEventListener('click', shareQuote);
 
   /* Init */
   (async () => {
+    showReadyMade(0);
+    newBtn.disabled = false;
     await loadModel(true);
     if (engine) generateQuote();
   })();
@@ -501,6 +492,7 @@ function runApp(MentriaEngine) {
 /* Buttons */
 .mq__actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 0.75rem;
   padding: 1rem 0.75rem 1.5rem;
@@ -515,6 +507,8 @@ function runApp(MentriaEngine) {
   cursor: pointer;
   transition: all 0.2s ease;
 }
+
+.mq__btn[hidden] { display: none; }
 
 .mq__btn--primary {
   background: var(--syn-cyan);

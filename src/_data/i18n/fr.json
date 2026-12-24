@@ -611,7 +611,7 @@
     "quote": {
       "title": "Citation motivante",
       "lede": "Citations originales générées par IA, fonctionnant localement dans votre navigateur.",
-      "tldr": "Citation motivante génère des aphorismes originaux avec le même modèle local qu'AI Chat, fonctionnant entièrement dans votre navigateur via WebGPU. Pas de serveur, pas de clé API, pas de compte. Le modèle se charge à la première visite et reste en cache localement pour une réutilisation instantanée.",
+      "tldr": "Citation motivante affiche tout de suite des phrases déjà prêtes et peut en écrire d’originales avec le même modèle local qu’AI Chat, dans votre navigateur via WebGPU. Pas de clé API, pas de compte. Le modèle ne se télécharge que si vous le choisissez, puis il reste sur cet appareil.",
       "seo_title": "Générateur de citations motivantes par IA",
       "seo_description": "Des citations motivantes originales, écrites par une IA qui tourne en local dans votre navigateur. Générez-en une quand vous voulez et partagez vos préférées."
     },
@@ -1333,7 +1333,9 @@
       "err_device_lost": "GPU perdu — recharge pour récupérer",
       "err_load_prefix": "Échec du chargement : ",
       "err_no_quote": "Impossible de générer une citation. Réessayez.",
-      "err_generation": "Erreur lors de la génération. Réessayez."
+      "err_generation": "Erreur lors de la génération. Réessayez.",
+      "btn_ai": "En écrire une avec l’IA",
+      "status_ready_made": "Citations déjà prêtes"
     },
     "radio": {
       "float_doc_title": "Radio infinie",

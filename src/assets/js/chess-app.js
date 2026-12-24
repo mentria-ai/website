@@ -221,7 +221,7 @@
       el.querySelector('.cp').removeAttribute('data-piece');
       el.classList.add('is-out');
     }
-    animate(runs);
+    animate(runs, showDueCard);
   }
 
   const cursorVisible = () => State.inputMethod === 'keyboard' || State.inputMethod === 'gamepad';
@@ -529,6 +529,7 @@
     State.pos = applyMove(prePos, move);
     State.history.push({ move, san, key: posKey(State.pos), prePos });
     State.over = gameStatus(State.pos, State.history);
+    cardDue = !!State.over;
     State.selected = -1;
     save();
     if (State.mode === 'online' && !opts.remote) P2P.send({ kind: 'move', move });
@@ -570,7 +571,7 @@
     if (!victim) drawPiles();
     drawMoves();
     drawChrome();
-    animate(runs, () => { if (State.over && State.cursor < 0) showEnd(); });
+    animate(runs, showDueCard);
     think(ms);
     return true;
   }
@@ -894,7 +895,13 @@
 
   const cardButtons = () => [...$('end-card').querySelectorAll('button')].filter((b) => !b.disabled);
   let endReturn = null;
+  let cardDue = false;
+  function showDueCard() {
+    if (cardDue && State.over && State.cursor < 0) showEnd();
+  }
+
   function showEnd() {
+    cardDue = false;
     const card = $('end-card');
     const [title, why] = endText(State.over);
     $('end-title').textContent = title;

@@ -372,7 +372,6 @@
         return f;
       };
       const line = Math.max(1, Math.round(ratio * 0.7));
-      const tone = this.dim ? mix(this.hue, SLATE, this.dim) : this.hue;
       g.globalAlpha = alpha;
       g.fillStyle = fade([7, 9, 11], 1);
       g.fillRect(pad, y0, px * SIZE, y1 - y0);
@@ -390,9 +389,10 @@
         g.beginPath();
         g.moveTo(x, y0);
         g.lineTo(x, y1);
-        const wall = mix(tone, WARM, edges.w[i]);
+        const wall = mix(mix(this.hue, WARM, edges.w[i]), SLATE, this.dim);
+        const lit = edges.a[i] * (1 - this.dim * 0.55);
         for (const [wide, a] of [[11, 0.07], [6.5, 0.13], [1.9, 1]]) {
-          g.strokeStyle = fade(wall, edges.a[i] * a);
+          g.strokeStyle = fade(wall, lit * a);
           g.lineWidth = wide * ratio;
           g.stroke();
         }

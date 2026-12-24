@@ -163,7 +163,7 @@ eleventyComputed:
 {% include "tool-schema.njk" %}
 
 {% set pdfKeys = ["pages_count", "pages_one", "selected", "edited", "saved", "replace_ask", "replace_ok", "find_count", "find_none", "no_outline", "hint_highlight", "hint_text", "hint_draw", "hint_image", "hint_sign", "hint_none", "p_hint", "p_hint_touch", "p_from", "p_need_sel", "p_split_need", "p_deleted", "p_deleted_one", "p_undo", "p_keep_one", "p_locked", "p_cant", "p_fields_lost", "p_fields_ok", "p_same_fields", "p_working", "p_extracted", "p_split_done", "p_images_done", "page_label", "pass_need", "pass_wrong", "loading", "opening", "not_pdf", "bad_pdf", "offline_first", "load_failed", "save_failed", "sig_empty", "part", "color", "pages_name", "extract_name"] %}
-{% set pdfEditorKeys = ["page", "alt_text", "alt_text_edit", "color", "colors", "green", "yellow", "pink", "blue", "text_color", "draw_color", "item_text", "item_highlight", "item_draw", "item_image", "typing", "added_text", "added_highlight", "added_draw", "added_image", "remove_text", "remove_highlight", "remove_draw", "remove_image", "top_left", "top_middle", "top_right", "middle_right", "bottom_right", "bottom_middle", "bottom_left", "middle_left"] %}
+{% set pdfEditorKeys = ["page", "color", "colors", "green", "yellow", "pink", "blue", "text_color", "draw_color", "item_text", "item_highlight", "item_draw", "item_image", "typing", "added_text", "added_highlight", "added_draw", "added_image", "remove_text", "remove_highlight", "remove_draw", "remove_image", "top_left", "top_middle", "top_right", "middle_right", "bottom_right", "bottom_middle", "bottom_left", "middle_left"] %}
 <script>
 window.MENTRIA_PDF_COPY = {
 {%- for k in pdfKeys %}
@@ -192,9 +192,6 @@ const HL_NAMES = ['green', 'yellow', 'pink', 'blue'];
 const EDITOR_WORDS = {
   'page-landmark': { 'aria-label': 'page' },
   'free-text2': { 'aria-label': 'item_text', 'default-content': 'typing' },
-  'editor-alt-text-button': { 'aria-label': 'alt_text' },
-  'editor-alt-text-button-label': 'alt_text',
-  'editor-alt-text-edit-button': { 'aria-label': 'alt_text_edit' },
   'editor-colorpicker-button': { title: 'color' },
   'editor-colorpicker-dropdown': { 'aria-label': 'colors' },
   'editor-colorpicker-green': { title: 'green' },
@@ -1258,6 +1255,7 @@ window.__mentriaPdf = { st, openBytes, setMode, compose, pageAction, setTool };
 .pdf__scroll .pdfViewer .page { box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55); border: 0; margin: 0.75rem auto; }
 .pdf__stage.is-dark .pdfViewer .page .canvasWrapper { filter: invert(0.88) hue-rotate(180deg); }
 .pdf__stage.is-dark .pdfViewer .page { background: #1b1d22; }
+.pdf__scroll .editToolbar .altText, .pdf__scroll .editToolbar .altText + .divider { display: none !important; }
 .pdf__float { position: absolute; left: 50%; bottom: 0.8rem; transform: translateX(-50%); padding: 0.3rem 0.8rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-pill); background: rgba(10, 10, 10, 0.88); font-family: var(--font-mono); font-size: var(--text-sm); color: var(--term-fg); pointer-events: none; }
 .pdf__narrow { display: none !important; }
 .pdf__pages { display: flex; flex-direction: column; gap: 0.6rem; }

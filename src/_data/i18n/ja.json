@@ -1317,8 +1317,6 @@
       "extract_name": "pages",
       "editor": {
         "page": "{n} ページ",
-        "alt_text": "代替テキスト",
-        "alt_text_edit": "代替テキストを編集",
         "color": "色を変更",
         "colors": "色の選択肢",
         "green": "緑",

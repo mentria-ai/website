@@ -1317,8 +1317,6 @@
       "extract_name": "pages",
       "editor": {
         "page": "Page {n}",
-        "alt_text": "Texte alternatif",
-        "alt_text_edit": "Modifier le texte alternatif",
         "color": "Changer la couleur",
         "colors": "Choix de couleurs",
         "green": "Vert",

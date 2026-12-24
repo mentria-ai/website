@@ -8,24 +8,21 @@
   };
   const known = (diff) => Object.prototype.hasOwnProperty.call(SIZES, diff);
 
-  const maps = new Map();
+  let map = { rows: 0, cols: 0, near: [] };
   function near(game, idx) {
     const { rows, cols } = game;
-    const key = `${rows}x${cols}`;
-    if (!maps.has(key)) {
-      const all = [];
-      for (let i = 0; i < rows * cols; i++) {
-        const r = Math.floor(i / cols);
-        const c = i % cols;
-        const list = [];
-        for (let y = Math.max(0, r - 1); y <= Math.min(rows - 1, r + 1); y++) {
-          for (let x = Math.max(0, c - 1); x <= Math.min(cols - 1, c + 1); x++) if (y !== r || x !== c) list.push(y * cols + x);
-        }
-        all.push(list);
+    if (map.rows === rows && map.cols === cols) return map.near[idx];
+    map = { rows, cols, near: [] };
+    for (let i = 0; i < rows * cols; i++) {
+      const r = Math.floor(i / cols);
+      const c = i % cols;
+      const list = [];
+      for (let y = Math.max(0, r - 1); y <= Math.min(rows - 1, r + 1); y++) {
+        for (let x = Math.max(0, c - 1); x <= Math.min(cols - 1, c + 1); x++) if (y !== r || x !== c) list.push(y * cols + x);
       }
-      maps.set(key, all);
+      map.near.push(list);
     }
-    return maps.get(key)[idx];
+    return map.near[idx];
   }
 
   function create(diff) {

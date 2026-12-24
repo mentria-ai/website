@@ -32,7 +32,7 @@ localeReload: true
     <button type="button" class="game-help-x" popovertarget="msw-help" popovertargetaction="hide" aria-label="{{ 'tool.minesweeper.help_close' | t }}">{% include "icon-x.njk" %}</button>
   </div>
   <div class="ms-help__methods">
-    <section class="ms-help__method" data-input="pointer">
+    <section class="ms-help__method" data-input="touch pointer">
       <h2 class="ms-help__h">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.4 11.6V5.9a1.8 1.8 0 0 1 3.6 0v5.1M13 10.6a1.6 1.6 0 0 1 3.2 0v1.2M16.2 11.4a1.6 1.6 0 0 1 3.2 0v3.2a6 6 0 0 1-6 6h-1.5a5 5 0 0 1-3.9-1.9l-3-3.8a1.7 1.7 0 0 1 2.6-2.1l1.8 2"/></svg>
         <span>{{ "tool.minesweeper.help_pointer" | t }}</span>
@@ -191,23 +191,23 @@ main { max-width: 1100px; }
 .ms-fx { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; display: none; }
 .ms-ring { position: absolute; z-index: 4; width: calc(var(--s) * 3); height: calc(var(--s) * 3); border: 2px solid var(--syn-cyan-soft); border-radius: calc(var(--s) * 0.22); opacity: 0; pointer-events: none; }
 
-.ms-board .tile { position: relative; display: block; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--term-fg-strong); font-size: calc(var(--s) * 0.56); line-height: var(--s); text-align: center; touch-action: none; cursor: pointer; -webkit-appearance: none; appearance: none; -webkit-user-drag: none; }
+.ms-board .tile { position: relative; display: block; contain: layout style; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--term-fg-strong); font-size: calc(var(--s) * 0.56); line-height: var(--s); text-align: center; touch-action: none; cursor: pointer; -webkit-appearance: none; appearance: none; -webkit-user-drag: none; }
 .ms-board .tile.is-open { cursor: default; }
 .ms-board .tile:focus { outline: none; }
 .tile .num { position: absolute; inset: 0; font-weight: 600; text-shadow: 0 0 calc(var(--s) * 0.28) color-mix(in srgb, currentColor 55%, transparent); }
 .tile .lid { position: absolute; inset: 1px; border: 1px solid rgba(34, 211, 238, 0.27); border-radius: calc(var(--s) * 0.13); background: #0e171b; }
-.tile .lid::after { content: ""; position: absolute; inset: -1px; border: 1px solid rgba(103, 232, 249, 0.8); border-radius: inherit; background: rgba(34, 211, 238, 0.07); box-shadow: 0 0 calc(var(--s) * 0.2) rgba(34, 211, 238, 0.3); opacity: 0; }
+.tile .lid::after { position: absolute; inset: -1px; border: 1px solid rgba(103, 232, 249, 0.8); border-radius: inherit; background: rgba(34, 211, 238, 0.07); box-shadow: 0 0 calc(var(--s) * 0.2) rgba(34, 211, 238, 0.3); opacity: 0; }
 .tile.is-open > .lid { opacity: 0; }
-.tile.is-edge > .lid::after, .tile.is-press > .lid::after { opacity: 1; }
+.tile.is-dim > .lid::after { content: ""; }
+.tile.is-edge > .lid::after, .tile.is-press > .lid::after { content: ""; opacity: 1; }
 .tile.is-press > .lid::after { background: rgba(34, 211, 238, 0.22); }
 .tile.is-flagged > .lid { border-color: rgba(244, 114, 182, 0.34); background: #170f15; }
 .tile.is-hit { background: rgba(244, 114, 182, 0.13); border-radius: calc(var(--s) * 0.13); box-shadow: inset 0 0 0 1px rgba(244, 114, 182, 0.6); }
 @media (hover: hover) {
-  .tile:not(.is-open):hover > .lid::after { opacity: 1; }
-  .tile.is-edge:not(.is-open):hover > .lid::after { background: rgba(34, 211, 238, 0.17); }
+  .ms-app:not([data-over="1"]) .tile:not(.is-open):hover > .lid::after { content: ""; opacity: 1; }
+  .ms-app:not([data-over="1"]) .tile.is-edge:not(.is-open):hover > .lid::after { background: rgba(34, 211, 238, 0.17); }
 }
 .ms-app[data-over="1"] .tile { cursor: default; }
-.ms-app[data-over="1"] .tile:not(.is-edge) > .lid::after { opacity: 0; }
 .ms-board .tile:focus-visible::before, .ms-app:is([data-method="keyboard"], [data-method="gamepad"]) .tile.is-cursor::before { content: ""; position: absolute; inset: 0; z-index: 3; border: 2px solid var(--syn-cyan); border-radius: calc(var(--s) * 0.14); }
 .tile .need { position: absolute; inset: 1px; border: 1.5px solid var(--syn-amber); border-radius: calc(var(--s) * 0.13); opacity: 0; }
 
@@ -266,6 +266,10 @@ main { max-width: 1100px; }
 .ms-card__row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 .ms-card .ms-btn { width: 100%; padding-inline: 0.4rem; }
 
+@media (min-width: 761px) and (max-width: 1250px) {
+  .ms-hint { min-height: 2.8em; }
+}
+
 html.is-fullscreen-tool .ms-app { flex: 1; min-height: 0; }
 html.is-fullscreen-tool .ms-wrap { flex: 1; }
 
@@ -295,6 +299,12 @@ html.is-fullscreen-tool .ms-wrap { flex: 1; }
   .ms-acts__end { display: contents; }
   .ms-hint { margin: 0.3rem 0 0; padding: 0 0.75rem; font-size: 0.72rem; }
 }
+@media (max-width: 370px) {
+  .ms-act, .ms-mode button { font-size: 0.63rem; }
+}
+@media (max-width: 760px) and (pointer: fine) {
+  .ms-hint { display: none; }
+}
 @media (max-width: 760px) and (max-height: 700px) {
   .ms-app { padding: 0.1rem 0 0.25rem; }
   .ms-tabs button { min-height: 36px; }
@@ -304,15 +314,16 @@ html.is-fullscreen-tool .ms-wrap { flex: 1; }
   .ms-act, .ms-mode button { min-height: 46px; }
   .ms-hint { display: none; }
 }
-@media (max-height: 500px) and (pointer: coarse) and (min-width: 761px) {
-  .ms-app { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto; column-gap: 1rem; padding: 0.15rem 0.75rem 0.3rem; }
-  .ms-tabs { justify-content: flex-start; }
-  .ms-tabs button { min-width: 0; min-height: 40px; }
-  .ms-reads { align-items: center; gap: 1.25rem; margin: 0; }
-  .ms-acts { display: flex; flex-direction: column; justify-content: center; gap: 0.35rem; margin: 0; }
-  .ms-acts__end { flex-direction: column; gap: 0.35rem; }
-  .ms-mode { grid-template-columns: 1fr; width: 100%; }
-  .ms-act { min-width: 84px; }
+@media (max-height: 500px) and (pointer: coarse) and (min-width: 560px) {
+  .ms-app { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto 84px; column-gap: 0.75rem; padding: 0.15rem 0.6rem 0.3rem; }
+  .ms-tabs { grid-area: 1 / 1; justify-content: flex-start; padding: 0; }
+  .ms-tabs button { flex: 0 1 auto; min-width: 0; min-height: 38px; padding: 0 0.7rem; }
+  .ms-reads { grid-area: 1 / 2 / 2 / 4; align-items: center; justify-content: flex-end; gap: 1rem; margin: 0; padding: 0 0.3rem 0 0; }
+  .ms-wrap { grid-area: 2 / 1 / 3 / 3; }
+  .ms-acts { grid-area: 2 / 3; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 0.2rem; margin: 0; padding: 0; }
+  .ms-acts__end { display: flex; flex-direction: column; gap: 0.2rem; }
+  .ms-mode { grid-template-columns: 1fr; }
+  .ms-act, .ms-mode button { min-height: 44px; }
   .ms-act--fit { justify-self: auto; }
   .ms-hint { display: none; }
 }

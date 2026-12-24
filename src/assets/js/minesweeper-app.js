@@ -24,6 +24,7 @@
   const State = { game: null, diff: 'medium', mode: 'dig', method: '', spot: 0, run: 0, paused: false, from: 0, kept: 0, timer: 0 };
   let tiles = [];
   let edge = [];
+  let bare = [];
   let asking = false;
   let covered = false;
 
@@ -144,11 +145,14 @@
     const fresh = [];
     const gone = [];
     game.cells.forEach((c, i) => {
-      const on = !game.over && (c.open ? edge[i] : c.mark !== 'flag' && Model.near(game, i).some((j) => game.cells[j].open));
+      const dug = bare[i];
+      bare[i] = c.open;
+      const on = !game.over && (c.open ? edge[i] && !dug : c.mark !== 'flag' && Model.near(game, i).some((j) => game.cells[j].open));
       if (on === edge[i]) return;
       edge[i] = on;
       tiles[i].classList.toggle('is-edge', on);
-      (on ? fresh : gone).push(i);
+      if (on) fresh.push(i);
+      else if (!dug) gone.push(i);
     });
     return { fresh, gone };
   }
@@ -175,7 +179,7 @@
     portrait: () => phone.matches && window.innerHeight > window.innerWidth,
     room() {
       if (full()) stage.style.height = '';
-      return { w: stage.clientWidth, h: full() ? stage.clientHeight : Math.max(420, window.innerHeight - 270) };
+      return { w: stage.clientWidth, h: full() ? stage.clientHeight : Math.max(420, window.innerHeight - 320) };
     },
     onFit(tile, down) { if (!full()) stage.style.height = `${Math.ceil(tile * down) + 4}px`; },
     onTurn: order,
@@ -216,6 +220,7 @@
       return el;
     });
     edge = cells.map(() => false);
+    bare = cells.map(() => false);
     State.spot = Math.floor(rows / 2) * cols + Math.floor(cols / 2);
     view.setBoard(rows, cols);
     cells.forEach((c, i) => { if (c.open || c.mark) paint(i); });
@@ -235,6 +240,7 @@
   }
 
   function fresh() {
+    const held = board.contains(document.activeElement) || card.contains(document.activeElement);
     Fx.cancelAll();
     State.run++;
     stopClock();
@@ -244,6 +250,7 @@
     State.paused = false;
     State.game = Model.create(State.diff);
     build();
+    if (held) reach(State.spot, true);
   }
 
   function reach(i, focus) {
@@ -469,8 +476,8 @@
   }
 
   function paintMethod() {
-    const pointer = State.method === 'touch' || State.method === 'mouse';
-    help.querySelectorAll('[data-input]').forEach((el) => el.classList.toggle('is-active', el.dataset.input === (pointer ? 'pointer' : State.method)));
+    const kind = State.method === 'mouse' ? 'pointer' : State.method;
+    help.querySelectorAll('[data-input]').forEach((el) => el.classList.toggle('is-active', el.dataset.input.split(' ').includes(kind)));
     const text = { keyboard: T.hint_keys, gamepad: T.hint_pad, touch: T.hint_touch }[coarse.matches ? 'touch' : State.method] || T.hint_mouse;
     write('hint', text);
   }
@@ -566,7 +573,7 @@
       if (helpOpen()) { if (yes) help.hidePopover(); return; }
       if (!card.hidden) {
         if (n === 'b') seeBoard();
-        else if (n === 'a' || n === 'start') onMain();
+        else if (n === 'a' || n === 'start') fresh();
         return;
       }
       if (State.paused) { if (yes) setPaused(false); return; }
@@ -576,11 +583,6 @@
       else if (n === 'x') chordAt(State.spot);
       else if (n === 'y') flipMode();
     });
-  }
-
-  function onMain() {
-    fresh();
-    reach(State.spot, true);
   }
 
   function wire() {
@@ -595,7 +597,7 @@
       else if (b.id === 'btn-restart') restart();
       else if (b.id === 'btn-pause') togglePause();
       else if (b.id === 'btn-resume') setPaused(false);
-      else if (b.id === 'btn-card-main') onMain();
+      else if (b.id === 'btn-card-main') fresh();
       else if (b.id === 'btn-card-see') seeBoard();
     });
     board.addEventListener('focusin', (e) => {

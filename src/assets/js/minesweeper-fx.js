@@ -288,6 +288,10 @@
   function edges(tiles, delays, on, length = 220) {
     if (!tiles.length) return Promise.resolve(true);
     const track = new Track();
+    if (!on) {
+      tiles.forEach((tile) => tile.classList.add('is-dim'));
+      track.tidy.push(() => tiles.forEach((tile) => tile.classList.remove('is-dim')));
+    }
     tiles.forEach((tile, k) => track.move(lid(tile), on ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }], delays[k], length, SOFT, '::after'));
     return track.play();
   }

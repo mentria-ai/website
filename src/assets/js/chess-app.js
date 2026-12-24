@@ -1,12 +1,13 @@
 (() => {
   'use strict';
   const T = window.CHESS_I18N;
-  const { migrateSaved, initialMode, captured, materialLead, breakupFor, peerAction } = window.ChessModel;
+  const { migrateSaved, initialMode, captured, materialLead, breakupFor, peerAction, REPLAY } = window.ChessModel;
   const Fx = window.ChessFx;
   const Art = window.ChessPieces;
   const $ = (id) => document.getElementById(id);
   const all = (q) => [...document.querySelectorAll(q)];
   const params = new URLSearchParams(location.search);
+  const filming = params.get('replay') === 'captures';
   const phone = window.matchMedia('(max-width: 640px)');
   const lang = document.documentElement.lang || undefined;
 
@@ -56,7 +57,7 @@
   const homeSquare = () => (playerColor() === 'b' ? 4 : 60);
 
   function canMove() {
-    if (State.over || State.cursor >= 0) return false;
+    if (State.over || State.cursor >= 0 || filming) return false;
     if (State.mode === 'engine') return State.pos.turn === State.humanColor;
     if (State.mode === 'online') return P2P.peers.size > 0 && P2P.color === State.pos.turn;
     return true;
@@ -77,7 +78,7 @@
   const packHistory = () => State.history.map((h) => ({ move: h.move, san: h.san, key: h.key, prePos: h.prePos }));
 
   function save() {
-    if (State.mode === 'online') return;
+    if (State.mode === 'online' || filming) return;
     const over = State.over && State.over.type === 'resigned' ? { type: 'resigned', winner: State.over.winner } : null;
     const data = {
       pos: State.pos, history: packHistory(),
@@ -114,7 +115,6 @@
         const cell = document.createElement('div');
         cell.className = `cb-sq ${(x + y) % 2 ? 'dark' : 'light'}`;
         cell.setAttribute('role', 'gridcell');
-        cell.innerHTML = `${x === 0 ? '<i class="cb-rank" aria-hidden="true"></i>' : ''}${y === 7 ? '<i class="cb-file" aria-hidden="true"></i>' : ''}`;
         row.append(cell);
         cells.push(cell);
       }
@@ -127,10 +127,8 @@
     cells.forEach((cell, i) => {
       const sq = State.flipped ? 63 - i : i;
       cell.dataset.sq = sq;
-      const rank = cell.querySelector('.cb-rank');
-      const file = cell.querySelector('.cb-file');
-      if (rank) rank.textContent = 8 - Math.floor(sq / 8);
-      if (file) file.textContent = FILES[sq % 8];
+      if (i % 8 === 0) cell.dataset.rank = 8 - Math.floor(sq / 8);
+      if (i >= 56) cell.dataset.file = FILES[sq % 8];
     });
     field.classList.toggle('is-flipped', State.flipped);
   }
@@ -171,10 +169,11 @@
   }
 
   let runId = 0;
+  let running = null;
   function animate(runs, done) {
     const id = ++runId;
     State.busy = true;
-    Promise.all(runs).then(() => {
+    running = Promise.all(runs).then(() => {
       if (id !== runId) return;
       State.busy = false;
       layPieces(viewPos());
@@ -275,9 +274,10 @@
 
   function drawBars() {
     const pos = viewPos();
+    const waiting = State.mode === 'online' && !P2P.peers.size;
     for (const color of ['w', 'b']) {
       const bar = barFor(color);
-      const turn = !State.over && pos.turn === color;
+      const turn = !State.over && !waiting && pos.turn === color;
       const check = turn && inCheck(pos, color);
       bar.classList.toggle('is-turn', turn);
       bar.classList.toggle('is-check', check);
@@ -334,7 +334,7 @@
 
   function drawChrome() {
     app.dataset.mode = State.mode;
-    app.dataset.stepped = State.history.length && !State.over && State.cursor < 0 && $('settings').hidden ? '1' : '0';
+    app.dataset.stepped = filming || (State.history.length && !State.over && State.cursor < 0 && $('settings').hidden) ? '1' : '0';
     app.classList.toggle('is-review', State.cursor >= 0);
     $('btn-live').hidden = State.cursor < 0;
     all('#modes [data-mode]').forEach((b) => press(b, b.dataset.mode === State.mode));
@@ -348,7 +348,7 @@
     $('btn-rematch').firstElementChild.textContent = !guest ? T.rematch : P2P.asked ? T.rematch_sent : T.ask_rematch;
     $('btn-rematch').disabled = State.mode === 'online' && (!P2P.peers.size || !!P2P.asked);
     act('undo').disabled = !State.history.length || State.mode === 'online';
-    act('hint').disabled = !!State.over;
+    act('hint').disabled = !!State.over || (State.mode === 'online' && !P2P.peers.size);
     act('resign').disabled = !State.history.length || !!State.over;
   }
 
@@ -461,7 +461,7 @@
   }
 
   function requestHint() {
-    if (State.over || engineTurn()) return;
+    if (act('hint').disabled || engineTurn()) return;
     if (State.cursor >= 0) review(State.history.length);
     ask('hint');
   }
@@ -1309,7 +1309,7 @@
       if (k === 'Escape' && !NATIVE_HELP) { e.preventDefault(); openHelp(false); }
       return;
     }
-    if (document.querySelector(':popover-open')) return;
+    if (NATIVE_HELP && document.querySelector(':popover-open')) return;
     if (k === 'Escape') { if (goBack()) e.preventDefault(); return; }
     const dir = ARROWS[k];
     if (State.promo) {
@@ -1444,10 +1444,28 @@
     return { ok: !wrong.length && !fxLayer.children.length && pieces.children.length === pos.b.filter((p) => p !== ' ').length, wrong, canvases: fxLayer.children.length, busy: State.busy, fen: toFEN(pos), mode: State.mode, plies: State.history.length, over: State.over };
   }
 
+  async function film() {
+    const hold = (ms) => new Promise((r) => setTimeout(r, ms));
+    app.inert = true;
+    Fx.setSlow(Math.min(10, Math.max(1, Number(params.get('slow')) || 1)));
+    for (const [i, scene] of REPLAY.entries()) {
+      app.dataset.replay = i + 1;
+      freshBoard();
+      State.pos = clonePos(scene.pos);
+      layPieces(State.pos);
+      render();
+      await hold(700);
+      play(scene);
+      await running;
+      await hold(1200);
+    }
+    app.dataset.replay = 'done';
+  }
+
   function boot() {
-    const saved = loadSaved();
+    const saved = filming ? null : loadSaved();
     if (saved) Object.assign(State, saved);
-    State.mode = initialMode(saved);
+    State.mode = filming ? 'hotseat' : initialMode(saved);
     State.over = gameStatus(State.pos, State.history) || State.over;
     State.focusSq = homeSquare();
     if (window.MentriaGamepad && window.MentriaGamepad.isConnected()) State.inputMethod = 'gamepad';
@@ -1463,6 +1481,7 @@
     if (params.get('qa') === '1') window.__chessCheck = check;
     Fx.warm(pieces, squareSize());
     drawRoom();
+    if (filming) { film(); return; }
     const code = cleanCode(params.get('room'));
     if (code.length >= 6) {
       history.replaceState(null, '', location.pathname);

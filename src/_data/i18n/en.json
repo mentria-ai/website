@@ -2623,7 +2623,7 @@
       "help_pause": "Pause and resume",
       "help_aim": "The closer to the end of the arc you hit the ball, the wider it leaves.",
       "help_bricks": "Amber bricks take two or three hits. Break several bricks before the ball comes back to the arc and each one scores more.",
-      "help_powers": "Bricks with a sign on them drop it when they break. Catch it for a wider arc or an extra ball.",
+      "help_powers": "Bricks with a sign on them drop it when they break. Catch it for a wider arc or an extra ball. Clearing a level gives back one lost life.",
       "a11y_lost": "Ball lost. Lives left: {n}.",
       "a11y_over": "Game over. Score {n}.",
       "a11y_paused": "Game paused",

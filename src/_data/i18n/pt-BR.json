@@ -2623,7 +2623,7 @@
       "help_pause": "Pausar e continuar",
       "help_aim": "Quanto mais perto da ponta do arco você rebate a bola, mais aberta ela sai.",
       "help_bricks": "Os blocos âmbar aguentam dois ou três golpes. Quebre vários antes de a bola voltar ao arco e cada um vale mais pontos.",
-      "help_powers": "Os blocos com um sinal o soltam ao quebrar. Pegue-o para ganhar um arco mais largo ou uma bola extra.",
+      "help_powers": "Os blocos com um sinal o soltam ao quebrar. Pegue-o para ganhar um arco mais largo ou uma bola extra. Ao completar um nível, você recupera uma vida perdida.",
       "a11y_lost": "Bola perdida. Vidas restantes: {n}.",
       "a11y_over": "Fim de jogo. Pontos: {n}.",
       "a11y_paused": "Jogo pausado",

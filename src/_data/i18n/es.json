@@ -2623,7 +2623,7 @@
       "help_pause": "Pausar y reanudar",
       "help_aim": "Cuanto más cerca del extremo del arco golpeas la bola, más abierta sale.",
       "help_bricks": "Los ladrillos ámbar aguantan dos o tres golpes. Rompe varios antes de que la bola vuelva al arco y cada uno valdrá más puntos.",
-      "help_powers": "Los ladrillos con un signo lo sueltan al romperse. Atrápalo para tener un arco más ancho o una bola más.",
+      "help_powers": "Los ladrillos con un signo lo sueltan al romperse. Atrápalo para tener un arco más ancho o una bola más. Al completar un nivel recuperas una vida perdida.",
       "a11y_lost": "Bola perdida. Vidas restantes: {n}.",
       "a11y_over": "Fin de la partida. Puntos: {n}.",
       "a11y_paused": "Partida en pausa",

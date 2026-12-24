@@ -478,7 +478,10 @@
         b.from = { r: Math.hypot(b.x, b.y), a: Math.atan2(b.y, b.x) };
         b.way = Math.sign(b.x * b.dy - b.y * b.dx) || 1;
       }
+      const { lives } = this;
+      this.lives = Math.min(RULE.lives, lives + 1);
       this.enter('clear');
+      if (this.lives > lives) this.say('lives', { lives: this.lives });
       this.say('clear', { level: this.level, bonus: RULE.clear * this.level, at });
       this.say('score', { score: this.score });
     }

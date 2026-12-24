@@ -2623,7 +2623,7 @@
       "help_pause": "Mettre en pause et reprendre",
       "help_aim": "Plus vous touchez la balle près du bout de l'arc, plus elle repart de côté.",
       "help_bricks": "Les briques ambrées résistent à deux ou trois coups. Cassez-en plusieurs avant que la balle revienne sur l'arc et chacune rapporte plus.",
-      "help_powers": "Les briques marquées d'un signe le lâchent en cassant. Attrapez-le pour un arc plus large ou une balle de plus.",
+      "help_powers": "Les briques marquées d'un signe le lâchent en cassant. Attrapez-le pour un arc plus large ou une balle de plus. Terminer un niveau rend une vie perdue.",
       "a11y_lost": "Balle perdue. Vies restantes : {n}.",
       "a11y_over": "Partie terminée. Score : {n}.",
       "a11y_paused": "Partie en pause",

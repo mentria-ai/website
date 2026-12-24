@@ -11,7 +11,7 @@ html.feed-layout body { overflow: hidden; min-height: 0; padding-bottom: 0; }
   font-family: var(--font-mono, 'JetBrains Mono', monospace);
   overflow: hidden;
   -webkit-tap-highlight-color: transparent;
-  touch-action: none;
+  touch-action: pinch-zoom;
   isolation: isolate;
 }
 

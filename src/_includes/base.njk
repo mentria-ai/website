@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta http-equiv="origin-trial" content="AhW29Mu4bgkzFaOT8BD61L4X8HH8zyOvcueQq+qrioWdUNDxrwGwf8NM7M3WLU09PnMq7DeJJcD5PG+TPy8pPwgAAABKeyJvcmlnaW4iOiJodHRwczovL21lbnRyaWEuYWk6NDQzIiwiZmVhdHVyZSI6IldlYk1DUCIsImV4cGlyeSI6MTgwNjM2NDgwMH0=">
     {% include "site/csp.njk" %}
+    <script>if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.querySelector('meta[name="viewport"]').content += ', maximum-scale=1';</script>
     {%- if usesThree %}
     {% include "site/importmap.njk" %}
     {%- endif %}
@@ -291,7 +292,7 @@
     {%- endif %}
 </head>
 {%- set mediaPages = ["ai-chat", "annotate-image", "color-picker", "comms", "exif", "extension", "extensions-run", "files", "gallery", "image-compressor", "learn", "music-player", "pdf", "qr-scanner", "radio", "totp", "video-player", "wingline"] %}
-<body class="scanlines{% if clearView or feedLayout or page.fileSlug in mediaPages %} clear-view{% endif %}">
+<body class="scanlines{% if clearView or feedLayout or page.fileSlug in mediaPages %} clear-view{% endif %}{% for tool in tools %}{% if tool.category == "Game" and tool.slug == page.fileSlug %} is-game{% endif %}{% endfor %}">
     <script src="/assets/js/mentria-store.js?v={{ buildHash }}"></script>
     <script src="/assets/js/mentria-caps.js?v={{ buildHash }}"></script>
     <script src="/assets/js/mentria-ui.js?v={{ buildHash }}"></script>

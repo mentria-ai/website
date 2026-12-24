@@ -241,7 +241,9 @@
 
   /* ── Touch swipes (up = expand, down = exit, l/r = nav) ── */
   let tStart = null;
+  const zoomedIn = () => !!window.visualViewport && window.visualViewport.scale > 1.05;
   root.addEventListener('touchstart', (e) => {
+    if (e.touches.length > 1 || zoomedIn()) { tStart = null; return; }
     if (e.target.closest('.deck__eq')) return;
     if (e.target.closest('.deck__body') && isExpanded()) return;
     const t = e.touches[0];

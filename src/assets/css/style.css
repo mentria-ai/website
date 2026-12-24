@@ -185,6 +185,7 @@ html:lang(ja) :is(h1, h2, h3, h4, .hero p, [class*="__title"], [class*="__name"]
 
 *, *::before, *::after { box-sizing: border-box; }
 button, input, select, textarea { font-family: inherit; }
+:where(a, button, input, select, textarea, label, summary, [role="button"], [role="tab"], [role="option"]) { touch-action: manipulation; }
 code, kbd, samp, pre { font-family: var(--font-mono); }
 
 html {

@@ -2,8 +2,9 @@
 {% set siteLocale = (lang or "en") | findLocale %}{% set siteCode = (siteLocale.code | lower) if siteLocale else "en" %}<html lang="{{ lang or 'en' }}" class="ext-app" data-release="{{ releaseTag }}" data-site-code="{{ siteCode }}"{% if unlockTool %} data-unlock-tool{% endif %}>
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     {% include "site/csp.njk" %}
+    <script>if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.querySelector('meta[name="viewport"]').content += ', maximum-scale=1';</script>
     {%- if usesThree %}
     {% include "site/importmap.njk" %}
     {%- endif %}

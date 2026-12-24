@@ -508,8 +508,10 @@
       else if (e.key === 'ArrowDown') { e.preventDefault(); if (isExpanded()) collapseCurrent(); else exit(); }
       else if (e.key === 'Escape') { e.preventDefault(); if (isExpanded()) collapseCurrent(); else exit(); }
     });
-    var sx = 0, sy = 0, st = 0, scrolls = false, sideways = false;
+    var sx = 0, sy = 0, st = 0, scrolls = false, sideways = false, pinched = false;
+    function zoomedIn() { return !!window.visualViewport && window.visualViewport.scale > 1.05; }
     root.addEventListener('touchstart', function (e) {
+      pinched = e.touches.length > 1 || zoomedIn();
       var tch = e.touches[0]; sx = tch.clientX; sy = tch.clientY; st = Date.now();
       var c = e.target.closest ? e.target : null;
       var b = c && c.closest('.pack-body');
@@ -517,6 +519,7 @@
       sideways = eqScrolls(c);
     }, { passive: true });
     root.addEventListener('touchend', function (e) {
+      if (pinched || zoomedIn()) return;
       var tch = e.changedTouches[0];
       var dx = tch.clientX - sx, dy = tch.clientY - sy;
       var ax = Math.abs(dx), ay = Math.abs(dy);

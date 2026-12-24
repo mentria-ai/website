@@ -108,8 +108,9 @@
     };
   }
 
+  const bestKey = (level) => (level === 'easy' ? 'sudoku_best_easy' : `sudoku_best_graded_${level}`);
   function bestRead(storeGet, lsGet, lsRemove, storeSet, level) {
-    const key = `sudoku_best_${level}`;
+    const key = bestKey(level);
     const old = `mentria_${key}`;
     const known = storeGet ? storeGet(key) : null;
     const kept = known === null || known === undefined || known === '' || !Number.isFinite(Number(known)) ? null : Number(known);
@@ -135,5 +136,5 @@
     return next < 0 || next > 8 ? 9 : next;
   }
 
-  window.SudokuModel = { LEVELS, SHOWS, HINTS, LIMIT, ALL, rowOf, colOf, boxOf, gap, units, unitsOf, peers, create, copy, put, marks, finished, full, solved, counts, hintSpot, beaten, encodeSave, decodeSave, bestRead, fmtTime, padStep };
+  window.SudokuModel = { LEVELS, SHOWS, HINTS, LIMIT, ALL, rowOf, colOf, boxOf, gap, units, unitsOf, peers, create, copy, put, marks, finished, full, solved, counts, hintSpot, beaten, encodeSave, decodeSave, bestKey, bestRead, fmtTime, padStep };
 })();

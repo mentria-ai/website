@@ -272,7 +272,7 @@
     const seconds = Math.floor(S.spent);
     const record = filming ? null : best(S.level);
     const fresh = !filming && !S.free && (record === null || seconds < record);
-    if (fresh) storeSet('games', `sudoku_best_${S.level}`, seconds);
+    if (fresh) storeSet('games', Model.bestKey(S.level), seconds);
     storeRemove('games', 'sudoku');
     S.result = { seconds, record: fresh ? seconds : record, fresh };
     const { epoch } = S;

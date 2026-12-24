@@ -608,10 +608,10 @@
     },
     "radio": {
       "title": "Radio infinie",
-      "lede": "Musique cinématographique épique générée par IA, en streaming infini. Apprend vos goûts sur votre appareil, et votre écoute reste privée.",
-      "tldr": "Musique cinématographique infinie générée par IA, en streaming direct dans votre navigateur. Les pistes proviennent d'un catalogue public et sont lues via l'élément audio HTML5 natif du navigateur (avec un fondu enchaîné entre deux lecteurs) ; votre historique d'écoute et vos « j'aime » restent sur l'appareil dans IndexedDB pour apprendre vos goûts localement avec le temps. Pas de compte, et pas de personnalisation côté serveur.",
-      "seo_title": "Radio infinie : musique IA qui ne s’arrête jamais",
-      "seo_description": "Musique cinématographique générée par IA, diffusée sans fin ni coupure. La radio apprend vos goûts sur votre appareil, et votre historique d’écoute reste privé."
+      "lede": "De la musique gratuite d’artistes indépendants, en continu et sans fin, avec quelques titres de Mentria créés avec l’IA. La radio apprend vos goûts sur votre appareil, et votre écoute reste privée.",
+      "tldr": "De la musique gratuite sans fin dans votre navigateur : chiptune, électronique, downtempo, techno, house et plus encore. La plupart des titres viennent d’artistes indépendants qui les partagent sous licences ouvertes Creative Commons, et quelques-uns sont créés par Mentria avec l’IA. Chaque titre affiche son artiste, sa licence et un lien vers l’original. La musique vient d’un catalogue public, convertie pour le streaming, et vos titres aimés comme votre historique restent dans ce navigateur, où la radio s’en sert pour apprendre vos goûts. Aucun compte nécessaire.",
+      "seo_title": "Radio infinie : musique gratuite d’artistes indépendants",
+      "seo_description": "Radio en ligne gratuite et sans fin : chiptune, électronique, downtempo et house d’artistes indépendants sous licences ouvertes. Sans compte, elle apprend vos goûts."
     },
     "tetris": {
       "title": "Tetris",

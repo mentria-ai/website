@@ -622,10 +622,10 @@
     },
     "radio": {
       "title": "Infinite Radio",
-      "lede": "AI-generated epic cinematic music, streaming infinitely. Learns your taste on your device, and your listening stays private.",
-      "tldr": "Infinite AI-generated cinematic music streaming in your browser. Tracks come from a public catalog and play through the browser's native HTML5 audio element (crossfaded between two players); your listening history and likes stay on-device in IndexedDB to learn your taste locally over time. No accounts and no server-side personalization.",
-      "seo_title": "Infinite Radio: AI Music That Never Ends",
-      "seo_description": "Endless AI-generated cinematic music that streams without a break. It learns your taste on your device as you listen, and your listening history stays private."
+      "lede": "Free music from independent artists, playing without end, with a few AI-made tracks from Mentria in the mix. It learns your taste on your device, and your listening stays private.",
+      "tldr": "Endless free music in your browser: chiptune, electronic, downtempo, techno, house and more. Most tracks are by independent artists who share them under open Creative Commons licences, and a few are made by Mentria with AI. Every track shows its artist, its licence and a link to the original. The music streams from a public catalog, converted for streaming, while your likes and listening history stay in this browser, where the radio uses them to learn your taste. No account needed.",
+      "seo_title": "Infinite Radio: Free Music from Independent Artists",
+      "seo_description": "Free online radio that never ends: chiptune, electronic, downtempo and house from independent artists under open licences. No account, and it learns your taste."
     },
     "tetris": {
       "title": "Tetris",

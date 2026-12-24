@@ -608,10 +608,10 @@
     },
     "radio": {
       "title": "Rádio infinita",
-      "lede": "Música cinematográfica épica gerada por IA, transmitindo infinitamente. Aprende seu gosto no seu dispositivo, e o que você ouve continua privado.",
-      "tldr": "Música cinematográfica infinita gerada por IA, em streaming direto no seu navegador. Faixas vêm de um catálogo público e tocam pelo elemento de áudio HTML5 nativo do navegador (com crossfade entre dois reprodutores); seu histórico de escuta e curtidas ficam no dispositivo no IndexedDB para aprender seu gosto localmente ao longo do tempo. Sem contas e sem personalização do lado do servidor.",
-      "seo_title": "Rádio infinita: música de IA que nunca acaba",
-      "seo_description": "Música cinematográfica infinita gerada por IA, sem pausa. Ela aprende seu gosto no aparelho enquanto você ouve, e seu histórico de escuta continua privado."
+      "lede": "Música grátis de artistas independentes, tocando sem parar, com algumas faixas da Mentria feitas com IA. Aprende seu gosto no seu dispositivo, e o que você ouve continua privado.",
+      "tldr": "Música grátis sem fim no seu navegador: chiptune, eletrônica, downtempo, techno, house e mais. A maioria das faixas é de artistas independentes que as compartilham com licenças abertas Creative Commons, e algumas são feitas pela Mentria com IA. Cada faixa mostra o artista, a licença e um link para o original. A música vem de um catálogo público, convertida para streaming, e suas curtidas e seu histórico ficam neste navegador, onde a rádio os usa para aprender seu gosto. Não precisa de conta.",
+      "seo_title": "Rádio infinita: música grátis de artistas independentes",
+      "seo_description": "Rádio online grátis que nunca acaba: chiptune, eletrônica, downtempo e house de artistas independentes com licenças abertas. Sem conta, e aprende o seu gosto."
     },
     "tetris": {
       "title": "Tetris",

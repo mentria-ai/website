@@ -234,27 +234,38 @@ export async function composePages({ open, lib, sources, entries }) {
   const raw = await sources[main].doc.extractPages(infos);
   if (!raw) return { bytes: await copied({ lib, sources, entries }, details), lost: fields };
 
-  const made = await open(raw);
-  let bytes = raw;
   const turns = new Map();
+  let locked = false;
+  const made = await open(raw);
   try {
     if (made.numPages !== entries.length) throw broken();
     fields -= await countFields(made);
-    const locked = (await made.getMetadata()).info.EncryptFilterName;
+    locked = !!(await made.getMetadata()).info.EncryptFilterName;
     for (let k = 0; k < entries.length; k++) {
       if (!entries[k].rot) continue;
       const page = await made.getPage(k + 1);
       turns.set(k, { num: page.ref.num, angle: (page.rotate + entries[k].rot) % 360 });
     }
-    if (locked) bytes = amend(raw, new Map([...turns.values()].map((t) => [t.num, t.angle])));
-    else {
-      const L = await lib();
-      const doc = await L.PDFDocument.load(raw, { updateMetadata: false, parseSpeed: 1500 });
-      const pages = doc.getPages();
-      for (const [k, t] of turns) pages[k].setRotation(L.degrees(t.angle));
-      keepDetails(doc, L, details);
-      bytes = await doc.save({ objectsPerTick: 1500 });
-    }
   } finally { await shut(made); }
+
+  const update = () => {
+    try { return amend(raw, new Map([...turns.values()].map((t) => [t.num, t.angle]))); }
+    catch (e) { if (turns.size) throw locked ? cant() : e; return raw; }
+  };
+  const rebuild = async () => {
+    const L = await lib();
+    const doc = await L.PDFDocument.load(raw, { updateMetadata: false, parseSpeed: 1500 });
+    const pages = doc.getPages();
+    for (const [k, t] of turns) pages[k].setRotation(L.degrees(t.angle));
+    keepDetails(doc, L, details);
+    return doc.save({ objectsPerTick: 1500 });
+  };
+  const bytes = locked ? update() : await rebuild().catch(update);
+
+  const last = await open(bytes);
+  try {
+    if (last.numPages !== entries.length) throw broken();
+    for (const [k, t] of turns) if ((await last.getPage(k + 1)).rotate !== t.angle) throw broken();
+  } finally { await shut(last); }
   return { bytes, lost: Math.max(0, fields) };
 }

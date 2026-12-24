@@ -1833,7 +1833,9 @@
       "number": "Chiffre",
       "note": "Note",
       "hint": "Indice {n}",
-      "hint_label": "Indice {n} restants",
+      "hint_label": "Indice, {n} restants",
+      "hint_label_one": "Indice, {n} restant",
+      "hint_label_none": "Indice, il n'en reste aucun",
       "check": "Vérifier",
       "new_short": "Nouveau",
       "new_label": "Nouveau sudoku",
@@ -1855,6 +1857,7 @@
       "say_wrong_two": "Ce n'est pas ça. Encore une et c'est la limite.",
       "say_wrong_many": "Ce n'est pas ça. {n} erreurs pour l'instant.",
       "say_hint": "Indice placé. Il en reste {n}.",
+      "say_hint_one": "Indice placé. Il en reste {n}.",
       "say_hint_last": "Indice placé. C'était le dernier.",
       "say_no_hints": "Plus d'indice pour cette grille.",
       "say_check_none": "Aucune erreur pour l'instant.",
@@ -1923,6 +1926,7 @@
       "a11y_pad_open": "Chiffres ouverts.",
       "a11y_pad_closed": "Chiffres fermés.",
       "pad_key_aria": "{n}, encore {left}",
+      "pad_key_aria_one": "{n}, encore {left}",
       "pad_key_done": "{n}, tous placés"
     },
     "ludo": {

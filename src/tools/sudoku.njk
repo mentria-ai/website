@@ -132,7 +132,7 @@ localeReload: true
       <button type="button" data-mode="number" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 8.5 12.5 6v12M9.5 18h6"/></svg><span>{{ "tool.sudoku.number" | t }}</span></button>
       <button type="button" data-mode="note" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 19 1-4L15.5 5.5l3 3L9 18zM13.5 7.5l3 3"/></svg><span>{{ "tool.sudoku.note" | t }}</span></button>
     </div>
-    <button type="button" class="sk-act" id="btn-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.5c0-2-3-3.2-3-6.5a5.5 5.5 0 0 1 11 0c0 3.3-3 4.5-3 6.5zM10 19.5h4"/></svg><span id="hint-name"></span></button>
+    <button type="button" class="sk-act" id="btn-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.5c0-2-3-3.2-3-6.5a5.5 5.5 0 0 1 11 0c0 3.3-3 4.5-3 6.5zM10 19.5h4"/></svg><span id="hint-name" aria-hidden="true"></span><span class="sr-only" id="hint-left"></span></button>
     <button type="button" class="sk-act" id="btn-check" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>{{ "tool.sudoku.check" | t }}</span></button>
     <button type="button" class="sk-act" id="btn-new" aria-label="{{ 'tool.sudoku.new_label' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>{{ "tool.sudoku.new_short" | t }}</span></button>
   </div>
@@ -438,6 +438,8 @@ html.is-fullscreen-tool .sk-app { flex: none; width: 100%; margin-block: auto; }
     resume: {{ ("tool.sudoku.resume" | t) | dump | safe }},
     hint: {{ ("tool.sudoku.hint" | t) | dump | safe }},
     hint_label: {{ ("tool.sudoku.hint_label" | t) | dump | safe }},
+    hint_label_one: {{ ("tool.sudoku.hint_label_one" | t) | dump | safe }},
+    hint_label_none: {{ ("tool.sudoku.hint_label_none" | t) | dump | safe }},
     idle_touch: {{ ("tool.sudoku.idle_touch" | t) | dump | safe }},
     idle_mouse: {{ ("tool.sudoku.idle_mouse" | t) | dump | safe }},
     idle_keys: {{ ("tool.sudoku.idle_keys" | t) | dump | safe }},
@@ -450,6 +452,7 @@ html.is-fullscreen-tool .sk-app { flex: none; width: 100%; margin-block: auto; }
     say_wrong_two: {{ ("tool.sudoku.say_wrong_two" | t) | dump | safe }},
     say_wrong_many: {{ ("tool.sudoku.say_wrong_many" | t) | dump | safe }},
     say_hint: {{ ("tool.sudoku.say_hint" | t) | dump | safe }},
+    say_hint_one: {{ ("tool.sudoku.say_hint_one" | t) | dump | safe }},
     say_hint_last: {{ ("tool.sudoku.say_hint_last" | t) | dump | safe }},
     say_no_hints: {{ ("tool.sudoku.say_no_hints" | t) | dump | safe }},
     say_check_none: {{ ("tool.sudoku.say_check_none" | t) | dump | safe }},
@@ -487,6 +490,7 @@ html.is-fullscreen-tool .sk-app { flex: none; width: 100%; margin-block: auto; }
     a11y_pad_open: {{ ("tool.sudoku.a11y_pad_open" | t) | dump | safe }},
     a11y_pad_closed: {{ ("tool.sudoku.a11y_pad_closed" | t) | dump | safe }},
     pad_key_aria: {{ ("tool.sudoku.pad_key_aria" | t) | dump | safe }},
+    pad_key_aria_one: {{ ("tool.sudoku.pad_key_aria_one" | t) | dump | safe }},
     pad_key_done: {{ ("tool.sudoku.pad_key_done" | t) | dump | safe }}
   };
 </script>

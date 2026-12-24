@@ -1833,7 +1833,9 @@
       "number": "Número",
       "note": "Nota",
       "hint": "Pista {n}",
-      "hint_label": "Pista {n} restantes",
+      "hint_label": "Pista, {n} disponibles",
+      "hint_label_one": "Pista, {n} disponible",
+      "hint_label_none": "Pista, no queda ninguna",
       "check": "Revisar",
       "new_short": "Nuevo",
       "new_label": "Nuevo sudoku",
@@ -1855,6 +1857,7 @@
       "say_wrong_two": "No es correcto. Con uno más llegas al límite.",
       "say_wrong_many": "No es correcto. Llevas {n} errores.",
       "say_hint": "Pista colocada. Te quedan {n}.",
+      "say_hint_one": "Pista colocada. Te queda {n}.",
       "say_hint_last": "Pista colocada. Era la última.",
       "say_no_hints": "No quedan pistas para este sudoku.",
       "say_check_none": "Ningún error por ahora.",
@@ -1923,6 +1926,7 @@
       "a11y_pad_open": "Números abiertos.",
       "a11y_pad_closed": "Números cerrados.",
       "pad_key_aria": "{n}, quedan {left}",
+      "pad_key_aria_one": "{n}, queda {left}",
       "pad_key_done": "{n}, todos colocados"
     },
     "ludo": {

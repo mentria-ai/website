@@ -1833,7 +1833,9 @@
       "number": "Number",
       "note": "Note",
       "hint": "Hint {n}",
-      "hint_label": "Hint {n} left",
+      "hint_label": "Hint, {n} left",
+      "hint_label_one": "Hint, {n} left",
+      "hint_label_none": "Hint, none left",
       "check": "Check",
       "new_short": "New",
       "new_label": "New puzzle",
@@ -1855,6 +1857,7 @@
       "say_wrong_two": "That is not right. One more reaches the limit.",
       "say_wrong_many": "That is not right. {n} mistakes so far.",
       "say_hint": "Hint placed. {n} left.",
+      "say_hint_one": "Hint placed. {n} left.",
       "say_hint_last": "Hint placed. That was the last one.",
       "say_no_hints": "No hints left for this puzzle.",
       "say_check_none": "No mistakes so far.",
@@ -1923,6 +1926,7 @@
       "a11y_pad_open": "Numbers open.",
       "a11y_pad_closed": "Numbers closed.",
       "pad_key_aria": "{n}, {left} left",
+      "pad_key_aria_one": "{n}, {left} left",
       "pad_key_done": "{n}, all placed"
     },
     "ludo": {

@@ -1833,7 +1833,9 @@
       "number": "数字",
       "note": "メモ",
       "hint": "ヒント {n}",
-      "hint_label": "ヒント {n} 回まで",
+      "hint_label": "ヒント、残り{n}回",
+      "hint_label_one": "ヒント、残り{n}回",
+      "hint_label_none": "ヒント、残りなし",
       "check": "確認",
       "new_short": "新規",
       "new_label": "新規の問題を始める",
@@ -1855,6 +1857,7 @@
       "say_wrong_two": "違います。あと1回で上限です。",
       "say_wrong_many": "違います。ミスは{n}回です。",
       "say_hint": "ヒントを入れました。残り{n}回。",
+      "say_hint_one": "ヒントを入れました。残り{n}回。",
       "say_hint_last": "ヒントを入れました。これで最後です。",
       "say_no_hints": "この問題のヒントは残っていません。",
       "say_check_none": "今のところミスはありません。",
@@ -1923,6 +1926,7 @@
       "a11y_pad_open": "数字を開きました。",
       "a11y_pad_closed": "数字を閉じました。",
       "pad_key_aria": "{n}、残り{left}",
+      "pad_key_aria_one": "{n}、残り{left}",
       "pad_key_done": "{n}、すべて配置済み"
     },
     "ludo": {

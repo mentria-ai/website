@@ -36,6 +36,9 @@
 
   const fill = (text, values) => Object.entries(values).reduce((s, [k, v]) => s.split(`{${k}}`).join(v), text);
 
+  const rules = new Intl.PluralRules(root.lang || 'en');
+  const plural = (key, n, values) => fill(n && rules.select(n) === 'one' ? T[`${key}_one`] : T[key], values);
+
   function storeGet(ns, key) {
     if (window.MentriaStore) return window.MentriaStore.get(ns, key);
     try { return JSON.parse(localStorage.getItem(`mentria_${key}`)); } catch (e) { return null; }
@@ -133,7 +136,7 @@
     write('miss-count', live ? String(S.lost) : '–');
     write('miss-text', marked ? fill(T.mistakes_of, { n: S.lost, max: LIMIT }) : live ? String(S.lost) : T.mistakes_off);
     write('hint-name', fill(T.hint, { n: S.hints }));
-    $('btn-hint').setAttribute('aria-label', fill(T.hint_label, { n: S.hints }));
+    write('hint-left', S.hints ? plural('hint_label', S.hints, { n: S.hints }) : T.hint_label_none);
     $('btn-hint').disabled = !S.hints || over || S.paused;
     $('btn-undo').disabled = !S.undo.length || over || S.paused;
     $('btn-check').hidden = S.show !== 'check';
@@ -154,7 +157,7 @@
       if (!d) return;
       const left = Math.max(0, 9 - counts[d]);
       key.querySelector('small').textContent = left || '';
-      key.lastElementChild.textContent = fill(left ? T.pad_key_aria : T.pad_key_done, { n: d, left });
+      key.lastElementChild.textContent = left ? plural('pad_key_aria', left, { n: d, left }) : fill(T.pad_key_done, { n: d });
       key.classList.toggle('is-done', !left);
       key.classList.toggle('is-same', d === same);
     });
@@ -461,7 +464,7 @@
     if (Model.solved(g)) win(i);
     else {
       good(i, 0, 640);
-      if (!Model.full(g)) say(S.hints ? fill(T.say_hint, { n: S.hints }) : T.say_hint_last);
+      if (!Model.full(g)) say(S.hints ? plural('say_hint', S.hints, { n: S.hints }) : T.say_hint_last);
     }
     settle();
   }

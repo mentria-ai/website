@@ -326,6 +326,7 @@
     after(false);
     card.hidden = false;
     Fx.rise(card);
+    card.scrollIntoView({ block: 'nearest' });
     if (!blocked() && !helpOpen() && !filming) $(won ? 'card-new' : 'card-go').focus({ preventScroll: true });
   }
   function hideCard() {

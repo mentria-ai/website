@@ -848,27 +848,114 @@
     return false;
   }
 
-  function searchScore(terms, name, text) {
-    var i;
-    for (i = 0; i < terms.length; i++) if (!searchHit(name, terms[i]) && !searchHit(text, terms[i])) return 0;
-    for (i = 0; i < terms.length; i++) if (!searchHit(name, terms[i])) return 1;
-    return name.indexOf(terms[0]) === 0 ? 3 : 2;
+  function searchScore(terms, name, text, words) {
+    var inName = true, inWords = true;
+    for (var i = 0; i < terms.length; i++) {
+      var n = searchHit(name, terms[i]), w = n || searchHit(words, terms[i]);
+      if (!w && !searchHit(text, terms[i])) return 0;
+      if (!n) inName = false;
+      if (!w) inWords = false;
+    }
+    if (inName) return name.indexOf(terms[0]) === 0 ? 4 : 3;
+    return inWords ? 2 : 1;
+  }
+
+  function searchTokens(v) {
+    return v.split(SEARCH_SPLIT).filter(Boolean);
+  }
+
+  function searchTerms(q) {
+    var terms = searchTokens(q);
+    return terms.length ? terms : [q];
+  }
+
+  function editsWithin(a, b, limit) {
+    if (Math.abs(a.length - b.length) > limit) return false;
+    var before = [], prev = [], row, i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      row = [i];
+      var least = i;
+      for (j = 1; j <= b.length; j++) {
+        var same = a.charAt(i - 1) === b.charAt(j - 1);
+        row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (same ? 0 : 1));
+        if (i > 1 && j > 1 && a.charAt(i - 1) === b.charAt(j - 2) && a.charAt(i - 2) === b.charAt(j - 1)) row[j] = Math.min(row[j], before[j - 2] + 1);
+        if (row[j] < least) least = row[j];
+      }
+      if (least > limit) return false;
+      before = prev;
+      prev = row;
+    }
+    return prev[b.length] <= limit;
+  }
+
+  function searchNear(term, tokens) {
+    var limit = SEARCH_CJK.test(term) || term.length < 5 ? 0 : (term.length < 8 ? 1 : 2);
+    return tokens.some(function (token) {
+      if (token.indexOf(term) === 0) return true;
+      if (!limit) return false;
+      return editsWithin(term, token, limit) || (term.length > 5 && token.length > term.length && editsWithin(term, token.slice(0, term.length), limit));
+    });
+  }
+
+  function searchGuess(terms, name, words) {
+    var inName = true;
+    for (var i = 0; i < terms.length; i++) {
+      if (searchNear(terms[i], name)) continue;
+      if (!searchNear(terms[i], words)) return 0;
+      inName = false;
+    }
+    return inName ? 2 : 1;
   }
 
   function searchRank(query, items) {
     var lowered = searchLower(query).trim();
     var folded = searchFold(query).trim();
     if (!folded) return null;
+    var hit = function (scores) { return scores.some(function (n) { return n > 0; }); };
     var run = function (prep, q) {
-      var terms = q.split(SEARCH_SPLIT).filter(Boolean);
-      if (!terms.length) terms = [q];
-      return items.map(function (it) { return it ? searchScore(terms, prep(it[0]), prep(it[1])) : 0; });
+      var terms = searchTerms(q);
+      return items.map(function (it) { return it ? searchScore(terms, prep(it[0]), prep(it[1]), prep(it[2])) : 0; });
     };
+    var scores;
     if (lowered.normalize('NFD') !== folded) {
-      var exact = run(searchLower, lowered);
-      for (var i = 0; i < exact.length; i++) if (exact[i] > 0) return exact;
+      scores = run(searchLower, lowered);
+      if (hit(scores)) return scores;
     }
-    return run(searchFold, folded);
+    scores = run(searchFold, folded);
+    if (hit(scores)) return scores;
+    var terms = searchTerms(folded);
+    return items.map(function (it) { return it ? searchGuess(terms, searchTokens(searchFold(it[0])), searchTokens(searchFold(it[2]))) : 0; });
+  }
+
+  function pairsOf(v) {
+    var out = [];
+    for (var i = 0; i < v.length - 1; i++) out.push(v.substr(i, 2));
+    return out.length ? out : [v];
+  }
+
+  function likeness(a, b) {
+    var left = pairsOf(a), right = pairsOf(b), total = left.length + right.length, same = 0;
+    left.forEach(function (pair) {
+      var at = right.indexOf(pair);
+      if (at !== -1) { same++; right[at] = null; }
+    });
+    return 2 * same / total;
+  }
+
+  function searchClosest(query, items, most) {
+    var terms = searchTerms(searchFold(query).trim());
+    return items.map(function (it, i) {
+      if (!it) return { i: i, like: 0 };
+      var tokens = searchTokens(searchFold(it[0] + ' ' + (it[2] || '')));
+      var sum = 0;
+      terms.forEach(function (term) {
+        sum += tokens.reduce(function (best, token) { return Math.max(best, likeness(term, token)); }, 0);
+      });
+      return { i: i, like: sum / terms.length };
+    }).filter(function (x) { return x.like >= 0.3; })
+      .sort(function (a, b) { return b.like - a.like || a.i - b.i; })
+      .slice(0, most).map(function (x) { return x.i; });
   }
 
   function pageLang() {
@@ -924,6 +1011,7 @@
   Object.assign(window.MentriaUI, {
     success: success,
     searchRank: searchRank,
+    searchClosest: searchClosest,
     formatNumber: formatNumber,
     formatSize: formatSize,
     formatBytes: formatBytes,

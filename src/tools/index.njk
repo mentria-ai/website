@@ -52,7 +52,7 @@ localeReload: true
     <div class="tools-grid">
         {% for tool in members %}
         {% set shelf = "games" if tool.category == "Game" else ("ai" if tool.category == "AI" else "tools") %}
-        <a class="tool-tile" data-slug="{{ tool.slug }}" data-shelf="{{ shelf }}" data-search="{{ tool.summary }} {{ tool.slug }}"{% if tool.requires %} data-requires="{{ tool.requires }}"{% endif %} href="{% if tool.url %}{{ tool.url | localeUrl(lang) }}{% else %}{{ ('/tools/' + tool.slug + '/') | localeUrl(lang) }}{% endif %}">
+        <a class="tool-tile" data-slug="{{ tool.slug }}" data-shelf="{{ shelf }}" data-search="{{ tool.summary }} {{ tool.slug }}" data-kw="{{ toolWords[tool.slug] | searchWords(lang) }}"{% if tool.requires %} data-requires="{{ tool.requires }}"{% endif %} href="{% if tool.url %}{{ tool.url | localeUrl(lang) }}{% else %}{{ ('/tools/' + tool.slug + '/') | localeUrl(lang) }}{% endif %}">
             <span class="tool-tile__icon" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><use href="#tool-{{ tool.slug }}"></use></svg></span>
             <span class="tool-tile__text">
                 <span class="tool-tile__name">{{ ("tools." + tool.slug + ".title") | t }}{% if tool.added | isNew %}<span class="tool-tile__new">{{ "home.launcher.new_badge" | t }}</span>{% endif %}</span>
@@ -70,7 +70,7 @@ localeReload: true
     <h2 class="tools-group__h" id="tools-g-extensions"><a class="tools-group__link" href="{{ locale.pathPrefix }}/extensions/">{{ "tool.ext_gallery.title" | t }}</a></h2>
     <div class="tools-grid">
         {% for e in extensions %}
-        <a class="tool-tile" data-slug="ext-{{ e.id }}" data-shelf="{{ 'games' if e.schemaCategory == 'GameApplication' else 'tools' }}" data-search="{{ e.manifest.description }} {{ e.id }}" href="{{ locale.pathPrefix }}/extensions/{{ e.id }}/">
+        <a class="tool-tile" data-slug="ext-{{ e.id }}" data-shelf="{{ 'games' if e.schemaCategory == 'GameApplication' else 'tools' }}" data-search="{{ e.manifest.description }} {{ e.id }}" data-kw="{{ toolWords["ext:" + e.id] | searchWords(lang) }}" href="{{ locale.pathPrefix }}/extensions/{{ e.id }}/">
             <span class="tool-tile__icon{% if not e.iconIsImage %} tool-tile__icon--emoji{% endif %}" aria-hidden="true">{% if e.iconIsImage %}<img src="{{ e.icon }}" alt="" width="40" height="40">{% else %}{{ e.icon }}{% endif %}</span>
             <span class="tool-tile__text">
                 <span class="tool-tile__name">{{ e.name }}</span>
@@ -83,6 +83,11 @@ localeReload: true
 </section>
 {% endif %}
 <p class="tools-none" id="tools-none" role="status" hidden></p>
+<section class="tools-near" id="tools-near" aria-labelledby="tools-near-h" hidden>
+    <h2 class="tools-group__h" id="tools-near-h">{{ "tools_page.closest" | t }}</h2>
+    <div class="tools-grid" id="tools-near-grid"></div>
+    <p class="tools-near__all"><a id="tools-near-search" href="{{ '/tools/search/' | localeUrl(lang) }}"></a></p>
+</section>
 </div>
 {%- set listed = [] -%}
 {%- for g in groups -%}{%- set listed = listed.concat((toolList | groupby("group"))[g[0]] or []) -%}{%- endfor %}
@@ -140,7 +145,10 @@ localeReload: true
   .tool-tile__cat { font-family: var(--font-mono); font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--syn-purple, #a78bfa); }
   .tool-tile__sum { font-size: 0.8rem; line-height: 1.4; color: var(--term-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-clamp: 2; overflow: hidden; }
   .tools-none { margin-top: 1.5rem; font-family: var(--font-mono); color: var(--term-muted); }
-  .tools-none[hidden] { display: none; }
+  .tools-none[hidden], .tools-near[hidden] { display: none; }
+  .tools-near { margin-top: 1.25rem; }
+  .tools-near__all { margin-top: 1.25rem; }
+  .tool-tile__phone { font-size: 0.75rem; color: var(--syn-cyan); }
   @media (max-width: 560px) {
     .tools-grid { grid-template-columns: 1fr; gap: 8px; }
     .tool-tile { padding: 10px; }
@@ -158,7 +166,12 @@ localeReload: true
   var recent = document.getElementById('tools-recent');
   var recentGrid = document.getElementById('tools-recent-grid');
   var none = document.getElementById('tools-none');
+  var near = document.getElementById('tools-near');
+  var nearGrid = document.getElementById('tools-near-grid');
+  var nearSearch = document.getElementById('tools-near-search');
   var NO_MATCH = {{ ("tools_page.no_match" | t) | dump | safe }};
+  var ON_PHONE = {{ ("tools_page.on_phone" | t) | dump | safe }};
+  var SEARCH_SITE = {{ ("palette.search_site" | t) | dump | safe }};
   var valid = { all: 1, tools: 1, games: 1, ai: 1 };
   var shelf = 'all';
   var labels = {};
@@ -169,7 +182,7 @@ localeReload: true
     var nameEl = t.querySelector('.tool-tile__name');
     var name = '';
     if (nameEl) Array.prototype.forEach.call(nameEl.childNodes, function (n) { if (!(n.classList && n.classList.contains('tool-tile__new'))) name += n.textContent; });
-    return [name, [t.textContent, h ? h.textContent : '', labels[t.getAttribute('data-shelf')] || '', t.getAttribute('data-search') || ''].join(' ')];
+    return [name, [t.textContent, h ? h.textContent : '', labels[t.getAttribute('data-shelf')] || '', t.getAttribute('data-search') || ''].join(' '), t.getAttribute('data-kw') || ''];
   });
   function usable(t) {
     var need = t.getAttribute('data-requires');
@@ -189,6 +202,29 @@ localeReload: true
   }
   buildRecent();
 
+  function offerNear(raw, scores) {
+    nearGrid.textContent = '';
+    if (!raw) return;
+    var picks = tiles.map(function (t, i) { return i; }).filter(function (i) { return scores[i] > 0; }).sort(function (a, b) { return scores[b] - scores[a] || a - b; });
+    window.MentriaUI.searchClosest(raw, items, 4).forEach(function (i) { if (picks.indexOf(i) === -1) picks.push(i); });
+    picks.slice(0, 4).forEach(function (i) {
+      var c = tiles[i].cloneNode(true);
+      c.hidden = false;
+      c.style.order = '';
+      if (!usable(tiles[i])) {
+        c.removeAttribute('data-requires');
+        var note = document.createElement('span');
+        note.className = 'tool-tile__phone';
+        note.textContent = ON_PHONE;
+        c.querySelector('.tool-tile__cat').after(note);
+      }
+      nearGrid.appendChild(c);
+    });
+    document.getElementById('tools-near-h').hidden = !nearGrid.children.length;
+    nearSearch.textContent = SEARCH_SITE.split('{q}').join(raw);
+    nearSearch.search = '?q=' + encodeURIComponent(raw);
+  }
+
   function apply() {
     var UI = window.MentriaUI;
     var raw = q.value.trim();
@@ -199,19 +235,21 @@ localeReload: true
       var score = scores ? scores[i] : 1;
       var ok = usable(t) && (shelf === 'all' || t.getAttribute('data-shelf') === shelf) && score > 0;
       t.hidden = !ok;
-      t.style.order = v && ok ? String(3 - score) : '';
+      t.style.order = v && ok ? String(4 - score) : '';
       if (ok) hits++;
     });
     groups.forEach(function (g) {
       var bestScore = 0;
       tiles.forEach(function (t, i) { if (!t.hidden && g.contains(t)) bestScore = Math.max(bestScore, scores ? scores[i] : 1); });
       g.hidden = !bestScore;
-      g.style.order = v && bestScore ? String(3 - bestScore) : '';
+      g.style.order = v && bestScore ? String(4 - bestScore) : '';
     });
     Array.prototype.forEach.call(recentGrid.children, function (t) { t.hidden = !usable(t); });
     recent.hidden = !!v || shelf !== 'all' || !recentGrid.querySelector('.tool-tile:not([hidden])');
     none.hidden = !v || hits > 0;
     none.textContent = none.hidden ? '' : NO_MATCH.split('{q}').join(q.value.trim());
+    near.hidden = none.hidden;
+    offerNear(near.hidden ? '' : raw, scores);
     Array.prototype.forEach.call(filters.querySelectorAll('[data-shelf]'), function (b) {
       var on = b.getAttribute('data-shelf') === shelf;
       b.classList.toggle('is-active', on);

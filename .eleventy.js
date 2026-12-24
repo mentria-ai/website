@@ -6,6 +6,7 @@ const toolsCatalog = require("./src/_data/tools.js");
 const chapterCatalog = require("./src/_data/chapter_list.json");
 const extensionCatalog = require("./src/_data/extensions.js");
 const relatedPairs = require("./src/_data/relatedPairs.json");
+const toolWords = require("./src/_data/toolWords.json");
 const RETIRED_TOOLS = ["tetris", "breakout", "flappy"];
 
 module.exports = function(eleventyConfig) {
@@ -280,6 +281,11 @@ module.exports = function(eleventyConfig) {
     const same = toolsCatalog.filter(t => !taken.has(t.slug) && t.category === current.category);
     const rest = toolsCatalog.filter(t => !taken.has(t.slug) && t.category !== current.category && t.group === current.group);
     return picked.concat(same, rest).slice(0, 4);
+  });
+
+  eleventyConfig.addFilter("searchWords", function (words, lang) {
+    if (!words) return "";
+    return lang && lang !== DEFAULT_LANG && words[lang] ? words[lang] + ", " + words[DEFAULT_LANG] : words[DEFAULT_LANG];
   });
 
   eleventyConfig.addFilter("localeUrl", function (urlPath, lang) {
@@ -593,6 +599,7 @@ module.exports = function(eleventyConfig) {
       const dict = JSON.parse(fs.readFileSync(path.join(I18N_DIR, file), "utf8"));
       if (dict.tool) { delete dict.tool.finance; delete dict.tool.comms; delete dict.tool.scanner; }
       delete dict.guide_llm;
+      dict.tool_words = Object.fromEntries(Object.entries(toolWords).map(([slug, words]) => [slug, words[file.replace(/\.json$/, "")]]));
       fs.writeFileSync(path.join(dir, file), JSON.stringify(dict));
     }
   }

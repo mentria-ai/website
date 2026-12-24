@@ -373,6 +373,8 @@
     "search_label": "Buscar ferramentas",
     "search_placeholder": "Buscar ferramentas",
     "no_match": "Nenhuma ferramenta corresponde a “{q}”.",
+    "closest": "Ferramentas parecidas",
+    "on_phone": "Funciona no celular",
     "schema": {
       "requires_js": "Requer JavaScript",
       "requires_webgpu": "Requer WebGPU. Chrome 113+, Edge 113+, Firefox 141+, Safari 26+",

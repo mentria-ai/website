@@ -3,12 +3,12 @@
         prefix: {{ localePrefix | dump | safe }},
         tools: [
           {%- for tool in tools %}
-          { slug: {{ tool.slug | dump | safe }}, title: {{ (("tools." + tool.slug + ".title") | t) | dump | safe }}, category: {{ (("category." + tool.category) | t) | dump | safe }}{% if tool.group %}, group: {{ (("home.launcher." + (tool.group | lower)) | t) | dump | safe }}{% endif %}, keywords: {{ (("tools." + tool.slug + ".lede") | t) | dump | safe }}{% if tool.url %}, url: {{ tool.url | dump | safe }}{% endif %}{% if tool.requires %}, requires: {{ tool.requires | dump | safe }}{% endif %} }{% if not loop.last %},{% endif %}
+          { slug: {{ tool.slug | dump | safe }}, title: {{ (("tools." + tool.slug + ".title") | t) | dump | safe }}, category: {{ (("category." + tool.category) | t) | dump | safe }}{% if tool.group %}, group: {{ (("home.launcher." + (tool.group | lower)) | t) | dump | safe }}{% endif %}, keywords: [{{ (("tools." + tool.slug + ".lede") | t) | dump | safe }}, {{ toolWords[tool.slug] | searchWords(lang) | dump | safe }}]{% if tool.url %}, url: {{ tool.url | dump | safe }}{% endif %}{% if tool.requires %}, requires: {{ tool.requires | dump | safe }}{% endif %} }{% if not loop.last %},{% endif %}
           {%- endfor %}
         ],
         gallery: [
           {%- for ext in extensions %}
-          { id: {{ ext.id | dump | safe }}, title: {{ ext.name | dump | safe }}, keywords: {{ (("tool.ext_gallery.desc." + ext.id) | t) | dump | safe }}{% if ext.schemaCategory == "GameApplication" %}, group: {{ ("home.launcher.games" | t) | dump | safe }}{% endif %} }{% if not loop.last %},{% endif %}
+          { id: {{ ext.id | dump | safe }}, title: {{ ext.name | dump | safe }}, keywords: [{{ (("tool.ext_gallery.desc." + ext.id) | t) | dump | safe }}, {{ toolWords["ext:" + ext.id] | searchWords(lang) | dump | safe }}]{% if ext.schemaCategory == "GameApplication" %}, group: {{ ("home.launcher.games" | t) | dump | safe }}{% endif %} }{% if not loop.last %},{% endif %}
           {%- endfor %}
         ],
         extCmds: {

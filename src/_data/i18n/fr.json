@@ -373,6 +373,8 @@
     "search_label": "Rechercher un outil",
     "search_placeholder": "Rechercher un outil",
     "no_match": "Aucun outil ne correspond à « {q} ».",
+    "closest": "Outils proches",
+    "on_phone": "Fonctionne sur un téléphone",
     "schema": {
       "requires_js": "Nécessite JavaScript",
       "requires_webgpu": "Nécessite WebGPU. Chrome 113+, Edge 113+, Firefox 141+, Safari 26+",

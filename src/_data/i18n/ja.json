@@ -373,6 +373,8 @@
     "search_label": "ツールを検索",
     "search_placeholder": "ツールを検索",
     "no_match": "「{q}」に一致するツールはありません。",
+    "closest": "近いツール",
+    "on_phone": "スマホで使えます",
     "schema": {
       "requires_js": "JavaScriptが必要です",
       "requires_webgpu": "WebGPUが必要です。Chrome 113+、Edge 113+、Firefox 141+、Safari 26+",

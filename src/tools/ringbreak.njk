@@ -240,7 +240,7 @@ html.is-fullscreen-tool .rb-stage { height: auto; min-height: 0; }
 @media (max-width: 860px), (max-height: 500px) and (pointer: coarse) {
   .terminal-frame .terminal-frame__help { width: 32px; height: 32px; margin-right: 0.4rem; }
   html.is-fullscreen-tool body .game-page .terminal-frame--fullscreen .terminal-frame__body { padding: 0; overflow: hidden; }
-  html:not(.is-fullscreen-tool) .rb-app { height: calc(100svh - 46px); }
+  html:not(.is-fullscreen-tool) .rb-app { height: calc(100svh - 46px - var(--app-bar-h, 0px)); }
   .rb-app { grid-template: "reads" auto "stage" minmax(0, 1fr) "acts" auto / minmax(0, 1fr); }
   .rb-reads { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.5rem 0.9rem 0.45rem; border-bottom: 1px solid var(--term-border); }
   .rb-reads div { display: flex; align-items: baseline; gap: 0.45rem; }
@@ -253,12 +253,16 @@ html.is-fullscreen-tool .rb-stage { height: auto; min-height: 0; }
   .rb-stage { height: auto; min-height: 0; border-right: 0; }
   .rb-hint { grid-area: stage; position: relative; z-index: 5; align-self: end; display: grid; justify-items: center; gap: 0.6rem; padding: 0 1.25rem 1.4rem; text-align: center; pointer-events: none; }
   .rb-hint p { text-wrap: balance; }
+  .rb-app.is-tight .rb-hint { display: none; }
   .rb-acts { grid-area: acts; padding: 0.1rem 0.35rem 0.2rem; border-bottom: 0; border-top: 1px solid var(--term-border); }
   .rb-act--set { display: inline-flex; }
   .rb-set { grid-area: stage; align-self: end; z-index: 30; display: none; gap: 0.95rem; padding: 1rem 0.9rem 1.1rem; border-top: 1px solid var(--term-border-strong); background: #0c0d0e; }
   .rb-app.is-setting .rb-set { display: grid; animation: rb-rise 200ms cubic-bezier(0.18, 0.75, 0.3, 1); }
   .rb-app.is-setting .rb-hint { visibility: hidden; }
   .rb-seg button { min-height: 44px; font-size: 0.78rem; }
+}
+@media (max-width: 860px) and (min-height: 740px) {
+  html.has-dock:not(.is-fullscreen-tool) .rb-app { height: calc(100svh - 46px - var(--app-bar-h) - 4.6rem); }
 }
 @media (max-width: 860px) and (any-pointer: coarse) {
   .rb-app[data-touch="slide"] .rb-hint svg { display: block; width: 72px; height: 14px; fill: none; stroke: var(--term-subtle); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }

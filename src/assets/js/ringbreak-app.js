@@ -242,6 +242,7 @@
   function fit() {
     if (!painter.size(stage.clientWidth, stage.clientHeight, coarse.matches && !filming)) return false;
     app.style.setProperty('--cy', `${painter.cy}px`);
+    app.classList.toggle('is-tight', painter.spare < 34);
     return true;
   }
   function size() {

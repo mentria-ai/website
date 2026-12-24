@@ -985,7 +985,8 @@
     S.set('ui', 'tools_set', 1);
   }
   function follow() {
-    var moved = window.MENTRIA_MOVED || {}, olds = Object.keys(moved), usage = null, changed = false;
+    var moved = window.MENTRIA_MOVED || {}, usage = null, changed = false;
+    var olds = Object.keys(moved).filter(function (old) { return moved[old] !== old; });
     if (!S || !olds.length) return;
     function rename(from, to, value) {
       var meta = S.getMeta('ui', from);

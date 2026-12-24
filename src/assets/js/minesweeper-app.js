@@ -240,7 +240,7 @@
   }
 
   function fresh() {
-    const held = board.contains(document.activeElement) || card.contains(document.activeElement);
+    const held = [board, card, veil].some((el) => el.contains(document.activeElement));
     Fx.cancelAll();
     State.run++;
     stopClock();
@@ -418,7 +418,7 @@
 
   function setPaused(on) {
     if (!running() || on === State.paused) return;
-    const held = veil.contains(document.activeElement) || document.activeElement === document.body || board.contains(document.activeElement);
+    const held = document.activeElement === document.body || [board, veil].some((el) => el.contains(document.activeElement));
     State.paused = on;
     if (on) {
       Fx.cancelAll();

@@ -210,9 +210,10 @@
     "added": "2026-10-29"
   },
   {
-    "slug": "tetris",
-    "title": "Tetris",
-    "summary": "Browser-native Tetris in the Mentria synthwave palette. Touch, keyboard, and mouse supported. Plays offline.",
+    "slug": "pivotfall",
+    "was": ["tetris"],
+    "title": "Pivotfall",
+    "summary": "Falling-block puzzle in a square well that turns on its side every few lines, dropping the loose blocks to a new floor. Touch, keyboard, mouse and controller. Plays offline.",
     "category": "Game",
     "group": "Games"
   },

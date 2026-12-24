@@ -1,0 +1,375 @@
+---
+layout: base.njk
+pagination:
+  data: locales
+  size: 1
+  alias: locale
+permalink: "{{ locale.pathPrefix }}/tools/pivotfall/index.html"
+eleventyComputed:
+  lang: "{{ locale.code }}"
+  title: "{{ 'tools.pivotfall.title' | t }}"
+  seoTitle: "{{ 'tools.pivotfall.seo_title' | t }}"
+  description: "{{ 'tools.pivotfall.lede' | t }}"
+  seoDescription: "{{ 'tools.pivotfall.seo_description' | t }}"
+localeReload: true
+---
+<div class="game-page">
+
+<section class="hero" style="padding-top:1rem;">
+  <p class="eyebrow eyebrow--crumbs"><a class="eyebrow__link" href="{{ locale.pathPrefix }}/" aria-label="{{ 'nav.home' | t }}">~</a><span class="eyebrow__sep">/</span><a class="eyebrow__link" href="{{ locale.pathPrefix }}/tools/">tools</a><span class="eyebrow__sep">/</span><span class="eyebrow__current">pivotfall</span></p>
+  <h1>{{ "tool.pivotfall.h1" | t }}</h1>
+  <p>{{ "tools.pivotfall.lede" | t }}</p>
+  {% include "tldr.njk" %}
+</section>
+
+{% set terminalTitle = "Pivotfall" %}
+{% set terminalHelpId = "pf-help" %}
+{% include "terminal-frame-open.njk" %}
+
+<div id="pf-help" popover class="game-help pf-help">
+  <div class="pf-help__bar">
+    <p class="game-help-title">{{ "tool.common.controls" | t }}</p>
+    <button type="button" class="game-help-x" popovertarget="pf-help" popovertargetaction="hide" aria-label="{{ 'tool.pivotfall.help_close' | t }}">{% include "icon-x.njk" %}</button>
+  </div>
+  <p class="pf-help__note">{{ "tool.pivotfall.help_note" | t }}</p>
+  <div class="pf-help__methods">
+    <section class="pf-help__method" data-input="touch pointer">
+      <h2 class="pf-help__h">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.4 11.6V5.9a1.8 1.8 0 0 1 3.6 0v5.1M13 10.6a1.6 1.6 0 0 1 3.2 0v1.2M16.2 11.4a1.6 1.6 0 0 1 3.2 0v3.2a6 6 0 0 1-6 6h-1.5a5 5 0 0 1-3.9-1.9l-3-3.8a1.7 1.7 0 0 1 2.6-2.1l1.8 2"/></svg>
+        <span>{{ "tool.pivotfall.help_touch" | t }}</span>
+        <span class="pf-help__badge">{{ "tool.pivotfall.help_last_used" | t }}</span>
+      </h2>
+      <dl class="pf-help__rows">
+        <div><dt>{{ "tool.pivotfall.key_tap" | t }}</dt><dd>{{ "tool.pivotfall.act_rotate" | t }}</dd></div>
+        <div><dt>{{ "tool.pivotfall.key_drag" | t }}</dt><dd>{{ "tool.pivotfall.act_move" | t }}</dd></div>
+        <div><dt>{{ "tool.pivotfall.key_drag_down" | t }}</dt><dd>{{ "tool.pivotfall.act_faster" | t }}</dd></div>
+        <div><dt>{{ "tool.pivotfall.key_flick" | t }}</dt><dd>{{ "tool.pivotfall.act_drop" | t }}</dd></div>
+        <div><dt>{{ "tool.pivotfall.key_hold" | t }}</dt><dd>{{ "tool.pivotfall.act_hold" | t }}</dd></div>
+      </dl>
+    </section>
+    <section class="pf-help__method" data-input="keyboard">
+      <h2 class="pf-help__h">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.4" y="6" width="19.2" height="12" rx="2.2"/><path d="M6.4 9.6h.01M9.6 9.6h.01M12.8 9.6h.01M16 9.6h.01M18.6 9.6h.01M6.4 12.6h.01M9.6 12.6h.01M12.8 12.6h.01M16 12.6h.01M18.6 12.6h.01M8.2 15.4h7.6"/></svg>
+        <span>{{ "tool.pivotfall.help_keyboard" | t }}</span>
+        <span class="pf-help__badge">{{ "tool.pivotfall.help_last_used" | t }}</span>
+      </h2>
+      <dl class="pf-help__rows">
+        <div><dt><span class="kbd">←</span><span class="kbd">→</span><span class="kbd">A</span><span class="kbd">D</span></dt><dd>{{ "tool.pivotfall.act_move" | t }}</dd></div>
+        <div><dt><span class="kbd">↑</span><span class="kbd">X</span><span class="kbd">W</span></dt><dd>{{ "tool.pivotfall.act_rotate" | t }}</dd></div>
+        <div><dt><span class="kbd">Z</span></dt><dd>{{ "tool.pivotfall.act_back" | t }}</dd></div>
+        <div><dt><span class="kbd">↓</span><span class="kbd">S</span></dt><dd>{{ "tool.pivotfall.act_faster" | t }}</dd></div>
+        <div><dt><span class="kbd">{{ "common.key_space" | t }}</span></dt><dd>{{ "tool.pivotfall.act_drop" | t }}</dd></div>
+        <div><dt><span class="kbd">C</span><span class="kbd">SHIFT</span></dt><dd>{{ "tool.pivotfall.act_hold" | t }}</dd></div>
+        <div><dt><span class="kbd">P</span><span class="kbd">ESC</span></dt><dd>{{ "tool.pivotfall.act_pause" | t }}</dd></div>
+        <div><dt><span class="kbd">R</span></dt><dd>{{ "tool.pivotfall.act_restart" | t }}</dd></div>
+        <div><dt><span class="kbd">G</span></dt><dd>{{ "tool.pivotfall.act_guide" | t }}</dd></div>
+      </dl>
+    </section>
+    <section class="pf-help__method" data-input="gamepad">
+      <h2 class="pf-help__h">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8.6 6.6h6.8a4.6 4.6 0 0 1 4.5 3.8l.9 4.9a3 3 0 0 1-5.2 2.5l-.9-1a2 2 0 0 0-1.5-.6h-2.4a2 2 0 0 0-1.5.6l-.9 1a3 3 0 0 1-5.2-2.5l.9-4.9a4.6 4.6 0 0 1 4.5-3.8ZM7 11.2h3M8.5 9.7v3M15.4 10.9h.01M17.7 13.1h.01"/></svg>
+        <span>{{ "tool.pivotfall.help_controller" | t }}</span>
+        <span class="pf-help__badge">{{ "tool.pivotfall.help_last_used" | t }}</span>
+      </h2>
+      <dl class="pf-help__rows">
+        <div><dt>{{ "tool.pivotfall.pad_dpad" | t }}</dt><dd>{{ "tool.pivotfall.act_move" | t }}</dd></div>
+        <div><dt><span class="kbd">↓</span></dt><dd>{{ "tool.pivotfall.act_faster" | t }}</dd></div>
+        <div><dt><span class="kbd">A</span><span class="kbd">↑</span></dt><dd>{{ "tool.pivotfall.act_rotate" | t }}</dd></div>
+        <div><dt><span class="kbd">B</span></dt><dd>{{ "tool.pivotfall.act_back" | t }}</dd></div>
+        <div><dt><span class="kbd">Y</span></dt><dd>{{ "tool.pivotfall.act_drop" | t }}</dd></div>
+        <div><dt><span class="kbd">X</span><span class="kbd">LB</span><span class="kbd">RB</span></dt><dd>{{ "tool.pivotfall.act_hold" | t }}</dd></div>
+        <div><dt><span class="kbd">START</span></dt><dd>{{ "tool.pivotfall.act_pause" | t }}</dd></div>
+      </dl>
+    </section>
+  </div>
+  <button type="button" class="pf-guide" id="btn-guide" aria-pressed="true"><span>{{ "tool.pivotfall.guide" | t }}</span><span class="pf-guide__state" id="guide-state">{{ "tool.pivotfall.on" | t }}</span></button>
+</div>
+
+<div class="pf-app" id="pf-app" data-mode="desk" data-phase="idle">
+  <script>
+    window.PIVOTFALL_MODE = () => {
+      const is = (q) => window.matchMedia(q).matches;
+      if (is('(max-height: 500px) and (min-width: 560px) and (pointer: coarse)')) return 'wide';
+      return is('(max-width: 760px), (orientation: portrait) and (max-width: 1100px)') ? 'tall' : 'desk';
+    };
+    document.getElementById('pf-app').dataset.mode = window.PIVOTFALL_MODE();
+  </script>
+  <dl class="pf-reads">
+    <div><dt>{{ "tool.pivotfall.score" | t }}</dt><dd id="s-score">0</dd></div>
+    <div><dt>{{ "tool.pivotfall.best" | t }}</dt><dd id="s-best">0</dd></div>
+    <div><dt>{{ "tool.pivotfall.level" | t }}</dt><dd class="pf-roll"><span id="s-level">1</span></dd></div>
+    <div><dt>{{ "tool.pivotfall.lines" | t }}</dt><dd id="s-lines">0</dd></div>
+  </dl>
+
+  <button type="button" class="pf-hold" id="btn-hold" aria-label="{{ 'tool.pivotfall.a11y_hold' | t }}"><span class="pf-label">{{ "tool.pivotfall.hold" | t }}</span><canvas id="hold-art" aria-hidden="true"></canvas></button>
+
+  <div class="pf-band">
+    <div class="pf-turn" id="turn">
+      <figure>
+        <div class="pf-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><g id="ring"></g></svg><span id="left">6</span></div>
+        <figcaption id="turn-name">{{ "tool.pivotfall.to_turn_many" | t }}</figcaption>
+      </figure>
+      <figure>
+        <canvas id="ahead" aria-hidden="true"></canvas>
+        <figcaption>{{ "tool.pivotfall.after_turn" | t }}</figcaption>
+      </figure>
+    </div>
+    <div class="pf-next">
+      <span class="pf-label">{{ "tool.pivotfall.next" | t }}</span>
+      <canvas id="next-0" aria-hidden="true"></canvas>
+      <span class="pf-later"><canvas id="next-1" aria-hidden="true"></canvas><canvas id="next-2" aria-hidden="true"></canvas></span>
+    </div>
+  </div>
+
+  <div class="pf-stage" id="stage">
+    <div class="pf-well">
+      <canvas id="well" role="img" aria-label="{{ 'tool.pivotfall.well_label' | t }}" tabindex="0"></canvas>
+      <div class="pf-card is-idle" id="card-idle">
+        <p class="pf-intro">{{ "tool.pivotfall.intro" | t }}</p>
+        <button type="button" class="pf-btn pf-btn--main" data-do="new">{{ "tool.pivotfall.play" | t }}</button>
+        <p class="pf-how">{{ "tool.pivotfall.hint_touch" | t }}</p>
+      </div>
+      <div class="pf-card" id="card-pause" role="dialog" aria-labelledby="pause-title" hidden>
+        <h2 id="pause-title">{{ "tool.pivotfall.title_paused" | t }}</h2>
+        <p>{{ "tool.pivotfall.desc_paused" | t }}</p>
+        <div class="pf-row"><button type="button" class="pf-btn" data-do="restart">{{ "tool.pivotfall.start_over" | t }}</button><button type="button" class="pf-btn pf-btn--main" data-do="resume">{{ "tool.pivotfall.resume" | t }}</button></div>
+      </div>
+      <div class="pf-card" id="card-over" role="dialog" aria-labelledby="over-title" hidden>
+        <h2 id="over-title">{{ "tool.pivotfall.title_over" | t }}</h2>
+        <dl>
+          <div><dt>{{ "tool.pivotfall.score" | t }}</dt><dd id="o-score">0</dd></div>
+          <div id="o-record"><dt id="o-best-name">{{ "tool.pivotfall.best" | t }}</dt><dd id="o-best">0</dd></div>
+          <div><dt>{{ "tool.pivotfall.lines" | t }}</dt><dd id="o-lines">0</dd></div>
+          <div><dt>{{ "tool.pivotfall.turns" | t }}</dt><dd id="o-turns">0</dd></div>
+        </dl>
+        <button type="button" class="pf-btn pf-btn--main" data-do="new">{{ "tool.pivotfall.play_again" | t }}</button>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="pf-pause" id="btn-pause" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span>{{ "tool.pivotfall.pause" | t }}</span></button>
+
+  <ul class="pf-keys" aria-label="{{ 'tool.pivotfall.keys_label' | t }}">
+    <li><span><kbd>←</kbd><kbd>→</kbd></span>{{ "tool.pivotfall.act_move" | t }}</li>
+    <li><span><kbd>↑</kbd><kbd>X</kbd></span>{{ "tool.pivotfall.act_rotate" | t }}</li>
+    <li><span><kbd>Z</kbd></span>{{ "tool.pivotfall.act_back" | t }}</li>
+    <li><span><kbd>↓</kbd></span>{{ "tool.pivotfall.act_faster" | t }}</li>
+    <li><span><kbd>{{ "common.key_space" | t }}</kbd></span>{{ "tool.pivotfall.act_drop" | t }}</li>
+    <li><span><kbd>C</kbd></span>{{ "tool.pivotfall.hold" | t }}</li>
+    <li><span><kbd>P</kbd></span>{{ "tool.pivotfall.act_pause" | t }}</li>
+  </ul>
+  <p class="pf-hint">{{ "tool.pivotfall.hint_touch" | t }}</p>
+  <div id="pf-live" class="sr-only" role="status" aria-live="polite"></div>
+</div>
+
+{% include "terminal-frame-close.njk" %}
+
+</div>
+
+{% include "tool-schema.njk" %}
+
+<style>
+html, body { overscroll-behavior: none; }
+main { max-width: 1100px; }
+
+.game-page .hero { text-align: center; padding: 0; margin-bottom: 24px; position: relative; z-index: 1; }
+.game-page .hero .eyebrow { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--term-muted); letter-spacing: 0.1em; margin: 0 0 10px; }
+.game-page .hero h1 { font-family: var(--font-mono); font-weight: 700; font-size: clamp(1.4rem, 3vw, 2rem); color: var(--term-fg-strong); margin: 0 auto 10px; max-width: 26ch; line-height: 1.25; }
+.game-page .hero p { font-family: var(--font-mono); color: var(--term-muted); font-size: var(--text-sm); margin: 0 auto; max-width: 56ch; line-height: 1.6; }
+
+.terminal-frame .terminal-frame__help { display: inline-flex; }
+
+.pf-help { max-width: min(760px, calc(100vw - 1.5rem)); padding: 1rem 1.1rem 1.1rem; }
+.pf-help__bar { display: flex; align-items: center; gap: 10px; margin-bottom: 0.5rem; }
+.pf-help__bar .game-help-title { flex: 1; margin: 0; letter-spacing: 0; text-transform: none; font-size: 0.9rem; color: var(--term-fg-strong); }
+.pf-help__bar .game-help-x { float: none; margin: 0; }
+.pf-help__note { margin: 0 0 0.9rem; max-width: 66ch; font-size: 0.75rem; line-height: 1.5; color: var(--term-muted); }
+.pf-help__methods { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; align-items: start; }
+.pf-help__method { border: 1px solid var(--term-divider); border-radius: 8px; padding: 10px 12px; }
+.pf-help__method.is-active { border-color: var(--cyan-30); background: var(--cyan-8); }
+.pf-help__h { display: flex; align-items: center; gap: 7px; margin: 0 0 9px; font-size: 0.8rem; font-weight: 600; color: var(--term-fg-strong); }
+.pf-help__h svg { flex: none; width: 17px; height: 17px; color: var(--syn-cyan); }
+.pf-help__badge { display: none; margin-left: auto; font-weight: 400; font-size: 0.68rem; color: var(--syn-cyan); }
+.pf-help__method.is-active .pf-help__badge { display: inline; }
+.pf-help__rows { display: grid; gap: 0.5rem; margin: 0; font-size: 0.75rem; line-height: 1.4; }
+.pf-help__rows dt { color: var(--term-fg); }
+.pf-help__rows dd { margin: 0; color: var(--term-muted); }
+.pf-help__rows .kbd { display: inline-block; margin-right: 3px; padding: 0 6px; border: 1px solid var(--term-border-strong); border-radius: 3px; background: rgba(255, 255, 255, 0.05); font-size: 0.7rem; }
+.pf-guide { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 44px; margin-top: 10px; padding: 0.3rem 0.9rem; border: 1px solid var(--term-border-strong); border-radius: 8px; background: transparent; color: var(--term-fg); font-family: var(--font-mono); font-size: 0.8rem; cursor: pointer; transition: border-color 140ms var(--ease-in-out); }
+.pf-guide:hover { border-color: var(--cyan-30); }
+.pf-guide__state { color: var(--term-muted); }
+.pf-guide[aria-pressed="true"] .pf-guide__state { color: var(--syn-cyan); }
+
+.pf-app { position: relative; display: grid; box-sizing: border-box; min-width: 0; font-family: var(--font-mono); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.pf-app [hidden] { display: none; }
+.pf-app canvas { display: block; }
+.pf-app button { font-family: var(--font-mono); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.pf-app svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.pf-label { font-size: 0.75rem; line-height: 1.2; color: var(--term-muted); }
+
+.pf-reads { display: grid; margin: 0; }
+.pf-reads dt { font-size: 0.75rem; line-height: 1.2; color: var(--term-muted); white-space: nowrap; }
+.pf-reads dd { margin: 0; font-size: 1.15rem; line-height: 1.35; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--term-fg-strong); }
+.pf-reads #s-score { color: var(--syn-cyan); }
+.pf-roll { overflow: hidden; }
+.pf-roll span { display: inline-block; }
+
+.pf-hold, .pf-pause { border: 1px solid var(--term-border-strong); border-radius: var(--radius-lg); background: rgba(255, 255, 255, 0.03); color: var(--term-fg); cursor: pointer; transition: color 140ms var(--ease-in-out), border-color 140ms var(--ease-in-out), opacity 140ms var(--ease-in-out); }
+.pf-hold .pf-label { transition: color 140ms var(--ease-in-out); }
+.pf-hold { display: flex; align-items: center; justify-content: space-between; }
+.pf-hold.is-off { opacity: 0.5; }
+.pf-pause { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; font-size: 0.8rem; }
+.pf-pause svg { flex: none; width: 20px; height: 20px; }
+.pf-pause:disabled { opacity: 0.35; cursor: default; }
+@media (hover: hover) {
+  .pf-hold:hover, .pf-pause:hover:not(:disabled) { border-color: var(--cyan-30); }
+  .pf-hold:hover .pf-label, .pf-pause:hover:not(:disabled) { color: var(--syn-cyan); }
+}
+.pf-hold:active, .pf-pause:active:not(:disabled) { border-color: var(--syn-cyan); }
+
+.pf-turn { display: flex; --hue: var(--syn-cyan); }
+.pf-turn figure { display: grid; justify-items: center; align-content: start; gap: 6px; margin: 0; min-width: 0; }
+.pf-turn figcaption { font-size: 0.72rem; line-height: 14px; height: 14px; color: var(--term-muted); white-space: nowrap; transition: color 240ms var(--ease-in-out); }
+.pf-ring { position: relative; display: grid; place-items: center; width: var(--dial, 84px); height: var(--dial, 84px); }
+.pf-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pf-ring path { stroke: rgba(255, 255, 255, 0.16); stroke-width: 6.5; transition: stroke 260ms var(--ease-in-out); }
+.pf-ring path.is-done { stroke: var(--hue); }
+.pf-ring span { font-size: calc(var(--dial, 84px) * 0.34); line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--term-fg-strong); transition: color 240ms var(--ease-in-out); }
+.is-near .pf-ring path.is-done { stroke: var(--syn-amber); }
+.is-near .pf-ring span, .is-near #turn-name { color: var(--syn-amber); }
+.pf-next { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.pf-later { display: flex; }
+
+.pf-stage { display: grid; min-width: 0; min-height: 0; }
+.pf-well { position: relative; }
+.pf-well canvas:focus { outline: none; }
+.pf-app[data-phase="idle"] .pf-well canvas:focus-visible, .pf-app[data-phase="over"] .pf-well canvas:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: -2px; }
+.pf-app[data-phase="play"] { touch-action: none; }
+
+.pf-keys { display: grid; align-content: end; gap: 0.4rem; margin: 0; padding: 0; list-style: none; font-size: 0.75rem; color: var(--term-muted); }
+.pf-keys li { display: grid; grid-template-columns: 1fr 72px; align-items: center; gap: 0.7rem; text-align: right; }
+.pf-keys span { display: flex; gap: 0.25rem; grid-column: 2; grid-row: 1; }
+.pf-keys kbd { min-width: 22px; padding: 0.1rem 0.35rem; border: 1px solid var(--term-border-strong); border-radius: 4px; text-align: center; font-size: 0.7rem; color: var(--term-fg); }
+.pf-hint { margin: 0; height: var(--hint, 20px); line-height: var(--hint, 20px); overflow: hidden; text-align: center; font-family: var(--font-body); font-size: 0.75rem; white-space: nowrap; color: var(--term-subtle); }
+
+.pf-card { position: absolute; left: 50%; top: calc(var(--mouth, 70px) + (100% - var(--mouth, 70px)) / 2); z-index: 5; box-sizing: border-box; width: min(320px, calc(100% - 44px)); translate: -50% -50%; padding: 1.15rem 1.15rem 1.2rem; border: 1px solid var(--term-border-strong); border-radius: 10px; background: #101112; box-shadow: var(--elev-3); text-align: center; animation: pf-rise 260ms cubic-bezier(0.18, 0.75, 0.3, 1); }
+@keyframes pf-rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes pf-fade { from { opacity: 0; } }
+.pf-card.is-idle { border: 0; background: transparent; box-shadow: none; animation: none; }
+.pf-card h2 { margin: 0 0 0.5rem; font-size: 1.05rem; color: var(--term-fg-strong); }
+.pf-card p { margin: 0; font-family: var(--font-body); font-size: 0.88rem; line-height: 1.5; color: var(--term-muted); text-wrap: balance; }
+.pf-card .pf-intro { font-size: 0.92rem; color: var(--term-fg); }
+.pf-card .pf-how { display: none; margin-top: 1rem; font-size: 0.82rem; }
+.pf-card dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem 0; margin: 0.4rem 0 1.05rem; }
+.pf-card dl div:nth-child(even) { border-left: 1px solid var(--term-border-strong); }
+.pf-card dt { font-size: 0.75rem; color: var(--term-muted); }
+.pf-card dd { margin: 0.1rem 0 0; font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--term-fg-strong); }
+.pf-card .is-new dd { color: var(--accent); }
+.pf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 1rem; }
+.pf-btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 0.3rem 0.5rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: transparent; color: var(--term-fg); font-size: 0.8rem; line-height: 1.25; cursor: pointer; transition: color 140ms var(--ease-in-out), border-color 140ms var(--ease-in-out), background-color 140ms var(--ease-in-out); }
+.pf-btn:hover { border-color: var(--cyan-30); color: var(--syn-cyan); }
+.pf-btn--main { border-color: var(--accent); color: var(--accent); background: rgba(110, 243, 197, 0.06); }
+.pf-btn--main:hover { border-color: var(--accent); color: var(--accent); background: rgba(110, 243, 197, 0.13); }
+.is-idle .pf-btn { width: 180px; margin: 1.1rem auto 0; font-size: 0.9rem; }
+
+html.is-fullscreen-tool .pf-app { flex: 1; min-height: 0; }
+
+.pf-app[data-mode="desk"] { grid-template: "hold stage next" auto "reads stage turn" auto ". stage pause" 1fr / minmax(0, 1fr) auto minmax(0, 1fr); column-gap: 2rem; padding: var(--air, 20px) 1.5rem; }
+[data-mode="desk"] .pf-stage { grid-area: stage; place-items: center; }
+[data-mode="desk"] .pf-hold { grid-area: hold; align-self: start; justify-self: end; flex-direction: column; align-items: center; gap: 0.35rem; width: 150px; padding: 0.7rem 0.6rem; margin-top: var(--mouth, 70px); }
+[data-mode="desk"] .pf-reads { grid-area: reads; align-self: start; justify-items: end; gap: 0.8rem; margin-top: 1.4rem; text-align: right; }
+[data-mode="desk"] .pf-keys { grid-area: 2 / 1 / 4 / 2; align-self: end; padding-bottom: 9px; }
+[data-mode="desk"] .pf-band { display: contents; }
+[data-mode="desk"] .pf-next { grid-area: next; justify-self: start; width: 150px; gap: 0.45rem; margin-top: calc(var(--mouth, 70px) + 0.7rem); }
+[data-mode="desk"] .pf-turn { grid-area: turn; flex-direction: column; gap: 1.1rem; justify-self: start; width: 150px; margin-top: 1.4rem; }
+[data-mode="desk"] .pf-pause { grid-area: pause; align-self: end; justify-self: start; width: 150px; margin: 1.4rem 0 9px; }
+[data-mode="desk"] .pf-hint, .pf-app[data-snug="2"] .pf-keys { display: none; }
+[data-mode="desk"]:is([data-snug="1"], [data-snug="2"]) .pf-reads { grid-template-columns: auto auto; justify-content: end; gap: 0.7rem 1.4rem; }
+[data-mode="desk"][data-snug="2"] .pf-turn { flex-direction: row; gap: 0.8rem; width: auto; }
+
+.pf-app[data-mode="tall"] { grid-template: "reads reads" var(--reads, 44px) "band band" var(--band, 120px) "stage stage" auto "hold pause" var(--acts, 60px) "hint hint" var(--hint, 20px) / minmax(0, 1fr) 7.4rem; width: 100%; max-width: 620px; margin-inline: auto; align-content: start; row-gap: var(--gap, 6px); column-gap: 8px; }
+html:not(.is-fullscreen-tool) .pf-app[data-mode="tall"], html:not(.is-fullscreen-tool) .pf-app[data-mode="wide"] { height: calc(100svh - 46px); }
+[data-mode="tall"] .pf-stage { grid-area: stage; place-items: center; margin-top: -9px; }
+[data-mode="tall"] .pf-reads { grid-area: reads; grid-template-columns: 1.5fr 1.5fr 0.8fr 0.8fr; align-items: center; padding: 0 12px; column-gap: 0.5rem; }
+[data-mode="tall"] .pf-reads dt { font-size: 0.7rem; }
+[data-mode="tall"] .pf-reads dd { font-size: 1.08rem; line-height: 1.25; }
+[data-mode="tall"] .pf-band { grid-area: band; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 0 12px; }
+[data-mode="tall"] .pf-turn { display: contents; }
+[data-mode="tall"] .pf-turn figure { grid-row: 1; justify-items: center; }
+[data-mode="tall"] .pf-turn figcaption { font-size: 0.65rem; }
+[data-mode="tall"] .pf-next { grid-row: 1; grid-column: 3; justify-content: space-between; }
+[data-mode="tall"] .pf-next .pf-label { order: 3; font-size: 0.68rem; line-height: 14px; }
+[data-beside="1"] .pf-turn figure { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; gap: 7px; }
+[data-beside="1"] .pf-turn figcaption { height: auto; white-space: normal; line-height: 1.25; }
+[data-beside="1"] .pf-next { display: grid; grid-template: "big name" auto "big small" 1fr / auto auto; justify-content: end; align-items: center; justify-items: center; column-gap: 2px; }
+[data-beside="1"] .pf-next .pf-label { grid-area: name; }
+[data-beside="1"] .pf-next > canvas { grid-area: big; }
+[data-beside="1"] .pf-later { grid-area: small; flex-direction: column; }
+[data-mode="tall"] .pf-hold { grid-area: hold; margin-left: 12px; padding: 0 1rem; }
+[data-mode="tall"] .pf-hold .pf-label { font-size: 0.85rem; color: var(--term-fg); }
+[data-mode="tall"] .pf-pause { grid-area: pause; margin-right: 12px; }
+[data-mode="tall"] .pf-hint { grid-area: hint; padding: 0 8px; }
+[data-mode="tall"] .pf-keys { display: none; }
+.pf-app[data-hint="0"] .pf-hint, .pf-app[data-hint="1"] .pf-card .pf-how { display: none; }
+.pf-app[data-short="1"] .pf-reads dt { font-size: 0.64rem; }
+.pf-app[data-short="1"] .pf-reads dd { font-size: 0.9rem; line-height: 1.15; }
+
+.pf-app[data-mode="wide"] { grid-template: "reads stage turn" auto "next stage turn" 1fr "hold stage pause" auto / minmax(0, 1fr) auto minmax(0, 1fr); column-gap: 16px; row-gap: 8px; padding: 3px 0; }
+[data-mode="wide"] .pf-stage { grid-area: stage; place-items: center; }
+[data-mode="wide"] .pf-reads { grid-area: reads; justify-self: end; width: var(--side, 200px); grid-template-columns: 1.3fr 1fr; gap: 6px 10px; padding-top: 9px; box-sizing: border-box; }
+[data-mode="wide"] .pf-reads dt { font-size: 0.7rem; }
+[data-mode="wide"] .pf-reads dd { font-size: 1.05rem; }
+[data-mode="wide"] .pf-hold { grid-area: hold; align-self: end; justify-self: end; width: var(--side, 200px); height: 78px; padding: 0 1.1rem; margin-bottom: 9px; box-sizing: border-box; }
+[data-mode="wide"] .pf-hold .pf-label { font-size: 0.85rem; color: var(--term-fg); }
+[data-mode="wide"] .pf-band { display: contents; }
+[data-mode="wide"] .pf-turn { grid-area: turn; flex-direction: column; justify-content: space-between; justify-self: start; width: var(--side, 200px); padding-top: 9px; }
+[data-mode="wide"] .pf-turn figure { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; gap: 12px; }
+[data-mode="wide"] .pf-turn figcaption { height: auto; white-space: normal; line-height: 1.35; }
+[data-mode="wide"] .pf-next { grid-area: next; align-self: center; justify-self: end; display: grid; grid-template: "name name" auto "big small" auto / auto auto; justify-content: space-between; align-items: center; width: var(--side, 200px); }
+[data-mode="wide"] .pf-next .pf-label { grid-area: name; justify-self: start; font-size: 0.7rem; }
+[data-mode="wide"] .pf-next > canvas { grid-area: big; }
+[data-mode="wide"] .pf-later { grid-area: small; }
+[data-mode="wide"] .pf-pause { grid-area: pause; justify-self: start; width: var(--side, 200px); margin-bottom: 9px; box-sizing: border-box; }
+[data-mode="wide"] .pf-hint, [data-mode="wide"] .pf-keys { display: none; }
+
+@media (pointer: coarse) {
+  .pf-card .pf-how { display: block; }
+}
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .terminal-frame .terminal-frame__help { width: 32px; height: 32px; margin-right: 0.4rem; }
+  html.is-fullscreen-tool body .game-page .terminal-frame--fullscreen .terminal-frame__body { padding: 0; overflow: hidden; }
+  .game-page .hero { margin-bottom: 16px; }
+  .game-page .hero h1 { font-size: 1.25rem; }
+  .game-page .hero p { font-size: 12px; }
+  .pf-help__methods { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-card { animation-name: pf-fade; animation-duration: 160ms; }
+}
+</style>
+
+<script>
+  window.PIVOTFALL_I18N = {
+    best: {{ ("tool.pivotfall.best" | t) | dump | safe }},
+    new_best: {{ ("tool.pivotfall.new_best" | t) | dump | safe }},
+    to_turn_one: {{ ("tool.pivotfall.to_turn_one" | t) | dump | safe }},
+    to_turn_many: {{ ("tool.pivotfall.to_turn_many" | t) | dump | safe }},
+    turning: {{ ("tool.pivotfall.turning" | t) | dump | safe }},
+    level_n: {{ ("tool.pivotfall.level_n" | t) | dump | safe }},
+    confirm_new: {{ ("tool.pivotfall.confirm_new" | t) | dump | safe }},
+    on: {{ ("tool.pivotfall.on" | t) | dump | safe }},
+    off: {{ ("tool.pivotfall.off" | t) | dump | safe }},
+    a11y_lines: {{ ("tool.pivotfall.a11y_lines" | t) | dump | safe }},
+    a11y_turning: {{ ("tool.pivotfall.a11y_turning" | t) | dump | safe }},
+    a11y_over: {{ ("tool.pivotfall.a11y_over" | t) | dump | safe }},
+    a11y_paused: {{ ("tool.pivotfall.a11y_paused" | t) | dump | safe }},
+    a11y_resumed: {{ ("tool.pivotfall.a11y_resumed" | t) | dump | safe }},
+    a11y_guide_on: {{ ("tool.pivotfall.a11y_guide_on" | t) | dump | safe }},
+    a11y_guide_off: {{ ("tool.pivotfall.a11y_guide_off" | t) | dump | safe }}
+  };
+</script>
+<script src="/assets/js/pivotfall-model.js?v={{ buildHash }}"></script>
+<script src="/assets/js/pivotfall-art.js?v={{ buildHash }}"></script>
+<script src="/assets/js/pivotfall-view.js?v={{ buildHash }}"></script>
+<script src="/assets/js/pivotfall-fx.js?v={{ buildHash }}"></script>
+<script src="/assets/js/pivotfall-app.js?v={{ buildHash }}"></script>

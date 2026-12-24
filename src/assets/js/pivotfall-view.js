@@ -11,6 +11,8 @@
 
   const MARGIN = 9;
   const QUICK = 200;
+  const WIDEST = 620;
+  const NAME = 57;
   const REST = { a: [0, 0.4, 0.95, 0.4], w: [0, 0, 0, 0] };
 
   function frameOf(cell) {
@@ -22,28 +24,34 @@
       const cell = Math.max(8, Math.min((h - 6 - MARGIN * 2) / HIGH, (w - 320 - MARGIN * 2) / SIZE));
       const well = frameOf(cell);
       const side = Math.min(230, Math.floor((w - well.w - 32) / 2));
-      const dial = Math.min(96, Math.floor((side - 12) / 2), Math.floor(h * 0.29));
-      return { mode, cell, well, side, dial, mini: dial * 0.21, later: dial * 0.13, keep: 20 };
+      const dial = Math.floor(Math.min(side * 0.5, (h - 118) / 2));
+      return { mode, cell, well, side, dial, mini: side * 0.105, later: side * 0.052, keep: side * 0.09 };
     }
     if (mode === 'desk') {
       const cell = Math.max(16, Math.min(50, (h - 40 - MARGIN * 2) / HIGH, (w - 480 - MARGIN * 2) / SIZE));
-      return { mode, cell, well: frameOf(cell), side: 190, dial: 92, mini: 24, later: 15, keep: 24 };
+      const well = frameOf(cell);
+      const snug = well.h < 570 ? 2 : well.h < 690 ? 1 : 0;
+      return { mode, cell, well, snug, side: 190, dial: snug > 1 ? 74 : 92, mini: 24, later: 15, keep: 24 };
     }
-    const row = h >= 600 ? 44 : 26;
+    const wide = Math.min(w, WIDEST);
+    const lap = MARGIN;
+    const row = h >= 600 ? 44 : 31;
     const hint = h >= 690 ? 20 : 0;
-    const least = { band: h >= 560 ? 70 : 58, acts: h >= 560 ? 50 : 44, gap: 4 };
-    const room = h - row - hint - least.band - least.acts - least.gap * 4;
-    const cell = Math.max(8, Math.min((w - MARGIN * 2) / SIZE, (room - MARGIN * 2) / HIGH));
+    const third = Math.min(140, Math.floor((wide - 36) / 3));
+    const low = Math.min(h >= 560 ? 70 : 58, third - NAME);
+    const least = { acts: h >= 560 ? 50 : 44, gap: 4 };
+    const room = h - row - hint - low - least.acts - least.gap * 4 + lap;
+    const cell = Math.max(8, Math.min((wide - MARGIN * 2) / SIZE, (room - MARGIN * 2) / HIGH));
     const well = frameOf(cell);
     let spare = Math.max(0, room - well.h);
     const take = (most) => { const n = Math.min(spare, most); spare -= n; return n; };
-    const third = Math.floor((w - 36) / 3);
-    const band = least.band + take(third + 22 - least.band);
+    const beside = low + spare < third - NAME + 20;
+    const band = low + (beside ? 0 : take(third + 20 - low));
     const acts = least.acts + take(72 - least.acts);
     const reads = row + take(h >= 600 ? 12 : 0);
     const more = take(18);
-    const dial = Math.min(band - 20, third);
-    return { mode, reads, hint, cell, well, band, acts: acts + more, gap: least.gap + spare / 4, dial, mini: dial * 0.2, later: dial * 0.118, keep: (acts + more - 14) * 0.36 };
+    const dial = beside ? band : band - 20;
+    return { mode, reads, hint, cell, well, band, acts: acts + more, gap: least.gap + spare / 4, lap, beside, dial, mini: dial * 0.2, later: dial * 0.118, keep: (acts + more - 14) * 0.36 };
   }
 
   const SLIP = 11;
@@ -315,6 +323,7 @@
         g.scale(pose.s, pose.s);
         g.translate(-mid, -midY);
       }
+      this.paintNeck();
       this.paintWell();
       for (const t of this.tracks) if (t.under) t.under(g, t.t);
       g.globalAlpha = 1;
@@ -327,6 +336,47 @@
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.globalAlpha = 1;
       for (const t of this.tracks) if (t.above) t.above(g, t.t);
+      g.globalAlpha = 1;
+    }
+
+    paintNeck() {
+      const { g, px, pad, ratio, edges } = this;
+      const alpha = 1 - clamp(edges.a[0] / 0.4);
+      if (alpha < 0.02) return;
+      const y0 = pad;
+      const y1 = pad + px * MOUTH;
+      const fade = (tone, a) => {
+        const f = g.createLinearGradient(0, y0, 0, y1);
+        f.addColorStop(0, css(tone, 0));
+        f.addColorStop(1, css(tone, a));
+        return f;
+      };
+      const line = Math.max(1, Math.round(ratio * 0.7));
+      const tone = this.dim ? mix(this.hue, SLATE, this.dim) : this.hue;
+      g.globalAlpha = alpha;
+      g.fillStyle = fade([7, 9, 11], 1);
+      g.fillRect(pad, y0, px * SIZE, y1 - y0);
+      g.strokeStyle = fade(mix(this.hue, PALE, 0.45), 0.062);
+      g.lineWidth = line;
+      g.beginPath();
+      for (let i = 1; i < SIZE; i++) {
+        g.moveTo(pad + i * px, y0);
+        g.lineTo(pad + i * px, y1);
+      }
+      g.stroke();
+      const gap = 3 * ratio;
+      g.lineCap = 'butt';
+      [[pad - gap, 3], [pad + px * SIZE + gap, 1]].forEach(([x, i]) => {
+        g.beginPath();
+        g.moveTo(x, y0);
+        g.lineTo(x, y1);
+        const wall = mix(tone, WARM, edges.w[i]);
+        for (const [wide, a] of [[11, 0.07], [6.5, 0.13], [1.9, 1]]) {
+          g.strokeStyle = fade(wall, edges.a[i] * a);
+          g.lineWidth = wide * ratio;
+          g.stroke();
+        }
+      });
       g.globalAlpha = 1;
     }
 
@@ -348,6 +398,7 @@
         g.lineTo(x + w, y + q);
       }
       g.stroke();
+      g.strokeStyle = css(mix(this.hue, PALE, 0.45), 0.2);
       g.beginPath();
       g.moveTo(x, y);
       g.lineTo(x + w, y);

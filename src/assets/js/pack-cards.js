@@ -39,7 +39,7 @@
   Ctx.prototype.md = function (v) {
     var s = this.tx(v);
     if (!s) return '';
-    return global.renderMarkdown ? global.renderMarkdown(s, { html: this.native }) : '<p>' + esc(s) + '</p>';
+    return global.renderMarkdown ? global.renderMarkdown(s, this.native ? { html: true } : { basicTags: true }) : '<p>' + esc(s) + '</p>';
   };
 
   function render(card, opts) {

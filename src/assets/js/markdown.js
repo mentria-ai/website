@@ -54,7 +54,10 @@
 
     s = escapeHtml(s);
     if (opts.html) s = s.replace(/&lt;(\/?)(em|strong|b|i|sub|sup|del|ins|code|br)\s*\/?&gt;/gi, '<$1$2>');
-    else if (opts.lineBreaks) s = s.replace(/&lt;br(?: ?\/)?&gt;/gi, '<br>');
+    else {
+      if (opts.basicTags) s = s.replace(/&lt;(\/?)(em|strong|b|i)&gt;/gi, '<$1$2>');
+      if (opts.basicTags || opts.lineBreaks) s = s.replace(/&lt;br(?: ?\/)?&gt;/gi, '<br>');
+    }
 
     /* emphasis — bold first so * inside doesn't trip italic match */
     s = s.replace(/\*\*([^*\n](?:[^*\n]|\*(?!\*))*?)\*\*/g, '<strong>$1</strong>');
@@ -182,7 +185,8 @@
   const wrap = (render) => function (input, opts) {
     if (!input) return '';
     const src = String(input);
-    const mode = { html: !!opts && opts.html === true, lineBreaks: !!opts && opts.lineBreaks === true };
+    const on = (name) => !!opts && opts[name] === true;
+    const mode = { html: on('html'), basicTags: on('basicTags'), lineBreaks: on('lineBreaks') };
     try {
       return sanitizeHtml(render(src, mode));
     } catch (_) {
@@ -200,6 +204,7 @@
       const mod = await import('/assets/js/marked.esm.js');
       if (typeof mod.Marked !== 'function') return;
       const LINE_BREAK = /^<br(?: ?\/)?>/i;
+      const BASIC_TAG = /^<(\/?)(em|strong|b|i)>/i;
       const DEEP_QUOTE = /^(?: {0,3}>){40}/;
       const EMPHASIS_WORK = 5e6;
       let mode = null;
@@ -210,8 +215,10 @@
           html() { return mode.html ? false : undefined; },
           tag(src) {
             if (mode.html) return false;
-            const br = mode.lineBreaks && LINE_BREAK.exec(src);
-            return br ? { type: 'br', raw: br[0] } : undefined;
+            const br = (mode.basicTags || mode.lineBreaks) && LINE_BREAK.exec(src);
+            if (br) return { type: 'br', raw: br[0] };
+            const tag = mode.basicTags && BASIC_TAG.exec(src);
+            return tag ? { type: 'html', raw: tag[0], text: '<' + tag[1] + tag[2].toLowerCase() + '>' } : undefined;
           },
           blockquote(src) { return DEEP_QUOTE.test(src) ? undefined : false; },
           emStrong(src) {

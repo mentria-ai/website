@@ -16,7 +16,7 @@ localeReload: true
 
   <div class="about-hero reveal">
     <p class="about-crumb"><a href="{{ locale.pathPrefix }}/" aria-label="{{ 'nav.home' | t }}">~</a><span class="slash">/</span>about</p>
-    <h1 class="about-wordmark">MENTRIA<span class="underscore" aria-hidden="true">_</span></h1>
+    <h1 class="about-wordmark">MENTRIA<span class="underscore" aria-hidden="true"></span></h1>
     <p class="about-tagline">{{ "about.tagline" | t }}</p>
   </div>
 
@@ -387,6 +387,7 @@ localeReload: true
   .about-crumb a { color: inherit; text-decoration: none; transition: color 120ms; }
   .about-crumb a:hover { color: var(--syn-cyan); }
   .about-wordmark { font-family: 'mentrialogofont', var(--font-mono); font-weight: 700; font-size: clamp(2.4rem, 9vw, 6rem); letter-spacing: 0; color: var(--term-fg-strong); margin: 0; line-height: 0.95; text-shadow: 0 0 30px rgba(34,211,238,0.18); }
+  .about-wordmark .underscore::before { content: '_'; }
   .about-wordmark .underscore { font-family: var(--font-mono); color: var(--syn-cyan); text-shadow: 0 0 18px rgba(34,211,238,0.55); animation: about-blink 1s steps(2, end) infinite; display: inline-block; }
   @keyframes about-blink { 0%,49% { opacity: 1; } 50%,100% { opacity: 0; } }
   .about-tagline { color: var(--term-muted); font-size: 14px; margin-top: 22px; letter-spacing: 0.02em; }

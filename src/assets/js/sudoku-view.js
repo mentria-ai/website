@@ -46,9 +46,10 @@
     }
 
     size(px) {
-      if (px === this.s) return;
-      this.s = px;
       const dpr = window.devicePixelRatio || 1;
+      if (px === this.s && dpr === this.dpr) return;
+      this.s = px;
+      this.dpr = dpr;
       this.grain = px * Math.min(dpr, 2) > 104 ? 160 : 100;
       this.host.style.setProperty('--s', `${px}px`);
       this.canvas.style.setProperty('--pad', `${this.rim()}px`);

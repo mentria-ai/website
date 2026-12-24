@@ -55,7 +55,7 @@
     const empty = g.val.indexOf(0);
     return empty >= 0 ? empty : ALL.findIndex((i) => g.val[i] !== g.sol[i]);
   }
-  const beaten = (s) => s.show === 'live' && s.lost >= LIMIT && !s.free;
+  const beaten = (s) => s.lost >= LIMIT && !s.free;
 
   function encodeSave({ g, level, show, lost, hints, seconds, mode, paused, free }) {
     return {

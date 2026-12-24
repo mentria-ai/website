@@ -55,7 +55,7 @@
     const step = Math.max(0, now - last);
     last = now;
     for (const t of [...tracks]) {
-      t.t += step;
+      t.t = t.t < 0 ? 0 : t.t + step;
       if (t.t >= t.len) t.end(true);
     }
     ink();
@@ -67,7 +67,7 @@
       this.anims = [];
       this.draws = [];
       this.tidy = [];
-      this.t = 0;
+      this.t = -1;
       this.len = 1;
       this.over = false;
       this.done = new Promise((res) => { this.res = res; });
@@ -104,7 +104,7 @@
       if (this.over) return;
       this.over = true;
       tracks.delete(this);
-      if (!whole) this.anims.forEach((a) => a.cancel());
+      this.anims.forEach((a) => a.cancel());
       this.tidy.forEach((fn) => fn());
       this.res(whole);
     }

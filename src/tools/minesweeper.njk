@@ -150,7 +150,7 @@ main { max-width: 1100px; }
 .ms-help__bar { display: flex; align-items: center; gap: 10px; margin-bottom: 0.7rem; }
 .ms-help__bar .game-help-title { flex: 1; margin: 0; letter-spacing: 0; text-transform: none; font-size: 0.9rem; color: var(--term-fg-strong); }
 .ms-help__bar .game-help-x { float: none; margin: 0; }
-.ms-help__methods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: start; }
+.ms-help__methods { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; align-items: start; }
 .ms-help__method { border: 1px solid var(--term-divider); border-radius: 8px; padding: 10px 12px; }
 .ms-help__method.is-active { border-color: var(--cyan-30); background: var(--cyan-8); }
 .ms-help__h { display: flex; align-items: center; gap: 7px; margin: 0 0 9px; font-size: 0.8rem; font-weight: 600; color: var(--term-fg-strong); }
@@ -355,3 +355,4 @@ html.is-fullscreen-tool .ms-wrap { flex: 1; }
 <script src="/assets/js/minesweeper-art.js?v={{ buildHash }}"></script>
 <script src="/assets/js/minesweeper-view.js?v={{ buildHash }}"></script>
 <script src="/assets/js/minesweeper-fx.js?v={{ buildHash }}"></script>
+<script src="/assets/js/minesweeper-app.js?v={{ buildHash }}"></script>

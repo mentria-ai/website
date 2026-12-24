@@ -132,7 +132,7 @@
       }
       const had = keep && near && !turn ? tile() : 0;
       whole = Math.min(f.tile, ROOMY);
-      if (o.onFit) o.onFit(whole);
+      if (o.onFit) o.onFit(whole, down);
       rest(had > whole * 1.03 ? snap(Math.min(had, most())) : whole);
     }
 

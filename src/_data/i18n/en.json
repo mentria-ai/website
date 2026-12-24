@@ -2685,7 +2685,7 @@
       "key_pinch": "Pinch, or Ctrl and scroll",
       "key_drag": "Drag",
       "help_dig": "Dig a tile",
-      "help_chord": "Open the tiles around a number once its flags are down",
+      "help_chord": "Open the tiles around a number once its flags are placed",
       "help_mark": "Put a flag, again for ?, again to clear",
       "help_zoom": "Zoom in and out",
       "help_pan": "Move around while zoomed in",

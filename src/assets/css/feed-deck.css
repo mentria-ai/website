@@ -265,6 +265,8 @@ html.feed-layout body { overflow: hidden; min-height: 0; padding-bottom: 0; }
   text-decoration: none;
 }
 .deck__action:hover { background: rgba(0, 0, 0, 0.7); }
+.deck__action--deck { flex-wrap: wrap; gap: 2px 8px; font-family: var(--font-body, 'Inter', sans-serif); font-size: 0.85rem; letter-spacing: 0; line-height: 1.35; }
+.deck__action-kicker { color: var(--syn-cyan, #22d3ee); }
 .deck__action:active { transform: scale(0.97); }
 
 .deck__action--next {

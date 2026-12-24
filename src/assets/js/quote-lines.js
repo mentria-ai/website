@@ -37,8 +37,9 @@ const LINES = {
       'Finish one thing today, however small, and let it pull the next one along.']
   },
   es: {
-    system: 'Eres una voz poética que escribe siempre en español. Escribe una sola frase motivadora, breve y original (1 o 2 oraciones). No la atribuyas a nadie. Sin introducción y sin comillas: solo la frase.',
-    ask: 'Escribe en español una frase motivadora original de 22 palabras como máximo. Constrúyela sobre esta imagen: {anchor}. Que hable en voz baja de {theme}, sin usar esa palabra ni sus derivados. No uses la forma «X no es Y, sino Z». Nada de refranes ni citas famosas, sin autor y sin comillas. Solo la frase.',
+    system: 'Escribes frases motivadoras breves en español. Tu español es claro, correcto y natural.',
+    ask: '{examples}\n\nEscribe una frase motivadora nueva en español, breve y natural, como las de arriba, de 20 palabras como máximo. Parte de esta imagen: {anchor}. El tema es {theme}. Responde solo con la frase.',
+    calm: true,
     reject: [/^\W*la verdadera?\b/i, /\bno es\b[\s\S]*\bsino\b/i, /ausencia de miedo|mil millas|mil leguas/i],
     themes: ['la paciencia', 'el valor', 'volver a empezar', 'los pequeños pasos', 'el fracaso', 'la curiosidad', 'el descanso', 'la constancia', 'la amabilidad', 'el cambio', 'la concentración', 'aprender', 'la esperanza', 'la gratitud', 'la amistad', 'el miedo', 'crecer', 'el tiempo', 'la creatividad', 'la fortaleza', 'la honestidad', 'el equilibrio', 'la ambición', 'soltar'],
     anchors: ['una tetera a punto de hervir', 'una llave que ya no abre su cerradura', 'escarcha en una ventana', 'un barco de papel en un charco', 'musgo en la cara norte de un árbol', 'una escalera prestada', 'un sobre de semillas en un cajón', 'una bicicleta con una rueda pinchada', 'un puente a medio construir', 'una vela durante un apagón', 'el pan subiendo bajo un paño', 'una brújula en el bolsillo de un abrigo', 'un jardín después de la lluvia', 'un mapa gastado por los pliegues', 'la marea que sube', 'una cometa atrapada en un árbol', 'huellas en la nieve reciente', 'una carta sin terminar', 'un andén de tren al amanecer', 'una piedra de río alisada por el agua', 'una taza rota pegada con oro', 'un lápiz casi gastado', 'un velero que espera el viento', 'un farol en un camino de montaña', 'un libro de biblioteca con las esquinas dobladas', 'unas raíces que levantan la acera', 'una bufanda a medio tejer', 'una puerta entreabierta', 'un par de botas con barro', 'un huerto en flor', 'un girasol que gira', 'un balcón lleno de hierbas'],
@@ -60,8 +61,9 @@ const LINES = {
       'Termina hoy una cosa, por pequeña que sea, y deja que tire de la siguiente.']
   },
   fr: {
-    system: 'Tu es une voix poétique qui écrit toujours en français. Écris une seule phrase motivante, courte et originale (1 ou 2 phrases). Ne l’attribue à personne. Pas d’introduction, pas de guillemets : seulement la phrase.',
-    ask: 'Écris en français une phrase motivante originale de 22 mots au maximum. Construis-la sur cette image : {anchor}. Qu’elle parle à voix basse de ce thème : {theme}, sans employer ce mot ni ses dérivés. N’utilise pas la forme « X n’est pas Y, mais Z ». Pas de proverbe ni de citation célèbre, pas d’auteur, pas de guillemets. Seulement la phrase.',
+    system: 'Tu écris de courtes phrases motivantes en français. Ton français est clair, correct et naturel.',
+    ask: '{examples}\n\nÉcris une nouvelle phrase motivante en français, courte et naturelle, comme celles du dessus, de 20 mots au maximum. Pars de cette image : {anchor}. Le thème est {theme}. Réponds seulement par la phrase.',
+    calm: true,
     reject: [/^\W*(le|la) (vrai|véritable)\b/i, /n[’']est pas[\s\S]*\bmais\b/i, /absence de peur|mille lieues/i],
     themes: ['la patience', 'le courage', 'recommencer', 'les petits pas', 'l’échec', 'la curiosité', 'le repos', 'la rigueur', 'la gentillesse', 'le changement', 'la concentration', 'apprendre', 'l’espoir', 'la gratitude', 'l’amitié', 'la peur', 'grandir', 'le temps', 'la créativité', 'la résilience', 'l’honnêteté', 'l’équilibre', 'l’ambition', 'lâcher prise'],
     anchors: ['une bouilloire qui commence à chanter', 'une clé qui n’ouvre plus sa serrure', 'du givre sur une vitre', 'un bateau en papier dans un caniveau', 'de la mousse sur le côté nord d’un arbre', 'une échelle empruntée', 'un sachet de graines dans un tiroir', 'un vélo à la roue crevée', 'un pont à moitié construit', 'une bougie pendant une panne de courant', 'du pain qui lève sous un torchon', 'une boussole dans une poche de manteau', 'un jardin après la pluie', 'une carte usée par les plis', 'la marée qui monte', 'un cerf-volant pris dans un arbre', 'des pas dans la neige fraîche', 'une lettre inachevée', 'un quai de gare à l’aube', 'un galet poli par la rivière', 'une tasse fêlée réparée à l’or', 'un crayon presque fini', 'un voilier qui attend le vent', 'une lanterne sur un chemin de colline', 'un livre de bibliothèque aux pages cornées', 'des racines qui soulèvent un trottoir', 'une écharpe à moitié tricotée', 'une porte entrouverte', 'une paire de bottes boueuses', 'un verger en fleurs', 'un tournesol qui se tourne', 'un balcon plein d’herbes'],
@@ -83,8 +85,9 @@ const LINES = {
       'Finissez une chose aujourd’hui, même petite, et laissez-la entraîner la suivante.']
   },
   ja: {
-    system: 'あなたは詩的な言葉を書く人です。必ず日本語で書きます。短くてオリジナルな、人を励ます言葉を一つだけ書いてください（1〜2文）。作者名は付けません。前置きもかぎ括弧も付けず、言葉だけを書きます。',
-    ask: '人を励ますオリジナルの言葉を、日本語で50文字以内で一つ書いてください。次の情景をもとにします：{anchor}。テーマは「{theme}」ですが、その単語は使わず、さりげなく伝えてください。「AではなくB」という形は使わないでください。ことわざや有名な名言、作者名、かぎ括弧は不要です。言葉だけを書いてください。',
+    system: 'あなたは短い励ましの言葉を日本語で書きます。わかりやすく、自然で正しい日本語を使います。',
+    ask: '{examples}\n\n上のような、短くて自然な日本語の励ましの言葉を新しく一つ書いてください。{anchor}を思い浮かべて、{theme}について書きます。言葉だけを答えてください。',
+    calm: true,
     reject: [/ではなく|じゃなく/, /千里の道/],
     themes: ['忍耐', '勇気', 'やり直し', '小さな一歩', '失敗', '好奇心', '休息', '習慣', '優しさ', '変化', '集中', '学び', '希望', '感謝', '友情', '恐れ', '成長', '時間', '創造', '立ち直る力', '正直さ', 'バランス', '目標', '手放すこと'],
     anchors: ['お湯が沸きはじめたやかん', 'もう合わなくなった鍵', '窓に降りた霜', '水たまりに浮かぶ紙の舟', '木の北側に生えた苔', '借りてきたはしご', '引き出しの中の種の袋', 'パンクした自転車', '造りかけの橋', '停電の夜のろうそく', '布の下でふくらむパン生地', 'コートのポケットの方位磁針', '雨上がりの庭', '折り目のすり切れた地図', '満ちてくる潮', '木に引っかかった凧', '新雪についた足あと', '書きかけの手紙', '夜明けの駅のホーム', '川で丸くなった石', '金で継いだ茶碗', '短くなった鉛筆', '風を待つ帆船', '山道の灯り', '角の折れた図書館の本', '舗道を持ち上げる木の根', '編みかけのマフラー', '少し開いたドア', '泥のついた長靴', '花の咲いた果樹園', '太陽を追うひまわり', 'ハーブでいっぱいのベランダ'],
@@ -106,8 +109,9 @@ const LINES = {
       '今日は一つだけ終わらせよう。小さくても、次の一つを連れてくる。']
   },
   'pt-BR': {
-    system: 'Você é uma voz poética que escreve sempre em português do Brasil. Escreva uma única frase motivacional, curta e original (1 ou 2 orações). Não atribua a ninguém. Sem introdução e sem aspas: só a frase.',
-    ask: 'Escreva em português do Brasil uma frase motivacional original de no máximo 22 palavras. Construa a frase sobre esta imagem: {anchor}. Que ela fale baixinho sobre {theme}, sem usar essa palavra nem seus derivados. Não use a forma "X não é Y, mas Z". Nada de ditados ou citações famosas, sem autor e sem aspas. Só a frase.',
+    system: 'Você escreve frases motivacionais curtas em português do Brasil. Seu português é claro, correto e natural.',
+    ask: '{examples}\n\nEscreva uma frase motivacional nova em português do Brasil, curta e natural, como as de cima, com no máximo 20 palavras. Parta desta imagem: {anchor}. O tema é {theme}. Responda só com a frase.',
+    calm: true,
     reject: [/^\W*(a|o) verdadeir[ao]\b/i, /\bnão é\b[\s\S]*\bmas\b/i, /ausência de medo|mil milhas|mil léguas/i],
     themes: ['paciência', 'coragem', 'recomeçar', 'pequenos passos', 'fracasso', 'curiosidade', 'descanso', 'disciplina', 'gentileza', 'mudança', 'foco', 'aprendizado', 'esperança', 'gratidão', 'amizade', 'medo', 'crescimento', 'tempo', 'criatividade', 'resiliência', 'honestidade', 'equilíbrio', 'ambição', 'desapego'],
     anchors: ['uma chaleira começando a ferver', 'uma chave que não abre mais a fechadura', 'geada na janela', 'um barco de papel na enxurrada', 'musgo no lado norte de uma árvore', 'uma escada emprestada', 'um pacote de sementes na gaveta', 'uma bicicleta com o pneu furado', 'uma ponte pela metade', 'uma vela durante um apagão', 'pão crescendo debaixo de um pano', 'uma bússola no bolso do casaco', 'um jardim depois da chuva', 'um mapa gasto nas dobras', 'a maré subindo', 'uma pipa presa na árvore', 'pegadas na areia molhada', 'uma carta inacabada', 'uma plataforma de trem ao amanhecer', 'uma pedra de rio lisa pela água', 'uma xícara trincada colada com ouro', 'um lápis já curtinho', 'um veleiro à espera do vento', 'uma lanterna numa trilha', 'um livro de biblioteca com as pontas dobradas', 'raízes levantando a calçada', 'um cachecol pela metade', 'uma porta entreaberta', 'um par de botas enlameadas', 'um pomar em flor', 'um girassol se virando', 'uma varanda cheia de temperos'],
@@ -151,11 +155,14 @@ export function quoteMessages(code, { avoidTheme = -1, random = Math.random } = 
   let theme = Math.floor(random() * l.themes.length);
   if (theme === avoidTheme) theme = (theme + 1) % l.themes.length;
   const anchor = l.anchors[Math.floor(random() * l.anchors.length)];
+  const from = Math.floor(random() * l.ready.length);
+  const examples = [0, 5, 10].map((step) => '- ' + l.ready[(from + step) % l.ready.length]).join('\n');
   return {
     theme,
+    sampling: l.calm ? { temperature: 0.7, topP: 0.8, topK: 20 } : { temperature: 0.9, topP: 0.95, topK: 50 },
     messages: [
       { role: 'system', content: l.system },
-      { role: 'user', content: l.ask.split('{anchor}').join(anchor).split('{theme}').join(l.themes[theme]) }
+      { role: 'user', content: l.ask.split('{examples}').join(examples).split('{anchor}').join(anchor).split('{theme}').join(l.themes[theme]) }
     ]
   };
 }
@@ -169,7 +176,22 @@ export function inLanguage(text, code) {
   return hits(lang) >= hits('en') && (lang === 'en' || hits(lang) > 0);
 }
 
+export function tidyQuote(text, code) {
+  const s = String(text || '').replace(/^[\s"'\u201C\u201D\u2018\u2019\u00AB\u300C\u300E-]+/, '').replace(/[\s"'\u201C\u201D\u2018\u2019\u00BB\u300D\u300F]+$/, '');
+  return s.replace(/\s*\n+\s*/g, quoteLang(code) === 'ja' ? '' : ' ');
+}
+
+const bare = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+
+export function usableQuote(text, code) {
+  const s = tidyQuote(text, code);
+  const ja = quoteLang(code) === 'ja';
+  const enough = ja ? s.length >= 9 : s.split(/\s+/).length >= 4;
+  return enough && s.length <= (ja ? 70 : 170) && inLanguage(s, code);
+}
+
 export function goodQuote(text, code) {
-  const s = String(text || '').trim();
-  return !!s && inLanguage(s, code) && !LINES[quoteLang(code)].reject.some((re) => re.test(s));
+  const s = tidyQuote(text, code);
+  const l = LINES[quoteLang(code)];
+  return usableQuote(s, code) && !l.ready.some((r) => bare(r) === bare(s)) && !l.reject.some((re) => re.test(s));
 }

@@ -47,7 +47,7 @@ eleventyComputed:
 <script src="/assets/js/markdown.js?v={{ buildHash }}"></script>
 
 <script type="module">
-import { readyQuotes, quoteMessages, inLanguage, goodQuote } from '/assets/js/quote-lines.js';
+import { readyQuotes, quoteMessages, usableQuote, goodQuote, tidyQuote } from '/assets/js/quote-lines.js';
 const COPY = {
   statusLoadingModel: {{ ("tool.quote.status_loading_model" | t) | dump | safe }},
   statusReady:        {{ ("tool.quote.status_ready"         | t) | dump | safe }},
@@ -273,6 +273,7 @@ function runApp(MentriaEngine) {
     quoteEl.classList.add('mq__quote--typing');
     setStatus('generating', 'statusGenerating');
 
+    const lang = document.documentElement.lang;
     let fullText = '';
 
     let nTok = 0;
@@ -282,29 +283,26 @@ function runApp(MentriaEngine) {
     function paintToken() {
       frame = 0;
       if (!open) return;
-      const display = stripWrapQuotes(stripThink(fullText.replace(/<think>[\s\S]*?<\/think>/g, '')).trim());
+      const display = tidyQuote(stripThink(fullText.replace(/<think>[\s\S]*?<\/think>/g, '')), lang);
       // Markdown-rendered output (escapes html first → safe). Falls back to text.
       if (window.renderMarkdown) quoteEl.innerHTML = renderMarkdown(display) || '<p>…</p>';
       else quoteEl.textContent = display || '…';
     }
     const close = () => { open = false; if (frame) { cancelAnimationFrame(frame); frame = 0; } };
 
-    const lang = document.documentElement.lang;
     try {
       let display = '';
       for (let attempt = 0; attempt < 3; attempt++) {
-        const { theme, messages } = quoteMessages(lang, { avoidTheme: lastTheme });
+        const { theme, messages, sampling } = quoteMessages(lang, { avoidTheme: lastTheme });
         lastTheme = theme;
         fullText = '';
         open = true;
         await eng.generate({
           messages,
           maxTokens: MAX_TOKENS,
-          // Match the original transformers.js sampling for similar
-          // creative variance: do_sample=true, temp=0.9, top_p=0.95.
-          temperature: 0.9,
-          topP: 0.95,
-          topK: 50,
+          temperature: sampling.temperature,
+          topP: sampling.topP,
+          topK: sampling.topK,
           repetitionPenalty: 1.0,
           enableThinking: false,
         }, (event) => {
@@ -319,14 +317,13 @@ function runApp(MentriaEngine) {
         });
 
         close();
-        display = stripWrapQuotes(stripThink(fullText
+        display = tidyQuote(stripThink(fullText
           .replace(/<think>[\s\S]*?<\/think>/g, ''))
-          .replace(/<\|[^|]*\|>/g, '')
-          .trim());
+          .replace(/<\|[^|]*\|>/g, ''), lang);
         if (!display || goodQuote(display, lang)) break;
       }
       if (strip) strip.done({ tokens: nTok });
-      if (display && !inLanguage(display, lang)) {
+      if (display && !usableQuote(display, lang)) {
         showReadyMade(1);
         display = quoteEl.textContent;
       }
@@ -349,12 +346,6 @@ function runApp(MentriaEngine) {
     generating = false;
     newBtn.disabled = false;
     if (engine === eng) setStatus('ready', 'statusReady');
-  }
-
-  function stripWrapQuotes(text) {
-    return text
-      .replace(/^[\s"'\u201C\u201D\u2018\u2019]+/, '')
-      .replace(/[\s"'\u201C\u201D\u2018\u2019]+$/, '');
   }
 
   /* Copy to clipboard */

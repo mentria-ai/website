@@ -131,6 +131,9 @@ document.addEventListener('mentria:localechange', () => {
 function showUnsupportedError(reason, note) {
   setStatus('error', reason);
   showNote(note || 'errUnsupportedBody');
+  delete noteEl.dataset.ready;
+  copyEl.style.display = 'none';
+  document.getElementById('mq-share').style.display = 'none';
   document.getElementById('mq-new').disabled = true;
 }
 

@@ -399,7 +399,8 @@ function mountViewer(page) {
   };
   bus.on('updatefindmatchescount', (e) => counted(e.matchesCount));
   bus.on('updatefindcontrolstate', (e) => counted(e.matchesCount));
-  bus.on('annotationeditorstateschanged', (e) => {
+  for (const id of ['pdf-undo', 'pdf-redo', 'pdf-del']) $(id).disabled = true;
+  bus.on('editingstateschanged', (e) => {
     const d = e.details || {};
     $('pdf-undo').disabled = !d.hasSomethingToUndo;
     $('pdf-redo').disabled = !d.hasSomethingToRedo;

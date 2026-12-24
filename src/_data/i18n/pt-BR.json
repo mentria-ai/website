@@ -6563,10 +6563,27 @@
     "perm_camera_desc": "Pode usar a câmera depois que você permitir.",
     "seo_title": "Extensões Mentria: pequenos apps para adicionar",
     "seo_description": "Pequenos apps para a Mentria: jogos, timer de foco, planejador de refeições e mais. Teste na página, instale num toque para uso offline e remova quando quiser.",
+    "seo_name": {
+      "pomodoro-timer": "Timer pomodoro online para estudar e trabalhar",
+      "dice-roller": "Rolar dados online: d6, d20 e notação 2d6+1",
+      "image-gen": "Gerador de imagens com IA grátis a partir de texto",
+      "story-studio": "Criar histórias com imagens e legendas para deslizar",
+      "meal-planner": "Planejador de refeições semanal com lista de compras",
+      "scanner": "Digitalizar documentos em PDF com a câmera, online",
+      "fpv-drone": "SKYRUSH FPV: jogo grátis de corrida de drones",
+      "nitro-racer": "NITRO RACER: jogo grátis de corrida arcade",
+      "finance": "Controle de gastos e orçamento pessoal com privacidade"
+    },
     "seo_desc": {
       "dice-roller": "Role dados online com notação padrão como 2d6+1 ou sorteie uma opção da sua própria lista. Um rolador de dados grátis que você instala na Mentria e usa offline.",
       "pomodoro-timer": "Um timer pomodoro de foco com fases de trabalho e pausa. A contagem regressiva continua mesmo se você recarregar a página. Instale na Mentria e use offline.",
-      "image-gen": "Gere imagens a partir de um texto no nó de render compartilhado da Mentria. Grátis e sem configuração: descreva a cena, aguarde sua vez e salve a imagem gerada."
+      "image-gen": "Descreva uma cena em palavras e receba uma imagem. Um gerador de imagens com IA grátis e sem configuração: escreva, aguarde sua vez e salve o resultado.",
+      "story-studio": "Crie sua própria história para deslizar: gere imagens a partir de texto ou use as suas, escreva as legendas e ordene os slides. Grátis no seu navegador.",
+      "meal-planner": "Planeje as refeições da semana, receba a lista de compras separada por seção e aproveite a despensa. Inclui receitas para começar e estimativas nutricionais.",
+      "scanner": "Digitalize páginas com a câmera do celular ou do notebook. As bordas são detectadas, as páginas ficam retas e limpas, e você salva um PDF ou imagens com privacidade.",
+      "fpv-drone": "Pilote um drone de corrida por portais luminosos sobre colinas, contêineres e um cânion. Medalhas, fantasmas e voo livre, com toque, controle ou teclado.",
+      "nitro-racer": "Corra contra cinco rivais numa cidade neon, numa rodovia litorânea e num cânion. Faça drift para encher o nitro e ganhe medalhas, com toque, controle ou teclado.",
+      "finance": "Acompanhe gastos, orçamentos, contas, investimentos e impostos, e veja o que vem pela frente. Criptografado no seu aparelho e sincronizado só entre os seus."
     }
   },
   "image_use": {

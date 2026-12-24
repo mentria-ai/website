@@ -6563,10 +6563,27 @@
     "perm_camera_desc": "Can use your camera once you allow it.",
     "seo_title": "Mentria Extensions: Small Apps to Add",
     "seo_description": "Small apps you can add to Mentria: games, a focus timer, a meal planner and more. Try each on its page, install it in a tap to use offline and remove it anytime.",
+    "seo_name": {
+      "pomodoro-timer": "Pomodoro Timer Online: Focus and Break Countdown",
+      "dice-roller": "Dice Roller Online: Roll a d6, a d20 or 2d6+1",
+      "image-gen": "Free AI Image Generator: Turn Text into a Picture",
+      "story-studio": "Story Maker Online: Swipeable Slides with Captions",
+      "meal-planner": "Weekly Meal Planner with a Shopping List by Aisle",
+      "scanner": "Document Scanner Online: Scan to PDF with Your Camera",
+      "fpv-drone": "SKYRUSH FPV: Free Drone Racing Game Online",
+      "nitro-racer": "NITRO RACER: Free Arcade Racing Game Online",
+      "finance": "Private Budget Planner and Expense Tracker"
+    },
     "seo_desc": {
       "dice-roller": "Roll dice online with standard notation like 2d6+1, or pick a random option from your own list. A free dice roller you can install in Mentria and use offline.",
       "pomodoro-timer": "A pomodoro focus timer with work and break phases. The countdown keeps running even if you reload the page. Install it in Mentria and use it offline.",
-      "image-gen": "Generate images from a text prompt on Mentria's shared render node. Free with no setup: describe the scene, wait your turn and save the picture you get."
+      "image-gen": "Describe a scene in words and get a picture back. A free AI image generator with nothing to set up: write your prompt, wait your turn and save the image.",
+      "story-studio": "Make your own swipeable story: generate pictures from text or bring your own, write the captions and put the slides in order. Free to use in your browser.",
+      "meal-planner": "Plan the week's meals, get a shopping list grouped by aisle and use up what's already in your pantry. Starter recipes and nutrition estimates are included.",
+      "scanner": "Scan pages with your phone or laptop camera. The edges are found for you, pages come out straight and clean, and you save a PDF or images. Your scans stay private.",
+      "fpv-drone": "Fly a racing drone through glowing gates over hills, a container yard and a desert canyon. Medals, ghost races and free flight, with touch, controller or keyboard.",
+      "nitro-racer": "Race five rivals through a neon city, a coastal highway and a desert canyon. Drift to fill your nitro and chase medals, with touch, tilt, controller or keyboard.",
+      "finance": "Track your spending, budgets, bills, investments and taxes, and see what's coming next. Encrypted on your device and synced only between your own devices."
     }
   },
   "image_use": {

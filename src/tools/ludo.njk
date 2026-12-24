@@ -176,7 +176,7 @@ main { max-width: 1180px; }
 .ld-count button { min-width: 42px; }
 .ld-count__label { margin-right: 0.4rem; font-size: 0.75rem; color: var(--term-muted); }
 
-.ld-stage { grid-area: stage; position: relative; width: min(100cqw - 24.5rem, 100cqh - 5rem); aspect-ratio: 1; display: grid; place-items: center; }
+.ld-stage { grid-area: stage; position: relative; width: min(100cqw - 24.5rem, 100cqh - 5rem); aspect-ratio: 1; contain: size; display: grid; place-items: center; }
 .ld-side { grid-area: side; display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; min-height: 0; }
 
 .ld-players { display: flex; flex-direction: column; gap: 0.2rem; margin: 0; padding: 0; list-style: none; }
@@ -279,7 +279,7 @@ html.is-fullscreen-tool .ld-app { flex: 1; height: auto; min-height: 0; }
   html.is-fullscreen-tool body .game-page .terminal-frame--fullscreen .terminal-frame__body { padding: 0; overflow: hidden; }
   html:not(.is-fullscreen-tool) .ld-app { height: calc(100svh - 46px); }
 }
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-width: 1000px) and (orientation: portrait) {
   .game-page .hero { margin-bottom: 18px; }
   .game-page .hero h1 { font-size: 1.6rem; }
   .game-page .hero p { font-size: 12px; }
@@ -311,6 +311,12 @@ html.is-fullscreen-tool .ld-app { flex: 1; height: auto; min-height: 0; }
   .ld-player { min-height: 38px; gap: 0.2rem; }
   .ld-act { min-height: 46px; }
   .ld-hint { display: none; }
+  .ld-say { flex-basis: 52%; gap: 0; }
+  .ld-say b { font-size: 0.95rem; }
+  .ld-say span { font-size: 0.76rem; }
+  .ld-saved { gap: 0.25rem; padding: 0.3rem 0.6rem; }
+  .ld-saved p { font-size: 0.8rem; line-height: 1.3; }
+  .ld-saved .ld-btn { min-height: 40px; }
 }
 @media (max-height: 500px) and (pointer: coarse) and (min-width: 560px) {
   .ld-grid { display: grid; grid-template: "stage top" auto "stage side" minmax(0, 1fr) / auto minmax(0, 1fr); gap: 0.25rem 0.9rem; padding: 0.25rem 0.6rem 0.3rem; }
@@ -330,6 +336,15 @@ html.is-fullscreen-tool .ld-app { flex: 1; height: auto; min-height: 0; }
   .ld-acts { gap: 0; }
   .ld-act { min-height: 46px; font-size: 0.7rem; }
   .ld-hint { display: none; }
+}
+@media (max-height: 500px) and (pointer: coarse) and (min-width: 560px) and (max-width: 760px) {
+  .ld-top { flex-wrap: wrap; gap: 0.1rem; }
+  .ld-tabs button { padding: 0 0.4rem; font-size: 0.74rem; }
+  .ld-count button { min-width: 38px; padding: 0; }
+}
+@media (max-width: 380px) {
+  .ld-tabs button { padding: 0 0.5rem; }
+  .ld-count button { min-width: 40px; padding: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tk.is-live .tk-ring { animation: none; opacity: 1; }

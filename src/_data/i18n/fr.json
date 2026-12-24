@@ -1898,8 +1898,8 @@
     "ludo": {
       "mode": "Qui joue",
       "players": "Joueurs",
-      "mode_ai": "Contre les bots",
-      "mode_hotseat": "Chacun son tour",
+      "mode_ai": "Contre bots",
+      "mode_hotseat": "Tour à tour",
       "players_n": "{n} joueurs",
       "new_game": "Nouvelle partie",
       "quick": "Partie rapide",

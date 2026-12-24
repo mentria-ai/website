@@ -123,7 +123,8 @@
   }
 
   function draw() {
-    State.drawn = State.script ? (State.script[0] || {}).roll || 0 : 1 + Math.floor(Math.random() * 6);
+    const next = State.script && State.script[State.g.rolled ? 1 : 0];
+    State.drawn = State.script ? (next ? next.roll : 0) : 1 + Math.floor(Math.random() * 6);
     if (State.drawn) dice.expect(State.drawn);
   }
 
@@ -523,7 +524,6 @@
     });
     document.addEventListener('keydown', onKey);
     wirePad();
-    new ResizeObserver(fit).observe(stage);
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) return;
       board.finish();
@@ -579,7 +579,8 @@
     State.g = kept || Model.create({ mode: setup.mode === 'hotseat' ? 'hotseat' : 'ai', count: [2, 3, 4].includes(setup.players) ? setup.players : 4, quick: setup.quick === true });
     lay();
     fit();
-    wire();
+    new ResizeObserver(fit).observe(stage);
+    if (!filming) wire();
     paintMethod();
     setTimeout(() => board.warm(), 300);
     if (params.get('qa') === '1') window.__ludo = { check, facts, queue: State.queue, board, dice };

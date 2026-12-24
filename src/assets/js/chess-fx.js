@@ -593,12 +593,14 @@
 
   const setSlow = (factor) => { speed = 1 / (factor > 0 ? factor : 1); };
 
-  function put(el, s) {
+  function put(el, s, size) {
     const h = Math.max(0, s.h || 0);
     const rot = s.rot || 0;
     const shadow = el.querySelector('.pc-shadow');
     const body = el.querySelector('.pc-body');
-    el.style.transform = `translate(${s.x * 100}%,${s.y * 100}%)`;
+    const dx = s.x - el.home.x;
+    const dy = s.y - el.home.y;
+    el.style.transform = dx || dy ? `translate(${dx * size}px,${dy * size}px)` : '';
     if (!shadow || !body) return;
     if (!h && !rot) {
       shadow.style.transform = '';
@@ -612,6 +614,13 @@
     body.style.transform = `translate(0,${-h * 100}%) rotate(${rot}deg) scale(${1 + h * 0.1})`;
   }
 
+  function home(el, at) {
+    el.home = { x: at.x, y: at.y };
+    el.style.left = `${at.x * 12.5}%`;
+    el.style.top = `${at.y * 12.5}%`;
+    put(el, el.home);
+  }
+
   function lift(el, z) {
     el.style.zIndex = z;
     el.style.willChange = 'transform, opacity';
@@ -621,16 +630,16 @@
     el.style.zIndex = '';
     el.style.willChange = '';
     el.style.opacity = '';
-    put(el, at);
+    home(el, at);
   }
 
-  function crossfade(el, from, to, t) {
+  function crossfade(el, from, to, t, size) {
     const into = span(t, FADE_OUT, DUR.reduced);
-    put(el, into > 0 ? to : from);
+    put(el, into > 0 ? to : from, size);
     el.style.opacity = into > 0 ? into : 1 - span(t, 0, FADE_OUT);
   }
 
-  const cellOf = (el) => parseFloat(getComputedStyle(el).width) || 1;
+  const cellOf = (el) => el.parentNode.getBoundingClientRect().width / 8 || 1;
   const cells = (p, size) => ({ x: p.x / size, y: p.y / size, h: p.h || 0 });
 
   function glide(el, from, to, opts) {
@@ -639,17 +648,17 @@
     const b = cells(to, size);
     const done = () => settle(el, b);
     lift(el, 30);
-    if (reduced()) return run(DUR.reduced, (t) => crossfade(el, a, b, t), done);
+    if (reduced()) return run(DUR.reduced, (t) => crossfade(el, a, b, t, size), done);
     const art = el.querySelector('[data-piece]');
     const ms = opts && opts.ms;
     if (art && !ms) {
       const path = pathOf(art.dataset.piece, a, b, false);
-      return run(path.dur, (t) => put(el, path.at(t)), done);
+      return run(path.dur, (t) => put(el, path.at(t), size), done);
     }
     const dur = ms || durationOf('move', Math.hypot(b.x - a.x, b.y - a.y));
     return run(dur, (t) => {
       const q = ease.inOut(t / dur);
-      put(el, { x: lerp(a.x, b.x, q), y: lerp(a.y, b.y, q), h: lerp(a.h, 0, q) });
+      put(el, { x: lerp(a.x, b.x, q), y: lerp(a.y, b.y, q), h: lerp(a.h, 0, q) }, size);
     }, done);
   }
 
@@ -747,7 +756,7 @@
 
     if (reduced()) {
       return run(DUR.reduced, (t) => {
-        crossfade(attackerEl, from, to, drop ? DUR.reduced : t);
+        crossfade(attackerEl, from, to, drop ? DUR.reduced : t, size);
         victimEl.style.opacity = 1 - span(t, 0, FADE_OUT);
         if (t >= FADE_OUT) tell();
       }, finish);
@@ -780,7 +789,7 @@
     return run(end - start, (raw) => {
       const t = raw + start;
       const u = (t - begin) / kind.dur;
-      put(attackerEl, mover(t));
+      put(attackerEl, mover(t), size);
       if (u <= 0) return;
       if (!broken) { broken = true; victimEl.style.visibility = 'hidden'; }
       c.setTransform(1, 0, 0, 1, 0, 0);
@@ -796,5 +805,5 @@
 
   if (document) document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAll(); });
 
-  window.ChessFx = { DUR, durationOf, setSlow, reduced, glide, capture, cancelAll, pathOf, put, warm };
+  window.ChessFx = { DUR, durationOf, setSlow, reduced, glide, capture, cancelAll, pathOf, home, put, warm };
 })();

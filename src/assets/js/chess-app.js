@@ -143,7 +143,7 @@
   function rest(el, sq) {
     el.className = 'pc';
     el.removeAttribute('style');
-    Fx.put(el, at(sq));
+    Fx.home(el, at(sq));
   }
 
   function layPieces(pos) {
@@ -598,7 +598,7 @@
     State.promo = { from: move.from, to: move.to, low, dropped };
     State.selected = -1;
     drawBoard();
-    if (dropped) { const el = els[move.from]; el.style.zIndex = 30; Fx.put(el, spot); }
+    if (dropped) { const el = els[move.from]; el.style.zIndex = 30; Fx.home(el, spot); }
     host.style.left = `${spot.x * 12.5}%`;
     host.style.top = low ? 'auto' : '0';
     host.style.bottom = low ? '0' : 'auto';
@@ -688,7 +688,7 @@
       d.el.style.willChange = 'transform';
       board.classList.add('is-dragging');
     }
-    Fx.put(d.el, held(e));
+    Fx.put(d.el, held(e), squareSize());
     const { sq } = locate(e);
     const over = targetFrom(d.sq, sq) ? sq : -1;
     if (over !== d.over) { d.over = over; drawMarks(true); }
@@ -1482,7 +1482,10 @@
       const y = (box.top + box.height / 2 - r.top) / r.height * 8;
       const sq = from(Math.floor(x), Math.floor(y));
       const css = getComputedStyle(el);
-      if (Math.abs(x % 1 - 0.5) > 0.03 || Math.abs(y % 1 - 0.5) > 0.03) wrong.push(`${art.dataset.piece} off square`);
+      if (!cellFor(sq)) { wrong.push(`${art.dataset.piece} off the board`); continue; }
+      const cell = cellFor(sq).getBoundingClientRect();
+      const off = Math.max(Math.abs(box.left + box.width / 2 - cell.left - cell.width / 2), Math.abs(box.top + box.height / 2 - cell.top - cell.height / 2));
+      if (off > 0.5) wrong.push(`${art.dataset.piece} ${off.toFixed(2)}px off ${sqName(sq)}`);
       if (css.opacity !== '1' || css.visibility !== 'visible') wrong.push(`${art.dataset.piece} hidden on ${sqName(sq)}`);
       if (seen[sq] !== ' ') wrong.push(`two on ${sqName(sq)}`);
       seen[sq] = art.dataset.piece;

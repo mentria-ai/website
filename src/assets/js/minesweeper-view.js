@@ -19,7 +19,7 @@
     return { tile, transposed, w: tile * across, h: tile * down };
   }
 
-  const feel = (hold = HOLD) => ({ kind: '', hold, down: new Set(), id: null, x: 0, y: 0, t: 0 });
+  const feel = (hold = HOLD, slip = SLIP) => ({ kind: '', hold, slip, down: new Set(), id: null, x: 0, y: 0, t: 0 });
 
   function feed(g, e) {
     if (e.type === 'down') {
@@ -32,7 +32,7 @@
     if (!g.kind) {
       if (e.type === 'cancel') g.kind = 'none';
       else if (e.t - g.t >= g.hold) g.kind = 'hold';
-      else if (Math.hypot(e.x - g.x, e.y - g.y) > SLIP) g.kind = 'pan';
+      else if (Math.hypot(e.x - g.x, e.y - g.y) > g.slip) g.kind = 'pan';
       else if (e.type === 'up') g.kind = 'tap';
     }
     if (e.type !== 'move') g.down.delete(e.id);
@@ -307,7 +307,7 @@
       const mouse = e.pointerType === 'mouse';
       if (mouse && e.button) return;
       if (e.isPrimary) { drop(); live.clear(); g = null; }
-      if (!g) g = feel(mouse ? Infinity : HOLD);
+      if (!g) g = feel(mouse ? Infinity : HOLD, mouse && !near ? Infinity : SLIP);
       live.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (feed(g, event('down', e)) === 'pinch') {
         drop();
@@ -323,6 +323,10 @@
       if (!p || !g) return;
       const was = g.kind;
       const kind = feed(g, event('move', e));
+      if (!kind && g.slip === Infinity && glowing.length) {
+        const on = toCell(e.clientX, e.clientY) === pressed;
+        glowing.forEach((el) => el.classList.toggle('is-press', on));
+      }
       const dx = e.clientX - p.x;
       const dy = e.clientY - p.y;
       if (!kind) return;
@@ -355,7 +359,7 @@
         return;
       }
       const { kind } = g;
-      const i = pressed;
+      const i = g.slip === Infinity && toCell(e.clientX, e.clientY) !== pressed ? -1 : pressed;
       drop();
       g = null;
       if (kind === 'pan' || kind === 'pinch') commit();

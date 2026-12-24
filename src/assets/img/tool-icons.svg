@@ -430,6 +430,23 @@
    <circle cx="24" cy="16.2" r="4" fill="url(#amchess)"></circle>
    <rect x="6" y="6" width="36" height="17" rx="7" fill="url(#glosschess)" opacity=".4"></rect>
  </g></symbol>
+<symbol id="tool-mahjong" viewBox="0 0 48 48"><defs>
+<linearGradient id="cymahjong" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67E8F9"></stop><stop offset="1" stop-color="#1FBFDB"></stop></linearGradient>
+<linearGradient id="gnmahjong" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86EFAC"></stop><stop offset="1" stop-color="#34C46A"></stop></linearGradient>
+<linearGradient id="pkmahjong" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FB7FBD"></stop><stop offset="1" stop-color="#E23C8F"></stop></linearGradient>
+<linearGradient id="ivmahjong" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8FAFC"></stop><stop offset="1" stop-color="#CBD5E1"></stop></linearGradient>
+<radialGradient id="dkmahjong" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#2a2438"></stop><stop offset="1" stop-color="#100e14"></stop></radialGradient>
+<filter id="shmahjong" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.3" flood-color="#000" flood-opacity="0.32"></feDropShadow></filter>
+</defs><g filter="url(#shmahjong)">
+   <rect x="5.2" y="6.2" width="21" height="28" rx="4" fill="url(#dkmahjong)"></rect>
+   <rect x="5.2" y="6.2" width="21" height="28" rx="4" fill="none" stroke="url(#cymahjong)" stroke-width="2.4"></rect>
+   <circle cx="11.7" cy="13" r="3.4" fill="none" stroke="url(#cymahjong)" stroke-width="2.2"></circle>
+   <circle cx="11.7" cy="26.5" r="3.4" fill="none" stroke="url(#cymahjong)" stroke-width="2.2"></circle>
+   <rect x="20" y="13.5" width="24" height="31" rx="4.4" fill="url(#gnmahjong)"></rect>
+   <rect x="18" y="11.5" width="24" height="31" rx="4.4" fill="url(#ivmahjong)"></rect>
+   <rect x="19.6" y="13" width="20.8" height="8" rx="3.2" fill="#fff" opacity=".5"></rect>
+   <path d="M23 21.500h14v9.500H23ZM30 16.800v20.4" fill="none" stroke="url(#pkmahjong)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+ </g></symbol>
 <symbol id="tool-ludo" viewBox="0 0 48 48"><defs>
 <linearGradient id="cyludo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67E8F9"></stop><stop offset="1" stop-color="#1FBFDB"></stop></linearGradient>
 <linearGradient id="amludo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCD661"></stop><stop offset="1" stop-color="#F7B015"></stop></linearGradient>

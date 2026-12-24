@@ -423,7 +423,6 @@
   const SLIP = 10;
   const ROOMY = 54;
   const EDGE = 8;
-  const HEAD = 60;
   const GLIDE = 240;
   const CLOSER = 1.03;
   const coarse = window.matchMedia('(pointer: coarse)');
@@ -453,8 +452,7 @@
       const bw = board.box.w * c.k / board.ratio;
       const bh = board.box.h * c.k / board.ratio;
       c.x = bw + side * 2 <= w ? (w - bw) / 2 : clamp(c.x, w - bw - side, side);
-      const head = tile() > whole * CLOSER ? HEAD : EDGE;
-      c.y = bh + head + EDGE <= h ? (h - bh) / 2 : clamp(c.y, h - bh - EDGE, head);
+      c.y = bh + EDGE * 2 <= h ? (h - bh) / 2 : clamp(c.y, h - bh - EDGE, EDGE);
     }
 
     function tell() {

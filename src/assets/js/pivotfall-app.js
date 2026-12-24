@@ -393,6 +393,7 @@
       letGo();
       reader.clear();
       save();
+      cards.pause.querySelector('p').hidden = newer;
       deal('pause');
       say(T.a11y_paused);
       if (!blocked() && !helpOpen()) cards.pause.querySelector('.pf-btn--main').focus({ preventScroll: true });

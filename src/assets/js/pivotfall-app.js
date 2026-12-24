@@ -316,7 +316,11 @@
   }
 
   let record = false;
+  function readBest() {
+    if (!filming) best = Math.max(best, bestOf(storeGet('games', BEST)));
+  }
   function storeBest() {
+    readBest();
     if (game.score <= best) return false;
     best = game.score;
     if (!filming) storeSet('games', BEST, best);
@@ -365,6 +369,7 @@
 
   function start() {
     if (running()) storeBest();
+    else readBest();
     reset(phase === 'idle' ? game : new Game());
     forget();
     deal('');
@@ -785,7 +790,7 @@
 
   function boot() {
     method = storeGet('tools', METHOD) || '';
-    best = bestOf(storeGet('games', BEST));
+    readBest();
     setGuide(storeGet('tools', GUIDE) !== false, true);
     well.reset(game.grid);
     well.look(hueOf(1));

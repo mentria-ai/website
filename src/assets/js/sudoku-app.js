@@ -247,8 +247,10 @@
   function good(i, d, wait) {
     const units = Model.finished(board.state, i, S.show);
     if (units.length) board.ripple(i, units, wait);
-    if (Model.full(board.state)) say(T.say_full);
-    else if (d) tell([fill(T.a11y_placed, { n: d }), ...units.map((u) => T[`a11y_${u.kind}_done`])].join(' '));
+    if (Model.full(board.state)) { say(T.say_full); return; }
+    if (!d) return;
+    rest();
+    tell([fill(T.a11y_placed, { n: d }), ...units.map((u) => T[`a11y_${u.kind}_done`])].join(' '));
   }
   function miss(i) {
     board.warn(i);
@@ -392,10 +394,10 @@
 
   function busy() {
     const g = board.state;
-    return S.over === 'lost' || (!S.over && !S.waiting && (S.lost > 0 || S.hints < HINTS || g.val.some((v, i) => v !== g.puzzle[i]) || g.note.some(Boolean)));
+    return !S.over && !S.waiting && (S.lost > 0 || S.hints < HINTS || g.val.some((v, i) => v !== g.puzzle[i]) || g.note.some(Boolean));
   }
   async function sure() {
-    if (!busy() || S.over || !window.mentriaConfirm) return true;
+    if (!busy() || !window.mentriaConfirm) return true;
     if (asking) return false;
     const ran = S.running;
     asking = true;
@@ -442,6 +444,7 @@
       pips.set(S.lost);
     }
     S.hints = was.hints;
+    rest();
     tell(T.a11y_undo);
     settle();
   }

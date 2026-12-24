@@ -259,6 +259,7 @@
       this.wait = grace;
       this.fell = 0;
       this.rest = 0;
+      this.setting = 0;
       this.nudges = 0;
       this.lowest = piece ? piece.y : 0;
     }
@@ -269,6 +270,7 @@
       } else if (this.nudges >= REST.nudges) return;
       else this.nudges++;
       this.rest = 0;
+      this.setting = 0;
     }
     step(game, dt, soft) {
       if (soft) this.wait = 0;
@@ -280,8 +282,10 @@
         const limit = soft ? REST.held : REST.slow;
         this.fell = 0;
         this.rest += dt;
+        this.setting = Math.min(1, this.rest / limit);
         return { rows: 0, land: this.rest >= limit };
       }
+      this.setting = 0;
       const pace = paceOf(game.level);
       const rate = soft ? Math.min(SOFT, pace) : pace;
       this.fell += dt;

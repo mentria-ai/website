@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const { SIZE, MOUTH, HIGH, KINDS } = window.PivotModel;
-  const { Tiles, PIECES, HUES, WARM, PALE, SLATE, cellsOf, mix, css, sheet } = window.PivotArt;
+  const { Tiles, PIECES, TONES, HUES, WARM, PALE, SLATE, cellsOf, mix, css, sheet } = window.PivotArt;
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -155,6 +155,7 @@
       this.piece = null;
       this.ghost = -1;
       this.guide = false;
+      this.rest = 0;
       this.tw = { x: null, y: null, a: null, in: null };
       this.pose = { a: 0, s: 1 };
       this.hue = HUES[0].slice();
@@ -234,6 +235,12 @@
         }
       }
       this.piece = { ...piece };
+    }
+
+    setRest(rest) {
+      if (rest === this.rest) return;
+      this.rest = rest;
+      this.stale = true;
     }
 
     setGuide(on) {
@@ -457,7 +464,35 @@
         for (const c of cells) tiles.put(g, 'ghost', c, pad + (piece.x + c.x) * px, pad + (piece.y + this.ghost + c.y) * px);
       }
       this.drawPiece(this.shown(), cells, KINDS[piece.kind].box);
+      if (this.rest > 0) {
+        const full = new Set(this.cells.map((c) => c.y * SIZE + c.x));
+        const on = cells.map((c) => ({ x: piece.x + c.x, y: piece.y + c.y, kind: piece.kind })).filter((c) => c.y + 1 >= HIGH || full.has((c.y + 1) * SIZE + c.x));
+        if (calm.matches) this.underline(on, 0.8 * this.rest);
+        else this.underline(on, 0.8, this.rest);
+      }
       g.globalAlpha = 1;
+    }
+
+    underline(cells, alpha, grown = 1) {
+      const { g, px, pad, ratio } = this;
+      const h = 2 * ratio;
+      g.globalAlpha = alpha;
+      const line = [...cells].sort((a, b) => a.y - b.y || a.x - b.x);
+      for (let i = 0; i < line.length; i++) {
+        const { x, y, kind } = line[i];
+        while (line[i + 1] && line[i + 1].y === y && line[i + 1].x === line[i].x + 1 && line[i + 1].kind === kind) i++;
+        const x0 = pad + (x + 0.07) * px;
+        const wide = (line[i].x - x + 0.86) * px;
+        const top = pad + (y + 1) * px - h / 2;
+        g.fillStyle = css(mix(TONES[kind], PALE, 0.6));
+        if (grown >= 1) {
+          g.fillRect(x0, top, wide, h);
+          continue;
+        }
+        const part = wide * grown / 2;
+        g.fillRect(x0, top, part, h);
+        g.fillRect(x0 + wide - part, top, part, h);
+      }
     }
 
     drawPiece(now, cells, box) {

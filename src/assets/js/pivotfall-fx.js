@@ -33,16 +33,6 @@
     }).done;
   }
 
-  function touchdown(g, well, cells, alpha) {
-    const { px, pad, ratio } = well;
-    const h = 2 * ratio;
-    g.globalAlpha = alpha;
-    for (const c of cells) {
-      g.fillStyle = css(mix(TONES[c.kind], PALE, 0.6));
-      g.fillRect(pad + (c.x + 0.07) * px, pad + (c.y + 1) * px - h / 2, px * 0.86, h);
-    }
-  }
-
   function lock(well, cells, kind, force = 0, rows = []) {
     const taken = new Set(well.cells.map((c) => c.y * 100 + c.x));
     const mine = new Set(cells.map((c) => c.y * 100 + c.x));
@@ -64,7 +54,7 @@
       over: (g, t) => {
         const { px, pad } = well;
         const touch = 1 - soft(span(t, 40, 280));
-        if (touch > 0) touchdown(g, well, under, touch * 0.95);
+        if (touch > 0) well.underline(under, touch * 0.95);
         g.fillStyle = css(tone);
         for (const d of dust) {
           const q = span(t, 0, d.life);
@@ -356,7 +346,7 @@
         tiles.put(g, 'block', c, x, y);
         if (c.by && gone >= c.by && !(c.links & S)) landed.push([c, 1 - soft(span(u - time(c.by), 0, 170))]);
       }
-      for (const [c, a] of landed) if (a > 0) touchdown(g, well, [c], a * 0.8);
+      for (const [c, a] of landed) if (a > 0) well.underline([c], a * 0.8);
     };
     const { gen } = well;
     await track.done;

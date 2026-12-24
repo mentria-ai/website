@@ -2221,7 +2221,11 @@
     "extensions-sdk": {
       "heading_start": "Démarrage rapide",
       "heading_reference": "Référence",
-      "english_only": "Le guide ci-dessous n’est disponible qu’en anglais."
+      "copy": "Copier",
+      "copied": "Copié",
+      "copy_failed": "Échec de la copie",
+      "download": "Télécharger",
+      "downloaded": "starter.html téléchargé"
     },
     "ext_gallery": {
       "title": "Galerie d'extensions",
@@ -6460,8 +6464,8 @@
     "share": "Partager",
     "shared_hint": "Fichier du pack prêt à partager. Vos contacts l’importent sur leur page Apprendre, ou envoyez-le via Comms.",
     "format_link": "Format des packs",
-    "format_english_only": "Cette page n’est disponible qu’en anglais.",
     "format_desc": "Comment écrire un pack d’apprentissage pour mentria.ai. Un seul fichier JSON, neuf types de cartes, et tout outil qui écrit du JSON peut en créer un.",
+    "format_intro": "Un pack est un seul fichier JSON. Mentria le joue sous forme de cartes que vous lisez, auxquelles vous répondez et sur lesquelles vous revenez. Tout ce qui écrit du JSON peut en créer un, y compris un assistant IA qui travaille à partir d’un livre ou de vos notes.",
     "course": "Cours",
     "course_packs_n": "{done} sur {total} packs terminés",
     "course_packs_n_one": "{done} sur {total} pack terminé",

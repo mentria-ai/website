@@ -2221,7 +2221,11 @@
     "extensions-sdk": {
       "heading_start": "Inicio rápido",
       "heading_reference": "Referencia",
-      "english_only": "La siguiente guía solo está disponible en inglés."
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "copy_failed": "No se pudo copiar",
+      "download": "Descargar",
+      "downloaded": "starter.html descargado"
     },
     "ext_gallery": {
       "title": "Galería de extensiones",
@@ -6460,8 +6464,8 @@
     "share": "Compartir",
     "shared_hint": "Archivo del paquete listo para compartir. Tus contactos lo importan en su página Aprender, o puedes enviarlo por Comms.",
     "format_link": "Formato de paquete",
-    "format_english_only": "Esta página solo está disponible en inglés.",
     "format_desc": "Cómo escribir un paquete de aprendizaje para mentria.ai. Un solo archivo JSON, nueve tipos de tarjeta, y cualquier herramienta que escriba JSON puede crear uno.",
+    "format_intro": "Un paquete es un solo archivo JSON. Mentria lo reproduce como tarjetas que lees, respondes y repasas. Cualquier cosa que escriba JSON puede crear uno, incluido un asistente de IA que trabaje con un libro o con tus apuntes.",
     "course": "Curso",
     "course_packs_n": "{done} de {total} paquetes hechos",
     "course_packs_n_one": "{done} de {total} paquete hecho",

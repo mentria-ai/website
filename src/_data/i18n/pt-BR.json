@@ -2221,7 +2221,11 @@
     "extensions-sdk": {
       "heading_start": "Início rápido",
       "heading_reference": "Referência",
-      "english_only": "O guia abaixo só está disponível em inglês."
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "copy_failed": "Não foi possível copiar",
+      "download": "Baixar",
+      "downloaded": "starter.html baixado"
     },
     "ext_gallery": {
       "title": "Galeria de extensões",
@@ -6460,8 +6464,8 @@
     "share": "Compartilhar",
     "shared_hint": "Arquivo do pacote pronto para compartilhar. Contatos importam na página Aprender, ou envie pelo Comms.",
     "format_link": "Formato do pacote",
-    "format_english_only": "Esta página só está disponível em inglês.",
     "format_desc": "Como escrever um pacote de aprendizado para o mentria.ai. Um único arquivo JSON, nove tipos de cartão, e qualquer ferramenta que escreva JSON pode criar um.",
+    "format_intro": "Um pacote é um único arquivo JSON. A Mentria o reproduz como cartões que você lê, responde e revisa. Qualquer coisa que escreva JSON pode criar um, inclusive um assistente de IA trabalhando com um livro ou com suas anotações.",
     "course": "Curso",
     "course_packs_n": "{done} de {total} pacotes concluídos",
     "course_packs_n_one": "{done} de {total} pacote concluído",

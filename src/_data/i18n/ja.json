@@ -2221,7 +2221,11 @@
     "extensions-sdk": {
       "heading_start": "クイックスタート",
       "heading_reference": "リファレンス",
-      "english_only": "以下のガイドは英語版のみです。"
+      "copy": "コピー",
+      "copied": "コピーしました",
+      "copy_failed": "コピーできませんでした",
+      "download": "ダウンロード",
+      "downloaded": "starter.html をダウンロードしました"
     },
     "ext_gallery": {
       "title": "拡張機能ギャラリー",
@@ -6460,8 +6464,8 @@
     "share": "共有",
     "shared_hint": "パックファイルを共有できます。相手は「学ぶ」ページで取り込むか、Comms で送ることもできます。",
     "format_link": "パック形式",
-    "format_english_only": "このページは英語版のみです。",
     "format_desc": "mentria.ai の学習パックの書き方。JSON ファイル1つ、カードは9種類。JSON を書けるツールならどれでも作れます。",
+    "format_intro": "パックは1つのJSONファイルです。Mentriaはそれを、読んで、答えて、また戻ってこられるカードとして再生します。JSONを書けるものなら何でも作れます。本やメモをもとにAIアシスタントに作らせることもできます。",
     "course": "コース",
     "course_packs_n": "{total} パック中 {done} 完了",
     "course_packs_n_one": "{total} パック中 {done} 完了",

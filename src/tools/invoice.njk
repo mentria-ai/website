@@ -298,11 +298,13 @@ localeReload: true
     catch (_) { return '.'; }
   })();
   const FIELD_SEP = DECIMAL_SEP === ',' ? ',' : '.';
-  const sanitizeDecimalInput = (value) => String(value).replace(/[^0-9.,\s\u00a0\u202f]/g, '');
-  const tidyAmount = (int, frac) => (int.replace(/^0+(?=\d)/, '') || '0') + (frac ? '.' + frac : '');
+  const sanitizeDecimalInput = (value) => String(value).replace(/[^0-9.,()\-\u2212\u2010-\u2015\uff0d\s\u00a0\u202f]/g, '');
+  const tidyAmount = (int, frac, minus) => (minus && /[1-9]/.test(int + frac) ? '-' : '') + (int.replace(/^0+(?=\d)/, '') || '0') + (frac ? '.' + frac : '');
   const parseTyped = (value) => {
-    const s = String(value == null ? '' : value).replace(/[\s\u00a0\u202f']/g, '');
-    if (!/\d/.test(s)) return '';
+    const typed = String(value == null ? '' : value).replace(/[\s\u00a0\u202f']/g, '').replace(/[\u2212\u2010-\u2015\uff0d]/g, '-');
+    if (!/\d/.test(typed)) return '';
+    const minus = /^\D*-|-\D*$|^\D*\(.*\)\D*$/.test(typed);
+    const s = typed.replace(/[-()]/g, '');
     const lastComma = s.lastIndexOf(','), lastDot = s.lastIndexOf('.');
     let dec = '';
     if (lastComma !== -1 && lastDot !== -1) dec = lastComma > lastDot ? ',' : '.';
@@ -313,14 +315,14 @@ localeReload: true
       if (!grouping) dec = sep;
     }
     const at = dec ? s.lastIndexOf(dec) : s.length;
-    return tidyAmount(s.slice(0, at).replace(/\D/g, ''), s.slice(at + 1).replace(/\D/g, ''));
+    return tidyAmount(s.slice(0, at).replace(/\D/g, ''), s.slice(at + 1).replace(/\D/g, ''), minus);
   };
   const fromStored = (value) => {
     const s = typeof value === 'number'
-      ? (isFinite(value) ? Math.abs(value).toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 20 }) : '')
+      ? (isFinite(value) ? value.toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 20 }) : '')
       : String(value == null ? '' : value).trim();
-    const m = /^(\d*)(?:\.(\d*))?$/.exec(s);
-    return m && (m[1] || m[2]) ? tidyAmount(m[1], m[2] || '') : parseTyped(s);
+    const m = /^(-?)(\d*)(?:\.(\d*))?$/.exec(s);
+    return m && (m[2] || m[3]) ? tidyAmount(m[2], m[3] || '', !!m[1]) : parseTyped(s);
   };
   const amountText = (canon) => FIELD_SEP === '.' ? canon : canon.replace('.', FIELD_SEP);
   const amountNum = (canon) => canon === '' ? NaN : Number(canon);
@@ -352,7 +354,7 @@ localeReload: true
 
   /* ── Math ──────────────────────────────────────────── */
   const roundToTwo = (n) => (typeof n !== 'number' || isNaN(n))
-    ? 0 : Math.round(Number((n * 100).toPrecision(15))) / 100;
+    ? 0 : (Math.sign(n) * Math.round(Number((Math.abs(n) * 100).toPrecision(15))) / 100) || 0;
   const SYMBOL_TO_CODE = { '₹': 'INR', '€': 'EUR', '$': 'USD' };
   const fmtMoney = (n) => new Intl.NumberFormat(document.documentElement.lang || undefined, {
     style: 'currency',
@@ -650,7 +652,7 @@ localeReload: true
   };
   const newDocId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const hasContent = (p) => !!(String((p.billTo && p.billTo.companyNameInp) || '').trim()
-    || (p.lines || []).some((l) => String(l.Description || '').trim() || amountNum(fromStored(l['Unit Price'])) > 0));
+    || (p.lines || []).some((l) => String(l.Description || '').trim() || (amountNum(fromStored(l['Unit Price'])) || 0) !== 0));
   const blankFields = (ids) => ids.reduce((o, id) => { o[id] = ''; return o; }, {});
   const blankLine = (src) => ({ Description: '', 'SAC code': (src && src.lines && src.lines[0] && src.lines[0]['SAC code']) || '', Quantity: '1', 'Unit Price': '0' });
   const clone = (o) => JSON.parse(JSON.stringify(o));

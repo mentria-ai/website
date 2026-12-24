@@ -24,7 +24,12 @@
 
   const State = {
     g: Model.create(), run: 0, auto: true, method: '', press: null, pick: null, stop: -1,
-    held: false, drawn: 0, queue: [], script: filming ? Model.REPLAY.steps.slice() : null
+    held: false, drawn: 0, queue: []
+  };
+  const script = Model.REPLAY.steps.slice();
+  const Luck = {
+    die: () => 1 + Math.floor(Math.random() * 6),
+    any: () => Math.random()
   };
   let asking = false;
   let covered = false;
@@ -123,9 +128,8 @@
   }
 
   function draw() {
-    const next = State.script && State.script[State.g.rolled ? 1 : 0];
-    State.drawn = State.script ? (next ? next.roll : 0) : 1 + Math.floor(Math.random() * 6);
-    if (State.drawn) dice.expect(State.drawn);
+    State.drawn = Luck.die();
+    dice.expect(State.drawn);
   }
 
   const pressed = () => new Promise((go) => {
@@ -174,110 +178,131 @@
     look();
   });
 
-  async function scripted(moves) {
-    const { t } = State.script.shift();
-    const m = moves.find((o) => o.t === t);
-    board.choose(moves);
-    await Fx.wait(620);
-    board.cursor(m);
-    await Fx.wait(380);
-    return m;
+  function reason(p, hits) {
+    const { why } = State.g;
+    if (human(p)) return { six: T.why_six, home: T.why_home, capture: T.why_capture }[why] || '';
+    if (why === 'capture') return !hits.length ? '' : hits.some((h) => you(h.p)) ? T.bot_capture_you : fill(T.bot_capture, { name: nameOf(hits[0].p) });
+    return { six: T.bot_six, home: T.bot_home }[why] || '';
   }
 
-  async function decide(p, moves, rolled) {
-    const { g } = State;
-    const single = Model.choices(moves).length === 1;
-    board.raise(p);
-    if (State.script) {
-      say(p, rolled, T.choose);
-      return scripted(moves);
-    }
-    if (!human(p)) {
-      say(p, rolled, T.moving);
-      await Fx.wait(260);
-      return Model.pick(g, moves);
-    }
-    if (!single || !State.auto) {
-      say(p, rolled, T.choose);
-      return chosen(moves);
-    }
-    say(p, rolled, T.only_move);
-    board.choose(moves);
-    await Fx.wait(320);
-    return moves[0];
+  function invite(p) {
+    const why = reason(p, []);
+    say(p, why || (you(p) ? T.turn_you : fill(T.turn_name, { name: NAMES[p] })), why ? T.roll_again : T.roll);
   }
 
-  function reason(p, why, hits) {
-    if (!why) return ['', false];
-    if (human(p)) return [{ six: T.why_six, home: T.why_home, capture: T.why_capture }[why], false];
-    const mine = hits.some((h) => you(h.p));
-    if (why === 'capture') return [mine ? T.bot_capture_you : fill(T.bot_capture, { name: nameOf(hits[0].p) }), mine];
-    return [why === 'home' ? T.bot_home : T.bot_six, false];
+  const Seats = {
+    local: {
+      pace: 1,
+      rest: { bust: 1300, none: 900 },
+      async roll(p) {
+        invite(p);
+        await pressed();
+        return State.drawn;
+      },
+      async move(p, moves, rolled) {
+        if (!State.auto || Model.choices(moves).length > 1) {
+          say(p, rolled, T.choose);
+          return chosen(moves);
+        }
+        say(p, rolled, T.only_move);
+        board.choose(moves);
+        await Fx.wait(320);
+        return moves[0];
+      }
+    },
+    bot: {
+      pace: 1.35,
+      rest: { bust: 900, none: 480 },
+      async roll(p, hits) {
+        const why = reason(p, hits);
+        say(p, NAMES[p], why || T.rolling, hits.some((h) => you(h.p)));
+        await Fx.wait(why ? 420 : 300);
+        await clear();
+        return State.drawn;
+      },
+      async move(p, moves, rolled) {
+        say(p, rolled, T.moving);
+        await Fx.wait(260);
+        return Model.pick(State.g, moves, Luck.any);
+      }
+    },
+    film: {
+      pace: 1,
+      async roll(p) {
+        invite(p);
+        await Fx.wait(700);
+        return script.length ? State.drawn : 0;
+      },
+      async move(p, moves, rolled) {
+        const { t } = script.shift();
+        const m = moves.find((o) => o.t === t);
+        say(p, rolled, T.choose);
+        board.choose(moves);
+        await Fx.wait(620);
+        board.cursor(m);
+        await Fx.wait(380);
+        return m;
+      }
+    }
+  };
+  if (filming) Luck.die = () => (script[State.g.rolled ? 1 : 0] || { roll: 1 }).roll;
+  const seatOf = (p) => (filming ? Seats.film : Seats[State.g.who[p]]);
+
+  function act(action) {
+    State.g = Model.apply(State.g, action);
+    if (State.g.won >= 0) forget(); else save();
   }
 
   async function loop() {
     const run = ++State.run;
     const off = () => run !== State.run;
-    const { g } = State;
-    let why = '';
-    let aloud = false;
+    let hits = [];
     let last = -1;
     ready(false);
     draw();
-    for (;;) {
-      const p = Model.current(g);
-      const own = human(p);
+    while (State.g.won < 0) {
+      const p = Model.current(State.g);
+      const seat = seatOf(p);
       if (p !== last) {
-        why = '';
-        aloud = false;
         last = p;
         board.turnTo(p);
         dice.hue(p);
         roster();
       }
-      if (!g.rolled) {
+      if (!State.g.rolled) {
         dice.glow(0);
-        if (own) say(p, why || (you(p) ? T.turn_you : fill(T.turn_name, { name: NAMES[p] })), why ? T.roll_again : T.roll);
-        else say(p, NAMES[p], why || T.rolling, aloud);
-        if (State.script) {
-          if (!State.script.length) { app.dataset.replay = 'done'; return; }
-          await Fx.wait(700);
-        } else if (own) await pressed();
-        else {
-          await Fx.wait(why ? 420 : 300);
-          if (!off()) await clear();
-        }
+        const thrown = await seat.roll(p, hits);
         if (off()) return;
-        const value = State.queue.shift() || State.drawn;
-        Model.roll(g, value);
-        save();
-        await dice.roll(value, { pace: own ? 1 : 1.35 }).done;
+        if (!thrown) { app.dataset.replay = 'done'; return; }
+        const value = State.queue.shift() || thrown;
+        hits = [];
+        act({ kind: 'roll', value });
+        await dice.roll(value, { pace: seat.pace }).done;
         if (off()) return;
         draw();
       }
-      const moves = Model.moves(g);
-      const rolled = you(p) ? fill(T.rolled_you, { n: g.die }) : fill(T.rolled_name, { name: NAMES[p], n: g.die });
+      const { die, sixes } = State.g;
+      const moves = Model.moves(State.g);
+      const rolled = you(p) ? fill(T.rolled_you, { n: die }) : fill(T.rolled_name, { name: NAMES[p], n: die });
       if (!moves.length) {
-        const bust = g.sixes > 2;
+        const bust = sixes > 2;
         if (bust) say(p, T.three_sixes, T.three_sixes_end);
-        else say(p, rolled, own ? T.no_move_you : T.no_move_bot);
-        await Fx.wait(bust ? (own ? 1300 : 900) : own ? 900 : 480);
+        else say(p, rolled, human(p) ? T.no_move_you : T.no_move_bot);
+        await Fx.wait(bust ? seat.rest.bust : seat.rest.none);
         if (off()) return;
-        Model.pass(g);
-        save();
-        last = -1;
+        act({ kind: 'pass' });
         continue;
       }
-      const m = await decide(p, moves, rolled);
+      board.raise(p);
+      const m = await seat.move(p, moves, rolled);
       if (off()) return;
-      const end = Model.play(g, m);
-      if (end.won) forget(); else save();
+      hits = m.hits;
+      act({ kind: 'move', p: m.p, t: m.t, from: m.from, to: m.to });
       await board.go(m).ready;
       if (off()) return;
       roster();
-      if (end.won) { finish(run, p); return; }
-      [why, aloud] = reason(p, end.why, m.hits);
     }
+    finish(run, State.g.won);
   }
 
   const winText = (p) => (you(p) ? T.win_you : fill(T.win_name, { name: NAMES[p] }));
@@ -414,6 +439,7 @@
       dismissed = false;
       return;
     }
+    if (blocked()) return;
     const b = e.target.closest('button');
     if (!b) {
       if (!State.pick || !board.host.contains(e.target)) return;
@@ -534,9 +560,9 @@
   }
 
   function facts() {
-    const { g } = State;
+    const { base, log, ...g } = State.g;
     return {
-      ...g, now: Model.current(g), moves: Model.moves(g), stops: board.stops, stop: State.stop, auto: State.auto, method: State.method,
+      ...g, turns: log.length, now: Model.current(g), moves: Model.moves(State.g), stops: board.stops, stop: State.stop, auto: State.auto, method: State.method,
       ready: !!State.press, choosing: !!State.pick, held: State.held, card: !card.hidden, busy: Fx.Clock.live.size,
       px: board.px, dice: dice.value, fallbacks: dice.fallbacks, who: $('say-who').textContent, what: $('say-what').textContent
     };
@@ -583,7 +609,7 @@
     if (!filming) wire();
     paintMethod();
     setTimeout(() => board.warm(), 300);
-    if (params.get('qa') === '1') window.__ludo = { check, facts, queue: State.queue, board, dice };
+    if (params.get('qa') === '1') window.__ludo = { check, facts, queue: State.queue, board, dice, luck: Luck, seats: Seats };
     if (filming) {
       app.inert = true;
       app.dataset.replay = 'playing';

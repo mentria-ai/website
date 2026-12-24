@@ -161,11 +161,16 @@
 
   function order() {
     const { cols, rows } = view.size();
-    const list = [];
-    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) list.push(tiles[view.at(x, y)]);
     const held = board.contains(document.activeElement) ? document.activeElement : null;
+    const lines = Array.from({ length: rows }, (_, y) => {
+      const line = document.createElement('div');
+      line.className = 'ms-line';
+      line.setAttribute('role', 'row');
+      line.append(...Array.from({ length: cols }, (c, x) => tiles[view.at(x, y)]));
+      return line;
+    });
     Fx.cancelAll();
-    board.replaceChildren(...list);
+    board.replaceChildren(...lines);
     tiles.forEach((el, i) => el.setAttribute('aria-label', labelOf(i)));
     if (held && tiles.includes(held)) held.focus({ preventScroll: true });
   }
@@ -210,7 +215,7 @@
   const shutAround = (i) => Model.near(State.game, i).filter((j) => !State.game.cells[j].open && State.game.cells[j].mark !== 'flag');
 
   const blank = document.createElement('template');
-  blank.innerHTML = '<button type="button" class="tile" tabindex="-1"><i class="lid"></i></button>';
+  blank.innerHTML = '<button type="button" class="tile" role="gridcell" tabindex="-1"><i class="lid"></i></button>';
 
   function build() {
     const { rows, cols, cells } = State.game;
@@ -663,7 +668,7 @@
       if (el.getAnimations({ subtree: true }).some((a) => !(a instanceof CSSTransition))) wrong.push(`${i}: still moving`);
       if (Math.abs(getComputedStyle(el.querySelector('.lid')).opacity - (c.open ? 0 : 1)) > 0.01) wrong.push(`${i}: lid ${c.open ? 'left on' : 'missing'}`);
     });
-    if (board.children.length !== game.cells.length || tiles.length !== game.cells.length || cols * rows !== game.cells.length) wrong.push('tile count');
+    if (board.children.length !== rows || board.querySelectorAll('.tile').length !== game.cells.length || tiles.length !== game.cells.length || cols * rows !== game.cells.length) wrong.push('tile count');
     if (!busy && getComputedStyle(layer).display !== 'none') wrong.push('canvas left on');
     if ($('s-mines').textContent !== String(Model.minesLeft(game))) wrong.push('mines left');
     return { ok: !wrong.length, wrong, off, ...facts() };

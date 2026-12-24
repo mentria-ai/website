@@ -3430,7 +3430,14 @@
       "err_pow": "Um número negativo elevado a uma potência fracionária não dá um número real.",
       "err_overflow": "O resultado é grande demais para exibir.",
       "err_too_long": "A conta é longa demais.",
-      "err_undefined": "O resultado é indefinido."
+      "err_undefined": "O resultado é indefinido.",
+      "key_asin": "Arco seno",
+      "key_acos": "Arco cosseno",
+      "key_atan": "Arco tangente",
+      "key_log2": "Logaritmo na base 2",
+      "key_fact": "Fatorial",
+      "err_asin": "asin e acos precisam de um número entre −1 e 1.",
+      "err_fact": "O fatorial precisa de um número inteiro, 0 ou maior."
     },
     "json-formatter": {
       "label_output": "Saída",

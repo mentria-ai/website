@@ -3430,7 +3430,14 @@
       "err_pow": "Un nombre négatif élevé à une puissance fractionnaire ne donne pas un nombre réel.",
       "err_overflow": "Le résultat est trop grand pour être affiché.",
       "err_too_long": "L’expression est trop longue.",
-      "err_undefined": "Le résultat n’est pas défini."
+      "err_undefined": "Le résultat n’est pas défini.",
+      "key_asin": "Arc sinus",
+      "key_acos": "Arc cosinus",
+      "key_atan": "Arc tangente",
+      "key_log2": "Logarithme en base 2",
+      "key_fact": "Factorielle",
+      "err_asin": "asin et acos attendent un nombre entre −1 et 1.",
+      "err_fact": "La factorielle attend un entier positif ou nul."
     },
     "json-formatter": {
       "label_output": "Sortie",

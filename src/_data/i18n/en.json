@@ -3430,7 +3430,14 @@
       "err_pow": "A negative number to a fractional power isn't a real number.",
       "err_overflow": "The result is too large to show.",
       "err_too_long": "The expression is too long.",
-      "err_undefined": "The result is undefined."
+      "err_undefined": "The result is undefined.",
+      "key_asin": "Inverse sine",
+      "key_acos": "Inverse cosine",
+      "key_atan": "Inverse tangent",
+      "key_log2": "Logarithm, base 2",
+      "key_fact": "Factorial",
+      "err_asin": "asin and acos need a number from −1 to 1.",
+      "err_fact": "A factorial needs a whole number, 0 or more."
     },
     "json-formatter": {
       "label_output": "Output",

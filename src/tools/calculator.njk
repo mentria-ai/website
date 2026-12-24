@@ -47,6 +47,11 @@ eleventyComputed:
           <button type="button" class="calc__key calc__key--fn" data-insert="tan(" title="{{ 'tool.calculator.key_tan' | t }}">tan</button>
           <button type="button" class="calc__key calc__key--fn" data-insert="ln(" title="{{ 'tool.calculator.key_ln' | t }}">ln</button>
           <button type="button" class="calc__key calc__key--fn" data-insert="log(" title="{{ 'tool.calculator.key_log' | t }}">log</button>
+          <button type="button" class="calc__key calc__key--fn" data-insert="asin(" aria-label="{{ 'tool.calculator.key_asin' | t }}" title="{{ 'tool.calculator.key_asin' | t }}">asin</button>
+          <button type="button" class="calc__key calc__key--fn" data-insert="acos(" aria-label="{{ 'tool.calculator.key_acos' | t }}" title="{{ 'tool.calculator.key_acos' | t }}">acos</button>
+          <button type="button" class="calc__key calc__key--fn" data-insert="atan(" aria-label="{{ 'tool.calculator.key_atan' | t }}" title="{{ 'tool.calculator.key_atan' | t }}">atan</button>
+          <button type="button" class="calc__key calc__key--fn" data-insert="log2(" aria-label="{{ 'tool.calculator.key_log2' | t }}" title="{{ 'tool.calculator.key_log2' | t }}">log<sub>2</sub></button>
+          <button type="button" class="calc__key calc__key--fn" data-insert="!" aria-label="{{ 'tool.calculator.key_fact' | t }}" title="{{ 'tool.calculator.key_fact' | t }}">x!</button>
           <button type="button" class="calc__key calc__key--fn" data-insert="√(" aria-label="{{ 'tool.calculator.key_sqrt' | t }}" title="{{ 'tool.calculator.key_sqrt' | t }}">√</button>
           <button type="button" class="calc__key calc__key--fn" data-insert="²" aria-label="{{ 'tool.calculator.key_square' | t }}" title="{{ 'tool.calculator.key_square' | t }}">x<sup>2</sup></button>
           <button type="button" class="calc__key calc__key--fn" data-insert="^" aria-label="{{ 'tool.calculator.key_power' | t }}" title="{{ 'tool.calculator.key_power' | t }}">x<sup>y</sup></button>
@@ -121,6 +126,8 @@ eleventyComputed:
     err_sqrt:           {{ ("tool.calculator.err_sqrt"           | t) | dump | safe }},
     err_log:            {{ ("tool.calculator.err_log"            | t) | dump | safe }},
     err_tan:            {{ ("tool.calculator.err_tan"            | t) | dump | safe }},
+    err_asin:           {{ ("tool.calculator.err_asin"           | t) | dump | safe }},
+    err_fact:           {{ ("tool.calculator.err_fact"           | t) | dump | safe }},
     err_pow:            {{ ("tool.calculator.err_pow"            | t) | dump | safe }},
     err_overflow:       {{ ("tool.calculator.err_overflow"       | t) | dump | safe }},
     err_too_long:       {{ ("tool.calculator.err_too_long"       | t) | dump | safe }},
@@ -131,14 +138,18 @@ eleventyComputed:
     const MAX_LEN = 1000;
     const MAX_DEPTH = 100;
     const HISTORY_MAX = 20;
-    const FUNCS = { sin: 'sin', sen: 'sin', cos: 'cos', tan: 'tan', tg: 'tan', ln: 'ln', log: 'log', sqrt: 'sqrt' };
+    const FUNCS = {
+      sin: 'sin', sen: 'sin', cos: 'cos', tan: 'tan', tg: 'tan', ln: 'ln', log: 'log', sqrt: 'sqrt',
+      asin: 'asin', asen: 'asin', arcsin: 'asin', arcsen: 'asin', acos: 'acos', arccos: 'acos', atan: 'atan', atg: 'atan', arctan: 'atan', arctg: 'atan'
+    };
+    const FACT_MAX = 170;
     const MINUS_CHARS = '-\u2010\u2011\u2012\u2013\u2014\u2212\uFE63\u30FC';
     const TIMES_CHARS = '*\u00B7\u22C5\u2219\u2715\u2A2F';
     const DIVIDE_CHARS = '/\u2215\u2044';
     const SPACE_CHARS = '\u00A0\u2007\u2009\u202F';
-    const CONTINUE_CHARS = '+\u2212\u00D7\u00F7^%\u00B2\u00B3';
+    const CONTINUE_CHARS = '+\u2212\u00D7\u00F7^%!\u00B2\u00B3';
     const BINARY_CHARS = '+\u2212\u00D7\u00F7^';
-    const BACK_TOKENS = ['sqrt(', 'sin(', 'sen(', 'cos(', 'tan(', 'log(', 'ln(', 'tg(', '\u221A(', 'ans', 'pi'];
+    const BACK_TOKENS = Object.keys(FUNCS).map((n) => n + '(').concat(['log2(', '\u221A(', 'ans', 'pi']).sort((a, b) => b.length - a.length);
     const formatters = {};
 
     function isDigit(c) { return c >= '0' && c <= '9'; }
@@ -152,7 +163,7 @@ eleventyComputed:
     }
 
     function endsOperand(c) {
-      return isDigit(c) || isLetter(c) || c === '.' || c === ')' || c === '%' || c === '\u03C0' || c === '\u00B2' || c === '\u00B3';
+      return isDigit(c) || isLetter(c) || c === '.' || c === ')' || c === '%' || c === '!' || c === '\u03C0' || c === '\u00B2' || c === '\u00B3';
     }
 
     function normalizeText(text, decimalComma) {
@@ -261,6 +272,17 @@ eleventyComputed:
       const word = s.slice(start, i);
       const low = word.toLowerCase();
       if (Object.prototype.hasOwnProperty.call(FUNCS, low)) {
+        let j = i;
+        while (j < s.length && (isDigit(s.charAt(j)) || s.charAt(j) === '.')) j += 1;
+        const stuck = s.slice(i, j);
+        let k = j;
+        while (s.charAt(k) === ' ') k += 1;
+        if (stuck && s.charAt(k) === '(') {
+          const base = Number(stuck);
+          if (low !== 'log' || !Number.isInteger(base) || base < 2) fail('unknown', word + stuck);
+          out.push({ t: 'func', v: 'log', base: base, text: word + stuck });
+          return j;
+        }
         out.push({ t: 'func', v: FUNCS[low], text: word });
         return i;
       }
@@ -312,6 +334,7 @@ eleventyComputed:
         else if (c === '/' || c === '\u00F7') out.push({ t: 'op', v: '/', text: c });
         else if (c === '^') out.push({ t: 'op', v: '^', text: c });
         else if (c === '%') out.push({ t: 'op', v: '%', text: c });
+        else if (c === '!') out.push({ t: 'op', v: '!', text: c });
         else if (c === '(') {
           depth += 1;
           if (depth > MAX_DEPTH) fail('too_long');
@@ -349,7 +372,7 @@ eleventyComputed:
 
       function implicitAfter(prev, tok) {
         if (!prev || !tok) return false;
-        const leftOk = prev.t === 'num' || prev.t === 'const' || prev.t === 'ans' || prev.t === 'rparen' || isOp(prev, '%');
+        const leftOk = prev.t === 'num' || prev.t === 'const' || prev.t === 'ans' || prev.t === 'rparen' || isOp(prev, '%') || isOp(prev, '!');
         if (!leftOk) return false;
         if (tok.t === 'lparen' || tok.t === 'const' || tok.t === 'ans' || tok.t === 'func') return true;
         return tok.t === 'num' && prev.t === 'rparen';
@@ -401,9 +424,11 @@ eleventyComputed:
 
       function parsePostfix() {
         let node = parsePrimary();
-        while (isOp(peek(), '%')) {
+        while (isOp(peek(), '%') || isOp(peek(), '!')) {
+          const fact = peek().v === '!';
+          if (fact && isOp(tokens[pos - 1], '!')) fail('syntax', '!!');
           pos += 1;
-          node = { k: 'pct', a: node };
+          node = { k: fact ? 'fact' : 'pct', a: node };
         }
         return node;
       }
@@ -430,7 +455,7 @@ eleventyComputed:
           const next = peek();
           if (!next) fail('incomplete');
           const arg = next.t === 'lparen' ? parsePrimary() : parseUnary();
-          return { k: 'call', f: tok.v, a: arg };
+          return { k: 'call', f: tok.v, base: tok.base, a: arg };
         }
         if (tok.t === 'rparen') fail(depth > 0 ? 'incomplete' : 'paren');
         fail('syntax', tok.text);
@@ -525,18 +550,33 @@ eleventyComputed:
       return keep(finite(sin / cos), lost);
     }
 
-    function callFn(fn, x, ctx) {
+    function factorial(x) {
+      if (x < 0 || !Number.isInteger(x)) fail('fact');
+      if (x > FACT_MAX) fail('overflow');
+      let out = 1;
+      for (let i = 2; i <= x; i++) out *= i;
+      return out;
+    }
+
+    function inverseTrig(fn, x, angle) {
+      if (fn !== 'atan' && Math.abs(x) > 1) fail('asin');
+      const rad = fn === 'asin' ? Math.asin(x) : fn === 'acos' ? Math.acos(x) : Math.atan(x);
+      return keep(angle === 'rad' ? rad : rad * 180 / Math.PI, 0);
+    }
+
+    function callFn(fn, x, ctx, base) {
       if (fn === 'sqrt') {
         if (x < 0) fail('sqrt');
         return Math.sqrt(x);
       }
       if (fn === 'ln' || fn === 'log') {
         if (x <= 0) fail('log');
-        const out = finite(fn === 'ln' ? Math.log(x) : Math.log10(x));
+        const out = finite(fn === 'ln' ? Math.log(x) : base === 2 ? Math.log2(x) : base && base !== 10 ? Math.log(x) / Math.log(base) : Math.log10(x));
         const offset = x - 1;
         return keep(out, offset !== 0 && Math.abs(offset) < 0.5 ? magnitude(x) - magnitude(offset) : 0);
       }
       ctx.usedAngle = true;
+      if (fn === 'asin' || fn === 'acos' || fn === 'atan') return inverseTrig(fn, x, ctx.angle);
       return trig(fn, x, ctx.angle);
     }
 
@@ -575,7 +615,8 @@ eleventyComputed:
           return finite(a * b);
         }
         case 'pow': return power(evalNode(node.b, ctx), evalNode(node.e, ctx));
-        case 'call': return callFn(node.f, evalNode(node.a, ctx), ctx);
+        case 'fact': return factorial(evalNode(node.a, ctx));
+        case 'call': return callFn(node.f, evalNode(node.a, ctx), ctx, node.base);
         default: fail('syntax'); return 0;
       }
     }
@@ -674,7 +715,7 @@ eleventyComputed:
     function wantsTimes(before) {
       const prev = before.charAt(before.length - 1);
       const prior = before.charAt(before.length - 2);
-      if (prev === '\u03C0' || prev === '\u00B2' || prev === '\u00B3') return true;
+      if (prev === '!' || prev === '\u03C0' || prev === '\u00B2' || prev === '\u00B3') return true;
       if (before.slice(-3).toLowerCase() === 'ans') return true;
       return (prev === 'e' || prev === 'E') && !isLetter(prior) && !isDigit(prior) && prior !== '.';
     }
@@ -790,6 +831,7 @@ eleventyComputed:
     return {
       MAX_LEN: MAX_LEN,
       HISTORY_MAX: HISTORY_MAX,
+      FUNCTIONS: Object.keys(FUNCS),
       normalizeText: normalizeText,
       cleanPaste: cleanPaste,
       tokenize: tokenize,
@@ -809,7 +851,7 @@ eleventyComputed:
   const engine = createCalcEngine();
   const HISTORY_KEY = 'calculator_history';
   const ANGLE_KEY = 'calculator_angle';
-  const CALC_KEYS = '0123456789.,+-*/^%()';
+  const CALC_KEYS = '0123456789.,+-*/^%!()';
   const ERROR_KEYS = {
     incomplete: 'err_incomplete',
     empty: 'err_incomplete',
@@ -820,6 +862,8 @@ eleventyComputed:
     sqrt: 'err_sqrt',
     log: 'err_log',
     tan: 'err_tan',
+    asin: 'err_asin',
+    fact: 'err_fact',
     pow: 'err_pow',
     overflow: 'err_overflow',
     too_long: 'err_too_long',
@@ -1498,7 +1542,7 @@ eleventyComputed:
 @supports (height: 1svh) {
   .calc {
     --calc-key-h: clamp(2.75rem, 7.2svh, 4.1rem);
-    --calc-sci-h: clamp(2.4rem, 5.2svh, 2.9rem);
+    --calc-sci-h: clamp(2.1rem, 5.2svh, 2.9rem);
   }
 }
 .calc [hidden] { display: none !important; }
@@ -1683,6 +1727,12 @@ eleventyComputed:
   line-height: 0;
   vertical-align: super;
 }
+.calc__key sub {
+  align-self: flex-end;
+  margin-bottom: 0.55rem;
+  font-size: 0.65em;
+  line-height: 1;
+}
 .calc__key--fn {
   background: var(--term-bg-raised);
   color: var(--syn-purple);
@@ -1834,7 +1884,7 @@ eleventyComputed:
   .calc__main,
   .calc__history { max-width: 36rem; }
   .calc__pad {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 4fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 0.85rem;
   }
   .calc__sci,
@@ -1844,7 +1894,7 @@ eleventyComputed:
     gap: 0.45rem;
   }
   .calc__sci {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-auto-flow: column;
   }
   .calc__key { font-size: 1.2rem; }

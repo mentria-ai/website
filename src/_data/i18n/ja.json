@@ -3430,7 +3430,14 @@
       "err_pow": "負の数の分数乗は実数になりません。",
       "err_overflow": "結果が大きすぎて表示できません。",
       "err_too_long": "式が長すぎます。",
-      "err_undefined": "結果が定義されません。"
+      "err_undefined": "結果が定義されません。",
+      "key_asin": "逆サイン",
+      "key_acos": "逆コサイン",
+      "key_atan": "逆タンジェント",
+      "key_log2": "2を底とする対数",
+      "key_fact": "階乗",
+      "err_asin": "asin と acos には −1 から 1 までの数が必要です。",
+      "err_fact": "階乗には 0 以上の整数が必要です。"
     },
     "json-formatter": {
       "label_output": "出力",

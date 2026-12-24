@@ -3430,7 +3430,14 @@
       "err_pow": "Un número negativo elevado a una potencia fraccionaria no da un número real.",
       "err_overflow": "El resultado es demasiado grande para mostrarlo.",
       "err_too_long": "La operación es demasiado larga.",
-      "err_undefined": "El resultado no está definido."
+      "err_undefined": "El resultado no está definido.",
+      "key_asin": "Arcoseno",
+      "key_acos": "Arcocoseno",
+      "key_atan": "Arcotangente",
+      "key_log2": "Logaritmo en base 2",
+      "key_fact": "Factorial",
+      "err_asin": "asin y acos necesitan un número entre −1 y 1.",
+      "err_fact": "El factorial necesita un número entero, 0 o mayor."
     },
     "json-formatter": {
       "label_output": "Salida",

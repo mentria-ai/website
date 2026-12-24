@@ -514,11 +514,24 @@ async function loadModelFor(engineFactory, opts) {
     }
   }
 
-  if (offerUpgrade && (choose || !Tiers.getUserTier())) {
+  let ask = choose;
+  if (!choose && Tiers.downloadsHeld()) {
+    const want = await Tiers.effectiveTier();
+    if (want && !(await Tiers.isTierCached(want, { vision }))) {
+      if (opts.auto) {
+        const kept = await Tiers.effectiveTier({ cachedOnly: true, vision });
+        if (kept) return loadCached(kept);
+        throw new Error('download-postponed');
+      }
+      ask = true;
+    }
+  }
+
+  if (offerUpgrade && (ask || !Tiers.getUserTier())) {
     const choices = await tierChoices();
     if (choices.length > 1 || (choices.length === 1 && !(await Tiers.isTierCached(choices[0])))) {
       const pick = await offerTiers(choices);
-      if (pick === 'postpone') { hide(); throw new Error('download-postponed'); }
+      if (pick === 'postpone') { Tiers.holdDownloads(); hide(); throw new Error('download-postponed'); }
       if (pick) Tiers.setUserTier(pick);
     }
   }
@@ -547,13 +560,14 @@ async function loadModelFor(engineFactory, opts) {
     background: () => { const el = document.getElementById('mm-gate'); if (el) el.hidden = true; release(); },
     stop: () => {
       stopped = true;
+      Tiers.holdDownloads();
       try { lastEngine && lastEngine.terminate && lastEngine.terminate(); } catch (_) {}
       stopReject(new Error('stopped'));
     }
   };
   if (!cached && typeof window.mentriaConfirmHeavyDownload === 'function') {
     const ok = await window.mentriaConfirmHeavyDownload();
-    if (!ok) { hide(); throw new Error('download-postponed'); }
+    if (!ok) { Tiers.holdDownloads(); hide(); throw new Error('download-postponed'); }
   }
   release = showCheck(candidate, ctl, cached);
   requestPersistentStorage();

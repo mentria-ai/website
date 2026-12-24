@@ -218,8 +218,8 @@ function runApp(MentriaEngine) {
     console.error('WebGPU device lost:', info);
   }
 
-  function loadModel() {
-    if (!loading) loading = startModel().finally(() => { loading = null; });
+  function loadModel(auto) {
+    if (!loading) loading = startModel(auto === true).finally(() => { loading = null; });
     return loading;
   }
 
@@ -234,7 +234,7 @@ function runApp(MentriaEngine) {
   }
 
   /* Load engine + model */
-  async function startModel() {
+  async function startModel(auto) {
     blocked = false;
     setStatus('loading', 'statusLoadingModel');
     await ensureStrip();
@@ -249,6 +249,7 @@ function runApp(MentriaEngine) {
       const res = await Model.ensureModel(createEngine, {
         vision: false,
         offerUpgrade: true,
+        auto,
         onProgress: onEngineProgress,
         onTier: (info) => strip.setTier(info),
         onDeviceLost
@@ -401,7 +402,7 @@ function runApp(MentriaEngine) {
 
   /* Init */
   (async () => {
-    await loadModel();
+    await loadModel(true);
     if (engine) generateQuote();
   })();
 }

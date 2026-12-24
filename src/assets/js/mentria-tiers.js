@@ -5,6 +5,7 @@ const LS_PREF = 'mentria-tier';
 const LS_CAP = 'mentria-tier-cap';
 const LS_VALID = 'mentria-tier-validated';
 const LS_FAMILY = 'mentria-model-family';
+const LS_HOLD = 'mentria-model-hold';
 const GiB = 1073741824;
 const DEFAULT_FAMILY = 'b2';
 
@@ -233,9 +234,18 @@ export function setUserTier(id) {
   try {
     if (!id || !TIERS[id]) { localStorage.removeItem(LS_PREF); return; }
     localStorage.setItem(LS_PREF, id);
+    localStorage.removeItem(LS_HOLD);
     const cap = getTierCap();
     if (cap && TIERS[cap] && TIERS[id].order > TIERS[cap].order) localStorage.removeItem(LS_CAP);
   } catch (_) {}
+}
+
+export function holdDownloads() {
+  try { localStorage.setItem(LS_HOLD, '1'); } catch (_) {}
+}
+
+export function downloadsHeld() {
+  try { return localStorage.getItem(LS_HOLD) === '1'; } catch (_) { return false; }
 }
 
 const CAP_TTL_MS = 24 * 3600 * 1000;
@@ -316,17 +326,18 @@ export function clearValidatedTier() {
 
 export async function effectiveTier(opts) {
   const cachedOnly = !!(opts && opts.cachedOnly);
+  const vision = !!(opts && opts.vision);
   if (typeof navigator === 'undefined' || !navigator.gpu) return null;
   if (IS_IOS) {
     if (!cachedOnly) return SMALL_TIER;
-    for (const id of [SMALL_TIER].concat(LEGACY_CHAIN.slice(-1))) if (await isTierCached(id)) return id;
+    for (const id of [SMALL_TIER].concat(LEGACY_CHAIN.slice(-1))) if (await isTierCached(id, { vision })) return id;
     return null;
   }
   const caps = await detectCaps();
   if (!caps) return null;
   if (cachedOnly) {
     for (const id of TIER_CHAIN.concat(LEGACY_CHAIN)) {
-      if (capAllows(id) && await isTierCached(id)) return id;
+      if (capAllows(id) && await isTierCached(id, { vision })) return id;
     }
     return null;
   }
@@ -344,15 +355,16 @@ export async function effectiveTier(opts) {
   return SMALL_TIER;
 }
 
-export async function isTierCached(id) {
+export async function isTierCached(id, { vision = false } = {}) {
   try {
     const t = TIERS[id];
     const bases = [t.base];
     const cdn = cdnBaseFor(t);
     if (cdn) bases.push(cdn);
+    const files = vision ? t.shards.concat(t.visionShards || []) : t.shards;
     for (const b of bases) {
       let all = true;
-      for (const shard of t.shards) {
+      for (const shard of files) {
         const u = b + shard;
         const sep = u.includes('?') ? '&' : '?';
         if (!((await caches.match(u + sep + 'mentria_seg=meta')) || (await caches.match(u + sep + 'mentria_seg=mig')) || (await caches.match(u)))) { all = false; break; }

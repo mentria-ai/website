@@ -225,7 +225,7 @@
     },
     "share": "Partager",
     "heavy_download": "Cela télécharge un grand modèle d'IA (520 Mo ou plus selon le modèle) et vous semblez être sur une connexion lente ou en économie de données. Continuer ?",
-    "download_postponed": "Téléchargement en pause — rechargez la page pour démarrer.",
+    "download_postponed": "Pas encore de modèle d’IA. Vous pourrez en choisir un quand vous voudrez.",
     "ai_engine_offline": "Vous êtes hors ligne et le moteur d'IA n'est pas encore enregistré sur cet appareil. Connectez-vous une fois pour l'installer ; ensuite, il fonctionne hors ligne.",
     "ai_engine_failed": "Impossible de charger le moteur d'IA. Vérifiez votre connexion ou votre bloqueur de publicités, puis rechargez la page.",
     "ai_model_offline": "Vous êtes hors ligne. Le modèle se téléchargera dès que vous serez de nouveau en ligne.",

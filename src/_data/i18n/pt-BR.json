@@ -225,7 +225,7 @@
     },
     "share": "Compartilhar",
     "heavy_download": "Isso baixa um modelo de IA grande (520 MB ou mais, dependendo do modelo) e você parece estar em uma conexão lenta ou com economia de dados. Continuar?",
-    "download_postponed": "Download pausado — recarregue a página para começar.",
+    "download_postponed": "Ainda não há modelo de IA. Você pode escolher um quando quiser.",
     "ai_engine_offline": "Você está offline e o motor de IA ainda não está salvo neste aparelho. Conecte-se uma vez para configurá-lo; depois ele funciona offline.",
     "ai_engine_failed": "Não foi possível carregar o motor de IA. Verifique sua conexão ou o bloqueador de anúncios e recarregue a página.",
     "ai_model_offline": "Você está offline. O modelo será baixado quando você voltar a ficar online.",

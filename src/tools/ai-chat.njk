@@ -1844,7 +1844,7 @@ function runApp(MentriaEngine, Tiers) {
   });
 
   /* ── Load engine + model ─────────────────────────── */
-  async function loadModel(choose) {
+  async function loadModel(choose, auto) {
     deviceLost = false;
     hideNotice('lost');
     hideNotice('postponed');
@@ -1863,6 +1863,7 @@ function runApp(MentriaEngine, Tiers) {
         offerUpgrade: true,
         guardReload: true,
         choose: choose === true,
+        auto: auto === true,
         onProgress: onEngineProgress,
         onTier: (info) => strip.setTier(info),
         onDeviceLost: (info) => {
@@ -2494,6 +2495,7 @@ function runApp(MentriaEngine, Tiers) {
           await caches.delete(key);
         }
       }
+      Tiers.holdDownloads();
       const dbs = (typeof indexedDB.databases === 'function') ? await indexedDB.databases() : [];
       for (const db of dbs) {
         if (db.name && (db.name === 'mentria-engine' || db.name.includes('transformers') || db.name.includes('onnxruntime'))) {
@@ -2633,7 +2635,7 @@ function runApp(MentriaEngine, Tiers) {
     }
     syncTierSelector();
     updateEmptySub();
-    loadModel();
+    loadModel(false, true);
   })();
 }
 </script>

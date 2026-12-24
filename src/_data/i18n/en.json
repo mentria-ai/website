@@ -225,7 +225,7 @@
     },
     "share": "Share",
     "heavy_download": "This downloads a large AI model (520 MB or more, depending on the model) and you appear to be on a slow or data-saving connection. Continue?",
-    "download_postponed": "Download paused — reload the page to start.",
+    "download_postponed": "No AI model yet. You can choose one when you’re ready.",
     "ai_engine_offline": "You're offline and the AI engine isn't saved on this device yet. Connect once to set it up; after that it works offline.",
     "ai_engine_failed": "Couldn't load the AI engine. Check your connection or ad blocker, then reload the page.",
     "ai_model_offline": "You're offline. The model downloads once you're back online.",

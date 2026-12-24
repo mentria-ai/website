@@ -606,7 +606,8 @@
       "descSmall": "El más pequeño y el que antes empieza. Bueno para preguntas cortas, borradores e imágenes sencillas.",
       "descMid": "Un paso más: respuestas más claras y menos errores, con una descarga más larga.",
       "descLarge": "Fuerte con preguntas largas y difíciles. Mejor en un ordenador reciente.",
-      "descTop": "El más capaz. Necesita un ordenador con buena tarjeta gráfica y 16 GB de memoria o más."
+      "descTop": "El más capaz. Necesita un ordenador con buena tarjeta gráfica y 16 GB de memoria o más.",
+      "visionPart": "La parte que lee imágenes llega al final: {size} más."
     },
     "quote": {
       "title": "Cita motivadora",

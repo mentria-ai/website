@@ -62,6 +62,7 @@ const DEFAULT_COPY = {
   chooseNotNow: 'Not now',
   continueBg: 'Continue in background',
   stop: 'Stop',
+  visionPart: 'The part that reads pictures comes last: {size} more.',
   stoppedTitle: 'Stopped',
   stoppedHint: 'Try a smaller model, or come back later.',
   stoppedHintLater: 'You can start again later.',
@@ -608,6 +609,11 @@ async function loadModelFor(engineFactory, opts) {
     if (!ok) { Tiers.holdDownloads(); hide(); throw new Error('download-postponed'); }
   }
   release = showCheck(candidate, ctl, cached);
+  if (vision && !(await Tiers.isTierCached(candidate, { vision }))) {
+    const more = await Tiers.visionLabel(candidate);
+    const el = document.getElementById('mm-gate');
+    if (more && el) setHint(el, t('visionPart', { size: sizeText(more) }));
+  }
   requestPersistentStorage();
   try {
     const P2P = await import('/assets/js/mentria-p2p-models.js');

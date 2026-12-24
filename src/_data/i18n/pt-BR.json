@@ -606,7 +606,8 @@
       "descSmall": "O menor e o mais rápido para começar. Bom para perguntas curtas, rascunhos e imagens simples.",
       "descMid": "Um passo acima: respostas mais claras e menos erros, com um download mais longo.",
       "descLarge": "Forte em perguntas longas e difíceis. Melhor em um computador recente.",
-      "descTop": "O mais capaz. Precisa de um computador com boa placa de vídeo e 16 GB de memória ou mais."
+      "descTop": "O mais capaz. Precisa de um computador com boa placa de vídeo e 16 GB de memória ou mais.",
+      "visionPart": "A parte que lê imagens vem por último: mais {size}."
     },
     "quote": {
       "title": "Frase motivacional",

@@ -606,7 +606,8 @@
       "descSmall": "The smallest and quickest to start. Good for short questions, drafts and simple pictures.",
       "descMid": "A step up: clearer answers and fewer mistakes, for a longer download.",
       "descLarge": "Strong at longer and harder questions. Best on a recent computer.",
-      "descTop": "The most capable one. Needs a computer with a strong graphics chip and 16 GB of memory or more."
+      "descTop": "The most capable one. Needs a computer with a strong graphics chip and 16 GB of memory or more.",
+      "visionPart": "The part that reads pictures comes last: {size} more."
     },
     "quote": {
       "title": "Motivational Quote",

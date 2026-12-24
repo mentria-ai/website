@@ -200,6 +200,12 @@ export async function downloadLabel(id, opts) {
   return bytes ? byteLabel(bytes) : ((TIERS[id] && TIERS[id].sizeLabel) || '');
 }
 
+export async function visionLabel(id) {
+  const manifest = await modelManifest();
+  const bytes = sizeFromManifest(manifest, id, { vision: true }) - sizeFromManifest(manifest, id);
+  return bytes > 0 ? byteLabel(bytes) : '';
+}
+
 export function isLegacyTier(id) { return !!(TIERS[id] && TIERS[id].legacy); }
 
 const SLOT_MAP = { '0.8b': 'b2-2b', '2b': 'b2-4b', '4b': 'b2-9b' };

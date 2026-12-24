@@ -606,7 +606,8 @@
       "descSmall": "Le plus petit et le plus rapide à démarrer. Bien pour les questions courtes, les brouillons et les images simples.",
       "descMid": "Un cran au-dessus : des réponses plus claires et moins d’erreurs, pour un téléchargement plus long.",
       "descLarge": "À l’aise avec les questions longues et difficiles. Idéal sur un ordinateur récent.",
-      "descTop": "Le plus capable. Demande un ordinateur avec une bonne puce graphique et au moins 16 Go de mémoire."
+      "descTop": "Le plus capable. Demande un ordinateur avec une bonne puce graphique et au moins 16 Go de mémoire.",
+      "visionPart": "La partie qui lit les images arrive en dernier : {size} de plus."
     },
     "quote": {
       "title": "Citation motivante",

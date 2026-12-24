@@ -32,9 +32,8 @@
       .replace(/'/g, '&#39;');
   }
 
-  function renderFallback(input) {
-    if (!input) return '';
-    let s = String(input);
+  function renderFallback(input, opts) {
+    let s = input.replace(/\ue000/g, '');
 
     /* fenced code blocks first — content stashed pre-escape */
     const codeBlocks = [];
@@ -54,7 +53,8 @@
     });
 
     s = escapeHtml(s);
-    s = s.replace(/&lt;(\/?)(em|strong|b|i|sub|sup|del|ins|code|br)\s*\/?&gt;/gi, '<$1$2>');
+    if (opts.html) s = s.replace(/&lt;(\/?)(em|strong|b|i|sub|sup|del|ins|code|br)\s*\/?&gt;/gi, '<$1$2>');
+    else if (opts.lineBreaks) s = s.replace(/&lt;br(?: ?\/)?&gt;/gi, '<br>');
 
     /* emphasis — bold first so * inside doesn't trip italic match */
     s = s.replace(/\*\*([^*\n](?:[^*\n]|\*(?!\*))*?)\*\*/g, '<strong>$1</strong>');
@@ -88,20 +88,22 @@
     flushPara(); closeList();
 
     let html = out.join('\n');
-    html = html.replace(/ IC(\d+) /g, function (_m, n) { return inlineCode[+n]; });
-    html = html.replace(/ CB(\d+) /g, function (_m, n) { return codeBlocks[+n]; });
+    html = html.replace(/ ?IC(\d+) ?/g, function (_m, n) { return inlineCode[+n]; });
+    html = html.replace(/ ?CB(\d+) ?/g, function (_m, n) { return codeBlocks[+n]; });
     return html;
   }
 
   const SANITIZE_ALLOWED = {
+    __proto__: null,
     A: ['href', 'title'], P: [], BR: [], HR: [], EM: [], STRONG: [], B: [], I: [],
-    DEL: [], INS: [], SUB: [], SUP: [], CODE: ['class'], PRE: ['class'], BLOCKQUOTE: [],
+    DEL: [], INS: [], SUB: [], SUP: [], CODE: ['class'], PRE: [], BLOCKQUOTE: [],
     UL: [], OL: ['start'], LI: [], H1: [], H2: [], H3: [], H4: [], H5: [], H6: [],
     TABLE: [], THEAD: [], TBODY: [], TR: [], TH: ['align'], TD: ['align'],
-    IMG: ['src', 'alt', 'title'], SPAN: ['class'], INPUT: ['type', 'checked', 'disabled']
+    IMG: ['src', 'alt', 'title'], SPAN: [], INPUT: ['checked', 'disabled', 'type']
   };
 
-  const DROP_WITH_CONTENT = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEMPLATE: 1 };
+  const DROP_WITH_CONTENT = { __proto__: null, SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEMPLATE: 1 };
+  const CODE_CLASS = /^(?:language|md-lang)-[A-Za-z0-9_+#.-]{1,40}$/;
 
   function safeUrl(value, isImg) {
     const u = String(value).replace(/[\u0000-\u0020\u0085\u00a0\u1680\u2000-\u200f\u2028\u2029\u202f\u205f\u2060\u3000\ufeff]+/g, '').toLowerCase();
@@ -111,29 +113,36 @@
     return true;
   }
 
-  function scrubNode(node) {
-    const kids = Array.prototype.slice.call(node.childNodes);
-    for (let i = 0; i < kids.length; i++) {
-      const el = kids[i];
-      if (el.nodeType === 8) { el.remove(); continue; }
-      if (el.nodeType !== 1) continue;
-      const allow = SANITIZE_ALLOWED[el.tagName];
+  const reader = (proto, name) => {
+    const own = Object.getOwnPropertyDescriptor(global[proto].prototype, name);
+    return (node, arg) => (own.get || own.value).call(node, arg);
+  };
+
+  let read = null;
+
+  function copyAllowed(from, to, doc) {
+    for (const node of Array.from(read.childNodes(from))) {
+      const type = read.nodeType(node);
+      if (type === 3) { to.appendChild(doc.createTextNode(node.data)); continue; }
+      if (type !== 1) continue;
+      const tag = read.tagName(node);
+      const allow = SANITIZE_ALLOWED[tag];
       if (!allow) {
-        if (DROP_WITH_CONTENT[el.tagName]) { el.remove(); continue; }
-        scrubNode(el);
-        while (el.firstChild) node.insertBefore(el.firstChild, el);
-        el.remove();
+        if (!DROP_WITH_CONTENT[tag]) copyAllowed(node, to, doc);
         continue;
       }
-      const attrs = Array.prototype.slice.call(el.attributes);
-      for (let j = 0; j < attrs.length; j++) {
-        const name = attrs[j].name.toLowerCase();
-        if (allow.indexOf(name) === -1) { el.removeAttribute(attrs[j].name); continue; }
-        if ((name === 'href' || name === 'src') && !safeUrl(attrs[j].value, el.tagName === 'IMG')) {
-          el.removeAttribute(attrs[j].name);
-        }
+      if (tag === 'INPUT' && !((read.getAttribute(node, 'type') || '').toLowerCase() === 'checkbox' && read.getAttribute(node, 'disabled') !== null)) continue;
+      const copy = doc.createElement(tag);
+      for (const name of allow) {
+        let value = read.getAttribute(node, name);
+        if (value === null) continue;
+        if (name === 'type') value = 'checkbox';
+        if ((name === 'href' || name === 'src') && !safeUrl(value, tag === 'IMG')) continue;
+        if (name === 'class' && !CODE_CLASS.test(value)) continue;
+        copy.setAttribute(name, value);
       }
-      scrubNode(el);
+      copyAllowed(node, copy, doc);
+      to.appendChild(copy);
     }
   }
 
@@ -155,16 +164,33 @@
   function sanitizeHtml(html) {
     if (!html) return '';
     if (typeof document === 'undefined') return String(html).replace(/<[^>]*>/g, '');
+    if (!read) read = {
+      childNodes: reader('Node', 'childNodes'),
+      nodeType: reader('Node', 'nodeType'),
+      tagName: reader('Element', 'tagName'),
+      getAttribute: reader('Element', 'getAttribute')
+    };
     const tpl = document.createElement('template');
     tpl.innerHTML = String(html);
-    scrubNode(tpl.content);
-    labelTasks(tpl.content);
-    return tpl.innerHTML;
+    const doc = tpl.content.ownerDocument;
+    const clean = doc.createElement('div');
+    copyAllowed(tpl.content, clean, doc);
+    labelTasks(clean);
+    return clean.innerHTML;
   }
 
-  global.renderMarkdown = function (input) {
-    return input ? sanitizeHtml(renderFallback(input)) : '';
+  const wrap = (render) => function (input, opts) {
+    if (!input) return '';
+    const src = String(input);
+    const mode = { html: !!opts && opts.html === true, lineBreaks: !!opts && opts.lineBreaks === true };
+    try {
+      return sanitizeHtml(render(src, mode));
+    } catch (_) {
+      return '<p>' + escapeHtml(src).replace(/\n/g, '<br>') + '</p>';
+    }
   };
+
+  global.renderMarkdown = wrap(renderFallback);
 
   let markReady;
   global.renderMarkdownReady = new Promise(function (resolve) { markReady = resolve; });
@@ -172,14 +198,34 @@
   (async function upgradeToMarked() {
     try {
       const mod = await import('/assets/js/marked.esm.js');
-      const marked = mod.marked || mod.default;
-      if (!marked || typeof marked.parse !== 'function') return;
-      marked.setOptions({ gfm: true, breaks: true, pedantic: false });
+      if (typeof mod.Marked !== 'function') return;
+      const LINE_BREAK = /^<br(?: ?\/)?>/i;
+      const DEEP_QUOTE = /^(?: {0,3}>){40}/;
+      const EMPHASIS_WORK = 5e6;
+      let mode = null;
+      let work = 0;
+      const marked = new mod.Marked({ gfm: true, breaks: true, pedantic: false });
+      marked.use({
+        tokenizer: {
+          html() { return mode.html ? false : undefined; },
+          tag(src) {
+            if (mode.html) return false;
+            const br = mode.lineBreaks && LINE_BREAK.exec(src);
+            return br ? { type: 'br', raw: br[0] } : undefined;
+          },
+          blockquote(src) { return DEEP_QUOTE.test(src) ? undefined : false; },
+          emStrong(src) {
+            if (src[0] === '*' || src[0] === '_') work += src.length;
+            return work > EMPHASIS_WORK ? undefined : false;
+          }
+        }
+      });
 
-      global.renderMarkdown = function (input) {
-        if (!input) return '';
-        return sanitizeHtml(marked.parse(String(input)));
-      };
+      global.renderMarkdown = wrap(function (input, opts) {
+        mode = opts;
+        work = 0;
+        return marked.parse(opts.html ? input : input.replace(/ {200,}/g, ' '.repeat(200)));
+      });
     } catch (err) {
       console.warn('[markdown] marked unavailable, using vanilla fallback:', err);
     } finally {

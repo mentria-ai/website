@@ -379,7 +379,7 @@ eleventyComputed:
       label.textContent = COPY.labels[(msgs[i].meta || {}).mode] || msgs[i].t;
       const body = document.createElement('div');
       body.className = 'an-saved__body';
-      if (window.renderMarkdown) body.innerHTML = renderMarkdown(msgs[i + 1].t) || '';
+      if (window.renderMarkdown) body.innerHTML = renderMarkdown(msgs[i + 1].t, { lineBreaks: true }) || '';
       else body.textContent = msgs[i + 1].t;
       block.append(label, body);
       frag.append(block);
@@ -576,7 +576,7 @@ eleventyComputed:
       if (!open || stale()) return;
       const text = stripThink(full.replace(/<think>[\s\S]*?<\/think>/g, '')).trim();
       const display = mode === 'tags' ? tidyTags(text) : text;
-      if (window.renderMarkdown) resultEl.innerHTML = (renderMarkdown(display) || '') + '<span class="an-cursor"></span>';
+      if (window.renderMarkdown) resultEl.innerHTML = (renderMarkdown(display, { lineBreaks: true }) || '') + '<span class="an-cursor"></span>';
       else resultEl.textContent = display;
     };
     const close = () => { open = false; if (frame){ cancelAnimationFrame(frame); frame = 0; } };
@@ -610,7 +610,7 @@ eleventyComputed:
       const display = mode === 'tags' ? tidyTags(text) : text;
       lastText = display;
       noteResult(mode, display);
-      if (window.renderMarkdown) resultEl.innerHTML = renderMarkdown(display) || ('<p>' + esc(COPY.emptyResponse) + '</p>');
+      if (window.renderMarkdown) resultEl.innerHTML = renderMarkdown(display, { lineBreaks: true }) || ('<p>' + esc(COPY.emptyResponse) + '</p>');
       else resultEl.textContent = display || COPY.emptyResponse;
       setStatus('ready', COPY.statusReady);
       if (window.MentriaUI && MentriaUI.success) MentriaUI.success('annotate-image');

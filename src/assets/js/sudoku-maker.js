@@ -353,17 +353,24 @@
 
   const maker = build();
 
+  const PATIENCE = 2000;
   function hire() {
     const jobs = new Map();
     let worker = null;
     let count = 0;
+    let timer = 0;
+    const watch = () => {
+      clearTimeout(timer);
+      timer = jobs.size ? setTimeout(quit, PATIENCE) : 0;
+    };
     const alone = (job) => { try { job.done(maker.newPuzzle(job.ask)); } catch (e) { job.fail(e); } };
     const quit = () => {
       if (worker) worker.terminate();
       worker = null;
       const list = [...jobs.values()];
       jobs.clear();
-      list.forEach(alone);
+      watch();
+      list.forEach((job, k) => { if (k) setTimeout(alone, k, job); else alone(job); });
     };
     try {
       const url = URL.createObjectURL(new Blob([`const maker = (${build})();\nonmessage = (e) => postMessage({ id: e.data.id, made: maker.newPuzzle(e.data.ask) });`], { type: 'text/javascript' }));
@@ -371,6 +378,7 @@
       worker.onmessage = (e) => {
         const job = jobs.get(e.data.id);
         jobs.delete(e.data.id);
+        watch();
         if (job) job.done(e.data.made);
       };
       worker.onerror = (e) => { e.preventDefault(); quit(); };
@@ -380,6 +388,7 @@
         const job = { ask, done, fail };
         if (!worker) { alone(job); return; }
         jobs.set(++count, job);
+        if (jobs.size === 1) watch();
         worker.postMessage({ id: count, ask });
       })
     };

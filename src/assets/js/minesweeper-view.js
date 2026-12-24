@@ -188,7 +188,13 @@
     }
 
     function fitNow(animate) {
-      if (!near) return Promise.resolve();
+      const turning = wheel;
+      clearTimeout(wheel);
+      wheel = 0;
+      if (!near) {
+        if (turning) rest(whole);
+        return Promise.resolve();
+      }
       if (!animate || calm.matches || document.hidden) { rest(whole); return Promise.resolve(); }
       lift();
       const from = { tile: tile(), x, y };
@@ -401,7 +407,7 @@
     stage.addEventListener('wheel', (e) => {
       if (!e.ctrlKey) return;
       e.preventDefault();
-      if (live.size) return;
+      if (live.size || glide) return;
       if (!wheel) lift();
       if (!wheel || Math.hypot(e.clientX - hover.x, e.clientY - hover.y) > 4) hover = { x: e.clientX, y: e.clientY, pin: pin(e.clientX, e.clientY) };
       const by = clamp(e.deltaY * (e.deltaMode ? 16 : 1), -24, 24);
@@ -419,7 +425,7 @@
     });
     stage.addEventListener('gesturechange', (e) => {
       e.preventDefault();
-      if (live.size || !base) return;
+      if (live.size || !base || glide) return;
       zoom(e.clientX, e.clientY, base * e.scale, hover.pin);
       later();
     });

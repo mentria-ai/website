@@ -359,6 +359,30 @@
     setLocale(code, {});
   });
 
+  function openMenu() { return document.querySelector('.lang-switcher[open]'); }
+  function closeMenu(refocus) {
+    var menu = openMenu();
+    if (!menu) return;
+    menu.open = false;
+    var head = refocus && menu.querySelector('summary');
+    if (head) head.focus({ preventScroll: true });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || !openMenu()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    closeMenu(true);
+  }, true);
+  document.addEventListener('pointerdown', function (e) {
+    var menu = openMenu();
+    if (menu && !menu.contains(e.target)) closeMenu(false);
+  }, true);
+  document.addEventListener('focusin', function (e) {
+    var menu = openMenu();
+    if (menu && !menu.contains(e.target)) closeMenu(false);
+  });
+  window.addEventListener('blur', function () { closeMenu(false); });
+
   window.MentriaI18n = {
     set: function (code) { setLocale(code, {}); },
     locale: function () { return currentCode; },

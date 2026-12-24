@@ -34,6 +34,7 @@
   let asking = false;
   let covered = false;
   let dismissed = false;
+  let finger = null;
   let spoken = '';
 
   const fill = (text, values) => Object.entries(values).reduce((s, [k, v]) => s.split(`{${k}}`).join(v), text);
@@ -435,6 +436,8 @@
   const press = () => { if (State.press && card.hidden && !State.held && !blocked() && !helpOpen()) State.press(); };
 
   function onClick(e) {
+    const { x, y } = finger || { x: e.clientX, y: e.clientY };
+    finger = null;
     if (dismissed) {
       dismissed = false;
       return;
@@ -444,7 +447,7 @@
     if (!b) {
       if (!State.pick || !board.host.contains(e.target)) return;
       const pawn = e.detail === 0 && e.target.closest('.tk.is-live');
-      const m = pawn ? board.moves.find((o) => `${o.p}-${o.t}` === pawn.dataset.pawn) : board.find(e.clientX, e.clientY);
+      const m = pawn ? board.moves.find((o) => `${o.p}-${o.t}` === pawn.dataset.pawn) : board.find(x, y);
       if (m) State.pick(m);
     } else if (b.dataset.mode) { if (b.dataset.mode !== State.g.mode) change({ mode: b.dataset.mode }); }
     else if (b.dataset.count) { if (Number(b.dataset.count) !== State.g.count) change({ count: Number(b.dataset.count) }); }
@@ -535,7 +538,8 @@
 
   function wire() {
     app.addEventListener('click', onClick);
-    app.addEventListener('pointerdown', () => {
+    app.addEventListener('pointerdown', (e) => {
+      finger = { x: e.clientX, y: e.clientY };
       dismissed = helpOpen();
       setMethod('touch');
     }, true);

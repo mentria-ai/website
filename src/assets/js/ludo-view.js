@@ -1,12 +1,13 @@
 (() => {
   'use strict';
-  const { lerp, span, ease, CURVE, random, calm, Track } = window.LudoFx;
+  const { clamp, lerp, span, ease, CURVE, random, calm, Track } = window.LudoFx;
   const { TRACK, LANE, SLOTS, YARD, REST, SAFE, HOME, spot, point, choices } = window.LudoModel;
   const { TONE, FORM, PAWN, token, board, lit, litStar, star, wedge, strokes } = window.LudoArt;
   const TAU = Math.PI * 2;
-  const LIFT = 0.2;
+  const HEAD = 0.49;
   const PAIR = [[-0.21, 0.8], [0.21, 0.8]];
   const BASE = 1.32;
+  const IN = 0.5;
   const PODIUM = 2.15;
   const AROUND = 0.75;
   const CELLS = TRACK.concat(...LANE).map((at) => ({ at, far: Math.hypot(at[0] - 7.5, at[1] - 7.5) }));
@@ -29,7 +30,7 @@
           const [x, y] = REST[p][i];
           pawns.set(key, won === p
             ? { x: 7.5 + (line.findIndex((o) => o.t === t) - (line.length - 1) / 2) * 1.9, y: 7.25, k: PODIUM, z: 900, o: 1, cell: key }
-            : { x, y: y + 0.07, k: 0.5, z: Math.round(y * 10) + 2, o: 1, cell: key });
+            : { x, y: y + 0.07, k: IN, z: Math.round(y * 10) + 2, o: 1, cell: key });
         } else {
           const at = point(p, v);
           const cell = at.join();
@@ -60,15 +61,33 @@
 
   const landing = (m, order) => (m.to === HOME ? REST[m.p][order[m.p].length] : point(m.p, m.to));
 
+  function touch(x, y, s) {
+    const head = s.y - HEAD * s.k;
+    const dy = y < head ? (head - y) * 1.9 : y > s.y ? y - s.y : 0;
+    return Math.hypot(x - s.x, dy);
+  }
+
   function pickAt(x, y, moves, pawns, order, px) {
-    const list = moves.map((m) => {
-      const s = pawns.get(nameOf(m));
-      const [ex, ey] = landing(m, order);
-      return { m, near: Math.hypot(x - s.x, y - (s.y - LIFT * s.k)), end: Math.hypot(x - ex, y - ey) };
-    });
-    const by = (key, most) => list.filter((o) => o[key] <= most).sort((a, b) => a[key] - b[key])[0];
-    const hit = by('near', 0.8) || by('end', 0.6) || by('near', Math.max(1.2, 40 / px));
-    return hit ? hit.m : null;
+    if (!moves.length) return null;
+    const finger = 20 / px;
+    const lands = moves.map((m) => {
+      const at = landing(m, order);
+      return { m, cell: at.join(), far: Math.hypot(x - at[0], y - at[1]) };
+    }).sort((a, b) => a.far - b.far);
+    const onCell = (cell) => moves.find((m) => pawns.get(nameOf(m)).cell === cell);
+    if (lands[0].far <= 0.45 && !onCell(lands[0].cell)) return lands[0].m;
+
+    const near = [...pawns].filter(([, s]) => s.o).map(([key, s]) => ({ key, s, far: touch(x, y, s) })).sort((a, b) => a.far - b.far)[0];
+    const reach = near.s.k === BASE ? 1 : clamp(finger, 0.7, 0.78);
+    if (near.far <= reach) {
+      const mover = onCell(near.s.cell);
+      if (mover) return mover;
+      const target = lands.find((o) => o.cell === near.s.cell);
+      if (target) return target.m;
+      const mine = near.s.k === IN && Number(near.key[0]) === moves[0].p;
+      return (mine && moves.find((m) => m.to === HOME)) || null;
+    }
+    return lands[0].far <= clamp(finger, 0.6, 0.72) ? lands[0].m : null;
   }
 
   const paths = {};

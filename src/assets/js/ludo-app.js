@@ -452,10 +452,10 @@
     } else if (b.dataset.mode) { if (b.dataset.mode !== State.g.mode) change({ mode: b.dataset.mode }); }
     else if (b.dataset.count) { if (Number(b.dataset.count) !== State.g.count) change({ count: Number(b.dataset.count) }); }
     else if (b === rollBtn) press();
-    else if (b.id === 'btn-new') change({});
+    else if (b.id === 'btn-new' || b.id === 'btn-saved-new') change({});
     else if (b.id === 'btn-quick') change({ quick: !State.g.quick });
     else if (b.id === 'btn-auto') flipAuto();
-    else if (b.id === 'btn-card-new' || b.id === 'btn-saved-new') fresh();
+    else if (b.id === 'btn-card-new') fresh();
     else if (b.id === 'btn-card-see') seeBoard();
     else if (b.id === 'btn-resume') resume();
   }
@@ -509,7 +509,7 @@
       setMethod('gamepad');
       if (helpOpen()) return;
       const pair = !card.hidden ? [$('btn-card-see'), $('btn-card-new')] : State.held ? [$('btn-saved-new'), $('btn-resume')] : null;
-      if (pair) pair[document.activeElement === pair[1] ? 0 : 1].focus({ preventScroll: true });
+      if (pair) pair[direction === 'left' || direction === 'up' ? 0 : 1].focus({ preventScroll: true });
       else step(direction);
     });
     window.addEventListener('mentria:gamepad:button', (e) => {
@@ -521,7 +521,7 @@
       else if (n === 'start') openHelp();
       else if (!card.hidden) { if (n === 'b' || document.activeElement === $('btn-card-see')) seeBoard(); else fresh(); }
       else if (n === 'b') return;
-      else if (State.held) { if (document.activeElement === $('btn-saved-new')) fresh(); else resume(); }
+      else if (State.held) { if (document.activeElement === $('btn-saved-new')) change({}); else resume(); }
       else if (State.pick) confirmStop();
       else press();
     });

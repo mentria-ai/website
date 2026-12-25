@@ -63,7 +63,7 @@
     if (seat !== S.seat || over() || state().phase === 'open' || Shell.S.held) return '';
     if (!human(seat)) return S.phase === 'think' && !filming ? T.thinking : '';
     if (S.phase === 'roll') return S.mode === 'pair' ? T.to_roll : T.your_roll;
-    if (S.phase === 'move' || S.phase === 'undo') return S.mode === 'pair' ? T.to_move : T.your_move;
+    if (['move', 'fly', 'undo'].includes(S.phase)) return S.mode === 'pair' ? T.to_move : T.your_move;
     return '';
   }
 
@@ -180,7 +180,7 @@
     Clock.touch(board);
   }
 
-  const canUndo = () => !!(S.m.turn && S.m.turn.past.length && human(state().seat) && ['move', 'done', 'undo'].includes(S.phase));
+  const canUndo = () => !!(S.m.turn && S.m.turn.past.length && human(state().seat) && ['move', 'fly', 'done', 'undo'].includes(S.phase));
 
   function halt() {
     S.run++;
@@ -477,7 +477,8 @@
     quiet();
     S.picked = 0;
     S.ways = new Map();
-    S.phase = 'wait';
+    S.phase = 'fly';
+    drawChrome();
     board.mark({}, true);
     const left = [S.m.turn.left];
     for (let k = path.length - 1; k > 0; k--) left.unshift(left[0].concat(path[k].die));
@@ -787,7 +788,7 @@
     const { turn } = S.m;
     const wrong = [];
     const busy = Clock.busy(board);
-    if (!busy && S.phase !== 'wait') wrong.push(...board.check(turn ? turn.at : s.at));
+    if (!busy && !['wait', 'fly'].includes(S.phase)) wrong.push(...board.check(turn ? turn.at : s.at));
     const saved = Shell.get('games', 'backgammon');
     if (!filming && (!saved || saved.log.join() !== S.m.log.join() || JSON.stringify(saved.turn && saved.turn.steps) !== JSON.stringify(turn ? turn.steps : null))) wrong.push('the save is behind');
     if (!busy && S.phase === 'move') {

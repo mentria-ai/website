@@ -796,7 +796,7 @@
     "hearing-test": {
       "title": "Test de l’âge des oreilles",
       "lede": "Jusqu’où entendez-vous dans les aigus ? Trois cases s’allument, une seule a un son, à vous de la trouver. Une minute, pour le plaisir, sans micro et sans rien installer.",
-      "tldr": "Un test de l’âge des oreilles où deviner ne suffit pas. Trois cases s’allument l’une après l’autre et une seule contient un son : un coup de chance réussit une fois sur trois, et le test repose la question. Vous réglez le volume une seule fois avec un son ordinaire, puis il ne monte plus jamais. Le résultat est le son le plus aigu que vous avez reconnu, en hertz, avec une large tranche d’âge tirée d’études publiées comme repère. C’est pour le plaisir, pas un test médical, et les haut-parleurs et casques changent beaucoup de choses.",
+      "tldr": "Un test de l’âge des oreilles où deviner ne suffit pas. Trois cases s’allument l’une après l’autre et une seule contient un son : un coup de chance réussit une fois sur trois, et le test repose la question. Vous réglez le volume une seule fois avec un son ordinaire ; les sons du test jouent à un niveau fixe, plus fort que ce son, et ce niveau ne monte pas quand le son devient plus aigu. Le résultat est le son le plus aigu que vous avez reconnu, en hertz, avec une large tranche d’âge tirée d’études publiées comme repère. C’est pour le plaisir, pas un test médical, et les haut-parleurs et casques changent beaucoup de choses.",
       "seo_title": "Test d’audition en ligne : l’âge de vos oreilles",
       "seo_description": "Test d’audition en ligne où deviner ne suffit pas : trois cases, un seul son. Découvrez votre limite dans les aigus et un repère d’âge. Sans micro."
     },
@@ -2855,6 +2855,7 @@
       "vol_1": "Baissez le volume à environ un quart.",
       "vol_2": "Appuyez sur Jouer et montez jusqu’à ce que le son soit doux mais clair, comme quelqu’un qui parle doucement.",
       "vol_3": "Laissez le volume ainsi. Si un son ne s’entend pas ensuite, c’est la réponse, pas une raison de monter.",
+      "vol_louder": "Les sons du test sont un peu plus forts que celui-ci.",
       "btn_play": "Jouer le son",
       "btn_quiet": "Couper le son",
       "btn_vol_ok": "C’est doux et clair",
@@ -2912,7 +2913,7 @@
       "how_title": "Comment marche le test",
       "how_1": "Trois cases s’allument l’une après l’autre, et une seule a le son. Un coup de chance réussit une fois sur trois : le test repose donc la question autour du son le plus aigu que vous reconnaissez.",
       "how_2": "Chaque réponse compte. Le test monte quand vous avez raison, descend sinon, et s’arrête quand vos réponses concordent. Il faut en général 10 à 15 questions.",
-      "how_3": "Vous réglez le niveau une fois avec un son ordinaire. Tous les sons du test jouent à ce même niveau et ne montent jamais.",
+      "how_3": "Vous réglez le volume une fois avec un son ordinaire. Les sons du test jouent à un niveau fixe, plus fort que ce son, et ce niveau ne monte pas quand le son devient plus aigu.",
       "device_title": "Le haut-parleur ou le casque compte",
       "device_1": "Beaucoup de haut-parleurs de téléphone et d’ordinateur faiblissent dans les sons les plus aigus, et certains casques sans fil aussi. Un silence peut venir de l’appareil et non de vos oreilles : comparez avec le même téléphone ou le même casque.",
       "age_title": "D’où viennent les tranches d’âge",

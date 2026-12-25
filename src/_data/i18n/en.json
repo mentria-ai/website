@@ -796,7 +796,7 @@
     "hearing-test": {
       "title": "Hearing Age Test",
       "lede": "How high can you hear? Three boxes light up, one has a tone, and you pick it. About a minute, for fun, with no microphone and nothing to install.",
-      "tldr": "A hearing age test you can't guess your way through. Three boxes light up one after the other and only one of them has a tone, so a lucky guess is right one time in three and the test simply asks again. You set the volume once with an ordinary tone, and it never gets louder after that. The result is the highest pitch you picked out, in hertz, with a wide age group from published studies as a rough guide. It is for fun, not a medical test, and speakers and headphones make a real difference.",
+      "tldr": "A hearing age test you can't guess your way through. Three boxes light up one after the other and only one of them has a tone, so a lucky guess is right one time in three and the test simply asks again. You set the volume once with an ordinary tone; the test tones play at one fixed level, stronger than that tone, and the level never rises as the pitch goes up. The result is the highest pitch you picked out, in hertz, with a wide age group from published studies as a rough guide. It is for fun, not a medical test, and speakers and headphones make a real difference.",
       "seo_title": "Hearing Age Test: How High Can You Hear?",
       "seo_description": "A hearing age test online that guessing can't beat: three boxes, one tone. See the highest pitch you hear, with a rough age guide. No microphone. For fun only."
     },
@@ -2855,6 +2855,7 @@
       "vol_1": "Turn your volume down to about a quarter.",
       "vol_2": "Press Play and turn it up until the tone is soft but clear, like someone talking quietly.",
       "vol_3": "Leave the volume there. If a later tone is silent, that's the answer, not a reason to turn it up.",
+      "vol_louder": "The test tones are a bit stronger than this one.",
       "btn_play": "Play the tone",
       "btn_quiet": "Stop the tone",
       "btn_vol_ok": "It's soft and clear",
@@ -2912,7 +2913,7 @@
       "how_title": "How the test works",
       "how_1": "Three boxes light up one after the other, and only one has the tone. A lucky guess is right one time in three, so the test asks again around the highest pitch you pick out.",
       "how_2": "Every answer counts. The test goes higher when you're right and lower when you're not, and it ends when your answers agree. Usually that takes 10 to 15 questions.",
-      "how_3": "You set the level once with an ordinary tone. The test tones all play at that one level and never get louder.",
+      "how_3": "You set the volume once with an ordinary tone. The test tones play at one fixed level, stronger than that tone, and the level never rises as the pitch goes up.",
       "device_title": "Your speaker or headphones matter",
       "device_1": "Many phone and laptop speakers fade out at the top, and so do some wireless headphones. A silent tone may be the device and not your ears, so compare results from the same phone or headphones.",
       "age_title": "Where the age groups come from",

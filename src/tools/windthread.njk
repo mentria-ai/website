@@ -1,0 +1,424 @@
+---
+layout: base.njk
+pagination:
+  data: locales
+  size: 1
+  alias: locale
+permalink: "{{ locale.pathPrefix }}/tools/windthread/index.html"
+eleventyComputed:
+  lang: "{{ locale.code }}"
+  title: "{{ 'tools.windthread.title' | t }}"
+  description: "{{ 'tools.windthread.lede' | t }}"
+  seoDescription: "{{ 'tools.windthread.seo_description' | t }}"
+  seoTitle: "{{ 'tools.windthread.seo_title' | t }}"
+localeReload: true
+clearView: true
+---
+<div class="game-page">
+
+<section class="hero" style="padding-top:1rem;">
+  <p class="eyebrow eyebrow--crumbs"><a class="eyebrow__link" href="{{ locale.pathPrefix }}/" aria-label="{{ 'nav.home' | t }}">~</a><span class="eyebrow__sep">/</span><a class="eyebrow__link" href="{{ locale.pathPrefix }}/tools/">tools</a><span class="eyebrow__sep">/</span><span class="eyebrow__current">windthread</span></p>
+  <h1>{{ "tools.windthread.h1" | t }}</h1>
+  <p>{{ "tools.windthread.lede" | t }}</p>
+  {% include "tldr.njk" %}
+</section>
+
+{% set terminalTitle = "Windthread" %}
+{% set terminalHelpId = "wt-help" %}
+{% include "terminal-frame-open.njk" %}
+
+<div id="wt-help" popover class="game-help wt-help">
+  <div class="wt-bar">
+    <p class="game-help-title">{{ "tool.common.controls" | t }}</p>
+    <button type="button" class="game-help-x" popovertarget="wt-help" popovertargetaction="hide" aria-label="{{ 'tool.windthread.close' | t }}">{% include "icon-x.njk" %}</button>
+  </div>
+  <p class="wt-help__rule">{{ "tool.windthread.help_rule" | t }}</p>
+  <div class="wt-help__methods">
+    <section class="wt-help__method" data-input="touch">
+      <h2 class="wt-help__h">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.4 11.6V5.9a1.8 1.8 0 0 1 3.6 0v5.1M13 10.6a1.6 1.6 0 0 1 3.2 0v1.2M16.2 11.4a1.6 1.6 0 0 1 3.2 0v3.2a6 6 0 0 1-6 6h-1.5a5 5 0 0 1-3.9-1.9l-3-3.8a1.7 1.7 0 0 1 2.6-2.1l1.8 2"/></svg>
+        <span>{{ "tool.windthread.help_touch" | t }}</span>
+        <span class="wt-help__badge">{{ "tool.windthread.help_last_used" | t }}</span>
+      </h2>
+      <dl class="wt-help__rows">
+        <div><dt>{{ "tool.windthread.key_hold" | t }}</dt><dd>{{ "tool.windthread.help_pull" | t }}</dd></div>
+        <div><dt>{{ "tool.windthread.key_release" | t }}</dt><dd>{{ "tool.windthread.help_give" | t }}</dd></div>
+        <div><dt>{{ "tool.windthread.key_second" | t }}</dt><dd>{{ "tool.windthread.help_pinch" | t }}</dd></div>
+      </dl>
+    </section>
+    <section class="wt-help__method" data-input="pointer">
+      <h2 class="wt-help__h">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6.5" y="3" width="11" height="18" rx="5.5"/><path d="M12 6.8v3.4"/></svg>
+        <span>{{ "tool.windthread.help_mouse" | t }}</span>
+        <span class="wt-help__badge">{{ "tool.windthread.help_last_used" | t }}</span>
+      </h2>
+      <dl class="wt-help__rows">
+        <div><dt>{{ "tool.windthread.key_hold" | t }}</dt><dd>{{ "tool.windthread.help_pull" | t }}</dd></div>
+        <div><dt>{{ "tool.windthread.key_release" | t }}</dt><dd>{{ "tool.windthread.help_give" | t }}</dd></div>
+        <div><dt>{{ "tool.windthread.key_right" | t }}</dt><dd>{{ "tool.windthread.help_pinch" | t }}</dd></div>
+      </dl>
+    </section>
+    <section class="wt-help__method" data-input="keyboard">
+      <h2 class="wt-help__h">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.4" y="6" width="19.2" height="12" rx="2.2"/><path d="M6.4 9.6h.01M9.6 9.6h.01M12.8 9.6h.01M16 9.6h.01M18.6 9.6h.01M6.4 12.6h.01M9.6 12.6h.01M12.8 12.6h.01M16 12.6h.01M18.6 12.6h.01M8.2 15.4h7.6"/></svg>
+        <span>{{ "tool.windthread.help_keyboard" | t }}</span>
+        <span class="wt-help__badge">{{ "tool.windthread.help_last_used" | t }}</span>
+      </h2>
+      <dl class="wt-help__rows">
+        <div><dt><span class="kbd">{{ "common.key_space" | t }}</span><span class="kbd">↑</span><span class="kbd">W</span></dt><dd>{{ "tool.windthread.help_pull" | t }}</dd></div>
+        <div><dt><span class="kbd">↓</span><span class="kbd">S</span></dt><dd>{{ "tool.windthread.help_pinch" | t }}</dd></div>
+        <div><dt><span class="kbd">←</span><span class="kbd">→</span></dt><dd>{{ "tool.windthread.help_roof" | t }}</dd></div>
+        <div><dt><span class="kbd">P</span><span class="kbd">ESC</span></dt><dd>{{ "tool.windthread.help_pause" | t }}</dd></div>
+        <div><dt><span class="kbd">R</span></dt><dd>{{ "tool.windthread.help_again" | t }}</dd></div>
+        <div><dt><span class="kbd">M</span></dt><dd>{{ "tool.windthread.help_sound" | t }}</dd></div>
+      </dl>
+    </section>
+    <section class="wt-help__method" data-input="gamepad">
+      <h2 class="wt-help__h">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8.6 6.6h6.8a4.6 4.6 0 0 1 4.5 3.8l.9 4.9a3 3 0 0 1-5.2 2.5l-.9-1a2 2 0 0 0-1.5-.6h-2.4a2 2 0 0 0-1.5.6l-.9 1a3 3 0 0 1-5.2-2.5l.9-4.9a4.6 4.6 0 0 1 4.5-3.8ZM7 11.2h3M8.5 9.7v3M15.4 10.9h.01M17.7 13.1h.01"/></svg>
+        <span>{{ "tool.windthread.help_controller" | t }}</span>
+        <span class="wt-help__badge">{{ "tool.windthread.help_last_used" | t }}</span>
+      </h2>
+      <dl class="wt-help__rows">
+        <div><dt><span class="kbd">A</span><span class="kbd">X</span><span class="kbd">RT</span></dt><dd>{{ "tool.windthread.help_pull" | t }}</dd></div>
+        <div><dt><span class="kbd">B</span><span class="kbd">LT</span></dt><dd>{{ "tool.windthread.help_pinch" | t }}</dd></div>
+        <div><dt><span class="kbd">D-pad</span></dt><dd>{{ "tool.windthread.help_roof" | t }}</dd></div>
+        <div><dt><span class="kbd">START</span></dt><dd>{{ "tool.windthread.help_pause" | t }}</dd></div>
+      </dl>
+    </section>
+  </div>
+  <p class="wt-help__note">{{ "tool.windthread.help_nose" | t }}</p>
+  <p class="wt-help__note">{{ "tool.windthread.help_wear" | t }}</p>
+  <details class="wt-words">
+    <summary>{{ "tool.windthread.word_title" | t }}</summary>
+    <dl class="wt-help__rows">
+      <div><dt>{{ "tool.windthread.word_bangpae" | t }}</dt><dd>{{ "tool.windthread.word_bangpae_note" | t }}</dd></div>
+      <div><dt>{{ "tool.windthread.word_cerol" | t }}</dt><dd>{{ "tool.windthread.word_cerol_note" | t }}</dd></div>
+      <div><dt>{{ "tool.windthread.word_chula" | t }}</dt><dd>{{ "tool.windthread.word_chula_note" | t }}</dd></div>
+      <div><dt>{{ "tool.windthread.word_dheel" | t }}</dt><dd>{{ "tool.windthread.word_dheel_note" | t }}</dd></div>
+      <div><dt>{{ "tool.windthread.word_gudiparan" | t }}</dt><dd>{{ "tool.windthread.word_gudiparan_note" | t }}</dd></div>
+      <div><dt>{{ "tool.windthread.word_hata" | t }}</dt><dd>{{ "tool.windthread.word_hata_note" | t }}</dd></div>
+      <div><dt>{{ "tool.windthread.word_manjha" | t }}</dt><dd>{{ "tool.windthread.word_manjha_note" | t }}</dd></div>
+      <div><dt>{{ "tool.windthread.word_papagaio" | t }}</dt><dd>{{ "tool.windthread.word_papagaio_note" | t }}</dd></div>
+      <div><dt>{{ "tool.windthread.word_patang" | t }}</dt><dd>{{ "tool.windthread.word_patang_note" | t }}</dd></div>
+      <div><dt>{{ "tool.windthread.word_pipa" | t }}</dt><dd>{{ "tool.windthread.word_pipa_note" | t }}</dd></div>
+      <div><dt>{{ "tool.windthread.word_rokkaku" | t }}</dt><dd>{{ "tool.windthread.word_rokkaku_note" | t }}</dd></div>
+      <div><dt>{{ "tool.windthread.word_yoma" | t }}</dt><dd>{{ "tool.windthread.word_yoma_note" | t }}</dd></div>
+      <div><dt>{{ "tool.windthread.word_volantin" | t }}</dt><dd>{{ "tool.windthread.word_volantin_note" | t }}</dd></div>
+    </dl>
+  </details>
+</div>
+
+<div id="wt-set" popover class="game-help wt-set" role="dialog" aria-labelledby="wt-set-title">
+  <div class="wt-bar">
+    <p class="game-help-title" id="wt-set-title">{{ "tool.windthread.settings" | t }}</p>
+    <button type="button" class="game-help-x" popovertarget="wt-set" popovertargetaction="hide" aria-label="{{ 'tool.windthread.close' | t }}">{% include "icon-x.njk" %}</button>
+  </div>
+  <label class="wt-switch" for="set-rear"><span>{{ "tool.windthread.set_rear" | t }}</span><input type="checkbox" role="switch" id="set-rear" aria-describedby="rear-note"><i aria-hidden="true"></i></label>
+  <p class="wt-set__note" id="rear-note">{{ "tool.windthread.set_rear_note" | t }}</p>
+  <label class="wt-switch" for="set-hints"><span>{{ "tool.windthread.set_hints" | t }}</span><input type="checkbox" role="switch" id="set-hints"><i aria-hidden="true"></i></label>
+  <label class="wt-switch" for="set-sound"><span>{{ "tool.windthread.sound" | t }}</span><input type="checkbox" role="switch" id="set-sound"><i aria-hidden="true"></i></label>
+  <label class="wt-switch" for="set-buzz" id="row-buzz"><span>{{ "tool.windthread.set_buzz" | t }}</span><input type="checkbox" role="switch" id="set-buzz" aria-describedby="buzz-note"><i aria-hidden="true"></i></label>
+  <p class="wt-set__note" id="buzz-note" hidden>{{ "tool.windthread.set_buzz_note" | t }}</p>
+</div>
+
+<div class="wt-app" id="wt-app" data-state="pick">
+  <div class="wt-stage" id="stage" tabindex="0" role="application" aria-label="{{ 'tool.windthread.stage_label' | t }}">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <p class="wt-name" aria-hidden="true">{{ "tools.windthread.title" | t }}</p>
+  </div>
+  <p class="wt-coach" id="coach" aria-hidden="true"></p>
+
+  <div class="wt-card is-shown" id="card-pick">
+    <div class="wt-sides">
+      <p class="wt-side"><span class="wt-label">{{ "tool.windthread.rival" | t }}</span><b id="foe-name"></b><span id="foe-kit"></span></p>
+      <p class="wt-side wt-side--me"><span class="wt-label">{{ "tool.windthread.yours" | t }}</span><b id="my-kite"></b><span id="my-thread"></span></p>
+    </div>
+    <p class="wt-tell" id="foe-tell"></p>
+    <p class="wt-ask"><span id="ask">{{ "tool.windthread.pick" | t }}</span><span id="foe-air"></span></p>
+    <div class="wt-roofs" role="group" aria-labelledby="ask">
+      <button type="button" class="wt-roof" id="roof-up" data-roof="up"><b>{{ "tool.windthread.roof_up" | t }}</b><span>{{ "tool.windthread.roof_up_note" | t }}</span></button>
+      <button type="button" class="wt-roof" id="roof-down" data-roof="down"><b>{{ "tool.windthread.roof_down" | t }}</b><span>{{ "tool.windthread.roof_down_note" | t }}</span></button>
+    </div>
+  </div>
+
+  <div class="wt-card" id="card-ready">
+    <p class="wt-how" id="task-name"></p>
+    <p class="wt-text" id="task-text"></p>
+    <button type="button" class="wt-main" id="btn-launch"></button>
+  </div>
+
+  <div class="wt-card" id="card-ended">
+    <p class="wt-how" id="end-name"></p>
+    <p class="wt-text" id="end-why"></p>
+    <p class="wt-count" id="end-count"></p>
+    <p class="wt-opened" id="end-opened"></p>
+    <div class="wt-pair">
+      <button type="button" class="wt-main" id="btn-next"></button>
+      <button type="button" class="wt-other" id="btn-other"></button>
+    </div>
+  </div>
+
+  <div class="wt-card" id="card-paused">
+    <p class="wt-how">{{ "tool.windthread.paused" | t }}</p>
+    <p class="wt-text" id="carry"></p>
+  </div>
+
+  <div class="wt-acts" id="acts">
+    <button type="button" class="wt-act wt-act--pause" id="btn-pause" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path class="wt-hold" d="M9 6v12M15 6v12"/><path class="wt-go" d="M8.5 6.2v11.6l9-5.8z"/></svg><span id="pause-name">{{ "tool.windthread.pause" | t }}</span></button>
+    <div class="wt-rest">
+      <button type="button" class="wt-act" id="btn-fight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3.5 4 4.5-4 6-4-6zM18 5l3 3.5-3 4.5-3-4.500zM8 14c1.5 3.5 6 6 11 6.500M18 13c-1.5 3.5-6 7-11 7.5"/></svg><span>{{ "tool.windthread.fight" | t }}</span></button>
+      <button type="button" class="wt-act" id="btn-practice" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" stroke-dasharray="3.2 2.6"/><path d="m12 7.5 3.2 4-3.2 5-3.2-5z"/></svg><span>{{ "tool.windthread.practice" | t }}</span></button>
+      <button type="button" class="wt-act" id="btn-gear" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 3 6.5 6.5-6.5 9-6.5-9zM11 3v15.500M4.5 9.500q6.5-2.6 13 0M11 18.500c2 2.5 5 2.5 8 1.5"/></svg><span>{{ "tool.windthread.gear" | t }}</span><i class="wt-dot" id="gear-dot" hidden></i></button>
+      <button type="button" class="wt-act wt-act--sound" id="btn-sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.700v4.600h3.200l4.3 3.500V6.200L7.7 9.700z"/><path class="wt-on" d="M15.2 9.300a4 4 0 0 1 0 5.400M17.8 6.900a7.4 7.4 0 0 1 0 10.2"/><path class="wt-off" d="m15.4 9.9 4.2 4.200M19.6 9.900l-4.2 4.2"/></svg><span>{{ "tool.windthread.sound" | t }}</span></button>
+      <button type="button" class="wt-act" id="btn-set" popovertarget="wt-set" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg><span>{{ "tool.windthread.settings" | t }}</span></button>
+    </div>
+  </div>
+
+  <section class="wt-panel" id="panel-practice" role="dialog" aria-modal="true" aria-labelledby="practice-title" hidden>
+    <div class="wt-inner">
+      <div class="wt-bar">
+        <h2 class="wt-title" id="practice-title">{{ "tool.windthread.practice" | t }}</h2>
+        <button type="button" class="game-help-x" data-close aria-label="{{ 'tool.windthread.close' | t }}">{% include "icon-x.njk" %}</button>
+      </div>
+      <label class="wt-switch" for="set-real"><span>{{ "tool.windthread.real_time" | t }}</span><input type="checkbox" role="switch" id="set-real" aria-describedby="real-note"><i aria-hidden="true"></i></label>
+      <p class="wt-set__note" id="real-note">{{ "tool.windthread.real_note" | t }}</p>
+      <div class="wt-lessons" id="lessons"></div>
+    </div>
+  </section>
+
+  <section class="wt-panel" id="panel-gear" role="dialog" aria-modal="true" aria-labelledby="gear-title" hidden>
+    <div class="wt-inner">
+      <div class="wt-bar">
+        <h2 class="wt-title" id="gear-title">{{ "tool.windthread.gear" | t }}</h2>
+        <button type="button" class="game-help-x" data-close aria-label="{{ 'tool.windthread.close' | t }}">{% include "icon-x.njk" %}</button>
+      </div>
+      <div class="wt-tabs" id="gear-tabs" role="group" aria-labelledby="gear-title">
+        <button type="button" data-kind="kite">{{ "tool.windthread.g_kite" | t }}</button>
+        <button type="button" data-kind="thread">{{ "tool.windthread.g_thread" | t }}</button>
+        <button type="button" data-kind="season">{{ "tool.windthread.g_season" | t }}</button>
+      </div>
+      <div class="wt-items" id="items"></div>
+      <div class="wt-about" id="about" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <div id="wt-live" class="sr-only" role="status" aria-live="polite"></div>
+</div>
+
+{% include "terminal-frame-close.njk" %}
+
+</div>
+
+{% include "tool-schema.njk" %}
+
+<style>
+html, body { overscroll-behavior: none; }
+main { max-width: 1100px; }
+
+.game-page .hero { text-align: center; padding: 0; margin-bottom: 28px; position: relative; z-index: 1; }
+.game-page .hero .eyebrow { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--term-muted); letter-spacing: 0.1em; margin: 0 0 12px; }
+.game-page .hero h1 { font-family: var(--font-mono); font-weight: 700; font-size: clamp(1.7rem, 3.4vw, 2.3rem); color: var(--term-fg-strong); margin: 0 0 12px; letter-spacing: -0.005em; line-height: 1.25; text-wrap: balance; }
+.game-page .hero p { font-family: var(--font-mono); color: var(--term-muted); font-size: var(--text-sm); margin: 0 auto; max-width: 56ch; line-height: 1.6; }
+
+.terminal-frame .terminal-frame__help { display: inline-flex; }
+.game-page .terminal-frame__body { padding: 0; }
+
+.wt-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 0.7rem; }
+.wt-bar .game-help-title, .wt-title { flex: 1; margin: 0; letter-spacing: 0; text-transform: none; font-size: 0.9rem; font-weight: 600; color: var(--term-fg-strong); }
+.wt-title { font-family: var(--font-mono); font-size: 1.1rem; }
+.wt-bar .game-help-x { float: none; margin: 0; }
+
+.wt-help { max-width: min(860px, calc(100vw - 1.5rem)); padding: 1rem 1.1rem 1.1rem; }
+.wt-help__rule { margin: 0 0 0.8rem; font-size: 0.84rem; line-height: 1.5; color: var(--term-fg-strong); text-wrap: pretty; }
+.wt-help__methods { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; align-items: start; }
+.wt-help__method { border: 1px solid var(--term-divider); border-radius: 8px; padding: 10px 12px; }
+.wt-help__method.is-active { border-color: var(--cyan-30); background: var(--cyan-8); }
+.wt-help__h { display: flex; align-items: center; gap: 7px; margin: 0 0 9px; font-size: 0.8rem; font-weight: 600; color: var(--term-fg-strong); }
+.wt-help__h svg { flex: none; width: 17px; height: 17px; color: var(--syn-cyan); }
+.wt-help__badge { display: none; margin-left: auto; font-weight: 400; font-size: 0.68rem; color: var(--syn-cyan); }
+.wt-help__method.is-active .wt-help__badge { display: inline; }
+.wt-help__rows { display: grid; gap: 0.5rem; margin: 0; font-size: 0.75rem; line-height: 1.4; }
+.wt-help__rows dt { color: var(--term-fg); }
+.wt-help__rows dd { margin: 0; color: var(--term-muted); }
+.wt-help__rows .kbd { display: inline-block; margin-right: 3px; padding: 0 6px; border: 1px solid var(--term-border-strong); border-radius: 3px; background: rgba(255, 255, 255, 0.05); font-size: 0.7rem; }
+.wt-words { margin-top: 0.8rem; border-top: 1px solid var(--term-divider); }
+.wt-words summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-size: 0.8rem; font-weight: 600; color: var(--term-fg-strong); cursor: pointer; list-style: none; }
+.wt-words summary::-webkit-details-marker { display: none; }
+.wt-words summary::after { content: ""; flex: none; width: 7px; height: 7px; margin: 0 5px 3px 1rem; border: solid var(--term-muted); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.wt-words[open] summary::after { margin-bottom: -4px; transform: rotate(225deg); }
+.wt-words summary:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: 2px; border-radius: 4px; }
+.wt-words .wt-help__rows { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.6rem 1.4rem; padding: 0.2rem 0 0.5rem; }
+.wt-help__note { margin: 0.7rem 0 0; font-size: 0.75rem; line-height: 1.5; color: var(--term-muted); text-wrap: pretty; }
+
+.wt-set { width: min(380px, calc(100vw - 1.5rem)); box-sizing: border-box; padding: 1rem 1.1rem 0.8rem; }
+.wt-switch { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; font-size: 0.86rem; line-height: 1.35; color: var(--term-fg); cursor: pointer; }
+.wt-switch[hidden] { display: none; }
+.wt-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.wt-switch i { flex: none; position: relative; width: 38px; height: 22px; border: 1px solid var(--term-border-strong); border-radius: 11px; background: rgba(255, 255, 255, 0.05); transition: background-color 140ms var(--ease-in-out), border-color 140ms var(--ease-in-out); }
+.wt-switch i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--term-muted); transition: transform 140ms var(--ease-in-out), background-color 140ms var(--ease-in-out); }
+.wt-switch input:checked + i { border-color: var(--syn-cyan); background: var(--cyan-15); }
+.wt-switch input:checked + i::after { transform: translateX(16px); background: var(--syn-cyan); }
+.wt-switch input:disabled + i { opacity: 0.45; }
+.wt-switch input:focus-visible + i { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
+.wt-set__note { margin: 0 0 0.5rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--term-divider); font-size: 0.76rem; line-height: 1.5; color: var(--term-muted); text-wrap: pretty; }
+
+.wt-app { position: relative; height: clamp(480px, calc(100svh - 170px), 780px); background: #08080d; overflow: hidden; overflow: clip; font-family: var(--font-mono); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.wt-app button { font-family: var(--font-mono); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.wt-stage { position: absolute; inset: 0; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.wt-app[data-state="pick"] .wt-stage { touch-action: pan-y; }
+.wt-stage:focus { outline: none; }
+.wt-stage:focus-visible::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--cyan-30); pointer-events: none; }
+.wt-stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.wt-name { display: none; position: absolute; left: 0; right: 0; top: 7%; margin: 0; text-align: center; font-size: clamp(2.2rem, 6vw, 3rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; color: var(--term-fg-strong); transition: opacity 260ms cubic-bezier(0.4, 0, 0.2, 1); pointer-events: none; }
+html.is-fullscreen-tool .wt-name { display: block; }
+.wt-app:not([data-state="pick"]):not([data-state="ready"]) .wt-name { opacity: 0; }
+
+.wt-card { position: absolute; isolation: isolate; left: 0; right: 0; bottom: 0; box-sizing: border-box; display: grid; justify-items: center; gap: 0.55rem; width: min(600px, 100%); margin: 0 auto; padding: 2.4rem 1rem 5rem; text-align: center; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 180ms cubic-bezier(0.4, 0, 0.2, 1), visibility 0s 180ms; }
+.wt-card.is-shown { opacity: 1; visibility: visible; transition: opacity 320ms cubic-bezier(0.18, 0.75, 0.3, 1), visibility 0s; }
+.wt-card.is-shown button { pointer-events: auto; }
+.wt-card::before { content: ""; position: absolute; z-index: -1; left: -50vw; right: -50vw; top: 0; bottom: 0; background: linear-gradient(180deg, rgba(8, 8, 13, 0), rgba(8, 8, 13, 0.82) 30%, rgba(8, 8, 13, 0.94)); pointer-events: none; }
+.wt-card p { margin: 0; }
+.wt-how { font-size: 1.2rem; font-weight: 600; line-height: 1.35; color: var(--term-fg-strong); text-wrap: balance; }
+.wt-text { max-width: 44ch; font-size: 0.88rem; line-height: 1.5; color: var(--term-fg); text-wrap: balance; }
+.wt-count { font-size: 0.8rem; line-height: 1.45; color: #a5b1c0; }
+.wt-count b { font-weight: 600; font-size: 1rem; color: var(--term-fg-strong); }
+.wt-count .is-new { color: var(--accent); }
+.wt-count:empty, .wt-text:empty, .wt-opened:empty { display: none; }
+
+.wt-sides { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.2rem 1rem; width: 100%; }
+.wt-side { display: grid; gap: 0.1rem; min-width: 0; text-align: left; font-size: 0.78rem; line-height: 1.4; color: #a5b1c0; }
+.wt-side--me { text-align: right; }
+.wt-label { font-size: 0.72rem; color: var(--term-muted); }
+.wt-side b { font-size: 1.08rem; font-weight: 600; line-height: 1.3; color: var(--term-fg-strong); }
+.wt-side--me b { color: var(--syn-cyan-soft, #a5f3fc); }
+.wt-tell { width: 100%; text-align: left; font-size: 0.86rem; line-height: 1.45; color: var(--term-fg); text-wrap: pretty; }
+.wt-ask { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; width: 100%; margin-top: 0.15rem !important; font-size: 0.78rem; line-height: 1.4; color: #a5b1c0; }
+.wt-ask #ask { font-weight: 600; color: var(--term-fg-strong); }
+.wt-ask #foe-air { text-align: right; }
+.wt-roofs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.6rem; width: 100%; }
+.wt-roof { display: grid; align-content: start; gap: 0.3rem; min-height: 92px; padding: 0.7rem 0.75rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: #0e1015; color: var(--term-fg); text-align: left; cursor: pointer; transition: border-color 140ms var(--ease-in-out), background-color 140ms var(--ease-in-out); }
+.wt-roof b { font-size: 0.9rem; font-weight: 600; line-height: 1.3; color: var(--term-fg-strong); }
+.wt-roof span { font-size: 0.78rem; line-height: 1.4; color: #a5b1c0; }
+.wt-roof.is-on { border-color: var(--syn-cyan); background: #0d181d; }
+.wt-roof.is-on b { color: var(--syn-cyan-soft, #a5f3fc); }
+
+.wt-main, .wt-other { min-height: 48px; padding: 0.4rem 1.2rem; border-radius: var(--radius-md); font-size: 0.92rem; line-height: 1.25; cursor: pointer; transition: background-color 140ms var(--ease-in-out), border-color 140ms var(--ease-in-out); }
+.wt-main { min-width: 168px; border: 1px solid var(--accent); background: #0c1512; color: var(--accent); }
+.wt-other { border: 1px solid var(--term-border-strong); background: #0e1015; color: var(--term-fg); }
+.wt-other[hidden] { display: none; }
+.wt-pair { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 0.35rem; }
+.wt-card .wt-opened { max-width: 48ch; margin: 0.1rem 0 0; padding: 0.35rem 0.8rem; border: 1px solid rgba(110, 243, 197, 0.4); border-radius: var(--radius-md); font-size: 0.78rem; line-height: 1.4; color: var(--accent); text-wrap: balance; }
+@media (hover: hover) {
+  .wt-main:hover { background: #12211c; }
+  .wt-other:hover, .wt-roof:hover { border-color: var(--syn-cyan); }
+}
+
+.wt-coach { position: absolute; left: 1rem; right: 1rem; bottom: 3.4rem; margin: 0; text-align: center; font-size: 1.02rem; font-weight: 600; line-height: 1.4; color: var(--term-fg-strong); text-shadow: 0 0 10px #08080d, 0 0 4px #08080d, 0 0 2px #08080d; text-wrap: balance; opacity: 0; pointer-events: none; transition: opacity 160ms cubic-bezier(0.4, 0, 0.2, 1); }
+.wt-coach.is-shown { opacity: 1; }
+
+.wt-act { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-width: 44px; min-height: 44px; padding: 0 0.5rem; border: 0; border-radius: var(--radius-lg); background: transparent; color: #a5b1c0; font-size: 0.78rem; line-height: 1.2; white-space: nowrap; cursor: pointer; transition: color 140ms var(--ease-in-out), opacity 180ms var(--ease-in-out), visibility 0s; }
+.wt-act svg { flex: none; width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.wt-act:disabled { opacity: 0.4; cursor: default; }
+.wt-act.is-here, .wt-act--sound[aria-pressed="true"] { color: var(--syn-cyan); }
+.wt-act--sound .wt-off, .wt-act--sound[aria-pressed="false"] .wt-on, .wt-act--pause .wt-go, .wt-app[data-state="paused"] .wt-hold { display: none; }
+.wt-act--sound[aria-pressed="false"] .wt-off, .wt-app[data-state="paused"] .wt-go { display: inline; }
+@media (hover: hover) { .wt-act:not(:disabled):hover { color: var(--term-fg-strong); } }
+.wt-dot { position: absolute; top: 5px; left: calc(50% + 9px); width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.wt-dot[hidden] { display: none; }
+.wt-act--pause { position: absolute; right: max(0.55rem, calc(50% - 466px)); top: 118px; padding: 0; }
+.wt-act--pause span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.wt-rest { position: absolute; left: 0; right: 0; bottom: 0.7rem; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: min(440px, 100%); margin: 0 auto; pointer-events: none; }
+.wt-rest .wt-act { flex-direction: column; gap: 3px; min-width: 0; min-height: 52px; padding: 0 2px; font-size: 0.7rem; pointer-events: auto; }
+.wt-rest .wt-act span { max-width: 100%; overflow: hidden; text-overflow: clip; }
+.wt-app:not([data-state="play"]):not([data-state="paused"]) .wt-act--pause, .wt-app[data-state="play"] .wt-rest .wt-act { opacity: 0; visibility: hidden; transition: color 140ms var(--ease-in-out), opacity 180ms var(--ease-in-out), visibility 0s 180ms; }
+
+.wt-panel { position: absolute; inset: 0; z-index: 3; overflow-y: auto; overscroll-behavior: contain; background: #09090f; animation: wt-in 200ms cubic-bezier(0.18, 0.75, 0.3, 1); }
+.wt-panel[hidden] { display: none; }
+@keyframes wt-in { from { opacity: 0; } }
+.wt-inner { box-sizing: border-box; width: min(720px, 100%); margin: 0 auto; padding: 0.9rem 1rem 1.4rem; }
+.wt-lessons { display: grid; gap: 0.45rem; }
+.wt-lesson { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto; align-items: center; gap: 0.1rem 0.6rem; min-height: 54px; padding: 0.5rem 0.8rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: #0e1015; color: #a5b1c0; font-size: 0.76rem; line-height: 1.35; text-align: left; cursor: pointer; transition: border-color 140ms var(--ease-in-out); }
+.wt-lesson b { font-size: 0.9rem; font-weight: 600; color: var(--term-fg-strong); }
+.wt-lesson i { font-style: normal; font-size: 0.86rem; color: var(--term-muted); }
+.wt-lesson em { font-style: normal; text-align: right; color: var(--term-muted); }
+.wt-lesson.is-done em { color: var(--accent); }
+@media (hover: hover) { .wt-lesson:hover, .wt-item:hover { border-color: var(--syn-cyan); } }
+
+.wt-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; margin-bottom: 0.7rem; }
+.wt-tabs button { position: relative; min-height: 44px; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: transparent; color: #a5b1c0; font-size: 0.84rem; cursor: pointer; }
+.wt-tabs button[aria-pressed="true"] { border-color: var(--syn-cyan); background: #0d181d; color: var(--syn-cyan-soft, #a5f3fc); }
+.wt-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(102px, 1fr)); gap: 0.45rem; }
+.wt-item { position: relative; display: grid; justify-items: center; align-content: start; gap: 0.25rem; min-height: 92px; padding: 0.5rem 0.3rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: #0e1015; color: var(--term-fg); font-size: 0.75rem; line-height: 1.25; text-align: center; cursor: pointer; transition: border-color 140ms var(--ease-in-out); }
+.wt-item svg { width: 46px; height: 46px; overflow: visible; }
+.wt-item.is-on { border-color: var(--syn-cyan); background: #0d181d; }
+.wt-item.is-seen { box-shadow: 0 0 0 1px var(--cyan-30); }
+.wt-item.is-locked { color: #8b97a6; }
+.wt-item.is-locked svg { opacity: 0.38; }
+.wt-item .wt-dot { top: 6px; left: auto; right: 6px; }
+.wt-about { margin-top: 0.8rem; padding: 0.8rem 0.9rem; border: 1px solid var(--term-divider); border-radius: var(--radius-md); font-size: 0.8rem; line-height: 1.5; color: var(--term-fg); }
+.wt-about h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin: 0 0 0.2rem; font: 600 0.96rem/1.35 var(--font-mono); color: var(--term-fg-strong); }
+.wt-about h3 span { font-weight: 400; font-size: 0.75rem; color: var(--syn-cyan); }
+.wt-about.is-locked h3 span { color: var(--term-muted); }
+.wt-about p { margin: 0 0 0.6rem; text-wrap: pretty; }
+.wt-about .wt-need { margin: 0 0 0.6rem; color: var(--syn-amber, #fbbf24); }
+.wt-props { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.35rem 1.6rem; margin: 0; }
+.wt-props div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 0.8rem; min-height: 1.6rem; }
+.wt-props dt { color: var(--term-muted); }
+.wt-props dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.wt-meter { display: inline-grid; grid-template-columns: repeat(10, 7px); gap: 2px; vertical-align: middle; }
+.wt-meter u { height: 8px; border-radius: 1px; background: rgba(255, 255, 255, 0.13); text-decoration: none; }
+.wt-meter u.is-on { background: var(--syn-cyan); }
+.wt-ends { font-size: 0.7rem; color: var(--term-muted); }
+
+.wt-app[data-method="gamepad"] button:focus, .wt-app[data-method="gamepad"] input:focus + i { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
+.wt-app button:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
+.wt-app[data-replay] :is(.wt-acts, .wt-card, .wt-name, .wt-coach) { display: none; }
+html.is-fullscreen-tool .wt-app { flex: 1; height: auto; min-height: 0; }
+
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .terminal-frame .terminal-frame__help { width: 32px; height: 32px; margin-right: 0.4rem; }
+  html.is-fullscreen-tool body .game-page .terminal-frame--fullscreen .terminal-frame__body { padding: 0; overflow: hidden; }
+  html:not(.is-fullscreen-tool) .wt-app { height: calc(100svh - 46px - var(--app-bar-h, 0px)); }
+}
+@media (max-width: 760px) {
+  .game-page .hero { margin-bottom: 18px; }
+  .game-page .hero h1 { font-size: 1.35rem; }
+  .game-page .hero p { font-size: 12px; }
+  .wt-help__methods { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) and (min-height: 700px) {
+  html.has-dock:not(.is-fullscreen-tool) .wt-app { height: calc(100svh - 46px - var(--app-bar-h) - 4.6rem); }
+}
+@media (max-height: 640px) {
+  .wt-card { gap: 0.4rem; padding-top: 1.6rem; padding-bottom: 4.2rem; }
+  .wt-rest { bottom: 0.2rem; }
+  .wt-roof { min-height: 78px; padding: 0.55rem 0.65rem; }
+  .wt-name { top: 4%; font-size: 1.9rem; }
+}
+@media (max-height: 500px) {
+  .wt-app { height: calc(100svh - 60px); min-height: 280px; }
+  .wt-card { left: 46%; width: auto; margin: 0; padding: 0.6rem 1rem 3.6rem 0.6rem; top: 0; align-content: center; gap: 0.35rem; }
+  .wt-card::before { left: -14%; right: 0; background: linear-gradient(90deg, rgba(8, 8, 13, 0), rgba(8, 8, 13, 0.86) 22%, rgba(8, 8, 13, 0.94)); }
+  .wt-rest { left: 46%; right: 0; bottom: 0.1rem; width: auto; margin: 0; }
+  .wt-rest .wt-act { min-height: 48px; }
+  .wt-roof { min-height: 66px; }
+  .wt-how { font-size: 1.05rem; }
+  .wt-text, .wt-tell { font-size: 0.8rem; line-height: 1.4; }
+  .wt-card .wt-opened { font-size: 0.74rem; }
+  .wt-card .wt-opened { max-width: 60ch; padding: 0.2rem 0.6rem; }
+  .wt-pair { margin-top: 0.15rem; }
+  .wt-name { right: 54%; font-size: 1.6rem; }
+  .wt-coach { bottom: 1rem; }
+  .wt-main, .wt-other { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wt-card, .wt-card.is-shown, .wt-coach, .wt-name { transition-duration: 90ms; transition-delay: 0s; }
+  .wt-panel { animation-duration: 90ms; }
+}
+</style>
+
+<script>window.WINDTHREAD_I18N = {{ "tool.windthread" | tsub | dump | safe }};</script>
+{% for part in ["gear", "core", "model", "fx", "art", "view", "sound", "app"] %}
+<script src="/assets/js/windthread-{{ part }}.js?v={{ buildHash }}"></script>
+{%- endfor %}

@@ -205,6 +205,7 @@
     text: [
       { slug: 'totp', ok: function (p) { return /^(otpauth:\/\/totp\/|otpauth-migration:\/\/)/i.test(p.text.trim()); } },
       { slug: 'quick-notes', ok: function (p) { return p.text.length <= 100000; } },
+      { slug: 'character-counter' },
       { slug: 'base64-codec', ok: function (p) { return p.text.length <= 2097152; } },
       { slug: 'json-formatter', ok: function (p) { return /^\s*[[{]/.test(p.text); } },
       { slug: 'qr-scanner', ok: function (p) { var t = p.text.trim(); return t.length <= 1000 && !/[\r\n]/.test(t); } }

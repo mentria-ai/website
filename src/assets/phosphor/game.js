@@ -49,7 +49,6 @@ const DETAIL_KEY = 'phosphor_detail';
 const GFX_MODES = ['realistic', 'classic'];
 const DETAILS = ['auto', 'low', 'medium', 'high'];
 const QA = typeof location !== 'undefined' && new URLSearchParams(location.search).get('qa') === '1';
-const DEV = typeof location !== 'undefined' && (new URLSearchParams(location.search).get('dev') === '1' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname));
 const FALLBACK_COURSE_IDS = ['c01', 'c02', 'c03', 'c04', 'c05'];
 const MEDALS = ['bronze', 'silver', 'gold', 'signal'];
 const MENU_DEAD = 0.55;
@@ -2083,7 +2082,7 @@ function onKeyDown(e) {
   const tag = e.target && e.target.tagName ? e.target.tagName : '';
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   if (e.code === 'Escape' && (state === 'playing' || (state === 'paused' && !devOpen))) e.preventDefault();
-  if (DEV && e.code === 'Backquote') {
+  if (e.code === 'Backquote') {
     e.preventDefault();
     toggleDev(!devOpen);
     return;
@@ -2443,7 +2442,7 @@ function boot() {
 
   buildSelect();
   for (let i = 0; i < courseIds.length; i++) loadBestFor(courseIds[i]);
-  if (DEV) buildDevPanel();
+  buildDevPanel();
   if (devCourseSel) devCourseSel.value = startId;
   wireUi();
   updateRaceBtn();

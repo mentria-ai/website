@@ -1,0 +1,16 @@
+---
+layout: base.njk
+pagination:
+  data: locales
+  size: 1
+  alias: locale
+permalink: "{{ locale.pathPrefix }}/tools/reversi/index.html"
+eleventyComputed:
+  lang: "{{ locale.code }}"
+  title: "{{ 'tools.reversi.title' | t }}"
+  description: "{{ 'tools.reversi.lede' | t }}"
+  seoDescription: "{{ 'tools.reversi.seo_description' | t }}"
+  seoTitle: "{{ 'tools.reversi.seo_title' | t }}"
+localeReload: true
+---
+{% include "classics.njk" %}

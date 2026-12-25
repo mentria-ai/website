@@ -453,6 +453,46 @@
    <path d="M24 19l3 5h-6Z" fill="#fff" opacity=".9"></path>
    <rect x="6" y="6" width="36" height="17" rx="8" fill="url(#glossludo)" opacity=".4"></rect>
  </g></symbol>
+<symbol id="tool-checkers" viewBox="0 0 48 48"><defs>
+<linearGradient id="cycheckers" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67E8F9"></stop><stop offset="1" stop-color="#1FBFDB"></stop></linearGradient>
+<linearGradient id="cwcheckers" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1793AB"></stop><stop offset="1" stop-color="#0E6376"></stop></linearGradient>
+<linearGradient id="pkcheckers" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBA6D2"></stop><stop offset="1" stop-color="#F25FA8"></stop></linearGradient>
+<linearGradient id="pwcheckers" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B93A78"></stop><stop offset="1" stop-color="#7E2350"></stop></linearGradient>
+<linearGradient id="amcheckers" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCD661"></stop><stop offset="1" stop-color="#F7B015"></stop></linearGradient>
+<filter id="shcheckers" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.3" flood-color="#000" flood-opacity="0.32"></feDropShadow></filter>
+</defs><g filter="url(#shcheckers)">
+<path d="M19 31V37.5A12 7.4 0 0 0 43 37.5V31Z" fill="url(#pwcheckers)"></path><ellipse cx="31" cy="31" rx="12" ry="7.4" fill="url(#pkcheckers)"></ellipse><ellipse cx="31" cy="31" rx="3.84" ry="2.3680000000000003" fill="none" stroke="#0d2a33" stroke-opacity=".55" stroke-width="1.6"></ellipse>
+<path d="M5.5 24.5V31.0A13 8 0 0 0 31.5 31.0V24.5Z" fill="url(#cwcheckers)"></path><ellipse cx="18.5" cy="24.5" rx="13" ry="8" fill="url(#cycheckers)"></ellipse>
+<path d="M5.5 17V23.5A13 8 0 0 0 31.5 23.5V17Z" fill="url(#cwcheckers)"></path><ellipse cx="18.5" cy="17" rx="13" ry="8" fill="url(#cycheckers)"></ellipse>
+<path d="M12.6 19.600L11.200 13.200L15.600 15.700L18.500 10.900L21.400 15.700L25.800 13.200L24.400 19.600Z" fill="url(#amcheckers)" stroke="#7a4f05" stroke-opacity=".55" stroke-width="0.900" stroke-linejoin="round"></path>
+</g></symbol>
+<symbol id="tool-reversi" viewBox="0 0 48 48"><defs>
+<linearGradient id="cyreversi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67E8F9"></stop><stop offset="1" stop-color="#1FBFDB"></stop></linearGradient>
+<linearGradient id="pkreversi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBA6D2"></stop><stop offset="1" stop-color="#F25FA8"></stop></linearGradient>
+<radialGradient id="dkreversi" cx="36%" cy="28%" r="88%"><stop offset="0" stop-color="#24443f"></stop><stop offset="1" stop-color="#0d1a19"></stop></radialGradient>
+<filter id="shreversi" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.3" flood-color="#000" flood-opacity="0.32"></feDropShadow></filter>
+</defs><g filter="url(#shreversi)">
+<rect x="5" y="5" width="38" height="38" rx="8" fill="url(#dkreversi)"></rect>
+<path d="M24 5V43M5 24H43" stroke="#6ef3c5" stroke-opacity=".3" stroke-width="1.300"></path>
+<rect x="5.700" y="5.700" width="36.600" height="36.600" rx="7.400" fill="none" stroke="#6ef3c5" stroke-opacity=".3" stroke-width="1.400"></rect>
+<circle cx="14.6" cy="14.6" r="7.200" fill="url(#cyreversi)"></circle><circle cx="14.6" cy="14.6" r="3.6" fill="none" stroke="#0d1a19" stroke-opacity=".6" stroke-width="1.500"></circle>
+<circle cx="33.4" cy="33.4" r="7.200" fill="url(#cyreversi)"></circle><circle cx="33.4" cy="33.4" r="3.6" fill="none" stroke="#0d1a19" stroke-opacity=".6" stroke-width="1.500"></circle>
+<circle cx="33.4" cy="14.6" r="7.200" fill="url(#pkreversi)"></circle><circle cx="33.4" cy="14.6" r="1.7" fill="none" stroke="#0d1a19" stroke-opacity=".6" stroke-width="1.500"></circle>
+<g transform="rotate(-38 14.600 33.400)"><ellipse cx="16" cy="33.400" rx="3.900" ry="7.500" fill="url(#pkreversi)"></ellipse><ellipse cx="13.600" cy="33.400" rx="3.900" ry="7.500" fill="url(#cyreversi)"></ellipse></g>
+</g></symbol>
+<symbol id="tool-four-in-a-row" viewBox="0 0 48 48"><defs>
+<linearGradient id="cyfourinarow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67E8F9"></stop><stop offset="1" stop-color="#1FBFDB"></stop></linearGradient>
+<linearGradient id="pkfourinarow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBA6D2"></stop><stop offset="1" stop-color="#F25FA8"></stop></linearGradient>
+<linearGradient id="rkfourinarow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4a5c"></stop><stop offset="1" stop-color="#202a36"></stop></linearGradient>
+<filter id="shfourinarow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.3" flood-color="#000" flood-opacity="0.32"></feDropShadow></filter>
+</defs><g filter="url(#shfourinarow)">
+<rect x="5" y="5" width="38" height="38" rx="7" fill="url(#rkfourinarow)"></rect>
+<circle cx="11.4" cy="11.4" r="3.400" fill="#0c1219"></circle><circle cx="19.8" cy="11.4" r="3.400" fill="#0c1219"></circle><circle cx="28.2" cy="11.4" r="3.400" fill="#0c1219"></circle><circle cx="36.6" cy="11.4" r="3.700" fill="url(#cyfourinarow)"></circle>
+<circle cx="11.4" cy="19.8" r="3.400" fill="#0c1219"></circle><circle cx="19.8" cy="19.8" r="3.400" fill="#0c1219"></circle><circle cx="28.2" cy="19.8" r="3.700" fill="url(#cyfourinarow)"></circle><circle cx="36.6" cy="19.8" r="3.700" fill="url(#pkfourinarow)"></circle>
+<circle cx="11.4" cy="28.2" r="3.400" fill="#0c1219"></circle><circle cx="19.8" cy="28.2" r="3.700" fill="url(#cyfourinarow)"></circle><circle cx="28.2" cy="28.2" r="3.700" fill="url(#pkfourinarow)"></circle><circle cx="36.6" cy="28.2" r="3.700" fill="url(#pkfourinarow)"></circle>
+<circle cx="11.4" cy="36.6" r="3.700" fill="url(#cyfourinarow)"></circle><circle cx="19.8" cy="36.6" r="3.700" fill="url(#pkfourinarow)"></circle><circle cx="28.2" cy="36.6" r="3.700" fill="url(#pkfourinarow)"></circle><circle cx="36.6" cy="36.6" r="3.700" fill="url(#pkfourinarow)"></circle>
+<path d="M11.400 36.600L36.600 11.400" stroke="#fff" stroke-opacity=".9" stroke-width="1.900" stroke-linecap="round"></path>
+</g></symbol>
 <symbol id="tool-sudoku" viewBox="0 0 48 48"><defs>
 <linearGradient id="cysudoku" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67E8F9"></stop><stop offset="1" stop-color="#1FBFDB"></stop></linearGradient>
 <linearGradient id="amsudoku" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCD661"></stop><stop offset="1" stop-color="#F7B015"></stop></linearGradient>

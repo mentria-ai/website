@@ -1,0 +1,16 @@
+---
+layout: base.njk
+pagination:
+  data: locales
+  size: 1
+  alias: locale
+permalink: "{{ locale.pathPrefix }}/tools/checkers/index.html"
+eleventyComputed:
+  lang: "{{ locale.code }}"
+  title: "{{ 'tools.checkers.title' | t }}"
+  description: "{{ 'tools.checkers.lede' | t }}"
+  seoDescription: "{{ 'tools.checkers.seo_description' | t }}"
+  seoTitle: "{{ 'tools.checkers.seo_title' | t }}"
+localeReload: true
+---
+{% include "classics.njk" %}

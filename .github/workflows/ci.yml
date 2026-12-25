@@ -47,6 +47,8 @@ jobs:
         run: node scripts/racer-vehicle-check.mjs
       - name: Check the games' adaptive resolution rules
         run: node scripts/games-adapt-check.mjs
+      - name: Check which checkers rules each language starts with
+        run: node scripts/classics-check.mjs
       - name: Check story submission parsing, validation and upload checks
         run: node scripts/story-check.mjs
       - name: Check extension manifests and version bumps

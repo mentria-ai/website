@@ -174,14 +174,24 @@ eleventyComputed:
     });
     const DEFAULTS = ['America/New_York', 'Europe/London', 'Asia/Tokyo'];
     const ALIASES = {
-      'America/Los_Angeles': 'san francisco seattle san diego las vegas portland sacramento san jose oakland silicon valley pst pdt pacific',
-      'America/Denver': 'salt lake city albuquerque boise mst mdt mountain',
+      'America/Los_Angeles': 'san francisco seattle san diego las vegas portland sacramento san jose oakland fresno long beach silicon valley california nevada oregon washington washington~state pst pdt pacific',
+      'America/Denver': 'salt lake city albuquerque boise colorado springs santa fe el paso cheyenne billings colorado montana utah wyoming new~mexico mst mdt mountain',
       'America/Phoenix': 'tucson arizona',
-      'America/Chicago': 'dallas houston austin san antonio minneapolis st louis saint louis kansas city new orleans nashville milwaukee cst cdt central',
-      'America/New_York': 'boston washington dc philadelphia miami atlanta orlando pittsburgh baltimore charlotte cleveland est edt eastern',
-      'America/Toronto': 'ottawa montreal quebec',
-      'America/Vancouver': 'victoria',
-      'America/Edmonton': 'calgary',
+      'America/Chicago': 'dallas houston austin san antonio minneapolis st louis saint louis kansas city new orleans nashville milwaukee fort worth memphis omaha tulsa oklahoma city des moines wichita little rock baton rouge pensacola alabama arkansas illinois iowa kansas louisiana minnesota mississippi missouri nebraska oklahoma tennessee texas wisconsin dakota north~dakota south~dakota cst cdt central',
+      'America/New_York': 'boston washington dc philadelphia miami atlanta orlando pittsburgh baltimore charlotte cleveland jacksonville tampa columbus cincinnati raleigh richmond buffalo hartford newark knoxville connecticut delaware florida georgia georgia~state maine maryland massachusetts ohio pennsylvania vermont virginia carolina new~hampshire new~jersey rhode~island north~carolina south~carolina west~virginia district of columbia est edt eastern',
+      'America/Detroit': 'michigan',
+      'America/Indiana/Indianapolis': 'indiana',
+      'America/Kentucky/Louisville': 'kentucky',
+      'America/Boise': 'idaho',
+      'America/Toronto': 'ottawa montreal quebec ontario',
+      'America/Vancouver': 'victoria british~columbia',
+      'America/Edmonton': 'calgary alberta',
+      'America/Winnipeg': 'manitoba',
+      'America/Regina': 'saskatoon saskatchewan',
+      'America/Halifax': 'nova~scotia',
+      'America/Moncton': 'new~brunswick',
+      'America/St_Johns': 'newfoundland',
+      'America/Whitehorse': 'yukon',
       'America/Mexico_City': 'guadalajara monterrey',
       'America/Sao_Paulo': 'rio de janeiro brasilia belo horizonte brt brazil',
       'America/Bogota': 'medellin',
@@ -263,10 +273,94 @@ eleventyComputed:
       'Pacific/Auckland': 'wellington christchurch nzst nzdt new zealand',
       'UTC': 'utc gmt zulu coordinated universal time'
     };
+    const ALSO = {
+      'America/New_York': 'kentucky tennessee michigan',
+      'America/Chicago': 'florida indiana kentucky michigan',
+      'America/Denver': 'idaho kansas nebraska oregon texas north~dakota south~dakota',
+      'America/Los_Angeles': 'idaho'
+    };
+    const COUNTRIES = [
+      'AD Europe/Andorra;AE Asia/Dubai;AF Asia/Kabul;AG America/Antigua;AL Europe/Tirane;AM Asia/Yerevan;AO Africa/Luanda',
+      'AR America/Argentina/Buenos_Aires America/Argentina/Cordoba America/Argentina/Mendoza;AS Pacific/Pago_Pago;AT Europe/Vienna',
+      'AU Australia/Sydney Australia/Melbourne Australia/Brisbane Australia/Perth Australia/Adelaide Australia/Hobart Australia/Darwin;AW America/Aruba',
+      'AZ Asia/Baku;BA Europe/Sarajevo;BB America/Barbados;BD Asia/Dhaka;BE Europe/Brussels;BF Africa/Ouagadougou;BG Europe/Sofia;BH Asia/Bahrain',
+      'BI Africa/Bujumbura;BJ Africa/Porto-Novo;BM Atlantic/Bermuda;BN Asia/Brunei;BO America/La_Paz',
+      'BR America/Sao_Paulo America/Manaus America/Fortaleza America/Bahia America/Recife America/Belem America/Cuiaba America/Campo_Grande America/Porto_Velho America/Rio_Branco America/Noronha',
+      'BS America/Nassau;BT Asia/Thimphu;BW Africa/Gaborone;BY Europe/Minsk;BZ America/Belize',
+      'CA America/Toronto America/Vancouver America/Edmonton America/Winnipeg America/Halifax America/St_Johns America/Regina America/Whitehorse',
+      'CD Africa/Kinshasa Africa/Lubumbashi;CF Africa/Bangui;CG Africa/Brazzaville;CH Europe/Zurich;CI Africa/Abidjan',
+      'CL America/Santiago America/Punta_Arenas Pacific/Easter;CM Africa/Douala;CN Asia/Shanghai Asia/Urumqi;CO America/Bogota;CR America/Costa_Rica',
+      'CU America/Havana;CV Atlantic/Cape_Verde;CW America/Curacao;CY Asia/Nicosia;CZ Europe/Prague;DE Europe/Berlin;DJ Africa/Djibouti;DK Europe/Copenhagen',
+      'DM America/Dominica;DO America/Santo_Domingo;DZ Africa/Algiers;EC America/Guayaquil Pacific/Galapagos;EE Europe/Tallinn;EG Africa/Cairo',
+      'EH Africa/El_Aaiun;ER Africa/Asmara;ES Europe/Madrid Atlantic/Canary;ET Africa/Addis_Ababa;FI Europe/Helsinki;FJ Pacific/Fiji',
+      'FM Pacific/Chuuk Pacific/Pohnpei;FO Atlantic/Faroe;FR Europe/Paris;GA Africa/Libreville;GB Europe/London;GD America/Grenada;GE Asia/Tbilisi',
+      'GF America/Cayenne;GH Africa/Accra;GI Europe/Gibraltar;GL America/Nuuk;GM Africa/Banjul;GN Africa/Conakry;GP America/Guadeloupe;GQ Africa/Malabo',
+      'GR Europe/Athens;GT America/Guatemala;GU Pacific/Guam;GW Africa/Bissau;GY America/Guyana;HN America/Tegucigalpa;HR Europe/Zagreb',
+      'HT America/Port-au-Prince;HU Europe/Budapest;ID Asia/Jakarta Asia/Makassar Asia/Jayapura;IE Europe/Dublin;IL Asia/Jerusalem;IM Europe/Isle_of_Man',
+      'IN Asia/Kolkata;IQ Asia/Baghdad;IR Asia/Tehran;IS Atlantic/Reykjavik;IT Europe/Rome;JE Europe/Jersey;JM America/Jamaica;JO Asia/Amman;JP Asia/Tokyo',
+      'KE Africa/Nairobi;KG Asia/Bishkek;KH Asia/Phnom_Penh;KI Pacific/Tarawa;KM Indian/Comoro;KN America/St_Kitts;KP Asia/Pyongyang;KR Asia/Seoul',
+      'KW Asia/Kuwait;KY America/Cayman;KZ Asia/Almaty Asia/Aqtobe;LA Asia/Vientiane;LB Asia/Beirut;LC America/St_Lucia;LI Europe/Vaduz;LK Asia/Colombo',
+      'LR Africa/Monrovia;LS Africa/Maseru;LT Europe/Vilnius;LU Europe/Luxembourg;LV Europe/Riga;LY Africa/Tripoli;MA Africa/Casablanca;MC Europe/Monaco',
+      'MD Europe/Chisinau;ME Europe/Podgorica;MG Indian/Antananarivo;MH Pacific/Majuro;MK Europe/Skopje;ML Africa/Bamako;MM Asia/Yangon;MN Asia/Ulaanbaatar',
+      'MP Pacific/Saipan;MQ America/Martinique;MR Africa/Nouakchott;MT Europe/Malta;MU Indian/Mauritius;MV Indian/Maldives;MW Africa/Blantyre',
+      'MX America/Mexico_City America/Monterrey America/Cancun America/Tijuana America/Hermosillo America/Chihuahua America/Ciudad_Juarez America/Mazatlan America/Merida',
+      'MY Asia/Kuala_Lumpur;MZ Africa/Maputo;NA Africa/Windhoek;NC Pacific/Noumea;NE Africa/Niamey;NG Africa/Lagos;NI America/Managua;NL Europe/Amsterdam',
+      'NO Europe/Oslo;NP Asia/Kathmandu;NZ Pacific/Auckland Pacific/Chatham;OM Asia/Muscat;PA America/Panama;PE America/Lima;PF Pacific/Tahiti',
+      'PG Pacific/Port_Moresby;PH Asia/Manila;PK Asia/Karachi;PL Europe/Warsaw;PR America/Puerto_Rico;PS Asia/Gaza Asia/Hebron',
+      'PT Europe/Lisbon Atlantic/Azores Atlantic/Madeira;PW Pacific/Palau;PY America/Asuncion;QA Asia/Qatar;RE Indian/Reunion;RO Europe/Bucharest',
+      'RS Europe/Belgrade',
+      'RU Europe/Moscow Europe/Samara Asia/Yekaterinburg Asia/Omsk Asia/Novosibirsk Asia/Krasnoyarsk Asia/Irkutsk Asia/Vladivostok Europe/Kaliningrad Europe/Volgograd Asia/Yakutsk Asia/Magadan Asia/Kamchatka',
+      'RW Africa/Kigali;SA Asia/Riyadh;SB Pacific/Guadalcanal;SC Indian/Mahe;SD Africa/Khartoum;SE Europe/Stockholm;SG Asia/Singapore;SI Europe/Ljubljana',
+      'SK Europe/Bratislava;SL Africa/Freetown;SM Europe/San_Marino;SN Africa/Dakar;SO Africa/Mogadishu;SR America/Paramaribo;SS Africa/Juba',
+      'ST Africa/Sao_Tome;SV America/El_Salvador;SY Asia/Damascus;SZ Africa/Mbabane;TC America/Grand_Turk;TD Africa/Ndjamena;TG Africa/Lome;TH Asia/Bangkok',
+      'TJ Asia/Dushanbe;TL Asia/Dili;TM Asia/Ashgabat;TN Africa/Tunis;TO Pacific/Tongatapu;TR Europe/Istanbul;TT America/Port_of_Spain;TV Pacific/Funafuti',
+      'TW Asia/Taipei;TZ Africa/Dar_es_Salaam;UA Europe/Kiev;UG Africa/Kampala',
+      'US America/New_York America/Chicago America/Denver America/Los_Angeles America/Phoenix America/Anchorage Pacific/Honolulu America/Detroit America/Indiana/Indianapolis America/Boise America/Kentucky/Louisville',
+      'UY America/Montevideo;UZ Asia/Tashkent;VA Europe/Vatican;VC America/St_Vincent;VE America/Caracas;VI America/St_Thomas;VN Asia/Ho_Chi_Minh',
+      'VU Pacific/Efate;WS Pacific/Apia;YE Asia/Aden;ZA Africa/Johannesburg;ZM Africa/Lusaka;ZW Africa/Harare'
+    ].join(';').split(';').map((row) => row.split(' '));
+    const COMMON = {
+      US: 'usa us america of eeuu eua 米国 アメリカ',
+      GB: 'uk great britain england scotland wales inglaterra angleterre 英国 イギリス',
+      AE: 'uae emirates emiratos eau', KR: 'korea corea coree coreia 韓国', NL: 'holland holanda hollande',
+      CZ: 'czech republic', TR: 'turkey turkiye', MM: 'burma', CI: 'ivory coast', CN: 'prc', CD: 'congo drc',
+      PS: 'palestine palestina', MK: 'macedonia', SZ: 'swaziland', TL: 'east timor', CV: 'cape verde', RU: 'russian federation'
+    };
+    const SAME = [
+      ['usa', 'u s a'], ['us', 'u s'], ['uk', 'u k'], ['uae', 'u a e'], ['eeuu', 'ee uu'], ['washington dc', 'washington d c'],
+      ['south~america', 'south america|america del sur|sudamerica|suramerica|amerique du sud|america do sul|南米|南アメリカ'],
+      ['central~america', 'central america|america central|centroamerica|amerique centrale|中米|中央アメリカ'],
+      ['north~america', 'north america|america del norte|norteamerica|amerique du nord|america do norte|北米|北アメリカ'],
+      ['latin~america', 'latin america|latinoamerica|america latina|amerique latine|中南米|ラテンアメリカ'],
+      ['north~dakota', 'north dakota|dakota del norte|dakota do norte|dakota du nord|ノースダコタ'], ['south~dakota', 'south dakota|dakota del sur|dakota do sul|dakota du sud|サウスダコタ'],
+      ['north~carolina', 'north carolina|carolina del norte|carolina do norte|caroline du nord|ノースカロライナ'],
+      ['south~carolina', 'south carolina|carolina del sur|carolina do sul|caroline du sud|サウスカロライナ'],
+      ['west~virginia', 'west virginia|virginia occidental|virginia ocidental|virginie occidentale|ウェストバージニア|ウエストバージニア'],
+      ['new~mexico', 'new mexico|nuevo mexico|novo mexico|nouveau mexique|ニューメキシコ'], ['new~jersey', 'new jersey|nueva jersey|nova jersey|ニュージャージー'],
+      ['new~hampshire', 'new hampshire|nuevo hampshire|nova hampshire|ニューハンプシャー'], ['rhode~island', 'rhode island|ロードアイランド'],
+      ['washington~state', 'washington state|state of washington|estado de washington|ワシントン州'], ['new york', 'nueva york|nova york|nova iorque|ニューヨーク州'],
+      ['british~columbia', 'british columbia|colombia britanica|columbia britanica|colombie britannique|ブリティッシュコロンビア'],
+      ['nova~scotia', 'nova scotia|nueva escocia|nova escocia|nouvelle ecosse|ノバスコシア'],
+      ['new~brunswick', 'new brunswick|nuevo brunswick|nova brunswick|nouveau brunswick|ニューブランズウィック'], ['georgia', 'georgie'], ['georgia~state', 'georgia state|state of georgia|ジョージア州'], ['texas', 'tejas|テキサス'],
+      ['florida', 'floride|フロリダ'], ['california', 'californie|カリフォルニア'], ['pennsylvania', 'pensilvania|pennsylvanie|ペンシルベニア|ペンシルバニア'], ['louisiana', 'luisiana|louisiane|ルイジアナ'],
+      ['mississippi', 'misisipi|ミシシッピ'], ['missouri', 'misuri|ミズーリ'], ['virginia', 'virginie|バージニア'], ['hawaii', 'hawai|havai|ハワイ'], ['alaska', 'alasca|アラスカ'],
+      ['alabama', 'アラバマ'], ['arizona', 'アリゾナ'], ['arkansas', 'アーカンソー'], ['colorado', 'コロラド'], ['connecticut', 'コネチカット'], ['delaware', 'デラウェア'], ['idaho', 'アイダホ'],
+      ['illinois', 'イリノイ'], ['indiana', 'インディアナ'], ['iowa', 'アイオワ'], ['kansas', 'カンザス'], ['kentucky', 'ケンタッキー'], ['maine', 'メイン'], ['maryland', 'メリーランド'],
+      ['massachusetts', 'マサチューセッツ'], ['michigan', 'ミシガン'], ['minnesota', 'ミネソタ'], ['montana', 'モンタナ'], ['nebraska', 'ネブラスカ'], ['nevada', 'ネバダ'], ['ohio', 'オハイオ'],
+      ['oklahoma', 'オクラホマ'], ['oregon', 'オレゴン'], ['tennessee', 'テネシー'], ['utah', 'ユタ'], ['vermont', 'バーモント'], ['wisconsin', 'ウィスコンシン'], ['wyoming', 'ワイオミング'],
+      ['ontario', 'オンタリオ'], ['quebec', 'ケベック'], ['alberta', 'アルバータ'], ['manitoba', 'マニトバ'], ['saskatchewan', 'サスカチュワン'], ['yukon', 'ユーコン']
+    ];
+    const AREAS = {
+      'south~america': 'BR AR CO PE CL VE EC BO PY UY GY SR GF',
+      'central~america': 'GT HN NI SV CR PA BZ',
+      'north~america': 'US CA MX',
+      'latin~america': 'BR MX CO AR PE VE CL GT EC BO CU DO HN PY NI SV CR PA UY PR'
+    };
     const PLACE_NAMES = {
       es: {
-        'America/New_York': 'Nueva York|Filadelfia',
-        'America/Chicago': '|Nueva Orleans',
+        'America/New_York': 'Nueva York|Filadelfia Pensilvania Nueva~Jersey',
+        'America/Chicago': '|Nueva Orleans Luisiana Misisipi Misuri',
+        'America/Denver': '|Nuevo~México',
         'America/Los_Angeles': 'Los Ángeles|Valle del Silicio',
         'Pacific/Honolulu': '|Hawái',
         'America/North_Dakota': 'Dakota del Norte',
@@ -371,9 +465,11 @@ eleventyComputed:
         'Indian/Reunion': 'Reunión'
       },
       fr: {
-        'America/New_York': '|Philadelphie',
+        'America/New_York': '|Philadelphie Floride Géorgie Pennsylvanie Virginie Caroline',
         'America/Detroit': 'Détroit',
-        'America/Chicago': '|La Nouvelle-Orléans',
+        'America/Chicago': '|La Nouvelle-Orléans Louisiane',
+        'America/Denver': '|Nouveau~Mexique',
+        'America/Los_Angeles': '|Californie',
         'Pacific/Honolulu': '|Hawaï',
         'America/Argentina': 'Argentine',
         'America/North_Dakota': 'Dakota du Nord',
@@ -468,15 +564,15 @@ eleventyComputed:
         'Indian/Reunion': 'La Réunion'
       },
       ja: {
-        'America/New_York': 'ニューヨーク|ワシントン ボストン フィラデルフィア マイアミ アトランタ オーランド ピッツバーグ ボルチモア シャーロット クリーブランド',
+        'America/New_York': 'ニューヨーク|ワシントン ボストン フィラデルフィア マイアミ アトランタ オーランド ピッツバーグ ボルチモア シャーロット クリーブランド フロリダ ジョージア バージニア ペンシルベニア マサチューセッツ ニュージャージー ノースカロライナ オハイオ',
         'America/Detroit': 'デトロイト',
-        'America/Chicago': 'シカゴ|ダラス ヒューストン オースティン サンアントニオ ミネアポリス セントルイス カンザスシティ ニューオーリンズ ナッシュビル ミルウォーキー',
+        'America/Chicago': 'シカゴ|ダラス ヒューストン オースティン サンアントニオ ミネアポリス セントルイス カンザスシティ ニューオーリンズ ナッシュビル ミルウォーキー テキサス イリノイ ルイジアナ テネシー ミネソタ',
         'America/Indiana/Indianapolis': 'インディアナポリス',
         'America/Kentucky/Louisville': 'ルイビル',
-        'America/Denver': 'デンバー|ソルトレイクシティ アルバカーキ',
+        'America/Denver': 'デンバー|ソルトレイクシティ アルバカーキ コロラド ユタ ニューメキシコ',
         'America/Boise': 'ボイシ',
         'America/Phoenix': 'フェニックス|ツーソン アリゾナ',
-        'America/Los_Angeles': 'ロサンゼルス|サンフランシスコ シアトル サンディエゴ ラスベガス ポートランド サクラメント サンノゼ シリコンバレー',
+        'America/Los_Angeles': 'ロサンゼルス|サンフランシスコ シアトル サンディエゴ ラスベガス ポートランド サクラメント サンノゼ シリコンバレー カリフォルニア ネバダ オレゴン ワシントン州',
         'America/Anchorage': 'アンカレッジ|アラスカ',
         'Pacific/Honolulu': 'ホノルル|ハワイ',
         'America/Argentina': 'アルゼンチン',
@@ -644,9 +740,10 @@ eleventyComputed:
         'Indian/Reunion': 'レユニオン'
       },
       pt: {
-        'America/New_York': 'Nova York|Filadélfia',
-        'America/Chicago': '|Nova Orleans',
-        'America/Los_Angeles': '|Vale do Silício',
+        'America/New_York': 'Nova York|Filadélfia Flórida Geórgia Pensilvânia Virgínia Nova~Jersey',
+        'America/Chicago': '|Nova Orleans Luisiana',
+        'America/Denver': '|Novo~México',
+        'America/Los_Angeles': '|Vale do Silício Califórnia',
         'America/Anchorage': '|Alasca',
         'Pacific/Honolulu': '|Havaí',
         'America/North_Dakota': 'Dakota do Norte',
@@ -1000,18 +1097,99 @@ eleventyComputed:
       return hay.indexOf(token) === 0 || hay.indexOf(' ' + token) >= 0;
     }
 
+    function byZone(table) {
+      const out = Object.create(null);
+      Object.keys(table).forEach((zone) => {
+        const id = resolveStoredId(zone);
+        if (!id) return;
+        const k = zoneKey(id);
+        out[k] = (out[k] ? out[k] + ' ' : '') + table[zone];
+      });
+      return out;
+    }
+
     let aliasByKey = null;
     function aliasFor(key) {
-      if (!aliasByKey) {
-        aliasByKey = {};
-        Object.keys(ALIASES).forEach((zone) => {
-          const id = resolveStoredId(zone);
-          if (!id) return;
-          const k = zoneKey(id);
-          aliasByKey[k] = (aliasByKey[k] ? aliasByKey[k] + ' ' : '') + ALIASES[zone];
+      if (!aliasByKey) aliasByKey = byZone(ALIASES);
+      return aliasByKey[key] || '';
+    }
+
+    let alsoByKey = null;
+    function alsoFor(key) {
+      if (!alsoByKey) alsoByKey = byZone(ALSO);
+      return alsoByKey[key] || '';
+    }
+
+    let codesByKey = null;
+    function codesFor(key) {
+      if (!codesByKey) {
+        codesByKey = Object.create(null);
+        COUNTRIES.forEach((row) => {
+          row.slice(1).forEach((zone, i) => {
+            const id = resolveStoredId(zone);
+            if (!id) return;
+            const k = zoneKey(id);
+            (codesByKey[k] = codesByKey[k] || []).push({ code: row[0], place: i });
+          });
         });
       }
-      return aliasByKey[key] || '';
+      return codesByKey[key] || [];
+    }
+
+    const regionFmt = Object.create(null);
+    function countryName(code, lang) {
+      if (!(lang in regionFmt)) {
+        try {
+          regionFmt[lang] = new Intl.DisplayNames(lang, { type: 'region', fallback: 'none' });
+        } catch (_) {
+          regionFmt[lang] = null;
+        }
+      }
+      try {
+        return (regionFmt[lang] && regionFmt[lang].of(code)) || '';
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function landsOf(key, lang) {
+      return codesFor(key).map((c) => {
+        const names = [countryName(c.code, lang), countryName(c.code, 'en')].map(normalizeText).filter(Boolean);
+        return {
+          full: ' ' + names.filter((n) => n.indexOf(' ') < 0).concat(COMMON[c.code] ? normalizeText(COMMON[c.code]) : []).join(' ') + ' ',
+          words: ' ' + names.join(' ') + ' ',
+          code: c.code,
+          place: c.place
+        };
+      });
+    }
+
+    function landScore(lands, token) {
+      let best = 0;
+      const area = AREAS[token] ? AREAS[token].split(' ') : null;
+      for (let i = 0; i < lands.length; i++) {
+        const land = lands[i];
+        if (area) {
+          const nth = area.indexOf(land.code);
+          if (nth >= 0) best = Math.max(best, 7 - (land.place * 20 + nth) * 0.01);
+          continue;
+        }
+        const word = ' ' + token + ' ';
+        const back = land.place * 0.02;
+        if (land.full.indexOf(word) >= 0) best = Math.max(best, 7 - back);
+        else if (land.words.indexOf(word) >= 0) best = Math.max(best, 6.7 - back);
+        else if (land.words.indexOf(' ' + token) >= 0 || land.full.indexOf(' ' + token) >= 0) best = Math.max(best, 4 - back);
+      }
+      return best;
+    }
+
+    function isShortWord(token) {
+      if (token.length > 3) return false;
+      for (let i = 0; i < token.length; i++) {
+        const c = token.charCodeAt(i);
+        if (c < 97 || c > 122) return false;
+      }
+      return true;
     }
 
     let placeKeys = null;
@@ -1032,29 +1210,54 @@ eleventyComputed:
         if (wordStart(name, token)) {
           if (known && (' ' + name + ' ').indexOf(' ' + token + ' ') >= 0) return 8;
           best = Math.max(best, name.indexOf(token) === 0 ? 6 : 5);
-        } else if (name.indexOf(token) >= 0) {
+        } else if (name.indexOf(token) >= 0 && !isShortWord(token)) {
           best = Math.max(best, 3);
         }
       }
       return best;
     }
 
+    function tokenScore(entry, token) {
+      const word = ' ' + token + ' ';
+      const alias = ' ' + entry.aliasNorm + ' ';
+      const also = ' ' + entry.alsoNorm + ' ';
+      const named = nameScore(entry.names, token, entry.rank > 0);
+      if (named === 8) return 8;
+      let best = Math.max(named, landScore(entry.lands, token));
+      if (alias.indexOf(word) >= 0) best = Math.max(best, 7);
+      else if (also.indexOf(word) >= 0) best = Math.max(best, 6.5);
+      else if (alias.indexOf(' ' + token) >= 0) best = Math.max(best, 4);
+      if (best) return best;
+      if (wordStart(entry.hayNorm, token)) return 2;
+      return !isShortWord(token) && entry.hayNorm.indexOf(token) >= 0 ? 1 : 0;
+    }
+
     function scoreEntry(entry, tokens) {
       let score = 0;
-      const alias = entry.aliasNorm ? ' ' + entry.aliasNorm + ' ' : '';
       for (let i = 0; i < tokens.length; i++) {
-        const token = tokens[i];
-        const named = nameScore(entry.names, token, entry.rank > 0);
-        if (named === 8) score += 8;
-        else if (alias && alias.indexOf(' ' + token + ' ') >= 0) score += 7;
-        else if (named > 3) score += named;
-        else if (alias && wordStart(entry.aliasNorm, token)) score += 4;
-        else if (named) score += named;
-        else if (wordStart(entry.hayNorm, token)) score += 2;
-        else if (entry.hayNorm.indexOf(token) >= 0) score += 1;
-        else return 0;
+        let one = tokenScore(entry, tokens[i]);
+        if (!one && tokens[i] === 'north~dakota') one = scoreEntry(entry, ['north', 'dakota']) / 2;
+        if (!one) return 0;
+        score += one;
       }
       return score;
+    }
+
+    let phrases = null;
+    function glue(whole) {
+      if (!phrases) {
+        phrases = [];
+        SAME.forEach((row) => row[1].split('|').forEach((word) => {
+          const from = normalizeText(word);
+          phrases.push([from, row[0]]);
+          if (from.charCodeAt(0) > 0x3000) phrases.push([from + '州', row[0]]);
+        }));
+        phrases.sort((a, b) => b[0].length - a[0].length);
+      }
+      let out = ' ' + whole + ' ';
+      phrases.forEach((g) => { out = out.split(' ' + g[0] + ' ').join(' ' + g[1] + ' '); });
+      const bare = out.replace(/^ state of /, ' ').replace(/ state $/, ' ');
+      return bare.trim() || out.trim();
     }
 
     function zoneLongName(zone, lang, ms, style) {
@@ -1124,6 +1327,8 @@ eleventyComputed:
           rank: isKnown(key) ? 1 : 0,
           names: cityEnNorm === cityNorm ? [cityNorm] : [cityNorm, cityEnNorm],
           aliasNorm: normalizeText(aliasFor(key) + ' ' + placeAlias(lang, key)),
+          alsoNorm: normalizeText(alsoFor(key)),
+          lands: landsOf(key, lang),
           hayNorm: normalizeText([city, cityEn, sub, subEn, region, regionRaw, key, ids[i], name, generic, offLabel].join(' '))
         });
       }
@@ -1141,11 +1346,13 @@ eleventyComputed:
     function searchEntries(entries, query, limit, lang) {
       const whole = normalizeText(query).replace(/\bgmt(?=[+\-\u2212])/g, 'utc');
       if (!whole) return [];
-      const tokens = whole.split(' ');
+      const tokens = glue(whole).split(' ');
+      const half = whole.indexOf(' ') > 0 ? ' ' + whole.split(' ').join('~') : '';
       const coll = makeCollator(lang);
       const scored = [];
       for (let i = 0; i < entries.length; i++) {
-        const score = scoreEntry(entries[i], tokens);
+        let score = scoreEntry(entries[i], tokens);
+        if (half && (' ' + entries[i].aliasNorm).indexOf(half) >= 0) score = Math.max(score, 5 * tokens.length);
         if (score > 0) scored.push({ entry: entries[i], score: score });
       }
       scored.sort((a, b) => (b.score - a.score) || (b.entry.rank - a.entry.rank) || coll.compare(a.entry.city, b.entry.city) || (a.entry.off - b.entry.off));
@@ -1205,6 +1412,7 @@ eleventyComputed:
       toDateValue: toDateValue, toTimeValue: toTimeValue, parseDateValue: parseDateValue, parseTimeValue: parseTimeValue,
       isDaytime: isDaytime, tickDelay: tickDelay,
       cityOf: cityOf, subRegionOf: subRegionOf, regionOf: regionOf,
+      COUNTRY_CODES: COUNTRIES.map((row) => row[0]),
       normalizeText: normalizeText, scoreEntry: scoreEntry,
       zoneLongName: zoneLongName, looksLikeOffset: looksLikeOffset, displayZoneName: displayZoneName, resetNames: resetNames,
       buildEntries: buildEntries, searchEntries: searchEntries, allZoneIds: allZoneIds,

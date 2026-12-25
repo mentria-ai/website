@@ -6,8 +6,8 @@
     {%- for tool in relatedList %}
     <li{% if tool.requires %} data-requires="{{ tool.requires }}"{% endif %}>
       <a class="related-tools__chip" href="{% if tool.url %}{{ tool.url | localeUrl(lang) }}{% else %}{{ ('/tools/' + tool.slug + '/') | localeUrl(lang) }}{% endif %}">
-        <span class="related-tools__name">{{ ("tools." + tool.slug + ".title") | t }}</span>
-        <span class="related-tools__cat">{{ ("category." + tool.category) | t }}</span>
+        <span class="related-tools__name">{% if tool.ext %}{{ tool.name }}{% else %}{{ ("tools." + tool.slug + ".title") | t }}{% endif %}</span>
+        <span class="related-tools__cat">{{ ("store.kind" if tool.ext else ("category." + tool.category)) | t }}</span>
       </a>
     </li>
     {%- endfor %}

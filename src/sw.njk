@@ -16,6 +16,7 @@ const PDF_CACHE = 'mentria-pdf-6.4.299';
 const PDF_LIBS = /^\/assets\/vendor\/(pdfjs-|pdf-lib-)/;
 const EXT_DATA_CACHE = 'mentria-ext-data';
 const EXT_FILES_CACHE = 'mentria-ext-files';
+const APPLY_NOW = null;
 const DECKS_LIMIT = 60;
 const ART_LIMIT = 200;
 const FEED_PAGE = /^\/(({{ localeAlt }})\/)?(feed\/|learn\/[^/]+\/)/;
@@ -24,6 +25,7 @@ const PACK_PAGE = /^\/(?:(?:{{ localeAlt }})\/)?learn\/(?!play\/|format\/)([^/]+
 const LOCALE_PATH = /^\/({{ localeAlt }})(\/|$)/;
 const LOCALE_PREFIXES = '{{ localeAlt }}'.split('|');
 const LEARN_PAGE = /^\/(?:(?:{{ localeAlt }})\/)?learn\/(?!format\/)[^/]+\/$/;
+const MOVED = { {%- for m in movedTools %}{{ m.from | dump | safe }}: {{ m.to | dump | safe }}{% if not loop.last %}, {% endif %}{% endfor -%} };
 const FEED_INDEX = /^\/search-index-feed\.[A-Za-z-]+\.json$/;
 const ASSETS = [
   '/',
@@ -79,6 +81,7 @@ const ASSETS = [
   '/tools/model-mirror/',
   '/tools/annotate-image/',
   '/tools/quote/',
+  '/assets/js/quote-lines.js',
   '/offline/',
 {%- for l in locales | selectattr("pathPrefix") %}
   '{{ l.pathPrefix }}/offline/',
@@ -90,14 +93,26 @@ const ASSETS = [
   '/assets/radio/player.js',
   '/assets/radio/catalog-loader.js',
   '/assets/radio/selector.js',
+  '/assets/radio/credit.js',
   '/assets/radio/preferences.js',
   '/tools/invoice/',
   '/tools/markdown-pdf/',
   '/tools/pdf/',
   '/assets/js/pdf-pages.js',
   '/assets/js/pdf-lock.js',
-  '/tools/tetris/',
-  '/tools/breakout/',
+  '/tools/pivotfall/',
+  '/assets/js/pivotfall-model.js',
+  '/assets/js/pivotfall-art.js',
+  '/assets/js/pivotfall-view.js',
+  '/assets/js/pivotfall-fx.js',
+  '/assets/js/pivotfall-app.js',
+  '/tools/ringbreak/',
+  '/assets/js/ringbreak-model.js',
+  '/assets/js/ringbreak-art.js',
+  '/assets/js/ringbreak-fx.js',
+  '/assets/js/ringbreak-view.js',
+  '/assets/js/ringbreak-sound.js',
+  '/assets/js/ringbreak-app.js',
   '/tools/flappy/',
   '/tools/minesweeper/',
   '/assets/js/minesweeper-model.js',
@@ -106,7 +121,19 @@ const ASSETS = [
   '/assets/js/minesweeper-fx.js',
   '/assets/js/minesweeper-app.js',
   '/tools/sudoku/',
+  '/assets/js/sudoku-maker.js',
+  '/assets/js/sudoku-model.js',
+  '/assets/js/sudoku-fx.js',
+  '/assets/js/sudoku-art.js',
+  '/assets/js/sudoku-view.js',
+  '/assets/js/sudoku-app.js',
   '/tools/ludo/',
+  '/assets/js/ludo-model.js',
+  '/assets/js/ludo-fx.js',
+  '/assets/js/ludo-art.js',
+  '/assets/js/ludo-dice.js',
+  '/assets/js/ludo-view.js',
+  '/assets/js/ludo-app.js',
   '/tools/chess/',
   '/assets/js/chess-engine.js',
   '/assets/js/chess-model.js',
@@ -114,6 +141,7 @@ const ASSETS = [
   '/assets/js/chess-fx.js',
   '/assets/js/chess-app.js',
   '/tools/search/',
+  '/assets/js/search-rank.js',
   '/tools/step-counter/',
   '/tools/bubble-level/',
   '/tools/decibel-meter/',
@@ -132,6 +160,12 @@ const ASSETS = [
   '/tools/unit-converter/',
   '/tools/phosphor/',
   '/tools/wingline/',
+  '/tools/mahjong/',
+  '/assets/js/mahjong-model.js',
+  '/assets/js/mahjong-fx.js',
+  '/assets/js/mahjong-art.js',
+  '/assets/js/mahjong-view.js',
+  '/assets/js/mahjong-app.js',
   '/assets/phosphor/game.js',
   '/assets/phosphor/renderer.js',
   '/assets/phosphor/renderer-classic.js',
@@ -360,8 +394,14 @@ self.addEventListener('install', event => {
     });
     if (missed) throw new Error('precache incomplete');
     await refreshDecks();
+    if (await appliesNow(previous[0]).catch(() => false)) self.skipWaiting();
   })());
 });
+
+async function appliesNow(running) {
+  if (!APPLY_NOW || !running || await running.match(APPLY_NOW)) return false;
+  return !!(await running.match('/assets/js/site-end.en.js', { ignoreSearch: true }));
+}
 
 async function eachLimit(list, limit, fn) {
   const out = new Array(list.length);
@@ -580,6 +620,7 @@ async function serveCommsMedia(event, url) {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
+    if (APPLY_NOW) await caches.open(CACHE_NAME).then((c) => c.put(APPLY_NOW, new Response(''))).catch(() => {});
     const updating = keys.some(k => k.startsWith('mentria-cache-') && k !== CACHE_NAME);
     const hadOldModels = keys.some(k => k.startsWith('mentria-models-') && k !== MODELS_MARKER);
     await carryDecks(keys);
@@ -928,7 +969,14 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  if (event.request.mode === 'navigate') event.waitUntil(keepModelsOffline());
+  if (event.request.mode === 'navigate') {
+    const to = MOVED[url.pathname.replace(/(\/index\.html|\/)?$/, '/')];
+    if (to) {
+      event.respondWith(Response.redirect(new URL(to + url.search, url.origin), 302));
+      return;
+    }
+    event.waitUntil(keepModelsOffline());
+  }
   if (url.pathname.startsWith('/assets/mentria/dist/')) event.waitUntil(keepEngineOffline());
 
   event.respondWith((async () => {

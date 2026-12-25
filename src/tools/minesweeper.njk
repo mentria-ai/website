@@ -17,7 +17,7 @@ localeReload: true
 
 <section class="hero" style="padding-top:1rem;">
   <p class="eyebrow eyebrow--crumbs"><a class="eyebrow__link" href="{{ locale.pathPrefix }}/" aria-label="{{ 'nav.home' | t }}">~</a><span class="eyebrow__sep">/</span><a class="eyebrow__link" href="{{ locale.pathPrefix }}/tools/">tools</a><span class="eyebrow__sep">/</span><span class="eyebrow__current">minesweeper</span></p>
-  <h1>{{ "tools.minesweeper.title" | t }}<span style="color:var(--syn-cyan)">.</span>js</h1>
+  <h1>{{ "tools.minesweeper.title" | t }}</h1>
   <p>{{ "tools.minesweeper.lede" | t }}</p>
   {% include "tldr.njk" %}
 </section>
@@ -277,7 +277,7 @@ html.is-fullscreen-tool .ms-wrap { flex: 1; }
 @media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
   .terminal-frame .terminal-frame__help { width: 32px; height: 32px; margin-right: 0.4rem; }
   html.is-fullscreen-tool body .game-page .terminal-frame--fullscreen .terminal-frame__body { padding: 0; overflow: hidden; }
-  html:not(.is-fullscreen-tool) .ms-app { height: calc(100svh - 46px); }
+  html:not(.is-fullscreen-tool) .ms-app { height: calc(100svh - 46px - var(--app-bar-h, 0px)); }
   .ms-app { padding: 0.25rem 0 0.35rem; }
   .ms-wrap { flex: 1; }
   .tab-meta { display: none; }
@@ -299,6 +299,9 @@ html.is-fullscreen-tool .ms-wrap { flex: 1; }
   .ms-mode { grid-column: span 2; }
   .ms-acts__end { display: contents; }
   .ms-hint { margin: 0.3rem 0 0; padding: 0 0.75rem; font-size: 0.72rem; }
+}
+@media (max-width: 760px) and (min-height: 740px) {
+  html.has-dock:not(.is-fullscreen-tool) .ms-app { height: calc(100svh - 46px - var(--app-bar-h) - 4.6rem); }
 }
 @media (max-width: 370px) {
   .ms-act, .ms-mode button { font-size: 0.63rem; }

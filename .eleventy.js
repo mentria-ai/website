@@ -4,6 +4,10 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const toolsCatalog = require("./src/_data/tools.js");
 const chapterCatalog = require("./src/_data/chapter_list.json");
+const extensionCatalog = require("./src/_data/extensions.js");
+const relatedPairs = require("./src/_data/relatedPairs.json");
+const toolWords = require("./src/_data/toolWords.json");
+const RETIRED_TOOLS = ["tetris", "breakout", "flappy"];
 
 module.exports = function(eleventyConfig) {
   const readBuildHash = () => {
@@ -236,6 +240,27 @@ module.exports = function(eleventyConfig) {
     return content.slice(0, headEnd) + styles.join("\n") + cleanedBody;
   });
 
+  eleventyConfig.addTransform("preloadBodyFiles", function (content) {
+    if (!this.page.outputPath || !this.page.outputPath.endsWith(".html")) return content;
+    const headEnd = content.indexOf("</head>");
+    if (headEnd === -1 || !content.slice(0, headEnd).includes('http-equiv="Content-Security-Policy"')) return content;
+    const body = content.slice(headEnd);
+    const contentEnd = body.indexOf("</main>");
+    const links = new Map();
+    for (const m of body.matchAll(/<!--[\s\S]*?-->|<template\b[\s\S]*?<\/template>|<noscript\b[\s\S]*?<\/noscript>|<script\b([^>]*)>[\s\S]*?<\/script>|<link\b([^>]*)>/g)) {
+      const script = m[1] !== undefined;
+      const attrs = script ? m[1] : m[2];
+      if (!attrs || (script ? /\s(?:defer|async)\b|type="module"/.test(attrs) : !/rel="stylesheet"/.test(attrs))) continue;
+      const url = (script ? /\ssrc="(\/[^"]+)"/ : /\shref="(\/[^"]+)"/).exec(attrs);
+      if (!url || links.has(url[1])) continue;
+      const low = contentEnd !== -1 && m.index > contentEnd ? ' fetchpriority="low"' : "";
+      links.set(url[1], `<link rel="preload" as="${script ? "script" : "style"}" href="${url[1]}"${low}>`);
+    }
+    const at = content.slice(0, headEnd).search(/<link rel="(?:preload" href="\/assets\/fonts\/|stylesheet")/);
+    if (!links.size || at === -1) return content;
+    return content.slice(0, at) + [...links.values()].join("\n    ") + "\n    " + content.slice(at);
+  });
+
   eleventyConfig.addFilter("chapterExists", function (chapterId) {
     return chapterCatalog.some(ch => ch.id === chapterId);
   });
@@ -245,14 +270,22 @@ module.exports = function(eleventyConfig) {
     const current = toolsCatalog.find(t =>
       t.url ? pageUrl.includes(t.url) : pageUrl.includes("/tools/" + t.slug + "/"));
     if (!current) return [];
-    const picked = (current.related || []).map(slug => toolsCatalog.find(t => t.slug === slug)).filter(Boolean);
-    const taken = new Set([current.slug].concat(picked.map(t => t.slug)));
-    const same = toolsCatalog.filter(t => !taken.has(t.slug) && t.category === current.category);
-    const rest = toolsCatalog.filter(t => !taken.has(t.slug) && t.category !== current.category);
-    const seed = current.slug.length + current.slug.charCodeAt(0);
-    const rot = arr => arr.length ? arr.slice(seed % arr.length).concat(arr.slice(0, seed % arr.length)) : arr;
+    const ofSlug = (slug) => {
+      if (!slug.startsWith("ext:")) return toolsCatalog.find(t => t.slug === slug);
+      const ext = extensionCatalog.find(e => e.id === slug.slice(4));
+      return ext && { slug, ext: true, name: ext.name, url: "/extensions/" + ext.id + "/" };
+    };
+    const picked = (current.related || relatedPairs[current.slug] || []).map(ofSlug).filter(Boolean);
     if (picked.length >= 3) return picked.slice(0, 4);
-    return picked.concat(rot(same).slice(0, Math.max(0, 3 - picked.length)), rot(rest)).slice(0, 4);
+    const taken = new Set([current.slug, ...RETIRED_TOOLS].concat(picked.map(t => t.slug)));
+    const same = toolsCatalog.filter(t => !taken.has(t.slug) && t.category === current.category);
+    const rest = toolsCatalog.filter(t => !taken.has(t.slug) && t.category !== current.category && t.group === current.group);
+    return picked.concat(same, rest).slice(0, 4);
+  });
+
+  eleventyConfig.addFilter("searchWords", function (words, lang) {
+    if (!words) return "";
+    return lang && lang !== DEFAULT_LANG && words[lang] ? words[lang] + ", " + words[DEFAULT_LANG] : words[DEFAULT_LANG];
   });
 
   eleventyConfig.addFilter("localeUrl", function (urlPath, lang) {
@@ -566,6 +599,7 @@ module.exports = function(eleventyConfig) {
       const dict = JSON.parse(fs.readFileSync(path.join(I18N_DIR, file), "utf8"));
       if (dict.tool) { delete dict.tool.finance; delete dict.tool.comms; delete dict.tool.scanner; }
       delete dict.guide_llm;
+      dict.tool_words = Object.fromEntries(Object.entries(toolWords).map(([slug, words]) => [slug, words[file.replace(/\.json$/, "")]]));
       fs.writeFileSync(path.join(dir, file), JSON.stringify(dict));
     }
   }

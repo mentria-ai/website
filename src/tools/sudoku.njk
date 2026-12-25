@@ -221,92 +221,12 @@ main { max-width: 1100px; }
 #btn-pause .i-go, #btn-pause[aria-pressed="true"] .i-pause { display: none; }
 #btn-pause[aria-pressed="true"] .i-go { display: inline; }
 
-.pips { position: relative; display: inline-flex; align-items: center; gap: 7px; }
-.sk-read > .pips { flex: none; overflow: visible; }
-.pip { position: relative; display: block; width: 12px; height: 12px; }
-.pip b, .pip u { position: absolute; inset: 0; border-radius: 3px; }
-.pip b { border: 1.5px solid var(--syn-cyan-soft); background: rgba(34, 211, 238, 0.24); }
-.pip u { inset: 3.5px; border-radius: 2px; background: var(--syn-pink); opacity: 0; text-decoration: none; }
-.pip.is-used b { opacity: 0; }
-.pip.is-used u { opacity: 0.55; }
-.pips-fx { position: absolute; left: -24px; top: -24px; z-index: 6; width: calc(100% + 48px); height: calc(100% + 48px); pointer-events: none; display: none; }
+{% include "games/sudoku-marks.css" %}
 
 .sk-stage { grid-area: stage; position: relative; display: flex; justify-content: center; }
-.sd { --s: 40px; --digit-font: var(--font-mono); --digit-weight: 600; --digit-size: 0.6; --digit-glow: 0.2; --ink-given: #e6edf5; --ink-mine: var(--syn-cyan); --ink-hint: var(--accent); --ink-wrong: var(--syn-amber); --ink-lit: var(--accent); --ink-litgiven: #c4fbe8; --ink-flash: #dffbff; --ink-note: #92a1b4; --ink-hot: #ff9ccd; position: relative; flex: none; width: calc(var(--s) * 9); height: calc(var(--s) * 9); border-radius: calc(var(--s) * 0.16); background: #060708; transition: opacity 160ms var(--ease-in-out); }
-.is-busy .sd { opacity: 0.5; }
-.sd-grid { position: absolute; inset: 0; display: grid; grid-template: repeat(9, var(--s)) / repeat(9, var(--s)); }
-.sd-row { display: contents; }
-.sd-fx { --pad: 20px; position: absolute; left: calc(var(--pad) * -1); top: calc(var(--pad) * -1); z-index: 5; width: calc(100% + var(--pad) * 2); height: calc(100% + var(--pad) * 2); pointer-events: none; display: none; }
-.sd-lines { position: absolute; left: 0; top: 0; z-index: 1; overflow: visible; pointer-events: none; }
-.sd-lines path, .sd-lines rect { fill: none; }
-.sd-lines .hair { stroke: rgba(255, 255, 255, 0.09); }
-.sd-lines .bold { stroke: rgba(103, 232, 249, 0.46); }
-.sd-ring { position: absolute; left: 0; top: 0; z-index: 3; width: var(--s); height: var(--s); opacity: 0; pointer-events: none; }
-.sd-ring::before { content: ""; position: absolute; inset: 0.5px; border: 1.5px solid var(--syn-cyan-soft); border-radius: calc(var(--s) * 0.14); background: rgba(34, 211, 238, 0.12); box-shadow: 0 0 calc(var(--s) * 0.26) rgba(34, 211, 238, 0.42); }
-.sd-ring.is-bad::before { border-color: var(--syn-amber); background: rgba(251, 191, 36, 0.06); box-shadow: 0 0 calc(var(--s) * 0.3) rgba(251, 191, 36, 0.42); }
+{% include "games/sudoku-board.css" %}
 
-.sd .c { position: relative; contain: layout style; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.sd .c:focus { outline: none; }
-.sd .c::before { content: ""; position: absolute; inset: 1.5px; border: 1px solid transparent; border-radius: calc(var(--s) * 0.13); }
-.sd .n { position: absolute; inset: 0; font-family: var(--digit-font); font-weight: var(--digit-weight); font-size: calc(var(--s) * var(--digit-size)); line-height: var(--s); text-align: center; }
-.sd .p { position: absolute; inset: 9%; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); place-items: center; }
-.sd .p i { font-family: var(--digit-font); font-style: normal; font-weight: 500; font-size: calc(var(--s) * 0.255); line-height: 1; color: var(--ink-note); opacity: 0; }
-.sd .p i.on { opacity: 1; }
-.sd .p i.hot { color: var(--ink-hot); font-weight: 700; }
-.sd .is-given > .n { color: var(--ink-given); }
-.sd .is-mine > .n { color: var(--ink-mine); }
-.sd .is-hint > .n { color: var(--ink-hint); }
-.sd .is-wrong > .n { color: var(--ink-wrong); }
-.sd .is-lit > .n { color: var(--ink-lit); }
-.sd .is-litgiven > .n { color: var(--ink-litgiven); }
-.sd .c:not(.is-given) > .n { text-shadow: 0 0 calc(var(--s) * 0.28) color-mix(in srgb, currentColor 55%, transparent); }
-.sd .is-peer { background: rgba(34, 211, 238, 0.055); }
-.sd .is-same::before { border-color: rgba(103, 232, 249, 0.4); background: rgba(34, 211, 238, 0.13); }
-.sd .is-clash::before { border-color: transparent; background: none; }
-.sd .is-clash::after { content: ""; position: absolute; inset: 1.5px; border: 1px solid rgba(251, 191, 36, 0.62); border-radius: calc(var(--s) * 0.13); background: rgba(251, 191, 36, 0.08); }
-.sd .is-wrong::before { border-color: rgba(251, 191, 36, 0.85); background: rgba(251, 191, 36, 0.13); box-shadow: 0 0 calc(var(--s) * 0.24) rgba(251, 191, 36, 0.28); }
-.sd .is-wrong.is-sel::before { border-color: transparent; box-shadow: none; }
-@media (hover: hover) {
-  .sk-app[data-over="0"] .sd .c:hover:not(.is-sel)::before { background: rgba(34, 211, 238, 0.1); }
-}
-.sk-app[data-over="1"] .sd .c { cursor: default; }
-.sk-app[data-over="1"] .sd .c:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: -2px; border-radius: calc(var(--s) * 0.13); }
-.sk-app[data-paused="1"] .sd :is(.n, .p, .sd-ring) { visibility: hidden; }
-.sk-app[data-paused="1"] .sd .c { background: none; }
-.sk-app[data-paused="1"] .sd-lines { opacity: 0.35; }
-.sk-app[data-paused="1"] .sd .c::before, .sk-app[data-paused="1"] .sd .c::after { opacity: 0; }
-
-.sk-acts { container: acts / inline-size; grid-area: acts; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-.sk-act, .sk-mode button { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 54px; padding: 0; border: 0; background: transparent; color: var(--term-muted); font-size: 0.7rem; line-height: 1.2; white-space: nowrap; cursor: pointer; transition: color 140ms var(--ease-in-out), background-color 140ms var(--ease-in-out); }
-.sk-act { border-radius: var(--radius-lg); }
-.sk-act:hover, .sk-mode button:hover { color: var(--term-fg-strong); }
-.sk-act:disabled { color: var(--term-muted); opacity: 0.4; cursor: default; }
-.sk-mode { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--term-border-strong); border-radius: var(--radius-lg); overflow: hidden; }
-.sk-mode button { min-height: 52px; }
-.sk-mode button:focus-visible { outline-offset: -2px; }
-.sk-mode [data-mode="number"].is-active { color: var(--syn-cyan); background: var(--cyan-15); }
-.sk-mode [data-mode="note"].is-active { color: var(--syn-pink); background: var(--pink-15); }
-
-.sk-keys { grid-area: keys; position: relative; }
-.sk-pad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.sk-key { position: relative; display: grid; place-items: center; height: 62px; padding: 0; border: 1px solid rgba(103, 232, 249, 0.24); border-radius: 9px; background: #0d1417; color: var(--term-fg-strong); cursor: pointer; transition: border-color 140ms var(--ease-in-out), background-color 140ms var(--ease-in-out), color 140ms var(--ease-in-out); -webkit-touch-callout: none; }
-.sk-key span { font-size: 1.6rem; font-weight: 600; line-height: 1; transition: transform 180ms cubic-bezier(0.18, 0.75, 0.3, 1), color 140ms var(--ease-in-out); }
-.sk-key small { position: absolute; right: 8px; bottom: 6px; font-size: 0.68rem; font-weight: 500; line-height: 1; color: var(--term-muted); }
-.sk-key:active { background: rgba(34, 211, 238, 0.2); border-color: rgba(103, 232, 249, 0.6); }
-.sk-key.is-same { border-color: rgba(103, 232, 249, 0.62); background: rgba(34, 211, 238, 0.12); color: var(--syn-cyan-soft); }
-.sk-key.is-done { border-color: rgba(255, 255, 255, 0.06); background: transparent; color: var(--term-subtle); opacity: 0.55; }
-.sk-pad.is-note .sk-key:not(.sk-key--erase) { border-color: rgba(244, 114, 182, 0.28); }
-.sk-pad.is-note .sk-key span { color: #ffb3d9; transform: scale(0.68); }
-.sk-pad.is-note .sk-key small { opacity: 0; }
-.sk-pad.is-note .sk-key:not(.sk-key--erase):active { background: rgba(244, 114, 182, 0.2); border-color: rgba(244, 114, 182, 0.6); }
-.sk-key--erase { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 0.6rem; height: 48px; font-size: 0.8rem; border-color: var(--term-border-strong); background: transparent; color: var(--term-muted); }
-.sk-key--erase em { font-style: normal; }
-.sk-key.is-padsel { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
-@media (hover: hover) {
-  .sk-key:hover { border-color: rgba(103, 232, 249, 0.55); }
-  .sk-key--erase:hover { color: var(--term-fg-strong); }
-}
-.sk-app:is([data-over="1"], [data-paused="1"]) :is(.sk-pad, .sk-mode, #btn-undo, #btn-hint, #btn-check) { opacity: 0.4; pointer-events: none; }
+{% include "games/sudoku-pad.css" %}
 .sk-app.has-after .sk-pad { visibility: hidden; }
 .sk-after { position: absolute; inset: 0; display: grid; align-content: center; gap: 0.6rem; }
 .sk-after .sk-btn { min-height: 48px; }

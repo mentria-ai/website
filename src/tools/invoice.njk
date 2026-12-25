@@ -870,7 +870,8 @@ localeReload: true
     const sign = e.target.closest('.iv__sign');
     if (sign) { flipSign(sign.parentElement.querySelector('input')); return; }
     const el = e.target;
-    if (el === pressed && el.selectionStart === el.selectionEnd) el.setSelectionRange(0, el.value.length);
+    const all = () => { if (document.activeElement === el) el.setSelectionRange(0, el.value.length); };
+    if (el === pressed && (el.selectionStart === el.selectionEnd || el.selectionEnd - el.selectionStart === el.value.length)) { all(); setTimeout(all, 0); }
     pressed = null;
   });
 

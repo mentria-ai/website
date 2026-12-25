@@ -13,7 +13,8 @@
   const tags = navigator.languages && navigator.languages.length ? [...navigator.languages] : [navigator.language || lang];
   const region = M.regionOf(tags);
   const locale = tags.find((t) => t.toLowerCase().split('-')[0] === lang.toLowerCase().split('-')[0]) || lang;
-  const words = { account: COPY.pay_account, holder: COPY.pay_holder, bank: COPY.pay_bank };
+  const pageMark = (() => { try { return (new Intl.NumberFormat(lang).formatToParts(1.5).find((p) => p.type === 'decimal') || {}).value; } catch (_) { return '.'; } })();
+  const words = { account: COPY.pay_account, holder: COPY.pay_holder, bank: COPY.pay_bank, mark: pageMark };
   const fill = (text, vars) => String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
   const toast = (text) => { if (window.MentriaUI && MentriaUI.toast) MentriaUI.toast(text); };
   let formUndo = null;

@@ -174,20 +174,35 @@
   const str = (v) => (v == null || typeof v === 'object' ? '' : String(v));
   const bag = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
   const pick = (ids, from) => ids.reduce((o, id) => { o[id] = str(from[id]); return o; }, {});
-  const number = (v, empty, rate) => (v == null || typeof v === 'object' ? empty : stored.read(v, rate));
+  const number = (v, empty, rate, reader) => (v == null || typeof v === 'object' ? empty : (reader || stored).read(v, rate));
+  const typedMark = (lines, fallback) => {
+    const marks = new Set();
+    lines.forEach((l) => [l.Quantity, l['Unit Price']].forEach((v) => {
+      const s = typeof v === 'string' ? v.replace(/[^\d.,]/g, '') : '';
+      const comma = s.lastIndexOf(','), point = s.lastIndexOf('.');
+      if (comma < 0 && point < 0) return;
+      const mark = comma > point ? ',' : '.', other = mark === ',' ? '.' : ',';
+      const parts = s.split(mark);
+      if (comma >= 0 && point >= 0) marks.add(mark);
+      else if (parts.length > 2) marks.add(other);
+      else if (!/^[1-9]\d{0,2}$/.test(parts[0]) || !/^\d{3}$/.test(parts[1])) marks.add(mark);
+    }));
+    return marks.size === 1 ? [...marks][0] : fallback === ',' ? ',' : '.';
+  };
   const blankLine = (tax) => ({ Description: '', Code: '', Quantity: '1', 'Unit Price': '0', Tax: tax || '' });
 
   const upgrade = (raw, words) => {
     const d = bag(raw), meta = bag(d.meta), bank = bag(d.bank), old = !(Number(d.version) >= 2);
     const from = pick(FROM, bag(d.from));
     if (old && from.nameInp === OLD_NAME) from.nameInp = '';
-    const lines = (Array.isArray(d.lines) ? d.lines : []).map((x) => {
-      const l = bag(x);
+    const rows = (Array.isArray(d.lines) ? d.lines : []).map(bag);
+    const reader = old ? numbers(typedMark(rows, words.mark)) : stored;
+    const lines = rows.map((l) => {
       const line = {
         Description: str(l.Description),
         Code: str(l.Code != null ? l.Code : l['SAC code']),
-        Quantity: number(l.Quantity, '1'),
-        'Unit Price': number(l['Unit Price'], '0'),
+        Quantity: number(l.Quantity, '1', false, reader),
+        'Unit Price': number(l['Unit Price'], '0', false, reader),
         Tax: number(l.Tax, '', true)
       };
       if (old && line.Code === OLD_CODE && isBlank(line)) line.Code = '';

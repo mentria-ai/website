@@ -51,7 +51,7 @@
   const clean = (value) => latin(value).replace(/[^0-9.,()\-\u2212\u2010-\u2015\s\u00a0\u202f]/g, '');
   const tidy = (int, frac, minus) => (minus && /[1-9]/.test(int + frac) ? '-' : '') + (int.replace(/^0+(?=\d)/, '') || '0') + (frac ? '.' + frac : '');
 
-  const numbers = (sep) => {
+  const numbers = (sep, pointIsDecimal) => {
     const plain = (s, rate) => {
       const lastComma = s.lastIndexOf(','), lastDot = s.lastIndexOf('.');
       let dec = '';
@@ -59,7 +59,7 @@
       else if (lastComma !== -1 || lastDot !== -1) {
         const mark = lastComma !== -1 ? ',' : '.';
         const parts = s.split(mark);
-        const grouping = parts.length > 2 || (!rate && mark !== sep && /^[1-9]\d{0,2}$/.test(parts[0]) && /^\d{3}$/.test(parts[1]));
+        const grouping = parts.length > 2 || (!rate && mark !== sep && !(mark === '.' && pointIsDecimal) && /^[1-9]\d{0,2}$/.test(parts[0]) && /^\d{3}$/.test(parts[1]));
         if (!grouping) dec = mark;
       }
       const at = dec ? s.lastIndexOf(dec) : s.length;

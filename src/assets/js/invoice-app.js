@@ -34,16 +34,16 @@
   const logoFile = $('iv-logo-file');
 
   const formats = new Map();
-  const format = (opts, tag) => {
-    const key = (tag || lang) + JSON.stringify(opts);
-    if (!formats.has(key)) formats.set(key, new Intl.NumberFormat(tag || lang, opts));
+  const format = (opts) => {
+    const key = JSON.stringify(opts);
+    if (!formats.has(key)) formats.set(key, new Intl.NumberFormat(locale, opts));
     return formats.get(key);
   };
-  const DECIMAL = (() => {
-    try { return (format({}).formatToParts(1.1).find((p) => p.type === 'decimal') || {}).value === ',' ? ',' : '.'; }
-    catch (_) { return '.'; }
-  })();
-  const num = M.numbers(DECIMAL);
+  const markOf = (type) => {
+    try { return (format({ style: 'currency', currency: 'EUR' }).formatToParts(1234567.5).find((p) => p.type === type) || {}).value; }
+    catch (_) { return ''; }
+  };
+  const num = M.numbers(markOf('decimal') === ',' ? ',' : '.', lang.startsWith('en') && markOf('group') !== '.');
   const money = (minor, code, digits) => {
     const text = M.text(minor, digits);
     try { return format({ style: 'currency', currency: code, currencyDisplay: 'narrowSymbol', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(text); }

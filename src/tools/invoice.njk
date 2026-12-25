@@ -322,7 +322,7 @@ localeReload: true
     const terms = rest.replace(/[()]/g, '').split('-').filter((t) => /\d/.test(t)).map(plainAmount);
     const minus = rest !== typed || /^\D*\(.*\)\D*$/.test(typed) || (terms.length < 2 && /-\D*$/.test(typed));
     if (terms.length < 2) return minus && /[1-9]/.test(terms[0] || '') ? '-' + terms[0] : terms[0] || '0';
-    const places = Math.max(...terms.map((t) => (t.split('.')[1] || '').length));
+    const places = Math.min(12, Math.max(...terms.map((t) => (t.split('.')[1] || '').length)));
     const sum = terms.slice(1).reduce((n, t) => n - Number(t), Number(terms[0]) * (minus ? -1 : 1)).toFixed(places);
     return Number(sum) ? sum : '0';
   };

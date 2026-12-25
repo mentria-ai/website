@@ -248,13 +248,6 @@
     "group": "Games"
   },
   {
-    "slug": "ludo",
-    "title": "Ludo",
-    "summary": "The cross-and-circle race game on canvas. Roll, capture, race four tokens home. 2–4 players vs built-in bots or pass-and-play. Plays offline.",
-    "category": "Game",
-    "group": "Games"
-  },
-  {
     "slug": "checkers",
     "title": "Checkers",
     "summary": "Checkers against the computer at four levels, or two players on one device. Classic or international rules, forced captures, hints, undo and a saved game. Plays offline.",
@@ -295,6 +288,13 @@
       "chess",
       "ludo"
     ]
+  },
+  {
+    "slug": "ludo",
+    "title": "Ludo",
+    "summary": "The cross-and-circle race game on canvas. Roll, capture, race four tokens home. 2–4 players vs built-in bots or pass-and-play. Plays offline.",
+    "category": "Game",
+    "group": "Games"
   },
   {
     "slug": "chess",

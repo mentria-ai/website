@@ -160,6 +160,7 @@
     return have < l.min ? fill(T.need, { min: num(l.min), n: num(l.min - have) }) : '';
   }
 
+  let earlier = '';
   let wasOver = false;
   function draw() {
     const made = app.made;
@@ -219,7 +220,7 @@
     const some = app.of.length > 0;
     $('cc-copy').disabled = !some;
     $('cc-send').disabled = !app.of.trim();
-    show('cc-clear', some);
+    show('cc-clear', some || !!earlier);
     keptLine();
     drawPaper();
     picked();
@@ -298,42 +299,56 @@
     if (held && Date.now() - held.t < 120000 && typeof held.text === 'string') { text.value = held.text; app.dirty = true; }
   } catch (_) {}
 
+  const readEarlier = () => { const was = Store && Store.get('tools', 'counter_earlier'); return typeof was === 'string' ? was : ''; };
+  function setEarlier(next, only) {
+    earlier = next;
+    show('cc-earlier', !!next);
+    show('cc-clear', !!next || !!text.value);
+    if (only || !Store) return;
+    if (next && next.length <= KEEP) Store.set('tools', 'counter_earlier', next);
+    else Store.remove('tools', 'counter_earlier');
+  }
   function catchUp() {
     if (!Store || app.dirty || app.composing) return;
     const now = Store.get('tools', 'counter_draft');
     const next = typeof now === 'string' ? now : '';
+    setEarlier(readEarlier(), true);
     if (next === text.value) return;
     text.value = next;
     look();
   }
   window.addEventListener('storage', (e) => {
-    if (e.key === 'mentria.store.tools.counter_draft' && !(document.hasFocus() && document.activeElement === text)) catchUp();
+    if (/^mentria\.store\.tools\.counter_(draft|earlier)$/.test(e.key || '') && !(document.hasFocus() && document.activeElement === text)) catchUp();
   });
   window.addEventListener('pageshow', (e) => { if (e.persisted) catchUp(); });
 
-  function replaceText(next, message) {
+  function replaceText(next, message, aside) {
     const before = text.value;
+    const was = earlier;
     text.value = next;
+    setEarlier(aside(before, was));
     touched();
     save();
-    if (!before || before === next) return;
+    if ((!before || before === next) && was === earlier) return;
     UI.undoToast(message, () => {
       const since = text.value;
-      text.value = since && since !== next ? before + '\n' + since : before;
+      text.value = since && since !== next ? (before ? before + '\n' + since : since) : before;
+      setEarlier(was);
       touched();
       save();
     });
   }
 
   $('cc-clear').addEventListener('click', () => {
-    replaceText('', T.cleared);
+    replaceText('', T.cleared, () => '');
     if (!touch.matches) text.focus();
   });
+  $('cc-earlier').addEventListener('click', () => replaceText(earlier, T.replaced, (before) => before));
   $('cc-copy').addEventListener('click', () => {
     UI.copyText(text.value).then((ok) => UI.toast(ok ? T.copied : T.copy_failed));
   });
   UI.sendMenu($('cc-send'), () => (text.value.trim() ? { text: text.value } : null));
-  UI.consumeShared(null, (shared) => replaceText(shared, T.replaced));
+  UI.consumeShared(null, (shared) => replaceText(shared, T.replaced, (before, was) => (before && before !== shared ? before : was)));
 
   if (navigator.clipboard && navigator.clipboard.readText) {
     show('cc-paste', true);
@@ -665,6 +680,7 @@
     text.addEventListener('blur', () => setTimeout(fitKeyboard, 60));
   }
 
+  setEarlier(readEarlier(), true);
   strip.dataset.dir = prefs.dir;
   markLimit();
   openPaper(!!prefs.paper, false);

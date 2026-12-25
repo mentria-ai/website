@@ -60,6 +60,7 @@ clearView: true
       <span class="cc__kept" id="cc-kept">{{ "tool.character-counter.kept_empty" | t }}</span>
       <button type="button" class="cc__clear" id="cc-clear" hidden>{{ "tool.character-counter.btn_clear" | t }}</button>
     </div>
+    <button type="button" class="cc__earlier" id="cc-earlier" hidden>{{ "tool.character-counter.earlier" | t }}</button>
     <div class="cc__acts">
       <button type="button" class="m-btn m-btn--ghost cc__btn cc__btn--limit" id="cc-limit" popovertarget="cc-limits" aria-haspopup="dialog"><span id="cc-limit-name">{{ "tool.character-counter.limit_none" | t }}</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m6 9.5 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button type="button" class="m-btn m-btn--ghost cc__btn" id="cc-paper-btn" aria-expanded="false" aria-controls="cc-paper">{{ "tool.character-counter.btn_paper" | t }}</button>
@@ -220,6 +221,7 @@ clearView: true
 .cc__kept { min-width: 0; color: var(--term-muted); font-size: 0.85rem; line-height: 1.4; }
 .cc__kept.is-bad { color: var(--syn-amber); }
 .cc__clear { flex: 0 0 auto; min-height: 2.75rem; padding: 0 0.6rem; margin-inline-end: -0.6rem; border: 0; background: transparent; color: var(--syn-cyan); font-size: 0.9rem; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.cc__earlier { align-self: flex-start; min-height: 2.75rem; padding: 0; margin-bottom: 0.35rem; border: 0; background: transparent; color: var(--syn-cyan); font-size: 0.88rem; text-align: start; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .cc__acts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .cc__btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 2.75rem; padding: 0.4rem 0.9rem; font-family: var(--font-body); font-size: 0.9rem; color: var(--term-fg); border-color: var(--term-border-strong); }
 .cc__btn--limit { border-color: var(--cyan-30); color: var(--syn-cyan); }
@@ -327,6 +329,6 @@ clearView: true
   .cc__fill { transition: transform 160ms var(--ease-out); }
 }
 @media print {
-  .cc__acts, .cc__foot, .cc__pset, .cc__turn, .cc__limits { display: none !important; }
+  .cc__acts, .cc__foot, .cc__earlier, .cc__pset, .cc__turn, .cc__limits { display: none !important; }
 }
 </style>

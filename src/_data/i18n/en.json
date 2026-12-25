@@ -2386,7 +2386,6 @@
       "why_out": "Out of tiles, {points}",
       "why_low": "Lowest hand, {points}",
       "next_round": "Next round",
-      "round_n": "Round {n}",
       "total": "Total",
       "cover_line": "Pass the screen over, then turn your tiles up.",
       "cover_show": "Show my tiles",

@@ -130,7 +130,7 @@
       </div>
       <div class="tb-sheet-body tb-quiet">
         <h2 class="tb-sec-h" id="panel-h">{{ ("tool.tables.moves" if gammon else "tool.tables.score") | t }}</h2>
-        <div class="tb-list" id="list" tabindex="-1"></div>
+        <div class="tb-list" id="list" role="region" aria-labelledby="panel-h" tabindex="0"></div>
       </div>
     </div>
   </aside>
@@ -252,12 +252,12 @@
     .tb-go.tb-go--on[data-tone="1"]:hover { background: #46203a; }
   }
   .tb-note { position: absolute; z-index: 4; width: max-content; max-width: 62%; margin: 0; padding: 0.45rem 0.8rem; border-radius: 8px; background: rgba(17, 22, 25, 0.94); box-shadow: 0 0 0 1px var(--term-border-strong); color: var(--term-fg-strong); font-size: 0.8rem; line-height: 1.35; text-align: center; text-wrap: balance; white-space: pre-line; transform: translate(-50%, -50%); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 180ms var(--ease-in-out), visibility 0s 180ms; }
-  .tb-app[data-game="dominoes"] .tb-note { max-width: calc(100% - 12.6rem); padding: 0; background: none; box-shadow: none; }
+  .tb-app[data-game="dominoes"] .tb-note { max-width: calc(100% - 14.5rem); padding: 0; background: none; box-shadow: none; }
   .tb-note.is-on { opacity: 1; visibility: visible; transition: opacity 180ms var(--ease-in-out); }
   @keyframes tb-in { from { opacity: 0; } }
 
   .tb-seats { position: absolute; inset: 0 8px auto; z-index: 1; display: flex; pointer-events: none; }
-  .tb-seat { position: relative; flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 0.4rem; height: 24px; min-width: 0; padding: 0 0.3rem; color: var(--term-muted); font-size: 0.76rem; }
+  .tb-seat { position: relative; flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 0.4rem; height: 24px; min-width: 0; padding: 0 0.3rem; color: var(--term-muted); font-size: clamp(0.62rem, 3.2cqw, 0.76rem); }
   .tb-seat b { font-weight: 600; color: var(--term-fg); font-variant-numeric: tabular-nums; }
   .tb-tag { position: absolute; left: 50%; top: calc(var(--seat, 60px) + 5px); transform: translateX(-50%); padding: 0.1rem 0.55rem; border-radius: 999px; background: #1b2429; color: var(--term-fg); font-size: 0.72rem; white-space: nowrap; animation: tb-in 160ms var(--ease-in-out); }
   .tb-stock { position: absolute; z-index: 1; transform: translateY(-50%); color: var(--term-muted); font-size: 0.78rem; pointer-events: none; font-variant-numeric: tabular-nums; }
@@ -269,7 +269,7 @@
   .pb-piece svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .pb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.84rem; }
   .is-turn > .pb-name { color: var(--term-fg-strong); }
-  .tb-seat .pb-name { font-size: 0.76rem; }
+  .tb-seat .pb-name { font-size: inherit; }
   .pb-state { flex: none; color: var(--accent); font-size: 0.74rem; }
   .pb-pips { flex: none; margin-left: auto; font-size: 0.76rem; font-variant-numeric: tabular-nums; }
   .pb-score { flex: none; min-width: 2.4rem; color: var(--term-fg-strong); font-size: 0.86rem; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
@@ -301,7 +301,8 @@
   .tb-list td b { margin-right: 0.45rem; font-weight: 500; color: var(--term-muted); }
   .tb-list tr.is-game td { padding-top: 0.7rem; border-top: 0; color: var(--term-muted); }
   .tb-app[data-game="dominoes"] .tb-list :is(th, td):not(:first-child) { padding-right: 0; text-align: right; font-variant-numeric: tabular-nums; }
-  .tb-app[data-game="dominoes"] .tb-list :is(th, td):first-child { width: 5.4rem; }
+  .tb-app[data-game="dominoes"] .tb-list :is(th, td):first-child { width: 2.9rem; }
+  .tb-app[data-game="dominoes"] .tb-list th { white-space: normal; vertical-align: bottom; font-size: 0.68rem; line-height: 1.25; }
   .tb-list tfoot td { border-top-color: var(--term-border-strong); font-weight: 600; color: var(--term-fg-strong); }
   .tb-list td.is-won { color: var(--syn-cyan-soft); }
 
@@ -335,6 +336,8 @@
   .tb-set-row button { font-size: 0.74rem; }
   .tb-set-row--pick { flex-wrap: wrap; gap: 0.3rem 0.75rem; padding: 0.3rem 0; }
   .tb-set-row--level { flex-direction: column; align-items: stretch; gap: 0.35rem; padding: 0.4rem 0 0.5rem; }
+  .tb-set-row--level .tb-tabs--box { flex-wrap: wrap; }
+  .tb-set-row--level .tb-tabs--box button { flex: 1 1 auto; padding: 0 0.4rem; }
   .tb-set-note { margin: 0 0 0.4rem; font-family: var(--font-body); font-size: 0.8rem; line-height: 1.4; color: var(--term-muted); }
   .tb-set-more { display: flex; align-items: center; gap: 0 1rem; margin: 0.4rem 0 0; padding-top: 0.4rem; border-top: 1px solid var(--term-border); }
   .tb-set-more span { font-size: 0.72rem; color: var(--term-muted); }
@@ -367,6 +370,8 @@
     .tb-grid, html.is-fullscreen-tool .tb-grid { --side: 226px; column-gap: 18px; padding-inline: 14px; }
     .tb-top { gap: 0.6rem; }
     .tb-tabs button { padding: 0 0.5rem; }
+    .tb-app .tb-grid, html.is-fullscreen-tool .tb-app .tb-grid { --room: calc(100svh - 272px); }
+    .tb-app[data-game="dominoes"] .tb-grid, html.is-fullscreen-tool .tb-app[data-game="dominoes"] .tb-grid { --room: calc(100svh - 228px); }
     .tb-set { max-height: calc(var(--bw) / var(--shape) + 134px); overflow-y: auto; }
   }
 
@@ -390,6 +395,7 @@
     .tb-board { flex: 1 1 0; min-height: 0; height: auto; max-height: 147cqw; }
     .tb-app[data-game="dominoes"] .tb-board { max-height: none; border-radius: 0; box-shadow: inset 0 1px 0 var(--term-border-strong), inset 0 -1px 0 var(--term-border-strong); }
     .tb-bar { flex: none; height: 40px; padding: 0 0.75rem 0 0.5rem; }
+    .tb-bar .pb-name { font-size: clamp(0.6rem, calc(6cqw - 10px), 0.84rem); }
     .tb-under { flex: none; padding: 0; }
     .tb-acts { padding: 0 0.25rem; }
     .tb-acts button { border-radius: 0; }
@@ -452,8 +458,13 @@
     .tb-soon em { padding: 0; border: 0; font-size: clamp(0.56rem, 1.2cqw, 0.64rem); color: var(--term-subtle); }
     .tb-tool { flex: none; min-width: 40px; justify-content: center; padding: 0; }
     .tb-tool span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .tb-app[data-game="dominoes"] .tb-top .tb-tabs button { padding: 0 0.25rem; font-size: clamp(0.56rem, 1.25cqw, 0.68rem); }
+    .tb-app[data-game="dominoes"] #saved-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     #levels { display: none; }
-    .tb-bar { height: 34px; }
+    .tb-bar { height: 34px; gap: 0.35rem; }
+    .tb-bar .pb-name { font-size: clamp(0.58rem, 1.45cqw, 0.84rem); }
+    .tb-bar .pb-piece { width: 20px; height: 20px; }
+    .tb-bar :is(.pb-state, .pb-pips) { font-size: clamp(0.62rem, 1.45cqw, 0.76rem); }
     .tb-under { grid-area: under; }
     .tb-ask { font-size: min(0.78rem, 1.7cqw); }
     .tb-ask .tb-pill { min-height: 38px; padding: 0 min(0.6rem, 1cqw); font-size: min(0.74rem, 1.5cqw); }
@@ -464,7 +475,13 @@
     .tb-set { grid-column: 2; grid-row: 1 / -1; margin: 0; max-height: var(--bh); overflow-y: auto; }
     .tb-card { padding: 0.8rem 1rem 0.9rem; }
     .tb-card dl { margin-top: 0.5rem; }
+    .tb-card dl.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .tb-card dl.is-four div:nth-child(3) { border-left: 1px solid var(--term-border-strong); }
     .tb-card-row { margin-top: 0.7rem; }
+  }
+
+  @media (max-height: 500px) and (min-width: 560px) and (max-width: 700px) and (orientation: landscape) {
+    .tb-soon { display: none; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -475,7 +492,7 @@
 
 {%- set words_shared = ["you", "the_computer", "computer", "cyan", "pink", "level_0", "level_1", "level_2", "thinking", "ask_new", "ask_set", "panel_open", "panel_close", "point_one", "point_other", "match_you", "match_name", "new_game", "pips"] %}
 {%- set words_backgammon = ["see_board", "no_moves", "roll", "done", "double_to", "take", "drop", "your_roll", "your_move", "to_roll", "to_move", "open_you", "open_two", "start_you", "start_name", "note_shut", "note_none", "note_two_ways", "note_deciding", "note_takes", "note_drops", "note_doubles", "note_crawford", "win_you", "win_name", "kind_gammon", "kind_backgammon", "kind_passed", "ahead", "next_game", "game_n", "row_double", "row_take", "row_pass", "row_none", "say_roll", "label_mine", "label_theirs", "label_empty", "label_bar", "label_off", "label_here", "label_up", "sum_point", "sum_bar", "sum_off", "moves"] %}
-{%- set words_dominoes = ["see_table", "no_rounds", "computer_n", "player_n", "draw", "pile", "your_turn", "lead_double", "lead_high", "lead_you", "lead_name", "none_fits", "you_pass", "draws", "passes", "pass", "choose_end", "try_tile", "blank", "tile", "blocked_two", "blocked_one", "tie", "tie_why", "round_you", "round_name", "why_out", "why_low", "next_round", "round_n", "total", "cover_line", "cover_show", "label_play", "label_end", "label_start", "say_played", "sum_ends", "sum_hand", "sum_left", "score"] %}
+{%- set words_dominoes = ["see_table", "no_rounds", "computer_n", "player_n", "draw", "pile", "your_turn", "lead_double", "lead_high", "lead_you", "lead_name", "none_fits", "you_pass", "draws", "passes", "pass", "choose_end", "try_tile", "blank", "tile", "blocked_two", "blocked_one", "tie", "tie_why", "round_you", "round_name", "why_out", "why_low", "next_round", "total", "cover_line", "cover_show", "label_play", "label_end", "label_start", "say_played", "sum_ends", "sum_hand", "sum_left", "score"] %}
 {%- set words_here = words_backgammon if gammon else words_dominoes %}
 <script>
   window.TABLES_I18N = {

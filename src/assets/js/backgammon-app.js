@@ -108,8 +108,8 @@
       const tr = document.createElement('tr');
       tr.className = cls;
       tr.append(...cells.map((c) => {
-        const el = document.createElement(tag);
-        if (tag === 'th') el.scope = 'col';
+        const el = document.createElement(c === '' ? 'td' : tag);
+        if (el.tagName === 'TH') el.scope = 'col';
         if (c && c.dice) {
           const b = document.createElement('b');
           b.textContent = c.dice;
@@ -787,7 +787,7 @@
     const { turn } = S.m;
     const wrong = [];
     const busy = Clock.busy(board);
-    if (!busy) wrong.push(...board.check(turn ? turn.at : s.at));
+    if (!busy && S.phase !== 'wait') wrong.push(...board.check(turn ? turn.at : s.at));
     const saved = Shell.get('games', 'backgammon');
     if (!filming && (!saved || saved.log.join() !== S.m.log.join() || JSON.stringify(saved.turn && saved.turn.steps) !== JSON.stringify(turn ? turn.steps : null))) wrong.push('the save is behind');
     if (!busy && S.phase === 'move') {

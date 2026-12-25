@@ -2386,7 +2386,6 @@
       "why_out": "手札がなくなって{points}",
       "why_low": "手札がいちばん少なくて{points}",
       "next_round": "次のラウンド",
-      "round_n": "ラウンド{n}",
       "total": "合計",
       "cover_line": "端末を渡してから、手札を表にしてください。",
       "cover_show": "自分の手札を見る",

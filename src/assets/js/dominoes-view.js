@@ -59,7 +59,7 @@
       const pad = small ? 8 : 14;
       const n = g.hands[this.view].length;
       const seatH = wide ? 48 : small ? (h < 460 ? 50 : 58) : 66;
-      const pileW = wide ? 128 : 0;
+      const pileW = wide ? 172 : 0;
       const handW = w - pad * 2 - pileW;
       const most = wide ? 32 : big ? 46 : 39;
       let size = Math.min(most, handW / (Math.max(7, n) * 1.17), h < 460 && !wide ? 32 : most);

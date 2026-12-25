@@ -68,7 +68,7 @@
     put('.pb-state', S.phase === 'move' && !Shell.S.held ? T.your_turn : '');
     put('.pb-pips', g().over ? fill(T.pips, { n: g().over.left[table.view] }) : '');
     put('.pb-score', `${S.m.score[table.view]}/${S.m.target}`);
-    const n = g().rules === 'block' ? 0 : g().stock.length;
+    const n = g().rules === 'block' || S.phase === 'deal' ? 0 : g().stock.length;
     $('stock').textContent = n || '';
     $('stock').hidden = !n;
     $('stock').setAttribute('aria-label', fill(T.pile, { n }));
@@ -97,8 +97,8 @@
     const line = (cells, tagName = 'td', won = -1) => {
       const tr = document.createElement('tr');
       tr.append(...cells.map((text, i) => {
-        const el = document.createElement(tagName);
-        if (tagName === 'th') el.scope = 'col';
+        const el = document.createElement(text === '' ? 'td' : tagName);
+        if (el.tagName === 'TH') el.scope = 'col';
         if (i === won + 1 && won >= 0) el.className = 'is-won';
         el.textContent = text;
         return el;
@@ -111,7 +111,7 @@
     const head = document.createElement('thead');
     head.append(line([''].concat(players.map(seatName)), 'th'));
     const body = document.createElement('tbody');
-    S.m.rounds.forEach((r, i) => body.append(line([fill(T.round_n, { n: i + 1 })].concat(players.map((p) => (p === r.winner ? `+${r.points}` : '\u2013'))), 'td', r.winner)));
+    S.m.rounds.forEach((r, i) => body.append(line([String(i + 1)].concat(players.map((p) => (p === r.winner ? `+${r.points}` : '\u2013'))), 'td', r.winner)));
     const foot = document.createElement('tfoot');
     foot.append(line([T.total].concat(S.m.score)));
     el.append(caption, head, body, foot);
@@ -278,6 +278,11 @@
     cover(p);
   }
 
+  function offer(one) {
+    pills([one]);
+    table.onlayout();
+  }
+
   function mine() {
     const id = S.run;
     const list = M.moves(g());
@@ -294,7 +299,7 @@
     }
     if (M.canDraw(g())) {
       note(T.none_fits);
-      pills([[T.draw, draw, true]]);
+      offer([T.draw, draw, true]);
       return;
     }
     S.phase = 'stuck';
@@ -400,7 +405,7 @@
     quiet();
     const see = () => {
       dismiss();
-      pills([main]);
+      offer(main);
       drawChrome();
     };
     card({
@@ -557,8 +562,8 @@
     $('seats').style.setProperty('--seat', `${seatH}px`);
     at('stock', table.pile.x + 20, table.pile.y);
     at('note', wide ? hand.x + hand.w / 2 : table.w / 2, wide ? hand.y - 16 : rail.y + rail.h / 2);
-    if (wide) at('pills', rail.x + 86, rail.y + rail.h / 2);
-    else at('pills', table.w - 58, rail.y + rail.h / 2);
+    const w = $('pills').offsetWidth / 2;
+    at('pills', wide ? table.pile.x + 48 + w : table.w - 10 - w, rail.y + rail.h / 2);
     if (S.phase === 'move') drawHits();
   };
 

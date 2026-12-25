@@ -1084,12 +1084,14 @@ function runApp(MentriaEngine, Tiers) {
     }
     for (const r of sources) {
       const line = document.createElement('div');
-      const a = document.createElement('a');
-      a.href = r.url; a.target = '_blank'; a.rel = 'noopener nofollow';
-      let host = r.url;
-      try { host = new URL(r.url).hostname.replace(/^www\./, ''); } catch (_) {}
-      a.textContent = host + ' — ' + (r.title || r.url);
-      line.appendChild(a);
+      let site = null;
+      try { site = new URL(r.url); } catch (_) {}
+      if (site && /^https?:$/.test(site.protocol)) {
+        const a = document.createElement('a');
+        a.href = site.href; a.target = '_blank'; a.rel = 'noopener nofollow';
+        a.textContent = site.hostname.replace(/^www\./, '') + ' — ' + (r.title || r.url);
+        line.appendChild(a);
+      } else line.textContent = r.title || String(r.url);
       box.appendChild(line);
     }
     if (errored) {

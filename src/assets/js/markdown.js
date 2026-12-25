@@ -37,10 +37,9 @@
 
     /* fenced code blocks first — content stashed pre-escape */
     const codeBlocks = [];
-    s = s.replace(/```([a-zA-Z0-9_+-]*)\n?([\s\S]*?)```/g, function (_m, lang, body) {
+    s = s.replace(/```[a-zA-Z0-9_+-]*\n?([\s\S]*?)```/g, function (_m, body) {
       const idx = codeBlocks.length;
-      const cls = lang ? ' class="md-lang-' + escapeHtml(lang) + '"' : '';
-      codeBlocks.push('<pre><code' + cls + '>' + escapeHtml(body.replace(/\n$/, '')) + '</code></pre>');
+      codeBlocks.push('<pre><code>' + escapeHtml(body.replace(/\n$/, '')) + '</code></pre>');
       return ' CB' + idx + ' ';
     });
 
@@ -99,14 +98,13 @@
   const SANITIZE_ALLOWED = {
     __proto__: null,
     A: ['href', 'title'], P: [], BR: [], HR: [], EM: [], STRONG: [], B: [], I: [],
-    DEL: [], INS: [], SUB: [], SUP: [], CODE: ['class'], PRE: [], BLOCKQUOTE: [],
+    DEL: [], INS: [], SUB: [], SUP: [], CODE: [], PRE: [], BLOCKQUOTE: [],
     UL: [], OL: ['start'], LI: [], H1: [], H2: [], H3: [], H4: [], H5: [], H6: [],
     TABLE: [], THEAD: [], TBODY: [], TR: [], TH: ['align'], TD: ['align'],
-    IMG: ['src', 'alt', 'title'], SPAN: [], INPUT: ['checked', 'disabled', 'type']
+    IMG: ['src', 'alt', 'title'], INPUT: ['checked', 'disabled', 'type']
   };
 
   const DROP_WITH_CONTENT = { __proto__: null, SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEMPLATE: 1 };
-  const CODE_CLASS = /^(?:language|md-lang)-[A-Za-z0-9_+#.-]{1,40}$/;
 
   function safeUrl(value, isImg) {
     const u = String(value).replace(/[\u0000-\u0020\u0085\u00a0\u1680\u2000-\u200f\u2028\u2029\u202f\u205f\u2060\u3000\ufeff]+/g, '').toLowerCase();
@@ -123,7 +121,7 @@
 
   let read = null;
 
-  function copyAllowed(from, to, doc) {
+  function copyAllowed(from, to, doc, pictures) {
     for (const node of Array.from(read.childNodes(from))) {
       const type = read.nodeType(node);
       if (type === 3) { to.appendChild(doc.createTextNode(node.data)); continue; }
@@ -131,9 +129,10 @@
       const tag = read.tagName(node);
       const allow = SANITIZE_ALLOWED[tag];
       if (!allow) {
-        if (!DROP_WITH_CONTENT[tag]) copyAllowed(node, to, doc);
+        if (!DROP_WITH_CONTENT[tag]) copyAllowed(node, to, doc, pictures);
         continue;
       }
+      if (tag === 'IMG' && !pictures) continue;
       if (tag === 'INPUT' && !((read.getAttribute(node, 'type') || '').toLowerCase() === 'checkbox' && read.getAttribute(node, 'disabled') !== null)) continue;
       const copy = doc.createElement(tag);
       for (const name of allow) {
@@ -141,10 +140,9 @@
         if (value === null) continue;
         if (name === 'type') value = 'checkbox';
         if ((name === 'href' || name === 'src') && !safeUrl(value, tag === 'IMG')) continue;
-        if (name === 'class' && !CODE_CLASS.test(value)) continue;
         copy.setAttribute(name, value);
       }
-      copyAllowed(node, copy, doc);
+      copyAllowed(node, copy, doc, pictures);
       to.appendChild(copy);
     }
   }
@@ -164,7 +162,7 @@
     });
   }
 
-  function sanitizeHtml(html) {
+  function sanitizeHtml(html, pictures) {
     if (!html) return '';
     if (typeof document === 'undefined') return String(html).replace(/<[^>]*>/g, '');
     if (!read) read = {
@@ -177,7 +175,7 @@
     tpl.innerHTML = String(html);
     const doc = tpl.content.ownerDocument;
     const clean = doc.createElement('div');
-    copyAllowed(tpl.content, clean, doc);
+    copyAllowed(tpl.content, clean, doc, pictures);
     labelTasks(clean);
     return clean.innerHTML;
   }
@@ -188,7 +186,7 @@
     const on = (name) => !!opts && opts[name] === true;
     const mode = { html: on('html'), basicTags: on('basicTags'), lineBreaks: on('lineBreaks') };
     try {
-      return sanitizeHtml(render(src, mode));
+      return sanitizeHtml(render(src, mode), !mode.lineBreaks);
     } catch (_) {
       return '<p>' + escapeHtml(src).replace(/\n/g, '<br>') + '</p>';
     }

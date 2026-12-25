@@ -133,7 +133,7 @@ Ele mostra a estrutura e todos os problemas que encontra, em um pacote avulso ou
 
 ## Limites
 
-Um pacote pode ter no máximo 25 MB em JSON. As imagens (`cover` e a `image` de cada cartão) só carregam de mentria.ai, `cdn.mentria.ai`, `mentria-ai.github.io` ou de uma URI de dados; a política de segurança bloqueia imagens de qualquer outro servidor, inclusive Hugging Face, então incorpore arquivos WebP pequenos como URIs de dados. Uma `cover` em URI de dados pode ser PNG, JPEG, GIF, WebP ou AVIF e ter até 512 KB como texto; um link de capa pode ter até 4.096 caracteres. Os ids de pacote, curso, seção e cartão devem seguir `[A-Za-z0-9][A-Za-z0-9._-]{0,99}`: letras, dígitos, pontos, hifens e sublinhados, começando com letra ou dígito, com no máximo 100 caracteres.
+Um pacote pode ter no máximo 25 MB em JSON. As imagens (`cover` e a `image` de cada cartão) só carregam de mentria.ai, `cdn.mentria.ai`, `mentria-ai.github.io` ou de uma URI de dados; a política de segurança bloqueia imagens de qualquer outro servidor, inclusive Hugging Face, então incorpore arquivos WebP pequenos como URIs de dados. Uma URI de dados pode ser PNG, JPEG, GIF, WebP ou AVIF, e a de `cover` pode ter até 512 KB como texto; um link de imagem pode ter até 4.096 caracteres. Os ids de pacote, curso, seção e cartão devem seguir `[A-Za-z0-9][A-Za-z0-9._-]{0,99}`: letras, dígitos, pontos, hifens e sublinhados, começando com letra ou dígito, com no máximo 100 caracteres.
 
 ## Compartilhar
 

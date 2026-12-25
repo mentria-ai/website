@@ -217,5 +217,5 @@
     steps: [{ roll: 6, t: 1 }, { roll: 5, t: 0 }, { roll: 3, t: 2 }]
   };
 
-  window.LudoModel = { TRACK, LANE, SLOTS, YARD, REST, WEDGE, SAFE, STARTS, SEATS, HOME, spot, point, isSafe, create, seated, current, goal, homeCount, begun, moves, choices, apply, history, rebase, pick, standing, step, encodeSave, decodeSave, REPLAY };
+  window.LudoModel = { TRACK, LANE, SLOTS, YARD, REST, WEDGE, SAFE, STARTS, SEATS, HOME, LAST, spot, point, isSafe, create, seated, current, goal, homeCount, begun, moves, choices, apply, history, rebase, pick, standing, step, encodeSave, decodeSave, REPLAY };
 })();

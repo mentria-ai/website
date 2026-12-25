@@ -7,7 +7,7 @@
   "calculator": ["unit-converter", "world-clock", "invoice", "ext:finance"],
   "unit-converter": ["calculator", "ruler", "world-clock", "speedometer"],
   "world-clock": ["countdown-timer", "unit-converter", "ext:pomodoro-timer", "calculator"],
-  "quick-notes": ["markdown-pdf", "countdown-timer", "pdf", "ai-chat"],
+  "quick-notes": ["character-counter", "markdown-pdf", "pdf", "ai-chat"],
   "character-counter": ["quick-notes", "markdown-pdf", "pdf", "json-formatter"],
   "base64-codec": ["json-formatter", "qr-scanner", "password-generator", "color-picker"],
   "json-formatter": ["base64-codec", "markdown-pdf", "files", "extensions"],

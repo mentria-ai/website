@@ -389,8 +389,8 @@
   function start() {
     if (running()) storeBest();
     else readBest();
+    if (!filming && !newer) saved.claim();
     reset(phase === 'idle' ? game : new Game());
-    forget();
     deal('');
     phase = 'busy';
     canvas.focus({ preventScroll: true });

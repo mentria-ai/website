@@ -356,6 +356,13 @@
     "fr": "sonomètre, mesure du bruit, bruit, volume, niveau sonore, db, décibels, mesurer le bruit",
     "ja": "騒音計, 騒音測定, 音量, デシベル, うるさい, 音の大きさ, dB, 騒音を測る"
   },
+  "hearing-test": {
+    "en": "hearing test, how old are my ears, ear age, high frequency, high pitch, hertz, hz, tone, headphones, sound test",
+    "es": "test auditivo, prueba de audición, edad del oído, frecuencias, agudos, hercios, hz, tono, auriculares",
+    "pt-BR": "teste de audição, idade do ouvido, teste auditivo, frequência, agudos, hertz, hz, tom, fones",
+    "fr": "test auditif, test d'audition, âge des oreilles, fréquence, aigus, hertz, hz, son, casque",
+    "ja": "モスキート音, 耳年齢, 年齢チェック, 聴力, 高い音, 高周波, 周波数, ヘルツ, Hz, イヤホン"
+  },
   "compass": {
     "en": "north, direction, heading, bearing, navigation, azimuth",
     "es": "norte, dirección, rumbo, orientación, navegación, acimut",

@@ -1,0 +1,405 @@
+---
+layout: base.njk
+pagination:
+  data: locales
+  size: 1
+  alias: locale
+permalink: "{{ locale.pathPrefix }}/tools/hearing-test/index.html"
+eleventyComputed:
+  lang: "{{ locale.code }}"
+  title: "{{ 'tools.hearing-test.title' | t }}"
+  seoTitle: "{{ 'tools.hearing-test.seo_title' | t }}"
+  description: "{{ 'tools.hearing-test.lede' | t }}"
+  seoDescription: "{{ 'tools.hearing-test.seo_description' | t }}"
+localeReload: true
+relatedInFrame: true
+---
+<section class="hero" style="padding-top:1rem;">
+  <p class="eyebrow eyebrow--crumbs"><a class="eyebrow__link" href="{{ locale.pathPrefix }}/" aria-label="{{ 'nav.home' | t }}">~</a><span class="eyebrow__sep">/</span><a class="eyebrow__link" href="{{ locale.pathPrefix }}/tools/">tools</a><span class="eyebrow__sep">/</span><span class="eyebrow__current">hearing-test</span></p>
+  <h1>{{ "tools.hearing-test.title" | t }}</h1>
+  <p>{{ "tools.hearing-test.lede" | t }}</p>
+  {% include "tldr.njk" %}
+</section>
+
+{% include "terminal-frame-open.njk" %}
+<section class="ht" id="ht" data-screen="start">
+  <p class="ht__sr" id="ht-live" role="status" aria-live="polite"></p>
+
+  <div class="ht__screen" id="ht-start">
+    <h2 class="ht__title" tabindex="-1">{{ "tool.hearing-test.start_title" | t }}</h2>
+    <p class="ht__body">{{ "tool.hearing-test.start_body" | t }}</p>
+    <p class="ht__fun">{{ "tool.hearing-test.fun_line" | t }}</p>
+    <fieldset class="ht__on">
+      <legend>{{ "tool.hearing-test.on_label" | t }}</legend>
+      <label class="ht__chip"><input type="radio" name="ht-on" value="headphones"><span>{{ "tool.hearing-test.on_headphones" | t }}</span></label>
+      <label class="ht__chip"><input type="radio" name="ht-on" value="speaker"><span>{{ "tool.hearing-test.on_speaker" | t }}</span></label>
+      <p class="ht__hint">{{ "tool.hearing-test.on_hint" | t }}</p>
+    </fieldset>
+    <button type="button" class="m-btn m-btn--primary m-btn--pill ht__main" id="ht-go-volume">{{ "tool.hearing-test.btn_volume" | t }}</button>
+    <button type="button" class="ht__link" id="ht-go-room">{{ "tool.hearing-test.btn_room" | t }}</button>
+  </div>
+
+  <div class="ht__screen" id="ht-volume" hidden>
+    <h2 class="ht__title" tabindex="-1">{{ "tool.hearing-test.vol_title" | t }}</h2>
+    <p class="ht__note" id="ht-vol-note" role="alert" hidden></p>
+    <ol class="ht__steps">
+      <li>{{ "tool.hearing-test.vol_1" | t }}</li>
+      <li>{{ "tool.hearing-test.vol_2" | t }}</li>
+      <li>{{ "tool.hearing-test.vol_3" | t }}</li>
+    </ol>
+    <button type="button" class="m-btn m-btn--primary m-btn--pill ht__main" id="ht-tone" aria-pressed="false"><span id="ht-tone-label">{{ "tool.hearing-test.btn_play" | t }}</span></button>
+    <button type="button" class="m-btn m-btn--ghost m-btn--pill ht__main" id="ht-vol-ok" disabled>{{ "tool.hearing-test.btn_vol_ok" | t }}</button>
+    <button type="button" class="ht__link" id="ht-vol-back">{{ "tool.hearing-test.btn_back" | t }}</button>
+  </div>
+
+  <div class="ht__screen ht__screen--test" id="ht-test" data-phase="idle" hidden>
+    <div class="ht__top">
+      <h2 class="ht__progress" id="ht-progress" tabindex="-1"></h2>
+      <button type="button" class="ht__link ht__link--stop" id="ht-stop">{{ "tool.hearing-test.btn_stop" | t }}</button>
+    </div>
+    <div class="ht__boxes" role="group" aria-labelledby="ht-ask">
+      <button type="button" class="ht__box" data-box="0" aria-disabled="true"><span aria-hidden="true">1</span></button>
+      <button type="button" class="ht__box" data-box="1" aria-disabled="true"><span aria-hidden="true">2</span></button>
+      <button type="button" class="ht__box" data-box="2" aria-disabled="true"><span aria-hidden="true">3</span></button>
+    </div>
+    <div class="ht__say">
+      <p class="ht__ask" id="ht-ask"></p>
+      <p class="ht__hint" id="ht-tip"></p>
+    </div>
+    <div class="ht__acts" id="ht-acts-ask">
+      <button type="button" class="m-btn m-btn--ghost m-btn--pill" id="ht-none" aria-disabled="true">{{ "tool.hearing-test.btn_none" | t }}</button>
+      <button type="button" class="m-btn m-btn--ghost m-btn--pill" id="ht-again" aria-disabled="true">{{ "tool.hearing-test.btn_again" | t }}</button>
+    </div>
+    <div class="ht__acts" id="ht-acts-told" hidden>
+      <button type="button" class="m-btn m-btn--primary m-btn--pill" id="ht-next">{{ "tool.hearing-test.btn_next" | t }}</button>
+      <button type="button" class="m-btn m-btn--ghost m-btn--pill" id="ht-revolume">{{ "tool.hearing-test.btn_volume" | t }}</button>
+    </div>
+    <div class="ht__acts" id="ht-acts-paused" hidden>
+      <button type="button" class="m-btn m-btn--primary m-btn--pill" id="ht-resume">{{ "tool.hearing-test.btn_next" | t }}</button>
+      <button type="button" class="m-btn m-btn--ghost m-btn--pill" id="ht-over">{{ "tool.hearing-test.btn_over" | t }}</button>
+    </div>
+  </div>
+
+  <div class="ht__screen" id="ht-result" hidden>
+    <div class="ht__got" id="ht-got">
+      <h2 class="ht__title ht__title--quiet" tabindex="-1">{{ "tool.hearing-test.res_label" | t }}</h2>
+      <p class="ht__hz" id="ht-hz"></p>
+      <div class="ht__bar" id="ht-bar" role="img">
+        <div class="ht__rail"><div class="ht__fill"></div></div>
+        <div class="ht__carry"><div class="ht__dot"></div></div>
+        <div class="ht__ends" aria-hidden="true"><span id="ht-low"></span><span id="ht-high"></span></div>
+      </div>
+      <p class="ht__age" id="ht-age"></p>
+      <p class="ht__body">{{ "tool.hearing-test.rough" | t }}</p>
+      <p class="ht__hint" id="ht-extra"></p>
+      <label class="ht__check"><input type="checkbox" id="ht-age-on"><span>{{ "tool.hearing-test.add_age" | t }}</span></label>
+    </div>
+    <div class="ht__got" id="ht-nothing" hidden>
+      <h2 class="ht__title" tabindex="-1">{{ "tool.hearing-test.none_title" | t }}</h2>
+      <p class="ht__body">{{ "tool.hearing-test.none_body" | t }}</p>
+    </div>
+    <div class="ht__acts">
+      <button type="button" class="m-btn m-btn--primary m-btn--pill" id="ht-share">{{ "tool.hearing-test.btn_share" | t }}</button>
+      <button type="button" class="m-btn m-btn--ghost m-btn--pill" id="ht-retry">{{ "tool.hearing-test.btn_retry" | t }}</button>
+    </div>
+    <p class="ht__hint" id="ht-shared" role="status"></p>
+    <button type="button" class="ht__link" id="ht-res-room">{{ "tool.hearing-test.btn_room" | t }}</button>
+  </div>
+
+  <div class="ht__screen" id="ht-room" hidden>
+    <h2 class="ht__title" tabindex="-1">{{ "tool.hearing-test.btn_room" | t }}</h2>
+    <p class="ht__body">{{ "tool.hearing-test.room_body" | t }}</p>
+    <p class="ht__note" id="ht-room-note" role="alert" hidden></p>
+    <div class="ht__pitches" id="ht-pitches"></div>
+    <p class="ht__hint" id="ht-room-cut" hidden>{{ "tool.hearing-test.top_cut" | t }}</p>
+    <p class="ht__hint">{{ "tool.hearing-test.room_note" | t }}</p>
+    <button type="button" class="m-btn m-btn--ghost m-btn--pill" id="ht-room-back">{{ "tool.hearing-test.btn_back" | t }}</button>
+  </div>
+
+  <div class="ht__text">
+    <section>
+      <h2>{{ "tool.hearing-test.how_title" | t }}</h2>
+      <p>{{ "tool.hearing-test.how_1" | t }}</p>
+      <p>{{ "tool.hearing-test.how_2" | t }}</p>
+      <p>{{ "tool.hearing-test.how_3" | t }}</p>
+    </section>
+    <section>
+      <h2>{{ "tool.hearing-test.device_title" | t }}</h2>
+      <p>{{ "tool.hearing-test.device_1" | t }}</p>
+    </section>
+    <section>
+      <h2>{{ "tool.hearing-test.med_title" | t }}</h2>
+      <p>{{ "tool.hearing-test.med_1" | t }}</p>
+    </section>
+    <section>
+      <h2>{{ "tool.hearing-test.age_title" | t }}</h2>
+      <p>{{ "tool.hearing-test.age_1" | t }}</p>
+      <ul>
+        <li>{{ "tool.hearing-test.age_14" | t }}</li>
+        <li>{{ "tool.hearing-test.age_16" | t }}</li>
+        <li>{{ "tool.hearing-test.age_18" | t }}</li>
+      </ul>
+      <p>{{ "tool.hearing-test.age_2" | t }}</p>
+      <h3>{{ "tool.hearing-test.sources" | t }}</h3>
+      <ul class="ht__sources" lang="en">
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8394048/" rel="noopener">Wang et al., 2021, Journal of Otolaryngology – Head &amp; Neck Surgery</a></li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9244329/" rel="noopener">Škerková et al., 2022, European Archives of Oto-Rhino-Laryngology</a></li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3606020/" rel="noopener">Lee et al., 2012, Ear and Hearing</a></li>
+      </ul>
+    </section>
+    <section>
+      <h2>{{ "tool.hearing-test.faq_title" | t }}</h2>
+      <h3>{{ "tool.hearing-test.q_phones" | t }}</h3>
+      <p>{{ "tool.hearing-test.a_phones" | t }}</p>
+      <h3>{{ "tool.hearing-test.q_child" | t }}</h3>
+      <p>{{ "tool.hearing-test.a_child" | t }}</p>
+      <h3>{{ "tool.hearing-test.q_train" | t }}</h3>
+      <p>{{ "tool.hearing-test.a_train" | t }}</p>
+      <h3>{{ "tool.hearing-test.q_loud" | t }}</h3>
+      <p>{{ "tool.hearing-test.a_loud" | t }}</p>
+    </section>
+    <p>{{ "tool.hearing-test.privacy" | t }}</p>
+  </div>
+</section>
+{% include "terminal-frame-close.njk" %}
+{% include "tool-schema.njk" %}
+
+<script>
+window.HEARING_I18N = {
+  {%- for key in ["btn_play", "btn_quiet", "vol_changed", "err_suspended", "err_unsupported", "err_low", "practice_of", "question_of", "box", "box_playing", "listen", "ask", "practice_hint", "silent_hint", "right", "wrong", "wrong_hint", "paused", "paused_hidden", "paused_system", "hz", "age_any", "age_50", "age_40", "age_30", "used_headphones", "used_speaker", "top_all", "top_cut", "compare", "bar_aria", "share_saved", "share_error", "card_caption", "card_subtitle", "card_tag", "share_text", "room_playing"] %}
+  {{ key }}: {{ (("tool.hearing-test." + key) | t) | dump | safe }}{% if not loop.last %},{% endif %}
+  {%- endfor %}
+};
+</script>
+<script src="/assets/js/share-card.js?v={{ buildHash }}"></script>
+<script src="/assets/js/mentria-audio.js?v={{ buildHash }}"></script>
+<script src="/assets/js/hearing-test-model.js?v={{ buildHash }}"></script>
+<script src="/assets/js/hearing-test-app.js?v={{ buildHash }}"></script>
+
+<style>
+.ht {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: var(--space-3) 0 var(--space-5);
+  font-family: var(--font-body);
+}
+.ht [hidden] { display: none; }
+.ht__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.ht__screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  text-align: center;
+}
+.ht__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.3;
+  color: var(--term-fg-strong);
+  text-wrap: balance;
+}
+.ht__title:focus, .ht__progress:focus { outline: none; }
+.ht__title--quiet {
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--term-muted);
+}
+.ht__body, .ht__hint, .ht__fun, .ht__note, .ht__age, .ht__ask { margin: 0; text-wrap: pretty; }
+.ht__body {
+  max-width: 44ch;
+  font-size: var(--text-base);
+  line-height: 1.55;
+  color: var(--term-fg);
+}
+.ht__hint {
+  max-width: 48ch;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--term-muted);
+}
+.ht__fun { font-size: var(--text-sm); color: var(--syn-amber); }
+.ht__note {
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--syn-amber) 45%, transparent);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--syn-amber);
+}
+.ht__on {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.ht__on legend {
+  width: 100%;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--term-muted);
+}
+.ht__on .ht__hint { margin-top: var(--space-1); }
+.ht__chip { position: relative; cursor: pointer; }
+.ht__chip input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.ht__chip span {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid var(--term-border-strong);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  color: var(--term-fg);
+}
+.ht__chip input:checked + span { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.ht__chip input:focus-visible + span { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
+.ht__main { min-height: 48px; min-width: min(260px, 100%); }
+.ht__link {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-sm);
+  color: var(--syn-cyan);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.ht__steps {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  text-align: start;
+}
+.ht__steps li {
+  display: grid;
+  grid-template-columns: 1.9rem 1fr;
+  gap: var(--space-3);
+  align-items: baseline;
+  counter-increment: step;
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--term-fg);
+}
+.ht__steps li::before {
+  content: counter(step);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  text-align: center;
+  color: var(--accent);
+}
+.ht__top { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.ht__progress {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--term-muted);
+}
+.ht__link--stop { margin-inline-end: calc(-1 * var(--space-3)); }
+.ht__boxes { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); width: 100%; }
+.ht__box {
+  height: clamp(96px, 24vh, 168px);
+  padding: 0;
+  border: 1px solid var(--term-border-strong);
+  border-radius: var(--radius-xl);
+  background: var(--term-surface-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xl);
+  color: var(--term-muted);
+  cursor: default;
+  transition: background-color 90ms linear, border-color 90ms linear, color 90ms linear;
+  -webkit-tap-highlight-color: transparent;
+}
+.ht__screen--test[data-phase="choose"] .ht__box { border-color: color-mix(in srgb, var(--accent) 55%, transparent); color: var(--term-fg-strong); cursor: pointer; }
+.ht__screen--test[data-phase="choose"] .ht__box:active { background: var(--term-surface-3); }
+.ht__box.is-on { background: var(--accent); border-color: var(--accent); color: var(--term-bg); }
+.ht__box.is-picked { border-color: var(--term-fg-strong); color: var(--term-fg-strong); }
+.ht__box.is-right { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); }
+@media (hover: hover) { .ht__screen--test[data-phase="choose"] .ht__box:hover { background: var(--term-surface-3); } }
+.ht__say { display: grid; gap: var(--space-1); justify-items: center; align-content: start; min-height: 4.8rem; }
+.ht__ask { font-size: var(--text-md); line-height: 1.4; color: var(--term-fg-strong); }
+.ht__acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+.ht__acts .m-btn { min-height: 48px; }
+.ht__acts .m-btn[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+.ht__got { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); width: 100%; }
+.ht__hz {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(2.4rem, 12vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.ht__bar { --at: 0; position: relative; width: 100%; margin: var(--space-1) 0; }
+.ht__rail { height: 8px; border-radius: var(--radius-pill); background: var(--term-surface-3); overflow: hidden; }
+.ht__fill { height: 100%; background: var(--accent); transform: scaleX(var(--at)); transform-origin: 0 50%; transition: transform 400ms cubic-bezier(0.22, 0.8, 0.3, 1); }
+.ht__carry { position: absolute; inset: 0 0 auto; height: 8px; transform: translateX(calc(var(--at) * 100%)); transition: transform 400ms cubic-bezier(0.22, 0.8, 0.3, 1); pointer-events: none; }
+.ht__dot { width: 18px; height: 18px; margin: -5px 0 0 -9px; border: 3px solid var(--term-bg); border-radius: 50%; background: var(--accent); }
+.ht__ends { display: flex; justify-content: space-between; margin-top: var(--space-3); font-family: var(--font-mono); font-size: var(--text-xs); color: var(--term-muted); }
+.ht__age { font-size: var(--text-md); line-height: 1.4; color: var(--term-fg-strong); }
+.ht__check { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; font-size: var(--text-sm); color: var(--term-muted); cursor: pointer; }
+.ht__check input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); }
+.ht__pitches { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.2rem, 1fr)); gap: var(--space-2); width: 100%; }
+.ht__pitch {
+  min-height: 52px;
+  border: 1px solid var(--term-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--term-surface-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--term-fg);
+  cursor: pointer;
+  transition: background-color 90ms linear, color 90ms linear;
+}
+.ht__pitch.is-on { background: var(--accent); border-color: var(--accent); color: var(--term-bg); }
+.ht__pitch:disabled { opacity: 0.4; cursor: default; }
+.ht__text {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-7);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--term-border);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  color: var(--term-muted);
+}
+.ht__text h2 { margin: 0 0 var(--space-2); font-size: var(--text-md); color: var(--term-fg-strong); }
+.ht__text h3 { margin: var(--space-3) 0 var(--space-1); font-size: var(--text-base); color: var(--term-fg); }
+.ht__text p { margin: 0 0 var(--space-2); text-wrap: pretty; }
+.ht__text ul { display: grid; gap: var(--space-1); margin: 0 0 var(--space-2); padding-inline-start: 1.2rem; }
+.ht__sources { font-size: var(--text-sm); }
+.ht__sources a { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-height: 480px) and (orientation: landscape) {
+  .ht { padding-top: 0; }
+  .ht__screen { gap: var(--space-2); }
+  .ht__box { height: 96px; }
+  .ht__say { min-height: 3.4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ht__fill, .ht__carry, .ht__box, .ht__pitch { transition: none; }
+}
+</style>

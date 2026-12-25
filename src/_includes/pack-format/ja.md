@@ -133,7 +133,7 @@ node scripts/pack-check.mjs my-pack.mentria.json
 
 ## 制限
 
-パックは JSON で25 MB までです。画像（`cover` とカードの `image`）は、mentria.ai、`cdn.mentria.ai`、`mentria-ai.github.io`、データ URI からだけ読み込まれます。Hugging Face を含むほかのホストの画像はセキュリティポリシーがブロックするので、小さな WebP ファイルをデータ URI として埋め込んでください。データ URI の `cover` は PNG、JPEG、GIF、WebP、AVIF のいずれかで、テキストとして512 KB まで。表紙のリンクは4,096文字までです。パック、コース、セクション、カードの id は `[A-Za-z0-9][A-Za-z0-9._-]{0,99}` に合う必要があります。つまり、英数字、ドット、ハイフン、アンダースコアで、先頭は英字か数字、100文字までです。
+パックは JSON で25 MB までです。画像（`cover` とカードの `image`）は、mentria.ai、`cdn.mentria.ai`、`mentria-ai.github.io`、データ URI からだけ読み込まれます。Hugging Face を含むほかのホストの画像はセキュリティポリシーがブロックするので、小さな WebP ファイルをデータ URI として埋め込んでください。データ URI は PNG、JPEG、GIF、WebP、AVIF のいずれかで、`cover` の場合はテキストとして512 KB まで。画像のリンクは4,096文字までです。パック、コース、セクション、カードの id は `[A-Za-z0-9][A-Za-z0-9._-]{0,99}` に合う必要があります。つまり、英数字、ドット、ハイフン、アンダースコアで、先頭は英字か数字、100文字までです。
 
 ## 共有
 

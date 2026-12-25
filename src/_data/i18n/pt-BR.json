@@ -2862,6 +2862,7 @@
       "btn_vol_ok": "Está suave e claro",
       "vol_changed": "A saída de som mudou, então ajuste o volume de novo.",
       "vol_system": "O som foi interrompido, então ajuste o volume de novo.",
+      "vol_away": "Você ficou um tempo fora, então ajuste o volume de novo.",
       "vol_over": "O teste recomeça.",
       "err_suspended": "O navegador está segurando o som. Toque para continuar.",
       "err_unsupported": "Este navegador não consegue tocar os tons. Tente a versão mais recente do Chrome, Edge, Firefox ou Safari.",

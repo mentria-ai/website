@@ -2862,6 +2862,7 @@
       "btn_vol_ok": "C’est doux et clair",
       "vol_changed": "Votre sortie audio a changé, réglez de nouveau le volume.",
       "vol_system": "Le son a été interrompu, réglez de nouveau le volume.",
+      "vol_away": "Après cette pause, réglez de nouveau le volume.",
       "vol_over": "Le test recommence.",
       "err_suspended": "Le navigateur retient le son. Touchez pour reprendre.",
       "err_unsupported": "Ce navigateur ne peut pas jouer les sons. Essayez la dernière version de Chrome, Edge, Firefox ou Safari.",

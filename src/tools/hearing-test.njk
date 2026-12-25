@@ -169,7 +169,7 @@ clearView: true
 
 <script>
 window.HEARING_I18N = {
-  {%- for key in ["btn_play", "btn_quiet", "vol_changed", "vol_system", "vol_over", "plug_hint", "err_suspended", "err_unsupported", "err_low", "practice_of", "question_of", "box", "box_playing", "listen", "ask", "practice_hint", "silent_hint", "right", "wrong", "wrong_hint", "paused", "paused_hidden", "hz", "age_any", "age_50", "age_40", "age_30", "used_headphones", "used_speaker", "top_all", "top_cut", "compare", "bar_aria", "share_saved", "share_error", "card_caption", "card_subtitle", "card_tag", "share_text", "room_playing"] %}
+  {%- for key in ["btn_play", "btn_quiet", "vol_changed", "vol_system", "vol_away", "vol_over", "plug_hint", "err_suspended", "err_unsupported", "err_low", "practice_of", "question_of", "box", "box_playing", "listen", "ask", "practice_hint", "silent_hint", "right", "wrong", "wrong_hint", "paused", "paused_hidden", "hz", "age_any", "age_50", "age_40", "age_30", "used_headphones", "used_speaker", "top_all", "top_cut", "compare", "bar_aria", "share_saved", "share_error", "card_caption", "card_subtitle", "card_tag", "share_text", "room_playing"] %}
   {{ key }}: {{ (("tool.hearing-test." + key) | t) | dump | safe }}{% if not loop.last %},{% endif %}
   {%- endfor %}
 };

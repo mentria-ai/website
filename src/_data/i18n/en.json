@@ -2862,6 +2862,7 @@
       "btn_vol_ok": "It's soft and clear",
       "vol_changed": "Your sound output changed, so please set the volume again.",
       "vol_system": "The sound was interrupted, so please set the volume again.",
+      "vol_away": "You were away for a while, so please set the volume again.",
       "vol_over": "The test starts over.",
       "err_suspended": "The browser is holding the sound back. Tap to resume.",
       "err_unsupported": "This browser can't play the tones. Try the latest Chrome, Edge, Firefox or Safari.",

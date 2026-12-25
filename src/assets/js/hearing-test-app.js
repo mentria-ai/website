@@ -11,6 +11,7 @@
   const NEXT_MS = 500;
   const RIGHT_MS = 1100;
   const SAY_MS = 300;
+  const AWAY_MS = 60000;
   const LANG = document.documentElement.lang || 'en';
   const DIALOGS = '[aria-modal="true"], .m-modal:not([hidden]), .m-wmenu:not([hidden]), .m-palette:not([hidden]), .hero--peek';
 
@@ -22,7 +23,7 @@
 
   const S = {
     screen: 'start', goal: 'test', from: 'start',
-    on: null, set: false, why: '', warmed: false, tuning: false,
+    on: null, set: false, why: '', left: 0, warmed: false, tuning: false,
     t: null, q: null, phase: 'idle', replayed: false, run: 0, timer: 0,
     got: null, pitch: 0
   };
@@ -84,11 +85,11 @@
 
   const joined = (list) => list.filter(Boolean).join(LANG === 'ja' ? '' : ' ');
 
-  function toVolume(goal, from) {
-    const lost = goal === 'test' && S.t && S.t.answers.length > 0;
+  function toVolume(goal, from, { keep = false } = {}) {
+    const lost = goal === 'test' && !keep && S.t && S.t.answers.length > 0;
     S.goal = goal;
     S.from = from;
-    S.t = null;
+    if (!keep) S.t = null;
     S.set = false;
     $('ht-vol-ok').disabled = true;
     note($('ht-vol-note'), joined([S.why && T[`vol_${S.why}`], lost ? T.vol_over : '']));
@@ -129,7 +130,7 @@
     S.set = true;
     S.why = '';
     if (S.goal === 'room') go('room');
-    else begin();
+    else if (S.t) { go('test'); resume(); } else begin();
   }
 
   function seed() {
@@ -428,6 +429,7 @@
   }
 
   async function ring(hz) {
+    if (!S.set) { toVolume('room', S.from); return; }
     const same = S.pitch === hz;
     halt();
     S.pitch = 0;
@@ -460,6 +462,24 @@
 
   function back() {
     if (S.from === 'result' && S.got) { paintResult(false); go('result'); } else go('start');
+  }
+
+  const onward = (fn) => { if (S.set) fn(); else toVolume('test', 'start', { keep: true }); };
+
+  function leaving() {
+    if (!S.left) S.left = Date.now();
+  }
+
+  function returned() {
+    const long = S.left && Date.now() - S.left > AWAY_MS;
+    S.left = 0;
+    if (!long) return;
+    if (S.set) S.why = 'away';
+    S.set = false;
+    if (S.screen === 'volume') {
+      $('ht-vol-ok').disabled = true;
+      paintVolume();
+    }
   }
 
   function cut({ reason }) {
@@ -526,8 +546,8 @@
     else if (name === 'x') replay();
     else if (name === 'start' && S.phase !== 'paused') { if (!hush()) pause(T.paused); }
     else if (name === 'a' || name === 'start') {
-      if (S.phase === 'paused') resume();
-      else if (S.phase === 'told-wrong') ask(NEXT_MS);
+      if (S.phase === 'paused') onward(resume);
+      else if (S.phase === 'told-wrong') onward(() => ask(NEXT_MS));
     }
   }
 
@@ -541,9 +561,9 @@
   click('ht-none', () => pick(-1));
   click('ht-again', replay);
   click('ht-stop', () => { if (S.phase !== 'paused') pause(T.paused); });
-  click('ht-next', () => ask(NEXT_MS));
+  click('ht-next', () => onward(() => ask(NEXT_MS)));
   click('ht-revolume', () => toVolume('test', 'start'));
-  click('ht-resume', () => { audio.unlock().catch(() => {}); resume(); });
+  click('ht-resume', () => { audio.unlock().catch(() => {}); onward(resume); });
   click('ht-pause-volume', () => toVolume('test', 'start'));
   click('ht-over', () => { S.t = null; go('start'); });
   click('ht-share', share);
@@ -558,6 +578,9 @@
   window.addEventListener('mentria:gamepad:direction', onStick);
   window.addEventListener('mentria:gamepad:button', onPad);
   audio.on('interrupted', cut);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) leaving(); else returned(); });
+  window.addEventListener('pagehide', leaving);
+  window.addEventListener('pageshow', returned);
 
   S.got = recall();
   if (S.got) { paintResult(false); go('result', { focus: false }); } else go('start', { focus: false });

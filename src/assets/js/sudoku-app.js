@@ -43,9 +43,9 @@
     if (window.MentriaStore) return window.MentriaStore.get(ns, key);
     try { return JSON.parse(localStorage.getItem(`mentria_${key}`)); } catch (e) { return null; }
   }
-  function storeSet(ns, key, value) {
+  function storeSet(ns, key, value, opts) {
     if (filming) return;
-    if (window.MentriaStore) { window.MentriaStore.set(ns, key, value); return; }
+    if (window.MentriaStore) { window.MentriaStore.set(ns, key, value, opts); return; }
     try { localStorage.setItem(`mentria_${key}`, JSON.stringify(value)); } catch (e) { return; }
   }
   function storeRemove(ns, key) {
@@ -60,17 +60,32 @@
     const kept = !!window.MentriaStore;
     return Model.bestRead(kept ? (k) => storeGet('games', k) : null, lsGet, lsRemove, kept ? (k, v) => storeSet('games', k, v) : null, level);
   }
-  function savedGame() {
-    const kept = Model.decodeSave(storeGet('games', 'sudoku'));
+  function savedGame(raw) {
+    const kept = Model.decodeSave(raw);
     if (kept) return kept;
     try { return Model.decodeSave(JSON.parse(lsGet('mentria_sudoku_v1'))); } catch (e) { return null; } finally { if (window.MentriaStore) lsRemove('mentria_sudoku_v1'); }
   }
 
   const elapsed = () => S.spent + (S.running ? (performance.now() - S.from) / 1000 : 0);
-  function save() {
-    if (S.waiting || S.over === 'won') return;
-    storeSet('games', 'sudoku', Model.encodeSave({ g: board.state, level: S.level, show: S.show, lost: S.lost, hints: S.hints, seconds: elapsed(), mode: S.mode, paused: S.paused, free: S.free }));
-  }
+  const saved = window.GameSave.open({
+    key: 'sudoku',
+    get: () => storeGet('games', 'sudoku'),
+    set: (data, opts) => storeSet('games', 'sudoku', data, opts),
+    remove: () => storeRemove('games', 'sudoku'),
+    playing: () => !S.waiting && S.over !== 'won',
+    pack: () => Model.encodeSave({ g: board.state, level: S.level, show: S.show, lost: S.lost, hints: S.hints, seconds: elapsed(), mode: S.mode, paused: S.paused, free: S.free }),
+    idle: ['elapsed', 'paused', 'notesMode', 'errMode'],
+    clock(raw) {
+      S.spent = Math.max(elapsed(), Number(raw.elapsed) || 0);
+      S.from = performance.now();
+      paintTime();
+    },
+    progress: Model.progress,
+    same: (raw) => String(raw.solution) === String(board.state.sol),
+    ready: () => !asking,
+    show: reopen
+  });
+  const save = saved.keep;
 
   function write(id, text) {
     const el = $(id);
@@ -276,7 +291,7 @@
     const record = filming ? null : best(S.level);
     const fresh = !filming && !S.free && !S.carried && (record === null || seconds < record);
     if (fresh) storeSet('games', Model.bestKey(S.level), seconds);
-    storeRemove('games', 'sudoku');
+    saved.drop(true);
     S.result = { seconds, record: fresh ? seconds : record, fresh };
     const { epoch } = S;
     board.ripple(i, Model.unitsOf[i]);
@@ -384,7 +399,7 @@
     hold();
     S.waiting = true;
     S.level = level;
-    storeSet('games', 'sudoku_diff', level);
+    if (storeGet('games', 'sudoku_diff') !== level) storeSet('games', 'sudoku_diff', level);
     const slow = setTimeout(() => app.classList.add('is-busy'), 150);
     const made = await take(level);
     clearTimeout(slow);
@@ -793,22 +808,52 @@
     app.dataset.replay = 'done';
   }
 
+  function open(kept) {
+    Object.assign(S, { level: kept.level, show: kept.show, mode: kept.mode, lost: kept.lost, hints: kept.hints, free: kept.free, carried: Maker.grade(kept.g.puzzle).level !== kept.level, spent: kept.seconds, started: kept.seconds > 0 || kept.paused, paused: kept.paused, waiting: false, over: null });
+    board.show = S.show;
+    board.load(kept.g);
+    pips.set(S.lost);
+    if (Model.beaten(kept)) {
+      S.over = 'lost';
+      S.paused = false;
+    }
+  }
+  function reopen(raw) {
+    const kept = Model.decodeSave(raw);
+    if (!kept) {
+      const liked = storeGet('games', 'sudoku_diff');
+      start(Model.LEVELS.includes(liked) ? liked : S.level);
+      return false;
+    }
+    S.epoch++;
+    hold();
+    Object.assign(S, { undo: [], padOpen: false, result: null });
+    app.classList.remove('is-busy');
+    hideCard();
+    open(kept);
+    S.paused = S.started && !S.over;
+    names();
+    paint();
+    rest();
+    if (S.over) showCard();
+    return true;
+  }
+
   function boot() {
     const level = storeGet('games', 'sudoku_diff');
     const show = storeGet('games', 'sudoku_err_mode');
     if (Model.LEVELS.includes(level)) S.level = level;
     if (Model.SHOWS.includes(show) && !filming) S.show = show;
     S.method = storeGet('games', 'sudoku_last_input') || '';
-    const kept = filming ? null : savedGame();
-    if (kept) Object.assign(S, { level: kept.level, show: kept.show, mode: kept.mode, lost: kept.lost, hints: kept.hints, free: kept.free, carried: Maker.grade(kept.g.puzzle).level !== kept.level, spent: kept.seconds, started: kept.seconds > 0 || kept.paused, paused: kept.paused, waiting: false });
-    board.show = S.show;
-    const blank = new Array(81).fill(0);
-    board.load(kept ? kept.g : Model.create({ puzzle: blank, solution: blank }));
-    pips.set(S.lost);
-    if (kept && Model.beaten(kept)) {
-      S.over = 'lost';
-      S.paused = false;
+    const kept = filming ? null : savedGame(saved.take());
+    if (kept) open(kept);
+    else {
+      const blank = new Array(81).fill(0);
+      board.show = S.show;
+      board.load(Model.create({ puzzle: blank, solution: blank }));
+      pips.set(0);
     }
+    if (!filming) saved.begin(!!kept);
     wire();
     names();
     paint();

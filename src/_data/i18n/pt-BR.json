@@ -3869,7 +3869,7 @@
       "title_over": "Fim de jogo",
       "play_again": "Jogar de novo",
       "confirm_new": "Começar um novo jogo? O jogo em andamento será perdido.",
-      "hint_touch": "Toque para girar, arraste para mover, deslize para baixo para soltar.",
+      "hint_touch": "Tocar gira, arrastar move, deslizar para baixo solta.",
       "level_n": "Nível {n}",
       "well_label": "Poço do jogo",
       "a11y_hold": "Reservar a peça",

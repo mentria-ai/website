@@ -195,26 +195,12 @@
     "fr": "modifier un pdf, fusionner des pdf, diviser un pdf, signer un pdf, signature, remplir un formulaire, surligner, lecteur pdf, pivoter",
     "ja": "PDF編集, PDF結合, PDF分割, PDF署名, サイン, フォーム入力, ハイライト, PDF閲覧, ページ回転"
   },
-  "tetris": {
-    "en": "falling blocks, block puzzle, stacking, lines, arcade",
-    "es": "bloques que caen, puzle de bloques, apilar, líneas, arcade",
-    "pt-BR": "blocos que caem, quebra-cabeça de blocos, empilhar, linhas, arcade",
-    "fr": "blocs qui tombent, puzzle de blocs, empiler, lignes, arcade",
-    "ja": "落ちものパズル, ブロック, 積む, ライン, アーケード"
-  },
   "pivotfall": {
     "en": "falling blocks, block puzzle, stacking, lines, arcade",
     "es": "bloques que caen, puzle de bloques, apilar, líneas, arcade",
     "pt-BR": "blocos que caem, quebra-cabeça de blocos, empilhar, linhas, arcade",
     "fr": "blocs qui tombent, puzzle de blocs, empiler, lignes, arcade",
     "ja": "落ちものパズル, ブロック, 積む, ライン, アーケード"
-  },
-  "breakout": {
-    "en": "brick breaker, block breaker, ball, paddle, bricks, arcade",
-    "es": "romper ladrillos, rompeladrillos, pelota, pala, bloques, arcade",
-    "pt-BR": "quebrar tijolos, quebra-tijolos, bola, raquete, blocos, arcade",
-    "fr": "casse-briques, balle, raquette, briques, arcade",
-    "ja": "ブロック崩し, ボール, パドル, アーケード"
   },
   "ringbreak": {
     "en": "brick breaker, block breaker, ball, paddle, bricks, arcade",

@@ -109,6 +109,13 @@
     };
   }
 
+  function progress(raw) {
+    const kept = decodeSave(raw);
+    if (!kept) return -1;
+    const { g } = kept;
+    return ALL.filter((i) => g.val[i] === g.sol[i] && !g.puzzle[i]).length * 1000 + g.note.filter(Boolean).length;
+  }
+
   const bestKey = (level) => (level === 'easy' ? 'sudoku_best_easy' : `sudoku_best_graded_${level}`);
   function bestRead(storeGet, lsGet, lsRemove, storeSet, level) {
     const key = bestKey(level);
@@ -137,5 +144,5 @@
     return next < 0 || next > 8 ? 9 : next;
   }
 
-  window.SudokuModel = { LEVELS, SHOWS, HINTS, LIMIT, ALL, rowOf, colOf, boxOf, gap, units, unitsOf, peers, create, copy, put, marks, finished, full, solved, counts, hintSpot, beaten, encodeSave, decodeSave, bestKey, bestRead, fmtTime, padStep };
+  window.SudokuModel = { LEVELS, SHOWS, HINTS, LIMIT, ALL, rowOf, colOf, boxOf, gap, units, unitsOf, peers, create, copy, put, marks, finished, full, solved, counts, hintSpot, beaten, encodeSave, decodeSave, progress, bestKey, bestRead, fmtTime, padStep };
 })();

@@ -76,14 +76,25 @@
     if (filming) return null;
     try { return window.MentriaStore ? window.MentriaStore.get(ns, key) : JSON.parse(localStorage.getItem(`mentria_${ns}_${key}`)); } catch (e) { return null; }
   }
-  function storeSet(ns, key, value) {
+  function storeSet(ns, key, value, opts) {
     if (filming) return;
     try {
-      if (window.MentriaStore) window.MentriaStore.set(ns, key, value);
+      if (window.MentriaStore) window.MentriaStore.set(ns, key, value, opts);
       else localStorage.setItem(`mentria_${ns}_${key}`, JSON.stringify(value));
     } catch (e) { return; }
   }
-  const save = () => storeSet('games', SAVE, Match.encode(S.match, { mode: S.mode, human: S.human, end: S.end, turned: S.flip }));
+  const saved = window.GameSave.open({
+    key: SAVE,
+    get: () => storeGet('games', SAVE),
+    set: (data, opts) => storeSet('games', SAVE, data, opts),
+    playing: () => true,
+    pack: () => Match.encode(S.match, { mode: S.mode, human: S.human, end: S.end, turned: S.flip }),
+    idle: ['turned'],
+    progress: (raw, mine) => Match.progress(GAME, raw, mine),
+    ready: () => !asking,
+    show: reopen
+  });
+  const save = saved.keep;
   const keepSettings = () => storeSet('tools', SET, { mode: S.mode, level: S.level, human: S.human, rules: S.picked, show: S.show, labels: S.labels });
 
   function buildCells() {
@@ -1307,21 +1318,41 @@
     app.dataset.replay = 'done';
   }
 
-  function boot() {
+  function open(raw) {
     const set = storeGet('tools', SET) || {};
-    const raw = storeGet('games', SAVE);
     const kept = raw ? Match.decode(GAME, raw) : null;
-    S.level = [0, 1, 2, 3].includes(set.level) ? set.level : 1;
     S.mode = kept ? kept.mode : set.mode === 'pair' ? 'pair' : 'computer';
     S.human = kept ? kept.human : set.human === -1 ? -1 : 1;
     S.picked = CHECKERS && typeof set.rules === 'string' ? set.rules : '';
     S.rules = CHECKERS ? (kept && kept.match.log.length ? kept.match.options.rules : Match.rulesFor(filming ? '' : lang, S.picked)) : '';
-    const same = kept && (!CHECKERS || kept.match.options.rules === S.rules);
-    S.show = set.show !== false;
-    S.labels = typeof set.labels === 'boolean' ? set.labels : REVERSI;
+    const same = !!kept && (!CHECKERS || kept.match.options.rules === S.rules);
     S.match = same ? kept.match : Match.create(GAME, { options: CHECKERS ? { rules: S.rules } : {} });
     S.end = kept ? kept.end : null;
     S.flip = CHECKERS && (kept ? raw.turned === true : S.mode === 'computer' && S.human < 0);
+    return same;
+  }
+  function greet(kept) {
+    const played = S.match.log.some((_, i) => S.mode === 'pair' || S.match.states[i].side === S.human);
+    if (kept && begun() && played) hold(true);
+    start();
+  }
+  function reopen(raw) {
+    halt();
+    hold(false);
+    const kept = open(raw);
+    Object.assign(S, { cursor: -1, selected: -1, hop: null });
+    lean(0.5, T.even);
+    greet(kept);
+    stage.fade();
+    return kept;
+  }
+
+  function boot() {
+    const set = storeGet('tools', SET) || {};
+    S.level = [0, 1, 2, 3].includes(set.level) ? set.level : 1;
+    S.show = set.show !== false;
+    S.labels = typeof set.labels === 'boolean' ? set.labels : REVERSI;
+    const kept = open(saved.take());
     buildCells();
     if (filming) S.show = false;
     lean(0.5, T.even);
@@ -1334,9 +1365,8 @@
     setTimeout(() => stage.warm(), 400);
     if (filming) { film(); return; }
     wire();
-    const played = S.match.log.some((_, i) => S.mode === 'pair' || S.match.states[i].side === S.human);
-    if (kept && begun() && played) hold(true);
-    start();
+    greet(kept);
+    saved.begin(kept);
   }
   boot();
 })();

@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const T = window.PIVOTFALL_I18N;
-  const { SIZE, MOUTH, Game, Fall, paceOf, encode, decode, bestOf } = window.PivotModel;
+  const { SIZE, MOUTH, Game, Fall, paceOf, encode, decode, progress, bestOf } = window.PivotModel;
   const { TONES, HUES, mini, css, cellsOf } = window.PivotArt;
   const { layout, Reader, Well, calm } = window.PivotView;
   const Fx = window.PivotFx;
@@ -54,6 +54,7 @@
   let covered = false;
   let manual = false;
   let newer = false;
+  let origin = { pieces: 0, score: 0 };
   const waiting = [];
   const keys = { left: new Set(), right: new Set(), down: new Set(), way: 0, t: 0, stale: false };
 
@@ -72,8 +73,8 @@
     if (window.MentriaStore) return window.MentriaStore.get(ns, key);
     try { return JSON.parse(localStorage.getItem(`mentria_${ns}_${key}`)); } catch (e) { return null; }
   }
-  function storeSet(ns, key, value) {
-    if (window.MentriaStore) { window.MentriaStore.set(ns, key, value); return; }
+  function storeSet(ns, key, value, opts) {
+    if (window.MentriaStore) { window.MentriaStore.set(ns, key, value, opts); return; }
     try { localStorage.setItem(`mentria_${ns}_${key}`, JSON.stringify(value)); } catch (e) { return; }
   }
   function storeRemove(ns, key) {
@@ -81,11 +82,22 @@
     try { localStorage.removeItem(`mentria_${ns}_${key}`); } catch (e) { return; }
   }
 
-  function save() {
-    if (!filming && !newer && running() && !game.spilled()) storeSet('games', GAME, encode(game));
-  }
+  const saved = window.GameSave.open({
+    key: GAME,
+    get: () => storeGet('games', GAME),
+    set: (data, opts) => storeSet('games', GAME, data, opts),
+    remove: () => storeRemove('games', GAME),
+    playing: () => !filming && !newer && running() && !game.spilled(),
+    pack: () => encode(game),
+    idle: ['piece'],
+    progress,
+    same: (raw) => raw.pieces >= origin.pieces && raw.score >= origin.score,
+    ready: () => !asking,
+    show: adopt
+  });
+  const save = saved.keep;
   function forget() {
-    if (!filming && !newer && storeGet('games', GAME) != null) storeRemove('games', GAME);
+    if (!filming && !newer) saved.drop();
   }
 
   const shown = {};
@@ -362,6 +374,7 @@
   function reset(next) {
     run++;
     game = next;
+    origin = { pieces: next.pieces, score: next.score };
     paused = false;
     turning = false;
     stalled = false;
@@ -376,8 +389,8 @@
   function start() {
     if (running()) storeBest();
     else readBest();
+    if (!filming && !newer) saved.claim();
     reset(phase === 'idle' ? game : new Game());
-    forget();
     deal('');
     phase = 'busy';
     canvas.focus({ preventScroll: true });
@@ -738,6 +751,26 @@
     return true;
   }
 
+  function idle() {
+    deal('idle');
+    hud();
+    mark();
+    well.frame(0);
+  }
+  function adopt(raw) {
+    newer = Boolean(raw && raw.v > 1);
+    if (newer && running()) return false;
+    letGo();
+    reader.clear();
+    readBest();
+    if (open(raw)) return true;
+    forget();
+    reset(new Game());
+    phase = 'idle';
+    idle();
+    return false;
+  }
+
   async function film() {
     const hold = (ms) => new Promise((done) => { setTimeout(done, ms / rate); });
     const until = async (test) => { while (!test()) await hold(30); };
@@ -813,16 +846,10 @@
     fit();
     wire();
     paintMethod();
-    const kept = filming ? null : storeGet('games', GAME);
-    newer = Boolean(kept && kept.v > 1);
-    if (!open(kept)) {
-      if (!filming) forget();
-      deal('idle');
-      hud();
-      mark();
-      well.frame(0);
-      if (filming) film();
-    }
+    if (filming) {
+      idle();
+      film();
+    } else saved.begin(adopt(saved.take()));
     if (query.get('qa') !== '1') return;
     window.__pf = { check, facts, open, start, step, act, game: () => game, well, manual: (on) => { manual = on; if (!on) wake(); } };
   }

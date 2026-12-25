@@ -518,6 +518,12 @@
     }
     return { play: p, ms: timeOf(raw.ms) };
   }
+  function progress(kind, raw) {
+    const kept = decode(kind, raw);
+    if (!kept) return -1;
+    const { g, turns } = kept.play;
+    return g.founds.reduce((sum, f) => sum + g.piles[f].length, 0) * 5 + turns.length;
+  }
   const timeOf = (ms) => (Number.isFinite(ms) && ms > 0 ? ms : 0);
 
   const listOf = (kind, option) => (Deals[kind] && Deals[kind][option]) || null;
@@ -595,6 +601,6 @@
 
   globalThis.SolitaireModel = {
     KINDS, OPTIONS, NEVER, TOP, random, create, clone, key, keep, put, pile, headOf, lift, room, fits, token, act, refusal, won, targets, tap, due, reachable, plan, moves, hints,
-    route, follow, quiet, begin, turn, also, undo, seen, encode, decode, checked, pick, dealFor, stops, goals, stepTo, fmtTime, red, last
+    route, follow, quiet, begin, turn, also, undo, seen, encode, decode, progress, checked, pick, dealFor, stops, goals, stepTo, fmtTime, red, last
   };
 })();

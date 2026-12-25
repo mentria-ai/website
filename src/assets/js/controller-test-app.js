@@ -283,6 +283,7 @@
       const rolling = todo.sticks.length && s.sticks.some((k) => k.moved);
       if (todo.buttons.length && !rolling) return ['do_buttons', { n: todo.buttons.length }];
       if (todo.sticks.length) return [todo.sticks.length === 2 ? 'do_edges' : `do_${todo.sticks[0]}`];
+      if (todo.triggers.length) return ['do_trigger', { name: { part: 'button', i: todo.triggers[0] } }];
       return ['do_done'];
     }
     if (rest && s.axes.filter((a) => a.lo <= -M.OUT && a.hi >= M.OUT).length >= 2) return ['do_let_go'];

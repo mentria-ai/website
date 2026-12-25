@@ -20,6 +20,7 @@
   const GIVE_UP_MS = 9000;
   const TRIGGERS = [6, 7];
   const TRIGGER_FULL = 0.95;
+  const PULLS = 3;
   const SIDES = { right: 0, down: 18, left: 36, up: 54 };
 
   const num = (v) => (typeof v === 'number' && isFinite(v) ? v : 0);
@@ -43,6 +44,8 @@
       value: new Array(count).fill(0),
       max: new Array(count).fill(0),
       analog: new Array(count).fill(false),
+      pulled: new Array(count).fill(false),
+      pulls: new Array(count).fill(0),
       sticks: pairs.map((p) => ({ id: p[0], ax: p[1], ay: p[2], x: 0, y: 0, edge: new Array(BINS).fill(0), last: null, low: null, near: 0, moved: false })),
       axes: axes.map((v) => ({ v, lo: v, hi: v })),
       still: { at: null, since: 0 },
@@ -224,6 +227,11 @@
       s.value[i] = v;
       if (v > s.max[i]) s.max[i] = v;
       if (v > 0 && v < 1) s.analog[i] = true;
+      if (v >= OUT) s.pulled[i] = true;
+      else if (v < 0.05 && s.pulled[i]) {
+        s.pulled[i] = false;
+        s.pulls[i]++;
+      }
     }
     if (s.rest) s.rest.held = s.rest.held.filter((i) => s.down[i]);
     const all = axesOf(pad);
@@ -249,6 +257,13 @@
     return s.rest.axes.filter((a) => !a.stick && Math.abs(a.v) >= UNSURE && Math.abs(a.v) <= OUT).map((a) => a.i);
   }
 
+  function shallow(s, done) {
+    if (!s.standard) return [];
+    return TRIGGERS.filter((i) => i < s.count && s.analog[i] && s.seen[i] && s.value[i] < 0.05 && s.max[i] < TRIGGER_FULL && (s.pulls[i] >= PULLS) === done);
+  }
+
+  const short = (s) => shallow(s, true);
+
   function left(s) {
     const buttons = [];
     for (let i = 0; i < s.need; i++) if (!s.seen[i]) buttons.push(i);
@@ -257,9 +272,9 @@
       sticks: s.sticks.filter((k) => !edge(k).done).map((k) => k.id),
       rest: s.axes.length > 0 && !(s.rest && !s.rest.moved),
       axes: unsure(s),
-      triggers: s.standard ? TRIGGERS.filter((i) => i < s.count && s.analog[i] && s.seen[i] && s.value[i] < 0.05 && s.max[i] < TRIGGER_FULL) : []
+      triggers: shallow(s, false)
     };
   }
 
-  global.ControllerModel = { BINS, REST_MS, OUT, SIDES, TRIGGERS, create, diff, read, rest, restLeft, edge, reach, hidden, left };
+  global.ControllerModel = { BINS, REST_MS, OUT, SIDES, TRIGGERS, create, diff, read, rest, restLeft, edge, reach, hidden, short, left };
 })(typeof window !== 'undefined' ? window : globalThis);

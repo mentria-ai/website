@@ -68,6 +68,7 @@
     if ((off || shaky) && s.rest.auto) found.push(['be_sure', {}]);
     const stop = short(s);
     if (stop) add('look', ['reach_low', stop]);
+    for (const i of M.short(s)) add('look', ['trigger_short', { name: button(s, i), p: percent(s.max[i]) }]);
 
     const again = [];
     if (s.rest && s.rest.moved) again.push('rest_moving');

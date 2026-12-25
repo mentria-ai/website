@@ -40,7 +40,7 @@
   }
 
   function breakUnits(ctx, text, maxWidth) {
-    var words = text.split(/\s+/).filter(Boolean), out = [];
+    var words = text.split(/[ \t\r\n]+/).filter(Boolean), out = [];
     for (var w = 0; w < words.length; w++) {
       var parts = pieces(words[w]);
       for (var p = 0; p < parts.length; p++) {

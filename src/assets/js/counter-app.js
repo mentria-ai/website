@@ -548,13 +548,16 @@
     for (let i = 0; i < COLS; i++) {
       const cell = cells[i];
       const c = line[i];
-      const kind = !c ? '' : [c.hung ? 'h' : pair(c.text) ? 'p' : /^。[」』]$/.test(c.text) ? 'd' : '', over >= 0 && c.at >= over ? 'o' : ''].filter(Boolean).join(' ');
+      const kind = !c ? '' : [c.hung ? 'h m' + Math.min(4, c.hung.length) : pair(c.text) ? 'p' : /^。[」』]$/.test(c.text) ? 'd' : /^[…‥―—–]$/.test(c.text) ? 's' : '', over >= 0 && c.at >= over ? 'o' : ''].filter(Boolean).join(' ');
       if (cell.className !== kind) cell.className = kind;
       if (!c) { if (cell.firstChild) cell.textContent = ''; continue; }
       const shared = kind[0] === 'd';
       cell.textContent = shared ? '。' : /^\s$/.test(c.text) ? '' : c.text;
       const more = shared ? c.text.slice(1) : c.hung;
-      if (more) { const b = document.createElement('b'); b.textContent = more; cell.appendChild(b); }
+      if (!more) continue;
+      const b = document.createElement('b');
+      for (const mark of more) { const u = document.createElement('u'); u.textContent = mark; b.appendChild(u); }
+      cell.appendChild(b);
     }
   }
   function drawSheet(k) {

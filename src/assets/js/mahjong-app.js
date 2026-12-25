@@ -27,6 +27,7 @@
   let asking = false;
   let covered = false;
   let shade = false;
+  let warming = 0;
 
   const fill = (text, values) => Object.entries(values).reduce((s, [k, v]) => s.split(`{${k}}`).join(v), text);
 
@@ -337,6 +338,8 @@
     paint();
     names();
     if (held) focusSpot();
+    clearTimeout(warming);
+    warming = setTimeout(() => board.warm(), 700);
   }
 
   function start(deal) {

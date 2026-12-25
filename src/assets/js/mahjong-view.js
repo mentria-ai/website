@@ -417,6 +417,18 @@
       }, { delay });
     }
 
+    warm() {
+      const { sheet } = this;
+      const keys = [...new Set(this.tiles.map(keyOf))];
+      const idle = window.requestIdleCallback || ((fn) => setTimeout(() => fn({ timeRemaining: () => 0 }), 40));
+      const next = (time) => {
+        if (this.sheet !== sheet) return;
+        do Art.cells(keys.pop(), sheet); while (keys.length && time.timeRemaining() > 6);
+        if (keys.length) idle(next);
+      };
+      if (keys.length) idle(next);
+    }
+
     busy() { return [...Clock.jobs].some((j) => j.owner === this); }
   }
 

@@ -189,7 +189,7 @@ main { max-width: 1100px; }
 .mj-set input { flex: none; width: 20px; height: 20px; margin: 0.05rem 0 0; accent-color: var(--syn-cyan); }
 .mj-set b { display: block; font-weight: 500; color: var(--term-fg-strong); }
 .mj-set small { font-size: 0.74rem; color: var(--term-muted); }
-.mj-set .m-seg { border-color: var(--term-border-strong); border-radius: var(--radius-md); }
+.mj-set .m-seg { flex: none; border-color: var(--term-border-strong); border-radius: var(--radius-md); }
 .mj-set .m-seg > button { min-height: 38px; padding: 0 1rem; font-size: 0.78rem; }
 .mj-set .m-seg > button + button { border-left: 1px solid var(--term-border-strong); }
 .mj-set .m-seg > button:focus-visible { outline-offset: -2px; }
@@ -271,7 +271,7 @@ html.is-fullscreen-tool .mj-stage { height: auto; }
   .game-page .hero p { font-size: 12px; }
   .mj-help__methods { grid-template-columns: minmax(0, 1fr); }
   .mj-settings { inset: auto 0 0; width: auto; max-height: 60svh; padding: 0.9rem 1rem calc(0.9rem + env(safe-area-inset-bottom, 0px)); border-width: 1px 0 0; border-radius: 14px 14px 0 0; }
-  .mj-set .m-seg > button { min-height: 42px; padding: 0 1.2rem; }
+  .mj-set .m-seg > button { min-height: 42px; padding: 0 clamp(0.6rem, 4vw, 1.2rem); }
 
   .mj-app { grid-template: "tabs tabs" auto "stats tools" auto "stage stage" minmax(0, 1fr) "acts acts" auto "hint hint" auto / minmax(0, 1fr) auto; column-gap: 0; padding: 0.4rem 0 0.5rem; }
   .mj-tabs { gap: 0; padding: 0 0.35rem; }
@@ -317,7 +317,7 @@ html.is-fullscreen-tool .mj-stage { height: auto; }
 @media (max-height: 500px) and (pointer: coarse) and (min-width: 560px) {
   .mj-app { grid-template: "tabs stats tools" auto "stage stage acts" minmax(0, 1fr) / auto minmax(0, 1fr) 88px; column-gap: 0.5rem; padding: 0.1rem 0.5rem 0.3rem; }
   .mj-tabs { padding: 0; }
-  .mj-tabs button { flex: none; min-height: 38px; padding: 0 0.6rem; font-size: 0.78rem; }
+  .mj-tabs button { flex: none; min-width: 3rem; min-height: 38px; padding: 0 0.6rem; font-size: 0.78rem; }
   .mj-tabs small { display: none; }
   .mj-stats { justify-content: flex-end; gap: 1.1rem; margin: 0; padding: 0; }
   .mj-stats div { flex-direction: column; gap: 0; min-width: 0; }

@@ -25,7 +25,7 @@
         <span class="terminal-frame__filename">{{ terminalTitle }}</span>
         {% endif %}
         {% if terminalDaily %}
-        <a class="terminal-frame__daily" href="{{ '/daily/' | localeUrl(lang) }}#{{ terminalDaily }}" title="{{ 'tool.daily.link_label' | t }}">{{ "tool.daily.link" | t }}</a>
+        <a class="terminal-frame__daily" href="{{ '/daily/' | localeUrl(lang) }}#{{ terminalDaily }}" title="{{ 'tool.daily.link_label' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.5h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2zM4 10h16M8.5 3.5v4M15.5 3.5v4M8 14h2.5M13.5 14H16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="terminal-frame__daily-long">{{ "tool.daily.link" | t }}</span><span class="terminal-frame__daily-short">{{ "tool.daily.back" | t }}</span></a>
         {% endif %}
         {% if terminalHelpId %}
         <button type="button" class="terminal-frame__help" popovertarget="{{ terminalHelpId }}" aria-label="{{ 'tool.common.controls' | t }}" title="{{ 'tool.common.controls' | t }}">?</button>

@@ -151,6 +151,7 @@
     quiet('kept', book);
   };
   const MONTH = 30 * 864e5;
+  const noonOf = (iso) => (/^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? new Date(iso + 'T12:00').getTime() || 0 : 0);
   const moveOldForm = () => {
     if (!store) return null;
     try {
@@ -160,8 +161,9 @@
         if (k && k.indexOf(RAW) === 0) raw.push(k);
       }
       raw.forEach((k) => {
-        const id = k.slice(RAW.length);
-        if (load(id) != null || store.set(NS, id, localStorage.getItem(k))) localStorage.removeItem(k);
+        const id = k.slice(RAW.length), value = localStorage.getItem(k);
+        const opts = id === 'invoiceDate' && noonOf(value) ? { mtime: noonOf(value) } : {};
+        if (load(id) != null || store.set(NS, id, value, opts)) localStorage.removeItem(k);
       });
     } catch (_) {}
     const f = readOldForm();
@@ -190,7 +192,7 @@
       if (id == null) quiet('current_id', own);
       quiet('old_seen', M.printOf([own, f]));
       return { id: own };
-    } else if (form && load('draft') == null && load('open_id') == null) save('draft', { savedAt: now, data: form });
+    } else if (form && load('draft') == null && load('open_id') == null) save('draft', { savedAt: (store.getMeta(NS, 'invoiceDate') || {}).mtime || noonOf(form.meta.invoiceDate) || now, data: form });
     quiet('old_seen', print);
     return first;
   };

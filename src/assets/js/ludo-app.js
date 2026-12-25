@@ -151,7 +151,7 @@
       if (board.host.contains(document.activeElement)) rollBtn.focus({ preventScroll: true });
       go(m);
     };
-    if (byKeys() && !blocked()) stopAt(0);
+    if (byKeys() && !blocked() && !helpOpen()) stopAt(0);
   });
 
   function stopAt(i) {

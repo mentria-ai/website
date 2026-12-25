@@ -216,9 +216,9 @@ export class Table {
   store(more) {
     this.owed = this.waitingOn();
     return this.keep({
-      v: 1, p: this.record(false), at: this.times[this.times.length - 1], moved: this.movedAt, copy: this.copyAt, seen: this.current_(), stop: this.stop || undefined,
+      v: 1, p: this.has ? this.record(false) : undefined, at: this.times[this.times.length - 1], moved: this.movedAt, copy: this.copyAt, seen: this.current_(), stop: this.stop || undefined,
       unsent: this.unsent || undefined, due: this.version > this.sentVersion || undefined, wants: this.wants.size ? [...this.wants] : undefined, ...more
-    }, { over: this.over || !!this.result, result: this.result, steps: this.log_.length - 1, turn: this.turn, mine: this.mine, given: (this.has && !this.mine.length) || undefined, owed: this.owed || undefined });
+    }, { over: this.over || !!this.result, result: this.result, steps: this.log_.length - 1, turn: this.has ? this.turn : -1, mine: this.mine, given: (this.has && !this.mine.length) || undefined, owed: this.owed || undefined });
   }
 
   current_() { return this.linkState === 'on' && this.ready ? this.env.now() : this.lostAt; }
@@ -517,12 +517,13 @@ export class Table {
       const head = m.t === 'v' ? Math.max(0, ...list(m.e, 12).map((e) => (Array.isArray(e) && isInt(e[1], 0, MAX_LOG) && !this.led.stamps.get(e[0])?.has(`${e[2]}|${e[3]}`) && (e[1] >= this.log_.length || this.log_[e[1]].h !== e[2]) ? e[1] : 0))) : (m.t === 'h' || m.t === 'r') && isInt(m.n, 0, MAX_LOG) && m.n >= this.log_.length ? m.n : 0;
       if (head && this.env.now() - this.lastAsk > 3000) { this.lastAsk = this.env.now(); this.port.reread(); }
       if (m.t === 'h') {
+        const help = isInt(m.n, 0, MAX_LOG) && m.n < this.log_.length - 1 && this.env.now() - this.lastHelp > 30000;
+        if (help) { this.lastHelp = this.env.now(); this.changed(); this.settleUp(); }
         if (own) { if (typeof m.d === 'string' && m.d !== this.device) this.other(m.d, Number(m.a) || 0, Math.max(0, Number(m.o) || 0)); return; }
         const old = this.presence.get(seat);
         const known = !!old && old.here && this.env.now() - old.at < this.T.gone;
         this.saw(seat, true);
         if (!known && this.visible && this.acting) { if (this.env.now() - this.lastHere > 2000) this.sayHere(); else this.lastHere = this.env.now() - this.T.here + 1500; }
-        if (isInt(m.n, 0, MAX_LOG) && m.n < this.log_.length - 1 && this.env.now() - this.lastHelp > 30000) { this.lastHelp = this.env.now(); this.changed(); this.settleUp(); }
       } else if (m.t === 'g' && !own) this.saw(seat, false);
       else if (m.t === 'r' && !own && isInt(m.n, 0, MAX_LOG)) { this.saw(seat, true); this.tell('got', { seat, n: m.n }); }
       else if (m.t === 'v') {

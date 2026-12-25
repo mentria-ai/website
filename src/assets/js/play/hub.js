@@ -287,7 +287,9 @@ export class PlayTable extends Events {
   constructor(hub, rules, k, seat) {
     super();
     Object.assign(this, { hub, rules, k, seat, id: k.id });
-    this.l = hub.get('l', k.id) || {};
+    const kept = hub.get('l', k.id);
+    this.lone = !kept && !!k.start;
+    this.l = kept || {};
     if (this.l.dev !== hub.device) this.l = { ...this.l, dev: hub.device, al: undefined };
     this.core = null;
     this.closed = false;
@@ -339,7 +341,7 @@ export class PlayTable extends Events {
     const { hub } = this;
     let saved = this.l.t || null;
     if (!saved && this.l.op) saved = { v: 1, p: { l: [this.l.op.x], o: this.l.op, e: [], r: [], w: [] }, at: this.k.at, moved: this.k.at, unsent: this.k.role === 'host' };
-    if (!saved && this.l.blank) saved = { v: 1 };
+    if (!saved && (this.l.blank || this.lone)) saved = { v: 1 };
     const core = new Table({
       start: this.k.start, rules: this.rules, mine: [{ keys: this.seat.keys, chain: this.seat.chain }], saved, env: hub.env, device: b64u(sha256(`${hub.device}|${this.id}`)).slice(0, 12), times: hub.times,
       save: (t, meta) => {

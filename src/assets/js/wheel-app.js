@@ -40,7 +40,7 @@
   let told = false;
   let tip = null;
   let frame = 0;
-  let em = 0;
+  let drawn = { f: 0, short: 0 };
   const later = [];
   const prefs = (() => { const p = get('wheel_prefs') || {}; return { length: M.TURNS[p.length] ? p.length : 'normal', auto: p.auto === true }; })();
   let soundOn = get('decision-wheel_sound') !== false;
@@ -66,14 +66,13 @@
   function paintBase(parts = Art.slices(S.items.length)) {
     const at = measure();
     if (!at.size) return;
-    Art.base(base, { ...at, parts, names: S.items, hues: S.hues });
+    drawn = Art.base(base, { ...at, parts, names: S.items, hues: S.hues });
   }
   function paintLit() {
     const at = measure();
     const on = !!S.hit && !turn;
     if (on && at.size) {
-      em = Art.widest(S.items);
-      Art.lit(lit, { ...at, part: Art.slices(S.items.length)[S.hit.i], name: S.items[S.hit.i], hue: S.hues[S.hit.i], count: S.items.length, em });
+      Art.lit(lit, { ...at, part: Art.slices(S.items.length)[S.hit.i], name: S.items[S.hit.i], hue: S.hues[S.hit.i], count: S.items.length, em: Art.widest(S.items) });
     }
     lit.classList.toggle('is-on', on);
   }
@@ -84,10 +83,9 @@
     paintLit();
     paintRead();
   }
-  const words = () => S.items.length > 0 && Art.letter(S.items.length, measure().size / 2 - 1, Art.widest(S.items)) > 0;
   function paintRead(name) {
     const el = $('dw-read');
-    const at = name !== undefined ? name : !S.hit && !shown && S.items.length && !words() ? S.items[M.under(S.rot, S.items.length)] : '';
+    const at = name !== undefined ? name : !S.hit && !shown && S.items.length && !drawn.f ? S.items[M.under(S.rot, S.items.length)] : '';
     if (at) el.textContent = at;
     el.classList.toggle('is-on', !!at);
   }
@@ -363,7 +361,7 @@
   }
   function main() {
     if (!S.items.length) $('dw-back-all').click();
-    else if (S.hit && !prefs.auto) remove({ then: spin });
+    else if (S.hit && !prefs.auto) remove(S.items.length > 1 ? { then: spin } : {});
     else spin();
   }
 
@@ -622,7 +620,7 @@
     $('dw-show-remove').disabled = busy() || !S.hit;
     const list = $('dw-show-won');
     list.textContent = '';
-    const past = turn ? S.won.slice(0, -1) : S.won;
+    const past = S.won.filter((x) => (turn ? x.k !== S.hit.k : !w || x.k !== w.k));
     past.slice(-12).reverse().forEach((x) => {
       const li = document.createElement('li');
       const i = document.createElement('i');
@@ -636,14 +634,17 @@
     const el = $('dw-show-name');
     const side = $('dw-show-side');
     if (!presenting || !side.clientHeight) return;
-    const tall = window.innerHeight;
-    let px = Math.min(tall * 0.15, side.clientWidth * 0.2);
-    const floor = tall * 0.08;
-    px = Math.max(px, floor);
-    $('dw-show-won').hidden = false;
+    const { innerHeight: tall, innerWidth: wide } = window;
+    const most = Math.min(tall * 0.15, side.clientWidth * 0.2);
+    const floor = wide > tall ? tall * 0.08 : Math.min(tall * 0.08, side.clientWidth * 0.11);
+    let px = Math.max(most, floor);
+    const past = $('dw-show-won');
     const fits = () => { el.style.fontSize = `${px}px`; return side.scrollHeight <= side.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1; };
+    past.hidden = false;
+    el.style.overflowWrap = 'normal';
     while (!fits() && px > floor) px = Math.max(floor, px * 0.94);
-    if (!fits()) $('dw-show-won').hidden = true;
+    if (!fits()) el.style.overflowWrap = 'anywhere';
+    if (!fits()) past.hidden = true;
     while (!fits() && px > 18) px *= 0.94;
   }
   function present() {
@@ -937,7 +938,7 @@
   if (new URLSearchParams(location.search).get('qa') === '1') {
     const facts = () => ({
       items: S.items, hues: S.hues, won: S.won, hit: S.hit, rot: S.rot, name: S.name, list: S.list, kind: S.kind, turning: !!turn, closing: !!closing, presenting, covered, prefs: { ...prefs }, sound: sound.state(),
-      size: measure(), letter: S.items.length ? Art.letter(S.items.length, measure().size / 2 - 1, Art.widest(S.items)) : 0, read: $('dw-read').classList.contains('is-on') ? $('dw-read').textContent : '', state: app.dataset.state, shown: shown && shown.n, plan: turn && { from: turn.plan.from, to: turn.plan.to, ms: turn.plan.ms }
+      size: measure(), letter: drawn.f, short: drawn.short, read: $('dw-read').classList.contains('is-on') ? $('dw-read').textContent : '', state: app.dataset.state, shown: shown && shown.n, plan: turn && { from: turn.plan.from, to: turn.plan.to, ms: turn.plan.ms }
     });
     const check = () => {
       const wrong = [];

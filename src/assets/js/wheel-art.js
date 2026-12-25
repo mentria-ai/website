@@ -7,6 +7,7 @@
   const LEAST = 9;
   const WIDEST = 8.4;
   const TURN = Math.PI / 180;
+  const BLEED = 1.25;
 
   const mix = (hue, amount) => SIDES[hue].map((v, i) => Math.round(GROUND[i] + (v - GROUND[i]) * amount));
   const shade = (hue, depth, lit) => (lit ? mix(hue, 0.82 + 0.18 * depth) : mix(hue, 0.2 + 0.22 * depth));
@@ -21,7 +22,7 @@
   function letter(n, R, em) {
     const most = Math.min(Math.max(22, R * 0.1), 0.7 * 2 * Math.PI * R / n);
     if (most < LEAST) return 0;
-    const w = Math.max(1, Math.min(WIDEST, em));
+    const w = Math.max(1, Math.min(WIDEST, em * 1.04));
     const out = R - pad(R);
     const best = Math.min((out - hub(R) - 6) / w, out / (w + wide(n)));
     return Math.max(LEAST, Math.min(most, best));
@@ -79,11 +80,12 @@
   }
   function word(pen, R, s, name, f, width) {
     const text = cut((t) => pen.measureText(t).width, name, width);
-    if (!text) return;
+    if (!text) return false;
     pen.save();
     pen.rotate(((s.from + s.to) / 2 - 90) * TURN);
     pen.fillText(text, R - pad(R), f * 0.35);
     pen.restore();
+    return text === name;
   }
   function letters(pen, f, ink) {
     pen.font = style(f);
@@ -96,11 +98,12 @@
     const pen = open(canvas, size, scale);
     const R = size / 2 - 1;
     const n = parts.length;
+    let short = 0;
     if (!n) {
       wedge(pen, R, 0, 360);
       pen.fillStyle = css(GROUND);
       pen.fill();
-      return 0;
+      return { f: 0, short };
     }
     const fills = SIDES.map((_, h) => fill(pen, R, h, false));
     const thin = 0.4 / R / TURN;
@@ -133,13 +136,13 @@
     if (f) {
       letters(pen, f, INK.calm);
       const width = room(n, R, f);
-      parts.forEach((s, i) => { if (s.to - s.from > 180 / n) word(pen, R, s, names[i], f, width); });
+      parts.forEach((s, i) => { if (s.to - s.from > 180 / n && !word(pen, R, s, names[i], f, width)) short++; });
     }
-    return f;
+    return { f, short };
   }
 
   function lit(canvas, { size, scale, part, name, hue, count, em }) {
-    const pen = open(canvas, size, scale);
+    const pen = open(canvas, size * BLEED, scale);
     const R = size / 2 - 1;
     if (count > 1) {
       wedge(pen, R, part.to, part.from + 360);
@@ -179,7 +182,7 @@
     return out;
   }
   function dust(canvas, { size, scale, parts, hue, p, turn, veil }) {
-    const pen = open(canvas, size, scale);
+    const pen = open(canvas, size * BLEED, scale);
     if (veil && p < 0.5) {
       wedge(pen, size / 2 - 1, 0, 360);
       pen.fillStyle = css([9, 10, 12], 0.62 * (1 - p * 2));

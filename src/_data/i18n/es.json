@@ -2913,7 +2913,8 @@
       "help_help": "Ayuda",
       "game": {
         "winds": "ESON",
-        "idle_touch": "Toca dos fichas iguales con un lado abierto, izquierdo o derecho. Pellizca para acercar.",
+        "idle_touch": "Toca dos fichas iguales con un lado abierto, izquierdo o derecho.",
+        "idle_pinch": "Toca dos fichas iguales con un lado abierto, izquierdo o derecho. Pellizca para acercar.",
         "idle_mouse": "Empareja dos fichas con un lado abierto, izquierdo o derecho. Ctrl y rueda para acercar.",
         "idle_keys": "Flechas para moverte, Intro elige, H pista, U deshacer, ? ayuda.",
         "idle_pad": "Cruceta para moverte, A elige, B deja, Y pista, X mezclar, LB deshacer.",

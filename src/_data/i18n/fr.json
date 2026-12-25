@@ -2913,7 +2913,8 @@
       "help_help": "Aide",
       "game": {
         "winds": "ESON",
-        "idle_touch": "Touchez deux tuiles identiques ouvertes à gauche ou à droite. Pincez pour zoomer.",
+        "idle_touch": "Touchez deux tuiles identiques ouvertes à gauche ou à droite.",
+        "idle_pinch": "Touchez deux tuiles identiques ouvertes à gauche ou à droite. Pincez pour zoomer.",
         "idle_mouse": "Associez deux tuiles ouvertes à gauche ou à droite. Ctrl et molette pour zoomer.",
         "idle_keys": "Flèches pour bouger, Entrée choisit, H indice, U annuler, ? aide.",
         "idle_pad": "Croix pour bouger, A choisit, B repose, Y indice, X mélange, LB annule.",

@@ -626,7 +626,7 @@
     stage.addEventListener('gesturechange', (e) => { e.preventDefault(); if (live.size || !base) return; const p = local(e); zoom(p.x, p.y, base * e.scale, hover.at); later(); });
     stage.addEventListener('gestureend', (e) => { e.preventDefault(); base = 0; });
 
-    return { layout, fit, reveal, zoomed: () => near, whole: () => whole, tile, reset: () => { live.clear(); kind = ''; if (near) settle(whole); } };
+    return { layout, fit, reveal, roomy: () => most() > whole * 1.05, zoomed: () => near, whole: () => whole, tile, reset: () => { live.clear(); kind = ''; if (near) settle(whole); } };
   }
 
   window.MahjongView = { Board, listen };

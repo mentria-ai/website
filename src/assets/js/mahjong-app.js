@@ -70,7 +70,7 @@
     clearTimeout(quiet);
     quiet = 0;
     app.classList.remove('is-saying');
-    const idle = S.method === 'gamepad' ? T.idle_pad : coarse.matches ? T.idle_touch : S.method === 'keyboard' ? T.idle_keys : T.idle_mouse;
+    const idle = S.method === 'gamepad' ? T.idle_pad : coarse.matches ? (view.roomy() ? T.idle_pinch : T.idle_touch) : S.method === 'keyboard' ? T.idle_keys : T.idle_mouse;
     write('hint', S.over || filming ? '' : idle);
   }
   function say(text, ms = 2800) {
@@ -194,7 +194,10 @@
       $('btn-fit').tabIndex = near ? 0 : -1;
       $('btn-fit').setAttribute('aria-hidden', near ? 'false' : 'true');
     },
-    rested: names,
+    rested() {
+      names();
+      if (!quiet) rest();
+    },
     over(p) {
       const tile = p && !S.over && !S.busy && !blocked() && !reading() ? board.hit(p.x, p.y) : null;
       board.hover(tile);

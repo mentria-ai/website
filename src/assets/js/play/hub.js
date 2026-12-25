@@ -55,6 +55,7 @@ export class Hub extends Events {
   results(game) { return this.store.list(NS).filter((x) => x.startsWith('r_')).map((x) => ({ id: x.slice(2), ...this.store.get(NS, x) })).filter((r) => !game || r.g === game).sort((a, b) => b.at - a.at); }
 
   room() {
+    this.tidy();
     if (this.list().filter((t) => !t.over && !t.stale).length >= MOST_OPEN) throw fault('many');
   }
 
@@ -62,6 +63,7 @@ export class Hub extends Events {
     const done = this.list().filter((t) => t.over && !this.open.has(t.id)).sort((a, b) => b.at - a.at);
     for (const t of done.slice(MOST_DONE)) { this.drop('k', t.id); this.drop('l', t.id); }
     for (const r of this.results().slice(MOST_RESULTS)) this.drop('r', r.id);
+    for (const id of this.ids()) { const k = this.get('k', id); if (k && k.lost && !this.open.has(id) && this.env.now() - k.at > 8 * DAY * 1000) this.release(id); }
   }
 
   keep(k, l) {
@@ -263,8 +265,9 @@ export class Hub extends Events {
 
   take(w, ev, hint) {
     if (!hint || this.open.has(w.id)) return false;
-    if (hint.lost) { const k = this.get('k', w.id); return !!k && !k.lost && this.set('k', w.id, { ...k, lost: hint.lost }); }
-    const l = this.get('l', w.id) || { v: 1, dev: this.device, blank: true };
+    const k = this.get('k', w.id);
+    if (hint.lost) return !!k && !k.lost && this.set('k', w.id, { ...k, lost: hint.lost });
+    const l = this.get('l', w.id) || { v: 1, dev: this.device, blank: (!!k && !!k.start) || undefined };
     const old = l.hint;
     if (old ? !!old.again === !!hint.again && (hint.joined ? old.joined : old.n >= hint.n) : hint.idle) return false;
     return this.set('l', w.id, { ...l, hint: { ...hint, at: ev.created_at * 1000 } });

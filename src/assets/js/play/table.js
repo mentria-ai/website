@@ -561,6 +561,7 @@ export class Table {
       const head = m.t === 'v' ? Math.max(0, ...list(m.e, 12).map((e) => (Array.isArray(e) && isInt(e[1], 0, MAX_LOG) && !this.led.stamps.get(e[0])?.has(`${e[2]}|${e[3]}`) && (e[1] >= this.log_.length || this.log_[e[1]].h !== e[2]) ? e[1] : 0))) : (m.t === 'h' || m.t === 'r') && isInt(m.n, 0, MAX_LOG) && m.n >= this.log_.length ? m.n : 0;
       if (head && this.env.now() - this.lastAsk > 3000) { this.lastAsk = this.env.now(); this.port.reread(); }
       if (m.t === 'h') {
+        if (!this.has && m.n === 0 && !m.b) { this.has = true; this.unkept = true; this.problem('found', 0); this.settleUp(); }
         const help = isInt(m.n, 0, MAX_LOG) && m.n < this.log_.length - 1 && this.env.now() - this.lastHelp > 30000;
         if (help) { this.lastHelp = this.env.now(); this.changed(); this.settleUp(); }
         if (own) { if (typeof m.d === 'string' && m.d !== this.device) this.other(m.d, Number(m.a) || 0, Math.max(0, Number(m.o) || 0)); return; }
@@ -630,7 +631,7 @@ export class Table {
 
   sayHere() {
     this.lastHere = this.env.now();
-    this.port.live({ t: 'h', d: this.device, a: this.act, o: this.env.now() - this.tookAt, n: this.log_.length - 1 });
+    this.port.live({ t: 'h', d: this.device, a: this.act, o: this.env.now() - this.tookAt, n: this.log_.length - 1, b: this.has ? undefined : 1 });
   }
 
   show_(on) {

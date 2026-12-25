@@ -219,9 +219,12 @@
       const state = bar.querySelector('.pb-state');
       state.textContent = !turn ? '' : now && theirTurn() && !S.held ? T.thinking : must ? (S.hop ? T.keep_jumping : T.must_jump) : T.to_move;
       state.classList.toggle('is-must', must);
-      bar.querySelector('.pb-count').textContent = REVERSI ? (tally || Board.count(s))[side] : '';
       drawPile(bar, side);
     }
+    if (REVERSI) drawCounts(tally || Board.count(s));
+  }
+  function drawCounts(n) {
+    for (const side of [1, -1]) barFor(side).querySelector('.pb-count').textContent = n[side];
   }
 
   function drawPile(bar, side, fresh) {
@@ -481,7 +484,7 @@
     const line = FOUR && e.post.end === 'four' ? Board.line(e.post) : null;
     const film = stage.play(shot, side, e.post, {
       line, from: o.from, ready: o.ready,
-      onTurn(n) { if (id !== run || !tally) return; tally[side] += n; tally[-side] -= n; drawBars(); },
+      onTurn(n) { if (id !== run || !tally) return; tally[side] += n; tally[-side] -= n; drawCounts(tally); },
       onTaken() { if (id !== run) return; owed[side] = Math.max(0, owed[side] - 1); drawPile(barFor(side), side, true); }
     });
     render(false);
@@ -1298,6 +1301,7 @@
     paintMethod();
     if (params.get('qa') === '1') window.__classics = { check, S, stage, brain, Fx, commit, newGame };
     document.fonts.ready.then(() => stage.refresh());
+    setTimeout(() => stage.warm(), 400);
     if (filming) { film(); return; }
     wire();
     const played = S.match.log.some((_, i) => S.mode === 'pair' || S.match.states[i].side === S.human);

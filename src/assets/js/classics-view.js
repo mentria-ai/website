@@ -51,6 +51,19 @@
       this.paint();
     }
 
+    warm() {
+      if (!this.unit) return;
+      const kinds = this.game === 'checkers' ? ['man', 'king', 'stack'] : this.game === FOUR ? ['chip', 'lit'] : ['coin'];
+      for (const side of [1, -1]) {
+        for (const kind of kinds) {
+          const s = this.sprite(kind, side);
+          if (this.game === 'checkers' && s.light) Art.lamp(s.color);
+          if (kind === 'man') Art.pixels(s, { x: 0.7, y: 0.7 });
+        }
+        if (this.game === FOUR) Art.lamp(Art.TINT[side].light);
+      }
+    }
+
     refresh() {
       if (!this.unit) return;
       this.ground();

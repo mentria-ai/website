@@ -684,7 +684,7 @@
       "h1": "Checkers against the computer or a friend",
       "lede": "Play classic checkers at four computer levels, or hand the turn to a friend on the same device. International rules are one tap away.",
       "tldr": "Checkers, also called draughts, is played on the 32 dark squares of an 8x8 board. Men move and capture forwards, a capture is never optional, and a man that reaches the far row becomes a king. Play the computer at one of four levels, or share the screen with a second player. The International setting changes three things: kings fly across the board, men may capture backwards, and you must take as many pieces as you can. Hints, undo, the full list of moves and a saved game are built in. You can play by touch, mouse, keyboard or controller, also offline once the page has loaded.",
-      "seo_title": "Checkers Online: Play the Computer or a Friend",
+      "seo_title": "Checkers Online: Vs Computer or Two Players",
       "seo_description": "Play checkers (draughts) free in your browser: four computer levels, two players on one device, classic or international rules, hints and a saved game."
     },
     "reversi": {
@@ -692,7 +692,7 @@
       "h1": "Reversi against the computer or a friend",
       "lede": "Trap a line of discs and turn them all to your color. Play the computer at four levels, or a friend on the same device.",
       "tldr": "Reversi takes a minute to learn. Put a disc down so that it traps a line of the other color between two of yours, and every trapped disc turns over, in all directions at once. When neither side can move, the most discs win. Corners can never be turned back, so the lead often changes hands late in the game. Play the computer at one of four levels, or share the screen with a second player. The board marks where you can go, hints and undo are there when you want them, and your game is saved when you close the page. It also works offline once the page has loaded.",
-      "seo_title": "Reversi Online: Play the Computer or a Friend",
+      "seo_title": "Reversi Online: Vs Computer or Two Players",
       "seo_description": "Play reversi free in your browser. Trap and flip discs against the computer at four levels, or two players on one device, with hints and a saved game."
     },
     "four-in-a-row": {
@@ -700,7 +700,7 @@
       "h1": "Four in a row against the computer or a friend",
       "lede": "Drop discs and be the first to line up four, across, up or on a diagonal. Play the computer at four levels, or a friend on the same device.",
       "tldr": "Four in a row is quick to learn and hard to stop. Players take turns dropping a disc into one of seven columns, and it falls as far as it can. The first to line up four discs across, up or on a diagonal wins. The middle column is worth fighting for, and two threats at once usually decide the game. Play the computer at one of four levels, or share the screen with a second player. Undo, hints and the list of moves help you see where a game turned, and your game is saved when you close the page. It also works offline once the page has loaded.",
-      "seo_title": "Four in a Row Online: Play the Computer or a Friend",
+      "seo_title": "Four in a Row Online: Vs Computer or Two Players",
       "seo_description": "Play four in a row free in your browser. Drop discs and line up four against the computer at four levels, or two players on one device. Hints included."
     },
     "chess": {

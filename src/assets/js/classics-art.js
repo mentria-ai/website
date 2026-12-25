@@ -330,11 +330,11 @@
       if (!o.labels) return;
       c.fillStyle = 'rgba(148, 163, 179, 0.8)';
       c.font = `500 ${o.small}px "JetBrains Mono", monospace`;
-      c.textBaseline = 'top';
+      c.textBaseline = 'alphabetic';
       for (let i = 0; i < 32; i++) {
         const at = o.board.cell(i);
         const v = o.flip ? { x: 7 - at.x, y: 7 - at.y } : at;
-        c.fillText(String(o.board.number(i)), v.x + 0.055, v.y + 0.06);
+        c.fillText(String(o.board.number(i)), v.x + 0.055, v.y + 0.06 + o.small * 0.74);
       }
     },
     reversi(c, o) {
@@ -355,13 +355,12 @@
       if (!o.labels) return;
       c.fillStyle = 'rgba(190, 214, 208, 0.62)';
       c.font = `500 ${o.small}px "JetBrains Mono", monospace`;
+      c.textBaseline = 'alphabetic';
       for (let k = 0; k < 8; k++) {
         c.textAlign = 'left';
-        c.textBaseline = 'top';
-        c.fillText(String(k + 1), 0.055, k + 0.06);
+        c.fillText(String(k + 1), 0.055, k + 0.06 + o.small * 0.74);
         c.textAlign = 'right';
-        c.textBaseline = 'bottom';
-        c.fillText('abcdefgh'[k], k + 0.95, 7.96);
+        c.fillText('abcdefgh'[k], k + 0.95, 7.92);
       }
       c.textAlign = 'left';
     },

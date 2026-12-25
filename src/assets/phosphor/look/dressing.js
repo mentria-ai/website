@@ -55,16 +55,16 @@ export class GlowBuilder {
 }
 
 export function markAtlas() {
-  const S = 1024, c = document.createElement('canvas');
-  c.width = S; c.height = S;
+  const S = 1024, H = 1536, c = document.createElement('canvas');
+  c.width = S; c.height = H;
   const g = c.getContext('2d');
-  g.clearRect(0, 0, S, S);
+  g.clearRect(0, 0, S, H);
   g.fillStyle = '#fff';
   g.fillRect(0, 0, 64, 64);
-  const rects = { solid: [16 / S, 1 - 48 / S, 48 / S, 1 - 16 / S] };
+  const rects = { solid: [16 / S, 1 - 48 / H, 48 / S, 1 - 16 / H] };
   g.fillStyle = '#060606';
   g.beginPath(); g.ellipse(112, 32, 22, 13, 0, 0, 7); g.fill();
-  rects.hole = [80 / S, 1 - 64 / S, 144 / S, 1 - 0];
+  rects.hole = [80 / S, 1 - 64 / H, 144 / S, 1];
   g.fillStyle = '#fff';
   let x = 0, y = 72, row = 0;
   function text(key, str, px, font, stencil) {
@@ -79,7 +79,7 @@ export function markAtlas() {
       for (let q = px * 0.46; q < w; q += px * 0.62) g.fillRect(x + q, y, Math.max(3, px * 0.045), h);
       g.globalCompositeOperation = 'source-over';
     }
-    rects[key] = [x / S, 1 - (y + h) / S, (x + w) / S, 1 - y / S];
+    rects[key] = [x / S, 1 - (y + h) / H, (x + w) / S, 1 - y / H];
     rects[key].aspect = w / h;
     x += w + 6; row = Math.max(row, h);
     return rects[key];

@@ -285,10 +285,7 @@
         game.cells.forEach((c, i) => { if (c.mine && c.mark !== 'flag' && !isHit(i)) c.open = true; });
       }
       let kept = made;
-      if (!State.film) {
-        kept = daily.finish('minesweeper', State.date, made);
-        if (kept) daily.seal('minesweeper', State.date, { c: pack(), h: State.hits });
-      }
+      if (!State.film) kept = daily.finish('minesweeper', State.date, made, { c: pack(), h: State.hits });
       const mines = game.cells.map((c, i) => i).filter((i) => !isHit(i) && (isWin ? game.cells[i].mine : game.cells[i].mine !== (game.cells[i].mark === 'flag')));
       const away = Fx.rippleDelays(mines, origin, COLS, ROWS);
       const sorted = mines.map((i, k) => [i, away[k]]).sort((a, b) => a[1] - b[1]).map(([i]) => i);

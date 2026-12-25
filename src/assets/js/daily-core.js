@@ -59,20 +59,34 @@
       known.set(key, firstOf(known.get(key), r));
       return r;
     }
-    const result = (game, d) => read(resultKey(game, d));
+    function slot(game, d) {
+      const p = store.get(slotKey(game, d));
+      return p && typeof p === 'object' && p.d === d ? p : null;
+    }
 
     function write(key, d, r) {
       known.set(key, r);
       store.set(key, r, { mtime: 2 * startOf(d) - r.at });
     }
 
-    function finish(game, d, made) {
+    function result(game, d) {
+      const key = resultKey(game, d);
+      const r = read(key);
+      if (r) return r;
+      const p = slot(game, d);
+      if (!p || !p.f || !isResult(p.r)) return null;
+      write(key, d, p.r);
+      return p.r;
+    }
+
+    function finish(game, d, made, board) {
       const kept = result(game, d);
       if (kept) return kept;
       const n = numberOf(d);
       if (n < 1 || n > today() || over(d)) return null;
       const r = { ...made, at: now() };
       write(resultKey(game, d), d, r);
+      store.set(slotKey(game, d), { ...board, d, f: 1, r });
       return r;
     }
 
@@ -90,15 +104,16 @@
     }
 
     function play(game, d) {
-      const p = store.get(slotKey(game, d));
-      return p && typeof p === 'object' && p.d === d ? p : null;
+      const p = slot(game, d);
+      if (!p || !p.f) return p;
+      const r = result(game, d);
+      return r && isResult(p.r) && p.r.at === r.at ? p : null;
     }
     function keep(game, d, progress) {
       if (result(game, d)) return false;
       store.set(slotKey(game, d), { ...progress, d });
       return true;
     }
-    const seal = (game, d, board) => { store.set(slotKey(game, d), { ...board, d, f: 1 }); };
 
     function waiting(game) {
       const d = dateOf(today() - 1);
@@ -157,7 +172,7 @@
       return { ...runs(days, list.filter((r) => r.n === end).length === GAMES.length), days, week: Array.from({ length: 7 }, (_, i) => monday + i) };
     }
 
-    return { now, today, date, left, over, result, finish, settle, play, keep, seal, waiting, stateOf, stats, streak };
+    return { now, today, date, left, over, result, finish, settle, play, keep, waiting, stateOf, stats, streak };
   }
 
   const shareText = ({ name, n, line, rows }) => [`${name} #${n}`, line, ...rows.map((row) => [...row].map((c) => SQUARES[c]).join('')), '', LINK].join('\n');

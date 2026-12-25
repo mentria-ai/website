@@ -218,8 +218,7 @@
       rest();
       const rows = Array.from({ length: 3 }, (_, r) => Array.from({ length: 3 }, (c, k) => (State.bad.has(r * 3 + k) ? 'r' : State.helped.has(r * 3 + k) ? 'y' : 'g')).join(''));
       const made = { s: 1, r: rows.join('/'), t: seconds(), m: State.lost, x: HINTS - State.hints };
-      const kept = daily.finish('sudoku', State.date, made);
-      if (kept) daily.seal('sudoku', State.date, pack());
+      const kept = daily.finish('sudoku', State.date, made, pack());
       tell(S.say('a11y_win', { time: timeText(made.t) }));
       board.ripple(i, Model.unitsOf[i]);
       await board.solve(i, 520).done;

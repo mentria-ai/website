@@ -279,6 +279,20 @@
     "fr": "4 à la suite, quatre alignés, jetons, jeu de société, deux joueurs",
     "ja": "四目並べ, 4つ並べ, 四つ並べ, ボードゲーム, 二人用, 対戦"
   },
+  "backgammon": {
+    "en": "tables, tavla, board game, dice, checkers, doubling cube, two players, play against computer",
+    "es": "tablas reales, chaquete, juego de mesa, dados, fichas, dos jugadores, contra el ordenador",
+    "pt-BR": "backgammon, gamao, jogo de tabuleiro, dados, peças, dois jogadores, contra o computador",
+    "fr": "trictrac, jacquet, jeu de plateau, dés, pions, videau, deux joueurs, contre l'ordinateur",
+    "ja": "ギャモン, 西洋すごろく, 盤双六, サイコロ, ボードゲーム, 二人用, 対戦"
+  },
+  "dominoes": {
+    "en": "domino, dominos, tiles, bones, draw, block, board game, family game, two to four players",
+    "es": "domino, dominó, fichas, juego de mesa, robar, bloqueo, en familia, dos a cuatro jugadores",
+    "pt-BR": "domino, dominó, pedras, peças, jogo de mesa, comprar, bloqueio, em família",
+    "fr": "domino, jeu de dominos, pioche, blocage, jeu de société, en famille, deux à quatre joueurs",
+    "ja": "ドミノ, 牌, ボードゲーム, テーブルゲーム, ドローゲーム, 家族, 対戦"
+  },
   "chess": {
     "en": "board game, checkmate, strategy, two players, play against computer",
     "es": "juego de mesa, jaque mate, estrategia, dos jugadores, contra el ordenador",

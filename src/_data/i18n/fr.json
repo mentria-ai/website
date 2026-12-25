@@ -7377,7 +7377,7 @@
     "net_models_sees": "Le modèle se télécharge une fois et reste enregistré dans votre navigateur, si bien que l’IA continue de fonctionner hors ligne. Le serveur qui l’envoie voit le téléchargement, comme pour n’importe quel fichier.",
     "net_comms_name": "Comms, jeux en ligne et synchronisation des appareils",
     "net_comms_when": "Seulement quand vous les utilisez.",
-    "net_comms_sees": "Ce que vous envoyez est d’abord chiffré sur votre appareil. Pour se connecter, votre appareil et l’autre voient l’adresse IP l’un de l’autre, et le relais de Mentria les aide à se trouver. Les messages destinés à quelqu’un hors ligne attendent sur le relais, chiffrés, jusqu’à 30 jours. Dans Comms, activez « masquer mon ip » pour tout faire passer par le relais : l’autre personne ne voit alors pas votre adresse. Les jeux en ligne passent par le relais au lieu de relier les deux appareils : les coups sont scellés sur votre appareil et une copie scellée de la partie attend sur le relais jusqu’à 7 jours après le dernier coup. Le relais voit l’adresse IP de chaque joueur, quelles parties et quels chats un appareil demande, qui partage une partie, et quand et combien chacun envoie.",
+    "net_comms_sees": "Ce que vous envoyez est d’abord chiffré sur votre appareil. Pour se connecter, votre appareil et l’autre voient l’adresse IP l’un de l’autre, et le relais de Mentria les aide à se trouver. Les messages destinés à quelqu’un hors ligne attendent sur le relais, chiffrés, jusqu’à 30 jours. Dans Comms, activez « masquer mon ip » pour tout faire passer par le relais : l’autre personne ne voit alors pas votre adresse. Les jeux en ligne passent par le relais au lieu de relier les deux appareils : les coups sont scellés sur votre appareil et une copie scellée de la partie attend sur le relais jusqu’à 7 jours après le dernier coup. Le relais voit l’adresse IP de chaque joueur, quelles parties et quels chats un appareil demande, qui partage une partie, et quand et combien chacun envoie. Il peut aussi savoir que les parties et les chats ouverts sur un appareil sont à la même personne.",
     "net_mirror_name": "Miroir de modèles",
     "net_mirror_when": "Seulement si vous l’activez.",
     "net_mirror_sees": "Votre navigateur partage des fichiers de modèles d’IA avec d’autres visiteurs, de pair à pair. Comme pour tout partage en P2P, ils peuvent voir votre adresse IP.",
@@ -7585,7 +7585,7 @@
   "play": {
     "title": "Jouer ensemble",
     "lede": "Vos parties entre amis. Ouvrez-en une, saisissez un code ou reprenez ici une partie d’un autre appareil.",
-    "privacy": "Les coups passent par le relais de Mentria, scellés d’abord sur votre appareil. Une copie scellée y attend jusqu’à 7 jours après le dernier coup. Le relais voit tout de même les adresses IP, quels joueurs partagent une partie, et quand et combien ils envoient.",
+    "privacy": "Les coups passent par le relais de Mentria, scellés d’abord sur votre appareil. Une copie scellée y attend jusqu’à 7 jours après le dernier coup. Le relais voit tout de même les adresses IP, quels joueurs partagent une partie, et quand et combien ils envoient. Il peut aussi savoir que les parties et les chats ouverts sur un appareil sont à la même personne.",
     "panel": {
       "your_name": "Votre nom",
       "name_ph": "Visible par votre ami",

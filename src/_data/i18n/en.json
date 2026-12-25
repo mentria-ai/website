@@ -7377,7 +7377,7 @@
     "net_models_sees": "The model downloads once and is saved in your browser, so the AI keeps working offline. The server sending it sees the download, as with any file.",
     "net_comms_name": "Comms, online games and device sync",
     "net_comms_when": "Only when you use them.",
-    "net_comms_sees": "What you send is encrypted on your device first. To connect, your device and the other one see each other's IP address, and Mentria's relay helps them find each other. Messages for someone who's offline wait on the relay, encrypted, for up to 30 days. In Comms, turn on “hide my ip” to send everything through the relay, so the other person doesn't see your address. Online games go through the relay instead of connecting the two devices: moves are sealed on your device, and a sealed copy of the game waits on the relay for up to 7 days after the latest move. The relay sees each player's IP address, which games and chats a device asks for, which players share a game, and when and how much they send.",
+    "net_comms_sees": "What you send is encrypted on your device first. To connect, your device and the other one see each other's IP address, and Mentria's relay helps them find each other. Messages for someone who's offline wait on the relay, encrypted, for up to 30 days. In Comms, turn on “hide my ip” to send everything through the relay, so the other person doesn't see your address. Online games go through the relay instead of connecting the two devices: moves are sealed on your device, and a sealed copy of the game waits on the relay for up to 7 days after the latest move. The relay sees each player's IP address, which games and chats a device asks for, which players share a game, and when and how much they send. It can also tell that the games and chats open on one device belong to the same person.",
     "net_mirror_name": "Model Mirror",
     "net_mirror_when": "Only if you turn it on.",
     "net_mirror_sees": "Your browser shares AI model files with other visitors, peer to peer. As with any peer-to-peer sharing, they can see your IP address.",
@@ -7585,7 +7585,7 @@
   "play": {
     "title": "Play together",
     "lede": "Your games with friends. Open one, type in a code, or bring a game here from another device.",
-    "privacy": "Moves go through Mentria's relay, sealed on your device first. A sealed copy waits there for up to 7 days after the latest move. The relay can still see IP addresses, which players share a game, and when and how much they send.",
+    "privacy": "Moves go through Mentria's relay, sealed on your device first. A sealed copy waits there for up to 7 days after the latest move. The relay can still see IP addresses, which players share a game, and when and how much they send. It can also tell that the games and chats open on one device belong to the same person.",
     "panel": {
       "your_name": "Your name",
       "name_ph": "Shown to your friend",

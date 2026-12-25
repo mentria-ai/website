@@ -3047,6 +3047,7 @@
         "drift_both_mid": "Both sticks rest off centre: left {a}, right {b}. Most games hide that much.",
         "drift_both_high": "Both sticks rest off centre: left {a}, right {b}. That can move things by itself in many games.",
         "shake": "{name} trembles by {p} at rest.",
+        "be_sure": "Put it down and measure again to be sure.",
         "held_one": "A button is held down with nobody touching it: {name}.",
         "held_many": "Buttons are held down with nobody touching them: {list}.",
         "reach_low": "{name} gets to only {p} going {side}. Roll it round the edge again, pressing outwards, to be sure.",

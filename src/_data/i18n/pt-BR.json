@@ -3047,6 +3047,7 @@
         "drift_both_mid": "Os dois analógicos ficam fora do centro em repouso: esquerdo {a}, direito {b}. A maioria dos jogos disfarça isso.",
         "drift_both_high": "Os dois analógicos ficam fora do centro em repouso: esquerdo {a}, direito {b}. Em muitos jogos, isso pode mover coisas sozinho.",
         "shake": "{name} treme {p} em repouso.",
+        "be_sure": "Coloque na mesa e meça de novo para confirmar.",
         "held_one": "Um botão está apertado sem ninguém tocar nele: {name}.",
         "held_many": "Há botões apertados sem ninguém tocar neles: {list}.",
         "reach_low": "{name} só chega a {p} {side}. Gire de novo pela borda, empurrando para fora, para confirmar.",

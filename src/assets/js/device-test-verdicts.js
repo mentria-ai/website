@@ -65,6 +65,7 @@
     if (off) add(off.tone, off.line);
     const shaky = rested ? tremble(s) : null;
     if (shaky) add('look', shaky);
+    if ((off || shaky) && s.rest.auto) found.push(['be_sure', {}]);
     const stop = short(s);
     if (stop) add('look', ['reach_low', stop]);
 

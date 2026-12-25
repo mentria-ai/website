@@ -136,6 +136,7 @@
     const spread = (pick) => run.samples.map(pick).sort((a, b) => b - a)[STRAY];
     s.rest = {
       at: now,
+      auto: run.auto,
       moved: false,
       held: Array.from(run.held),
       sticks: s.sticks.map((k) => ({

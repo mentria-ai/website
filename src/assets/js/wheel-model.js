@@ -192,6 +192,7 @@
     if (at >= 0 && at < names.length - z) return at;
     return old.length === names.length && a + z === old.length - 1 ? i : -1;
   }
+  const replaces = (old, names) => old.length > 1 && names.length > 0 && !names.some((n) => old.includes(n));
   function retype(state, names) {
     const items = names.slice(0, MOST);
     const next = { ...state, kind: 'own', items, hues: carry(state, items), hit: null };
@@ -339,6 +340,6 @@
 
   window.WheelModel = {
     MOST, LONG, HUES, TURNS, SAFE, mod, draw, spot, rest, under, edges, turn, tint, clip, lines, digest, column, numbers, repeats,
-    fresh, retype, order, drawn, keep, take, back, backAll, whole, clearWon, read, readList, losable, oldOptions, pack, unpack, oldLink, fromHash
+    fresh, retype, replaces, order, drawn, keep, take, back, backAll, whole, clearWon, read, readList, losable, oldOptions, pack, unpack, oldLink, fromHash
   };
 })();

@@ -40,6 +40,8 @@
   let told = false;
   let tip = null;
   let left = null;
+  let emptied = null;
+  let begun = null;
   let frame = 0;
   let drawn = { f: 0, short: 0 };
   const later = [];
@@ -218,8 +220,9 @@
     clearTimeout(autoTimer);
     autoTimer = prefs.auto && S.hit && !busy() ? setTimeout(() => remove(), ms) : 0;
   }
-  function change(next, options) {
-    stale();
+  function change(next, options = {}) {
+    if (!options.typed || tip !== begun) stale();
+    emptied = null;
     shown = null;
     S = { ...next, k: Math.max(next.k, S.k) };
     save();
@@ -256,8 +259,13 @@
     clearTimeout(typing);
     typing = 0;
     const { items, out } = M.lines(box.value);
-    const from = S.kind === 'sample' ? { ...S, name: '' } : S;
-    if (!same(items, S.items)) change(M.retype(from, items), { text: out > 0 });
+    if (!same(items, S.items)) {
+      const before = S.items.length ? S : emptied || S;
+      const other = M.replaces(before.items, items);
+      change(other ? M.fresh(items) : M.retype(S.kind === 'sample' ? { ...S, name: '' } : S, items), { text: out > 0, typed: true });
+      if (!items.length) emptied = before;
+      if (other && M.losable(before, lists())) { undoable(T.new_done, before); begun = tip; }
+    }
     if (out) { paintBox(); ui.toast(say('over', { max: M.MOST, n: out }), { duration: 4500 }); }
   }
 
@@ -433,13 +441,15 @@
   function add(found, { name = '' } = {}) {
     if (!found.items.length) { ui.toast(T.file_none); return; }
     clear();
-    const before = S;
+    const other = !S.items.length && !!emptied && M.replaces(emptied.items, found.items);
+    const before = other ? emptied : S;
     const start = S.kind === 'sample' || !S.items.length;
     const room = start ? M.MOST : M.MOST - S.items.length;
     const items = found.items.slice(0, room);
     const out = found.out + found.items.length - items.length;
-    const kept = S.kind === 'sample' ? { name } : { name: S.name || name, list: S.list };
-    change(start ? { ...M.fresh(items, kept), won: S.kind === 'sample' ? [] : S.won } : M.retype(S, [...S.items, ...items]));
+    const anew = other || S.kind === 'sample';
+    const kept = anew ? { name } : { name: S.name || name, list: S.list };
+    change(start ? { ...M.fresh(items, kept), won: anew ? [] : S.won } : M.retype(S, [...S.items, ...items]));
     undoable(out ? say('added_over', { n: items.length, m: out }) : count('added', items.length), before);
   }
   function insert(text) {
@@ -985,6 +995,11 @@
       moved = true;
     }
     if (!S || (S.kind === 'sample' && !S.won.length)) S = sample();
+    if (!S.items.length && S.list) {
+      const held = lists().find((l) => l.id === S.list);
+      const rest = held ? held.items.filter((n) => !S.won.some((w) => w.out && w.n === n)) : [];
+      if (rest.length) emptied = { ...S, items: rest, hues: M.tint(rest.map(() => null)), hit: null };
+    }
     save();
     $('dw-auto').checked = prefs.auto;
     wire();

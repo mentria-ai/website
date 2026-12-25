@@ -351,7 +351,12 @@
     return game;
   }
 
+  function progress(raw) {
+    if (raw && raw.v > 1) return Infinity;
+    return decode(raw) ? raw.score * 1000 + raw.pieces : -1;
+  }
+
   const bestOf = (value) => (typeof value === 'number' && value > 0 && Number.isFinite(value) ? Math.floor(value) : 0);
 
-  window.PivotModel = { SIZE, MOUTH, HIGH, FIRST, EVERY, KINDS, FORMS, N, E, S, W, Game, Fall, paceOf, random, encode, decode, bestOf };
+  window.PivotModel = { SIZE, MOUTH, HIGH, FIRST, EVERY, KINDS, FORMS, N, E, S, W, Game, Fall, paceOf, random, encode, decode, progress, bestOf };
 })();

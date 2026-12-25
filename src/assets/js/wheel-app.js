@@ -157,7 +157,14 @@
   }
   function paintBox() {
     const text = S.items.join('\n');
-    if (box.value !== text) box.value = text;
+    const was = box.value;
+    if (was === text) return;
+    if (document.activeElement !== box) { box.value = text; return; }
+    let a = 0;
+    while (a < was.length && a < text.length && was[a] === text[a]) a++;
+    let z = 0;
+    while (z < was.length - a && z < text.length - a && was[was.length - 1 - z] === text[text.length - 1 - z]) z++;
+    box.setRangeText(text.slice(a, text.length - z), a, was.length - z, 'preserve');
   }
   function paint({ text = true } = {}) {
     if (text) paintBox();
@@ -174,15 +181,28 @@
     if (tip) tip.dismiss();
     tip = null;
   }
-  function change(next, options) {
+  function arm(ms = 1100) {
     clearTimeout(autoTimer);
-    autoTimer = 0;
+    autoTimer = prefs.auto && S.hit && !busy() ? setTimeout(() => remove(), ms) : 0;
+  }
+  function change(next, options) {
     stale();
     shown = null;
     S = { ...next, k: Math.max(next.k, S.k) };
     save();
     paint(options);
+    arm();
   }
+  function clear() {
+    clearTimeout(autoTimer);
+    autoTimer = 0;
+    if (!prefs.auto || !S.hit || busy()) return;
+    const { i, k } = S.hit;
+    const name = S.items[i];
+    S = M.take(S);
+    farewell(name, k);
+  }
+  const farewell = (name, k) => ui.undoToast(count('removed', S.items.length, { name }), () => when(() => giveBack(k)));
   function when(fn) {
     if (busy()) later.push(fn);
     else fn();
@@ -250,8 +270,8 @@
     buzz();
     $('dw-live').textContent = say('live', { name: winner().n });
     if (!presenting && (from === document.body || !from || $('dw-act').contains(from))) $('dw-next').focus({ preventScroll: true });
-    if (prefs.auto) autoTimer = setTimeout(() => remove(), 1100);
     done();
+    arm();
     settled();
   }
   function settled() {
@@ -261,8 +281,13 @@
   function spin({ length = prefs.length } = {}) {
     if (busy()) return Promise.resolve(false);
     flush();
-    if (autoTimer) { clearTimeout(autoTimer); autoTimer = 0; if (S.hit) S = M.take(S); }
-    if (!S.items.length) { save(); paint(); return Promise.resolve(false); }
+    clear();
+    if (!S.items.length) {
+      shown = S.won.filter((w) => w.out).pop() || null;
+      save();
+      paint();
+      return Promise.resolve(false);
+    }
     stale();
     shown = null;
     const n = S.items.length;
@@ -336,14 +361,17 @@
   function remove({ then = null } = {}) {
     clearTimeout(autoTimer);
     autoTimer = 0;
-    if (!S.hit || busy()) return;
+    if (busy()) return;
+    flush();
+    clearTimeout(autoTimer);
+    if (!S.hit) return;
     const before = S;
     const { i, k } = S.hit;
     stale();
     S = M.take(S);
     shown = S.won.find((w) => w.k === k);
     save();
-    ui.undoToast(count('removed', S.items.length, { name: before.items[i] }), () => when(() => giveBack(k)));
+    farewell(before.items[i], k);
     const held = document.activeElement;
     const finish = () => {
       if (then) { then(); return; }
@@ -370,6 +398,7 @@
 
   function add(found, { name = '' } = {}) {
     if (!found.items.length) { ui.toast(T.file_none); return; }
+    clear();
     const before = S;
     const start = S.kind === 'sample' || !S.items.length;
     const room = start ? M.MOST : M.MOST - S.items.length;
@@ -694,6 +723,7 @@
     prefs.auto = on;
     put('wheel_prefs', { ...(get('wheel_prefs') || {}), ...prefs });
     paintAct();
+    arm();
   }
   function tab(name, focus) {
     ['names', 'won'].forEach((id) => {
@@ -757,6 +787,7 @@
       if (busy()) return;
       flush();
       if (S.kind === 'sample') { change(M.fresh([], {})); box.focus(); return; }
+      clear();
       const before = S;
       change(M.retype(S, M.repeats(S.items).items));
       undoable(T.repeats_gone, before);
@@ -765,6 +796,7 @@
     $('dw-file').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; openFile(f); });
     $('dw-shuffle').addEventListener('click', () => {
       flush();
+      clear();
       const before = S;
       const list = [...S.items];
       for (let i = list.length - 1; i > 0; i--) { const j = M.draw(i + 1); [list[i], list[j]] = [list[j], list[i]]; }
@@ -773,6 +805,7 @@
     });
     $('dw-sort').addEventListener('click', () => {
       flush();
+      clear();
       const before = S;
       change(M.order(S, [...S.items].sort(new Intl.Collator(document.documentElement.lang, { numeric: true, sensitivity: 'base' }).compare)));
       undoable(T.sorted, before);
@@ -916,6 +949,7 @@
     wire();
     paintSound();
     paint();
+    arm();
     readLink();
   }
   boot();

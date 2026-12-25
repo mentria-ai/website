@@ -175,9 +175,24 @@
     for (let i = a; i < names.length - z; i++) { const held = spare.get(names[i]); if (held && held.length) out[i] = held.shift(); }
     return tint(out);
   }
+  function trace(old, names, i) {
+    let a = 0;
+    while (a < old.length && a < names.length && old[a] === names[a]) a++;
+    if (i < a) return i;
+    let z = 0;
+    while (z < old.length - a && z < names.length - a && old[old.length - 1 - z] === names[names.length - 1 - z]) z++;
+    if (i >= old.length - z) return names.length - (old.length - i);
+    const at = names.indexOf(old[i], a);
+    if (at >= 0 && at < names.length - z) return at;
+    return old.length === names.length && a + z === old.length - 1 ? i : -1;
+  }
   function retype(state, names) {
     const items = names.slice(0, MOST);
-    return { ...state, kind: 'own', items, hues: carry(state, items), hit: null };
+    const next = { ...state, kind: 'own', items, hues: carry(state, items), hit: null };
+    const i = state.hit ? trace(state.items, items, state.hit.i) : -1;
+    if (i < 0 || !items.length) return next;
+    const { k } = state.hit;
+    return { ...next, hit: { i, k }, rot: under(state.rot, items.length) === i ? state.rot : rest(items.length, i, 0.5), won: state.won.map((w) => (w.k === k ? { ...w, n: items[i] } : w)) };
   }
   const order = (state, names) => ({ ...state, items: [...names], hues: tint(names.map(() => null)), hit: null });
 

@@ -32,6 +32,7 @@
   let covered = false;
   let flown = 0;
   let helped = false;
+  let leaving = false;
 
   const say = (el, text) => { if (el.textContent !== text) el.textContent = text; };
   const dateText = (date, options) => new Date(`${date}T00:00:00Z`).toLocaleDateString(lang, { timeZone: 'UTC', ...options });
@@ -128,7 +129,6 @@
     const preview = n < 1;
     const date = preview ? D.dateOf(0) : daily.date();
     const held = app.contains(document.activeElement) && document.activeElement.dataset.open;
-    app.dataset.preview = preview ? '1' : '0';
     say($('.dy-hub [data-n]'), preview ? '' : `#${n}`);
     say($('[data-date]'), preview ? W.say('starts', { date: longDate(D.FIRST) }) : W.say('date', { date: longDate(date) }));
     say($('[data-left-word]'), W.say(preview ? 'starts_in' : 'next_in'));
@@ -313,13 +313,17 @@
   const address = (id) => `${location.pathname}${location.search}${id === 'hub' ? '' : `#${id}`}`;
   function go(id, date) {
     if (id === 'hub') { leave(); return; }
-    if (daily.today() < 1) return;
-    history[view === 'hub' ? 'pushState' : 'replaceState']({ daily: true }, '', address(id));
+    if (daily.today() < 1 || (view === 'hub' && location.hash === `#${id}`)) return;
+    if (view === 'hub') history.pushState({ daily: true }, '', address(id));
+    else history.replaceState(history.state, '', address(id));
     show(id, date);
   }
   function leave() {
-    if (view === 'hub') return;
-    if (history.state && history.state.daily) history.back();
+    if (view === 'hub' || leaving) return;
+    if (history.state && history.state.daily) {
+      leaving = true;
+      history.back();
+    }
     else {
       history.replaceState(null, '', address('hub'));
       show('hub');
@@ -421,7 +425,10 @@
     covered = !!(e.detail && e.detail.open);
     if (covered) hide();
   });
-  window.addEventListener('popstate', () => show(fromHash()));
+  window.addEventListener('popstate', () => {
+    leaving = false;
+    show(fromHash());
+  });
   phone.addEventListener('change', shell);
 
   function outside(key) {

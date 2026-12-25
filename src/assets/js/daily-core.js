@@ -55,7 +55,7 @@
 
     function read(key) {
       const r = store.get(key);
-      if (!isResult(r)) return null;
+      if (!isResult(r)) return known.get(key) || null;
       known.set(key, firstOf(known.get(key), r));
       return r;
     }
@@ -116,13 +116,13 @@
     function all() {
       const list = [];
       const end = today();
-      for (const key of store.list()) {
+      for (const key of new Set([...store.list(), ...known.keys()])) {
         const hit = RESULT.exec(key);
         if (!hit) continue;
         const n = numberOf(hit[2]);
         if (!(n >= 1 && n <= end)) continue;
-        const r = store.get(key);
-        if (isResult(r)) list.push({ game: hit[1], n, s: r.s });
+        const r = read(key);
+        if (r) list.push({ game: hit[1], n, s: r.s });
       }
       return list;
     }

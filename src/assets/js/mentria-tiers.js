@@ -562,11 +562,13 @@ function cdnBaseFor(t) {
 async function cachedBaseFor(t, cdn) {
   try {
     const c = await caches.open('mentria-models');
-    for (const b of [cdn, t.base]) {
-      if (!b) continue;
-      const u = b + t.shards[0];
-      const sep = u.includes('?') ? '&' : '?';
-      if (await c.match(u + sep + 'mentria_seg=meta') || await c.match(u + sep + 'mentria_seg=mig') || await c.match(u)) return b;
+    for (const file of t.shards.concat(t.visionShards || [])) {
+      for (const b of [cdn, t.base]) {
+        if (!b) continue;
+        const u = b + file;
+        const sep = u.includes('?') ? '&' : '?';
+        if (await c.match(u + sep + 'mentria_seg=meta') || await c.match(u + sep + 'mentria_seg=mig') || await c.match(u)) return b;
+      }
     }
   } catch (_) {}
   return null;

@@ -5,7 +5,7 @@ import { Ledger, cleanStart, cleanName, termsOf, MOVE, entriesOf } from './log.j
 import { Table } from './table.js';
 import { Line, blankCopy } from './line.js';
 import { ask } from './channel.js';
-import { INVITE_DAYS, makeToken, readToken, inviteLink, newSeat, cleanInvite, peek, makeClaim, readClaim, hostMark, hostSure, seatMark, readSeat, inviteEvent, newCode, putCode, hexOf } from './invite.js';
+import { INVITE_DAYS, makeToken, readToken, inviteLink, newSeat, cleanInvite, peek, makeClaim, readClaim, hostMark, hostSure, seatMark, readSeat, newestOf, inviteEvent, newCode, putCode, hexOf } from './invite.js';
 
 export const NS = 'play';
 export const MOST_OPEN = 20;
@@ -171,16 +171,42 @@ export class Hub extends Events {
     return t;
   }
 
-  async blank(k, l) {
+  async friendHasAll(chans, me, others, k, l) {
+    const got = await this.channel.ask(ask(RECORD_KIND, [{ topic: chans.record.topic, authors: [me.s, ...others].map(chans.author) }]));
+    if (!got) return false;
+    const read = async (s) => {
+      const name = chans.author(s);
+      const ev = newestOf(got.filter((e) => e.pubkey === hexOf(name) && tagOf(e, 'x') === chans.record.topic && tagOf(e, 'd') === chans.record.topic));
+      const p = ev && await openFrom(chans.record, name, ev.content);
+      return p && p.v === 1 && Array.isArray(p.l) && Array.isArray(p.e) && Array.isArray(p.w) ? p : null;
+    };
+    const own = await read(me.s);
+    if (!own || own.w.length) return false;
+    const steps = own.l.length;
+    const m = l && l.m;
+    if (m && !m.owed && steps <= m.steps) return true;
+    const keys = k.start.s.map((x) => x.s).concat(own.l.filter((e) => e && e.k === 'seat' && e.q).map((e) => e.q.s));
+    const said = canonical(own.l);
+    for (const s of others) {
+      if (own.e.some((e) => Array.isArray(e) && keys[e[0]] === s && e[1] >= steps)) continue;
+      const p = await read(s);
+      if (!p || p.l.length < steps || canonical(p.l.slice(0, steps)) !== said) return false;
+    }
+    return true;
+  }
+
+  async blank(k, l, { sure = false, own = !!l } = {}) {
     const me = this.seatKeysOf(k);
     const { channel } = this;
-    if (k.claim && !k.sat && !k.lost) {
+    if (own && k.claim && !k.sat && !k.lost) {
       const L = await linkKeys(readToken(k.claim.u).link);
       await channel.insist((now) => eventFor(L.sk, L.s, L.claim, { at: now + 1, until: now + 61, d: k.claim.d, content: 'x' }));
     }
-    const secret = k.start && !k.lost && !(l && l.m && (l.m.owed || l.m.given)) ? Hub.tableSecret(k, me, l) : null;
-    if (secret) await blankCopy(channel, await tableKeys(secret.key), me);
-    const inv = k.re || (k.role === 'host' && !k.start ? k.inv : null);
+    const m = (l && l.m) || {};
+    const secret = k.start && !k.lost && !m.given && !(sure && m.owed) ? Hub.tableSecret(k, me, l) : null;
+    const chans = secret && await tableKeys(secret.key);
+    if (chans && (sure || await this.friendHasAll(chans, me, secret.others, k, l))) await blankCopy(channel, chans, me);
+    const inv = own && (k.re || (k.role === 'host' && !k.start ? k.inv : null));
     if (!inv) return false;
     const keys = await linkKeys(bytesOf(inv.k, 16));
     return (await channel.insist((now) => inviteEvent(keys, me, { v: 1, done: [] }, now + 1, Math.max(inv.until, now + 61)))).ok;
@@ -762,6 +788,7 @@ export class PlayTable extends Events {
     if (!this.k.re || this.k.re.z !== z || this.k.re.until <= this.hub.channel.secs()) {
       this.k = { ...this.k, re: { k: b64u(random(16)), z, until: this.hub.channel.secs() + INVITE_DAYS * DAY } };
       if (!this.saveKeys()) throw fault('full');
+      this.lone = false;
       this.invAt = 0;
       await this.waitSeat();
     }
@@ -899,11 +926,12 @@ export class PlayTable extends Events {
     const { k, l, hub } = this;
     if (this.core && this.holding) this.core.store();
     const { m } = this.l;
+    const sure = !!this.core && this.core.has && this.core.ready;
     this.holding = false;
     this.close();
     for (const kind of 'klr') hub.drop(kind, this.id);
     if (hub.alerts && l.al) hub.alerts.withdraw(l.al.tag);
-    hub.blank(k, { ...l, m });
+    hub.blank(k, { ...l, m }, { sure, own: !this.lone });
     this.hub.tell('tables', { id: this.id });
   }
 

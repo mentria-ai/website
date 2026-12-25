@@ -73,7 +73,7 @@ export const readSeat = (raw, { a, h, size, seat }, mine) => {
 
 const stand = (() => { const k = seatKeys(new Uint8Array(32).fill(7)); return { s: k.s, e: k.e, c: b64u(new Uint8Array(32).fill(1)) }; })();
 
-const newestOf = (events) => events.reduce((a, b) => (!a || b.created_at > a.created_at || (b.created_at === a.created_at && b.id < a.id) ? b : a), null);
+export const newestOf = (events) => events.reduce((a, b) => (!a || b.created_at > a.created_at || (b.created_at === a.created_at && b.id < a.id) ? b : a), null);
 
 export const peek = async (channel, token) => {
   const t = readToken(token);

@@ -21,11 +21,11 @@
     "ja": "QRコード, QR読み取り, QR作成, バーコード, 読み取り, スキャン"
   },
   "decision-wheel": {
-    "en": "spin the wheel, spinner, wheel of names, name picker, random picker, random choice, roulette, raffle, draw",
-    "es": "ruleta, girar la ruleta, ruleta de nombres, sorteo, elegir al azar, aleatorio, azar",
-    "pt-BR": "roleta, girar a roleta, roleta de nomes, sorteio, sortear, escolher ao acaso, aleatório",
-    "fr": "roulette, roue, tourner la roue, roue des prénoms, tirage au sort, choix au hasard, aléatoire",
-    "ja": "ルーレット, 抽選, くじ引き, ランダム, 選ぶ, 名前ルーレット, 決める"
+    "en": "spin the wheel, wheel spinner, spinner, random name picker, name wheel, names on a wheel, decision wheel, yes or no wheel, random picker, random choice, pick a student, roulette, raffle, draw, winner",
+    "es": "ruleta, girar la ruleta, ruleta de nombres, ruleta aleatoria, rueda de decisiones, sí o no, sorteo, sortear, ganador, elegir al azar, aleatorio, azar",
+    "pt-BR": "roleta, girar a roleta, roleta de nomes, sorteador, sorteador de nomes, roda de decisões, sim ou não, sorteio, sortear, ganhador, escolher ao acaso, aleatório",
+    "fr": "roulette, roue, tourner la roue, roue des prénoms, roue de décision, oui ou non, tirage au sort, tombola, gagnant, choix au hasard, aléatoire",
+    "ja": "ルーレット, 抽選, くじ引き, くじ, ランダム, 選ぶ, 名前ルーレット, 決定の輪, 当選, 席決め, 順番決め, 決める"
   },
   "countdown-timer": {
     "en": "stopwatch, stop watch, timer, alarm, kitchen timer, egg timer, chronometer, countdown, count down, minutes, seconds",

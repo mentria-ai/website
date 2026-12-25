@@ -11,7 +11,7 @@
   function colorsFor(quality) {
     const q = Number(quality);
     if (!(q < 100)) return 0;
-    return Math.max(8, Math.min(256, Math.round(Math.pow(2, 3 + 5 * Math.max(1, q) / 80))));
+    return Math.round(8 + 248 * (Math.max(1, q) - 1) / 98);
   }
 
   function exact(px, limit) {

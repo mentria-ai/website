@@ -1,5 +1,5 @@
 import { b64u, bytesOf, random, canonical, isId, newId, sha256 } from './hash.js';
-import { DAY, seatKeys, linkKeys, codeKeys, sealFor, openFrom, sealTo, openTo, eventFor, tagOf, signer, words, isSignKey, isSealKey, mark, marked } from './seal.js';
+import { DAY, seatKeys, linkKeys, codeKeys, sealFor, openFrom, sealTo, openTo, eventFor, tagOf, handBytes, signer, words, isSignKey, isSealKey, mark, marked } from './seal.js';
 import { chainSlow } from './dice.js';
 import { cleanStart, cleanName, chainLength, termsOf, MOVE } from './log.js';
 
@@ -19,7 +19,9 @@ export const readToken = (token) => {
 export const tokenIn = (text) => { const m = /(?:#|^|\s)p1\.([A-Za-z0-9_-]{64})(?![A-Za-z0-9_-])/.exec(String(text || '').slice(0, 2000)); return m ? m[1] : null; };
 export const inviteLink = (origin, game, token) => `${String(origin).replace(/\/+$/, '')}/play/${game}/#p1.${token}`;
 
-export const newCode = () => Array.from(random(10), (b) => LETTERS[b & 31]).join('');
+const spell = (bytes) => Array.from(bytes.subarray(0, 10), (b) => LETTERS[b & 31]).join('');
+export const newCode = () => spell(random(10));
+export const handCode = async (e) => spell(await handBytes(e));
 export const cleanCode = (v) => {
   const s = String(v == null ? '' : v).toUpperCase().replace(/[\s-]/g, '');
   return s.length === 10 && [...s].every((c) => LETTERS.includes(c)) ? s : null;

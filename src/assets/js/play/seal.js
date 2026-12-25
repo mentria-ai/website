@@ -166,9 +166,15 @@ export const linkKeys = async (raw) => {
   return { invite, claim, sk, s: b64u(secp.schnorr.getPublicKey(sk)) };
 };
 
+const slow = async (said, salt) => {
+  const base = await crypto.subtle.importKey('raw', utf8(said), 'PBKDF2', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: utf8(salt), iterations: 300000 }, base, 256));
+};
+
+export const handBytes = (e) => slow(e, 'mentria-play-hand-v1');
+
 export const codeKeys = async (code) => {
-  const base = await crypto.subtle.importKey('raw', utf8(code), 'PBKDF2', false, ['deriveBits']);
-  const raw = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: utf8('mentria-play-code-v1'), iterations: 300000 }, base, 256));
+  const raw = await slow(code, 'mentria-play-code-v1');
   const sk = scalar(raw, 'code');
   const [ask, reply, ack] = await Promise.all([channelKey(raw, 'code-ask', RECORD_KIND), channelKey(raw, 'code-reply', RECORD_KIND), channelKey(raw, 'code-ack', RECORD_KIND)]);
   return { ask, reply, ack, sk, s: b64u(secp.schnorr.getPublicKey(sk)), mark: b64u(derive(raw, 'mark', 16)) };

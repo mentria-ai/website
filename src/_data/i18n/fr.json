@@ -704,7 +704,7 @@
       "h1": "Jeu de dames contre l’ordinateur ou un ami",
       "lede": "Jouez aux dames classiques contre l’ordinateur à quatre niveaux, ou passez la main à un ami sur le même appareil. Les règles internationales sont à portée de doigt.",
       "tldr": "Le jeu de dames se joue ici sur les 32 cases foncées d’un damier de 8×8. Les pions avancent et prennent vers l’avant, la prise est obligatoire et le pion qui atteint la dernière rangée devient dame. Affrontez l’ordinateur à l’un des quatre niveaux, ou partagez l’écran avec un second joueur. Les règles internationales changent trois choses : les dames vont aussi loin qu’elles veulent en diagonale, les pions peuvent prendre en arrière et il faut prendre le plus de pièces possible. Indices, annulation, liste des coups et partie enregistrée sont inclus. Le jeu se joue au doigt, à la souris, au clavier ou à la manette, même hors ligne une fois la page chargée.",
-      "seo_title": "Jeu de dames en ligne : contre l’ordinateur ou à deux",
+      "seo_title": "Jeu de dames en ligne : ordinateur ou à deux",
       "seo_description": "Jouez gratuitement aux dames dans votre navigateur : quatre niveaux, partie à deux sur un appareil, règles classiques ou internationales, indices."
     },
     "reversi": {
@@ -720,7 +720,7 @@
       "h1": "Quatre à la suite contre l’ordinateur ou un ami",
       "lede": "Lâchez vos jetons et soyez le premier à en aligner quatre, à l’horizontale, à la verticale ou en diagonale. Jouez contre l’ordinateur à quatre niveaux, ou avec un ami sur le même appareil.",
       "tldr": "Quatre à la suite s’apprend vite, et on a du mal à s’arrêter. À tour de rôle, chacun lâche un jeton dans l’une des sept colonnes, et il tombe aussi bas que possible. Le premier qui aligne quatre jetons à l’horizontale, à la verticale ou en diagonale gagne. La colonne du milieu vaut la peine qu’on se batte pour elle, et deux menaces à la fois décident souvent de la partie. Affrontez l’ordinateur à l’un des quatre niveaux, ou partagez l’écran avec un second joueur. L’annulation, les indices et la liste des coups aident à voir où tout a basculé, et la partie est enregistrée quand vous fermez la page. Le jeu fonctionne aussi hors ligne une fois la page chargée.",
-      "seo_title": "Quatre à la suite en ligne, contre l’ordinateur ou à deux",
+      "seo_title": "Quatre à la suite en ligne : ordinateur ou à deux",
       "seo_description": "Jouez gratuitement à Quatre à la suite dans votre navigateur. Alignez quatre jetons contre l’ordinateur à quatre niveaux, ou à deux sur un appareil."
     },
     "chess": {

@@ -78,14 +78,12 @@
     }
     return most;
   }
-  function word(pen, R, s, name, f, width) {
-    const text = cut((t) => pen.measureText(t).width, name, width);
-    if (!text) return false;
+  function word(pen, R, s, text, f) {
+    if (!text) return;
     pen.save();
     pen.rotate(((s.from + s.to) / 2 - 90) * TURN);
     pen.fillText(text, R - pad(R), f * 0.35);
     pen.restore();
-    return text === name;
   }
   function letters(pen, f, ink) {
     pen.font = style(f);
@@ -94,16 +92,33 @@
     pen.fillStyle = css(ink);
   }
 
-  function base(canvas, { size, scale, parts, names, hues }) {
+  function sheet({ f, texts }, width, scale) {
+    const canvas = document.createElement('canvas');
+    const w = Math.ceil((width + 2) * scale);
+    const h = Math.ceil(f * 1.5 * scale);
+    canvas.width = w;
+    canvas.height = h * texts.length;
+    const pen = canvas.getContext('2d');
+    letters(pen, f * scale, INK.calm);
+    texts.forEach((text, i) => pen.fillText(text, w - scale, h * (i + 0.5) + f * scale * 0.35));
+    return { canvas, w, h };
+  }
+  function stamp(pen, R, s, { canvas, w, h }, i, scale) {
+    pen.save();
+    pen.rotate(((s.from + s.to) / 2 - 90) * TURN);
+    pen.drawImage(canvas, 0, h * i, w, h, R - pad(R) + 1 - w / scale, -h / scale / 2, w / scale, h / scale);
+    pen.restore();
+  }
+
+  function base(canvas, { size, scale, parts, names, hues, set }) {
     const pen = open(canvas, size, scale);
     const R = size / 2 - 1;
     const n = parts.length;
-    let short = 0;
     if (!n) {
       wedge(pen, R, 0, 360);
       pen.fillStyle = css(GROUND);
       pen.fill();
-      return { f: 0, short };
+      return { f: 0, texts: [], short: 0 };
     }
     const fills = SIDES.map((_, h) => fill(pen, R, h, false));
     const thin = 0.4 / R / TURN;
@@ -132,13 +147,19 @@
       });
       pen.stroke();
     }
-    const f = letter(n, R, widest(names));
-    if (f) {
-      letters(pen, f, INK.calm);
-      const width = room(n, R, f);
-      parts.forEach((s, i) => { if (s.to - s.from > 180 / n && !word(pen, R, s, names[i], f, width)) short++; });
+    const f = set ? set.f : letter(n, R, widest(names));
+    if (!f) return { f, texts: [], short: 0 };
+    if (set) {
+      const print = set.print || sheet(set, room(n, R, f), scale);
+      parts.forEach((s, i) => stamp(pen, R, s, print, i, scale));
+      return { ...set, print };
     }
-    return { f, short };
+    letters(pen, f, INK.calm);
+    const measure = (t) => pen.measureText(t).width;
+    const width = room(n, R, f);
+    const texts = names.map((name) => cut(measure, name, width));
+    parts.forEach((s, i) => word(pen, R, s, texts[i], f));
+    return { f, texts, short: texts.filter((t, i) => t !== names[i]).length };
   }
 
   function lit(canvas, { size, scale, part, name, hue, count, em }) {
@@ -155,7 +176,7 @@
     const f = letter(count, R, em);
     if (!f) return;
     letters(pen, f, INK.lit);
-    word(pen, R, part, name, f, room(count, R, f));
+    word(pen, R, part, cut((t) => pen.measureText(t).width, name, room(count, R, f)), f);
   }
 
   function squares(s, R) {

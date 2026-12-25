@@ -214,7 +214,7 @@ clearView: true
 .dw-icon--sound .dw-off, .dw-icon--sound[aria-pressed="false"] .dw-on { display: none; }
 .dw-icon--sound[aria-pressed="false"] .dw-off { display: inline; }
 
-.dw-stage { grid-area: stage; display: grid; justify-items: center; min-width: 0; overflow-x: clip; }
+.dw-stage { grid-area: stage; display: grid; justify-items: center; min-width: 0; margin-inline: -0.75rem; overflow-x: clip; }
 .dw-unit { display: grid; justify-items: center; width: var(--dw); }
 .dw .dw-read, .dw-show .dw-read { width: min(100%, 100vw - 2rem); height: 1.4rem; margin-bottom: calc(var(--dw) * 0.07); overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; font-size: 0.95rem; line-height: 1.4rem; color: var(--term-fg); opacity: 0; transition: opacity 160ms var(--ease-in-out); }
 .dw-read.is-on { opacity: 1; }
@@ -320,7 +320,7 @@ clearView: true
 .dw-cols button span { color: var(--term-fg); font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dw-cols button.is-active { border-color: var(--accent); background: rgba(110, 243, 197, 0.07); }
 .m-toast { z-index: 10002; }
-@media (min-width: 861px) { .m-toast--undo { left: calc(50% + min(25vw, 290px)); } }
+@media (min-width: 861px) { .m-toast--undo { left: calc(50% + min(25vw, 290px)); bottom: 9rem; } }
 
 .dw-show { --dw: min(960px, calc(100svh - 166px), 56vw); position: fixed; inset: 0; z-index: 10000; overflow: hidden; display: grid; grid-template: "wheel side" minmax(0, 1fr) "bar bar" auto / minmax(0, 1.3fr) minmax(0, 1fr); gap: 0.6rem 2.5vw; padding: max(1.1rem, env(safe-area-inset-top)) max(3vw, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(3vw, env(safe-area-inset-left)); background: #0a0a0a; font-family: var(--font-mono); color: var(--term-fg); }
 .dw-show__wheel { grid-area: wheel; display: grid; place-items: center; min-width: 0; min-height: 0; }
@@ -357,7 +357,7 @@ clearView: true
   .dw-box { min-height: 12rem; }
 }
 @media (max-width: 860px) and (orientation: landscape) and (max-height: 520px) {
-  .dw { --dw: clamp(190px, calc(100svh - 110px), 340px); grid-template: "stage top" auto "stage act" auto "panel panel" auto / var(--dw) minmax(0, 1fr); gap: 0.3rem 1.5rem; }
+  .dw { --dw: clamp(180px, calc(100svh - 150px), 340px); grid-template: "stage top" auto "stage act" auto "panel panel" auto / var(--dw) minmax(0, 1fr); gap: 0.3rem 1.5rem; }
 }
 @media (orientation: portrait) {
   .dw-show { --dw: min(calc(100vw - 2.5rem), 50svh); grid-template: "wheel" auto "side" minmax(0, 1fr) "bar" auto / minmax(0, 1fr); }

@@ -63,10 +63,10 @@
     return { size, scale: Math.max(1, Math.min(window.devicePixelRatio || 1, 1600 / Math.max(1, size))) };
   }
   const tilt = (deg) => { disc.style.transform = `rotate(${deg}deg)`; };
-  function paintBase(parts = Art.slices(S.items.length)) {
+  function paintBase(parts = Art.slices(S.items.length), set = null) {
     const at = measure();
     if (!at.size) return;
-    drawn = Art.base(base, { ...at, parts, names: S.items, hues: S.hues });
+    drawn = Art.base(base, { ...at, parts, names: S.items, hues: S.hues, set });
   }
   function paintLit() {
     const at = measure();
@@ -315,13 +315,15 @@
       done();
       settled();
     };
+    let set = drawn.f ? { f: drawn.f, texts: drawn.texts.filter((_, j) => j !== i) } : null;
     const tick = (now) => {
       if (!closing) return;
       if (!closing.t0) closing.t0 = now;
       const t = now - closing.t0;
       const u = Math.min(1, Math.max(0, (t - 70) / 270));
       const e = u * u * (3 - 2 * u);
-      paintBase(was.map((s, j) => ({ from: s.from + (goal[j].from - s.from) * e, to: s.to + (goal[j].to - s.to) * e })));
+      paintBase(was.map((s, j) => ({ from: s.from + (goal[j].from - s.from) * e, to: s.to + (goal[j].to - s.to) * e })), set);
+      set = drawn;
       Art.dust(lit, { ...at, parts, hue: before.hues[i], p: t / LONG, turn: before.rot, veil: n > 1 });
       if (t >= LONG) end();
       else frame = requestAnimationFrame(tick);

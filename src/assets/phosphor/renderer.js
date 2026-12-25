@@ -15,7 +15,7 @@ export function createRenderer(canvas) {
   let classic = null, classicWorld = null;
   let world = null, worldId = '';
   let look = null, gpu = null, real = null, layer = null, realId = '', tier = -1, scale = 1;
-  let phase = 'idle', progress = 0, token = 0, startedAt = 0, settle = 0, slow = false, shown = false, drop = false, weak = false, losses = 0, broken = false;
+  let phase = 'idle', progress = 0, token = 0, startedAt = 0, settle = 0, slow = false, shown = false, drop = false, weak = false, losses = 0, broken = false, pace = 0, probe = 0;
 
   canvas.addEventListener('webglcontextlost', () => { if (!shown) tell(lostCbs); });
   canvas.addEventListener('webglcontextrestored', () => { classicWorld = null; setTimeout(() => { if (!shown) tell(restoredCbs); }, 0); });
@@ -95,6 +95,7 @@ export function createRenderer(canvas) {
       progress = 1;
       if (!(slow && playing)) show(true);
       emit();
+      setTimeout(checkPace, 900);
     } catch (err) {
       if (mine === token) fail(err);
     }
@@ -130,9 +131,25 @@ export function createRenderer(canvas) {
     if (classic) useClassic();
   }
 
+  function checkPace() {
+    if (probe || playing || !real || choice !== 'auto') return;
+    const gaps = [];
+    let last = 0;
+    const tick = (t) => {
+      if (playing || !real) { probe = 0; return; }
+      if (last) gaps.push(t - last);
+      last = t;
+      if (gaps.length < 18) { probe = requestAnimationFrame(tick); return; }
+      probe = 0;
+      gaps.sort((a, b) => a - b);
+      pace = gaps[4];
+    };
+    probe = requestAnimationFrame(tick);
+  }
+
   function govern() {
     if (choice !== 'auto' || !gpu || playing === drop) return;
-    const d = drop ? { tier: -1 } : real.meter.decide(scale, gpu.scale);
+    const d = drop ? { tier: -1 } : real.meter.decide(scale, gpu.scale, pace);
     if (!d) return;
     if (d.scale) { scale = d.scale; real.setScale(scale); return; }
     if (tier === 0) { if (real.mirror) real.setMirror(false); else if (!weak) { weak = true; emit(); } return; }
@@ -146,7 +163,7 @@ export function createRenderer(canvas) {
   function render(sc, dt) {
     if (want === REALISTIC && phase === 'ready' && real) {
       if (!shown && !playing) show(true);
-      if (shown) { real.render(sc, dt); govern(); return; }
+      if (shown) { if (!probe || playing) real.render(sc, dt); govern(); return; }
     }
     if (want === REALISTIC && phase === 'loading' && !slow) {
       if (now() - startedAt < SLOW_MS) return;
@@ -205,10 +222,11 @@ export function createRenderer(canvas) {
     compileWorld, render, setGraphics, setDetail, defaultGraphics, keep, state,
     resize() { if (classic) classic.resize(); },
     getGraphics: () => want === REALISTIC && phase !== 'failed' ? REALISTIC : CLASSIC,
-    setPlaying(on) { playing = !!on; if (on && real) real.meter.clear(); },
+    setPlaying(on) { playing = !!on; if (on && real) real.meter.clear(); else setTimeout(checkPace, 900); },
     onStatus(f) { status = typeof f === 'function' ? f : null; },
     onContextLost(f) { if (typeof f === 'function') lostCbs.push(f); },
     onContextRestored(f) { if (typeof f === 'function') restoredCbs.push(f); },
-    real: () => real
+    real: () => real,
+    pace: () => pace
   };
 }

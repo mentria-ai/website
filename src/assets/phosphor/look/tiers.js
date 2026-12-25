@@ -42,23 +42,20 @@ const LEVELS = [0.625, 0.75, 0.875, 1, 1.2];
 const BUDGET = 14.4;
 
 export function createGovernor() {
-  let over = 0, under = 0, cuts = [], settled = false;
-  function step(s, scale, ceiling, timer) {
-    if (settled) return null;
-    const g = timer && s.gpu !== null ? s.gpu : null;
-    over = (g !== null ? g > BUDGET : s.frame > 20) ? over + 1 : 0;
-    under = g !== null && s.gpu95 < BUDGET * 0.42 && s.frame < 18.6 ? under + 1 : 0;
+  let over = 0, under = 0;
+  function step(s, scale, ceiling, timer, base) {
+    const g = timer && s.gpu !== null ? s.gpu : null, late = s.frame > Math.max(20, (base || 16.7) * 1.25), heavy = g !== null && g > BUDGET;
+    over = late || heavy ? over + 1 : 0;
+    under = !late && g !== null && s.gpu95 < BUDGET * 0.42 && s.frame < 18.6 ? under + 1 : 0;
     const i = LEVELS.reduce((b, v, k) => Math.abs(v - scale) < Math.abs(LEVELS[b] - scale) ? k : b, 0);
     if (over >= 2) {
       over = under = 0;
-      if (g === null && cuts.length >= 2 && s.frame > cuts[0].frame * 0.92) { settled = true; return { scale: cuts[0].scale }; }
-      cuts.push({ frame: s.frame, scale });
-      return i > 0 ? { scale: LEVELS[i - 1] } : { tier: -1 };
+      return i > 0 && (g === null || g > BUDGET * 0.6) ? { scale: LEVELS[i - 1] } : { tier: -1 };
     }
     if (under >= 4 && i < LEVELS.length - 1 && LEVELS[i + 1] <= ceiling) { over = under = 0; return { scale: LEVELS[i + 1] }; }
     return null;
   }
-  return { step, reset() { over = under = 0; cuts = []; settled = false; } };
+  return { step, reset() { over = under = 0; } };
 }
 
 export function createMeter(renderer) {
@@ -90,13 +87,13 @@ export function createMeter(renderer) {
   function stats() { return { gpu: pct(gpu, 0.5), gpu95: pct(gpu, 0.95), cpu: pct(cpu, 0.5), cpu95: pct(cpu, 0.95), frame: pct(gap, 0.5), frame95: pct(gap, 0.95), n: gap.length }; }
   function clear() { gpu.length = cpu.length = gap.length = 0; since = 0; last = 0; }
   function reset() { clear(); governor.reset(); }
-  function decide(scale, ceiling) {
+  function decide(scale, ceiling, base) {
     const now = performance.now(), dt = winT ? now - winT : 0;
     if (dt && dt < 1000) return null;
     winT = now; since += Math.min(dt, 1500);
     if (since < 1500 || gap.length < 30) return null;
     const s = stats(), timer = !!ext && gpu.length > 20 && s.gpu < s.frame * 2 + 4;
-    const d = governor.step(s, scale, ceiling || 1, timer);
+    const d = governor.step(s, scale, ceiling || 1, timer, base);
     if (d) clear();
     return d;
   }

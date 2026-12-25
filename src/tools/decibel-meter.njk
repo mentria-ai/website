@@ -164,6 +164,8 @@ relatedInFrame: true
   var OFFSET_MAX = 110;
   var OFFSET_DEFAULT = 90;
   var WARM_MS = 300;
+  var QUIET_MS = 300;
+  var TAIL = 128;
   var RESULT_KEY = 'mentria.decibel_result';
 
   function $(id) { return document.getElementById(id); }
@@ -232,6 +234,8 @@ relatedInFrame: true
   var peakAt = 0;
   var lastFrameAt = 0;
   var heardAt = 0;
+  var quietAt = 0;
+  var muted = false;
   var lastSrAt = 0;
   var currentRefRow = null;
   var currentLevel = '';
@@ -310,16 +314,40 @@ relatedInFrame: true
     return true;
   }
 
-  function showStopped() {
-    stopBtn.hidden = true;
-    againBtn.hidden = false;
-    stoppedEl.hidden = false;
+  function clearLive() {
     setText(valueEl, '—');
     setText(slowEl, '—');
     levelEl.textContent = '';
     readoutEl.setAttribute('data-level', 'calm');
     fillEl.style.clipPath = 'inset(100% 0 0 0)';
     peakEl.style.bottom = '0%';
+    lastFill = '';
+    lastPeak = '';
+    currentLevel = '';
+  }
+
+  function resetSignal() {
+    fastDbfs = null;
+    fastPower = null;
+    slowTimes = [];
+    slowPowers = [];
+    peakDbfs = null;
+    peakAt = 0;
+    lastFrameAt = 0;
+    heardAt = 0;
+  }
+
+  function noSignal() {
+    if (muted) return true;
+    for (var i = buf.length - TAIL; i < buf.length; i++) if (buf[i] !== 0) return false;
+    return true;
+  }
+
+  function showStopped() {
+    stopBtn.hidden = true;
+    againBtn.hidden = false;
+    stoppedEl.hidden = false;
+    clearLive();
     renderStats();
     showPanel('live');
   }
@@ -389,14 +417,23 @@ relatedInFrame: true
     rafId = requestAnimationFrame(frame);
 
     analyser.getFloatTimeDomainData(buf);
+    if (noSignal()) {
+      if (!quietAt) quietAt = now;
+      if (now - quietAt < QUIET_MS) return;
+      resetSignal();
+      clearLive();
+      clearRefHighlight();
+      return;
+    }
+    quietAt = 0;
     var sum = 0;
     for (var i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
     var power = sum / buf.length;
     var dt = lastFrameAt ? (now - lastFrameAt) / 1000 : 0;
     lastFrameAt = now;
     var alpha = dt > 0 ? 1 - Math.exp(-dt / FAST_TAU_S) : 1;
-    if (!heardAt && power > 0) heardAt = now;
-    var warm = heardAt > 0 && now - heardAt >= WARM_MS;
+    if (!heardAt) heardAt = now;
+    var warm = now - heardAt >= WARM_MS;
     fastPower = fastPower === null || !warm ? power : fastPower + (power - fastPower) * alpha;
     fastDbfs = powerToDbfs(fastPower);
 
@@ -498,6 +535,15 @@ relatedInFrame: true
     else showPanel('start');
   }
 
+  function watchTrack(track) {
+    muted = !!(track && track.muted);
+    if (!track || !track.addEventListener) return;
+    var mine = function () { return running && stream && stream.getAudioTracks()[0] === track; };
+    track.addEventListener('ended', function () { if (mine()) stop(); });
+    track.addEventListener('mute', function () { if (mine()) muted = true; });
+    track.addEventListener('unmute', function () { if (mine()) muted = false; });
+  }
+
   function startSession() {
     if (!window.isSecureContext) { showPanel('insecure'); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showPanel('unsupported'); return; }
@@ -536,20 +582,13 @@ relatedInFrame: true
       micSource = ctx.createMediaStreamSource(mediaStream);
       micSource.connect(analyser);
 
-      fastDbfs = null;
-      fastPower = null;
-      slowTimes = [];
-      slowPowers = [];
-      peakDbfs = null;
-      peakAt = 0;
-      lastFrameAt = 0;
-      heardAt = 0;
-      lastFill = '';
-      lastPeak = '';
+      resetSignal();
+      clearLive();
+      quietAt = 0;
       lastSrAt = 0;
       lastTextAt = 0;
-      currentLevel = '';
       renderStats();
+      watchTrack(mediaStream.getAudioTracks()[0]);
 
       acquired = null;
       running = true;

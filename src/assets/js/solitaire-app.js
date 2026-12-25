@@ -24,7 +24,7 @@
 
   const S = {
     play: null, spent: 0, from: 0, ticking: false, begun: false, awake: false, over: false, auto: true, plan: null, turn: 0, next: null, still: false, left: [],
-    route: null, nudge: 0, method: '', cursor: null, picked: null, result: null, wonAt: 0
+    route: null, searched: null, nudge: 0, method: '', cursor: null, picked: null, result: null, wonAt: 0
   };
   let asking = false;
   let covered = false;
@@ -313,11 +313,15 @@
     });
   }
 
-  function point(h, tail = '') {
+  function point(h, verdict = '') {
     const { g } = S.play;
+    const say = (text) => {
+      tell(verdict || text, false);
+      announce([verdict, text].filter(Boolean).join(' '));
+    };
     if (h.stock) {
       table.hint('stock');
-      tell(`${KIND === 'spider' ? T.hint_row : g.piles.stock.length ? T.hint_stock : T.hint_again}${tail}`);
+      say(KIND === 'spider' ? T.hint_row : g.piles.stock.length ? T.hint_stock : T.hint_again);
       return;
     }
     const values = { card: nameOf(cardAt(h.from, h.i)), on: '' };
@@ -326,7 +330,7 @@
     if (h.to[0] === 'f') text = T.hint_up;
     else if (h.to[0] === 'c') text = T.hint_cell;
     else if (p.length) { text = T.hint_onto; values.on = nameOf(g.cards[last(p)]); }
-    tell(`${cap(fill(text, values))}${tail}`);
+    say(cap(fill(text, values)));
     table.hint(h.from, h.i, h.to);
   }
 
@@ -342,18 +346,20 @@
     let step = Model.follow(S.play.g, S.route);
     if (!step) {
       const late = setTimeout(() => { if (turn === S.turn) tell(T.hint_looking); }, 350);
-      const r = await ask(1500);
+      const r = S.searched && S.searched.turn === turn ? S.searched : await ask(3500);
       clearTimeout(late);
       if (turn !== S.turn || S.over) return;
       if (r.steps) {
         S.route = Model.route(S.play.g, r.steps, S.auto);
         step = Model.follow(S.play.g, S.route);
-      }
+      } else S.searched = { turn, steps: null, whole: r.whole };
     }
     if (step) { point(step); return; }
+    const undoable = S.play.turns.length ? T.hint_undo : '';
+    if (KIND === 'klondike' && S.searched.whole) { tell([T.hint_lost, undoable].filter(Boolean).join(' ')); return; }
     const list = Model.hints(S.play.g, Model.seen(S.play));
     if (!list.length) { tell(T.hint_none); return; }
-    point(list[S.nudge++ % list.length], KIND === 'spider' ? '' : ` ${T.hint_unsure}`);
+    point(list[S.nudge++ % list.length], KIND === 'spider' ? '' : [T.hint_unsure, undoable].filter(Boolean).join(' '));
   }
 
   function record(moves) {
@@ -436,7 +442,7 @@
     const inside = [table.host, card, $('btn-finish')].some((el) => el.contains(document.activeElement));
     card.hidden = true;
     table.stop();
-    Object.assign(S, { play: kept ? kept.play : Model.begin({ kind: KIND, option, deal }), spent: kept ? kept.ms : 0, ticking: false, over: false, plan: null, next: null, left: [], route: null, nudge: 0, cursor: null, picked: null, result: null });
+    Object.assign(S, { play: kept ? kept.play : Model.begin({ kind: KIND, option, deal }), spent: kept ? kept.ms : 0, ticking: false, over: false, plan: null, next: null, left: [], route: null, searched: null, nudge: 0, cursor: null, picked: null, result: null });
     S.begun = !!kept && (S.spent > 0 || S.play.turns.length > 0);
     S.awake = !kept;
     S.turn++;

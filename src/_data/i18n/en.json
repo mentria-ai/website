@@ -2490,7 +2490,7 @@
       "diagonal_label": "Diagonal (inches)",
       "diagonal_result": "≈{ppi} PPI · {ppm} px/mm",
       "btn_calibrate_card": "Calibrate with a bank card",
-      "card_lead": "Start with a bank card: match the outline to it once, and the ruler shows real cm, mm and inches on this screen."
+      "card_lead": "Start with a bank card: match the outline to it once, and the ruler is actual size on this screen, in cm, mm and inches."
     },
     "tetris": {
       "score": "Score",

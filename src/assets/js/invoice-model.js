@@ -307,7 +307,8 @@
     return out;
   };
 
-  const hasContent = (p) => !!(str(bag(p.billTo).companyNameInp).trim()
+  const some = (v) => /[1-9]/.test(number(v, ''));
+  const hasContent = (p) => !!(str(bag(p.billTo).companyNameInp).trim() || str(p.notes).trim() || some(bag(p.meta).discount) || some(bag(p.meta).shipping)
     || (Array.isArray(p.lines) ? p.lines : []).some((x) => {
       const l = bag(x);
       return !isBlank({ Description: str(l.Description), 'Unit Price': number(l['Unit Price'], '0') });

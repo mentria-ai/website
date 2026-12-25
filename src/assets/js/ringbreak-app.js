@@ -210,8 +210,11 @@
       try { yes = await window.mentriaConfirm(T.confirm_new, { danger: true }); } catch (e) { yes = false; }
       State.asking = false;
       if (!yes) return;
-      forget();
     }
+    anew();
+  }
+  function anew() {
+    saver.claim();
     begin();
   }
 
@@ -440,7 +443,7 @@
       use('gamepad');
       sound.unlock();
       if (!card.hidden) {
-        if (yes) begin();
+        if (yes) anew();
       } else if (State.paused) pause(false);
       else if (name === 'a') launch();
       else if (name === 'start') pause(true);
@@ -455,7 +458,7 @@
       if (b.id === 'btn-pause') pause(!State.paused);
       else if (b.id === 'btn-resume') pause(false);
       else if (b.id === 'btn-restart') restart();
-      else if (b.id === 'btn-again') begin();
+      else if (b.id === 'btn-again') anew();
       else if (b.id === 'btn-sound') flipSound();
       else if (b.id === 'btn-set') {
         const on = !app.classList.contains('is-setting');

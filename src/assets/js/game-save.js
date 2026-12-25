@@ -76,10 +76,15 @@
       note(null);
     }
 
+    function claim() {
+      drop();
+      note(get());
+    }
+
     window.addEventListener('pageshow', check);
     window.addEventListener('storage', (e) => { if (e.key === `mentria.store.games.${key}`) check(); });
     document.addEventListener('visibilitychange', check);
-    return { take, begin, keep, drop };
+    return { take, begin, keep, drop, claim };
   }
 
   window.GameSave = { open };

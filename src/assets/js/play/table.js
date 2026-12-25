@@ -198,6 +198,17 @@ export class Table {
     return p;
   }
 
+  upTo(n) {
+    const log = this.log_.slice(0, n + 1);
+    const w = log[n];
+    const keys = this.led.keysIn(entriesOf(log));
+    const at = new Map(keys.map((k, i) => [k.s, i]));
+    const p = { v: 1, l: entriesOf(log), e: this.led.signs(log).map((x) => this.pack(x.stamp, at)), r: [], w: [], d: this.device, a: this.act, t: this.led.turnOf(w), rv: this.rules.v };
+    keys.forEach((k, i) => { const o = k.c && this.led.opened.get(k.c); const r = o && o.newest ? Math.min(o.newest[0], w.roll - 1) : 0; if (r > 0) p.r.push([i, r, o.get(r)]); });
+    if (this.led.open) p.o = this.led.open;
+    return p;
+  }
+
   pack(st, at) { return [at.get(st.s), st.n, st.h, st.r, st.v, st.sig]; }
 
   payload() { return this.record(true); }
@@ -206,7 +217,7 @@ export class Table {
     return this.keep({
       v: 1, p: this.record(false), at: this.times[this.times.length - 1], moved: this.movedAt, copy: this.copyAt, seen: this.current_(), stop: this.stop || undefined,
       unsent: this.unsent || undefined, due: this.version > this.sentVersion || undefined, wants: this.wants.size ? [...this.wants] : undefined, ...more
-    }, { over: this.over || !!this.result, result: this.result, steps: this.log_.length - 1, turn: this.turn, mine: this.mine });
+    }, { over: this.over || !!this.result, result: this.result, steps: this.log_.length - 1, turn: this.turn, mine: this.mine, given: (this.has && !this.mine.length) || undefined });
   }
 
   current_() { return this.linkState === 'on' && this.ready ? this.env.now() : this.lostAt; }

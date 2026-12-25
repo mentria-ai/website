@@ -212,7 +212,7 @@ export class Hub extends Events {
       if (!secret) continue;
       const { record } = await tableKeys(secret.key);
       const steps = (l.m && l.m.steps) || 0;
-      want.push({ id, topic: record.topic, authors: secret.others, take: async (ev, s) => { const p = await openFrom(record, s, ev.content); return p && p.v === 1 && Array.isArray(p.l) && p.l.length <= 4096 && p.l.length > steps ? { n: p.l.length, t: Number.isInteger(p.t) ? p.t : null } : null; } });
+      want.push({ id, topic: record.topic, authors: secret.others, take: async (ev, s) => { const p = await openFrom(record, s, ev.content); return p && p.v === 1 && Array.isArray(p.l) && p.l.length <= 4096 && p.l.length > steps ? { n: p.l.length, t: Number.isInteger(p.t) ? p.t : null, given: lostSeat(p.l, k.me) || undefined } : null; } });
     }
     return want;
   }
@@ -251,6 +251,8 @@ export class Hub extends Events {
 
   close() { this.env.cancel(this.timer); for (const t of [...this.open.values()]) t.close(); this.channel.close(); }
 }
+
+const lostSeat = (entries, mine) => { const e = entries[entries.length - 1]; return !!e && e.k === 'seat' && Array.isArray(mine) && mine.includes(e.z); };
 
 Hub.tableSecret = (k, me, l) => {
   if (k.key) return { name: k.key, key: bytesOf(k.key, 32), others: k.start.s.filter((x) => x.s && x.s !== me.s).map((x) => x.s) };
@@ -335,7 +337,7 @@ export class PlayTable extends Events {
     core.on('sent', (d) => { if (hub.alerts) hub.alerts.sent(this, d.n, d.wish); });
     core.on('got', (d) => { if (hub.alerts) hub.alerts.got(this, d.seat, d.n); });
     core.visible = hub.visible && !this.quiet;
-    this.line = new Line({ table: core, channel: hub.channel, env: hub.env, secretFor: () => this.secret(), onGone: () => {}, extra: hub.alerts ? () => hub.alerts.extra(this) : null, onExtra: hub.alerts ? (s, x) => hub.alerts.take(this, s, x) : null });
+    this.line = new Line({ table: core, channel: hub.channel, env: hub.env, secretFor: () => this.secret(), farewells: () => this.farewells(), onGone: () => {}, extra: hub.alerts ? () => hub.alerts.extra(this) : null, onExtra: hub.alerts ? (s, x) => hub.alerts.take(this, s, x) : null });
     if (this.holding && !this.quiet) core.takeSeat();
     this.line.start();
     if (hub.alerts) hub.alerts.seated(this);
@@ -361,6 +363,21 @@ export class PlayTable extends Events {
     const other = a.s === this.seat.keys.s ? b : a;
     const key = shared(this.seat.keys.ek, other.e, infoFor(this.core.led.root.h, a, b));
     return key ? { name: `${a.s}${b.s}`, key } : null;
+  }
+
+  farewells() {
+    const { core, k } = this;
+    const told = this.l.told || [];
+    const out = [];
+    core.top.given.forEach((g, i, all) => {
+      const w = core.log_[g.at];
+      if (!w || told.includes(w.h) || !core.keys.has(w.up.seats[g.by].s)) return;
+      const [a, b] = w.up.seats;
+      const before = i ? k.keys && k.keys[all[i - 1].at] : k.key;
+      const key = w.up.seats.length > 2 ? before && bytesOf(before, 32) : shared(this.seat.keys.ek, w.up.seats[g.seat].e, infoFor(core.led.root.h, a, b));
+      if (key) out.push({ key, n: g.at, done: () => { this.l = { ...this.l, told: (this.l.told || []).concat(w.h).slice(-8) }; this.save(); } });
+    });
+    return out;
   }
 
   newKey(given) {
@@ -394,7 +411,7 @@ export class PlayTable extends Events {
   }
 
   finished(detail) {
-    const r = this.core.result;
+    const r = this.givenAway ? null : this.core.result;
     if (!this.hub.get('r', this.id) && r) this.hub.set('r', this.id, { g: this.k.g, at: this.hub.env.now(), names: this.k.start.s.map((x) => x.n), mine: this.mine, winner: r.winner, reason: r.reason, steps: this.core.log.length });
     this.tell('over', { result: detail.result || r });
     this.hub.tidy();

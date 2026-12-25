@@ -12,7 +12,7 @@
     const mine = k.me || [];
     const seats = k.start ? k.start.s : [];
     const names = seats.filter((x, i) => !mine.includes(i) && x.g >= 0).map((x) => x.n);
-    const over = !!m.over || !!(hint && hint.t === -1);
+    const over = !!m.over || !!m.given || !!(hint && (hint.t === -1 || hint.given));
     const turn = hint ? hint.t : m.turn;
     const at = Math.max((kept.t && kept.t.moved) || 0, k.at || 0, (hint && hint.at) || 0);
     const con = k.con && (k.con.sure || !k.start) && contact ? contact(k.con.fp) : null;

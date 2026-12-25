@@ -4,8 +4,8 @@ const LIVE_KEEP = 300;
 const BLANK_KEEP = 60;
 
 export class Line {
-  constructor({ table, channel, env, secretFor, onGone, extra, onExtra }) {
-    Object.assign(this, { table, channel, env, secretFor, extra, onExtra, onGone: onGone || (() => {}) });
+  constructor({ table, channel, env, secretFor, farewells, onGone, extra, onExtra }) {
+    Object.assign(this, { table, channel, env, secretFor, extra, onExtra, farewells: farewells || (() => []), onGone: onGone || (() => {}) });
     this.id = `${table.id}|${Math.floor(env.random() * 1e9)}`;
     this.ownAt = new Map();
     this.newest = new Map();
@@ -25,6 +25,9 @@ export class Line {
   seatOf(s) { return this.table.top.seats.findIndex((x) => x.s === s); }
   get me() { const i = this.table.mine[0]; return i === undefined ? null : this.table.keys.get(this.table.top.seats[i].s); }
 
+  get seated() { return this.table.top.seats.map((x) => x.s || '').join(); }
+  get stale() { return !this.chans || this.chansFor !== this.seated; }
+
   async start() {
     if (this.channel.state === 'on') this.table.linkIs('on');
     this.channel.open();
@@ -33,9 +36,18 @@ export class Line {
 
   async listen() {
     const secret = this.secretFor(this.table);
-    const authors = secret && secret.authors ? secret.authors : this.table.top.seats.filter((x) => x.s).map((x) => x.s);
-    const mark = `${secret ? secret.name : ''}|${authors.join()}`;
-    if (!secret || mark === this.mark || this.closed) return;
+    if (!secret || this.closed) return;
+    const { seated } = this;
+    const authors = secret.authors ? secret.authors : this.table.top.seats.filter((x) => x.s).map((x) => x.s);
+    const mark = `${secret.name}|${authors.join()}`;
+    if (mark !== this.mark) this.coming = this.follow(secret, authors, mark);
+    await this.coming;
+    if (this.closed || this.mark !== mark) return;
+    this.chansFor = seated;
+    if (this.pub) this.publish();
+  }
+
+  async follow(secret, authors, mark) {
     this.mark = mark;
     const chans = await tableKeys(secret.key);
     if (this.closed || this.mark !== mark) return;
@@ -47,7 +59,6 @@ export class Line {
     this.channel.follow(`${this.id}|r`, { kind: RECORD_KIND, topic: chans.record.topic, authors, onEvent: (ev, s) => this.record(ev, s, chans.record), onCaught: () => this.caught() });
     this.channel.follow(`${this.id}|l`, { kind: LIVE_KIND, topic: chans.live.topic, authors, onEvent: (ev, s, info) => this.live(ev, s, info, chans.live) });
     if (this.old[0]) this.channel.follow(`${this.id}|o`, { kind: RECORD_KIND, topic: this.old[0].record.topic, authors: [...this.former], onEvent: (ev, s) => this.record(ev, s, this.old[0].record) });
-    if (this.pub) this.publish();
   }
 
   after(fn) { this.working = this.working.then(fn, fn).catch((e) => { setTimeout(() => { throw e; }); }); return this.working; }
@@ -70,7 +81,7 @@ export class Line {
   record(ev, s, chan) {
     const seat = this.seatOf(s);
     const own = this.table.keys.has(s);
-    if (own) { this.mineThere = true; this.ownAt.set(s, Math.max(this.ownAt.get(s) || 0, ev.created_at)); }
+    if (own) { this.mineThere = true; this.ownAt.set(chan.topic, Math.max(this.ownAt.get(chan.topic) || 0, ev.created_at)); }
     const old = this.newest.get(`${s}|${chan.topic}`);
     if (old && (ev.created_at < old.at || (ev.created_at === old.at && ev.id >= old.id))) return;
     this.newest.set(`${s}|${chan.topic}`, { at: ev.created_at, id: ev.id });
@@ -107,7 +118,7 @@ export class Line {
 
   async say(m) {
     const me = this.me;
-    if (!me || !this.chans || this.channel.state !== 'on' || this.closed) return false;
+    if (!me || this.stale || this.channel.state !== 'on' || this.closed) return false;
     const chan = this.chans.live;
     const content = await sealFor(chan, me.keys.s, m);
     if (!content || this.closed) return false;
@@ -127,8 +138,10 @@ export class Line {
 
   async send() {
     const t = this.table;
+    if (this.stale) await this.listen();
     const me = this.me;
     if (this.closed || !me || !t.ready || this.channel.state !== 'on') return { ok: false, reason: 'offline', quiet: true };
+    if (this.stale) { this.pub = true; return { ok: false, reason: 'key', quiet: true }; }
     const version = t.version;
     const step = t.log_.length - 1;
     const blank = this.done_;
@@ -136,22 +149,35 @@ export class Line {
     const payload = blank ? { v: 0 } : t.payload();
     const extra = blank || !this.extra ? null : await this.extra();
     if (extra) payload.x = extra;
-    const now = this.channel.secs();
+    const { record } = this.chans;
+    const told = await this.sayGoodbye(me);
+    if (!told.ok) return told;
+    const r = await this.put(record, me, payload, blank ? BLANK_KEEP : 0);
+    if (r.ok) this.mineThere = !blank;
+    return { ...r, version, step, blank };
+  }
+
+  async put(chan, me, payload, keep) {
     const s = me.keys.s;
-    const results = [];
-    for (const chan of [this.chans.record].concat(this.old.map((x) => x.record))) {
-      const content = await sealFor(chan, s, payload);
-      if (!content) return { ok: false, reason: 'large', quiet: true };
-      const at = Math.max(now, (this.ownAt.get(s) || 0) + 1);
-      const until = blank ? at + BLANK_KEEP : Math.max(at + 3600, Math.floor((t.copyAt + this.channel.offset) / 1000) + KEEP);
-      const ev = eventFor(me.keys.sk, s, chan, { at, until, content });
-      this.remember(ev.id);
-      const r = await this.channel.publish(ev);
-      if (r.ok) { this.ownAt.set(s, at); if (chan === this.chans.record) this.mineThere = !blank; }
-      results.push(r);
+    const content = await sealFor(chan, s, payload);
+    if (!content) return { ok: false, reason: 'large', quiet: true };
+    const at = Math.max(this.channel.secs(), (this.ownAt.get(chan.topic) || 0) + 1);
+    const until = keep ? at + keep : Math.max(at + 3600, Math.floor((this.table.copyAt + this.channel.offset) / 1000) + KEEP);
+    const ev = eventFor(me.keys.sk, s, chan, { at, until, content });
+    this.remember(ev.id);
+    const r = await this.channel.publish(ev);
+    if (r.ok) this.ownAt.set(chan.topic, at);
+    else if (r.reason === 'newer') this.ownAt.set(chan.topic, at + 30);
+    return r;
+  }
+
+  async sayGoodbye(me) {
+    for (const f of this.farewells()) {
+      const r = await this.put((await tableKeys(f.key)).record, me, this.table.upTo(f.n), 0);
+      if (!r.ok) return r;
+      f.done();
     }
-    const first = results[0];
-    return { ...first, version, step, blank };
+    return { ok: true };
   }
 
   done(r) {

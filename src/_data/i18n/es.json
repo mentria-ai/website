@@ -1284,7 +1284,7 @@
       "disc_kind": "Descuento en",
       "disc_percent": "Porcentaje",
       "disc_amount": "Importe",
-      "tax_default": "IVA",
+      "tax_default": "Impuesto",
       "add_tax": "Añadir impuesto",
       "remove_tax": "Quitar impuesto",
       "tax_name": "Nombre del impuesto",

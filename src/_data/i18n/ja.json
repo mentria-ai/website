@@ -1284,7 +1284,7 @@
       "disc_kind": "割引の単位",
       "disc_percent": "割合",
       "disc_amount": "金額",
-      "tax_default": "消費税",
+      "tax_default": "税",
       "add_tax": "税を追加",
       "remove_tax": "税を外す",
       "tax_name": "税の名前",

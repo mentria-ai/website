@@ -1284,7 +1284,7 @@
       "disc_kind": "Remise en",
       "disc_percent": "Pourcentage",
       "disc_amount": "Montant",
-      "tax_default": "TVA",
+      "tax_default": "Taxe",
       "add_tax": "Ajouter une taxe",
       "remove_tax": "Retirer la taxe",
       "tax_name": "Nom de la taxe",

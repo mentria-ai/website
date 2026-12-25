@@ -295,9 +295,14 @@ const openDocs = new Set();
 async function settle(task) {
   try { return await task.promise; } catch (e) { task.destroy().catch(() => {}); throw e; }
 }
+const inUse = [];
+async function holding(docs, run) {
+  inUse.push(docs);
+  try { return await run(); } finally { inUse.splice(inUse.indexOf(docs), 1); freeDocs(); }
+}
 function freeDocs() {
   for (const doc of openDocs) {
-    if (doc === st.doc || st.sources.some((s) => s.doc === doc)) continue;
+    if (doc === st.doc || st.sources.some((s) => s.doc === doc) || inUse.some((docs) => docs.includes(doc))) continue;
     openDocs.delete(doc);
     doc.loadingTask.destroy().catch(() => {});
   }
@@ -856,7 +861,8 @@ $('pdf-sig-saved').addEventListener('click', () => { const s = savedSig(); if (s
 
 async function currentBytes() {
   if (st.mode === 'pages' && st.pagesDirty) return compose(st.pages);
-  if (st.dirty) return st.doc.saveDocument();
+  const { doc } = st;
+  if (st.dirty) return holding([doc], () => doc.saveDocument());
   return st.bytes;
 }
 function outName(suffix) { return baseName() + (suffix ? '-' + suffix : '') + '.pdf'; }
@@ -870,20 +876,20 @@ async function handOver(name, bytes, share) {
 }
 const savePdf = (share) => (!st.doc || job ? null : work('save', () => writePdf(share)));
 async function writePdf(share) {
+  const { gen, edits } = st;
+  const name = outName(st.changed ? C.pages_name : '');
   say(C.p_working);
   try {
-    const edits = st.edits;
     st.mark = editsMark();
     const bytes = await currentBytes();
-    if (!bytes) { say(''); return; }
-    const done = await handOver(outName(st.changed ? C.pages_name : ''), bytes, share);
-    say('');
-    if (!done) return;
-    if (st.edits === edits) setUnsaved(false);
-    noticeEdits();
-    toast(C.saved);
+    const done = bytes && await handOver(name, bytes, share);
+    if (gen === st.gen) {
+      say('');
+      if (done && st.edits === edits) { setUnsaved(false); noticeEdits(); }
+    }
+    if (done) toast(C.saved);
   } catch (e) {
-    say(reason(e));
+    if (gen === st.gen) say(reason(e)); else toast(reason(e));
   }
 }
 $('pdf-save').addEventListener('click', () => savePdf(false));
@@ -1116,15 +1122,19 @@ grid.addEventListener('keydown', (e) => {
 
 const pagesLib = () => import('/assets/js/pdf-pages.js');
 async function compose(entries) {
-  const { composePages } = await pagesLib();
-  const made = await composePages({
-    open: (bytes) => settle(st.core.getDocument(docArgs(bytes))),
-    lib: pdfLib,
-    sources: st.sources,
-    entries
+  const sources = st.sources.slice();
+  const list = entries.map((e) => ({ ...e }));
+  return holding(sources.map((s) => s.doc), async () => {
+    const { composePages } = await pagesLib();
+    const made = await composePages({
+      open: (bytes) => settle(st.core.getDocument(docArgs(bytes))),
+      lib: pdfLib,
+      sources,
+      entries: list
+    });
+    if (made.lost && !(await window.mentriaConfirm(C.p_fields_lost, { ok: C.p_fields_ok }))) return null;
+    return made.bytes;
   });
-  if (made.lost && !(await window.mentriaConfirm(C.p_fields_lost, { ok: C.p_fields_ok }))) return null;
-  return made.bytes;
 }
 async function deliver(files) {
   const share = COARSE && navigator.canShare && navigator.canShare({ files });

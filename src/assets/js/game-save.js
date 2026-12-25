@@ -4,19 +4,26 @@
 
   function open({ key, get, set, remove, playing, pack, show, progress, same = () => false, idle = [], ready = () => true }) {
     let known = '';
+    let seen = '';
     let base = null;
     let live = false;
     let wanted = false;
     let timer = 0;
 
-    const core = (data) => textOf(Object.fromEntries(Object.entries(data).filter(([name]) => !idle.includes(name))));
+    const core = (data) => (textOf(data) === '' ? '' : textOf(Object.fromEntries(Object.entries(data).filter(([name]) => !idle.includes(name)))));
     const ahead = (data, theirs) => textOf(theirs) === '' || progress(data) >= progress(theirs, data);
+
+    const strange = (theirs) => textOf(theirs) !== known && core(theirs) !== seen;
+    function note(data) {
+      known = textOf(data);
+      seen = core(data);
+    }
 
     function take() {
       live = false;
       wanted = false;
       const raw = get();
-      known = textOf(raw);
+      note(raw);
       return raw;
     }
     function begin(shown) {
@@ -44,32 +51,33 @@
       if (!playing()) return;
       const data = pack();
       const theirs = get();
-      const text = textOf(theirs);
       const moved = core(data) !== base;
-      if (text !== known && !(moved && ahead(data, theirs))) {
+      if (strange(theirs) && !(moved && ahead(data, theirs))) {
         if (!timer) timer = setTimeout(check, 0);
         return;
       }
       const mine = textOf(data);
-      if (text !== mine) {
+      if (textOf(theirs) !== mine) {
         const meta = !moved && window.MentriaStore ? window.MentriaStore.getMeta('games', key) : null;
         set(data, meta ? { mtime: meta.mtime + 1 } : undefined);
         if (textOf(get()) !== mine) return;
       }
-      known = mine;
-      base = core(data);
+      note(data);
+      base = seen;
     }
 
     function drop() {
       const theirs = get();
-      const text = textOf(theirs);
       base = null;
-      if (text && text !== known && !same(theirs)) return;
-      if (text) remove();
-      known = '';
+      if (textOf(theirs) !== '') {
+        if (strange(theirs) && !same(theirs)) return;
+        remove();
+      }
+      note(null);
     }
 
     window.addEventListener('pageshow', check);
+    window.addEventListener('storage', (e) => { if (e.key === `mentria.store.games.${key}`) check(); });
     document.addEventListener('visibilitychange', check);
     return { take, begin, keep, drop };
   }

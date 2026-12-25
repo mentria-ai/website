@@ -440,14 +440,13 @@
     if (!theirTurn()) {
       const col = mouseCol >= 0 ? mouseCol : S.method === 'pointer' ? -1 : S.focus;
       if (FOUR && col >= 0 && canMove()) stage.hover(col, state.side);
-      const d = await ask(state, 2);
+      const d = await ask(state, Engine.analysis);
       if (id === run) report(d, state);
       return;
     }
     const skipped = S.match.log.length > 0 && S.match.states[S.match.log.length - 1].side === state.side;
     const [d] = await Promise.all([ask(state, S.level), beat((skipped ? 1300 : 260) + Math.random() * 220)]);
     if (id !== run || !d) return;
-    report(d, state);
     commit(Rules.read(state, d.text, []));
   }
 
@@ -757,7 +756,7 @@
     const state = live();
     stage.skip();
     clearAim();
-    const d = await ask(state, 2);
+    const d = await ask(state, Engine.analysis);
     if (id !== run || !d || live() !== state || S.cursor >= 0) return;
     report(d, state);
     clearAim();

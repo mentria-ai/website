@@ -126,8 +126,9 @@
     const DRAUGHTS = [
       { depth: 1, ms: 200, loose: 60, wild: 0.18, miss: true },
       { depth: 2, ms: 400, loose: 50, wild: 0.16 },
-      { depth: 6, ms: 700, loose: 3 },
-      { depth: 40, ms: 1100, loose: 1 }
+      { depth: 2, ms: 700, loose: 25, wild: 0.05 },
+      { depth: 40, ms: 1100, loose: 1 },
+      { depth: 6, ms: 700, loose: 3 }
     ];
 
     function drafter(pos, cfg, rnd) {
@@ -254,8 +255,9 @@
     const FLIP = [
       { depth: 1, ms: 200, loose: 90, wild: 0.12, miss: true, finish: 0 },
       { depth: 1, ms: 400, loose: 50, wild: 0.05, finish: 4 },
-      { depth: 4, ms: 800, loose: 4, finish: 9 },
-      { depth: 30, ms: 1200, loose: 1, finish: 14 }
+      { depth: 2, ms: 800, loose: 60, wild: 0.04, finish: 6 },
+      { depth: 30, ms: 1200, loose: 1, finish: 14 },
+      { depth: 4, ms: 800, loose: 4, finish: 9 }
     ];
 
     const SPOT = (() => {
@@ -424,8 +426,9 @@
     const LINE = [
       { depth: 1, ms: 200, loose: 30, wild: 0.2, miss: true, blind: 0.35 },
       { depth: 2, ms: 400, loose: 14, wild: 0.19 },
-      { depth: 6, ms: 700, loose: 2 },
-      { depth: 42, ms: 1200, loose: 0 }
+      { depth: 3, ms: 700, loose: 10, wild: 0.06 },
+      { depth: 42, ms: 1200, loose: 0 },
+      { depth: 6, ms: 700, loose: 2 }
     ];
     const MIDDLE = [3, 2, 4, 1, 5, 0, 6];
 
@@ -577,12 +580,13 @@
       const out = PLAYERS[id](state, cfg, opts.rnd || Math.random);
       return { text: kit.rules[id].write(out.move), score: out.score, depth: out.depth, nodes: out.nodes, scale: out.scale, time: Math.round(now() - began) };
     }
-    return { think };
+    return { think, levels: LEVELS };
   }
 
   const listen = "self.onmessage = (e) => { const d = e.data; self.postMessage({ job: d.job, ...kit.think(d.id, d.state, d.level) }); };";
   window.ClassicsEngine = {
-    think: brain({ rules: window.ClassicsRules, boards: window.ClassicsBoards }).think,
+    ...brain({ rules: window.ClassicsRules, boards: window.ClassicsBoards }),
+    analysis: 4,
     source: () => `const kit = (${brain})((${window.ClassicsSource})());\n${listen}`
   };
 })();

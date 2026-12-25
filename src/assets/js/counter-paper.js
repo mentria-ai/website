@@ -4,6 +4,7 @@
   const COLS = 20;
   const NL = 10;
   const HANGS = new Set('、。，．」』）］｝〕】〉》”’｡､｣,.)]}');
+  const OPENS = new Set('「『（〔［｛〈《【“‘｢([{');
   const CLOSES = new Set('」』');
   const MARKS = new Set('ﾞﾟ');
   const IS_CAPITAL = /\p{Lu}/u;
@@ -44,13 +45,13 @@
     let line = 0;
     let used = 0;
     let written = 0;
-    let wrapped = false;
     let half = ALONE;
     let stop = false;
+    let run = 0;
 
-    const open = (at, soft) => { line++; from[line] = cells; heads[line] = at; used = 0; wrapped = soft; half = ALONE; stop = false; };
+    const open = (at) => { line++; from[line] = cells; heads[line] = at; used = 0; half = ALONE; stop = false; run = 0; };
     const put = (start, end, kind, isStop) => {
-      if (used === COLS) { tails[line] = start; open(start, true); }
+      if (used === COLS) { tails[line] = start; open(start); }
       starts[cells] = start;
       ends[cells] = end;
       hangs[cells] = -1;
@@ -62,13 +63,14 @@
     };
 
     Model.clusters(text, (start, end, code) => {
-      if (code === NL) { tails[line] = start; open(end, false); return; }
+      if (code === NL) { tails[line] = start; open(end); return; }
       Model.traits(text, start, end, code, t);
       if (t.hidden) { if (used) ends[cells - 1] = end; return; }
       const char = end - start === 1 ? text[start] : text.slice(start, end);
       if (pair && stop && CLOSES.has(char)) { ends[cells - 1] = end; stop = false; half = ALONE; return; }
       const kind = t.full ? ALONE : halfKind(char, code);
-      if (used && ((kind === KANA && half === KANA && MARKS.has(char)) || together(half, kind))) { ends[cells - 1] = end; half = ALONE; return; }
+      const opens = OPENS.has(char);
+      if (used && !opens && ((kind === KANA && half === KANA && MARKS.has(char)) || together(half, kind))) { ends[cells - 1] = end; half = ALONE; run = 0; return; }
       if (used === COLS && HANGS.has(char)) {
         if (hangs[cells - 1] < 0) hangs[cells - 1] = start;
         ends[cells - 1] = end;
@@ -76,7 +78,17 @@
         stop = false;
         return;
       }
+      if (opens && used === COLS - 1 && run < used) {
+        const moved = run;
+        const at = moved ? starts[cells - moved] : start;
+        tails[line] = at;
+        open(at);
+        from[line] = cells - moved;
+        used = moved;
+        run = moved;
+      }
       put(start, end, t.space ? ALONE : kind, char === '。');
+      run = opens ? run + 1 : 0;
     });
     tails[line] = n;
     from[written] = cells;

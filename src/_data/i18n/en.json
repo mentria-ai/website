@@ -38,8 +38,11 @@
     "s1_label": "what this is",
     "s1_p1": "Mentria is a one-person studio that builds software the do-it-yourself way: made by hand, shipped when it's ready, and answering to nobody but the people who use it. The site you're reading is a progressive web app. The built-in tools, the games and the AI run on the device in front of you. There is no backend pinging your prompts to a server farm. There are no trackers measuring how long you stared at the homepage.",
     "s1_p2": "I make <strong>tools that respect you</strong>: notes, timers, a QR scanner, an authenticator, an invoice maker, a shelf of games, AI chat that runs entirely in your browser, an infinite radio, and a daily feed of visual explainers. No accounts, no email capture, no cookie banner. If something here is useful to you, it stays useful when your wifi cuts out, and it stays useful five years from now, when whichever startup you signed up to has pivoted, lapsed, or vanished.",
+    "since": "Since 2025",
     "maker_label": "who builds it",
     "maker_h": "One person behind it",
+    "maker_q1": "Who makes this?",
+    "maker_q2": "Why?",
     "maker_role": "solo developer",
     "maker_name_hidden": "name withheld",
     "maker_p1": "Mentria is built by a solo developer who would rather stay anonymous. There are no investors and no team, and there's no face to put on it. The work should speak for itself, and keeping my identity private comes from the same belief as keeping yours private.",
@@ -83,7 +86,7 @@
     "principle_1": "ai runs on your device",
     "principle_2": "no accounts, no analytics",
     "principle_3": "source on github",
-    "contact": "contact",
+    "contact": "Contact",
     "update_check": "Check for updates",
     "update_checking": "Checking…",
     "update_updating": "Updating…",
@@ -285,8 +288,8 @@
     "gamepad_connected": "🎮 controller connected",
     "gamepad_disconnected": "🎮 controller disconnected",
     "offline_title": "Offline",
-    "offline_msg": "You're offline and this page isn't cached yet.",
-    "offline_home": "Go to the cached home page",
+    "offline_msg": "You're offline, and this page isn't saved on your device yet.",
+    "offline_home": "Go to the home page",
     "offline_retry": "Try again",
     "offline_strip": "Offline · showing what this device has saved",
     "offline_works": "These still work offline",
@@ -364,13 +367,14 @@
       "name": "name",
       "summary": "summary"
     },
-    "empty_cmd": "$ ls -la tools/",
-    "empty_msg": "> no tools found.",
+    "empty_msg": "No tools to show yet.",
     "related_heading": "More tools",
     "related_all": "All tools",
     "search_label": "Search tools",
     "search_placeholder": "Search tools",
     "no_match": "No tools match “{q}”.",
+    "closest": "Closest tools",
+    "on_phone": "Works on a phone",
     "schema": {
       "requires_js": "Requires JavaScript",
       "requires_webgpu": "Requires WebGPU. Chrome 113+, Edge 113+, Firefox 141+, Safari 26+",
@@ -386,17 +390,14 @@
   },
   "feed_page": {
     "title": "Feed",
-    "lede": "Visual transmissions from the Mentria studio.",
-    "empty_cmd": "$ feed --list",
-    "empty_msg": "> no transmissions yet. check back soon.",
     "chapter_badge": "CHAPTER · LEARN",
     "mute_toggle": "Toggle sound",
     "video_progress": "Video progress"
   },
   "errors": {
-    "not_found_cmd_prefix": "$ navigate",
-    "not_found_msg": "page not found",
-    "try_these": "> try one of these:"
+    "not_found_msg": "We couldn't find this page.",
+    "not_found_hint": "The link may be old, or the address may have a typo.",
+    "try_these": "You can carry on from here:"
   },
   "pwa": {
     "banner_title": "Install Mentria",
@@ -512,15 +513,15 @@
     },
     "minesweeper": {
       "title": "Minesweeper",
-      "lede": "Classic logic puzzle in terminal dress. Click to dig, right-click (or F-mode) to flag. Numbers count adjacent mines. Don't pop the pink ones.",
-      "tldr": "Classic Minesweeper rebuilt with a synthwave terminal aesthetic. Difficulty presets (easy, medium, hard, extreme), keyboard and touch controls, persistent best times via localStorage. No installs, no signup, no analytics; the game logic and timer all run locally in your browser. Works offline once the page loads.",
+      "lede": "The classic mine-finding puzzle. Dig a tile and its number tells you how many mines touch it. Flag the mines with a right-click or a long press, and open everything else.",
+      "tldr": "Minesweeper is a logic puzzle on a grid. Some tiles hide mines, and each number you open counts the mines touching it. Work out where the mines are, flag them and open every safe tile. The first dig is always safe. Pick a board from easy to extreme, and play with a mouse, touch, a keyboard or a controller. On the big boards, pinch to zoom in. Your best times and your unfinished game are saved on this device. There's nothing to install and no account, and it works offline once the page has loaded.",
       "seo_title": "Minesweeper Online: Easy to Extreme",
       "seo_description": "Play classic Minesweeper in your browser, from easy to extreme. Click to dig, right-click or F mode to flag, with mouse, touch and keyboard. Best times are saved."
     },
     "quick-notes": {
       "title": "Quick Notes",
       "lede": "A minimal scratchpad that lives in your browser. Create multiple notes, auto-saved on every keystroke.",
-      "tldr": "A keyboard-first notepad that auto-saves every keystroke to your browser's localStorage. Multiple notes, dark synthwave aesthetic. Notes are saved in this browser, with no account needed. Use it as a scratchpad for tasks, snippets, or thoughts you will come back to in a tab.",
+      "tldr": "A keyboard-first notepad that auto-saves every keystroke to your browser's localStorage. Keep several notes side by side in a calm dark theme. Notes are saved in this browser, with no account needed. Use it as a scratchpad for tasks, snippets, or thoughts you will come back to in a tab.",
       "seo_title": "Quick Notes: Online Notepad That Saves as You Type",
       "seo_description": "A minimal online notepad that lives in your browser. Keep several notes, each saved on every keystroke, with no account or sign-up. Your notes stay private."
     },
@@ -2270,7 +2271,11 @@
     "extensions-sdk": {
       "heading_start": "Quick start",
       "heading_reference": "Reference",
-      "english_only": "The guide below is only available in English."
+      "copy": "Copy",
+      "copied": "Copied",
+      "copy_failed": "Copy failed",
+      "download": "Download",
+      "downloaded": "starter.html downloaded"
     },
     "ext_gallery": {
       "title": "Extension Gallery",
@@ -6007,7 +6012,7 @@
         "filter_people": "People",
         "filter_ai": "AI",
         "at_none": "No matches",
-        "prompt": "message someone or ask AI",
+        "prompt": "Message someone or ask AI",
         "placeholder": "Message anyone or ask AI",
         "placeholder_desk": "Message anyone or ask AI. Type @ to pick who.",
         "hint": "With no @, it starts a new AI chat on this device.",
@@ -6523,8 +6528,8 @@
     "share": "Share",
     "shared_hint": "Pack file ready to share. Contacts import it on their Learn page, or you can send it in Comms.",
     "format_link": "Pack format",
-    "format_english_only": "This page is only available in English.",
     "format_desc": "How to write a learning pack for mentria.ai. One JSON file, nine card types, any tool that writes JSON can make one.",
+    "format_intro": "A pack is one JSON file. Mentria plays it as cards you read, answer and come back to. Anything that writes JSON can make one, including an AI assistant working from a book or your notes.",
     "course": "Course",
     "course_packs_n": "{done} of {total} packs done",
     "course_packs_n_one": "{done} of {total} pack done",
@@ -6628,10 +6633,27 @@
     "perm_camera_desc": "Can use your camera once you allow it.",
     "seo_title": "Mentria Extensions: Small Apps to Add",
     "seo_description": "Small apps you can add to Mentria: games, a focus timer, a meal planner and more. Try each on its page, install it in a tap to use offline and remove it anytime.",
+    "seo_name": {
+      "pomodoro-timer": "Pomodoro Timer Online: Focus and Break Countdown",
+      "dice-roller": "Dice Roller Online: Roll a d6, a d20 or 2d6+1",
+      "image-gen": "Free AI Image Generator: Turn Text into a Picture",
+      "story-studio": "Story Maker Online: Swipeable Slides with Captions",
+      "meal-planner": "Weekly Meal Planner with a Shopping List by Aisle",
+      "scanner": "Document Scanner Online: Scan to PDF with Your Camera",
+      "fpv-drone": "SKYRUSH FPV: Free Drone Racing Game Online",
+      "nitro-racer": "NITRO RACER: Free Arcade Racing Game Online",
+      "finance": "Private Budget Planner and Expense Tracker"
+    },
     "seo_desc": {
       "dice-roller": "Roll dice online with standard notation like 2d6+1, or pick a random option from your own list. A free dice roller you can install in Mentria and use offline.",
       "pomodoro-timer": "A pomodoro focus timer with work and break phases. The countdown keeps running even if you reload the page. Install it in Mentria and use it offline.",
-      "image-gen": "Generate images from a text prompt on Mentria's shared render node. Free with no setup: describe the scene, wait your turn and save the picture you get."
+      "image-gen": "Describe a scene in words and get a picture back. A free AI image generator with nothing to set up: write your prompt, wait your turn and save the image.",
+      "story-studio": "Make your own swipeable story: generate pictures from text or bring your own, write the captions and put the slides in order. Free to use in your browser.",
+      "meal-planner": "Plan the week's meals, get a shopping list grouped by aisle and use up what's already in your pantry. Starter recipes and nutrition estimates are included.",
+      "scanner": "Scan pages with your phone or laptop camera. The edges are found for you, pages come out straight and clean, and you save a PDF or images. Your scans stay private.",
+      "fpv-drone": "Fly a racing drone through glowing gates over hills, a container yard and a desert canyon. Medals, ghost races and free flight, with touch, controller or keyboard.",
+      "nitro-racer": "Race five rivals through a neon city, a coastal highway and a desert canyon. Drift to fill your nitro and chase medals, with touch, tilt, controller or keyboard.",
+      "finance": "Track your spending, budgets, bills, investments and taxes, and see what's coming next. Encrypted on your device and synced only between your own devices."
     }
   },
   "image_use": {

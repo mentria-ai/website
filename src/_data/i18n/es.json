@@ -38,8 +38,11 @@
     "s1_label": "qué es esto",
     "s1_p1": "Mentria es un estudio de una sola persona que construye software a la manera artesanal: hecho a mano, publicado cuando está listo y sin rendir cuentas a nadie más que a quienes lo usan. El sitio que estás leyendo es una aplicación web progresiva. Las herramientas integradas, los juegos y la IA se ejecutan en el dispositivo que tienes delante. No hay un backend enviando tus prompts a una granja de servidores. No hay rastreadores midiendo cuánto tiempo miraste la página de inicio.",
     "s1_p2": "Hago <strong>herramientas que te respetan</strong>: notas, temporizadores, un escáner QR, un autenticador, un generador de facturas, una estantería de juegos, chat de IA que se ejecuta por completo en tu navegador, una radio infinita y un feed diario de explicaciones visuales. Sin cuentas, sin captura de correo, sin aviso de cookies. Si algo aquí te resulta útil, sigue siéndolo cuando se corta tu wifi, y sigue siéndolo dentro de cinco años, cuando la startup en la que te registraste haya pivotado, caducado o desaparecido.",
+    "since": "Desde 2025",
     "maker_label": "quién lo hace",
     "maker_h": "Una persona detrás de todo",
+    "maker_q1": "¿Quién hace esto?",
+    "maker_q2": "¿Por qué?",
     "maker_role": "dev en solitario",
     "maker_name_hidden": "nombre reservado",
     "maker_p1": "Detrás de Mentria hay una sola persona que prefiere seguir en el anonimato. No hay inversores ni equipo, y tampoco una cara que ponerle. El trabajo debe hablar por sí mismo, y mantener mi identidad en privado nace de la misma convicción que mantener privada la tuya.",
@@ -83,7 +86,7 @@
     "principle_1": "la ia funciona en tu dispositivo",
     "principle_2": "sin cuentas, sin analíticas",
     "principle_3": "código en github",
-    "contact": "contacto",
+    "contact": "Contacto",
     "update_check": "Buscar actualizaciones",
     "update_checking": "Comprobando…",
     "update_updating": "Actualizando…",
@@ -285,8 +288,8 @@
     "gamepad_connected": "🎮 mando conectado",
     "gamepad_disconnected": "🎮 mando desconectado",
     "offline_title": "Sin conexión",
-    "offline_msg": "Estás sin conexión y esta página aún no está en caché.",
-    "offline_home": "Ir a la página de inicio en caché",
+    "offline_msg": "Estás sin conexión y esta página aún no está guardada en tu dispositivo.",
+    "offline_home": "Ir a la página de inicio",
     "offline_retry": "Reintentar",
     "offline_strip": "Sin conexión · mostrando lo que este dispositivo tiene guardado",
     "offline_works": "Esto sigue funcionando sin conexión",
@@ -364,13 +367,14 @@
       "name": "nombre",
       "summary": "resumen"
     },
-    "empty_cmd": "$ ls -la tools/",
-    "empty_msg": "> no se encontraron herramientas.",
+    "empty_msg": "Todavía no hay herramientas.",
     "related_heading": "Más herramientas",
     "related_all": "Todas las herramientas",
     "search_label": "Buscar herramientas",
     "search_placeholder": "Buscar herramientas",
     "no_match": "No hay herramientas que coincidan con «{q}».",
+    "closest": "Herramientas parecidas",
+    "on_phone": "Funciona en el móvil",
     "schema": {
       "requires_js": "Requiere JavaScript",
       "requires_webgpu": "Requiere WebGPU. Chrome 113+, Edge 113+, Firefox 141+, Safari 26+",
@@ -386,17 +390,14 @@
   },
   "feed_page": {
     "title": "Feed",
-    "lede": "Transmisiones visuales del estudio Mentria.",
-    "empty_cmd": "$ feed --list",
-    "empty_msg": "> no hay transmisiones todavía. vuelve pronto.",
     "chapter_badge": "CAPÍTULO · APRENDE",
     "mute_toggle": "Activar/desactivar sonido",
     "video_progress": "Progreso del vídeo"
   },
   "errors": {
-    "not_found_cmd_prefix": "$ navigate",
-    "not_found_msg": "página no encontrada",
-    "try_these": "> prueba con una de estas:"
+    "not_found_msg": "No encontramos esta página.",
+    "not_found_hint": "Puede que el enlace sea antiguo o que la dirección tenga una errata.",
+    "try_these": "Puedes seguir por aquí:"
   },
   "pwa": {
     "banner_title": "Instalar Mentria",
@@ -512,15 +513,15 @@
     },
     "minesweeper": {
       "title": "Buscaminas",
-      "lede": "Clásico rompecabezas lógico con vestimenta de terminal. Haz clic para cavar, clic derecho (o modo F) para marcar bandera. Los números cuentan minas adyacentes. No pulses los rosas.",
-      "tldr": "El clásico Buscaminas reconstruido con estética synthwave/terminal. Niveles preestablecidos (fácil, medio, difícil, extremo), controles de teclado y táctil, mejores tiempos persistentes en localStorage. Sin instalación, sin registro, sin analítica; la lógica del juego y el cronómetro se ejecutan localmente en tu navegador. Funciona sin conexión una vez cargada la página.",
+      "lede": "El clásico juego de encontrar minas. Cava una casilla y su número te dice cuántas minas la tocan. Marca las minas con clic derecho o manteniendo pulsado, y abre todo lo demás.",
+      "tldr": "El Buscaminas es un juego de lógica sobre una cuadrícula. Algunas casillas esconden minas, y cada número que abres cuenta las minas que lo tocan. Averigua dónde están, márcalas y abre todas las casillas seguras. La primera casilla que cavas siempre es segura. Elige un tablero, de fácil a extremo, y juega con ratón, pantalla táctil, teclado o mando. En los tableros grandes, pellizca para acercar. Tus mejores tiempos y la partida a medias se guardan en este dispositivo. No hay nada que instalar ni cuenta que crear, y funciona sin conexión una vez cargada la página.",
       "seo_title": "Buscaminas online: de fácil a extremo, con teclado",
       "seo_description": "Buscaminas clásico online, de fácil a extremo. Clic para cavar, clic derecho o modo F para marcar, con ratón, táctil o teclado. Se guardan tus mejores tiempos."
     },
     "quick-notes": {
       "title": "Notas rápidas",
       "lede": "Una libreta mínima que vive en tu navegador. Crea múltiples notas, guardadas automáticamente en cada pulsación.",
-      "tldr": "Un bloc de notas centrado en el teclado que autoguarda cada pulsación en el localStorage del navegador. Múltiples notas, estética synthwave oscura. Las notas se guardan en este navegador, sin necesidad de cuenta. Úsalo como cuaderno para tareas, fragmentos o ideas a las que volver en una pestaña.",
+      "tldr": "Un bloc de notas centrado en el teclado que autoguarda cada pulsación en el localStorage del navegador. Varias notas a la vez, con un tema oscuro y tranquilo. Las notas se guardan en este navegador, sin necesidad de cuenta. Úsalo como cuaderno para tareas, fragmentos o ideas a las que volver en una pestaña.",
       "seo_title": "Bloc de notas online: se guarda mientras escribes",
       "seo_description": "Bloc de notas online minimalista que vive en tu navegador. Varias notas, guardadas en cada pulsación, sin cuenta ni registro. Tus notas se mantienen privadas."
     },
@@ -2270,7 +2271,11 @@
     "extensions-sdk": {
       "heading_start": "Inicio rápido",
       "heading_reference": "Referencia",
-      "english_only": "La siguiente guía solo está disponible en inglés."
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "copy_failed": "No se pudo copiar",
+      "download": "Descargar",
+      "downloaded": "starter.html descargado"
     },
     "ext_gallery": {
       "title": "Galería de extensiones",
@@ -6007,7 +6012,7 @@
         "filter_people": "Personas",
         "filter_ai": "IA",
         "at_none": "Sin resultados",
-        "prompt": "escribe a alguien o pregunta a la IA",
+        "prompt": "Escribe a alguien o pregunta a la IA",
         "placeholder": "Escribe a quien quieras o pregunta a la IA",
         "placeholder_desk": "Escribe a quien quieras o pregunta a la IA. Escribe @ para elegir a quién.",
         "hint": "Sin @, se abre un chat nuevo con la IA en este dispositivo.",
@@ -6523,8 +6528,8 @@
     "share": "Compartir",
     "shared_hint": "Archivo del paquete listo para compartir. Tus contactos lo importan en su página Aprender, o puedes enviarlo por Comms.",
     "format_link": "Formato de paquete",
-    "format_english_only": "Esta página solo está disponible en inglés.",
     "format_desc": "Cómo escribir un paquete de aprendizaje para mentria.ai. Un solo archivo JSON, nueve tipos de tarjeta, y cualquier herramienta que escriba JSON puede crear uno.",
+    "format_intro": "Un paquete es un solo archivo JSON. Mentria lo reproduce como tarjetas que lees, respondes y repasas. Cualquier cosa que escriba JSON puede crear uno, incluido un asistente de IA que trabaje con un libro o con tus apuntes.",
     "course": "Curso",
     "course_packs_n": "{done} de {total} paquetes hechos",
     "course_packs_n_one": "{done} de {total} paquete hecho",
@@ -6628,10 +6633,27 @@
     "perm_camera_desc": "Puede usar la cámara una vez que lo permitas.",
     "seo_title": "Extensiones de Mentria: pequeñas apps para añadir",
     "seo_description": "Pequeñas apps para Mentria: juegos, temporizador de concentración, planificador de comidas y más. Pruébalas, instálalas para usarlas sin conexión y quítalas.",
+    "seo_name": {
+      "pomodoro-timer": "Temporizador pomodoro online para estudiar y trabajar",
+      "dice-roller": "Tirar dados online: d6, d20 y notación 2d6+1",
+      "image-gen": "Generador de imágenes con IA gratis a partir de texto",
+      "story-studio": "Crear historias con imágenes y texto para deslizar",
+      "meal-planner": "Planificador de comidas semanal con lista de la compra",
+      "scanner": "Escanear documentos a PDF con la cámara, online",
+      "fpv-drone": "SKYRUSH FPV: juego gratis de carreras de drones",
+      "nitro-racer": "NITRO RACER: juego gratis de carreras arcade",
+      "finance": "Control de gastos y presupuesto personal en privado"
+    },
     "seo_desc": {
       "dice-roller": "Tira dados online con notación estándar como 2d6+1 o elige al azar de tu propia lista. Un lanzador de dados gratis para instalar en Mentria y usar sin conexión.",
       "pomodoro-timer": "Temporizador pomodoro para concentrarte, con fases de trabajo y descanso. La cuenta sigue aunque recargues la página. Instálalo en Mentria y úsalo sin conexión.",
-      "image-gen": "Genera imágenes desde un texto en el nodo de render compartido de Mentria. Gratis y sin configurar nada: describe la escena, espera tu turno y guarda la imagen."
+      "image-gen": "Describe una escena con palabras y recibe una imagen. Un generador de imágenes con IA gratis y sin configurar nada: escribe, espera tu turno y guarda el resultado.",
+      "story-studio": "Crea tu propia historia para deslizar: genera imágenes a partir de texto o usa las tuyas, escribe los textos y ordena las diapositivas. Gratis en tu navegador.",
+      "meal-planner": "Planifica las comidas de la semana, consigue la lista de la compra por pasillos y aprovecha tu despensa. Incluye recetas para empezar y estimaciones nutricionales.",
+      "scanner": "Escanea páginas con la cámara del móvil o del portátil. Los bordes se detectan solos, las páginas quedan rectas y limpias, y guardas un PDF o imágenes en privado.",
+      "fpv-drone": "Pilota un dron de carreras entre puertas luminosas sobre colinas, contenedores y un cañón. Medallas, fantasmas y vuelo libre, con táctil, mando o teclado.",
+      "nitro-racer": "Compite contra cinco rivales en una ciudad de neón, una autopista costera y un cañón. Derrapa para llenar el nitro y gana medallas, con táctil, mando o teclado.",
+      "finance": "Controla tus gastos, presupuestos, facturas, inversiones e impuestos, y mira lo que viene. Cifrado en tu dispositivo y sincronizado solo entre los tuyos."
     }
   },
   "image_use": {

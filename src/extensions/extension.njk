@@ -9,6 +9,7 @@ eleventyExcludeFromSitemap: true
 eleventyComputed:
   lang: "{{ pair.locale.code }}"
   title: "{{ pair.ext.name }} · {{ 'store.kind' | t }}"
+  seoTitle: "{% set k = 'store.seo_name.' + pair.ext.id %}{% if k | hasKey %}{{ k | t }}{% endif %}"
   description: "{{ ('tool.ext_gallery.desc.' + pair.ext.id) | t }}"
   seoDescription: "{% set k = 'store.seo_desc.' + pair.ext.id %}{% if k | hasKey %}{{ k | t }}{% endif %}"
 ---

@@ -412,9 +412,8 @@ relatedInFrame: true
 
 .rl-ov__chrome {
   position: absolute;
-  inset: 0;
+  inset: calc(env(safe-area-inset-top, 0px) + 10px) calc(env(safe-area-inset-right, 0px) + 10px) calc(env(safe-area-inset-bottom, 0px) + 10px) 0;
   pointer-events: none;
-  padding: calc(env(safe-area-inset-top, 0px) + 10px) calc(env(safe-area-inset-right, 0px) + 10px) calc(env(safe-area-inset-bottom, 0px) + 10px) calc(env(safe-area-inset-left, 0px) + 10px);
 }
 
 .rl-ov__zero-cap {

@@ -476,6 +476,7 @@
     .tb-set { grid-column: 2; grid-row: 1 / -1; margin: 0; max-height: var(--bh); overflow-y: auto; }
     .tb-card { padding: 0.8rem 1rem 0.9rem; }
     .tb-card dl { margin-top: 0.5rem; }
+    .tb-card.is-wide { width: min(420px, 94%); }
     .tb-card dl.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .tb-card dl.is-four div:nth-child(3) { border-left: 1px solid var(--term-border-strong); }
     .tb-card-row { margin-top: 0.7rem; }
@@ -491,9 +492,9 @@
   }
 </style>
 
-{%- set words_shared = ["you", "the_computer", "computer", "cyan", "pink", "level_0", "level_1", "level_2", "thinking", "ask_new", "ask_set", "panel_open", "panel_close", "point_one", "point_other", "match_you", "match_name", "new_game", "pips"] %}
-{%- set words_backgammon = ["see_board", "no_moves", "roll", "done", "double_to", "take", "drop", "your_roll", "your_move", "to_roll", "to_move", "open_you", "open_two", "start_you", "start_name", "note_shut", "note_none", "note_two_ways", "note_deciding", "note_takes", "note_drops", "note_doubles", "note_crawford", "win_you", "win_name", "kind_gammon", "kind_backgammon", "kind_passed", "ahead", "next_game", "game_n", "row_double", "row_take", "row_pass", "row_none", "say_roll", "label_mine", "label_theirs", "label_empty", "label_bar", "label_off", "label_here", "label_up", "sum_point", "sum_bar", "sum_off", "moves"] %}
-{%- set words_dominoes = ["see_table", "no_rounds", "computer_n", "player_n", "draw", "pile", "your_turn", "lead_double", "lead_high", "lead_you", "lead_name", "none_fits", "you_pass", "draws", "passes", "pass", "choose_end", "try_tile", "blank", "tile", "blocked_two", "blocked_one", "tie", "tie_why", "round_you", "round_name", "why_out", "why_low", "next_round", "total", "cover_line", "cover_show", "label_play", "label_end", "label_start", "say_played", "sum_ends", "sum_hand", "sum_left", "score"] %}
+{%- set words_shared = ["you", "the_computer", "computer", "cyan", "pink", "level_0", "level_1", "level_2", "thinking", "ask_new", "ask_set", "panel_open", "panel_close", "point_one", "point_other", "match_you", "match_name", "new_game"] %}
+{%- set words_backgammon = ["see_board", "no_moves", "pips", "roll", "done", "double_to", "take", "drop", "your_roll", "your_move", "to_roll", "to_move", "open_you", "open_two", "start_you", "start_name", "note_shut", "note_none", "note_two_ways", "note_deciding", "note_takes", "note_drops", "note_doubles", "note_crawford", "win_you", "win_name", "kind_gammon", "kind_backgammon", "kind_passed", "ahead", "next_game", "game_n", "row_double", "row_take", "row_pass", "row_none", "say_roll", "label_mine", "label_theirs", "label_empty", "label_bar", "label_off", "label_here", "label_up", "sum_point", "sum_bar", "sum_off", "moves"] %}
+{%- set words_dominoes = ["see_table", "no_rounds", "computer_n", "player_n", "draw", "pile", "spots", "your_turn", "lead_double", "lead_high", "lead_you", "lead_name", "none_fits", "you_pass", "draws", "passes", "pass", "choose_end", "try_tile", "blank", "tile", "blocked_two", "blocked_one", "tie", "tie_why", "round_you", "round_name", "why_out", "why_low", "next_round", "total", "cover_line", "cover_show", "label_play", "label_end", "label_start", "say_played", "sum_ends", "sum_hand", "sum_left", "score"] %}
 {%- set words_here = words_backgammon if gammon else words_dominoes %}
 <script>
   window.TABLES_I18N = {

@@ -2363,6 +2363,7 @@
       "hue": "Color según el número",
       "draw": "Robar",
       "pile": "Quedan {n} fichas por robar",
+      "spots": "{n} puntos",
       "your_turn": "Te toca",
       "lead_double": "Empieza con el doble más alto",
       "lead_high": "Empieza con la ficha más alta",

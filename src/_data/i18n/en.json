@@ -2363,6 +2363,7 @@
       "hue": "Color pips by number",
       "draw": "Draw",
       "pile": "{n} tiles left to draw",
+      "spots": "{n} pips",
       "your_turn": "Your turn",
       "lead_double": "Start with the highest double",
       "lead_high": "Start with the highest tile",

@@ -156,7 +156,7 @@
   function card({ tone = '', title, line = '', stats = [], buttons, close = null }) {
     dismiss();
     const el = document.createElement('div');
-    el.className = 'tb-card';
+    el.className = `tb-card${stats.length > 3 ? ' is-wide' : ''}`;
     el.id = 'card';
     el.dataset.tone = tone;
     el.tabIndex = -1;

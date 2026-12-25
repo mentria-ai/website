@@ -66,7 +66,7 @@
     bar.classList.toggle('is-turn', turn === table.view);
     put('.pb-name', seatName(table.view));
     put('.pb-state', S.phase === 'move' && !Shell.S.held ? T.your_turn : '');
-    put('.pb-pips', g().over ? fill(T.pips, { n: g().over.left[table.view] }) : '');
+    put('.pb-pips', g().over ? fill(T.spots, { n: g().over.left[table.view] }) : '');
     put('.pb-score', `${S.m.score[table.view]}/${S.m.target}`);
     const n = g().rules === 'block' || S.phase === 'deal' ? 0 : g().stock.length;
     $('stock').textContent = n || '';
@@ -394,7 +394,7 @@
     if (S.mode === 'pair') table.open = true;
     await table.reveal();
     if (!live(id)) return;
-    table.order().forEach((p) => tag(p, fill(T.pips, { n: left[p] })));
+    table.order().forEach((p) => tag(p, fill(T.spots, { n: left[p] })));
     drawList();
     drawBars();
     await wait(blocked ? 1200 : 900);

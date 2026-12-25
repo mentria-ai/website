@@ -2363,6 +2363,7 @@
       "hue": "Cor de acordo com o número",
       "draw": "Comprar",
       "pile": "Restam {n} peças para comprar",
+      "spots": "{n} pontos",
       "your_turn": "Sua vez",
       "lead_double": "Comece com o duplo mais alto",
       "lead_high": "Comece com a peça mais alta",

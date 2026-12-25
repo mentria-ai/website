@@ -527,7 +527,7 @@
       "lede": "The classic mine-finding puzzle. Dig a tile and its number tells you how many mines touch it. Flag the mines with a right-click or a long press, and open everything else.",
       "tldr": "Minesweeper is a logic puzzle on a grid. Some tiles hide mines, and each number you open counts the mines touching it. Work out where the mines are, flag them and open every safe tile. The first dig is always safe. Pick a board from easy to extreme, and play with a mouse, touch, a keyboard or a controller. On the big boards, pinch to zoom in. Your best times and your unfinished game are saved on this device. There's nothing to install and no account, and it works offline once the page has loaded.",
       "seo_title": "Minesweeper Online: Easy to Extreme",
-      "seo_description": "Play classic Minesweeper in your browser, from easy to extreme. Click to dig, right-click or F mode to flag, with mouse, touch and keyboard. Best times are saved."
+      "seo_description": "Play classic Minesweeper in your browser, from easy to extreme. Click to dig, right-click or F mode to flag, with mouse, touch and keyboard. Best times saved."
     },
     "quick-notes": {
       "title": "Quick Notes",
@@ -755,7 +755,8 @@
       "title": "Chess",
       "lede": "Play the computer, a friend on the same device, or a friend by link, now or over a few days. Full rules, four strengths, hints and an evaluation bar.",
       "tldr": "A complete chess implementation that runs entirely in your browser. The rules engine covers castling, en passant, promotion, check/checkmate/stalemate, and draws (50-move, insufficient material, threefold repetition), with full SAN move notation. Play a friend on one device, against a built-in alpha-beta engine (four strengths from Beginner to Brutal, running in a Web Worker so the UI never freezes) with a live evaluation bar, candidate lines, and move hints — or against a friend by link, live or over a few days. Drag or tap to move, scrub the move history, flip the board, undo, and resign. No accounts, no analytics, works offline.",
-      "seo_title": "Chess Online: Play the Computer or a Friend"
+      "seo_title": "Chess Online: Play the Computer or a Friend",
+      "seo_description": "Play chess free in your browser: against the computer at four strengths, or with a friend on one device or by link. Full rules, hints and an evaluation bar."
     },
     "solitaire": {
       "title": "Solitaire",

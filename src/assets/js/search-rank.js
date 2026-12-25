@@ -193,7 +193,7 @@
       var title = pool[i][0].text;
       var cover = covered / total;
       if (title === phrase) score += 200;
-      else if (title.indexOf(phrase) === 0) score += 60;
+      else if (title.indexOf(phrase) === 0) score += (', ' + pool[i][1].text + ',').indexOf(', ' + phrase + ',') >= 0 ? 63 : 60;
       else if (list.length > 1 && title.indexOf(phrase) >= 0) score += 30;
       if (isTool(entry)) score *= 1.5;
       scored.push({ entry: entry, score: score * (0.35 + 0.65 * cover), cover: cover, count: count, named: named });

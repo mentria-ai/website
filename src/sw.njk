@@ -25,7 +25,8 @@ const PACK_PAGE = /^\/(?:(?:{{ localeAlt }})\/)?learn\/(?!play\/|format\/)([^/]+
 const LOCALE_PATH = /^\/({{ localeAlt }})(\/|$)/;
 const LOCALE_PREFIXES = '{{ localeAlt }}'.split('|');
 const LEARN_PAGE = /^\/(?:(?:{{ localeAlt }})\/)?learn\/(?!format\/)[^/]+\/$/;
-const MOVED = { {%- for m in movedTools %}{{ m.from | dump | safe }}: {{ m.to | dump | safe }}{% if not loop.last %}, {% endif %}{% endfor -%} };
+const MOVED = { {%- for m in movedTools %}{{ m.from | dump | safe }}: {{ m.to | dump | safe }}{% if not loop.last %}, {% endif %}{% endfor %}{% for l in locales %}, "{{ l.pathPrefix }}/tools/comms/": "{{ l.pathPrefix }}/comms/"{% endfor %} };
+const PLAY_PAGE = /^\/(?:(?:{{ localeAlt }})\/)?play\//;
 const FEED_INDEX = /^\/search-index-feed\.[A-Za-z-]+\.json$/;
 const ASSETS = [
   '/',
@@ -191,6 +192,10 @@ const ASSETS = [
   '/assets/js/ludo-view.js',
   '/assets/js/ludo-app.js',
   '/tools/chess/',
+  '/play/',
+{%- for g in playGames.slugs %}
+  '/play/{{ g }}/',
+{%- endfor %}
   '/assets/js/chess-engine.js',
   '/assets/js/chess-model.js',
   '/assets/js/chess-pieces.js',
@@ -1148,11 +1153,12 @@ self.addEventListener('fetch', event => {
     }
     const precache = await caches.open(CACHE_NAME);
     const loose = event.request.mode === 'navigate' || !url.searchParams.has('v');
-    const cached = await precache.match(event.request) || (loose ? await precache.match(event.request, { ignoreSearch: true }) : null);
+    const live = event.request.mode === 'navigate' && PLAY_PAGE.test(url.pathname);
+    const cached = live ? null : await precache.match(event.request) || (loose ? await precache.match(event.request, { ignoreSearch: true }) : null);
     const checked = await trusted(cached, key, event.request.mode === 'navigate');
     if (checked) return checked;
     if (cached) await precache.delete(event.request, { ignoreSearch: true });
-    if (event.request.mode === 'navigate') {
+    if (event.request.mode === 'navigate' && !live) {
       const saved = await findTrusted(event.request, key, true, CACHE_NAME);
       if (saved) {
         const net = fetch(event.request).then((resp) => {

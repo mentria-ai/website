@@ -73,7 +73,7 @@
     "en": "word counter, word count, letter count, count characters, character limit, text length, how many words, bytes, sms length, essay",
     "es": "contador de palabras, contar palabras, contar letras, contar caracteres, límite de caracteres, longitud del texto, cuántas palabras, sms, redacción",
     "pt-BR": "contador de palavras, contar palavras, contar letras, contar caracteres, limite de caracteres, tamanho do texto, quantas palavras, sms, redação",
-    "fr": "compteur de mots, compter les mots, nombre de mots, nombre de caractères, compter les lettres, limite de caractères, longueur du texte, sms, rédaction",
+    "fr": "compteur, compteur de mots, compter les mots, nombre de mots, nombre de caractères, compter les lettres, limite de caractères, longueur du texte, sms, rédaction",
     "ja": "文字数, 文字カウント, 字数, 文字数計算, 文字数制限, 原稿用紙, 原稿用紙 何枚, バイト数, 全角, 半角, 全角換算, レポート, 作文, 志望動機"
   },
   "base64-codec": {

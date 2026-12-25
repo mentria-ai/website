@@ -2895,6 +2895,7 @@
       "used_speaker": "Ouvido no alto-falante.",
       "top_all": "É o tom mais agudo deste teste.",
       "top_cut": "Esta saída não toca tons mais agudos.",
+      "small_speaker": "Muitos alto-falantes pequenos não tocam tons mais agudos.",
       "compare": "Para comparar com alguém, usem o mesmo celular ou os mesmos fones.",
       "bar_aria": "{hz} em uma escala de {low} a {high}",
       "none_title": "Não conseguimos um resultado aqui",

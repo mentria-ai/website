@@ -2895,6 +2895,7 @@
       "used_speaker": "Écouté sur haut-parleur.",
       "top_all": "C’est le son le plus aigu de ce test.",
       "top_cut": "Cette sortie ne joue pas de sons plus aigus.",
+      "small_speaker": "Beaucoup de petits haut-parleurs ne jouent pas de sons plus aigus.",
       "compare": "Pour vous comparer, utilisez le même téléphone ou le même casque.",
       "bar_aria": "{hz} sur une échelle de {low} à {high}",
       "none_title": "Nous n’avons pas pu obtenir de résultat ici",

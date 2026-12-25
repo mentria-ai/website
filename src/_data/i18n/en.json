@@ -2895,6 +2895,7 @@
       "used_speaker": "Listened on a speaker.",
       "top_all": "That is the highest tone in this test.",
       "top_cut": "This output can't play higher tones.",
+      "small_speaker": "Many small speakers can't play higher tones.",
       "compare": "To compare with someone, use the same phone or headphones.",
       "bar_aria": "{hz} on a scale from {low} to {high}",
       "none_title": "We couldn't get a result here",

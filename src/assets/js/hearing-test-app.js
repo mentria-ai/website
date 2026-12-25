@@ -12,6 +12,7 @@
   const RIGHT_MS = 1100;
   const SAY_MS = 300;
   const AWAY_MS = 60000;
+  const SMALL_TOP = 16000;
   const LANG = document.documentElement.lang || 'en';
   const DIALOGS = '[aria-modal="true"], .m-modal:not([hidden]), .m-wmenu:not([hidden]), .m-palette:not([hidden]), .hero--peek';
 
@@ -332,6 +333,7 @@
     $('ht-extra').textContent = joined([
       r.on ? T[`used_${r.on}`] : '',
       r.cut ? T.top_cut : r.top ? T.top_all : '',
+      r.on === 'speaker' && r.hz <= SMALL_TOP && !r.cut ? T.small_speaker : '',
       T.compare
     ]);
   }

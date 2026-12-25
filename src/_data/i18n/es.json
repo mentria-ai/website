@@ -2895,6 +2895,7 @@
       "used_speaker": "Escuchado con altavoz.",
       "top_all": "Es el tono más agudo de este test.",
       "top_cut": "Esta salida no reproduce tonos más agudos.",
+      "small_speaker": "Muchos altavoces pequeños no reproducen tonos más agudos.",
       "compare": "Para compararte con alguien, usad el mismo móvil o los mismos auriculares.",
       "bar_aria": "{hz} en una escala de {low} a {high}",
       "none_title": "Aquí no hemos podido sacar un resultado",

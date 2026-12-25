@@ -15,6 +15,11 @@
     regions.split(' ').forEach((r) => MONEY.set(r, code));
   });
   const CURRENCIES = [...new Set([...MONEY.values(), 'CLF', 'SVC', 'VED'])].sort();
+  const DECIMALS = new Map([
+    ...'BIF CLP DJF GNF ISK JPY KMF KRW PYG RWF UGX VND VUV XAF XOF XPF'.split(' ').map((c) => [c, 0]),
+    ...'BHD IQD JOD KWD LYD OMR TND'.split(' ').map((c) => [c, 3]),
+    ['CLF', 4]
+  ]);
   const LETTER = new Set('BZ CA CL CO CR GT MX NI PA PH PR SV US VE'.split(' '));
   const PAPERS = { A4: { width: 210 / 25.4 * 96, height: 297 / 25.4 * 96 }, Letter: { width: 816, height: 1056 } };
 
@@ -31,10 +36,7 @@
   const currencyFor = (region) => MONEY.get(region) || 'USD';
   const paperFor = (region) => (LETTER.has(region) ? 'Letter' : 'A4');
   const isCurrency = (code) => /^[A-Z]{3}$/.test(code || '');
-  const digitsOf = (code) => {
-    try { return new Intl.NumberFormat('en', { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits; }
-    catch (_) { return 2; }
-  };
+  const digitsOf = (code) => DECIMALS.get(code) ?? 2;
 
   const ZEROS = [0x660, 0x6f0, 0x966, 0x9e6];
   const latin = (value) => String(value == null ? '' : value)

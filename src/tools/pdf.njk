@@ -357,15 +357,22 @@ async function loadDoc(bytes, fresh) {
 }
 
 function editsMark() {
-  if (!st.doc) return '';
-  const { hash, transfer } = st.doc.annotationStorage.serializable;
-  for (const b of transfer || []) if (b.close) b.close();
-  return hash;
+  const parts = [];
+  const seen = Object.create(null);
+  for (const [id, item] of st.doc ? st.doc.annotationStorage : []) {
+    if (typeof item.serialize !== 'function') continue;
+    const made = item.serialize(false, seen);
+    if (made) parts.push(id + JSON.stringify(made));
+    if (made && made.bitmap && made.bitmap.close) made.bitmap.close();
+  }
+  return parts.join();
 }
-function noticeEdits() {
-  if (!st.doc || st.unsaved || st.mode === 'pages' || editsMark() === st.mark) return;
+function edited() {
   st.dirty = true;
   setUnsaved(true);
+}
+function noticeEdits() {
+  if (st.doc && !st.unsaved && st.mode !== 'pages' && editsMark() !== st.mark) edited();
 }
 let noticeTimer = 0;
 const noticeSoon = () => { clearTimeout(noticeTimer); noticeTimer = setTimeout(noticeEdits, 80); };
@@ -444,7 +451,11 @@ async function openBytes(bytes, name, opts) {
     st.pagesDirty = false;
     setUnsaved(false);
   }
-  doc.annotationStorage.onSetModified = () => { st.dirty = true; setUnsaved(true); };
+  const items = doc.annotationStorage;
+  items.onSetModified = () => {
+    if ([...items].some(([, item]) => typeof item.serialize === 'function')) edited();
+    else items.resetModified();
+  };
   say('');
   $('pdf-start').hidden = true;
   $('pdf-app').hidden = false;
@@ -1291,6 +1302,7 @@ $('pdf-files').addEventListener('change', async (e) => {
 
 const root = $('pdf');
 for (const name of ['pointerup', 'keyup', 'click']) root.addEventListener(name, noticeSoon, true);
+for (const name of ['input', 'change', 'resetform']) root.addEventListener(name, (e) => { if (e.target.closest('.annotationLayer')) edited(); }, true);
 root.addEventListener('dragover', (e) => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) { e.preventDefault(); root.classList.add('is-drop'); } });
 root.addEventListener('dragleave', (e) => { if (e.target === root || !root.contains(e.relatedTarget)) root.classList.remove('is-drop'); });
 root.addEventListener('drop', async (e) => {

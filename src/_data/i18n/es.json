@@ -3490,7 +3490,7 @@
         "do_edges": "Gira cada stick una vuelta por el borde.",
         "do_left": "Gira el stick izquierdo una vuelta por el borde.",
         "do_right": "Gira el stick derecho una vuelta por el borde.",
-        "do_axes": "Mueve cada stick en círculo hasta el tope.",
+        "do_axes": "Mueve cada stick en círculo hasta el tope y aprieta los gatillos.",
         "do_trigger": "{name}: apriétalo hasta el fondo.",
         "do_let_go": "Suelta los sticks y deja el mando quieto.",
         "do_settle": "¿No se queda quieto? Deja el mando en la mesa y pulsa «Medir en reposo».",

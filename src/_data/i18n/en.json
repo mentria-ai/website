@@ -3490,7 +3490,7 @@
         "do_edges": "Roll each stick once round its edge.",
         "do_left": "Roll the left stick once round its edge.",
         "do_right": "Roll the right stick once round its edge.",
-        "do_axes": "Move every stick all the way round.",
+        "do_axes": "Move every stick all the way round, and pull the triggers.",
         "do_trigger": "{name}: pull it all the way in.",
         "do_let_go": "Let go of the sticks and put the controller down.",
         "do_settle": "Not settling? Put the controller down and press “Measure at rest”.",

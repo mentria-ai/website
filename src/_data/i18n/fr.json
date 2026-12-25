@@ -3490,7 +3490,7 @@
         "do_edges": "Faites faire un tour à chaque stick le long du bord.",
         "do_left": "Faites faire un tour au stick gauche le long du bord.",
         "do_right": "Faites faire un tour au stick droit le long du bord.",
-        "do_axes": "Faites tourner chaque stick à fond.",
+        "do_axes": "Faites tourner chaque stick à fond et enfoncez les gâchettes.",
         "do_trigger": "{name} : enfoncez-la à fond.",
         "do_let_go": "Lâchez les sticks et posez la manette.",
         "do_settle": "Rien ne se stabilise ? Posez la manette et touchez « Mesurer au repos ».",

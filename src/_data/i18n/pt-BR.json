@@ -3490,7 +3490,7 @@
         "do_edges": "Gire cada analógico uma volta pela borda.",
         "do_left": "Gire o analógico esquerdo uma volta pela borda.",
         "do_right": "Gire o analógico direito uma volta pela borda.",
-        "do_axes": "Mova cada analógico em círculo, até o fim.",
+        "do_axes": "Mova cada analógico em círculo, até o fim, e puxe os gatilhos.",
         "do_trigger": "{name}: puxe até o fim.",
         "do_let_go": "Solte os analógicos e deixe o controle parado.",
         "do_settle": "Não fica parado? Coloque o controle na mesa e toque em “Medir em repouso”.",

@@ -246,6 +246,10 @@
       a.v = num(all[i]);
       a.lo = Math.min(a.lo, a.v);
       a.hi = Math.max(a.hi, a.v);
+      if (a.hi - a.lo >= AWAY && !a.moved) {
+        a.moved = true;
+        s.gone.axes.delete(i);
+      }
     });
     for (const k of s.sticks) {
       k.x = s.axes[k.ax].v;
@@ -262,7 +266,9 @@
 
   function unsure(s) {
     if (s.standard || !s.rest || s.rest.moved) return [];
-    return s.rest.axes.filter((a) => !a.stick && Math.abs(a.v) >= UNSURE && Math.abs(a.v) <= OUT && !s.gone.axes.has(a.i)).map((a) => a.i);
+    const untouched = (a) => s.axes[a.i].hi - s.axes[a.i].lo < AWAY;
+    const odd = (a) => !a.stick && Math.abs(a.v) >= UNSURE && Math.abs(a.v) <= OUT;
+    return s.rest.axes.filter((a) => !s.gone.axes.has(a.i) && (untouched(a) || odd(a))).map((a) => a.i);
   }
 
   function shallow(s, done) {

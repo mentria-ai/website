@@ -9,7 +9,7 @@
   const POLL_MS = 300;
   const RULES_MS = 120;
   const LONG_MS = 4000;
-  const GONE_MOST = 8;
+  const GONE_MOST = 12;
   const GONE_AFTER = 4;
   const SHOWN = 0.7;
   const pads = [];

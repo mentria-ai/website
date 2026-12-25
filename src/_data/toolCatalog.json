@@ -248,6 +248,48 @@
     "group": "Games"
   },
   {
+    "slug": "checkers",
+    "title": "Checkers",
+    "summary": "Checkers against the computer at four levels, or two players on one device. Classic or international rules, forced captures, hints, undo and a saved game. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "related": [
+      "reversi",
+      "four-in-a-row",
+      "chess",
+      "ludo"
+    ]
+  },
+  {
+    "slug": "reversi",
+    "title": "Reversi",
+    "summary": "Trap a line of discs and flip them to your color. Four computer levels or two players on one device, with legal moves marked, hints, undo and a saved game. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "related": [
+      "checkers",
+      "four-in-a-row",
+      "chess",
+      "ludo"
+    ]
+  },
+  {
+    "slug": "four-in-a-row",
+    "title": "Four in a Row",
+    "summary": "Drop discs and line up four before the other side does. Four computer levels or two players on one device, with hints, undo and a saved game. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "related": [
+      "reversi",
+      "checkers",
+      "chess",
+      "ludo"
+    ]
+  },
+  {
     "slug": "ludo",
     "title": "Ludo",
     "summary": "The classic race game for 2 to 4 players: roll a six, capture, and bring your pawns home. Play bots or pass and play, a full game or a quick one, saved as you go. Plays offline.",
@@ -269,6 +311,48 @@
     "summary": "Full-rules chess with a local alpha-beta engine (four strengths), hot-seat, and encrypted online play via share-code. Eval bar, hints, move history. Plays offline.",
     "category": "Game",
     "group": "Games"
+  },
+  {
+    "slug": "solitaire",
+    "title": "Solitaire",
+    "summary": "Classic Klondike with one or three cards at a time. New deals can always be won, hints follow a winning path, undo is unlimited and your game is saved. Touch, mouse, keyboard and controller. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "related": [
+      "spider-solitaire",
+      "freecell",
+      "minesweeper",
+      "sudoku"
+    ]
+  },
+  {
+    "slug": "spider-solitaire",
+    "title": "Spider Solitaire",
+    "summary": "Spider with one, two or four suits: build runs from king to ace across ten columns. Unlimited undo, hints that look ahead, a four-colour setting and saved games. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "related": [
+      "solitaire",
+      "freecell",
+      "minesweeper",
+      "sudoku"
+    ]
+  },
+  {
+    "slug": "freecell",
+    "title": "FreeCell",
+    "summary": "FreeCell with the classic numbered deals: every card face up, four free cells, unlimited undo, hints and auto-move. Open any deal by its number. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "related": [
+      "solitaire",
+      "spider-solitaire",
+      "minesweeper",
+      "sudoku"
+    ]
   },
   {
     "slug": "phosphor",

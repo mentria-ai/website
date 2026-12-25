@@ -89,6 +89,7 @@
       if (TYPES.indexOf(c.type) < 0) { warn(at + '.type: unknown ' + c.type + ' (shown as a placeholder)'); return; }
       if (c.title != null && !isText(c.title)) err(at + '.title: text');
       if (c.image != null && typeof c.image !== 'string') err(at + '.image: url or asset path');
+      else if (c.image && !safeCover(c.image, MAX_BYTES)) warn(at + '.image: will not show; use an https or site image link, or a PNG, JPEG, GIF, WebP or AVIF data URI');
       if (c.guess != null) {
         var g = c.guess;
         if (!g || typeof g !== 'object') err(at + '.guess: object');

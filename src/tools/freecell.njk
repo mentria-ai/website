@@ -1,0 +1,18 @@
+---
+layout: base.njk
+pagination:
+  data: locales
+  size: 1
+  alias: locale
+permalink: "{{ locale.pathPrefix }}/tools/freecell/index.html"
+eleventyComputed:
+  lang: "{{ locale.code }}"
+  title: "{{ 'tools.freecell.title' | t }}"
+  description: "{{ 'tools.freecell.lede' | t }}"
+  seoDescription: "{{ 'tools.freecell.seo_description' | t }}"
+  seoTitle: "{{ 'tools.freecell.seo_title' | t }}"
+localeReload: true
+clearView: true
+cardGame: freecell
+---
+{% include "solitaire.njk" %}

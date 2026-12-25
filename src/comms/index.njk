@@ -1342,6 +1342,8 @@ const progressHTML = (verb, name, size, transferred) => {
     ` <span class="comms__prog-text">${escapeHtml(fmt(T.files.progress, { pct, done: fmtKB(transferred), total: fmtKB(size) }))}</span>`;
 };
 
+const safeFileType = (type) => (/^image\/(png|jpeg|gif|webp|avif|bmp)$/i.test(type || '') ? type : 'application/octet-stream');
+
 const completeHTML = (tpl, vars, name, size, type, url) => {
   const isImg = type && type.startsWith('image/');
   const preview = isImg ? `<br><a href="${url}" target="_blank" rel="noopener"><img class="comms__thumb" src="${url}" alt="${escapeHtml(name)}"></a>` : '';
@@ -3686,7 +3688,7 @@ const joinNew = async (roomName, b64Key = null, opts = {}) => {
       if (entry.paint) { cancelAnimationFrame(entry.paint); entry.paint = 0; }
       entry.line.what.innerHTML = progressHTML(T.files.receiving, entry.meta.name, entry.size, entry.received);
       entry.line.line.removeAttribute('aria-live');
-      const safeType = /^image\/(png|jpeg|gif|webp|avif|bmp)$/i.test(entry.meta.type || '') ? entry.meta.type : 'application/octet-stream';
+      const safeType = safeFileType(entry.meta.type);
       const blob = new Blob(entry.chunks, { type: safeType });
       if (entry.meta.kind === 'mentria-pack' || /\.mentria\.json$/i.test(entry.meta.name || '')) {
         const text = await blob.text();
@@ -3935,10 +3937,11 @@ const sendOne = async (file, extra) => {
     if (!paint) paint = requestAnimationFrame(() => { paint = 0; line.what.innerHTML = progressHTML(T.files.sending, file.name, file.size, sent); });
   }
   if (paint) cancelAnimationFrame(paint);
-  const previewUrl = trackObjectUrl(file);
+  const safeType = safeFileType(file.type);
+  const previewUrl = trackObjectUrl(file.slice(0, file.size, safeType));
   const n = peers.size;
   line.line.removeAttribute('aria-live');
-  line.what.innerHTML = completeHTML(n > 0 ? (n === 1 ? T.files.sent_one : T.files.sent_many) : T.files.uncertain, { n }, file.name, file.size, file.type, previewUrl);
+  line.what.innerHTML = completeHTML(n > 0 ? (n === 1 ? T.files.sent_one : T.files.sent_many) : T.files.uncertain, { n }, file.name, file.size, safeType, previewUrl);
 };
 
 const storedChat = () => !!(currentRoomName && keepsHistory(currentRoomName) && chatKey && attach && attach.media);

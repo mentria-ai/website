@@ -133,7 +133,7 @@ Il affiche le plan et tous les problèmes trouvés, pour un pack seul comme pour
 
 ## Limites
 
-Un pack peut peser 25 Mo au plus en JSON. Les images (`cover` et l’`image` des cartes) ne se chargent que depuis mentria.ai, `cdn.mentria.ai`, `mentria-ai.github.io` ou une URI de données ; la politique de sécurité bloque les images de tous les autres serveurs, Hugging Face compris, alors intégrez de petits fichiers WebP sous forme d’URI de données. Une `cover` en URI de données peut être en PNG, JPEG, GIF, WebP ou AVIF et faire 512 Ko de texte au plus ; un lien de couverture peut compter 4 096 caractères au plus. Les ids de pack, de cours, de section et de carte doivent respecter `[A-Za-z0-9][A-Za-z0-9._-]{0,99}` : lettres, chiffres, points, tirets et tirets bas, en commençant par une lettre ou un chiffre, 100 caractères au plus.
+Un pack peut peser 25 Mo au plus en JSON. Les images (`cover` et l’`image` des cartes) ne se chargent que depuis mentria.ai, `cdn.mentria.ai`, `mentria-ai.github.io` ou une URI de données ; la politique de sécurité bloque les images de tous les autres serveurs, Hugging Face compris, alors intégrez de petits fichiers WebP sous forme d’URI de données. Une URI de données peut être en PNG, JPEG, GIF, WebP ou AVIF, et celle de `cover` peut faire 512 Ko de texte au plus ; un lien d’image peut compter 4 096 caractères au plus. Les ids de pack, de cours, de section et de carte doivent respecter `[A-Za-z0-9][A-Za-z0-9._-]{0,99}` : lettres, chiffres, points, tirets et tirets bas, en commençant par une lettre ou un chiffre, 100 caractères au plus.
 
 ## Partager
 

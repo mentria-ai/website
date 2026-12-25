@@ -597,7 +597,11 @@
   });
   $('iv-items-save').addEventListener('click', () => {
     const lines = rows().map(readRow).filter((l) => l.Description.trim());
-    if (!lines.length) { toast(COPY.items_need); part(rows()[0], 'desc').focus(); return; }
+    if (!lines.length) {
+      toast(COPY.items_need);
+      (rows().length ? part(rows()[0], 'desc') : doc.querySelector('.add-row')).focus();
+      return;
+    }
     const all = getList('items');
     lines.forEach((l) => {
       const at = all.findIndex((x) => same(x.Description, l.Description));

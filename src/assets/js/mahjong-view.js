@@ -451,6 +451,7 @@
     let base = 0;
     let hover = null;
     let side = EDGE;
+    let foot = 0;
 
     const cam = () => board.cam;
     const tile = () => board.W * cam().k / board.ratio;
@@ -460,7 +461,7 @@
     function clip() {
       const c = cam();
       const w = stage.clientWidth;
-      const h = stage.clientHeight;
+      const h = stage.clientHeight - foot;
       const bw = board.box.w * c.k / board.ratio;
       const bh = board.box.h * c.k / board.ratio;
       c.x = bw + side * 2 <= w ? (w - bw) / 2 : clamp(c.x, w - bw - side, side);
@@ -500,10 +501,12 @@
       const ratio = Math.min(window.devicePixelRatio || 1, 3, Math.max(1, Math.sqrt(2800000 / (w * h))));
       const had = keep && near ? tile() : 0;
       board.surface(w, h, ratio);
-      const { most: cap, tall, edge } = o.room();
+      const { most: cap, tall, edge, foot: covered } = o.room();
       side = edge;
-      const W = board.best((w - side * 2) * ratio, (h - EDGE * 2) * ratio, cap * ratio);
-      board.tall = board.stretch(W, (h - EDGE * 2) * ratio, tall);
+      foot = covered;
+      const high = (h - foot - EDGE * 2) * ratio;
+      const W = board.best((w - side * 2) * ratio, high, cap * ratio);
+      board.tall = board.stretch(W, high, tall);
       whole = W / ratio;
       settle(had > whole * CLOSER ? Math.min(had, most()) : whole);
       board.paint();
@@ -532,7 +535,7 @@
       const c = cam();
       const from = { t: tile(), x: c.x, y: c.y };
       const k = whole / board.W;
-      const end = { x: (stage.clientWidth - board.box.w * k) / 2, y: (stage.clientHeight - board.box.h * k) / 2 };
+      const end = { x: (stage.clientWidth - board.box.w * k) / 2, y: (stage.clientHeight - foot - board.box.h * k) / 2 };
       const begun = performance.now();
       const go = (now) => {
         const p = ease.soft(clamp((now - begun) / GLIDE));

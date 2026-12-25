@@ -188,7 +188,11 @@
   const upright = () => slim.matches && window.innerHeight > window.innerWidth;
   const view = listen(stage, board, {
     ready: () => !blocked() && !reading(),
-    room: () => (upright() ? { most: 72, tall: 1.5, edge: 5 } : { most: low.matches ? 64 : 84, tall: 4 / 3, edge: 8 }),
+    room() {
+      if (!upright()) return { most: low.matches ? 64 : 84, tall: 4 / 3, edge: 8, foot: 0 };
+      const foot = open(settings) ? Math.max(0, stage.getBoundingClientRect().bottom - settings.getBoundingClientRect().top) : 0;
+      return { most: 72, tall: 1.5, edge: 5, foot };
+    },
     zoomed(near) {
       app.classList.toggle('is-near', near);
       $('btn-fit').tabIndex = near ? 0 : -1;
@@ -657,6 +661,7 @@
       settings.style.setProperty('--set-top', `${Math.round(clamp(r.bottom + 6, 8, window.innerHeight - 280))}px`);
       settings.style.setProperty('--set-right', `${Math.round(Math.max(8, root.clientWidth - r.right))}px`);
     });
+    settings.addEventListener('toggle', () => { if (upright()) view.layout(true); });
     help.addEventListener('toggle', showMethod);
     coarse.addEventListener('change', rest);
     document.addEventListener('keydown', onKey);

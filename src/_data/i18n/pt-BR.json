@@ -2891,7 +2891,7 @@
       "corner": "Números e letras no canto",
       "corner_note": "De 1 a 9 nos naipes, L S O N nos ventos.",
       "show_free": "Mostrar peças livres",
-      "show_free_note": "As peças que você ainda não pode retirar ficam apagadas.",
+      "show_free_note": "Apaga as que você ainda não pode tirar.",
       "rule_match": "Combine duas peças com a mesma face para retirá-las. Limpe a pilha inteira para vencer.",
       "rule_free": "Uma peça está livre quando não há nada em cima dela e o lado esquerdo ou o direito está aberto.",
       "rule_groups": "Qualquer flor combina com qualquer flor. Qualquer estação combina com qualquer estação.",

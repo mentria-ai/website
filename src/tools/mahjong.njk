@@ -85,9 +85,9 @@ clearView: true
   </div>
 </div>
 
-<div id="mj-settings" popover class="game-help mj-settings">
+<div id="mj-settings" popover class="game-help mj-settings" aria-labelledby="set-title">
   <div class="mj-help__bar">
-    <p class="game-help-title">{{ "tool.mahjong.settings" | t }}</p>
+    <p class="game-help-title" id="set-title">{{ "tool.mahjong.settings" | t }}</p>
     <button type="button" class="game-help-x" popovertarget="mj-settings" popovertargetaction="hide" aria-label="{{ 'tool.mahjong.settings_close' | t }}">{% include "icon-x.njk" %}</button>
   </div>
   <div class="mj-set mj-set--row"><span id="look-label"><b>{{ "tool.mahjong.tile_style" | t }}</b></span>
@@ -270,8 +270,15 @@ html.is-fullscreen-tool .mj-stage { height: auto; }
   .game-page .hero h1 { font-size: 1.6rem; }
   .game-page .hero p { font-size: 12px; }
   .mj-help__methods { grid-template-columns: minmax(0, 1fr); }
-  .mj-settings { inset: auto 0 0; width: auto; max-height: 60svh; padding: 0.9rem 1rem calc(0.9rem + env(safe-area-inset-bottom, 0px)); border-width: 1px 0 0; border-radius: 14px 14px 0 0; }
-  .mj-set .m-seg > button { min-height: 42px; padding: 0 clamp(0.6rem, 4vw, 1.2rem); }
+  .mj-settings { inset: auto 0 0; width: auto; max-height: 60svh; padding: 0.4rem 1rem calc(0.4rem + env(safe-area-inset-bottom, 0px)); border-width: 1px 0 0; border-radius: 14px 14px 0 0; }
+  .mj-settings .mj-help__bar { position: absolute; top: 0.4rem; right: 0.6rem; margin: 0; }
+  .mj-settings .game-help-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .mj-settings .game-help-x { width: 44px; height: 44px; border-color: transparent; }
+  .mj-set { min-height: 0; padding: 0.35rem 0; line-height: 1.3; }
+  .mj-set small { display: block; font-size: 0.68rem; }
+  .mj-set--row { justify-content: flex-start; padding: 0.1rem 3rem 0.4rem 0; }
+  .mj-set .m-seg { margin-left: auto; }
+  .mj-set .m-seg > button { min-height: 40px; padding: 0 clamp(0.6rem, 4vw, 1.2rem); }
 
   .mj-app { grid-template: "tabs tabs" auto "stats tools" auto "stage stage" minmax(0, 1fr) "acts acts" auto "hint hint" auto / minmax(0, 1fr) auto; column-gap: 0; padding: 0.4rem 0 0.5rem; }
   .mj-tabs { gap: 0; padding: 0 0.35rem; }

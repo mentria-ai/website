@@ -2227,6 +2227,7 @@
       "no_place": "{card}: todavía no tiene adónde ir.",
       "no_runs_stay": "Las escaleras completas se quedan aquí.",
       "no_from_top": "Arrastra una carta desde aquí si la necesitas de vuelta.",
+      "no_up_stays": "Las cartas de una base se quedan ahí.",
       "no_gaps": "Pon primero una carta en cada columna vacía y luego reparte otra fila.",
       "no_stock": "El mazo está vacío.",
       "run_done": "Escalera completa de {suit}. Quedan {n}.",

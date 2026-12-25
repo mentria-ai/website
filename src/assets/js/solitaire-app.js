@@ -32,6 +32,7 @@
   let toField = false;
 
   const fill = (text, values) => Object.entries(values).reduce((s, [k, v]) => s.split(`{${k}}`).join(v), text);
+  const STAYS = { klondike: T.no_from_top, spider: T.no_runs_stay, freecell: T.no_up_stays }[KIND];
   const cap = (s) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
   const rank = (r) => T[`rank_${r}`] || String(r);
   const nameOf = (c) => fill(T.card, { rank: rank(c.r), suit: T[`suit_${c.s}`] });
@@ -159,7 +160,7 @@
     table.refuse(pile, i);
     if (!S.play.g.up[S.play.g.piles[pile][i]]) tell(T.no_face_down);
     else if (pile[0] === 't') tell(KIND === 'spider' ? T.no_run_suit : T.no_order);
-    else tell(pile[0] === 'f' && KIND === 'spider' ? T.no_runs_stay : T.no_top);
+    else tell(pile[0] === 'f' ? STAYS : T.no_top);
   }
 
   function commit() {
@@ -274,7 +275,7 @@
     if (i < 0 || !g.piles[pile].length) return;
     const go = Model.tap(g, pile, i);
     if (go) { act(go.from, go.i, go.to, 'move'); return; }
-    if (pile[0] === 'f') { tell(KIND === 'spider' ? T.no_runs_stay : T.no_from_top); return; }
+    if (pile[0] === 'f') { tell(STAYS); return; }
     table.refuse(pile, i);
     tell(g.up[g.piles[pile][i]] ? cap(fill(T.no_place, { card: nameOf(cardAt(pile, i)) })) : T.no_face_down);
   }

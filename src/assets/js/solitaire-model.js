@@ -115,7 +115,7 @@
     if (!p || i < 0 || i >= p.length || !g.up[p[i]]) return null;
     if (from[0] === 't') return i >= headOf(g, from) ? p.slice(i) : null;
     if (from === 'waste' || from[0] === 'c') return i === p.length - 1 ? [p[i]] : null;
-    if (from[0] === 'f' && g.kind !== 'spider') return i === p.length - 1 ? [p[i]] : null;
+    if (from[0] === 'f' && g.kind === 'klondike') return i === p.length - 1 ? [p[i]] : null;
     return null;
   }
 
@@ -556,7 +556,7 @@
   function stops(g) {
     const out = [];
     for (const t of g.cols) g.piles[t].forEach((c, i) => { if (g.up[c]) out.push({ pile: t, i }); });
-    for (const p of [...g.cells, ...(g.kind === 'spider' ? [] : g.founds), ...(g.piles.waste ? ['waste'] : [])]) if (g.piles[p].length) out.push({ pile: p, i: g.piles[p].length - 1 });
+    for (const p of [...g.cells, ...(g.kind === 'klondike' ? [...g.founds, 'waste'] : [])]) if (g.piles[p].length) out.push({ pile: p, i: g.piles[p].length - 1 });
     if (g.piles.stock && refusal(g) !== 'empty') out.push({ pile: 'stock', i: g.piles.stock.length - 1 });
     return out;
   }

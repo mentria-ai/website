@@ -258,6 +258,10 @@
     g.globalAlpha = 1;
   }
 
+  function pleased() {
+    if (window.MentriaUI && window.MentriaUI.success) window.MentriaUI.success('mic-test');
+  }
+
   function rules(now) {
     const v = V.mic(M.facts(model));
     const sign = JSON.stringify(v);
@@ -271,7 +275,7 @@
     next = null;
     shown = v;
     shell.verdict(v);
-    if (v.tone !== 'open' && window.MentriaUI && window.MentriaUI.success) window.MentriaUI.success('mic-test');
+    if (v.tone === 'fine') pleased();
   }
 
   function rows() {
@@ -333,6 +337,7 @@
     takes[own.kind] = { url: URL.createObjectURL(new Blob(own.parts, { type: own.rec.mimeType })), ms };
     list();
     controls();
+    pleased();
     $('mt-list').querySelector(`[data-play="${own.kind}"]`).focus({ preventScroll: true });
   }
 

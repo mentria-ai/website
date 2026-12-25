@@ -309,7 +309,7 @@
       p.sign = sign;
       p.verdict = v;
       shell.verdict(v);
-      if (v.tone !== 'open' && window.MentriaUI && window.MentriaUI.success) window.MentriaUI.success('controller-test');
+      if (v.tone === 'fine' && window.MentriaUI && window.MentriaUI.success) window.MentriaUI.success('controller-test');
     }
     shell.rows(rows(p));
     let [key, vars] = guide(p);

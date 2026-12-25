@@ -53,13 +53,17 @@ localeReload: true
 {% include "terminal-frame-close.njk" %}
 {% include "tool-schema.njk" %}
 
+<script src="/assets/js/search-rank.js?v={{ buildHash }}"></script>
 <script>
 (() => {
+  const Rank = window.MentriaSearchRank;
   const COPY = {
     placeholder:    {{ ("tool.search.ph_input"          | t) | dump | safe }},
     countOne:       {{ ("tool.search.result_count_one"  | t) | dump | safe }},
     countMany:      {{ ("tool.search.result_count_many" | t) | dump | safe }},
     noResults:      {{ ("tool.search.no_results"        | t) | dump | safe }},
+    noClose:        {{ ("tool.search.no_close_match"    | t) | dump | safe }},
+    closest:        {{ ("tool.search.closest_match"     | t) | dump | safe }},
     noResultsType:  {{ ("tool.search.no_results_filter" | t) | dump | safe }},
     emptyHint:      {{ ("tool.search.empty_hint"        | t) | dump | safe }},
     aiThinking:     {{ ("tool.search.ai_thinking"       | t) | dump | safe }},
@@ -95,6 +99,7 @@ localeReload: true
   let activeType = 'all';
   let lastResults = [];
   let lastQNorm = '';
+  let lastTerms = [];
   let shown = 0;
   let aiEngine = null;
   let modelCacheChecked = false;
@@ -138,47 +143,31 @@ localeReload: true
     return ranges;
   }
 
-  let wordSegmenter = null;
-  try {
-    if (typeof Intl !== 'undefined' && Intl.Segmenter) {
-      wordSegmenter = new Intl.Segmenter(LANG, { granularity: 'word' });
+  function markRanges(text, qNorm) {
+    const whole = qNorm.length >= 2 ? matchRanges(text, qNorm) : [];
+    if (whole.length) return whole;
+    const found = lastTerms.filter((t) => t.length >= 3 || /[^\p{Script=Latin}\p{N}]/u.test(t))
+      .flatMap((t) => matchRanges(text, t))
+      .filter(([a]) => a === 0 || !/\p{Script=Latin}/u.test(text[a]) || !/[\p{L}\p{N}]/u.test(text[a - 1]))
+      .sort((x, y) => x[0] - y[0]);
+    const out = [];
+    for (const r of found) {
+      const last = out[out.length - 1];
+      if (last && r[0] <= last[1]) last[1] = Math.max(last[1], r[1]);
+      else out.push(r);
     }
-  } catch (_) { wordSegmenter = null; }
-
-  function tokenize(s) {
-    const n = normalize(s);
-    if (wordSegmenter) {
-      return Array.from(wordSegmenter.segment(n)).filter(x => x.isWordLike).map(x => x.segment);
-    }
-    return n.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    return out;
   }
 
-  function scoreEntry(entry, qTokens, qNorm) {
-    const haystackTitle = normalize(entry.title);
-    const haystackDesc  = normalize(entry.description);
-    const haystackTldr  = normalize(entry.tldr);
-    const haystackTags  = normalize(entry.tags);
-    const haystackAll   = haystackTitle + ' ' + haystackDesc + ' ' + haystackTldr + ' ' + normalize(entry.slug) + ' ' + normalize(entry.category) + ' ' + haystackTags;
-
-    let score = 0;
-    if (haystackTitle.startsWith(qNorm)) score += 200;
-    if (haystackTitle.includes(qNorm)) score += 100;
-    if (haystackAll.includes(qNorm)) score += 25;
-
-    for (const t of qTokens) {
-      if (haystackTitle.includes(t)) score += 30;
-      if (haystackDesc.includes(t))  score += 12;
-      if (haystackTldr.includes(t))  score += 6;
-      if (haystackTags.includes(t))  score += 30;
-      if (normalize(entry.slug).includes(t)) score += 20;
-      if (normalize(entry.category).includes(t)) score += 4;
-    }
-    return score;
+  function search(query) {
+    if (!query.trim()) return { results: [], close: true };
+    const pool = INDEX.filter((entry) => entry.lang === LANG && !(entry.requires === 'motion' && window.MentriaCaps && window.MentriaCaps.motion === false));
+    return Rank.rank(query, pool, LANG);
   }
 
   function snippet(text, qNorm) {
     if (!text) return '';
-    const ranges = qNorm.length >= 2 ? matchRanges(text, qNorm) : [];
+    const ranges = markRanges(text, qNorm);
     if (!ranges.length) return text.slice(0, 140) + (text.length > 140 ? '…' : '');
     const start = Math.max(0, ranges[0][0] - 40);
     const end   = Math.min(text.length, ranges[0][1] + 80);
@@ -191,8 +180,7 @@ localeReload: true
 
   function highlight(text, qNorm) {
     const raw = String(text ?? '');
-    if (!qNorm || qNorm.length < 2) return escape(raw);
-    const ranges = matchRanges(raw, qNorm);
+    const ranges = markRanges(raw, qNorm);
     if (!ranges.length) return escape(raw);
     let out = '';
     let pos = 0;
@@ -201,66 +189,6 @@ localeReload: true
       pos = b;
     }
     return out + escape(raw.slice(pos));
-  }
-
-  function editDistanceAtMost(a, b, limit) {
-    if (Math.abs(a.length - b.length) > limit) return false;
-    let prev = [];
-    for (let j = 0; j <= b.length; j++) prev.push(j);
-    for (let i = 1; i <= a.length; i++) {
-      const cur = [i];
-      let rowMin = i;
-      for (let j = 1; j <= b.length; j++) {
-        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-        const v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
-        cur.push(v);
-        if (v < rowMin) rowMin = v;
-      }
-      if (rowMin > limit) return false;
-      prev = cur;
-    }
-    return prev[b.length] <= limit;
-  }
-
-  function fuzzyScoreEntry(entry, qTokens) {
-    let score = 0;
-    const fields = [
-      [tokenize(entry.title), 30],
-      [tokenize(entry.slug), 20],
-      [tokenize(entry.description), 10]
-    ];
-    for (const qt of qTokens) {
-      if (qt.length < 4) continue;
-      const limit = qt.length >= 8 ? 2 : 1;
-      for (const [tokens, weight] of fields) {
-        if (tokens.some(t => editDistanceAtMost(qt, t, limit))) { score += weight; break; }
-      }
-    }
-    return score;
-  }
-
-  function search(query) {
-    const qNorm = normalize(query.trim());
-    if (!qNorm) return [];
-    const qTokens = tokenize(query);
-
-    const pool = [];
-    const scored = [];
-    for (const entry of INDEX) {
-      if (entry.lang !== LANG) continue;
-      if (entry.requires === 'motion' && window.MentriaCaps && window.MentriaCaps.motion === false) continue;
-      pool.push(entry);
-      const score = scoreEntry(entry, qTokens, qNorm);
-      if (score > 0) scored.push({ entry, score });
-    }
-    if (!scored.length && qTokens.some(t => t.length >= 4)) {
-      for (const entry of pool) {
-        const score = fuzzyScoreEntry(entry, qTokens);
-        if (score > 0) scored.push({ entry, score });
-      }
-    }
-    scored.sort((a, b) => b.score - a.score);
-    return scored.map(s => s.entry);
   }
 
   function typeOf(entry) {
@@ -290,19 +218,19 @@ localeReload: true
     $more.hidden = end >= lastResults.length;
   }
 
-  function render(results, qNorm, total) {
+  function render(results, qNorm, total, close) {
     lastResults = results;
     lastQNorm = qNorm;
     shown = PAGE_SIZE;
     $results.innerHTML = '';
     $more.hidden = true;
     if (results.length === 0) {
-      $count.textContent = qNorm ? (total ? COPY.noResultsType : COPY.noResults) : '';
+      $count.textContent = qNorm ? (total ? COPY.noResultsType : close ? COPY.noResults : COPY.noClose) : '';
       $hint.style.display = qNorm ? 'none' : '';
       $ai.hidden = true;
       return;
     }
-    $count.textContent = pluralize(results.length);
+    $count.textContent = close === 'near' ? COPY.closest : pluralize(results.length);
     $hint.style.display = 'none';
     renderMore();
     if (modelCacheChecked && aiEngine) $ai.hidden = false;
@@ -475,11 +403,12 @@ localeReload: true
 
   function runQuery(q) {
     const qNorm = normalize(q.trim());
-    const all = search(q);
+    const { results: all, close } = search(q);
+    lastTerms = Rank.terms(q, LANG);
     const results = activeType === 'all' ? all : all.filter(e => typeOf(e) === activeType);
     const key = qNorm + '\n' + results.slice(0, 5).map(r => r.url).join('\n');
     if (key !== aiKey) { stopAI(); aiKey = key; }
-    render(results, qNorm, all.length);
+    render(results, qNorm, all.length, close);
     detectCachedModel();
     const url = new URL(location.href);
     if (q.trim()) url.searchParams.set('q', q.trim());

@@ -110,6 +110,7 @@ eleventyComputed:
     </div>
 
     <div class="pdf__pages" id="pdf-pages" hidden>
+      <p class="pdf__hint pdf__notes" id="pdf-pages-notes" hidden></p>
       <div class="pdf__grid" id="pdf-grid" role="listbox" aria-multiselectable="true" aria-label="{{ 'tool.pdf.mode_pages' | t }}"></div>
       <div class="pdf__tray">
         <span class="pdf__hint" id="pdf-pages-hint"></span>
@@ -1105,7 +1106,10 @@ function renderGrid() {
     lazyThumb(cv, () => drawThumb(cv, src.doc, p.i, p.rot, 150));
   });
   const extra = st.sources.slice(1).map((s) => fill(C.p_from, { tag: s.tag, name: s.name })).join(' · ');
-  $('pdf-pages-hint').textContent = [COARSE ? C.p_hint_touch : C.p_hint, extra, ...combineNotes()].filter(Boolean).join(' · ');
+  $('pdf-pages-hint').textContent = [COARSE ? C.p_hint_touch : C.p_hint, extra].filter(Boolean).join(' · ');
+  const notes = combineNotes().filter(Boolean);
+  $('pdf-pages-notes').textContent = notes.join('\n');
+  $('pdf-pages-notes').hidden = !notes.length;
   updateMeta();
 }
 function toggleSel(id) {
@@ -1348,6 +1352,7 @@ window.__mentriaPdf = { st, openBytes, setMode, compose, pageAction, setTool };
 .pdf__drop-title { margin: 0; color: var(--term-fg-strong); font-family: var(--font-mono); font-size: var(--text-md); }
 .pdf__drop-acts { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: center; }
 .pdf__hint { color: var(--term-muted); font-family: var(--font-mono); font-size: var(--text-xs); }
+.pdf__notes { margin: 0; white-space: pre-line; line-height: 1.5; }
 .pdf__drop .pdf__hint { max-width: 46ch; margin: 0; }
 .pdf__can { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; }
 .pdf__can div { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.75rem; border: 1px solid var(--term-border); border-radius: var(--radius-md); background: var(--term-bg-raised); }

@@ -107,7 +107,7 @@ function rewritten(b, dict, set, drop) {
   }
   for (const name of drop) {
     const at = dict.keys.get(name);
-    if (at) edits.push({ from: at.key, to: at.to, value: '' });
+    if (at && !(name in set)) edits.push({ from: at.key, to: at.to, value: '' });
   }
   edits.sort((x, y) => x.from - y.from);
   let out = '';
@@ -204,7 +204,7 @@ export function amend(b, turns, details = {}) {
     at += chunk.length;
   };
   for (const num of [...found.keys()].sort((x, y) => x - y)) {
-    if (num === info) put(num, rewritten(b, found.get(num), details, details.CreationDate ? OWN.filter((k) => !details[k]) : ['Creator', 'Producer']));
+    if (num === info) put(num, rewritten(b, found.get(num), details, ['Creator', 'Producer'].filter((k) => !details[k])));
     else put(num, rewritten(b, found.get(num), { Rotate: String(turns.get(num)) }, []));
   }
   rows.push([size, at]);
@@ -334,14 +334,16 @@ export async function composePages({ open, lib, sources, entries }) {
   };
   let bytes = locked ? update(own) : await rebuild().catch(() => update({}));
 
-  const madeOn = async () => {
+  const proven = async () => {
     const last = await open(bytes);
     try {
       if (last.numPages !== entries.length) throw broken();
       for (const [k, t] of turns) if ((await last.getPage(k + 1)).rotate !== t.angle) throw broken();
-      return (await last.getMetadata()).info.CreationDate;
+      return (await last.getMetadata()).info;
     } finally { await shut(last); }
   };
-  if ((await madeOn()) !== details.info.CreationDate && own.CreationDate) { bytes = update({}); await madeOn(); }
+  const now = await proven();
+  const kept = Object.keys(own).every((k) => now[k] === details.info[k]) && ['Creator', 'Producer'].every((k) => own[k] || !now[k]);
+  if (locked && !kept) { bytes = update({}); await proven(); }
   return { bytes, lost: Math.max(0, fields) };
 }

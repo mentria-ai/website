@@ -36,8 +36,8 @@ export const newSeat = async (secret, max) => {
 
 export const seatMark = (s) => b64u(sha256(`mentria-play-seat-v1|${s}`).subarray(0, 16));
 
-const pubOk = (k) => plainObject(k) && isSignKey(k.s) && isSealKey(k.e) && !!bytesOf(k.c, 32);
-const nameOk = (n) => typeof n === 'string' && cleanName(n) === n;
+export const pubOk = (k) => plainObject(k) && isSignKey(k.s) && isSealKey(k.e) && !!bytesOf(k.c, 32);
+export const nameOk = (n) => typeof n === 'string' && cleanName(n) === n;
 
 export const cleanInvite = (raw, s, nowS) => {
   if (!plainObject(raw) || raw.v !== 1) return null;
@@ -46,11 +46,8 @@ export const cleanInvite = (raw, s, nowS) => {
   const again = raw.t === 'seat';
   if (!pubOk(again ? { ...raw.h, c: spareC } : raw.h)) return null;
   const out = { v: 1, until: raw.until, n: raw.n, h: again ? { s: raw.h.s, e: raw.h.e } : { s: raw.h.s, e: raw.h.e, c: raw.h.c }, open: Number.isInteger(raw.open) && raw.open >= 1 && raw.open <= 3 ? raw.open : 1, ch: typeof raw.ch === 'string' ? raw.ch.slice(0, 60) : '', al: isId(raw.al) ? raw.al : '' };
-  const two = { n: 'x', g: 1, s: '', e: '', c: '' };
-  const a = raw.a;
-  const probe = cleanStart({ ...a, s: Array.from({ length: Number.isInteger(raw.size) && raw.size >= 2 && raw.size <= 4 ? raw.size : 0 }, (_, i) => (i === a.by ? { n: raw.n, g: 0, c: spareC, ...out.h } : i === (a.by === 0 ? 1 : 0) ? { ...two, ...stand } : { n: '', g: -1 })) });
-  if (!probe) return null;
-  const terms = { id: probe.id, g: probe.g, v: probe.v, m: probe.m, w: probe.w, o: probe.o, f: probe.f, by: probe.by };
+  const terms = cleanTerms(raw.a, raw.size);
+  if (!terms) return null;
   const inv = { ...out, t: again ? 'seat' : 'new', a: terms, size: raw.size };
   if (raw.op !== undefined) {
     if (again || !plainObject(raw.op) || typeof raw.op.x !== 'string' || !MOVE.test(raw.op.x) || raw.size !== 2 || !signer.verify(words.open(termsOf({ ...terms, ...out.h, n: raw.n }), raw.op.x), raw.op.sig, s)) return null;
@@ -74,7 +71,13 @@ export const readSeat = (raw, { a, h, size, seat }, mine) => {
 };
 
 const spareC = b64u(new Uint8Array(32).fill(2));
-const stand = (() => { const k = seatKeys(new Uint8Array(32).fill(7)); return { s: k.s, e: k.e, c: b64u(new Uint8Array(32).fill(1)) }; })();
+const stands = [7, 8].map((n) => { const k = seatKeys(new Uint8Array(32).fill(n)); return { s: k.s, e: k.e, c: b64u(new Uint8Array(32).fill(n)) }; });
+
+export const cleanTerms = (a, size) => {
+  if (!plainObject(a) || !Number.isInteger(size) || size < 2 || size > 4) return null;
+  const p = cleanStart({ ...a, s: Array.from({ length: size }, (_, i) => (i === a.by ? { n: 'x', g: 0, ...stands[0] } : i === (a.by === 0 ? 1 : 0) ? { n: 'x', g: 1, ...stands[1] } : { n: '', g: -1 })) });
+  return p && { id: p.id, g: p.g, v: p.v, m: p.m, w: p.w, o: p.o, f: p.f, by: p.by };
+};
 
 export const newestOf = (events) => events.reduce((a, b) => (!a || b.created_at > a.created_at || (b.created_at === a.created_at && b.id < a.id) ? b : a), null);
 

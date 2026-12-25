@@ -45,7 +45,8 @@ export class Hub extends Events {
     const out = [];
     for (const id of this.ids()) {
       const k = this.get('k', id);
-      if (k && !k.lost && (!game || k.g === game)) out.push(this.info(id, k));
+      if (!k || k.lost || (game && k.g !== game)) continue;
+      try { out.push(this.info(id, k)); } catch (_) { continue; }
     }
     return root().order(out);
   }
@@ -254,34 +255,40 @@ export class Hub extends Events {
 
   async targets() {
     const want = [];
-    for (const { id, over, recent } of this.list()) {
-      if (this.open.has(id)) continue;
-      const k = this.get('k', id);
-      const l = this.get('l', id) || {};
-      if (!k || (over && (!recent || !k.start || k.start.s.length !== 2 || k.then || (l.m && l.m.given)))) continue;
-      if (k.claim && !k.sat) {
-        const t = readToken(k.claim.u);
-        const L = await linkKeys(t.link);
-        const mine = seatMark(this.seatKeysOf(k).s);
-        want.push({ id, topic: L.invite.topic, authors: [t.s], take: async (ev, s) => {
-          const body = cleanInvite(await openFrom(L.invite, s, ev.content), s, this.channel.secs());
-          if (!body || !body.done) return null;
-          if (!body.done.some(([d, m]) => d === k.claim.d && m === mine)) return { lost: body.done.length ? 'seat-taken' : 'gone' };
-          return k.start ? null : { n: 0, t: null, joined: true };
-        } });
-      }
-      if (!k.start) {
-        if (k.role !== 'host') continue;
-        const L = await linkKeys(bytesOf(k.inv.k, 16));
-        want.push({ id, topic: L.claim.topic, tags: true, authors: [L.s], take: async () => ({ n: 0, t: null, joined: true }) });
-        continue;
-      }
-      const secret = Hub.tableSecret(k, this.seatKeysOf(k), l);
-      if (!secret) continue;
-      const { record, author } = await tableKeys(secret.key);
-      const steps = (l.m && l.m.steps) || 0;
-      want.push({ id, topic: record.topic, authors: secret.others.map(author), take: async (ev, s) => { const p = await openFrom(record, s, ev.content); return p && p.v === 1 && Array.isArray(p.l) && p.l.length <= 4096 ? hintOf(p, steps, k, l, over) : null; } });
+    for (const t of this.list()) {
+      if (this.open.has(t.id)) continue;
+      try { want.push(...await this.targetsOf(t)); } catch (_) { continue; }
     }
+    return want;
+  }
+
+  async targetsOf({ id, over, recent }) {
+    const want = [];
+    const k = this.get('k', id);
+    const l = this.get('l', id) || {};
+    if (!k || (over && (!recent || !k.start || k.start.s.length !== 2 || k.then || (l.m && l.m.given)))) return want;
+    if (k.claim && !k.sat) {
+      const t = readToken(k.claim.u);
+      const L = await linkKeys(t.link);
+      const mine = seatMark(this.seatKeysOf(k).s);
+      want.push({ id, topic: L.invite.topic, authors: [t.s], take: async (ev, s) => {
+        const body = cleanInvite(await openFrom(L.invite, s, ev.content), s, this.channel.secs());
+        if (!body || !body.done) return null;
+        if (!body.done.some(([d, m]) => d === k.claim.d && m === mine)) return { lost: body.done.length ? 'seat-taken' : 'gone' };
+        return k.start ? null : { n: 0, t: null, joined: true };
+      } });
+    }
+    if (!k.start) {
+      if (k.role !== 'host') return want;
+      const L = await linkKeys(bytesOf(k.inv.k, 16));
+      want.push({ id, topic: L.claim.topic, tags: true, authors: [L.s], take: async () => ({ n: 0, t: null, joined: true }) });
+      return want;
+    }
+    const secret = Hub.tableSecret(k, this.seatKeysOf(k), l);
+    if (!secret) return want;
+    const { record, author } = await tableKeys(secret.key);
+    const steps = (l.m && l.m.steps) || 0;
+    want.push({ id, topic: record.topic, authors: secret.others.map(author), take: async (ev, s) => { const p = await openFrom(record, s, ev.content); return p && p.v === 1 && Array.isArray(p.l) && p.l.length <= 4096 ? hintOf(p, steps, k, l, over) : null; } });
     return want;
   }
 
@@ -552,7 +559,8 @@ export class PlayTable extends Events {
 
   waiting() {
     let state = this.first();
-    if (state && this.l.op) state = this.rules.play(state, this.rules.read(state, this.l.op.x, []), []);
+    const move = state && this.l.op && this.rules.read(state, this.l.op.x, []);
+    if (move) state = this.rules.play(state, move, []);
     return state;
   }
 

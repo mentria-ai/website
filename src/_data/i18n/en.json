@@ -8444,7 +8444,8 @@
       "locked": "Unlock Comms first, or send a link.",
       "card": "The message didn't go out. Send the link instead.",
       "code": "That code isn't valid. Codes last 15 minutes.",
-      "removed": "This game is no longer on this device."
+      "removed": "This game is no longer on this device.",
+      "refused": "This game couldn't be added here. It's still on your other device."
     },
     "list": {
       "invited": "Waiting",

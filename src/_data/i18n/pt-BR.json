@@ -8444,7 +8444,8 @@
       "locked": "Desbloqueie o Comms antes ou envie um link.",
       "card": "A mensagem não saiu. Envie o link.",
       "code": "Esse código não é válido. Os códigos duram 15 minutos.",
-      "removed": "Esta partida não está mais neste aparelho."
+      "removed": "Esta partida não está mais neste aparelho.",
+      "refused": "Não foi possível adicionar esta partida aqui. Ela continua no seu outro aparelho."
     },
     "list": {
       "invited": "Esperando",

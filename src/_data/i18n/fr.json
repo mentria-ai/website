@@ -8444,7 +8444,8 @@
       "locked": "Déverrouillez d’abord Comms ou envoyez un lien.",
       "card": "Le message n’est pas parti. Envoyez le lien.",
       "code": "Ce code n’est pas valable. Les codes durent 15 minutes.",
-      "removed": "Cette partie n’est plus sur cet appareil."
+      "removed": "Cette partie n’est plus sur cet appareil.",
+      "refused": "Impossible d’ajouter cette partie ici. Elle est toujours sur votre autre appareil."
     },
     "list": {
       "invited": "En attente",

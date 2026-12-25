@@ -45,7 +45,7 @@
       if (key.slice(0, 2) !== 'k_' || !ID.test(id)) continue;
       const k = store.get(NS, key);
       if (!k || typeof k !== 'object' || k.lost || (game && k.g !== game)) continue;
-      out.push(describe(id, k, store.get(NS, 'l_' + id), Date.now(), contactOf));
+      try { out.push(describe(id, k, store.get(NS, 'l_' + id), Date.now(), contactOf)); } catch (_) { continue; }
     }
     return order(out);
   };

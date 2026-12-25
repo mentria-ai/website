@@ -1,7 +1,9 @@
 (() => {
   'use strict';
   const T = window.CHESS_I18N;
-  const { migrateSaved, initialMode, captured, materialLead, breakupFor, peerAction, REPLAY } = window.ChessModel;
+  const { migrateSaved, initialMode, captured, materialLead, breakupFor, REPLAY } = window.ChessModel;
+  const Rules = window.ChessRules;
+  const { strings: P, name: GAME, prefix: PREFIX } = window.CHESS_PLAY;
   const Fx = window.ChessFx;
   const Art = window.ChessPieces;
   const $ = (id) => document.getElementById(id);
@@ -15,7 +17,6 @@
   const SKILL_NAMES = [T.skill_beginner, T.skill_casual, T.skill_strong, T.skill_brutal];
   const SKILL_DEPTH = [1, 2, 3, 5];
   const DROP_MS = 130;
-  const REMATCH_WAIT = 5000;
   const TICKS = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M5 25V5H25M75 5H95V25M95 75V95H75M25 95H5V75"/></svg>';
 
   const State = {
@@ -51,7 +52,7 @@
   const engineTurn = () => State.mode === 'engine' && !State.over && State.pos.turn !== State.humanColor;
 
   function playerColor() {
-    if (State.mode === 'online') return P2P.color || 'w';
+    if (State.mode === 'online') return Friend.color;
     return State.mode === 'engine' ? State.humanColor : State.pos.turn;
   }
   const homeSquare = () => (playerColor() === 'b' ? 4 : 60);
@@ -59,7 +60,7 @@
   function canMove() {
     if (State.over || State.cursor >= 0 || filming) return false;
     if (State.mode === 'engine') return State.pos.turn === State.humanColor;
-    if (State.mode === 'online') return P2P.peers.size > 0 && P2P.color === State.pos.turn;
+    if (State.mode === 'online') return !!Friend.table && Friend.table.myTurn && !Friend.behind();
     return true;
   }
 
@@ -266,7 +267,7 @@
 
   function nameOf(color) {
     if (State.mode === 'engine') return color === State.humanColor ? T.chat_you : `${T.engine} \u00b7 ${SKILL_NAMES[State.skill]}`;
-    if (State.mode === 'online') return color === playerColor() ? T.chat_you : P2P.room && !P2P.peers.size ? T.peer_waiting : T.friend;
+    if (State.mode === 'online') return Friend.nameOf(color);
     return colorWord(color);
   }
 
@@ -274,7 +275,8 @@
 
   function drawBars() {
     const pos = viewPos();
-    const waiting = State.mode === 'online' && !P2P.peers.size;
+    const online = State.mode === 'online';
+    const waiting = online && !Friend.table;
     for (const color of ['w', 'b']) {
       const bar = barFor(color);
       const turn = !State.over && !waiting && pos.turn === color;
@@ -286,7 +288,12 @@
         bar.querySelector('.pb-piece').innerHTML = Art.svg(color === 'w' ? 'K' : 'k');
       }
       bar.querySelector('.pb-name').textContent = nameOf(color);
-      bar.querySelector('.pb-state').textContent = check ? T.a11y_check : !turn ? '' : engineTurn() && State.cursor < 0 ? T.thinking : T.to_move;
+      const other = online && Friend.table && color !== Friend.color ? Friend.other() : null;
+      bar.classList.toggle('is-friend', !!other && other.kind === 'friend');
+      bar.classList.toggle('is-here', !!other && other.here);
+      bar.classList.toggle('is-sure', !!other && other.verified);
+      const news = online && color === Friend.color ? Friend.sending() : '';
+      bar.querySelector('.pb-state').textContent = news || (check ? T.a11y_check : !turn ? '' : engineTurn() && State.cursor < 0 ? T.thinking : other && other.kind === 'friend' && !other.here ? P.bar.away : T.to_move);
     }
   }
 
@@ -344,15 +351,24 @@
     all('[data-human]').forEach((b) => press(b, b.dataset.human === State.humanColor));
     $('skills').hidden = State.mode !== 'engine';
     all('[data-for="engine"]').forEach((el) => { el.hidden = State.mode !== 'engine'; });
-    const guest = State.mode === 'online' && P2P.role === 'guest';
-    act('new').querySelector('span').textContent = guest ? T.ask_rematch : T.new_game;
-    act('new').disabled = State.mode === 'online' && (!P2P.peers.size || !!P2P.asked);
-    $('btn-rematch').firstElementChild.textContent = !guest ? T.rematch : P2P.asked ? T.rematch_sent : T.ask_rematch;
-    $('btn-rematch').disabled = State.mode === 'online' && (!P2P.peers.size || !!P2P.asked);
-    if ($('btn-rematch').disabled && document.activeElement === $('btn-rematch')) $('btn-see-board').focus({ preventScroll: true });
-    act('undo').disabled = !State.history.length || State.mode === 'online';
-    act('hint').disabled = !!State.over || hinting || engineTurn() || (State.mode === 'online' && !P2P.peers.size);
-    act('resign').disabled = !State.history.length || !!State.over;
+    const online = State.mode === 'online';
+    const table = online ? Friend.table : null;
+    act('new').querySelector('span').textContent = T.new_game;
+    act('new').disabled = online && !table;
+    for (const name of ['undo', 'hint']) act(name).hidden = online;
+    act('draw').hidden = !online;
+    act('draw').disabled = !table || !table.log.length || !!State.over || !!table.elsewhere || table.asked('draw') || table.offered('draw') >= 0 || table.phase !== 'playing';
+    const again = table && !!State.over && table.phase === 'over' && table.result && ['resigned', 'agreed'].concat(Object.keys(RULE_ENDS)).includes(table.result.reason);
+    const asked = again && table.asked('again');
+    $('btn-rematch').firstElementChild.textContent = !online ? T.rematch : asked ? P.ask.again_sent : again && table.offered('again') >= 0 ? P.ask.accept : P.ask.again_offer;
+    $('btn-rematch').disabled = online && !!asked;
+    $('btn-rematch').hidden = online && !again;
+    if (($('btn-rematch').disabled || $('btn-rematch').hidden) && document.activeElement === $('btn-rematch')) $('btn-see-board').focus({ preventScroll: true });
+    act('undo').disabled = !State.history.length;
+    act('hint').disabled = !!State.over || hinting || engineTurn();
+    act('resign').disabled = !State.history.length || !!State.over || (online && (!table || table.phase !== 'playing' || !!table.elsewhere));
+    const n = window.MentriaPlay.waiting('chess');
+    $('mode-count').textContent = n && !online ? n : '';
   }
 
   const act = (name) => document.querySelector(`#actions [data-act="${name}"]`);
@@ -411,7 +427,7 @@
 
   function think(after = 0) {
     clearTimeout(engine.timer);
-    if (State.over) return;
+    if (State.over || State.mode === 'online') return;
     ask('analyze');
     if (engineTurn()) engine.timer = setTimeout(() => { if (engineTurn()) ask('move'); }, after + 250 + Math.random() * 350);
   }
@@ -485,7 +501,7 @@
   }
 
   function requestHint() {
-    if (act('hint').disabled) return;
+    if (act('hint').disabled || State.mode === 'online') return;
     if (State.cursor >= 0) review(State.history.length);
     setHinting(true);
     ask('hint');
@@ -520,6 +536,7 @@
     const options = genMoves(State.pos);
     const move = options.find((m) => m.from === wanted.from && m.to === wanted.to && (m.promo || '') === (wanted.promo || ''));
     if (!move) return false;
+    if (State.mode === 'online' && !opts.remote && !Friend.send(move)) { settle(); render(); return false; }
     cancelHint();
     State.cursor = -1;
     settle();
@@ -529,10 +546,9 @@
     State.pos = applyMove(prePos, move);
     State.history.push({ move, san, key: posKey(State.pos), prePos });
     State.over = gameStatus(State.pos, State.history);
-    cardDue = !!State.over;
+    cardDue = !!State.over && !opts.quiet;
     State.selected = -1;
     save();
-    if (State.mode === 'online' && !opts.remote) P2P.send({ kind: 'move', move });
     announceMove(san);
 
     const size = squareSize();
@@ -811,10 +827,6 @@
     closeEnd();
     freshBoard();
     showPosition();
-    if (State.mode === 'online' && P2P.role === 'host') {
-      $('rematch-ask').hidden = true;
-      P2P.sync();
-    }
   }
 
   let asking = false;
@@ -827,13 +839,14 @@
   const inProgress = () => State.history.length > 0 && !State.over;
 
   async function requestNew() {
-    if (State.mode === 'online' && P2P.role === 'guest') { P2P.askRematch(); return; }
+    if (State.mode === 'online') { Friend.leave(); return; }
     if (inProgress() && !(await sure(T.confirm_new, true))) return;
     newGame();
   }
 
   async function resign() {
     if (!inProgress() || !(await sure(T.confirm_resign, true)) || !inProgress()) return;
+    if (State.mode === 'online') { await Friend.table.resign(); return; }
     const loser = playerColor();
     stopEngine();
     clearHint();
@@ -842,7 +855,6 @@
     State.over = { type: 'resigned', winner: other(loser) };
     settle();
     save();
-    if (State.mode === 'online') P2P.send({ kind: 'resign', winner: State.over.winner });
     render();
     announce(endText(State.over).join(' '));
     showEnd();
@@ -875,7 +887,7 @@
       freshBoard();
       State.flipped = false;
     } else if (State.mode === 'online') {
-      P2P.cleanup();
+      Friend.quit();
       Object.assign(State, State.local, { local: null });
       if (app.dataset.tab === 'online') setTab('moves');
     }
@@ -883,13 +895,15 @@
     State.cursor = -1;
     State.selected = -1;
     showPosition();
-    if (m === 'online') { drawRoom(); showTab('online'); }
+    if (m === 'online') { Friend.enter(); showTab('online'); }
   }
 
   function endText(s) {
     if (s.type === 'checkmate') return [s.winner === 'w' ? T.win_white : T.win_black, T.by_checkmate];
     if (s.type === 'resigned') return [s.winner === 'w' ? T.win_white : T.win_black, T.by_resignation];
     if (s.type === 'stalemate') return [T.draw, T.by_stalemate];
+    if (s.type === 'agreed') return [T.draw, P.end.agreed];
+    if (s.type === 'stopped') return [P.end.unfinished, s.reason === 'split' ? P.end.split : ''];
     return [T.draw, { '50-move': T.draw_50move, insufficient: T.draw_insufficient, threefold: T.draw_threefold }[s.reason] || ''];
   }
 
@@ -902,6 +916,7 @@
 
   function showEnd() {
     cardDue = false;
+    drawChrome();
     const card = $('end-card');
     const [title, why] = endText(State.over);
     $('end-title').textContent = title;
@@ -941,9 +956,9 @@
     if (State.mode === 'engine') {
       names[State.humanColor] = 'You';
       names[other(State.humanColor)] = `Mentria engine (level ${State.skill})`;
-    } else if (State.mode === 'online' && P2P.color) {
-      names[P2P.color] = 'You';
-      names[other(P2P.color)] = 'Opponent';
+    } else if (State.mode === 'online' && Friend.table) {
+      names[Friend.color] = 'You';
+      names[other(Friend.color)] = 'Friend';
     }
     const result = !State.over ? '*' : State.over.winner === 'w' ? '1-0' : State.over.winner === 'b' ? '0-1' : '1/2-1/2';
     const tags = [['Event', 'Casual game'], ['Site', 'mentria.ai'], ['Date', `${day.getFullYear()}.${pad(day.getMonth() + 1)}.${pad(day.getDate())}`], ['Round', '-'], ['White', names.w], ['Black', names.b], ['Result', result]];
@@ -1078,218 +1093,212 @@
     help.querySelectorAll('.chess-help__method').forEach((el) => el.classList.toggle('is-active', el.dataset.method === m));
   }
 
-  let iceCache = null;
-  let iceExp = 0;
-  async function getIce() {
-    const now = Date.now() / 1000;
-    if (iceCache && now < iceExp - 60) return iceCache;
-    const fallback = [{ urls: 'stun:turn.mentria.ai:3478' }];
-    try {
-      const d = await (await fetch('https://relay.mentria.ai/turn-cred', { cache: 'no-store' })).json();
-      iceExp = now + (d.ttl || 3600);
-      iceCache = d.iceServers || fallback;
-    } catch (e) { iceCache = fallback; }
-    return iceCache;
-  }
-
-  function randCode() {
-    const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    return [...crypto.getRandomValues(new Uint8Array(8))].map((n) => letters[n & 31]).join('');
-  }
-  const cleanCode = (v) => String(v || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-
-  function setStatus(kind, text) {
-    $('room-status').querySelector('i').className = `ch-led${kind ? ` is-${kind}` : ''}`;
-    $('room-status').querySelector('span').textContent = text;
-  }
-
-  function drawRoom() {
-    const live = P2P.peers.size > 0;
-    const host = P2P.view === 'host';
-    $('room-start').hidden = P2P.view !== 'start';
-    $('room-form').hidden = live || (!host && P2P.view !== 'join');
-    $('room-label').textContent = host ? T.share_code : T.enter_code;
-    $('room-code').readOnly = host;
-    $('btn-join').hidden = host;
-    for (const id of ['btn-copy-code', 'btn-share-link', 'room-note']) $(id).hidden = !host;
-    $('btn-leave').hidden = P2P.view === 'start';
-    $('chat-input').disabled = !live;
-    $('btn-chat-send').disabled = !live;
-  }
-
-  function chatLine(mine, text) {
-    const host = $('chat-log');
-    const p = document.createElement('p');
-    const who = document.createElement('b');
-    p.className = mine ? '' : 'is-peer';
-    who.textContent = mine ? T.chat_you : T.chat_peer;
-    p.append(who, text);
-    host.append(p);
-    host.scrollTop = host.scrollHeight;
-  }
-
   function tell(text, duration) {
     if (window.MentriaUI && window.MentriaUI.toast) window.MentriaUI.toast(text, { duration });
     else announce(text);
   }
 
-  const P2P = {
-    room: null, action: null, role: null, color: null, peers: new Set(), relaySockets: null, view: 'start', turn: 0, asked: 0,
+  const RULE_ENDS = { checkmate: 1, stalemate: 1, '50-move': 1, insufficient: 1, threefold: 1 };
+  const say = (text, vars) => String(text).replace(/\{(\w+)\}/g, (m, k) => (vars[k] === undefined ? m : vars[k]));
 
-    send(obj) {
-      return this.action ? Promise.resolve(this.action.send(obj)).catch(() => {}) : Promise.resolve();
+  const Friend = {
+    game: window.MentriaPlay.game(Rules), table: null, panel: null, off: [], color: 'w', turn: 0, playing: false,
+
+    colorOf(seat) { const s = this.table && this.table.state; return s && seat === s.first ? 'w' : 'b'; },
+    seatOf(color) { const s = this.table && this.table.state; return s ? (color === 'w' ? s.first : 1 - s.first) : 0; },
+    other() { return this.table ? this.table.seats.find((x) => x.kind !== 'me') || null : null; },
+    friendName() { const o = this.other(); return (o && o.name) || P.panel.friend; },
+    behind() { return this.playing || State.history.length !== this.table.log.filter((e) => e.kind === 'move').length; },
+
+    nameOf(color) {
+      if (!this.table) return color === 'w' ? T.color_white : T.color_black;
+      if (color === this.color) return T.chat_you;
+      const o = this.other();
+      return !o || o.kind === 'open' ? P.panel.waiting : o.name || P.panel.friend;
     },
 
-    sync() { return this.send({ kind: 'sync', pos: State.pos, history: packHistory() }); },
-
-    async welcome() {
-      const turn = this.turn;
-      await this.sync();
-      if (turn === this.turn && State.over && State.over.type === 'resigned') this.send({ kind: 'resign', winner: State.over.winner });
+    sending() {
+      const t = this.table;
+      return t && t.unsent && t.link === 'lost' ? P.panel.not_sent : '';
     },
 
-    cleanup() {
-      this.turn++;
-      if (this.room) { try { Promise.resolve(this.room.leave()).catch(() => {}); } catch (e) { this.room = null; } }
-      clearTimeout(this.asked);
-      Object.assign(this, { room: null, action: null, role: null, color: null, peers: new Set(), view: 'start', asked: 0 });
-      $('rematch-ask').hidden = true;
-      $('chat-log').textContent = '';
-      setStatus('', T.peer_offline);
-      drawRoom();
-    },
-
-    async relayUp(ms, turn) {
-      const until = Date.now() + ms;
-      while (Date.now() < until && turn === this.turn) {
-        if (Object.values((this.relaySockets && this.relaySockets()) || {}).some((ws) => ws && ws.readyState === 1)) return true;
-        await new Promise((r) => setTimeout(r, 200));
+    async load() {
+      if (this.panel) return this.panel;
+      if (!this.loading) {
+        this.loading = import('/assets/js/play/ui.js').then((ui) => {
+          this.panel = ui.mountPanel($('friend-panel'), {
+            play: window.MentriaPlay, game: this.game, strings: P, gameName: GAME, prefix: PREFIX,
+            sides: [{ value: 'w', label: T.color_white }, { value: 'b', label: T.color_black }, { value: 'r', label: P.panel.random }],
+            sideOf: (v) => (v === 'r' ? { first: 'random' } : { first: v === 'w' ? 0 : 1 }),
+            onTable: (t) => { if (t) this.show(t); else this.clear(); }
+          });
+          return this.panel;
+        }, (e) => { this.loading = null; tell(P.why.offline, 5000); throw e; });
       }
-      return false;
+      return this.loading;
     },
 
-    fail(text) {
-      this.cleanup();
-      setStatus('wait', text);
-      render();
+    enter(id, note) {
+      const turn = ++this.turn;
+      return this.load().then(async (panel) => {
+        if (turn !== this.turn || State.mode !== 'online') return;
+        if (note) tell(note, 8000);
+        if (!id) { panel.look(); return; }
+        try {
+          const t = await this.game.open(id);
+          if (turn !== this.turn) return;
+          panel.set(t);
+          this.show(t);
+        } catch (e) { tell(P.why[e.code === 'gone' ? 'removed' : e.code] || P.why.removed, 6000); history.replaceState(null, '', location.pathname); panel.look(); }
+      }, () => {});
     },
 
-    async start(role, code) {
-      this.cleanup();
-      const turn = this.turn;
-      if (navigator.onLine === false) { this.fail(T.relay_unreachable); return; }
-      this.view = 'dial';
-      drawRoom();
-      setStatus('wait', T.peer_connecting);
-      try {
-        const { joinRoom, getRelaySockets } = await import('/assets/vendor/trystero-nostr.js');
-        const ice = await getIce();
-        if (turn !== this.turn) return;
-        this.relaySockets = getRelaySockets;
-        this.role = role;
-        this.color = role === 'host' ? 'w' : 'b';
-        if (role === 'host') $('room-code').value = code;
-        this.room = joinRoom({ appId: 'mentria-chess', relayConfig: { urls: ['wss://relay.mentria.ai'] }, rtcConfig: { iceServers: ice } }, `chess-${code}`);
-        this.action = this.room.makeAction('mv');
-        this.action.onMessage = (data) => { if (turn === this.turn) this.receive(data); };
-        this.room.onPeerJoin = (id) => { if (turn === this.turn) this.joined(id); };
-        this.room.onPeerLeave = (id) => { if (turn === this.turn) this.left(id); };
-        stopEngine();
-        closeEnd();
-        freshBoard();
-        State.flipped = role === 'guest';
-        showPosition();
-        if (!(await this.relayUp(10000, turn))) {
-          if (turn === this.turn) this.fail(T.relay_unreachable);
-          return;
-        }
-        if (this.peers.size) return;
-        if (role === 'host') this.view = 'host';
-        setStatus('wait', role === 'host' ? T.peer_waiting : T.peer_connecting);
-        drawRoom();
-      } catch (e) {
-        if (turn === this.turn) this.fail(T.peer_error);
-      }
+    show(t) {
+      for (const fn of this.off) fn();
+      if (this.table && this.table !== t) this.table.close();
+      this.table = t;
+      history.replaceState(null, '', `${location.pathname}#t=${t.id}`);
+      this.off = [
+        t.on('move', (d) => this.take(d)),
+        t.on('sync', (d) => { this.lay(d.why); }),
+        t.on('seats', () => { this.pickColor(); drawBars(); drawChrome(); }),
+        t.on('link', () => drawBars()),
+        t.on('over', () => this.over()),
+        t.on('offer', (d) => this.offered(d)),
+        t.on('again', (d) => { this.panel.set(d.table); this.show(d.table); announce(P.panel.your_turn); }),
+        t.on('problem', (d) => { if (d.code === 'other-device' || d.code === 'other-tab') showTab('online'); drawChrome(); })
+      ];
+      this.lay('opened');
+      this.offered({});
+      if (phone.matches && t.phase === 'playing') openSheet(false);
     },
 
-    joined(id) {
-      this.peers.add(id);
-      if (this.role === 'host') { this.view = 'host'; this.welcome(); }
-      setStatus('live', T.peer_connected);
-      if (phone.matches) openSheet(false);
-      drawRoom();
-      render();
+    pickColor() {
+      const was = this.color;
+      this.color = this.table && this.table.state ? this.colorOf(this.table.mine[0]) : 'w';
+      return was !== this.color;
     },
 
-    left(id) {
-      this.peers.delete(id);
-      if (this.peers.size) return;
-      clearTimeout(this.asked);
-      this.asked = 0;
-      $('rematch-ask').hidden = true;
-      setStatus('wait', T.peer_disconnected);
-      drawRoom();
-      render();
-    },
+    entries() { return this.table.log.filter((e) => e.kind === 'move' && e.move); },
 
-    receive(data) {
-      const a = peerAction(data, { role: this.role });
-      if (a.type === 'move') { if (State.pos.turn !== this.color) play(a.move, { remote: true }); }
-      else if (a.type === 'chat') { if (a.text) chatLine(false, a.text); }
-      else if (a.type === 'resign') this.resigned(a.winner || this.color);
-      else if (a.type === 'sync') { if (this.role === 'guest') this.takeSync(a); }
-      else if (a.type === 'rematch') { $('rematch-ask').hidden = false; announce(T.rematch_wanted); }
-    },
-
-    resigned(winner) {
-      if (State.over) return;
-      stopEngine();
-      clearHint();
-      State.cursor = -1;
-      State.selected = -1;
-      State.over = { type: 'resigned', winner };
-      settle();
-      render();
-      announce(endText(State.over).join(' '));
-      showEnd();
-    },
-
-    takeSync(a) {
-      clearTimeout(this.asked);
-      this.asked = 0;
+    lay(why) {
+      const list = this.entries();
+      const t = this.table;
+      const known = State.history.length && why !== 'opened' && list.length >= State.history.length && State.history.every((h, i) => Rules.write(h.move) === list[i].text);
+      this.pickColor();
+      if (known && list.length === State.history.length) { render(); this.over(); return; }
+      const last = why === 'opened' || !list.length ? null : list[list.length - 1];
       stopEngine();
       clearHint();
       closeEnd();
-      Object.assign(State, { pos: a.pos, history: a.history, cursor: -1, selected: -1, over: gameStatus(a.pos, a.history) });
+      freshBoard();
+      for (const e of last ? list.slice(0, -1) : list) {
+        const options = genMoves(State.pos);
+        const move = options.find((m) => Rules.write(m) === e.text);
+        const prePos = State.pos;
+        State.pos = applyMove(prePos, move);
+        State.history.push({ move, san: moveToSAN(prePos, move, options), key: posKey(State.pos), prePos });
+      }
+      State.over = gameStatus(State.pos, State.history);
+      State.flipped = this.color === 'b';
+      settle();
+      State.focusSq = homeSquare();
+      turnBoard();
+      render();
+      if (last) play(last.move, { remote: true });
+      this.over();
+      if (why === 'moved-elsewhere') tell(P.ask.elsewhere, 5000);
+      if (why === 'joined') { const text = say(P.ask.joined, { name: this.friendName() }); tell(text, 3500); if (phone.matches && t.myTurn) openSheet(false); }
+    },
+
+    take({ entry }) {
+      if (entry.kind !== 'move') { drawBars(); return; }
+      if (State.cursor >= 0) review(State.history.length);
+      if (!play(entry.move, { remote: true })) this.lay('caught-up');
+    },
+
+    send(move) {
+      this.playing = true;
+      const r = this.table.play(move);
+      this.playing = false;
+      if (r.ok) return true;
+      if (r.reason === 'full') tell(P.why.full, 6000);
+      else if (r.reason === 'elsewhere') tell(this.table.elsewhere === 'tab' ? P.why['other-tab'] : P.why['other-device'], 5000);
+      return false;
+    },
+
+    over() {
+      const t = this.table;
+      const r = t && t.result;
+      if (!r) return;
+      if (RULE_ENDS[r.reason]) { if (State.over && !State.busy && $('end-card').hidden && !this.seen) { this.seen = t.id; showEnd(); } drawChrome(); return; }
+      const next = r.reason === 'resigned' ? { type: 'resigned', winner: this.colorOf(r.winner) } : r.reason === 'agreed' ? { type: 'agreed' } : { type: 'stopped', reason: r.reason };
+      if (State.over && State.over.type === next.type && this.seen === t.id) return;
+      State.over = next;
+      State.selected = -1;
+      this.seen = t.id;
+      settle();
+      render();
+      announce(endText(State.over).join(' '));
+      if (t.phase !== 'lost') showEnd();
+    },
+
+    offered(d) {
+      const t = this.table;
+      const kind = t && t.offered('draw') >= 0 && !State.over ? 'draw' : t && t.offered('again') >= 0 && t.phase === 'over' && !t.asked('again') ? 'again' : '';
+      const strip = $('ask');
+      const held = strip.contains(document.activeElement);
+      strip.hidden = !kind;
+      strip.dataset.kind = kind;
+      if (kind) {
+        const text = say(P.ask[kind], { name: this.friendName() });
+        if ($('ask-text').textContent !== text) { $('ask-text').textContent = text; announce(text); }
+      } else { $('ask-text').textContent = ''; if (held) focusSquare(State.focusSq); }
+      if (d.declined && d.kind === 'draw') tell(say(P.ask.draw_declined, { name: this.friendName() }), 4000);
+      drawChrome();
+    },
+
+    async answer(yes) {
+      const kind = $('ask').dataset.kind;
+      if (!kind || !this.table) return;
+      await this.table.answer(kind, yes);
+      this.offered({});
+    },
+
+    async draw() {
+      const t = this.table;
+      if (!t || act('draw').disabled) return;
+      if (await t.offer('draw')) tell(P.ask.draw_sent, 2600);
+      drawChrome();
+    },
+
+    async again() {
+      const t = this.table;
+      if (!t) return;
+      if (t.offered('again') >= 0) await t.answer('again', true); else if (await t.offer('again')) tell(P.ask.again_sent, 2600);
+      this.offered({});
+    },
+
+    clear() {
+      for (const fn of this.off) fn();
+      this.off = [];
+      const t = this.table;
+      this.table = null;
+      this.seen = '';
+      this.color = 'w';
+      if (t && !t.closed) t.close();
+      history.replaceState(null, '', location.pathname);
+      $('ask').hidden = true;
+      if (State.mode !== 'online') return;
+      closeEnd();
+      freshBoard();
+      State.flipped = false;
       showPosition();
     },
 
-    askRematch() {
-      if (!this.peers.size || this.asked) return;
-      this.send({ kind: 'rematch' });
-      this.asked = setTimeout(() => {
-        this.asked = 0;
-        drawChrome();
-        tell(T.rematch_fallback, 6000);
-      }, REMATCH_WAIT);
-      drawChrome();
-      tell(T.rematch_sent, 2600);
-    }
+    leave() { this.clear(); if (this.panel) { this.panel.set(null); this.panel.look(); } showTab('online'); },
+    quit() { this.turn++; this.clear(); if (this.panel) this.panel.set(null); }
   };
-
-  function joinRoomByCode(value) {
-    const code = cleanCode(value);
-    if (code.length < 6) { setStatus('wait', T.room_invalid); return; }
-    P2P.start('guest', code);
-  }
-
-  async function shareLink(b) {
-    const url = `${location.origin}${location.pathname}?room=${$('room-code').value}`;
-    if (navigator.share) {
-      try { await navigator.share({ title: document.title, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
-    }
-    copyText(b, url, T.link_copied);
-  }
 
   function goBack() {
     if (!$('end-card').hidden) closeEnd();
@@ -1301,7 +1310,7 @@
     return true;
   }
 
-  const ACTIONS = { new: requestNew, undo, flip, hint: requestHint, resign };
+  const ACTIONS = { new: requestNew, undo, flip, hint: requestHint, resign, draw: () => Friend.draw() };
 
   function onClick(e) {
     const b = e.target.closest('button');
@@ -1325,18 +1334,13 @@
     'btn-settings-close': () => openSettings(false),
     'btn-sheet': () => openSheet(!sheetOpen),
     'btn-live': () => review(State.history.length),
-    'btn-rematch': () => (P2P.role === 'guest' ? P2P.askRematch() : newGame()),
+    'btn-rematch': () => (State.mode === 'online' ? Friend.again() : newGame()),
     'btn-see-board': closeEnd,
     'btn-coords': (b) => { const on = b.getAttribute('aria-checked') !== 'true'; setCoords(on); prefSet('chess_coords', on ? 1 : 0); },
     'btn-pgn': () => window.MentriaUI.downloadFile(`mentria-chess-${new Date().toISOString().slice(0, 10)}.pgn`, new Blob([toPGN()], { type: 'application/x-chess-pgn' })),
     'btn-fen': (b) => copyText(b, toFEN(State.pos), T.copied),
-    'btn-host': () => { setMode('online'); P2P.start('host', randCode()); },
-    'btn-guest': () => { setMode('online'); P2P.view = 'join'; $('room-code').value = ''; drawRoom(); $('room-code').focus({ preventScroll: true }); },
-    'btn-leave': () => { stopEngine(); clearHint(); closeEnd(); P2P.cleanup(); freshBoard(); State.flipped = false; showPosition(); },
-    'btn-copy-code': (b) => copyText(b, $('room-code').value, T.copied),
-    'btn-share-link': shareLink,
-    'btn-accept': () => newGame(),
-    'btn-ask-close': () => { $('rematch-ask').hidden = true; }
+    'btn-accept': () => Friend.answer(true),
+    'btn-decline': () => Friend.answer(false)
   };
 
   const ARROWS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
@@ -1434,16 +1438,6 @@
     });
     document.addEventListener('pointerdown', () => setInputMethod('pointer'), true);
     document.addEventListener('keydown', onKey);
-    $('room-form').addEventListener('submit', (e) => { e.preventDefault(); if (P2P.view === 'join') joinRoomByCode($('room-code').value); });
-    $('chat-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const text = $('chat-input').value.trim().slice(0, 200);
-      if (!text || !P2P.peers.size) return;
-      $('chat-input').value = '';
-      chatLine(true, text);
-      P2P.send({ kind: 'chat', text });
-    });
-
     if (window.matchMedia('(hover: hover)').matches) {
       $('engine-lines').addEventListener('pointerover', (e) => {
         const l = e.pointerType === 'mouse' ? lineAt(e.target.closest('button')) : null;
@@ -1531,15 +1525,26 @@
     render();
     if (params.get('qa') === '1') window.__chessCheck = check;
     Fx.warm(pieces, squareSize());
-    drawRoom();
     if (filming) { film(); return; }
-    const code = cleanCode(params.get('room'));
-    if (code.length >= 6) {
-      history.replaceState(null, '', location.pathname);
-      setMode('online');
-      P2P.start('guest', code);
-    } else if (State.over) showEnd();
+    const arrival = window.MentriaPlay.arrival(location);
+    if (arrival.kind === 'invite') { location.replace(`${PREFIX}/play/chess/${location.hash}`); return; }
+    if (arrival.kind === 'table') goOnline(arrival.id);
+    else if (arrival.kind === 'old-invite') { history.replaceState(null, '', location.pathname); goOnline(null, P.why.old); }
+    else if (State.over) showEnd();
     else think();
+    window.addEventListener('hashchange', () => {
+      const next = window.MentriaPlay.arrival(location);
+      if (next.kind === 'invite') location.replace(`${PREFIX}/play/chess/${location.hash}`);
+      else if (next.kind === 'table' && !(Friend.table && Friend.table.id === next.id)) goOnline(next.id);
+    });
+    if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (e) => { const d = e.data || {}; if (d.type === 'open-play' && /^[A-Za-z0-9_-]{22}$/.test(d.id || '') && !(Friend.table && Friend.table.id === d.id)) goOnline(d.id); });
+    window.MentriaPlay.flush(Friend.game, () => (Friend.table && Friend.table.id) || (arrival.kind === 'table' && arrival.id));
+  }
+
+  function goOnline(id, note) {
+    if (State.mode !== 'online') { setMode('online'); Friend.turn++; }
+    showTab('online');
+    Friend.enter(id, note);
   }
   boot();
 })();

@@ -161,7 +161,7 @@
 
   function step(direction) {
     if (!State.pick) return;
-    stopAt(State.stop < 0 ? 0 : Model.step(board.stops, State.stop, direction));
+    stopAt(State.stop < 0 ? 0 : Model.step(board.stops, State.stop, direction, board.geo));
   }
 
   function confirmStop() {

@@ -7,7 +7,7 @@ const chapterCatalog = require("./src/_data/chapter_list.json");
 const extensionCatalog = require("./src/_data/extensions.js");
 const relatedPairs = require("./src/_data/relatedPairs.json");
 const toolWords = require("./src/_data/toolWords.json");
-const RETIRED_TOOLS = ["tetris", "breakout", "flappy"];
+const RETIRED_TOOLS = ["tetris", "breakout"];
 
 module.exports = function(eleventyConfig) {
   const readBuildHash = () => {

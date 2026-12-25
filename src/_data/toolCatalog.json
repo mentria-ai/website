@@ -79,6 +79,14 @@
     "group": "Create"
   },
   {
+    "slug": "character-counter",
+    "title": "Character Counter",
+    "summary": "Count characters, words, lines and bytes as you type, with or without spaces. Set a limit and see what's left, or see the text on Japanese manuscript paper.",
+    "category": "Productivity",
+    "group": "Create",
+    "added": "2026-12-25"
+  },
+  {
     "slug": "base64-codec",
     "title": "Base64 Codec",
     "summary": "Encode and decode text or files (including images) to and from Base64. All processing stays in your browser.",
@@ -190,7 +198,7 @@
   {
     "slug": "invoice", "starter": false,
     "title": "Invoice Generator",
-    "summary": "Build clean, single-page invoices in your browser. Auto-saves, prints to A4, exports/imports JSON. Your invoices stay private.",
+    "summary": "Free invoice generator for any country and currency: tax, discounts, due dates, your logo, saved clients and items. Print or save as PDF.",
     "category": "Utility",
     "group": "Create"
   },
@@ -225,7 +233,8 @@
     "title": "Pivotfall",
     "summary": "Falling-block puzzle in a square well that turns on its side every few lines, dropping the loose blocks to a new floor. Touch, keyboard, mouse and controller. Plays offline.",
     "category": "Game",
-    "group": "Games"
+    "group": "Games",
+    "added": "2026-12-25"
   },
   {
     "slug": "ringbreak",
@@ -237,11 +246,13 @@
     "was": ["breakout", "pong"]
   },
   {
-    "slug": "flappy",
-    "title": "Flappy",
-    "summary": "Paper plane flapping through stacks of command prompts. Tap, click, or SPACE. Plays offline.",
+    "slug": "windthread",
+    "title": "Windthread",
+    "summary": "Kite fights over the rooftops on one button, with real wind, line and cutting technique. Pick your roof, pull or let it run, and cut the rival's line. Eight lessons, ten kites, touch, mouse, keyboard and controller. Plays offline.",
     "category": "Game",
-    "group": "Games"
+    "group": "Games",
+    "added": "2026-12-25",
+    "was": ["flappy"]
   },
   {
     "slug": "minesweeper",
@@ -296,6 +307,34 @@
       "reversi",
       "checkers",
       "chess",
+      "ludo"
+    ]
+  },
+  {
+    "slug": "backgammon",
+    "title": "Backgammon",
+    "summary": "Race fifteen checkers home against the computer at three levels, or share one device. Dice that really tumble, matches with gammons, a doubling cube, hints, undo and a saved game. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "related": [
+      "dominoes",
+      "checkers",
+      "ludo",
+      "chess"
+    ]
+  },
+  {
+    "slug": "dominoes",
+    "title": "Dominoes",
+    "summary": "Draw or Block dominoes for two to four players, against the computer at three levels or by passing one device around. Hints, undo, scores by round and a saved game. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "related": [
+      "backgammon",
+      "mahjong",
+      "solitaire",
       "ludo"
     ]
   },

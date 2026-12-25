@@ -96,7 +96,7 @@
   const flush = (g, current = () => '') => {
     const go = async () => {
       if (!g.tables().some((t) => (t.unsent || t.held || t.accepted) && t.id !== current())) return;
-      try { await (await hub()).catchUp(g.rules, current()); } catch (_) { page = null; }
+      try { await (await hub()).catchUp(g.rules, current()); } catch (_) { return; }
     };
     root.addEventListener('online', go);
     root.addEventListener('pageshow', (e) => { if (e.persisted) go(); });

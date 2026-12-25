@@ -3251,7 +3251,7 @@
       "vol_1": "Turn your volume down to about a quarter.",
       "vol_2": "Press Play and turn it up until the tone is soft but clear, like someone talking quietly.",
       "vol_3": "Leave the volume there. If a later tone is silent, that's the answer, not a reason to turn it up.",
-      "vol_louder": "The test tones are a bit stronger than this one.",
+      "vol_louder": "The test tones are stronger than this one.",
       "plug_hint": "If you plug in or take off headphones, set the volume again.",
       "btn_play": "Play the tone",
       "btn_quiet": "Stop the tone",

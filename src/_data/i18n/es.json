@@ -3251,7 +3251,7 @@
       "vol_1": "Baja el volumen a un cuarto, más o menos.",
       "vol_2": "Pulsa Reproducir y súbelo hasta que el tono suene suave pero claro, como alguien que habla bajito.",
       "vol_3": "Deja el volumen ahí. Si un tono posterior no se oye, esa es la respuesta, no un motivo para subirlo.",
-      "vol_louder": "Los tonos del test suenan un poco más fuerte que este.",
+      "vol_louder": "Los tonos del test suenan más fuerte que este.",
       "plug_hint": "Si conectas o te quitas unos auriculares, ajusta otra vez el volumen.",
       "btn_play": "Reproducir el tono",
       "btn_quiet": "Parar el tono",

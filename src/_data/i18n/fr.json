@@ -3251,7 +3251,7 @@
       "vol_1": "Baissez le volume à environ un quart.",
       "vol_2": "Appuyez sur Jouer et montez jusqu’à ce que le son soit doux mais clair, comme quelqu’un qui parle doucement.",
       "vol_3": "Laissez le volume ainsi. Si un son ne s’entend pas ensuite, c’est la réponse, pas une raison de monter.",
-      "vol_louder": "Les sons du test sont un peu plus forts que celui-ci.",
+      "vol_louder": "Les sons du test sont plus forts que celui-ci.",
       "plug_hint": "Si vous branchez ou retirez un casque, réglez de nouveau le volume.",
       "btn_play": "Jouer le son",
       "btn_quiet": "Couper le son",

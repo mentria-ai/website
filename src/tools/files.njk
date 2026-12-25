@@ -47,17 +47,17 @@ localeReload: true
       <p class="files__empty" id="files-empty" hidden></p>
 
       <div class="files__table-wrap" id="files-table-wrap" hidden>
-        <table class="files-table">
+        <table class="files-table" role="table">
           <caption class="files-sr">{{ "tool.files.items_caption" | t }}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{{ "tool.files.col_key" | t }}</th>
-              <th scope="col">{{ "tool.files.col_size" | t }}</th>
-              <th scope="col">{{ "tool.files.col_modified" | t }}</th>
-              <th scope="col" class="files-table__actions-h">{{ "tool.files.col_actions" | t }}</th>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">{{ "tool.files.col_key" | t }}</th>
+              <th role="columnheader" scope="col">{{ "tool.files.col_size" | t }}</th>
+              <th role="columnheader" scope="col">{{ "tool.files.col_modified" | t }}</th>
+              <th role="columnheader" scope="col" class="files-table__actions-h">{{ "tool.files.col_actions" | t }}</th>
             </tr>
           </thead>
-          <tbody id="files-rows"></tbody>
+          <tbody id="files-rows" role="rowgroup"></tbody>
         </table>
       </div>
     </div>
@@ -594,7 +594,7 @@ localeReload: true
     emptyEl.hidden = true;
     tableWrap.hidden = false;
     items.forEach((item) => {
-      const tr = document.createElement('tr');
+      const tr = newRow();
 
       const keyCell = document.createElement('th');
       keyCell.scope = 'row';
@@ -619,8 +619,15 @@ localeReload: true
       tr.appendChild(sizeCell);
       tr.appendChild(dateCell);
       tr.appendChild(actionCell);
+      Array.from(tr.children).forEach((cell) => cell.setAttribute('role', cell.tagName === 'TH' ? 'rowheader' : 'cell'));
       rowsEl.appendChild(tr);
     });
+  }
+
+  function newRow() {
+    const tr = document.createElement('tr');
+    tr.setAttribute('role', 'row');
+    return tr;
   }
 
   function makeAction(label, action, key, variant) {
@@ -675,7 +682,7 @@ localeReload: true
     emptyEl.hidden = true;
     tableWrap.hidden = false;
     bucket.stores.forEach((st) => {
-      const tr = document.createElement('tr');
+      const tr = newRow();
       const keyCell = document.createElement('th');
       keyCell.scope = 'row';
       keyCell.className = 'files-table__key';
@@ -692,6 +699,7 @@ localeReload: true
       tr.appendChild(sizeCell);
       tr.appendChild(dateCell);
       tr.appendChild(actionCell);
+      Array.from(tr.children).forEach((cell) => cell.setAttribute('role', cell.tagName === 'TH' ? 'rowheader' : 'cell'));
       rowsEl.appendChild(tr);
     });
   }
@@ -725,6 +733,7 @@ localeReload: true
     if (isModelCache(bucket.name)) {
       if (!(await window.mentriaConfirm(COPY.confirmDeleteModels, { danger: true }))) return;
       try { const names = await caches.keys(); await Promise.all(names.filter(isModelCache).map((nm) => caches.delete(nm))); } catch (_) {}
+      try { (await import('/assets/js/mentria-tiers.js')).holdDownloads(); await (await import('/assets/js/mentria-model-cache.js')).clearMirrorStore(); } catch (_) {}
       status.set(COPY.statusDeleted.replace('{name}', COPY.cacheModels), 'ok');
     } else {
       const label = cacheLabel(bucket.name);
@@ -743,11 +752,11 @@ localeReload: true
         if (!isModelCache(nm)) continue;
         const c = await caches.open(nm);
         const reqs = await c.keys();
-        if (reqs.length > 400) continue;
+        if (reqs.length > 4000) continue;
         for (const req of reqs) {
           const res = await c.match(req);
           if (!res) continue;
-          const cl = parseInt(res.headers.get('content-length') || '', 10);
+          const cl = parseInt(res.headers.get('content-length') || res.headers.get('x-mentria-bytes') || '', 10);
           total += Number.isFinite(cl) && cl > 0 ? cl : (await res.blob()).size;
         }
       }
@@ -774,7 +783,7 @@ localeReload: true
       const u = new URL(req.url);
       const tail = decodeURIComponent(u.pathname.split('/').pop() || u.hostname) + (u.search || '');
       state.cacheView.entries.push({ req, tail });
-      const tr = document.createElement('tr');
+      const tr = newRow();
       const keyCell = document.createElement('th');
       keyCell.scope = 'row';
       keyCell.className = 'files-table__key';
@@ -795,6 +804,7 @@ localeReload: true
       tr.appendChild(sizeCell);
       tr.appendChild(dateCell);
       tr.appendChild(actionCell);
+      Array.from(tr.children).forEach((cell) => cell.setAttribute('role', cell.tagName === 'TH' ? 'rowheader' : 'cell'));
       rowsEl.appendChild(tr);
     });
     if (reqs.length > 40) return;
@@ -805,7 +815,7 @@ localeReload: true
       try {
         const res = await c.match(reqs[i]);
         if (res) {
-          const cl = parseInt(res.headers.get('content-length') || '', 10);
+          const cl = parseInt(res.headers.get('content-length') || res.headers.get('x-mentria-bytes') || '', 10);
           size = Number.isFinite(cl) && cl > 0 ? cl : (await res.blob()).size;
         }
       } catch (_) {}
@@ -1622,7 +1632,20 @@ localeReload: true
   .files__tree { flex-flow: row wrap; }
   .files__ns { flex: 1 1 auto; width: auto; min-width: 0; max-width: 100%; }
   .files__tree-group, .files__tree-empty { flex: 0 0 100%; }
-  .files-table__actions { justify-content: flex-start; }
+  .files__main-head { flex-wrap: wrap; }
+  .files__main-title { min-width: 0; overflow-wrap: anywhere; }
+  .files__table-wrap { overflow-x: visible; }
+  .files-table, .files-table tbody { display: block; }
+  .files-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .files-table tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--term-border); }
+  .files-table tbody tr:first-child { padding-top: 0; }
+  .files-table tbody tr:last-child { padding-bottom: 0; border-bottom: 0; }
+  .files-table tbody th, .files-table tbody td { padding: 0; border: 0; }
+  .files-table tbody td:empty { display: none; }
+  .files-table__key { flex: 0 0 100%; max-width: none; font-size: var(--text-sm); word-break: normal; overflow-wrap: anywhere; }
+  .files-table__date { white-space: normal; overflow-wrap: anywhere; }
+  .files-table__actions { flex: 0 0 100%; justify-content: flex-start; gap: var(--space-2); margin-top: var(--space-1); }
+  .files-table__btn { min-height: 36px; padding: var(--space-1) var(--space-3); font-size: var(--text-xs); }
   .m-input { font-size: 16px; }
 }
 </style>

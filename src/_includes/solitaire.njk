@@ -1,0 +1,479 @@
+{%- set pageKey = "tools." + page.fileSlug -%}
+<div class="game-page">
+
+<section class="hero" style="padding-top:1rem;">
+  <p class="eyebrow eyebrow--crumbs"><a class="eyebrow__link" href="{{ locale.pathPrefix }}/" aria-label="{{ 'nav.home' | t }}">~</a><span class="eyebrow__sep">/</span><a class="eyebrow__link" href="{{ locale.pathPrefix }}/tools/">tools</a><span class="eyebrow__sep">/</span><span class="eyebrow__current">{{ page.fileSlug }}</span></p>
+  <h1>{{ (pageKey + ".h1") | t }}</h1>
+  <p>{{ (pageKey + ".lede") | t }}</p>
+  {% include "tldr.njk" %}
+</section>
+
+{% set terminalTitle = "Solitaire" %}
+{% set terminalHelpId = "so-help" %}
+{% include "terminal-frame-open.njk" %}
+
+<div id="so-help" popover class="game-help so-help">
+  <div class="so-bar">
+    <p class="game-help-title">{{ "tool.solitaire.help_title" | t }}</p>
+    <button type="button" class="game-help-x" popovertarget="so-help" popovertargetaction="hide" aria-label="{{ 'tool.solitaire.close' | t }}">{% include "icon-x.njk" %}</button>
+  </div>
+  <ul class="so-help__rules">
+    {%- for n in ["1", "2", "3", "4"] %}
+    <li>{{ ("tool.solitaire.help_" + cardGame + "_" + n) | t }}</li>
+    {%- endfor %}
+  </ul>
+  <div class="so-help__methods">
+    <section class="so-help__method" data-method="touch">
+      <h2 class="so-help__h">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.4 11.6V5.9a1.8 1.8 0 0 1 3.6 0v5.1M13 10.6a1.6 1.6 0 0 1 3.2 0v1.2M16.2 11.4a1.6 1.6 0 0 1 3.2 0v3.2a6 6 0 0 1-6 6h-1.5a5 5 0 0 1-3.9-1.9l-3-3.8a1.7 1.7 0 0 1 2.6-2.1l1.8 2"/></svg>
+        <span>{{ "tool.solitaire.help_pointer" | t }}</span>
+        <span class="so-help__badge">{{ "tool.solitaire.help_last_used" | t }}</span>
+      </h2>
+      <dl class="so-help__rows">
+        <div><dt>{{ "tool.solitaire.key_tap" | t }}</dt><dd>{{ "tool.solitaire.do_tap" | t }}</dd></div>
+        <div><dt>{{ "tool.solitaire.key_drag" | t }}</dt><dd>{{ "tool.solitaire.do_drag" | t }}</dd></div>
+        {%- if cardGame != "freecell" %}
+        <div><dt>{{ "tool.solitaire.key_stock" | t }}</dt><dd>{{ ("tool.solitaire.do_row" if cardGame == "spider" else "tool.solitaire.do_stock") | t }}</dd></div>
+        {%- endif %}
+        <div><dt>{{ "tool.solitaire.key_long" | t }}</dt><dd>{{ "tool.solitaire.do_long" | t }}</dd></div>
+      </dl>
+    </section>
+    <section class="so-help__method" data-method="keyboard">
+      <h2 class="so-help__h">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.4" y="6" width="19.2" height="12" rx="2.2"/><path d="M6.4 9.6h.01M9.6 9.6h.01M12.8 9.6h.01M16 9.6h.01M18.6 9.6h.01M6.4 12.6h.01M9.6 12.6h.01M12.8 12.6h.01M16 12.6h.01M18.6 12.6h.01M8.2 15.4h7.6"/></svg>
+        <span>{{ "tool.solitaire.help_keyboard" | t }}</span>
+        <span class="so-help__badge">{{ "tool.solitaire.help_last_used" | t }}</span>
+      </h2>
+      <dl class="so-help__rows so-help__rows--keys">
+        <div><dt><span class="kbd">←</span><span class="kbd">↑</span><span class="kbd">↓</span><span class="kbd">→</span></dt><dd>{{ "tool.solitaire.do_move" | t }}</dd></div>
+        <div><dt><span class="kbd">ENTER</span><span class="kbd">{{ "common.key_space" | t }}</span></dt><dd>{{ "tool.solitaire.do_pick" | t }}</dd></div>
+        <div><dt><span class="kbd">ESC</span></dt><dd>{{ "tool.solitaire.do_cancel" | t }}</dd></div>
+        {%- if cardGame != "freecell" %}
+        <div><dt><span class="kbd">D</span></dt><dd>{{ ("tool.solitaire.do_row" if cardGame == "spider" else "tool.solitaire.do_stock") | t }}</dd></div>
+        {%- endif %}
+        <div><dt><span class="kbd">U</span></dt><dd>{{ "tool.solitaire.do_undo" | t }}</dd></div>
+        <div><dt><span class="kbd">H</span></dt><dd>{{ "tool.solitaire.do_hint" | t }}</dd></div>
+        {%- if cardGame != "spider" %}
+        <div><dt><span class="kbd">F</span></dt><dd>{{ "tool.solitaire.do_finish" | t }}</dd></div>
+        {%- endif %}
+        <div><dt><span class="kbd">R</span></dt><dd>{{ "tool.solitaire.do_restart" | t }}</dd></div>
+        <div><dt><span class="kbd">N</span></dt><dd>{{ "tool.solitaire.do_new" | t }}</dd></div>
+      </dl>
+    </section>
+    <section class="so-help__method" data-method="gamepad">
+      <h2 class="so-help__h">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8.6 6.6h6.8a4.6 4.6 0 0 1 4.5 3.8l.9 4.9a3 3 0 0 1-5.2 2.5l-.9-1a2 2 0 0 0-1.5-.6h-2.4a2 2 0 0 0-1.5.6l-.9 1a3 3 0 0 1-5.2-2.5l.9-4.9a4.6 4.6 0 0 1 4.5-3.8ZM7 11.2h3M8.5 9.7v3M15.4 10.9h.01M17.7 13.1h.01"/></svg>
+        <span>{{ "tool.solitaire.help_controller" | t }}</span>
+        <span class="so-help__badge">{{ "tool.solitaire.help_last_used" | t }}</span>
+      </h2>
+      <dl class="so-help__rows so-help__rows--keys">
+        <div><dt><span class="kbd">D-PAD</span></dt><dd>{{ "tool.solitaire.do_move" | t }}</dd></div>
+        <div><dt><span class="kbd">A</span></dt><dd>{{ "tool.solitaire.do_pick" | t }}</dd></div>
+        <div><dt><span class="kbd">B</span></dt><dd>{{ "tool.solitaire.do_cancel" | t }}</dd></div>
+        {%- if cardGame != "freecell" %}
+        <div><dt><span class="kbd">RB</span></dt><dd>{{ ("tool.solitaire.do_row" if cardGame == "spider" else "tool.solitaire.do_stock") | t }}</dd></div>
+        {%- endif %}
+        <div><dt><span class="kbd">X</span></dt><dd>{{ "tool.solitaire.do_undo" | t }}</dd></div>
+        <div><dt><span class="kbd">Y</span></dt><dd>{{ "tool.solitaire.do_hint" | t }}</dd></div>
+        <div><dt><span class="kbd">START</span></dt><dd>{{ "tool.solitaire.do_help" | t }}</dd></div>
+      </dl>
+    </section>
+  </div>
+</div>
+
+<div id="so-set" popover class="game-help so-set">
+  <div class="so-bar">
+    <p class="game-help-title">{{ "tool.solitaire.settings" | t }}</p>
+    <button type="button" class="game-help-x" popovertarget="so-set" popovertargetaction="hide" aria-label="{{ 'tool.solitaire.close' | t }}">{% include "icon-x.njk" %}</button>
+  </div>
+  <div class="so-set__row">
+    <span id="lab-cards">{{ "tool.solitaire.cards_label" | t }}</span>
+    <div class="so-seg" id="set-cards" role="group" aria-labelledby="lab-cards">
+      <button type="button" data-cards="line" aria-pressed="true">{{ "tool.solitaire.cards_line" | t }}</button>
+      <button type="button" data-cards="paper" aria-pressed="false">{{ "tool.solitaire.cards_paper" | t }}</button>
+    </div>
+  </div>
+  {%- if cardGame == "spider" %}
+  <div class="so-set__row">
+    <button type="button" class="so-switch" id="set-colours" role="switch" aria-checked="false" aria-describedby="note-colours"><span>{{ "tool.solitaire.colours" | t }}</span><i aria-hidden="true"></i></button>
+    <p class="so-set__note" id="note-colours">{{ "tool.solitaire.colours_note" | t }}</p>
+  </div>
+  {%- else %}
+  <div class="so-set__row">
+    <button type="button" class="so-switch" id="set-auto" role="switch" aria-checked="true" aria-describedby="note-auto"><span>{{ "tool.solitaire.auto" | t }}</span><i aria-hidden="true"></i></button>
+    <p class="so-set__note" id="note-auto">{{ "tool.solitaire.auto_note" | t }}</p>
+  </div>
+  {%- endif %}
+  <form class="so-set__row" id="set-deal" novalidate>
+    <label for="deal-number">{{ "tool.solitaire.number" | t }}</label>
+    <div class="so-number">
+      <input id="deal-number" type="text" inputmode="numeric" autocomplete="off" maxlength="6" aria-describedby="note-number">
+      <button type="submit" class="so-btn">{{ "tool.solitaire.number_go" | t }}</button>
+    </div>
+    <p class="so-set__note" id="note-number">{{ "tool.solitaire.number_note" | t }}</p>
+  </form>
+</div>
+
+<div class="so-app" id="so-app" data-game="{{ cardGame }}">
+  <nav class="so-tabs" aria-label="{{ 'tool.solitaire.tabs_label' | t }}">
+    {%- for tab in [["klondike", "solitaire"], ["spider", "spider-solitaire"], ["freecell", "freecell"]] %}
+    <a href="{{ ('/tools/' + tab[1] + '/') | localeUrl(lang) }}"{% if tab[0] == cardGame %} class="is-active" aria-current="page"{% endif %}>{{ ("tool.solitaire.tab_" + tab[0]) | t }}</a>
+    {%- endfor %}
+  </nav>
+  <div class="so-opts">
+    {%- if cardGame == "klondike" %}
+    <div class="so-seg" id="options" role="group" aria-label="{{ 'tool.solitaire.draw_label' | t }}">
+      <button type="button" data-option="1" aria-pressed="true">{{ "tool.solitaire.draw_1" | t }}</button>
+      <button type="button" data-option="3" aria-pressed="false">{{ "tool.solitaire.draw_3" | t }}</button>
+    </div>
+    {%- elif cardGame == "spider" %}
+    <div class="so-seg" id="options" role="group" aria-label="{{ 'tool.solitaire.suits_label' | t }}">
+      <button type="button" data-option="1" aria-pressed="true">{{ "tool.solitaire.suits_1" | t }}</button>
+      <button type="button" data-option="2" aria-pressed="false">{{ "tool.solitaire.suits_2" | t }}</button>
+      <button type="button" data-option="4" aria-pressed="false">{{ "tool.solitaire.suits_4" | t }}</button>
+    </div>
+    {%- endif %}
+    <button type="button" class="so-deal" id="btn-deal"></button>
+  </div>
+  <button type="button" class="so-gear" id="btn-set" aria-label="{{ 'tool.solitaire.settings' | t }}" title="{{ 'tool.solitaire.settings' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
+  <dl class="so-reads">
+    <div class="so-reads__time"><dt>{{ "tool.solitaire.time" | t }}</dt><dd id="s-time">0:00</dd></div>
+    <div><dt>{{ "tool.solitaire.moves" | t }}</dt><dd id="s-moves">0</dd></div>
+    <div class="so-reads__best"><dt>{{ "tool.solitaire.best" | t }}</dt><dd id="s-best">–</dd></div>
+  </dl>
+  <div class="so-stage" id="stage">
+    <div class="sol" id="table" role="group" aria-label="{{ 'tool.solitaire.table_label' | t }}" data-look="line"></div>
+    <button type="button" class="so-finish" id="btn-finish" hidden>{{ "tool.solitaire.finish" | t }}</button>
+    <div class="so-card" id="card" role="dialog" aria-labelledby="card-title" hidden>
+      <div class="so-card__suits" id="card-suits"></div>
+      <h2 id="card-title">{{ "tool.solitaire.won" | t }}</h2>
+      <p class="so-card__sub" id="card-sub"></p>
+      <dl id="card-facts"></dl>
+      <div class="so-row" id="card-acts"><button type="button" class="so-btn" id="btn-same">{{ "tool.solitaire.same_deal" | t }}</button><button type="button" class="so-btn so-btn--main" id="btn-next">{{ "tool.solitaire.new_deal" | t }}</button></div>
+    </div>
+  </div>
+  <div class="so-acts">
+    <button type="button" class="so-act" id="btn-undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 4.5 9l4 4M5 9h9a5 5 0 0 1 0 10H9"/></svg><span>{{ "tool.solitaire.undo" | t }}</span></button>
+    <button type="button" class="so-act" id="btn-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.600 10.800c.7.6 1.100 1.200 1.100 2.200h5c0-1 .4-1.600 1.100-2.200A6 6 0 0 0 12 3z"/></svg><span>{{ "tool.solitaire.hint" | t }}</span></button>
+    <button type="button" class="so-act" id="btn-restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1M19.5 4v4h-4"/></svg><span>{{ "tool.solitaire.restart" | t }}</span></button>
+    <button type="button" class="so-act" id="btn-new"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="10.5" height="13.5" rx="1.500"/><path d="M9 4h9a1.500 1.500 0 0 1 1.500 1.500V17"/></svg><span>{{ "tool.solitaire.new_deal" | t }}</span></button>
+  </div>
+  <p class="so-note" id="note"></p>
+  <ul class="sr-only" id="so-list"></ul>
+  <div class="sr-only" id="so-live" role="status" aria-live="polite"></div>
+</div>
+
+{% include "terminal-frame-close.njk" %}
+
+</div>
+
+{% include "tool-schema.njk" %}
+
+<style>
+html, body { overscroll-behavior: none; }
+main { max-width: 1180px; }
+
+.game-page .hero { text-align: center; padding: 0; margin-bottom: 28px; position: relative; z-index: 1; }
+.game-page .hero .eyebrow { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--term-muted); letter-spacing: 0.1em; margin: 0 0 12px; }
+.game-page .hero h1 { font-family: var(--font-mono); font-weight: 700; font-size: clamp(1.7rem, 3.4vw, 2.3rem); color: var(--term-fg-strong); margin: 0 0 12px; letter-spacing: -0.005em; line-height: 1.25; text-wrap: balance; }
+.game-page .hero p { font-family: var(--font-mono); color: var(--term-muted); font-size: var(--text-sm); margin: 0 auto; max-width: 56ch; line-height: 1.6; }
+
+.terminal-frame .terminal-frame__help { display: inline-flex; }
+
+.so-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 0.7rem; }
+.so-bar .game-help-title { flex: 1; margin: 0; letter-spacing: 0; text-transform: none; font-size: 0.9rem; color: var(--term-fg-strong); }
+.so-bar .game-help-x { float: none; margin: 0; }
+.so-help { max-width: min(860px, calc(100vw - 1.5rem)); padding: 1rem 1.1rem 1.1rem; }
+.so-help__rules { display: grid; gap: 0.35rem; margin: 0 0 1rem; padding-left: 1.1rem; font-size: 0.78rem; line-height: 1.5; color: var(--term-fg); }
+.so-help__methods { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; align-items: start; }
+.so-help__method { border: 1px solid var(--term-divider); border-radius: 8px; padding: 10px 12px; }
+.so-help__method.is-active { border-color: var(--cyan-30); background: var(--cyan-8); }
+.so-help__h { display: flex; align-items: center; gap: 7px; margin: 0 0 9px; font-size: 0.8rem; font-weight: 600; color: var(--term-fg-strong); }
+.so-help__h svg { flex: none; width: 17px; height: 17px; color: var(--syn-cyan); }
+.so-help__badge { display: none; margin-left: auto; font-weight: 400; font-size: 0.68rem; color: var(--syn-cyan); }
+.so-help__method.is-active .so-help__badge { display: inline; }
+.so-help__rows { display: grid; gap: 0.5rem; margin: 0; font-size: 0.75rem; line-height: 1.4; }
+.so-help__rows--keys { gap: 0.35rem; }
+.so-help__rows--keys div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.6rem; align-items: baseline; }
+.so-help__rows--keys dd { text-align: right; }
+.so-help__rows dt { color: var(--term-fg); }
+.so-help__rows dd { margin: 0; color: var(--term-muted); }
+.so-help__rows .kbd { display: inline-block; margin-right: 3px; padding: 0 6px; border: 1px solid var(--term-border-strong); border-radius: 3px; background: rgba(255, 255, 255, 0.05); font-size: 0.7rem; }
+
+.so-set { width: min(360px, calc(100vw - 1.5rem)); padding: 1rem 1.1rem 1.15rem; font-size: 0.8rem; color: var(--term-fg); }
+.so-set__row { display: grid; gap: 0.5rem; padding: 0.85rem 0 0; }
+.so-set__row + .so-set__row { margin-top: 0.85rem; border-top: 1px solid var(--term-border); }
+.so-set__note { margin: 0; font-size: 0.74rem; line-height: 1.5; color: var(--term-muted); }
+.so-set__note.is-bad { color: var(--syn-amber); }
+.so-seg { display: inline-flex; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); overflow: hidden; }
+.so-seg button { flex: 1 1 auto; min-width: 0; min-height: 36px; padding: 0 0.85rem; border: 0; background: transparent; color: var(--term-muted); font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.2; white-space: nowrap; cursor: pointer; transition: color 140ms var(--ease-in-out), background-color 140ms var(--ease-in-out); }
+.so-seg button + button { border-left: 1px solid var(--term-border-strong); }
+.so-seg button[aria-pressed="true"] { color: var(--syn-cyan); background: var(--cyan-15); }
+.so-seg button:focus-visible { outline-offset: -2px; }
+.so-set .so-seg { display: flex; }
+.so-set .so-seg button { min-height: 44px; }
+.so-switch { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 40px; padding: 0; border: 0; background: transparent; color: var(--term-fg); font-family: var(--font-mono); font-size: 0.8rem; text-align: left; cursor: pointer; }
+.so-switch i { position: relative; flex: none; width: 40px; height: 22px; border: 1px solid var(--term-border-strong); border-radius: 11px; background: transparent; transition: background-color 160ms var(--ease-in-out), border-color 160ms var(--ease-in-out); }
+.so-switch i::before { content: ""; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--term-muted); transition: transform 160ms var(--ease-in-out), background-color 160ms var(--ease-in-out); }
+.so-switch[aria-checked="true"] i { border-color: var(--syn-cyan); background: var(--cyan-15); }
+.so-switch[aria-checked="true"] i::before { background: var(--syn-cyan); transform: translateX(18px); }
+.so-number { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; }
+.so-number input { min-width: 0; min-height: 44px; padding: 0 0.75rem; border: 1px solid var(--field-border); border-radius: var(--radius-md); background: var(--term-bg); color: var(--term-fg-strong); font-family: var(--font-mono); font-size: 16px; font-variant-numeric: tabular-nums; }
+.so-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0.3rem 0.95rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: transparent; color: var(--term-fg); font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.25; cursor: pointer; transition: color 140ms var(--ease-in-out), border-color 140ms var(--ease-in-out), background-color 140ms var(--ease-in-out); }
+.so-btn--main { border-color: var(--accent); color: var(--accent); }
+@media (hover: hover) {
+  .so-btn:hover { border-color: var(--cyan-30); color: var(--syn-cyan); }
+  .so-btn--main:hover { border-color: var(--accent); color: var(--accent); background: rgba(110, 243, 197, 0.09); }
+}
+
+.so-app { position: relative; display: grid; grid-template: "tabs opts gear" auto "reads reads reads" auto "stage stage stage" auto "acts acts acts" auto "note note note" auto / auto minmax(0, 1fr) auto; align-items: center; padding: 0.75rem 1.25rem 0.8rem; font-family: var(--font-mono); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.so-app [hidden] { display: none; }
+.so-app button { font-family: var(--font-mono); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.so-app svg { overflow: visible; }
+.so-gear svg, .so-acts svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.so-tabs { grid-area: tabs; display: flex; gap: 0.15rem; }
+.so-tabs a { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 0.95rem; border-radius: var(--radius-md); color: var(--term-muted); font-size: 0.85rem; white-space: nowrap; text-decoration: none; touch-action: manipulation; transition: color 140ms var(--ease-in-out), background-color 140ms var(--ease-in-out); }
+.so-tabs a.is-active { color: var(--syn-cyan); background: var(--cyan-8); }
+.so-opts { grid-area: opts; display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; }
+.so-deal { min-height: 36px; padding: 0 0.6rem; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--term-muted); font-size: 0.78rem; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; transition: color 140ms var(--ease-in-out); }
+.so-gear { grid-area: gear; display: grid; place-items: center; width: 42px; height: 40px; margin-left: 0.2rem; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--term-muted); cursor: pointer; transition: color 140ms var(--ease-in-out); }
+.so-reads { grid-area: reads; display: flex; justify-content: center; gap: 2.5rem; margin: 0.4rem 0 0.65rem; }
+.so-reads div { display: flex; align-items: baseline; gap: 0.6rem; }
+.so-reads dt { font-size: 0.75rem; color: var(--term-muted); white-space: nowrap; }
+.so-reads dd { margin: 0; min-width: 3ch; font-size: 1.05rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--term-fg-strong); }
+.so-stage { grid-area: stage; position: relative; align-self: stretch; min-width: 0; min-height: 0; height: clamp(460px, calc(100svh - 300px), 780px); border: 1px solid var(--term-border-strong); border-radius: 10px; background: #060809; overflow: hidden; overflow: clip; }
+.so-acts { grid-area: acts; display: grid; grid-template-columns: repeat(4, minmax(0, 10rem)); justify-content: center; gap: 0.5rem; margin-top: 0.7rem; }
+.so-act { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-width: 0; min-height: 44px; padding: 0 0.6rem; border: 0; border-radius: var(--radius-lg); background: transparent; color: var(--term-muted); font-size: 0.85rem; line-height: 1.2; white-space: nowrap; cursor: pointer; transition: color 140ms var(--ease-in-out); }
+.so-act:disabled { opacity: 0.4; cursor: default; }
+@media (hover: hover) {
+  .so-tabs a:hover:not(.is-active), .so-act:not(:disabled):hover, .so-gear:hover, .so-deal:hover { color: var(--term-fg-strong); }
+}
+.so-note { grid-area: note; margin: 0.4rem 0 0; min-height: 1.4em; text-align: center; font-size: 0.78rem; line-height: 1.4; color: var(--term-muted); text-wrap: balance; }
+.so-app[data-replay] .so-card dl { margin-bottom: 0; }
+.so-app[data-replay] .so-note, .so-app[data-replay] .so-reads__time, .so-app[data-replay] .so-reads__best { visibility: hidden; }
+
+.so-finish { position: absolute; left: 50%; bottom: 14px; z-index: 5500; min-height: 46px; padding: 0 1.6rem; border: 1px solid var(--accent); border-radius: var(--radius-lg); background: #0c1815; color: var(--accent); font-size: 0.9rem; font-weight: 600; box-shadow: var(--elev-3); transform: translateX(-50%); cursor: pointer; }
+.so-card { position: absolute; left: 50%; top: 50%; z-index: 6500; width: min(310px, calc(100% - 24px)); padding: 1.1rem 1.2rem 1.2rem; border: 1px solid var(--term-border-strong); border-radius: 10px; background: #101112; box-shadow: var(--elev-3); text-align: center; transform: translate(-50%, -50%); animation: so-rise 420ms cubic-bezier(0.2, 0.7, 0.25, 1); }
+@keyframes so-rise { from { opacity: 0; transform: translate(-50%, calc(-50% + 12px)); } }
+@keyframes so-fade { from { opacity: 0; } }
+.so-card:focus { outline: none; }
+.so-card__suits { display: flex; justify-content: center; gap: 0.8rem; margin-bottom: 0.7rem; }
+.so-card__suits svg { width: 20px; height: 20px; }
+.so-card h2 { font-size: 1.05rem; color: var(--term-fg-strong); }
+.so-card__sub { margin: 0.2rem 0 0; font-size: 0.75rem; color: var(--term-muted); }
+.so-card dl { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 0.8rem 0 1rem; }
+.so-card dl div + div { border-left: 1px solid var(--term-border-strong); }
+.so-card dt { font-size: 0.72rem; color: var(--term-muted); }
+.so-card dd { margin: 0.1rem 0 0; font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--term-fg-strong); }
+.so-card .is-new :is(dt, dd) { color: var(--accent); }
+.so-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.so-row .so-btn { padding-inline: 0.4rem; }
+
+.cd-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.su { fill: var(--sf, none); fill-opacity: var(--sfo, 1); stroke: currentColor; stroke-width: var(--sw, 5); stroke-linejoin: round; }
+.halo { fill: none; stroke: rgb(var(--lit, 255, 255, 255)); stroke-opacity: var(--halo, 0); stroke-width: 15; stroke-linejoin: round; }
+.in { fill: none; stroke: var(--inner, currentColor); stroke-width: 4; stroke-opacity: var(--in, 0); stroke-linejoin: round; }
+.body { fill: var(--cloth); stroke: var(--seam, currentColor); }
+.skin { fill: var(--skin); stroke: currentColor; }
+.line, .fine { fill: none; stroke: currentColor; }
+.body, .skin, .line { stroke-width: var(--pen, 2.4); stroke-linecap: round; stroke-linejoin: round; }
+.fine { display: var(--fine, inline); stroke-width: 1.9; stroke-opacity: 0.8; stroke-linecap: round; stroke-linejoin: round; }
+.gem { fill: var(--gem, currentColor); }
+.bk { fill: none; stroke: currentColor; stroke-width: 1.4; }
+.bk-ground { fill: #17434f; }
+.bk-mesh { fill: none; stroke: #3b7c8b; stroke-width: 1.4; }
+.bk-ring { fill: none; stroke: #8fd6e4; stroke-width: 1.4; }
+.bk-rose { fill: var(--rose-fill, none); stroke: currentColor; stroke-width: var(--rose-pen, 9); stroke-linejoin: round; }
+
+.sol { --w: 60px; --h: calc(var(--w) * 1.4); --round: calc(var(--w) * 0.09 + 1px); --ix: calc(var(--w) * 0.31); position: absolute; inset: 0; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.sol.is-small { --ix: calc(var(--w) * 0.46); --pen: 3.4; --fine: none; }
+.sol-bed, .sol-cards { position: absolute; inset: 0; }
+.sol-light { position: absolute; inset: 0; z-index: 6000; width: 100%; height: 100%; pointer-events: none; display: none; }
+
+.cd { contain: layout style; cursor: default; }
+.cd[data-up="1"] { cursor: grab; }
+.sol.is-dragging, .sol.is-dragging .cd { cursor: grabbing; }
+.cd, .mk { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); border-radius: var(--round); }
+.cd:focus, .mk:focus { outline: none; }
+.cd::before, .cd::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; }
+.cd::before { box-shadow: 0 0 calc(var(--w) * 0.05) rgba(0, 0, 0, 0.55), 0 1px 1px rgba(0, 0, 0, 0.35); }
+.cd::after { opacity: 0; box-shadow: 0 calc(var(--w) * 0.12) calc(var(--w) * 0.26) rgba(0, 0, 0, 0.62); }
+.cd.is-held::after { opacity: 1; }
+.cd-in, .cd-face, .cd-back { position: absolute; inset: 0; border-radius: inherit; }
+.cd[data-up="1"] .cd-back, .cd[data-up="0"] .cd-face { visibility: hidden; }
+.cd.is-turn .cd-in { transform-style: preserve-3d; }
+.cd.is-turn .cd-face, .cd.is-turn .cd-back { visibility: visible; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.cd.is-turn .cd-back { transform: rotateY(180deg); }
+.cd svg, .mk svg { display: block; overflow: visible; }
+
+.cd-ix { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: calc(var(--ix) * 0.14); height: calc(var(--ix) * 1.12); padding: calc(var(--ix) * 0.08) calc(var(--w) * 0.075) 0; font-family: var(--font-mono); font-size: var(--ix); font-weight: 700; line-height: 1; transform-origin: 0 0; }
+.cd.is-tight .cd-ix { visibility: hidden; }
+.cd-ix b { font-weight: inherit; }
+.cd-ix .ten { letter-spacing: -0.17em; margin-left: -0.06em; margin-right: 0.12em; }
+.cd-ix svg { width: calc(var(--ix) * 0.74); height: calc(var(--ix) * 0.74); }
+.is-small .cd-ix { width: 100%; justify-content: space-between; gap: 0; padding-inline: calc(var(--w) * 0.07); }
+.is-small .cd-ix svg { width: calc(var(--w) * 0.32); height: calc(var(--w) * 0.32); }
+.cd.is-fan .cd-ix { flex-direction: column; align-items: flex-start; width: auto; height: auto; gap: calc(var(--w) * 0.05); }
+.is-small .cd.is-fan .cd-ix { padding-left: calc(var(--w) * 0.055); }
+.is-small .cd.is-fan .cd-ix svg { margin-left: calc(var(--w) * 0.02); }
+.cd-art { position: absolute; left: 50%; bottom: calc(var(--h) * 0.09); width: calc(var(--w) * 0.6); height: calc(var(--w) * 0.6); margin-left: calc(var(--w) * -0.3); }
+.cd-ace { width: calc(var(--w) * 0.74); height: calc(var(--w) * 0.74); margin-left: calc(var(--w) * -0.37); }
+.cd svg.cd-court { overflow: hidden; }
+.cd-court { bottom: 0; width: calc(var(--w) * 0.94); height: calc(var(--w) * 0.94); margin-left: calc(var(--w) * -0.47); }
+.is-small .cd-art { bottom: calc(var(--h) * 0.07); width: calc(var(--w) * 0.66); height: calc(var(--w) * 0.66); margin-left: calc(var(--w) * -0.33); }
+.is-small .cd-court { bottom: 0; width: calc(var(--w) * 0.86); height: calc(var(--w) * 0.86); margin-left: calc(var(--w) * -0.43); }
+.is-small .cd:is(.is-under, .is-fan) .cd-art { visibility: hidden; }
+.cd .cd-pips { display: none; position: absolute; left: 14%; top: 26%; width: 72%; height: 68%; }
+.cd-back svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.is-black { --lit: 34, 211, 238; }
+.is-red { --lit: 244, 114, 182; }
+[data-look="line"] .is-black, .so-card__suits .is-black { --ink: #a5effc; --ground: #0c1418; --cloth: #12262d; --skin: #0c1418; --sf: none; --sw: 11; }
+[data-look="line"] .is-red, .so-card__suits .is-red { --ink: #ff9fcd; --ground: #190d15; --cloth: #331526; --skin: #190d15; --sf: currentColor; --sw: 4; }
+[data-colours="4"] .is-s2 { --lit: 251, 191, 36; }
+[data-colours="4"] .is-s3 { --lit: 74, 222, 128; }
+[data-look="line"][data-colours="4"] .is-s2 { --ink: #fde08a; --ground: #16120a; --cloth: #2f2610; --skin: #16120a; }
+[data-look="line"][data-colours="4"] .is-s3 { --ink: #8ef5b0; --ground: #0a1710; --cloth: #123321; --skin: #0a1710; }
+.so-card__suits svg { color: var(--ink); }
+[data-look="line"] .cd-face { border: 1px solid rgba(var(--lit), 0.6); background: var(--ground); color: var(--ink); }
+[data-look="line"] .cd-art { --halo: 0.17; --in: 0.5; --sw: 4.5; }
+[data-look="line"] .is-red .cd-art { --sf: rgb(var(--lit)); --sfo: 0.82; --sw: 3.5; --inner: var(--ground); --in: 0.55; }
+[data-look="line"] .cd-back { border: 1px solid rgba(110, 243, 197, 0.36); background: #0b1613; color: rgba(110, 243, 197, 0.42); }
+[data-look="line"] .cd-back .bk-paper { display: none; }
+
+[data-look="paper"] .is-black { --ink: #111a20; --cloth: #dbe3ea; --seam: #111a20; --skin: #ffffff; --sf: none; --sw: 12; }
+[data-look="paper"] .is-black .cd-art { --sw: 9; }
+[data-look="paper"] .is-black .cd-pips { --sw: 10; }
+[data-look="paper"] .is-red { --ink: #cc1f5c; --cloth: #cc1f5c; --seam: #f9f5f7; --skin: #ffffff; --sf: currentColor; --sw: 1; --gem: #ffffff; }
+[data-look="paper"][data-colours="4"] .is-s2 { --ink: #8a5200; --cloth: #f3e3c4; --seam: #8a5200; }
+[data-look="paper"][data-colours="4"] .is-s3 { --ink: #0a7a45; --cloth: #0a7a45; }
+[data-look="paper"] .cd-face { background: linear-gradient(180deg, #fcfdfe, #e9edf1); box-shadow: inset 0 0 0 1px rgba(16, 24, 30, 0.24); color: var(--ink); }
+[data-look="paper"] .cd-ix { font-family: var(--font-body); font-weight: 750; letter-spacing: -0.03em; }
+[data-look="paper"] .cd-ix .ten { letter-spacing: -0.09em; }
+[data-look="paper"].sol:not(.is-small) .cd-pips { display: block; }
+[data-look="paper"].sol:not(.is-small) .cd-num { display: none; }
+[data-look="paper"] .cd-back { --rose-fill: #dff7fb; --rose-pen: 0; background: linear-gradient(180deg, #fcfdfe, #e9edf1); box-shadow: inset 0 0 0 1px rgba(16, 24, 30, 0.24); }
+[data-look="paper"] .cd-back .bk-line { display: none; }
+
+.sol .mk { --sf: none; --sw: 6; --mark: 255, 255, 255; border: 1px solid rgba(var(--mark), 0.13); color: rgba(var(--mark), 0.2); }
+.mk svg { position: absolute; left: 50%; top: 50%; width: 46%; height: auto; aspect-ratio: 1; transform: translate(-50%, -50%); }
+.sol .mk.is-red { --mark: 244, 114, 182; --sf: rgba(var(--mark), 0.3); color: rgba(var(--mark), 0.5); border-color: rgba(var(--mark), 0.24); }
+.sol .mk.is-black { --mark: 103, 232, 249; --sw: 11; color: rgba(var(--mark), 0.45); border-color: rgba(var(--mark), 0.2); }
+.mk-stock svg { fill: none; stroke: currentColor; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.mk-stock .mk-none, .mk-stock.is-done .mk-redo { display: none; }
+.mk-stock.is-done .mk-none { display: block; }
+.sol .mk-stock:not(.is-done) { color: rgba(110, 243, 197, 0.6); border-color: rgba(110, 243, 197, 0.3); }
+.mk b { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; font-family: var(--font-mono); font-size: calc(var(--w) * 0.4); font-weight: 600; line-height: 1; opacity: 0.75; }
+.mk-done b { font-size: calc(var(--w) * 0.27); }
+
+.sol-ring { position: absolute; left: 0; top: 0; z-index: 5000; border: 2px solid var(--accent); border-radius: calc(var(--round) + 1px); opacity: 0; pointer-events: none; }
+.sol-aim { border-color: var(--syn-cyan-soft); z-index: 2500; transition: opacity 120ms var(--ease-in-out); }
+.sol-pick { z-index: 4900; }
+.sol-spot { border-color: var(--syn-cyan); border-width: 3px; box-shadow: 0 0 0 1px #060809, inset 0 0 0 1px #060809; }
+.sol-aim.is-on, .sol-pick.is-on, .sol-spot.is-on { opacity: 1; }
+.sol-no { border-color: var(--syn-amber); }
+.sol-copy { position: absolute; left: 0; top: 0; z-index: 4500; pointer-events: none; opacity: 0; }
+
+html.is-fullscreen-tool .so-app { flex: 1; min-height: 0; grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
+html.is-fullscreen-tool .so-stage { height: auto; }
+
+@media (max-width: 1100px) {
+  .so-note { min-height: 2.8em; }
+}
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .terminal-frame .terminal-frame__help { width: 32px; height: 32px; margin-right: 0.4rem; }
+  html.is-fullscreen-tool body .game-page .terminal-frame--fullscreen .terminal-frame__body { padding: 0; overflow: hidden; }
+  html:not(.is-fullscreen-tool) .so-app { height: calc(100svh - 46px); }
+  .so-app { grid-template: "tabs gear" auto "opts opts" auto "reads reads" auto "stage stage" minmax(0, 1fr) "acts acts" auto "note note" auto / minmax(0, 1fr) auto; padding: 0.2rem 0 0.35rem; }
+  html.is-fullscreen-tool .so-app { grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; }
+  .so-tabs { padding-left: 0.4rem; }
+  .so-tabs a { flex: 1; min-width: 0; min-height: 42px; padding: 0 0.2rem; }
+  .so-gear { width: 44px; height: 42px; margin-right: 0.3rem; }
+  .so-opts { justify-content: space-between; gap: 0.4rem; min-height: 38px; padding: 0 0.6rem 0 0.7rem; }
+  .so-opts .so-seg { flex: none; }
+  .so-deal { min-width: 0; min-height: 38px; margin-left: auto; padding: 0 0.3rem; overflow: hidden; text-overflow: ellipsis; }
+  .so-reads { justify-content: space-between; gap: 0.75rem; margin: 0.1rem 0 0.35rem; padding: 0 0.95rem; }
+  .so-reads div { gap: 0.45rem; }
+  .so-reads dt { font-size: 0.74rem; }
+  .so-reads dd { min-width: 0; font-size: 1rem; }
+  .so-stage { height: auto; border-inline: 0; border-radius: 0; }
+  .so-acts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-top: 0.25rem; padding: 0 0.3rem; }
+  .so-act { flex-direction: column; gap: 3px; min-height: 50px; padding: 0; font-size: 0.7rem; }
+  .so-note { margin: 0.1rem 0 0; padding: 0 0.6rem; min-height: 2.6em; font-size: 0.74rem; line-height: 1.3; }
+}
+@media (max-width: 760px) {
+  .game-page .hero { margin-bottom: 18px; }
+  .game-page .hero h1 { font-size: 1.35rem; }
+  .game-page .hero p { font-size: 12px; }
+  .so-help__methods { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 440px) {
+  .so-opts .so-seg button { padding: 0 0.52rem; font-size: 0.75rem; }
+  .so-deal { font-size: 0.75rem; }
+}
+@media (max-width: 380px) {
+  .so-opts .so-seg button { padding: 0 0.38rem; font-size: 0.72rem; }
+  .so-opts { padding: 0 0.4rem 0 0.5rem; }
+  .so-deal { font-size: 0.72rem; }
+  .so-reads { padding: 0 0.7rem; }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  .so-app { padding-top: 0; }
+  .so-tabs a { min-height: 38px; }
+  .so-gear { height: 38px; }
+  .so-opts, .so-deal { min-height: 34px; }
+  .so-seg button { min-height: 32px; }
+  .so-reads { margin: 0 0 0.2rem; }
+  .so-reads dd { font-size: 0.92rem; }
+  .so-act { min-height: 44px; }
+}
+@media (max-width: 760px) and (max-height: 600px) {
+  .so-act { flex-direction: row; gap: 0.3rem; font-size: 0.66rem; }
+  .so-act svg { width: 17px; height: 17px; }
+  .so-note { min-height: 1.3em; font-size: 0.7rem; }
+}
+@media (max-height: 500px) and (pointer: coarse) and (min-width: 560px) {
+  .so-app { grid-template: "gear tabs opts reads reads" auto "stage stage stage stage acts" minmax(0, 1fr) "note note note note deal" 27px / auto auto auto minmax(0, 1fr) 74px; column-gap: 0.5rem; padding: 0.1rem 0.4rem 0.2rem; }
+  html.is-fullscreen-tool .so-app { grid-template-rows: auto minmax(0, 1fr) 27px; }
+  .so-gear { width: 38px; height: 36px; margin: 0; }
+  .so-tabs { padding: 0; }
+  .so-tabs a { min-height: 36px; padding: 0 0.55rem; font-size: 0.76rem; }
+  .so-opts { display: contents; }
+  .so-opts .so-seg { grid-area: opts; justify-self: start; }
+  .so-seg button { min-height: 32px; padding: 0 0.5rem; font-size: 0.72rem; }
+  .so-deal { grid-area: deal; min-height: 26px; margin: 0; padding: 0; font-size: 0.62rem; text-align: center; }
+  .so-reads { align-items: center; justify-content: flex-end; gap: 0.7rem; margin: 0; padding: 0 0.3rem 0 0; }
+  .so-reads div { gap: 0.3rem; }
+  .so-reads dt { font-size: 0.66rem; }
+  .so-reads dd { font-size: 0.82rem; }
+  .so-stage { border: 0; background: none; }
+  .so-acts { grid-template: repeat(4, minmax(0, 1fr)) / minmax(0, 1fr); align-self: stretch; margin: 0; padding: 0; }
+  .so-act { gap: 2px; min-height: 44px; font-size: 0.6rem; }
+  .so-note { align-self: center; max-height: 27px; min-height: 0; margin: 0; padding: 0 0.5rem; overflow: hidden; font-size: 0.68rem; line-height: 1.2; }
+}
+@media (max-height: 500px) and (pointer: coarse) and (min-width: 560px) and (max-width: 700px) {
+  .so-reads__best { display: none; }
+  .so-tabs a { padding: 0 0.35rem; font-size: 0.7rem; }
+  .so-seg button { padding: 0 0.32rem; font-size: 0.66rem; }
+}
+@media (max-height: 500px) and (pointer: coarse) and (min-width: 560px) and (max-width: 610px) {
+  .so-reads div:nth-child(2) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .so-card { animation: so-fade 160ms var(--ease-in-out); }
+}
+</style>
+
+<script>
+  window.SOLITAIRE_I18N = {
+{%- for key in ["deal_n", "deal_open", "time", "moves", "best", "new_best", "number_note", "draw_1", "draw_3", "suits_1", "suits_2", "suits_4", "rank_1", "rank_11", "rank_12", "rank_13", "suit_0", "suit_1", "suit_2", "suit_3", "card", "idle_klondike", "idle_spider", "idle_freecell", "idle_keys", "idle_pad", "idle_keys_cells", "idle_pad_cells", "no_runs", "no_one_up", "no_next", "no_cell_one", "no_cell_taken", "no_king_only", "no_room_one", "no_room", "no_king", "no_goes", "no_goes_any", "no_face_down", "no_run_suit", "no_order", "no_top", "no_place", "no_runs_stay", "no_from_top", "no_up_stays", "no_full", "no_gaps", "no_stock", "run_done", "hint_up", "hint_cell", "hint_onto", "hint_gap", "hint_row", "hint_stock", "hint_again", "hint_finish", "hint_looking", "hint_unsure", "hint_lost", "hint_undo", "hint_none", "ask_new", "ask_restart", "ask_change", "ask_deal", "deal_unchecked", "deal_never", "deal_bad", "a11y_stock", "a11y_row", "a11y_again", "a11y_col", "a11y_cell", "a11y_waste", "a11y_found", "a11y_empty_col", "a11y_empty_cell", "a11y_empty_found", "a11y_picked", "a11y_to", "a11y_back", "a11y_undone", "a11y_won", "a11y_new", "sum_col", "sum_down", "sum_empty", "sum_stock", "sum_waste", "sum_cells", "sum_founds", "sum_runs"] %}
+    {{ key }}: {{ (("tool.solitaire." + key) | t) | dump | safe }}{% if not loop.last %},{% endif %}
+{%- endfor %}
+  };
+</script>
+<script src="/assets/js/solitaire-deals.js?v={{ buildHash }}"></script>
+<script src="/assets/js/solitaire-model.js?v={{ buildHash }}"></script>
+<script src="/assets/js/solitaire-fx.js?v={{ buildHash }}"></script>
+<script src="/assets/js/solitaire-art.js?v={{ buildHash }}"></script>
+<script src="/assets/js/solitaire-view.js?v={{ buildHash }}"></script>
+<script src="/assets/js/solitaire-app.js?v={{ buildHash }}"></script>

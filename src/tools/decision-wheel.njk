@@ -497,9 +497,11 @@ localeReload: true
 }
 .dw__option-form {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
-.dw__option-input { flex: 1; min-width: 0; }
+.dw__option-input { flex: 1 0 100%; min-width: 0; }
+.dw__option-form .m-btn { flex: 1 1 auto; }
 
 .dw__hub {
   position: absolute;

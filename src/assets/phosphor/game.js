@@ -45,7 +45,10 @@ const AQ_FLOOR = 0.5;
 
 const COURSE_KEY = 'phosphor_course';
 const GFX_KEY = 'phosphor_gfx';
-const GFX_MODES = ['enhanced', 'classic'];
+const DETAIL_KEY = 'phosphor_detail';
+const GFX_MODES = ['realistic', 'classic'];
+const DETAILS = ['auto', 'low', 'medium', 'high'];
+const QA = typeof location !== 'undefined' && new URLSearchParams(location.search).get('qa') === '1';
 const FALLBACK_COURSE_IDS = ['c01', 'c02', 'c03', 'c04', 'c05'];
 const MEDALS = ['bronze', 'silver', 'gold', 'signal'];
 const MENU_DEAD = 0.55;
@@ -75,7 +78,7 @@ const scene = {
 };
 const vm = scene.viewmodel;
 
-const settings = { fov: 100, quality: 1, glitchTest: 0, gfx: 'classic' };
+const settings = { fov: 100, quality: 1, glitchTest: 0, gfx: 'classic', detail: 'auto' };
 const sens = { mnk: 1, pad: 1, touch: 1, gyro: 1, adsMul: 0.75 };
 const levels = { master: 0.8, sfx: 0.9, ambient: 0.5 };
 
@@ -146,6 +149,10 @@ let gfxAuto = true;
 let qualityCap = 1;
 let qualityLowSince = 0;
 let qualityHighSince = 0;
+let gfxState = { mode: 'classic', phase: 'idle', busy: false, progress: 0, choice: 'auto', tier: '', weak: false };
+let runWaiting = false;
+let qaDrive = null;
+let qaView = null;
 
 let courseIds = FALLBACK_COURSE_IDS;
 let course = null;
@@ -225,6 +232,12 @@ function grabDom() {
   dom.pauseBtn = $('ph-pausebtn');
   dom.gfx = $('ph-gfx');
   dom.gfxPause = $('ph-gfx-pause');
+  dom.detail = $('ph-detail');
+  dom.detailPause = $('ph-detail-pause');
+  dom.lookNote = $('ph-look-note');
+  dom.lookNoteDone = $('ph-look-note-done');
+  dom.readyClickText = dom.readyClick ? dom.readyClick.textContent : '';
+  dom.readyStartText = dom.readyStart ? dom.readyStart.textContent : '';
   dom.pauseNoteDefault = dom.pauseNote ? dom.pauseNote.textContent : '';
   dom.gyroLabel = dom.gyro ? dom.gyro.textContent : '';
 }
@@ -688,6 +701,8 @@ function setState(next) {
   if (state === next) return;
   state = next;
   menuAxis = 2;
+  call(renderer, 'setPlaying', next === 'playing');
+  if (next === 'playing') call(renderer, 'keep');
   if (next !== 'paused') setPadFocus(null);
   showOverlays();
 }
@@ -755,9 +770,28 @@ function saveCoursePref(id) {
 function loadGfxPref() {
   try {
     const v = localStorage.getItem(GFX_KEY);
+    if (v === 'enhanced') return 'realistic';
     if (typeof v === 'string' && GFX_MODES.indexOf(v) >= 0) return v;
   } catch (_) {}
   return '';
+}
+
+function loadDetailPref() {
+  try {
+    const v = localStorage.getItem(DETAIL_KEY);
+    if (typeof v === 'string' && DETAILS.indexOf(v) >= 0) return v;
+  } catch (_) {}
+  return 'auto';
+}
+
+function saveDetailPref(v) {
+  try {
+    localStorage.setItem(DETAIL_KEY, v);
+  } catch (_) {}
+}
+
+function detailName(v) {
+  return v === 'low' ? COPY.detailLow || v : v === 'medium' ? COPY.detailMedium || v : v === 'high' ? COPY.detailHigh || v : COPY.detailAuto || v;
 }
 
 function saveGfxPref(mode) {
@@ -767,9 +801,10 @@ function saveGfxPref(mode) {
 }
 
 function updateGfxBtns() {
-  const on = settings.gfx === 'enhanced';
-  const mode = on ? COPY.gfxEnhanced : COPY.gfxClassic;
+  const on = settings.gfx === 'realistic';
+  const mode = on ? COPY.gfxRealistic : COPY.gfxClassic;
   const label = mode ? (COPY.gfxLabel ? COPY.gfxLabel + ': ' + mode : mode) : '';
+  const detail = (COPY.detailLabel ? COPY.detailLabel + ': ' : '') + detailName(settings.detail) + (settings.detail === 'auto' && gfxState.tier ? ' (' + detailName(gfxState.tier) + ')' : '');
   const btns = [dom.gfx, dom.gfxPause];
   for (let i = 0; i < btns.length; i++) {
     const b = btns[i];
@@ -777,21 +812,60 @@ function updateGfxBtns() {
     if (label) b.textContent = label;
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
+  const steps = [dom.detail, dom.detailPause];
+  for (let i = 0; i < steps.length; i++) {
+    const b = steps[i];
+    if (!b) continue;
+    b.hidden = !on;
+    b.textContent = detail;
+  }
 }
 
 function applyGraphics() {
   const got = call(renderer, 'setGraphics', settings.gfx);
-  if (typeof got === 'string' && GFX_MODES.indexOf(got) >= 0) settings.gfx = got;
-  else settings.gfx = 'classic';
-  if (dom.stage) dom.stage.classList.toggle('is-gfx-enhanced', settings.gfx === 'enhanced');
+  settings.gfx = typeof got === 'string' && GFX_MODES.indexOf(got) >= 0 ? got : 'classic';
+  if (dom.stage) dom.stage.classList.toggle('is-gfx-realistic', settings.gfx === 'realistic');
   updateGfxBtns();
 }
 
 function toggleGraphics() {
-  settings.gfx = settings.gfx === 'enhanced' ? 'classic' : 'enhanced';
+  settings.gfx = settings.gfx === 'realistic' ? 'classic' : 'realistic';
   gfxAuto = false;
   applyGraphics();
   saveGfxPref(settings.gfx);
+}
+
+function stepDetail() {
+  settings.detail = DETAILS[(DETAILS.indexOf(settings.detail) + 1) % DETAILS.length];
+  call(renderer, 'setDetail', settings.detail);
+  saveDetailPref(settings.detail);
+  updateGfxBtns();
+}
+
+function lookBusy() {
+  return gfxState.busy === true;
+}
+
+function onLook(next) {
+  gfxState = next;
+  settings.gfx = gfxState.mode === 'realistic' && gfxState.phase !== 'failed' ? 'realistic' : 'classic';
+  if (dom.stage) dom.stage.classList.toggle('is-gfx-realistic', settings.gfx === 'realistic');
+  updateGfxBtns();
+  const busy = lookBusy();
+  const text = busy ? (COPY.lookLoading || '').split('{n}').join(String(Math.round(gfxState.progress * 100))) : '';
+  if (dom.readyClick) dom.readyClick.textContent = busy ? text : dom.readyClickText;
+  if (dom.readyStart) {
+    dom.readyStart.textContent = busy ? text : dom.readyStartText;
+    dom.readyStart.disabled = busy;
+  }
+  [dom.lookNote, dom.lookNoteDone].forEach((n) => {
+    if (!n) return;
+    n.textContent = text;
+    n.hidden = !busy;
+  });
+  if (dom.resume) dom.resume.disabled = busy;
+  if (dom.pauseRestart) dom.pauseRestart.disabled = busy;
+  if (runWaiting && !busy) resetRun();
 }
 
 function markSel() {
@@ -1035,6 +1109,8 @@ function sleepAudioSoon() {
 
 function resetRun() {
   if (!worldReady) return;
+  runWaiting = lookBusy() && (state === 'complete' || state === 'paused');
+  if (lookBusy()) return;
   resetRunCore();
   if (state !== 'playing') {
     setState('playing');
@@ -1046,6 +1122,7 @@ function resetRun() {
 
 function backToSelect() {
   if (state !== 'paused' && state !== 'complete') return;
+  runWaiting = false;
   call(audio, 'stopAmbient');
   sleepAudioSoon();
   if (touchUiOn) {
@@ -1067,7 +1144,7 @@ function pauseGame(note) {
 
 function resumeGame() {
   if (state !== 'paused') return;
-  if (contextLost) return;
+  if (contextLost || lookBusy()) return;
   setState('playing');
   if (touchDevice) {
     if (!touchUiOn) {
@@ -1083,7 +1160,7 @@ function resumeGame() {
 
 function firstGesture() {
   if (state !== 'ready') return;
-  if (!worldReady || loading) return;
+  if (!worldReady || loading || lookBusy()) return;
   call(audio, 'unlock');
   call(audio, 'setLevels', levels);
   call(audio, 'startAmbient');
@@ -1275,7 +1352,7 @@ function applyCourse(id, def) {
   const issues = call(coursesMod, 'validateCourse', def);
   if (issues && issues.length) logOnce('validate:' + id, issues.join(' | '));
 
-  call(renderer, 'compileWorld', wd);
+  call(renderer, 'compileWorld', wd, id);
 
   let nextSim = null;
   try {
@@ -1342,6 +1419,7 @@ function loadCourseById(id, remember) {
 
 function pickCourse(id) {
   if (!id) return;
+  runWaiting = false;
   if (loading) {
     pendingId = id;
     return;
@@ -1516,7 +1594,7 @@ function applyQuality(v) {
 }
 
 function adaptQuality(now) {
-  if (!autoQuality || state !== 'playing' || !(fpsValue > 0)) {
+  if (!autoQuality || state !== 'playing' || !(fpsValue > 0) || settings.gfx === 'realistic') {
     qualityLowSince = 0;
     qualityHighSince = 0;
     return;
@@ -1527,11 +1605,6 @@ function adaptQuality(now) {
     else if (now - qualityLowSince >= AQ_LOW_MS) {
       qualityLowSince = now;
       if (settings.quality > AQ_FLOOR) applyQuality(settings.quality - AQ_STEP);
-      else if (gfxAuto && settings.gfx === 'enhanced') {
-        settings.gfx = 'classic';
-        applyGraphics();
-        setAutoNote('auto graphics classic');
-      }
     }
     return;
   }
@@ -2050,7 +2123,7 @@ function frame(now) {
   adaptQuality(now);
 
   const polled = input ? call(input, 'poll', dt) : null;
-  const it = copyIntents(polled);
+  const it = copyIntents(qaDrive ? qaDrive(sim && sim.getState(), dt, state) : polled);
 
   let startedNow = false;
   if (state === 'ready' && (it.fireHeld || it.jumpPressed || it.pausePressed)) {
@@ -2091,12 +2164,15 @@ function frame(now) {
     call(sim, 'applyLook', it.lookDx, it.lookDy);
   }
 
+  if (state === 'complete') ageFx(dt);
+
   const st = sim ? call(sim, 'getState') : null;
   if (st && st.pos && num(st.pos[1], 0) < -8 && state === 'playing') resetRun();
   if (recorder && st && state === 'playing' && runActive && !runDone) call(recorder, 'sample', st, runMs);
   assembleScene(st, dt);
   updateGhost();
   collectFx();
+  if (qaView) applyQaView();
   updateHud(st, now);
   if (devOpen && padDebugEl) {
     const pi = call(input, 'padInfo');
@@ -2122,13 +2198,49 @@ function frame(now) {
       menuDt = 0;
     }
   }
-  if (settings.gfx === 'enhanced' && call(renderer, 'getGraphics') === 'classic') {
+  if (gfxState.weak && gfxAuto && settings.gfx === 'realistic' && state !== 'playing') {
     settings.gfx = 'classic';
-    if (dom.stage) dom.stage.classList.remove('is-gfx-enhanced');
-    updateGfxBtns();
+    applyGraphics();
+    setAutoNote('auto graphics classic');
   }
 
   if (state === 'playing' && !runDone && targetTotal > 0 && downCount >= targetTotal) completeRun();
+}
+
+function applyQaView() {
+  const cam = scene.camera;
+  cam.pos[0] = qaView.pos[0];
+  cam.pos[1] = qaView.pos[1];
+  cam.pos[2] = qaView.pos[2];
+  cam.yaw = qaView.yaw;
+  cam.pitch = qaView.pitch;
+  if (qaView.vm) Object.assign(vm, qaView.vm);
+  else {
+    vm.adsBlend = 0;
+    vm.recoil = 0;
+    vm.reloadPhase = null;
+    vm.sprintBlend = 0;
+    vm.bobPhase = 0;
+    vm.sway[0] = vm.sway[1] = 0;
+  }
+}
+
+function exposeQa() {
+  window.__phosphor = {
+    get state() { return state; },
+    get course() { return courseId; },
+    get look() { return gfxState; },
+    get runMs() { return runMs; },
+    get down() { return downCount; },
+    get world() { return world; },
+    get renderer() { return renderer; },
+    scene: scene,
+    sim: () => sim,
+    drive(f) { qaDrive = isFn(f) ? f : null; },
+    view(v) { qaView = v || null; },
+    start: firstGesture,
+    pick: pickCourse
+  };
 }
 
 function wireUi() {
@@ -2136,7 +2248,7 @@ function wireUi() {
     dom.ready.addEventListener('pointerdown', (e) => {
       const t = e.target;
       if (t && t === dom.gyro) return;
-      if (t && t === dom.gfx) return;
+      if (t && (t === dom.gfx || t === dom.detail)) return;
       if (dom.sel && t && dom.sel.contains(t)) return;
       firstGesture();
     });
@@ -2204,6 +2316,12 @@ function wireUi() {
       toggleGraphics();
     });
   }
+  [dom.detail, dom.detailPause].forEach((b) => {
+    if (b) b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      stepDetail();
+    });
+  });
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('resize', onResize);
   window.addEventListener('orientationchange', onResize);
@@ -2259,8 +2377,11 @@ function boot() {
 
   const storedGfx = loadGfxPref();
   gfxAuto = !storedGfx;
-  settings.gfx = storedGfx || call(renderer, 'defaultGraphics') || 'enhanced';
+  settings.gfx = storedGfx || call(renderer, 'defaultGraphics') || 'classic';
+  settings.detail = loadDetailPref();
   applyGraphics();
+  call(renderer, 'onStatus', onLook);
+  call(renderer, 'setDetail', settings.detail);
 
   constants = simMod.CONSTANTS && typeof simMod.CONSTANTS === 'object' ? simMod.CONSTANTS : FALLBACK_CONSTANTS;
 
@@ -2306,11 +2427,14 @@ function boot() {
   if (isFn(renderer.onContextRestored)) {
     call(renderer, 'onContextRestored', () => {
       contextLost = false;
+      if (dom.pauseNote) dom.pauseNote.textContent = dom.pauseNoteDefault || '';
       hudCache.gap = -1;
       onResize();
-      if (world) call(renderer, 'compileWorld', world);
+      if (world) call(renderer, 'compileWorld', world, courseId);
     });
   }
+
+  if (QA) exposeQa();
 
   courseIds = resolveCourseIds();
   const startId = loadCoursePref();

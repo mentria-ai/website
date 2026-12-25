@@ -1,0 +1,22 @@
+Surfaces and skies used by PHOSPHOR's Realistic look.
+All from Poly Haven, licence CC0 1.0 (public domain), https://polyhaven.com/license
+Downloaded at 1K or 2K, then resized to 1K or 512, regraded and repacked: colour with roughness in one file (_a), surface direction with height in the other (_n).
+
+asphalt_04_*: "Asphalt 04" by Jenelle van Heerden and Sergej Majboroda, https://polyhaven.com/a/asphalt_04
+asphalt_02_*: "Asphalt 02" by Rob Tuytel, https://polyhaven.com/a/asphalt_02
+dirty_concrete_*: "Dirty Concrete" by Rob Tuytel, https://polyhaven.com/a/dirty_concrete
+concrete_layers_02_*: "Concrete Layers 02" by Rob Tuytel, https://polyhaven.com/a/concrete_layers_02
+concrete_wall_007_*: "Concrete Wall 007" by Dario Barresi, Rico Cilliers and Charlotte Baglioni, https://polyhaven.com/a/concrete_wall_007
+green_metal_rust_*: "Green Metal Rust" by Rob Tuytel, https://polyhaven.com/a/green_metal_rust (recoloured in the shader)
+rusty_metal_02_a: "Rusty Metal 02" by Rob Tuytel, https://polyhaven.com/a/rusty_metal_02
+metal_plate_*: "Metal Plate" by Rob Tuytel, https://polyhaven.com/a/metal_plate
+corrugated_iron_02_*: "Corrugated Iron 02" by Jenelle van Heerden and Sergej Majboroda, https://polyhaven.com/a/corrugated_iron_02
+
+Skies: the upper half of each picture, with the sun taken out and turned to match the course. sky_* is the picture, env_* its reflections.
+sky_yard_*, env_yard (Relay Yard): "Table Mountain 1 (Pure Sky)" by Greg Zaal and Jarod Guest, https://polyhaven.com/a/table_mountain_1_puresky
+sky_bluff_*, env_bluff (Switchback): "Rocky Ridge (Pure Sky)" by Greg Zaal and Jarod Guest, https://polyhaven.com/a/rocky_ridge_puresky
+sky_cold_*, env_cold (Coldline): "Kloppenheim 03 (Pure Sky)" by Greg Zaal and Jarod Guest, https://polyhaven.com/a/kloppenheim_03_puresky
+sky_stacks_*, env_stacks (Stacks): "Drackenstein Quarry (Pure Sky)" by Andreas Mischok and Jarod Guest, https://polyhaven.com/a/drackenstein_quarry_puresky
+sky_dusk_*, env_dusk (Terminal Velocity): "Belfast Sunset (Pure Sky)" by Greg Zaal, Dimitrios Savva and Jarod Guest, https://polyhaven.com/a/belfast_sunset_puresky
+
+Made for this game, with no outside source: the rifle (gun, gun_low), the gloves (hands, hands_low), the baked light (light_*, probes_*), every building, crane, tank and tower around the courses, the noise, the stencils and the lettering. No picture here was made with an image generator.

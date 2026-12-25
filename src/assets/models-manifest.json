@@ -64,5 +64,8 @@
     "bytes": 741189552,
     "sha256": "4adf57bc123d682ef6a975be178a8e1229bcc95a98263bf6332d0c43901698e2",
     "torrent": "/assets/torrents/bonsai-27b-vl-q4.4adf57bc.torrent"
+  },
+  "tokenizer.json": {
+    "bytes": 12807982
   }
 }

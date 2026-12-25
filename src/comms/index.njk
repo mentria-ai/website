@@ -585,7 +585,7 @@ body:has(#comms-app)>main{flex:1;min-height:0;width:100%;max-width:none;margin:0
 .comms__who--me{color:var(--term-subtle)}
 .comms__time{margin-left:var(--space-1);color:var(--term-subtle);font-size:var(--text-2xs);font-variant-numeric:tabular-nums}
 .comms__verified{margin-left:var(--space-1);color:var(--accent);font-size:var(--text-2xs)}
-.comms__what{max-width:min(82%,470px);padding:var(--space-2) var(--space-3);background:var(--term-surface-2);border:1px solid var(--term-border);border-radius:var(--radius-lg);color:var(--term-fg);font-size:.94rem;line-height:1.5;overflow-wrap:anywhere}
+.comms__what{max-width:min(82%,470px);padding:var(--space-2) var(--space-3);background:var(--term-surface-2);border:1px solid var(--term-border);border-radius:var(--radius-lg);color:var(--term-fg);font-size:.94rem;line-height:1.5;overflow-wrap:anywhere;overflow:hidden;contain:content}
 .comms__line--me .comms__what{background:var(--cyan-8);border-color:var(--cyan-15)}
 .comms__line--sys .comms__what{max-width:94%;padding:var(--space-1) 0;background:none;border:0;color:var(--term-subtle);font-family:var(--font-mono);font-size:var(--text-2xs);font-style:normal;text-align:center}
 .comms__what--sys{color:var(--term-subtle)}
@@ -726,7 +726,7 @@ textarea.comms__input--msg{display:block;resize:none;line-height:1.4;max-height:
 .comms__avatar--agent{font:600 var(--text-xs) var(--font-mono);color:var(--accent)}
 .comms__turn{content-visibility:auto;contain-intrinsic-size:auto 480px}
 .comms__agentmsg{padding:var(--space-1) var(--space-2)}
-.comms__agent-text{color:var(--term-fg);overflow-wrap:anywhere}
+.comms__agent-text{color:var(--term-fg);overflow-wrap:anywhere;overflow:hidden;contain:content}
 .comms__agent-via{display:block;color:var(--term-muted);font-size:var(--text-2xs)}
 .comms__agent-earlier,.comms__turn-more{display:block;margin:var(--space-2) auto}
 .comms__tool{margin:var(--space-1) 0;padding:var(--space-2);background:var(--term-surface-2);border:1px solid var(--term-border);border-radius:var(--radius-md)}
@@ -848,7 +848,7 @@ import { newThreadId, titleFrom } from '/assets/js/comms/ai-thread.js';
 import { createLocalEngine } from '/assets/js/comms/ai-local.js';
 import { showHostBar } from '/assets/js/comms/ai-hostbar.js';
 import { answerTurns } from '/assets/js/ai-answer.js';
-import { TIERS as AI_TIERS, TIER_CHAIN as AI_CHAIN, SMALL_TIER as AI_SMALL, isTierCached, isLegacyTier, setUserTier } from '/assets/js/mentria-tiers.js';
+import { TIERS as AI_TIERS, TIER_CHAIN as AI_CHAIN, SMALL_TIER as AI_SMALL, isTierCached, isLegacyTier, setUserTier, downloadLabel } from '/assets/js/mentria-tiers.js';
 import { openSheet } from '/assets/js/comms/sheet.js';
 import { openViewer, renderMediaGrid, downloadFile } from '/assets/js/comms/viewer.js';
 import { selfRoomFor, deviceInfo, Presence, SELF_THREAD, HistorySync } from '/assets/js/comms/self.js';
@@ -1341,6 +1341,8 @@ const progressHTML = (verb, name, size, transferred) => {
     ` <span class="comms__prog"><span class="comms__prog-fill" style="width:${pct}%"></span></span>` +
     ` <span class="comms__prog-text">${escapeHtml(fmt(T.files.progress, { pct, done: fmtKB(transferred), total: fmtKB(size) }))}</span>`;
 };
+
+const safeFileType = (type) => (/^image\/(png|jpeg|gif|webp|avif|bmp)$/i.test(type || '') ? type : 'application/octet-stream');
 
 const completeHTML = (tpl, vars, name, size, type, url) => {
   const isImg = type && type.startsWith('image/');
@@ -2537,7 +2539,7 @@ const aiSendMode = (stop) => {
 const aiViewFor = () => aiView || (aiView = createAiView({ els, T, getStore: () => commsStore, client: aiClient, device: myDevice, renderLine, sys, renderBody, onChange: () => { refreshHomeThreads(); }, onBusy: aiSendMode, prefix: PREFIX }));
 const aiLocalTiers = async () => {
   const ids = AI_HOSTING ? AI_CHAIN.filter((id) => !isLegacyTier(id)) : [AI_SMALL];
-  return Promise.all(ids.map(async (tier) => ({ tier, cached: await isTierCached(tier), sizeLabel: (AI_TIERS[tier] && AI_TIERS[tier].sizeLabel) || '' })));
+  return Promise.all(ids.map(async (tier) => ({ tier, cached: await isTierCached(tier), sizeLabel: await downloadLabel(tier, { vision: true }) })));
 };
 const aiNewThread = async (route, body) => {
   if (!commsStore) return null;
@@ -2561,7 +2563,10 @@ const openAiMenu = async () => {
       if (!device) {
         const next = Object.assign({}, cur, { meta: Object.assign({}, cur.meta, { route: null }) });
         await commsStore.putThread(next);
-        try { setUserTier(tier); } catch (_) {}
+        try {
+          setUserTier(tier);
+          if (!(await isTierCached(tier, { vision: true }))) sessionStorage.setItem('mm-upgrade-now', '1');
+        } catch (_) {}
         window.location.href = aiHref(next, PREFIX);
         return;
       }
@@ -3683,7 +3688,7 @@ const joinNew = async (roomName, b64Key = null, opts = {}) => {
       if (entry.paint) { cancelAnimationFrame(entry.paint); entry.paint = 0; }
       entry.line.what.innerHTML = progressHTML(T.files.receiving, entry.meta.name, entry.size, entry.received);
       entry.line.line.removeAttribute('aria-live');
-      const safeType = /^image\/(png|jpeg|gif|webp|avif|bmp)$/i.test(entry.meta.type || '') ? entry.meta.type : 'application/octet-stream';
+      const safeType = safeFileType(entry.meta.type);
       const blob = new Blob(entry.chunks, { type: safeType });
       if (entry.meta.kind === 'mentria-pack' || /\.mentria\.json$/i.test(entry.meta.name || '')) {
         const text = await blob.text();
@@ -3932,10 +3937,11 @@ const sendOne = async (file, extra) => {
     if (!paint) paint = requestAnimationFrame(() => { paint = 0; line.what.innerHTML = progressHTML(T.files.sending, file.name, file.size, sent); });
   }
   if (paint) cancelAnimationFrame(paint);
-  const previewUrl = trackObjectUrl(file);
+  const safeType = safeFileType(file.type);
+  const previewUrl = trackObjectUrl(file.slice(0, file.size, safeType));
   const n = peers.size;
   line.line.removeAttribute('aria-live');
-  line.what.innerHTML = completeHTML(n > 0 ? (n === 1 ? T.files.sent_one : T.files.sent_many) : T.files.uncertain, { n }, file.name, file.size, file.type, previewUrl);
+  line.what.innerHTML = completeHTML(n > 0 ? (n === 1 ? T.files.sent_one : T.files.sent_many) : T.files.uncertain, { n }, file.name, file.size, safeType, previewUrl);
 };
 
 const storedChat = () => !!(currentRoomName && keepsHistory(currentRoomName) && chatKey && attach && attach.media);

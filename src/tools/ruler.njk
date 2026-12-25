@@ -33,6 +33,7 @@ relatedInFrame: true
 
   <p class="rl__stale" id="rl-stale" hidden>{{ "tool.ruler.stale_note" | t }}</p>
   <p class="rl__zoom" id="rl-zoom" hidden>{{ "tool.ruler.zoom_warn" | t }}</p>
+  <p class="rl__lead" id="rl-lead">{{ "tool.ruler.card_lead" | t }}</p>
   <p class="rl__detected" id="rl-detected" hidden>{{ "tool.ruler.detected_hint" | t }}</p>
 
   <div class="rl__intro">
@@ -68,9 +69,9 @@ relatedInFrame: true
     </div>
     <div class="rl__intro-body">
       <p class="rl__explainer">{{ "tool.ruler.page_explainer" | t }}</p>
-      <div class="rl__controls">
-        <button class="m-btn m-btn--primary m-btn--pill rl__open" id="rl-open" type="button">{{ "tool.ruler.btn_open" | t }}</button>
-        <button class="m-btn m-btn--ghost m-btn--pill" id="rl-cal-btn" type="button">{{ "tool.ruler.btn_calibrate" | t }}</button>
+      <div class="rl__controls" id="rl-controls">
+        <button class="m-btn m-btn--primary m-btn--pill" id="rl-cal-btn" type="button">{{ "tool.ruler.btn_calibrate_card" | t }}</button>
+        <button class="m-btn m-btn--ghost m-btn--pill" id="rl-open" type="button">{{ "tool.ruler.btn_open" | t }}</button>
         <button class="m-btn m-btn--ghost m-btn--pill" id="rl-clear-btn" type="button" hidden>{{ "tool.ruler.btn_clear" | t }}</button>
       </div>
     </div>
@@ -134,20 +135,25 @@ relatedInFrame: true
 
     <div class="rl-ov__pane" id="rl-pane-card">
       <p class="rl-ov__note">{{ "tool.ruler.card_intro" | t }}</p>
+      <div class="rl-ov__sizer" id="rl-sizer">
+        <button class="m-btn m-btn--ghost m-btn--pill rl-ov__step" type="button" data-step="-10">&minus;10</button>
+        <button class="m-btn m-btn--ghost m-btn--pill rl-ov__step" type="button" data-step="-1">&minus;1</button>
+        <button class="m-btn m-btn--ghost m-btn--pill rl-ov__step" type="button" data-step="1">+1</button>
+        <button class="m-btn m-btn--ghost m-btn--pill rl-ov__step" type="button" data-step="10">+10</button>
+        <div class="rl-ov__wide" id="rl-wide" role="status" hidden>
+          <p class="rl-ov__wide-text" id="rl-wide-text"></p>
+          <button class="m-btn m-btn--ghost m-btn--pill" type="button" data-way="known">{{ "tool.ruler.mode_known" | t }}</button>
+          <button class="m-btn m-btn--ghost m-btn--pill" type="button" data-way="diagonal">{{ "tool.ruler.mode_diagonal" | t }}</button>
+        </div>
+      </div>
       <div class="rl-ov__card-wrap">
         <div class="rl-ov__card" id="rl-card">
           <span class="rl-ov__card-chip" aria-hidden="true"></span>
           <span class="rl-ov__card-spec">{{ "tool.ruler.card_spec" | t }}</span>
-          <div class="rl-ov__card-grip" id="rl-card-grip" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="200" aria-valuemax="1400" aria-valuenow="324" aria-label="{{ 'tool.ruler.card_resize' | t }}"><span class="rl-ov__card-grip-dot" aria-hidden="true"></span></div>
+          <div class="rl-ov__card-grip" id="rl-card-grip" role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="200" aria-valuemax="1400" aria-valuenow="324" aria-label="{{ 'tool.ruler.card_resize' | t }}"><span class="rl-ov__card-grip-dot" aria-hidden="true"></span></div>
         </div>
       </div>
-      <div class="rl-ov__card-row">
-        <button class="m-btn m-btn--ghost m-btn--pill rl-ov__step" type="button" data-step="-10">&minus;10</button>
-        <button class="m-btn m-btn--ghost m-btn--pill rl-ov__step" type="button" data-step="-1">&minus;1</button>
-        <span class="rl-ov__card-size" id="rl-card-size"></span>
-        <button class="m-btn m-btn--ghost m-btn--pill rl-ov__step" type="button" data-step="1">+1</button>
-        <button class="m-btn m-btn--ghost m-btn--pill rl-ov__step" type="button" data-step="10">+10</button>
-      </div>
+      <p class="rl-ov__card-size" id="rl-card-size"></p>
     </div>
 
     <div class="rl-ov__pane" id="rl-pane-known" hidden>
@@ -169,9 +175,9 @@ relatedInFrame: true
       <p class="rl-ov__gap rl-ov__gap--diag" id="rl-diag-result"></p>
     </div>
 
-    <p class="m-status rl-ov__err" id="rl-err" data-tone="err" hidden></p>
-
     <div class="rl-ov__cal-actions">
+      <p class="m-status rl-ov__err" id="rl-err" data-tone="err" hidden></p>
+      <p class="rl-ov__todo" id="rl-todo" role="status" aria-live="polite" hidden></p>
       <button class="m-btn m-btn--primary m-btn--pill" id="rl-apply" type="button">{{ "tool.ruler.btn_apply" | t }}</button>
       <button class="m-btn m-btn--ghost m-btn--pill" id="rl-cancel" type="button">{{ "tool.ruler.btn_cancel" | t }}</button>
     </div>
@@ -214,7 +220,8 @@ relatedInFrame: true
   color: var(--accent);
   background: var(--green-8);
 }
-.rl__chip[data-state="stale"] {
+.rl__chip[data-state="stale"],
+.rl__chip[data-state="zoom"] {
   border-color: var(--syn-amber);
   color: var(--syn-amber);
   background: var(--amber-8);
@@ -255,6 +262,15 @@ relatedInFrame: true
   padding: var(--space-3);
 }
 .rl__zoom[hidden] { display: none; }
+
+.rl__lead {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--term-fg);
+  max-width: 60ch;
+}
+.rl__lead[hidden] { display: none; }
 
 .rl__detected {
   margin: 0;
@@ -297,7 +313,7 @@ relatedInFrame: true
   gap: var(--space-2);
 }
 .rl__controls button[hidden] { display: none; }
-.rl__open {
+.rl__controls .m-btn--primary {
   font-size: var(--text-base);
   padding: var(--space-3) var(--space-6);
   font-weight: 700;
@@ -320,9 +336,11 @@ relatedInFrame: true
   overflow: hidden;
   font-family: var(--font-mono);
   overscroll-behavior: none;
+  touch-action: pan-x pan-y;
   -webkit-tap-highlight-color: transparent;
 }
 .rl-ov[hidden] { display: none; }
+.rl-ov.is-zoomed { touch-action: auto; }
 
 .rl-ov__canvas {
   position: absolute;
@@ -340,6 +358,7 @@ relatedInFrame: true
   -webkit-user-select: none;
   cursor: ns-resize;
 }
+.rl-ov.is-zoomed .rl-ov__surface { touch-action: auto; }
 
 .rl-ov__line {
   position: absolute;
@@ -393,9 +412,8 @@ relatedInFrame: true
 
 .rl-ov__chrome {
   position: absolute;
-  inset: 0;
+  inset: calc(env(safe-area-inset-top, 0px) + 10px) calc(env(safe-area-inset-right, 0px) + 10px) calc(env(safe-area-inset-bottom, 0px) + 10px) 0;
   pointer-events: none;
-  padding: calc(env(safe-area-inset-top, 0px) + 10px) calc(env(safe-area-inset-right, 0px) + 10px) calc(env(safe-area-inset-bottom, 0px) + 10px) calc(env(safe-area-inset-left, 0px) + 10px);
 }
 
 .rl-ov__zero-cap {
@@ -555,7 +573,8 @@ relatedInFrame: true
   right: 0;
   bottom: 0;
   max-height: 94%;
-  overflow: auto;
+  overflow: hidden auto;
+  scrollbar-gutter: stable;
   overscroll-behavior: contain;
   background: #0b0e11;
   border-top: 1px solid var(--term-border-strong);
@@ -596,8 +615,52 @@ relatedInFrame: true
   max-width: 62ch;
 }
 
+.rl-ov__sizer {
+  position: sticky;
+  top: calc(-1 * var(--space-4));
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 calc(-1 * var(--space-4));
+  padding: var(--space-2) var(--space-4);
+  background: #0b0e11;
+}
+.rl-ov__sizer::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: calc(env(safe-area-inset-top, 0px) + var(--space-4));
+  background: inherit;
+  pointer-events: none;
+  visibility: hidden;
+}
+.rl-ov__cal.is-scrolled .rl-ov__sizer::before { visibility: visible; }
+.rl-ov__wide {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--amber-30);
+  border-radius: var(--radius-md);
+  background: var(--amber-8);
+}
+.rl-ov__wide[hidden],
+.rl-ov__wide [hidden] { display: none; }
+.rl-ov__wide-text {
+  flex: 1 1 15rem;
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--syn-amber);
+}
+
 .rl-ov__card-wrap {
-  overflow: auto;
+  overflow-x: clip;
   margin-left: calc(-1 * (env(safe-area-inset-left, 0px) + var(--space-4)));
   margin-right: calc(-1 * (env(safe-area-inset-right, 0px) + var(--space-4)));
   padding: var(--space-2) var(--space-2) var(--space-6) var(--space-2);
@@ -634,15 +697,12 @@ relatedInFrame: true
 }
 .rl-ov__card-grip {
   position: absolute;
-  right: -4px;
-  bottom: -4px;
-  width: 48px;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: nwse-resize;
-  touch-action: none;
+  right: -23px;
+  top: 0;
+  bottom: 0;
+  width: 44px;
+  cursor: ew-resize;
+  touch-action: pan-y;
 }
 .rl-ov__card-grip:focus-visible {
   outline: 2px solid var(--accent);
@@ -650,9 +710,13 @@ relatedInFrame: true
   border-radius: var(--radius-sm);
 }
 .rl-ov__card-grip-dot {
-  width: 18px;
-  height: 18px;
-  border-radius: var(--radius-sm);
+  position: sticky;
+  top: 5.5rem;
+  display: block;
+  width: 16px;
+  height: 44px;
+  margin: 1.25rem auto 0;
+  border-radius: var(--radius-pill);
   background: var(--accent);
   box-shadow: var(--elev-1);
 }
@@ -660,18 +724,13 @@ relatedInFrame: true
   box-shadow: 0 0 12px rgba(110, 243, 197, 0.6);
 }
 
-.rl-ov__card-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
 .rl-ov__step {
   min-width: 52px;
   min-height: 44px;
   font-variant-numeric: tabular-nums;
 }
 .rl-ov__card-size {
+  margin: 0;
   font-size: var(--text-2xs);
   color: var(--term-subtle);
   font-variant-numeric: tabular-nums;
@@ -719,6 +778,25 @@ relatedInFrame: true
   gap: var(--space-2);
 }
 .rl-ov__cal-actions .m-btn { min-height: 44px; }
+@media (max-width: 360px) {
+  .rl-ov__cal-actions .m-btn { padding-left: 0.6rem; padding-right: 0.6rem; font-size: 0.75rem; }
+}
+.rl-ov__todo {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--syn-amber);
+}
+.rl-ov__todo[hidden] { display: none; }
+.rl-ov__cal.is-full .rl-ov__cal-actions {
+  position: sticky;
+  bottom: calc(-1 * (env(safe-area-inset-bottom, 0px) + var(--space-4)));
+  z-index: 3;
+  margin: 0 calc(-1 * var(--space-4)) calc(-1 * (env(safe-area-inset-bottom, 0px) + var(--space-4)));
+  padding: var(--space-2) var(--space-4) calc(env(safe-area-inset-bottom, 0px) + var(--space-3));
+  background: #0b0e11;
+}
 
 html.rl-ov-on { overflow: hidden; }
 html.rl-ov-on .app-bar { display: none !important; }
@@ -726,7 +804,10 @@ html.rl-ov-on .app-bar { display: none !important; }
 @media (max-width: 560px) {
   .rl__intro { flex-direction: column; align-items: flex-start; }
   .rl__nerd { margin-left: 0; width: 100%; }
-  .rl__open { width: 100%; }
+  .rl__controls .m-btn--primary { width: 100%; }
+  .rl-ov__modes { max-width: none; }
+  .rl-ov__modes > button { min-height: 44px; white-space: normal; line-height: 1.25; }
+  .rl-ov__card-wrap { padding-bottom: var(--space-2); }
   .m-input { font-size: 16px; }
   .rl-ov__hint { display: none; }
   .rl-ov__readout-main { font-size: var(--text-lg); }
@@ -738,8 +819,16 @@ html.rl-ov-on .app-bar { display: none !important; }
   'use strict';
 
   var COPY = {
+    btnCal:        {{ ("tool.ruler.btn_calibrate"      | t) | dump | safe }},
+    btnCalCard:    {{ ("tool.ruler.btn_calibrate_card" | t) | dump | safe }},
     stateUncal:    {{ ("tool.ruler.state_uncalibrated" | t) | dump | safe }},
     stateCal:      {{ ("tool.ruler.state_calibrated"   | t) | dump | safe }},
+    stateZoomed:   {{ ("tool.ruler.state_zoomed"       | t) | dump | safe }},
+    zoomWarn:      {{ ("tool.ruler.zoom_warn"          | t) | dump | safe }},
+    zoomPinch:     {{ ("tool.ruler.zoom_pinch"         | t) | dump | safe }},
+    zoomMenu:      {{ ("tool.ruler.zoom_menu"          | t) | dump | safe }},
+    moveFirst:     {{ ("tool.ruler.move_first"         | t) | dump | safe }},
+    zoomFirst:     {{ ("tool.ruler.zoom_first"         | t) | dump | safe }},
     stateStale:    {{ ("tool.ruler.state_stale"        | t) | dump | safe }},
     stateDetected: {{ ("tool.ruler.state_detected"     | t) | dump | safe }},
     stateDiagonal: {{ ("tool.ruler.state_diagonal"     | t) | dump | safe }},
@@ -753,6 +842,8 @@ html.rl-ov-on .app-bar { display: none !important; }
     cleared:       {{ ("tool.ruler.cleared"            | t) | dump | safe }},
     applied:       {{ ("tool.ruler.applied"            | t) | dump | safe }},
     errRange:      {{ ("tool.ruler.err_range"          | t) | dump | safe }},
+    cardWide:      {{ ("tool.ruler.card_wide"          | t) | dump | safe }},
+    cardSideways:  {{ ("tool.ruler.card_sideways"      | t) | dump | safe }},
     cardSize:      {{ ("tool.ruler.card_size"          | t) | dump | safe }},
     cardWider:     {{ ("tool.ruler.card_wider"         | t) | dump | safe }},
     cardNarrower:  {{ ("tool.ruler.card_narrower"      | t) | dump | safe }},
@@ -766,13 +857,13 @@ html.rl-ov-on .app-bar { display: none !important; }
   };
 
   var LANG = document.documentElement.lang || undefined;
-  var CSS_PPM = 96 / 25.4;
   var CARD_LONG_MM = 85.6;
   var CARD_SHORT_MM = 53.98;
   var MIN_PPM = 1;
   var MAX_PPM = 40;
   var CARD_MIN_PX = 200;
   var CARD_CAP_PX = 1400;
+  var CARD_GAP_PX = 12;
   var PLATE_W = 116;
   var CM_NUM_X = 30;
   var IN_TICK_X = 62;
@@ -808,6 +899,8 @@ html.rl-ov-on .app-bar { display: none !important; }
 
   var pageZoomEl = $('rl-zoom');
   var pageDetectedEl = $('rl-detected');
+  var leadEl = $('rl-lead');
+  var controlsEl = $('rl-controls');
   var ovZoomEl = $('rl-ov-zoom');
   var ovDetectedEl = $('rl-ov-detected');
 
@@ -823,9 +916,12 @@ html.rl-ov-on .app-bar { display: none !important; }
   var cardEl = $('rl-card');
   var cardGrip = $('rl-card-grip');
   var cardSizeEl = $('rl-card-size');
+  var wideEl = $('rl-wide');
+  var wideText = $('rl-wide-text');
   var gapEl = $('rl-gap');
   var knownInput = $('rl-known');
   var errEl = $('rl-err');
+  var todoEl = $('rl-todo');
   var applyBtn = $('rl-apply');
   var cancelBtn = $('rl-cancel');
 
@@ -849,11 +945,11 @@ html.rl-ov-on .app-bar { display: none !important; }
   };
 
   var state = {
-    ppm: CSS_PPM,
+    ppm: 96 / 25.4,
     source: 'estimate',
     label: '',
     stale: false,
-    zoomed: false,
+    zoom: '',
     units: 'metric',
     abMode: false,
     dpr: window.devicePixelRatio || 1
@@ -865,35 +961,197 @@ html.rl-ov-on .app-bar { display: none !important; }
   var linesReady = false;
   var viewH = 0;
   var calMode = 'card';
-  var cardLong = Math.round(CSS_PPM * CARD_LONG_MM);
+  var cardLong = CARD_MIN_PX;
+  var cardMoved = false;
 
-  var APPLE_PPI = {
-    '320x568x2': 326, '375x667x2': 326, '414x736x3': 401, '375x812x3': 458,
-    '414x896x2': 326, '414x896x3': 458, '360x780x3': 476, '390x844x3': 460,
-    '428x926x3': 458, '393x852x3': 460, '430x932x3': 460, '402x874x3': 460,
-    '440x956x3': 460, '744x1133x2': 326
-  };
+  function screenKit() {
+    var INCH = 25.4;
+    var SHAPE_TOL = 0.015;
+    var PHONE_MAX_CSS = 500;
+    var PHONE_GUESS_MM = 66;
+    var APPLE_MM = {
+      '360x780x3': 57.6, '375x667x2': 58.4, '414x736x3': 68.4, '375x812x2': 64.5,
+      '414x896x2': 64.5, '414x896x3': 68.9, '390x844x3': 64.6, '393x852x3': 65.1,
+      '402x874x3': 66.6, '420x912x3': 69.6, '428x926x3': 71.2, '430x932x3': 71.2,
+      '440x956x3': 72.9, '744x1133x2': 115.9, '810x1080x2': 155.9, '820x1180x2': 157.8,
+      '834x1194x2': 160.5, '834x1210x2': 160.5, '1024x1366x2': 197, '1032x1376x2': 198.6
+    };
+    var ANDROID = [
+      ['Galaxy S10', 155.1, 1440, 3040, 'SM-G973'],
+      ['Galaxy S20', 158.3, 1440, 3200, 'SM-G980', 'SM-G981'],
+      ['Galaxy S20+', 170.2, 1440, 3200, 'SM-G985', 'SM-G986'],
+      ['Galaxy S20 Ultra', 175.3, 1440, 3200, 'SM-G988'],
+      ['Galaxy S20 FE', 164, 1080, 2400, 'SM-G780', 'SM-G781'],
+      ['Galaxy S21', 158.4, 1080, 2400, 'SM-G991'],
+      ['Galaxy S21+', 170.2, 1080, 2400, 'SM-G996'],
+      ['Galaxy S21 Ultra', 172.7, 1440, 3200, 'SM-G998'],
+      ['Galaxy S21 FE', 162.9, 1080, 2340, 'SM-G990'],
+      ['Galaxy S22', 153.9, 1080, 2340, 'SM-S901'],
+      ['Galaxy S22+', 167.6, 1080, 2340, 'SM-S906'],
+      ['Galaxy S22 Ultra', 173.1, 1440, 3088, 'SM-S908'],
+      ['Galaxy S23', 153.9, 1080, 2340, 'SM-S911'],
+      ['Galaxy S23+', 167.6, 1080, 2340, 'SM-S916'],
+      ['Galaxy S23 Ultra', 173.1, 1440, 3088, 'SM-S918'],
+      ['Galaxy S23 FE', 162.6, 1080, 2340, 'SM-S711'],
+      ['Galaxy S24', 156.4, 1080, 2340, 'SM-S921'],
+      ['Galaxy S24+', 169.1, 1440, 3120, 'SM-S926'],
+      ['Galaxy S24 Ultra', 172.5, 1440, 3120, 'SM-S928'],
+      ['Galaxy S24 FE', 170.2, 1080, 2340, 'SM-S721'],
+      ['Galaxy S25', 156.4, 1080, 2340, 'SM-S931'],
+      ['Galaxy S25+', 169.1, 1440, 3120, 'SM-S936'],
+      ['Galaxy S25 Ultra', 174.2, 1440, 3120, 'SM-S938'],
+      ['Galaxy S25 Edge', 170.2, 1440, 3120, 'SM-S937'],
+      ['Galaxy S25 FE', 170.2, 1080, 2340, 'SM-S731'],
+      ['Galaxy S26', 159.3, 1080, 2340, 'SM-S942'],
+      ['Galaxy S26+', 169.1, 1440, 3120, 'SM-S947'],
+      ['Galaxy S26 Ultra', 175, 1440, 3120, 'SM-S948'],
+      ['Galaxy A05', 171.3, 720, 1600, 'SM-A055'],
+      ['Galaxy A05s', 170.8, 1080, 2400, 'SM-A057'],
+      ['Galaxy A06', 170.2, 720, 1600, 'SM-A065', 'SM-A066'],
+      ['Galaxy A12', 165.5, 720, 1600, 'SM-A125', 'SM-A127'],
+      ['Galaxy A13', 167.2, 1080, 2408, 'SM-A135', 'SM-A137'],
+      ['Galaxy A13 5G', 165.1, 720, 1600, 'SM-A136'],
+      ['Galaxy A14', 167, 1080, 2408, 'SM-A145', 'SM-A146'],
+      ['Galaxy A15', 163.9, 1080, 2340, 'SM-A155', 'SM-A156'],
+      ['Galaxy A16', 169.1, 1080, 2340, 'SM-A165', 'SM-A166'],
+      ['Galaxy A17', 170.2, 1080, 2340, 'SM-A175', 'SM-A176'],
+      ['Galaxy A21s', 165.1, 720, 1600, 'SM-A217'],
+      ['Galaxy A22', 162.6, 720, 1600, 'SM-A225'],
+      ['Galaxy A22 5G', 167.6, 1080, 2400, 'SM-A226'],
+      ['Galaxy A23', 167.6, 1080, 2408, 'SM-A235', 'SM-A236'],
+      ['Galaxy A24', 164.2, 1080, 2340, 'SM-A245'],
+      ['Galaxy A25 5G', 164.2, 1080, 2340, 'SM-A256'],
+      ['Galaxy A26 5G', 169.1, 1080, 2340, 'SM-A266'],
+      ['Galaxy A32', 162.6, 1080, 2400, 'SM-A325'],
+      ['Galaxy A32 5G', 165.1, 720, 1600, 'SM-A326'],
+      ['Galaxy A33 5G', 162.6, 1080, 2400, 'SM-A336'],
+      ['Galaxy A34 5G', 166.5, 1080, 2340, 'SM-A346'],
+      ['Galaxy A35 5G', 167.6, 1080, 2340, 'SM-A356'],
+      ['Galaxy A36 5G', 170.1, 1080, 2340, 'SM-A366'],
+      ['Galaxy A51', 164, 1080, 2400, 'SM-A515'],
+      ['Galaxy A52', 165.1, 1080, 2400, 'SM-A525', 'SM-A526', 'SM-A528'],
+      ['Galaxy A53 5G', 164, 1080, 2400, 'SM-A536'],
+      ['Galaxy A54 5G', 163.1, 1080, 2340, 'SM-A546'],
+      ['Galaxy A55 5G', 168.3, 1080, 2340, 'SM-A556'],
+      ['Galaxy A56 5G', 170.1, 1080, 2340, 'SM-A566'],
+      ['Pixel 4a', 147.6, 1080, 2340, 'Pixel 4a'],
+      ['Pixel 5', 152.4, 1080, 2340, 'Pixel 5'],
+      ['Pixel 6', 163, 1080, 2400, 'Pixel 6'],
+      ['Pixel 6 Pro', 170, 1440, 3120, 'Pixel 6 Pro'],
+      ['Pixel 6a', 155.8, 1080, 2400, 'Pixel 6a'],
+      ['Pixel 7', 160.5, 1080, 2400, 'Pixel 7'],
+      ['Pixel 7 Pro', 170, 1440, 3120, 'Pixel 7 Pro'],
+      ['Pixel 7a', 155, 1080, 2400, 'Pixel 7a'],
+      ['Pixel 8', 157, 1080, 2400, 'Pixel 8'],
+      ['Pixel 8 Pro', 170, 1344, 2992, 'Pixel 8 Pro'],
+      ['Pixel 8a', 155.5, 1080, 2400, 'Pixel 8a'],
+      ['Pixel 9', 160, 1080, 2424, 'Pixel 9'],
+      ['Pixel 9 Pro', 161, 1280, 2856, 'Pixel 9 Pro'],
+      ['Pixel 9 Pro XL', 171, 1344, 2992, 'Pixel 9 Pro XL'],
+      ['Pixel 9a', 160, 1080, 2424, 'Pixel 9a'],
+      ['Pixel 10', 160, 1080, 2424, 'Pixel 10'],
+      ['Pixel 10 Pro', 161, 1280, 2856, 'Pixel 10 Pro'],
+      ['Pixel 10 Pro XL', 171, 1344, 2992, 'Pixel 10 Pro XL'],
+      ['Pixel 10a', 160, 1080, 2424, 'Pixel 10a'],
+      ['Pixel 11', 160, 1080, 2424, 'Pixel 11'],
+      ['Pixel 11 Pro', 161, 1280, 2856, 'Pixel 11 Pro'],
+      ['Pixel 11 Pro XL', 171, 1344, 2992, 'Pixel 11 Pro XL'],
+      ['Redmi Note 8', 160, 1080, 2340, 'Redmi Note 8'],
+      ['Redmi Note 9', 165.9, 1080, 2340, 'M2003J15SC', 'M2003J15SS', 'M2003J15SI', 'M2003J15SG'],
+      ['Redmi Note 10', 163.3, 1080, 2400, 'M2101K7AG', 'M2101K7AI'],
+      ['Redmi Note 10S', 163.3, 1080, 2400, 'M2101K7BG', 'M2101K7BI', 'M2101K7BL', 'M2101K7BNY'],
+      ['Redmi Note 10 Pro', 169.4, 1080, 2400, 'M2101K6G', 'M2101K6P'],
+      ['Redmi Note 11', 163.3, 1080, 2400, '2201117TG', '2201117TI', '2201117TL', '2201117TY'],
+      ['Redmi Note 12', 169.4, 1080, 2400, '23021RAAEG', '23021RAA2Y', '23027RAD4I', '23028RA60L'],
+      ['Redmi Note 13', 169.4, 1080, 2400, '23129RA5FL', '23129RAA4G', '23124RA7EO'],
+      ['Redmi Note 14', 169.4, 1080, 2400, '24117RN76E', '24117RN76G', '24117RN76L', '24117RN76O'],
+      ['Redmi 9', 165.9, 1080, 2340, 'M2004J19G', 'M2004J19C'],
+      ['Redmi 9A', 165.9, 720, 1600, 'M2006C3LG', 'M2006C3LI', 'M2006C3LC'],
+      ['Redmi 10', 165.1, 1080, 2400, '21061119DG', '22011119UY'],
+      ['Redmi 12', 172.5, 1080, 2460, '23053RN02A', '23053RN02I', '23053RN02L', '23053RN02Y'],
+      ['Redmi 12C', 170.4, 720, 1650, '22126RN91Y', '22120RN86G', '22120RN86I', '2212ARNC4L'],
+      ['Redmi 13', 172.5, 1080, 2460, '24040RN64Y', '24049RN28L', '2404ARN45A'],
+      ['Redmi 13C', 171.2, 720, 1600, '23100RN82L', '23106RN0DA', '2311DRN14I', '23108RN04Y'],
+      ['Redmi A3', 170.4, 720, 1650, '23129RN51H', '23129RN51X', '2312CRNCCL'],
+      ['POCO X3', 169.4, 1080, 2400, 'M2007J20CG', 'M2102J20SG', 'M2102J20SI'],
+      ['POCO F3', 169.4, 1080, 2400, 'M2012K11AG'],
+      ['moto g04', 166.6, 720, 1612, 'moto g04', 'moto g04s'],
+      ['moto g14', 165, 1080, 2400, 'moto g14'],
+      ['moto g24', 166.6, 720, 1612, 'moto g24', 'moto g24 power'],
+      ['moto g32', 165.1, 1080, 2400, 'moto g32'],
+      ['moto g34 5G', 165.1, 720, 1600, 'moto g34 5G'],
+      ['moto g60', 172.2, 1080, 2460, 'moto g(60)'],
+      ['moto g84 5G', 166.4, 1080, 2400, 'moto g84 5G'],
+      ['moto g85 5G', 169.4, 1080, 2400, 'moto g85 5G'],
+      ['moto e13', 165, 720, 1600, 'moto e13'],
+      ['moto e22', 165.1, 720, 1600, 'moto e22'],
+      ['moto g power (2022)', 165.8, 720, 1600, 'moto g power (2022)'],
+      ['motorola edge 40', 166.4, 1080, 2400, 'motorola edge 40']
+    ];
 
-  var ANDROID_PPI = {
-    'SM-G991': 425, 'SM-G996': 393, 'SM-G998': 516,
-    'SM-S901': 423, 'SM-S906': 390, 'SM-S908': 501,
-    'SM-S911': 423, 'SM-S916': 390, 'SM-S918': 501,
-    'SM-S921': 416, 'SM-S926': 513, 'SM-S928': 505,
-    'SM-G980': 566, 'SM-G981': 566, 'SM-G780': 405, 'SM-G973': 551,
-    'SM-A515': 405, 'SM-A525': 405, 'SM-A526': 405, 'SM-A536': 405,
-    'SM-A546': 403, 'SM-A556': 390, 'SM-A346': 390, 'SM-A336': 411,
-    'SM-A145': 400, 'SM-A146': 400, 'SM-A155': 396, 'SM-A156': 396,
-    'SM-A125': 270, 'SM-A057': 393,
-    'Pixel 4a': 444, 'Pixel 5': 430, 'Pixel 6': 411, 'Pixel 6 Pro': 513,
-    'Pixel 6a': 431, 'Pixel 7': 418, 'Pixel 7 Pro': 513, 'Pixel 7a': 431,
-    'Pixel 8': 425, 'Pixel 8 Pro': 490, 'Pixel 8a': 431, 'Pixel 9': 421,
-    'Redmi Note 8': 409, 'Redmi Note 9': 395, 'Redmi Note 10 Pro': 395,
-    'Redmi Note 11': 409, 'Redmi Note 12': 395,
-    'POCO F3': 395, 'POCO X3 Pro': 395,
-    'moto g power (2022)': 270, 'moto g54 5G': 405
-  };
+    function sides(scr) {
+      var a = Math.round(Number(scr && scr.width) || 0);
+      var b = Math.round(Number(scr && scr.height) || 0);
+      return a > 0 && b > 0 ? { short: Math.min(a, b), long: Math.max(a, b) } : null;
+    }
+
+    function shortMm(diagonal, w, h) {
+      return diagonal * w / Math.sqrt(w * w + h * h);
+    }
+
+    function apple(scr, dpr) {
+      var s = sides(scr);
+      if (!s) return null;
+      var mm = APPLE_MM[s.short + 'x' + s.long + 'x' + (Math.round(dpr * 100) / 100)];
+      return mm ? { ppm: s.short / mm, label: s.short <= PHONE_MAX_CSS ? 'iPhone' : 'iPad' } : null;
+    }
+
+    function findAndroid(model) {
+      var m = String(model == null ? '' : model).trim().toLowerCase();
+      if (!m) return null;
+      for (var i = 0; i < ANDROID.length; i++) {
+        for (var j = 4; j < ANDROID[i].length; j++) {
+          var code = ANDROID[i][j].toLowerCase();
+          if (m === code || (code.indexOf('sm-') === 0 && m.indexOf(code) === 0)) return ANDROID[i];
+        }
+      }
+      return null;
+    }
+
+    function android(model, scr) {
+      var row = findAndroid(model);
+      var s = sides(scr);
+      if (!row || !s) return null;
+      var shape = row[3] / row[2];
+      if (Math.abs(s.long / s.short / shape - 1) > SHAPE_TOL) return null;
+      return { ppm: s.short / shortMm(row[1], row[2], row[3]), label: row[0] };
+    }
+
+    function modelFromUA(ua) {
+      var start = ua.indexOf('Android');
+      if (start === -1) return '';
+      var close = ua.indexOf(') AppleWebKit', start);
+      if (close === -1) close = ua.indexOf(')', start);
+      if (close === -1) return '';
+      var parts = ua.slice(start, close).split(';');
+      if (parts.length < 2) return '';
+      var last = parts[parts.length - 1].trim();
+      var b = last.indexOf(' Build/');
+      if (b !== -1) last = last.slice(0, b).trim();
+      return last;
+    }
+
+    function guess(scr, touchPoints) {
+      var s = sides(scr);
+      if (s && s.short <= PHONE_MAX_CSS && touchPoints > 0) return s.short / PHONE_GUESS_MM;
+      return 96 / INCH;
+    }
+
+    return { ANDROID: ANDROID, APPLE_MM: APPLE_MM, apple: apple, android: android, findAndroid: findAndroid, shortMm: shortMm, modelFromUA: modelFromUA, guess: guess };
+  }
 
   var DIAGONALS = [11.6, 13.3, 14, 15.6, 16, 21.5, 24, 27, 32];
+  var PHONE_DIAGONALS = [4, 4.7, 5, 5.4, 5.8, 6.1, 6.5, 6.7];
 
   function isAppleMobile() {
     var ua = navigator.userAgent || '';
@@ -902,56 +1160,15 @@ html.rl-ov-on .app-bar { display: none !important; }
     return plat.indexOf('Mac') !== -1 && (navigator.maxTouchPoints || 0) > 1;
   }
 
+  var SK = screenKit();
+
   function detectApple() {
-    if (!isAppleMobile() || !window.screen) return null;
-    var dpr = Math.round(window.devicePixelRatio || 1);
-    var a = Math.round(window.screen.width || 0);
-    var b = Math.round(window.screen.height || 0);
-    if (!a || !b || !dpr) return null;
-    var w = Math.min(a, b);
-    var h = Math.max(a, b);
-    var phone = w <= 500;
-    var ppi = APPLE_PPI[w + 'x' + h + 'x' + dpr];
-    if (!ppi) {
-      if (phone) ppi = dpr === 3 ? 460 : (dpr === 2 ? 326 : 0);
-      else ppi = 264;
-    }
-    if (!ppi) return null;
-    return { ppm: ppi / dpr / 25.4, label: phone ? 'iPhone' : 'iPad' };
-  }
-
-  function androidModelFromUA(ua) {
-    var start = ua.indexOf('Android');
-    if (start === -1) return '';
-    var close = ua.indexOf(')', start);
-    if (close === -1) return '';
-    var parts = ua.slice(start, close).split(';');
-    if (parts.length < 2) return '';
-    var last = parts[parts.length - 1].trim();
-    var b = last.indexOf(' Build/');
-    if (b !== -1) last = last.slice(0, b).trim();
-    return last;
-  }
-
-  function androidPpi(model) {
-    if (!model) return 0;
-    var m = String(model).trim();
-    if (Object.prototype.hasOwnProperty.call(ANDROID_PPI, m)) return ANDROID_PPI[m];
-    var lower = m.toLowerCase();
-    for (var key in ANDROID_PPI) {
-      if (!Object.prototype.hasOwnProperty.call(ANDROID_PPI, key)) continue;
-      var k = key.toLowerCase();
-      if (lower === k) return ANDROID_PPI[key];
-      if (k.indexOf('sm-') === 0 && lower.indexOf(k) === 0) return ANDROID_PPI[key];
-    }
-    return 0;
+    return isAppleMobile() && window.screen ? SK.apple(window.screen, window.devicePixelRatio) : null;
   }
 
   function applyAndroidModel(model) {
-    var ppi = androidPpi(model);
-    var dpr = window.devicePixelRatio || 0;
-    if (!ppi || !dpr) return;
-    detected = { ppm: ppi / dpr / 25.4, label: String(model).trim() };
+    detected = window.screen ? SK.android(model, window.screen) : null;
+    if (!detected) return;
     resolve();
     renderStatus();
     if (isOpen()) renderAll();
@@ -964,28 +1181,47 @@ html.rl-ov-on .app-bar { display: none !important; }
     if (uad && typeof uad.getHighEntropyValues === 'function') {
       try {
         uad.getHighEntropyValues(['model']).then(function (v) {
-          applyAndroidModel((v && v.model) || androidModelFromUA(ua));
+          applyAndroidModel((v && v.model) || SK.modelFromUA(ua));
         }, function () {
-          applyAndroidModel(androidModelFromUA(ua));
+          applyAndroidModel(SK.modelFromUA(ua));
         });
         return;
       } catch (e) {}
     }
-    applyAndroidModel(androidModelFromUA(ua));
+    applyAndroidModel(SK.modelFromUA(ua));
   }
 
-  function zoomActive() {
+  function hasTouch() {
+    return (navigator.maxTouchPoints || 0) > 0;
+  }
+
+  function isPhone() {
+    var scr = window.screen || {};
+    return hasTouch() && Math.min(scr.width || 0, scr.height || 0) <= 500;
+  }
+
+  function zoomKind() {
     try {
       var vv = window.visualViewport;
-      if (vv && typeof vv.scale === 'number' && (vv.scale < 0.99 || vv.scale > 1.01)) return true;
+      if (vv && typeof vv.scale === 'number' && (vv.scale < 0.99 || vv.scale > 1.01)) return 'pinch';
     } catch (e) {}
     try {
       if (window.outerWidth > 0 && window.innerWidth > 0) {
         var pct = Math.round(window.outerWidth / window.innerWidth * 100);
-        if (pct < 98 || pct > 102) return true;
+        if (pct < 98 || pct > 102) return 'page';
       }
     } catch (e) {}
-    return false;
+    return '';
+  }
+
+  function zoomBlocks() {
+    return state.zoom === 'pinch' || (state.zoom === 'page' && isPhone());
+  }
+
+  function zoomText() {
+    if (state.zoom === 'pinch' && hasTouch()) return COPY.zoomPinch;
+    if (state.zoom === 'page' && isPhone()) return COPY.zoomMenu;
+    return COPY.zoomWarn;
   }
 
   function diagonalPpm(inches) {
@@ -1027,6 +1263,7 @@ html.rl-ov-on .app-bar { display: none !important; }
 
   function resolve() {
     state.dpr = window.devicePixelRatio || 1;
+    state.zoom = zoomKind();
     var srcDpr = null;
     if (stored && (stored.source === 'card' || stored.source === 'known')) {
       state.ppm = stored.ppm;
@@ -1043,12 +1280,11 @@ html.rl-ov-on .app-bar { display: none !important; }
       state.label = '';
       srcDpr = stored.dpr;
     } else {
-      state.ppm = CSS_PPM;
+      state.ppm = SK.guess(window.screen, navigator.maxTouchPoints || 0);
       state.source = 'estimate';
       state.label = '';
     }
     state.stale = !!(typeof srcDpr === 'number' && Math.abs(srcDpr - state.dpr) > 0.01);
-    state.zoomed = zoomActive();
   }
 
   function loadState() {
@@ -1173,6 +1409,18 @@ html.rl-ov-on .app-bar { display: none !important; }
     lineB.setAttribute('aria-valuetext', main);
   }
 
+  function renderLead(cardFirst) {
+    var main = cardFirst ? pageCalBtn : openBtn;
+    var other = cardFirst ? openBtn : pageCalBtn;
+    leadEl.hidden = !cardFirst;
+    if (controlsEl.firstElementChild !== main) controlsEl.insertBefore(main, controlsEl.firstElementChild);
+    main.classList.add('m-btn--primary');
+    main.classList.remove('m-btn--ghost');
+    other.classList.add('m-btn--ghost');
+    other.classList.remove('m-btn--primary');
+    pageCalBtn.textContent = cardFirst ? COPY.btnCalCard : COPY.btnCal;
+  }
+
   function renderStatus() {
     var label = COPY.stateUncal;
     var tone = 'uncal';
@@ -1181,6 +1429,7 @@ html.rl-ov-on .app-bar { display: none !important; }
     else if (state.source === 'detected') { label = COPY.stateDetected.replace('{device}', state.label); tone = 'detected'; srcName = COPY.srcDetected; }
     else if (state.source === 'diagonal') { label = COPY.stateDiagonal; tone = 'diagonal'; srcName = COPY.srcDiagonal; }
     if (state.stale) { label = COPY.stateStale; tone = 'stale'; }
+    if (zoomBlocks()) { label = COPY.stateZoomed; tone = 'zoom'; }
     chipEl.textContent = label;
     chipEl.dataset.state = tone;
     nerdEl.textContent = COPY.nerdLine
@@ -1190,12 +1439,20 @@ html.rl-ov-on .app-bar { display: none !important; }
       .replace('{dpr}', num(state.dpr, 2));
     staleEl.hidden = !state.stale;
     clearBtn.hidden = !stored;
-    var isDetected = state.source === 'detected' && !state.stale;
-    warnEl.hidden = state.source !== 'estimate';
+    var isDetected = state.source === 'detected' && !state.stale && !zoomBlocks();
+    warnEl.hidden = state.source !== 'estimate' || !!state.zoom;
+    renderLead((state.source === 'estimate' || state.stale) && !state.zoom);
     pageDetectedEl.hidden = !isDetected;
     ovDetectedEl.hidden = !isDetected;
-    pageZoomEl.hidden = !state.zoomed;
-    ovZoomEl.hidden = !state.zoomed;
+    var zoomNote = state.zoom ? zoomText() : '';
+    pageZoomEl.hidden = !zoomNote;
+    ovZoomEl.hidden = !zoomNote;
+    if (zoomNote) {
+      pageZoomEl.textContent = zoomNote;
+      ovZoomEl.textContent = zoomNote;
+    }
+    ov.classList.toggle('is-zoomed', state.zoom === 'pinch');
+    renderApply();
     modeDiagBtn.hidden = !!detected;
     modeDiagBtn.disabled = !!detected;
   }
@@ -1211,13 +1468,14 @@ html.rl-ov-on .app-bar { display: none !important; }
 
   function buildDiagChips() {
     if (diagChips.firstChild) return;
-    for (var i = 0; i < DIAGONALS.length; i++) {
+    var sizes = isPhone() ? PHONE_DIAGONALS : DIAGONALS;
+    for (var i = 0; i < sizes.length; i++) {
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'rl-ov__chip-btn';
-      b.setAttribute('data-diag', String(DIAGONALS[i]));
+      b.setAttribute('data-diag', String(sizes[i]));
       b.setAttribute('aria-pressed', 'false');
-      b.textContent = numFlex(DIAGONALS[i]);
+      b.textContent = numFlex(sizes[i]);
       diagChips.appendChild(b);
     }
     diagChips.addEventListener('click', function (e) {
@@ -1249,15 +1507,38 @@ html.rl-ov-on .app-bar { display: none !important; }
   }
 
   function cardMaxLong() {
-    var w = Math.max(CARD_MIN_PX, (ov.clientWidth || 360) - 24);
-    var h = (ov.clientHeight || 640) - 110;
-    var byWidth = w * (CARD_LONG_MM / CARD_SHORT_MM);
-    return Math.max(CARD_MIN_PX + 40, Math.min(CARD_CAP_PX, Math.min(byWidth, h)));
+    var w = Math.max(CARD_MIN_PX, (ov.clientWidth || 360) - CARD_GAP_PX);
+    return Math.max(CARD_MIN_PX + 40, Math.min(CARD_CAP_PX, Math.floor(w * (CARD_LONG_MM / CARD_SHORT_MM))));
+  }
+
+  function cardIsFull() {
+    return cardLong >= cardMaxLong() && cardMaxLong() < CARD_CAP_PX;
+  }
+
+  function isSideways() {
+    return isPhone() && ov.clientWidth > ov.clientHeight;
+  }
+
+  function renderWide() {
+    var sideways = isSideways();
+    wideEl.hidden = !sideways && !cardIsFull();
+    if (wideEl.hidden) return;
+    var text = sideways ? COPY.cardSideways : COPY.cardWide;
+    if (wideText.textContent !== text) wideText.textContent = text;
+    wideEl.querySelector('[data-way="diagonal"]').hidden = modeDiagBtn.hidden;
   }
 
   function setCardLong(px) {
     cardLong = Math.min(cardMaxLong(), Math.max(CARD_MIN_PX, Math.round(px)));
     renderCard();
+  }
+
+  function moveCard(px) {
+    var before = cardLong;
+    setCardLong(px);
+    if (cardLong !== before) cardMoved = true;
+    showError(false);
+    renderApply();
   }
 
   function renderCard() {
@@ -1266,6 +1547,7 @@ html.rl-ov-on .app-bar { display: none !important; }
     cardEl.style.height = Math.round(cardLong) + 'px';
     cardGrip.setAttribute('aria-valuenow', String(Math.round(cardLong)));
     cardGrip.setAttribute('aria-valuemax', String(Math.round(cardMaxLong())));
+    renderWide();
     var previewPpm = cardLong / CARD_LONG_MM;
     cardSizeEl.textContent = COPY.cardSize
       .replace('{w}', String(shortPx))
@@ -1275,6 +1557,15 @@ html.rl-ov-on .app-bar { display: none !important; }
 
   function renderKnown() {
     gapEl.textContent = COPY.knownGap.replace('{n}', String(Math.round(measuredPx())));
+  }
+
+  function renderApply() {
+    var todo = '';
+    if (zoomBlocks()) todo = COPY.zoomFirst + ' ' + zoomText();
+    else if (calMode === 'card' && !cardMoved && !isSideways()) todo = COPY.moveFirst;
+    applyBtn.disabled = !!todo || (calMode === 'card' && (!cardMoved || cardIsFull()));
+    if (todoEl.textContent !== todo) todoEl.textContent = todo;
+    todoEl.hidden = !todo;
   }
 
   function showError(show) {
@@ -1440,20 +1731,19 @@ html.rl-ov-on .app-bar { display: none !important; }
 
   var gripActive = false;
   var gripPid = null;
-  var gripStartY = 0;
+  var gripStartX = 0;
   var gripStartLong = 0;
   cardGrip.addEventListener('pointerdown', function (e) {
     gripActive = true;
     gripPid = e.pointerId;
-    gripStartY = e.clientY;
+    gripStartX = e.clientX;
     gripStartLong = cardLong;
     cardGrip.classList.add('is-dragging');
     try { cardGrip.setPointerCapture(e.pointerId); } catch (err) {}
   });
   cardGrip.addEventListener('pointermove', function (e) {
     if (!gripActive || e.pointerId !== gripPid) return;
-    setCardLong(gripStartLong + (e.clientY - gripStartY));
-    showError(false);
+    moveCard(gripStartLong + (e.clientX - gripStartX) * (CARD_LONG_MM / CARD_SHORT_MM));
   });
   function gripDone(e) {
     if (!gripActive || (e && e.pointerId !== gripPid)) return;
@@ -1465,8 +1755,8 @@ html.rl-ov-on .app-bar { display: none !important; }
   cardGrip.addEventListener('pointercancel', gripDone);
   cardGrip.addEventListener('keydown', function (e) {
     var step = e.shiftKey ? 10 : 1;
-    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { setCardLong(cardLong - step); e.preventDefault(); }
-    else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { setCardLong(cardLong + step); e.preventDefault(); }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { moveCard(cardLong - step); e.preventDefault(); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { moveCard(cardLong + step); e.preventDefault(); }
   });
 
   var stepBtns = calPanel.querySelectorAll('.rl-ov__step');
@@ -1476,8 +1766,7 @@ html.rl-ov-on .app-bar { display: none !important; }
       var tpl = delta < 0 ? COPY.cardNarrower : COPY.cardWider;
       btn.setAttribute('aria-label', tpl.replace('{n}', String(Math.abs(delta))));
       btn.addEventListener('click', function () {
-        setCardLong(cardLong + delta);
-        showError(false);
+        moveCard(cardLong + delta);
       });
     })(stepBtns[s]);
   }
@@ -1494,18 +1783,34 @@ html.rl-ov-on .app-bar { display: none !important; }
     if (calMode === 'known') renderKnown();
     else if (calMode === 'diagonal') renderDiag();
     else renderCard();
+    renderApply();
   }
 
   var modesCtl = window.MentriaUI && window.MentriaUI.segmented
     ? window.MentriaUI.segmented(modesSeg, setCalMode)
     : null;
 
+  calPanel.addEventListener('scroll', function () {
+    calPanel.classList.toggle('is-scrolled', calPanel.scrollTop > 4);
+  }, { passive: true });
+
+  wideEl.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('[data-way]') : null;
+    if (!btn) return;
+    var way = btn.getAttribute('data-way');
+    setCalMode(way);
+    if (modesCtl) modesCtl.set(way);
+  });
+
   function openCal(open) {
     calPanel.hidden = !open;
     if (!open) return;
     calPanel.classList.toggle('is-full', calMode === 'card');
+    calPanel.scrollTop = 0;
     buildDiagChips();
+    cardMoved = false;
     setCardLong(state.ppm * CARD_LONG_MM);
+    renderApply();
     knownInput.value = '';
     diagInput.value = stored && stored.source === 'diagonal' && stored.value ? String(stored.value) : '';
     showError(false);
@@ -1571,6 +1876,9 @@ html.rl-ov-on .app-bar { display: none !important; }
   });
 
   applyBtn.addEventListener('click', function () {
+    resolve();
+    renderApply();
+    if (applyBtn.disabled) return;
     var ppm;
     var value = null;
     if (calMode === 'known') {

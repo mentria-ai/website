@@ -1,0 +1,16 @@
+---
+layout: base.njk
+pagination:
+  data: locales
+  size: 1
+  alias: locale
+permalink: "{{ locale.pathPrefix }}/tools/four-in-a-row/index.html"
+eleventyComputed:
+  lang: "{{ locale.code }}"
+  title: "{{ 'tools.four-in-a-row.title' | t }}"
+  description: "{{ 'tools.four-in-a-row.lede' | t }}"
+  seoDescription: "{{ 'tools.four-in-a-row.seo_description' | t }}"
+  seoTitle: "{{ 'tools.four-in-a-row.seo_title' | t }}"
+localeReload: true
+---
+{% include "classics.njk" %}

@@ -66,8 +66,11 @@ relatedInFrame: true
       </div>
     </div>
 
+    <p class="db__stopped" id="db-stopped" role="status" hidden>{{ "tool.decibel-meter.stopped_note" | t }}</p>
+
     <div class="db__controls">
       <button type="button" class="m-btn m-btn--primary m-btn--pill" id="db-stop">{{ "tool.decibel-meter.btn_stop" | t }}</button>
+      <button type="button" class="m-btn m-btn--primary m-btn--pill" id="db-again" hidden>{{ "tool.decibel-meter.btn_start" | t }}</button>
       <button type="button" class="m-btn m-btn--ghost m-btn--pill" id="db-reset">{{ "tool.decibel-meter.btn_reset_stats" | t }}</button>
     </div>
 
@@ -160,6 +163,10 @@ relatedInFrame: true
   var OFFSET_MIN = 70;
   var OFFSET_MAX = 110;
   var OFFSET_DEFAULT = 90;
+  var WARM_MS = 300;
+  var QUIET_MS = 300;
+  var TAIL = 128;
+  var RESULT_KEY = 'mentria.decibel_result';
 
   function $(id) { return document.getElementById(id); }
 
@@ -173,6 +180,8 @@ relatedInFrame: true
   var retryBtn = $('db-retry');
   var stopBtn = $('db-stop');
   var resetBtn = $('db-reset');
+  var againBtn = $('db-again');
+  var stoppedEl = $('db-stopped');
   var valueEl = $('db-value');
   var levelEl = $('db-level');
   var slowEl = $('db-slow');
@@ -224,6 +233,9 @@ relatedInFrame: true
   var peakDbfs = null;
   var peakAt = 0;
   var lastFrameAt = 0;
+  var heardAt = 0;
+  var quietAt = 0;
+  var muted = false;
   var lastSrAt = 0;
   var currentRefRow = null;
   var currentLevel = '';
@@ -280,6 +292,73 @@ relatedInFrame: true
     peakDbfs = fastDbfs;
     peakAt = lastFrameAt;
     renderStats();
+    keepResult();
+    if (running) return;
+    var follow = hasFocus([resetBtn]);
+    showPanel('start');
+    if (follow) startBtn.focus({ preventScroll: true });
+  }
+
+  function keepResult() {
+    try {
+      if (!statFrames) sessionStorage.removeItem(RESULT_KEY);
+      else sessionStorage.setItem(RESULT_KEY, JSON.stringify([statMinDbfs, statPeakDbfs, statPowerSum, statFrames]));
+    } catch (_) {}
+  }
+
+  function restoreResult() {
+    var r = null;
+    try { r = JSON.parse(sessionStorage.getItem(RESULT_KEY) || 'null'); } catch (_) {}
+    if (!Array.isArray(r) || r.length !== 4 || !r.every(function (v) { return typeof v === 'number' && isFinite(v); }) || !(r[3] > 0)) return false;
+    statMinDbfs = r[0];
+    statPeakDbfs = r[1];
+    statPowerSum = r[2];
+    statFrames = r[3];
+    return true;
+  }
+
+  function clearLive() {
+    setText(valueEl, '—');
+    setText(slowEl, '—');
+    levelEl.textContent = '';
+    readoutEl.setAttribute('data-level', 'calm');
+    fillEl.style.clipPath = 'inset(100% 0 0 0)';
+    peakEl.style.bottom = '0%';
+    lastFill = '';
+    lastPeak = '';
+    currentLevel = '';
+  }
+
+  function resetSignal() {
+    fastDbfs = null;
+    fastPower = null;
+    slowTimes = [];
+    slowPowers = [];
+    peakDbfs = null;
+    peakAt = 0;
+    lastFrameAt = 0;
+    heardAt = 0;
+  }
+
+  function noSignal() {
+    if (muted) return true;
+    for (var i = buf.length - TAIL; i < buf.length; i++) if (buf[i] !== 0) return false;
+    return true;
+  }
+
+  function hasFocus(btns) {
+    return btns.indexOf(document.activeElement) >= 0;
+  }
+
+  function showStopped() {
+    var follow = hasFocus([stopBtn]);
+    stopBtn.hidden = true;
+    againBtn.hidden = false;
+    stoppedEl.hidden = false;
+    clearLive();
+    renderStats();
+    showPanel('live');
+    if (follow) againBtn.focus({ preventScroll: true });
   }
 
   function renderStats() {
@@ -347,13 +426,24 @@ relatedInFrame: true
     rafId = requestAnimationFrame(frame);
 
     analyser.getFloatTimeDomainData(buf);
+    if (noSignal()) {
+      if (!quietAt) quietAt = now;
+      if (now - quietAt < QUIET_MS) return;
+      resetSignal();
+      clearLive();
+      clearRefHighlight();
+      return;
+    }
+    quietAt = 0;
     var sum = 0;
     for (var i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
     var power = sum / buf.length;
     var dt = lastFrameAt ? (now - lastFrameAt) / 1000 : 0;
     lastFrameAt = now;
     var alpha = dt > 0 ? 1 - Math.exp(-dt / FAST_TAU_S) : 1;
-    fastPower = fastPower === null ? power : fastPower + (power - fastPower) * alpha;
+    if (!heardAt) heardAt = now;
+    var warm = now - heardAt >= WARM_MS;
+    fastPower = fastPower === null || !warm ? power : fastPower + (power - fastPower) * alpha;
     fastDbfs = powerToDbfs(fastPower);
 
     slowTimes.push(now);
@@ -366,10 +456,12 @@ relatedInFrame: true
     for (var j = 0; j < slowPowers.length; j++) slowSum += slowPowers[j];
     var slowDbfs = powerToDbfs(slowSum / slowPowers.length);
 
-    statPowerSum += power;
-    statFrames += 1;
-    if (statMinDbfs === null || fastDbfs < statMinDbfs) statMinDbfs = fastDbfs;
-    if (statPeakDbfs === null || fastDbfs > statPeakDbfs) statPeakDbfs = fastDbfs;
+    if (warm) {
+      statPowerSum += power;
+      statFrames += 1;
+      if (statMinDbfs === null || fastDbfs < statMinDbfs) statMinDbfs = fastDbfs;
+      if (statPeakDbfs === null || fastDbfs > statPeakDbfs) statPeakDbfs = fastDbfs;
+    }
 
     if (peakDbfs === null || fastDbfs >= peakDbfs) {
       peakDbfs = fastDbfs;
@@ -447,7 +539,18 @@ relatedInFrame: true
     }
     syncWakeLock();
     clearRefHighlight();
-    showPanel('start');
+    keepResult();
+    if (statFrames) showStopped();
+    else showPanel('start');
+  }
+
+  function watchTrack(track) {
+    muted = !!(track && track.muted);
+    if (!track || !track.addEventListener) return;
+    var mine = function () { return running && stream && stream.getAudioTracks()[0] === track; };
+    track.addEventListener('ended', function () { if (mine()) stop(); });
+    track.addEventListener('mute', function () { if (mine()) muted = true; });
+    track.addEventListener('unmute', function () { if (mine()) muted = false; });
   }
 
   function startSession() {
@@ -457,13 +560,16 @@ relatedInFrame: true
     if (!Ctx) { showPanel('unsupported'); return; }
 
     setStartError('');
+    var follow = hasFocus([startBtn, againBtn]);
     startBtn.disabled = true;
+    againBtn.disabled = true;
 
     var ctx;
     try {
       ctx = new Ctx();
     } catch (_) {
       startBtn.disabled = false;
+      againBtn.disabled = false;
       showPanel('unsupported');
       return;
     }
@@ -486,30 +592,28 @@ relatedInFrame: true
       micSource = ctx.createMediaStreamSource(mediaStream);
       micSource.connect(analyser);
 
-      fastDbfs = null;
-      fastPower = null;
-      slowTimes = [];
-      slowPowers = [];
-      statMinDbfs = null;
-      statPeakDbfs = null;
-      statPowerSum = 0;
-      statFrames = 0;
-      peakDbfs = null;
-      peakAt = 0;
-      lastFrameAt = 0;
+      resetSignal();
+      clearLive();
+      quietAt = 0;
       lastSrAt = 0;
       lastTextAt = 0;
-      currentLevel = '';
       renderStats();
+      watchTrack(mediaStream.getAudioTracks()[0]);
 
       acquired = null;
       running = true;
       startBtn.disabled = false;
+      againBtn.disabled = false;
+      stopBtn.hidden = false;
+      againBtn.hidden = true;
+      stoppedEl.hidden = true;
       showPanel('live');
+      if (follow) stopBtn.focus({ preventScroll: true });
       syncWakeLock();
       rafId = requestAnimationFrame(frame);
     }).catch(function (err) {
       startBtn.disabled = false;
+      againBtn.disabled = false;
       if (acquired) {
         var tracks = acquired.getTracks();
         for (var i = 0; i < tracks.length; i++) {
@@ -540,6 +644,7 @@ relatedInFrame: true
   }
 
   startBtn.addEventListener('click', startSession);
+  againBtn.addEventListener('click', startSession);
   stopBtn.addEventListener('click', stop);
   resetBtn.addEventListener('click', resetStats);
   retryBtn.addEventListener('click', function () {
@@ -567,6 +672,7 @@ relatedInFrame: true
 
   if (!window.isSecureContext) showPanel('insecure');
   else if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) showPanel('unsupported');
+  else if (restoreResult()) showStopped();
   else showPanel('start');
 })();
 </script>
@@ -749,6 +855,15 @@ relatedInFrame: true
   font-variant-numeric: tabular-nums;
 }
 
+.db__controls button[hidden] { display: none; }
+.db__stopped {
+  margin: 0;
+  text-align: center;
+  font-size: var(--text-xs);
+  line-height: 1.55;
+  color: var(--term-muted);
+}
+.db__stopped[hidden] { display: none; }
 .db__controls {
   display: flex;
   gap: var(--space-3);

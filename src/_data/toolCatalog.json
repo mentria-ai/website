@@ -103,7 +103,7 @@
   {
     "slug": "password-generator",
     "title": "Password Generator",
-    "summary": "Password generator online with no app to install — strong random passwords from 8 to 128 characters with every chosen character set guaranteed and an optional no-look-alikes mode, or passphrases from the EFF short wordlist, with an honest entropy readout. Made on-device with the Web Crypto API; passwords are never stored or sent.",
+    "summary": "Password generator online with no app to install — strong random passwords from 8 to 128 characters with every chosen character set guaranteed and an optional no-look-alikes mode, or passphrases from the EFF short wordlist, with an honest entropy readout. Made on-device with the Web Crypto API; passwords aren't saved or uploaded.",
     "category": "Security",
     "group": "Everyday",
     "added": "2026-09-24"
@@ -133,7 +133,7 @@
   {
     "slug": "annotate-image",
     "title": "Annotate Image",
-    "summary": "Upload an image, get an instant on-device AI description, alt-text, transcription, or tags — tested one-tap prompts, and the image stays on your device. Open images straight from your file manager.",
+    "summary": "Upload an image and get an on-device AI description, alt text, the text it shows, or tags in one tap. The image stays on your device. Open images straight from your file manager.",
     "category": "AI",
     "group": "AI",
     "offline": "model"
@@ -182,7 +182,7 @@
   {
     "slug": "radio", "starter": false,
     "title": "Infinite Radio",
-    "summary": "AI-generated epic cinematic music streaming infinitely. Learns your taste on your device.",
+    "summary": "Free music from independent artists, playing without end, with a few AI-made tracks from Mentria. Learns your taste on your device.",
     "category": "AI",
     "group": "AI",
     "offline": "network"
@@ -258,11 +258,62 @@
     "group": "Games"
   },
   {
+    "slug": "checkers",
+    "title": "Checkers",
+    "summary": "Checkers against the computer at four levels, or two players on one device. Classic or international rules, forced captures, hints, undo and a saved game. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "related": [
+      "reversi",
+      "four-in-a-row",
+      "chess",
+      "ludo"
+    ]
+  },
+  {
+    "slug": "reversi",
+    "title": "Reversi",
+    "summary": "Trap a line of discs and flip them to your color. Four computer levels or two players on one device, with legal moves marked, hints, undo and a saved game. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "related": [
+      "checkers",
+      "four-in-a-row",
+      "chess",
+      "ludo"
+    ]
+  },
+  {
+    "slug": "four-in-a-row",
+    "title": "Four in a Row",
+    "summary": "Drop discs and line up four before the other side does. Four computer levels or two players on one device, with hints, undo and a saved game. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "related": [
+      "reversi",
+      "checkers",
+      "chess",
+      "ludo"
+    ]
+  },
+  {
     "slug": "ludo",
     "title": "Ludo",
     "summary": "The classic race game for 2 to 4 players: roll a six, capture, and bring your pawns home. Play bots or pass and play, a full game or a quick one, saved as you go. Plays offline.",
     "category": "Game",
     "group": "Games"
+  },
+  {
+    "slug": "mahjong",
+    "title": "Mahjong Solitaire",
+    "summary": "Match pairs of open tiles and clear the stack. Four layouts, every deal can be cleared, two tile styles, hints, undo and best times. Touch, mouse, keyboard and controller. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "related": ["sudoku", "minesweeper", "chess", "ludo"],
+    "added": "2026-12-25"
   },
   {
     "slug": "chess",
@@ -272,9 +323,51 @@
     "group": "Games"
   },
   {
+    "slug": "solitaire",
+    "title": "Solitaire",
+    "summary": "Classic Klondike with one or three cards at a time. New deals can always be won, hints follow a winning path, undo is unlimited and your game is saved. Touch, mouse, keyboard and controller. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "related": [
+      "spider-solitaire",
+      "freecell",
+      "minesweeper",
+      "sudoku"
+    ]
+  },
+  {
+    "slug": "spider-solitaire",
+    "title": "Spider Solitaire",
+    "summary": "Spider with one, two or four suits: build runs from king to ace across ten columns. Unlimited undo, hints that look ahead, a four-colour setting and saved games. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "related": [
+      "solitaire",
+      "freecell",
+      "minesweeper",
+      "sudoku"
+    ]
+  },
+  {
+    "slug": "freecell",
+    "title": "FreeCell",
+    "summary": "FreeCell with the classic numbered deals: every card face up, four free cells, unlimited undo, hints and auto-move. Open any deal by its number. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "related": [
+      "solitaire",
+      "spider-solitaire",
+      "minesweeper",
+      "sudoku"
+    ]
+  },
+  {
     "slug": "phosphor",
     "title": "PHOSPHOR",
-    "summary": "Combat time trials in the browser — sprint, slide, mantle and a full-auto carbine across five dusk-lit courses. Medals, ghost racing, offline play.",
+    "summary": "Combat time trials in the browser — sprint, slide, mantle and a full-auto carbine across five courses, each with its own light and weather. Medals, ghost racing, offline play.",
     "category": "Game",
     "group": "Games",
     "added": "2026-07-31"
@@ -356,7 +449,7 @@
   {
     "slug": "speedometer",
     "title": "GPS Speedometer",
-    "summary": "GPS speedometer online without an app — live speed in km/h, mph or knots on a big auto-ranging dial, plus trip distance, moving time, average and top speed. Reads your device GPS in the browser; the position never leaves the device.",
+    "summary": "GPS speedometer online without an app — live speed in km/h, mph or knots on a big auto-ranging dial, plus trip distance, moving time, average and top speed. Reads your device GPS in the browser; your position isn't uploaded.",
     "category": "Utility",
     "group": "Everyday",
     "added": "2026-07-28",
@@ -382,7 +475,7 @@
   {
     "slug": "gallery",
     "title": "Gallery",
-    "summary": "Photo gallery and image viewer that runs in your browser: open a folder or pick photos and videos, browse them by the month they were taken, zoom, play videos, run a slideshow and see camera details. A private local gallery that never uploads your files.",
+    "summary": "Photo gallery and image viewer that runs in your browser: open a folder or pick photos and videos, browse them by the month they were taken, zoom, play videos, run a slideshow and see camera details. A private local gallery: your files aren't uploaded.",
     "category": "Media",
     "group": "Everyday",
     "added": "2026-10-01"
@@ -390,7 +483,7 @@
   {
     "slug": "video-player",
     "title": "Video Player",
-    "summary": "Play videos from your phone or computer in the browser: open files or a whole folder, resume where you stopped, change speed from 0.25× to 3×, load .srt or .vtt subtitles, and use picture-in-picture. A free local video player that never uploads your files.",
+    "summary": "Play videos from your phone or computer in the browser: open files or a whole folder, resume where you stopped, change speed from 0.25× to 3×, load .srt or .vtt subtitles, and use picture-in-picture. A free local video player: your files aren't uploaded.",
     "category": "Media",
     "group": "Everyday",
     "added": "2026-10-01"
@@ -398,7 +491,7 @@
   {
     "slug": "music-player",
     "title": "Music Player",
-    "summary": "Music player for your own files in the browser: open songs or a folder, browse songs, albums and artists from their tags with cover art, then shuffle, repeat, queue and build playlists with M3U export. Lock-screen controls and a sleep timer included. A private local music player that never uploads your files.",
+    "summary": "Music player for your own files in the browser: open songs or a folder, browse songs, albums and artists from their tags with cover art, then shuffle, repeat, queue and build playlists with M3U export. Lock-screen controls and a sleep timer included. A private local music player: your files aren't uploaded.",
     "category": "Media",
     "group": "Everyday",
     "added": "2026-10-01"

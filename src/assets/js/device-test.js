@@ -77,6 +77,14 @@
       parts.forEach((el) => { el.hidden = !el.dataset.on.split(' ').includes(next); });
     }
 
+    function stopAt(next) {
+      const had = document.activeElement;
+      const ours = had === document.body || root.contains(had);
+      show(next);
+      const panel = parts.find((el) => el.classList.contains('dt-panel') && el.dataset.on === next);
+      if (panel && ours && (had === document.body || !had.getClientRects().length)) panel.focus({ preventScroll: true });
+    }
+
     function verdict(v) {
       const text = v ? sentences(v) : '';
       verdictEl.hidden = !v;
@@ -164,7 +172,7 @@
     global.addEventListener('pagehide', () => stop('left'));
     tick();
 
-    return { root, T, lang, calm, show, verdict, rows, forget, awake, say, word, upper, reportText, fixed: (v) => fixed.format(v), get state() { return state; } };
+    return { root, T, lang, calm, show, stopAt, verdict, rows, forget, awake, say, word, upper, reportText, fixed: (v) => fixed.format(v), get state() { return state; } };
   }
 
   global.DeviceTest = { create };

@@ -3178,6 +3178,7 @@
       "start_body": "Votre navigateur va demander le micro. Ce que vous enregistrez reste dans cet onglet et disparaît quand vous partez.",
       "start": "Commencer",
       "asking": "Votre navigateur demande le micro. Choisissez Autoriser.",
+      "denied_more": "S’il est déjà autorisé ici, vérifiez aussi les réglages de confidentialité du système.",
       "lost_title": "Le micro n’est plus là",
       "lost_body": "Il a été débranché ou éteint. Rebranchez-le ou commencez avec un autre.",
       "changed_title": "Vos appareils ont changé",

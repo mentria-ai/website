@@ -6,39 +6,40 @@
 <div class="dt-panel" data-on="asking" role="status" hidden>
   <p>{{ "tool.mic-test.asking" | t }}</p>
 </div>
-<div class="dt-panel dt-panel--stop" data-on="denied" hidden>
+<div class="dt-panel dt-panel--stop" data-on="denied" role="status" tabindex="-1" hidden>
   <h2>{{ "tool.decibel-meter.denied_title" | t }}</h2>
   <p>{{ "tool.decibel-meter.denied_body" | t }}</p>
+  <p>{{ "tool.mic-test.denied_more" | t }}</p>
   <button type="button" class="dt-btn" data-start>{{ "tool.decibel-meter.btn_retry" | t }}</button>
 </div>
-<div class="dt-panel dt-panel--stop" data-on="none" hidden>
+<div class="dt-panel dt-panel--stop" data-on="none" role="status" tabindex="-1" hidden>
   <h2>{{ "tool.decibel-meter.err_no_mic" | t }}</h2>
   <button type="button" class="dt-btn" data-start>{{ "tool.decibel-meter.btn_retry" | t }}</button>
 </div>
-<div class="dt-panel dt-panel--stop" data-on="busy" hidden>
+<div class="dt-panel dt-panel--stop" data-on="busy" role="status" tabindex="-1" hidden>
   <h2>{{ "tool.mic-test.busy_title" | t }}</h2>
   <p>{{ "tool.mic-test.busy_body" | t }}</p>
   <button type="button" class="dt-btn" data-start>{{ "tool.decibel-meter.btn_retry" | t }}</button>
 </div>
-<div class="dt-panel dt-panel--stop" data-on="unsupported" hidden>
+<div class="dt-panel dt-panel--stop" data-on="unsupported" role="status" tabindex="-1" hidden>
   <h2>{{ "tool.decibel-meter.unsupported_title" | t }}</h2>
   <p>{{ "tool.decibel-meter.unsupported_body" | t }}</p>
 </div>
-<div class="dt-panel dt-panel--stop" data-on="insecure" hidden>
+<div class="dt-panel dt-panel--stop" data-on="insecure" role="status" tabindex="-1" hidden>
   <h2>{{ "tool.decibel-meter.insecure_title" | t }}</h2>
   <p>{{ "tool.decibel-meter.insecure_body" | t }}</p>
 </div>
-<div class="dt-panel dt-panel--stop" data-on="lost" hidden>
+<div class="dt-panel dt-panel--stop" data-on="lost" role="status" tabindex="-1" hidden>
   <h2>{{ "tool.mic-test.lost_title" | t }}</h2>
   <p>{{ "tool.mic-test.lost_body" | t }}</p>
   <button type="button" class="dt-btn" data-start>{{ "tool.mic-test.start" | t }}</button>
 </div>
-<div class="dt-panel" data-on="changed" hidden>
+<div class="dt-panel" data-on="changed" role="status" tabindex="-1" hidden>
   <h2>{{ "tool.mic-test.changed_title" | t }}</h2>
   <p>{{ "tool.mic-test.changed_body" | t }}</p>
   <button type="button" class="dt-btn dt-btn--main" data-start>{{ "tool.mic-test.go_on" | t }}</button>
 </div>
-<div class="dt-panel" data-on="paused" hidden>
+<div class="dt-panel" data-on="paused" role="status" tabindex="-1" hidden>
   <h2>{{ "tool.mic-test.paused_title" | t }}</h2>
   <p>{{ "tool.mic-test.paused_body" | t }}</p>
   <button type="button" class="dt-btn dt-btn--main" data-start>{{ "tool.mic-test.go_on" | t }}</button>

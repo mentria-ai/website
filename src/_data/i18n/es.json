@@ -3178,6 +3178,7 @@
       "start_body": "El navegador te pedirá permiso para usar el micrófono. Lo que grabes se queda en esta pestaña y se borra cuando sales.",
       "start": "Empezar",
       "asking": "El navegador pide permiso para usar el micrófono. Elige Permitir.",
+      "denied_more": "Si aquí ya está permitido, revisa también los ajustes de privacidad del sistema.",
       "lost_title": "El micrófono ya no está",
       "lost_body": "Se ha desconectado o apagado. Conéctalo de nuevo o empieza con otro.",
       "changed_title": "Tus dispositivos han cambiado",

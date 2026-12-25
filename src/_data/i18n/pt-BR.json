@@ -3178,6 +3178,7 @@
       "start_body": "O navegador vai pedir o microfone. O que você gravar fica nesta aba e é apagado quando você sai.",
       "start": "Começar",
       "asking": "O navegador está pedindo o microfone. Escolha Permitir.",
+      "denied_more": "Se já estiver liberado aqui, confira também as configurações de privacidade do sistema.",
       "lost_title": "O microfone sumiu",
       "lost_body": "Ele foi desconectado ou desligado. Conecte de novo ou comece com outro.",
       "changed_title": "Seus aparelhos mudaram",

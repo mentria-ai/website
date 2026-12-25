@@ -3178,6 +3178,7 @@
       "start_body": "Your browser will ask for the microphone. What you record stays in this tab and is dropped when you leave.",
       "start": "Start",
       "asking": "Your browser is asking for the microphone. Choose Allow.",
+      "denied_more": "If it is already allowed here, also check your system's privacy settings.",
       "lost_title": "The microphone is gone",
       "lost_body": "It was unplugged or turned off. Connect it again, or start with another one.",
       "changed_title": "Your devices changed",

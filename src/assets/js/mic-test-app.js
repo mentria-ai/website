@@ -82,6 +82,7 @@
 
   async function open(focus) {
     const mine = ++turn;
+    const held = document.activeElement;
     quit();
     hush();
     note('');
@@ -107,7 +108,7 @@
       if (failed.code === 'closed') return false;
       shell.awake(false);
       shell.verdict(null);
-      shell.show(PANELS[failed.code] || 'busy');
+      shell.stopAt(PANELS[failed.code] || 'busy');
       devices(asked);
       return false;
     }
@@ -124,6 +125,7 @@
     controls();
     devices();
     if (focus) recordEl.focus({ preventScroll: true });
+    else if (held && held !== document.activeElement && held.isConnected) held.focus({ preventScroll: true });
     raf = requestAnimationFrame(frame);
     return true;
   }
@@ -448,7 +450,7 @@
     cancelAnimationFrame(raf);
     shell.awake(false);
     if (!shown || shown.tone === 'open') shell.verdict(null);
-    shell.show(state);
+    shell.stopAt(state);
   }
 
   async function broke(reason, was) {

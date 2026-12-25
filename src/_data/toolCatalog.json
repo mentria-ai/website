@@ -84,8 +84,7 @@
     "summary": "Count characters, words, lines and bytes as you type, with or without spaces. Set a limit and see what's left, or see the text on Japanese manuscript paper.",
     "category": "Productivity",
     "group": "Create",
-    "added": "2026-12-25",
-    "held": true
+    "added": "2026-12-25"
   },
   {
     "slug": "base64-codec",

@@ -1,14 +1,15 @@
 import { b64u, bytesOf, random, sha256, canonical, isId, newId } from './hash.js';
-import { DAY, seatKeys, shared, signer, words, sealTo, openTo, openFrom, linkKeys, tagOf, tableKeys, RECORD_KIND } from './seal.js';
+import { DAY, eventFor, seatKeys, shared, signer, words, sealTo, openTo, openFrom, linkKeys, tagOf, tableKeys, RECORD_KIND } from './seal.js';
 import '../mentria-play.js';
 import { Ledger, cleanStart, cleanName, termsOf, MOVE, entriesOf } from './log.js';
 import { Table } from './table.js';
-import { Line } from './line.js';
+import { Line, blankCopy } from './line.js';
 import { INVITE_DAYS, makeToken, readToken, inviteLink, newSeat, cleanInvite, peek, makeClaim, readClaim, hostMark, hostSure, seatMark, readSeat, inviteEvent, newCode, putCode, hexOf } from './invite.js';
 
 export const NS = 'play';
 export const MOST_OPEN = 20;
 export const MOST_DONE = 20;
+export const MOST_RESULTS = 100;
 const MOST_CLAIMS = 80;
 const root = () => globalThis.MentriaPlay;
 const CORE_EVENTS = ['sync', 'move', 'roll', 'seats', 'link', 'offer', 'say', 'problem'];
@@ -36,7 +37,7 @@ export class Hub extends Events {
 
   get(kind, id) { const v = this.store.get(NS, `${kind}_${id}`); return v && typeof v === 'object' ? v : null; }
   set(kind, id, value) { return this.store.set(NS, `${kind}_${id}`, value); }
-  drop(kind, id) { this.store.remove(NS, `${kind}_${id}`); }
+  drop(kind, id) { this.store.remove(NS, `${kind}_${id}`, { remote: true }); }
   ids() { return this.store.list(NS).filter((k) => /^k_[A-Za-z0-9_-]{22}$/.test(k)).map((k) => k.slice(2)); }
 
   list(game) {
@@ -59,6 +60,7 @@ export class Hub extends Events {
   tidy() {
     const done = this.list().filter((t) => t.over && !this.open.has(t.id)).sort((a, b) => b.at - a.at);
     for (const t of done.slice(MOST_DONE)) { this.drop('k', t.id); this.drop('l', t.id); }
+    for (const r of this.results().slice(MOST_RESULTS)) this.drop('r', r.id);
   }
 
   keep(k, l) {
@@ -165,11 +167,19 @@ export class Hub extends Events {
     return t;
   }
 
-  async blank(k) {
+  async blank(k, l) {
+    const me = this.seatKeysOf(k);
+    const { channel } = this;
+    if (k.claim && !k.sat && !k.lost) {
+      const L = await linkKeys(readToken(k.claim.u).link);
+      const at = channel.secs() + 1;
+      await channel.deliver(eventFor(L.sk, L.s, L.claim, { at, until: at + 60, d: k.claim.d, content: 'x' }));
+    }
+    const secret = k.start && !k.lost && !(l && l.m && (l.m.owed || l.m.given)) ? Hub.tableSecret(k, me, l) : null;
+    if (secret) await blankCopy(channel, await tableKeys(secret.key), me);
     const inv = k.re || (k.role === 'host' && !k.start ? k.inv : null);
     if (!inv) return false;
     const keys = await linkKeys(bytesOf(inv.k, 16));
-    const me = this.seatKeysOf(k);
     for (let at = this.channel.secs() + 1, i = 0; i < 3; at += 60, i++) {
       const r = await this.channel.deliver(await inviteEvent(keys, me, { v: 1, done: [] }, at, Math.max(inv.until, at + 60)));
       if (r.reason !== 'newer') return r.ok;
@@ -182,11 +192,10 @@ export class Hub extends Events {
     if (t) { await t.forget(); return; }
     const k = this.get('k', id);
     const l = this.get('l', id);
-    this.drop('k', id);
-    this.drop('l', id);
+    for (const kind of 'klr') this.drop(kind, id);
     this.tell('tables', { id });
     if (this.alerts && l && l.al) await this.alerts.withdraw(l.al.tag);
-    if (k) await this.blank(k);
+    if (k) await this.blank(k, l);
   }
 
   vanished(id) {
@@ -261,9 +270,13 @@ export class Hub extends Events {
 const lostSeat = (entries, mine) => { const e = entries[entries.length - 1]; return !!e && e.k === 'seat' && Array.isArray(mine) && mine.includes(e.z); };
 
 Hub.tableSecret = (k, me, l) => {
-  if (k.key) return { name: k.key, key: bytesOf(k.key, 32), others: k.start.s.filter((x) => x.s && x.s !== me.s).map((x) => x.s) };
-  const root = new Ledger(k.start, { id: k.start.g, v: k.start.v, oldest: 1, max: k.start.m, seats: [2, 4], options: () => null }).root.h;
   const now = (l && l.now) || k.now || k.start.s;
+  if (k.key) {
+    const at = Math.max(-1, ...Object.keys(k.keys || {}).map(Number));
+    const key = at < 0 ? k.key : k.keys[at];
+    return { name: key, key: bytesOf(key, 32), others: now.filter((x) => x && x.s && x.s !== me.s).map((x) => x.s) };
+  }
+  const root = new Ledger(k.start, { id: k.start.g, v: k.start.v, oldest: 1, max: k.start.m, seats: [2, 4], options: () => null }).root.h;
   const other = now.find((x) => x.s !== me.s);
   const key = other && shared(me.ek, other.e, infoFor(root, now[0], now[1]));
   return key ? { name: `${now[0].s}${now[1].s}`, key, others: [other.s] } : null;
@@ -815,12 +828,13 @@ export class PlayTable extends Events {
 
   async forget() {
     const { k, l, hub } = this;
+    if (this.core && this.holding) this.core.store();
+    const { m } = this.l;
     this.holding = false;
     this.close();
-    hub.drop('k', this.id);
-    hub.drop('l', this.id);
+    for (const kind of 'klr') hub.drop(kind, this.id);
     if (hub.alerts && l.al) hub.alerts.withdraw(l.al.tag);
-    hub.blank(k);
+    hub.blank(k, { ...l, m });
     this.hub.tell('tables', { id: this.id });
   }
 

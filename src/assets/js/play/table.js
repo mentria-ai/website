@@ -214,10 +214,11 @@ export class Table {
   payload() { return this.record(true); }
 
   store(more) {
+    this.owed = this.waitingOn();
     return this.keep({
       v: 1, p: this.record(false), at: this.times[this.times.length - 1], moved: this.movedAt, copy: this.copyAt, seen: this.current_(), stop: this.stop || undefined,
       unsent: this.unsent || undefined, due: this.version > this.sentVersion || undefined, wants: this.wants.size ? [...this.wants] : undefined, ...more
-    }, { over: this.over || !!this.result, result: this.result, steps: this.log_.length - 1, turn: this.turn, mine: this.mine, given: (this.has && !this.mine.length) || undefined });
+    }, { over: this.over || !!this.result, result: this.result, steps: this.log_.length - 1, turn: this.turn, mine: this.mine, given: (this.has && !this.mine.length) || undefined, owed: this.owed || undefined });
   }
 
   current_() { return this.linkState === 'on' && this.ready ? this.env.now() : this.lostAt; }
@@ -645,7 +646,7 @@ export class Table {
 
   settleUp() {
     if (!this.startTold && this.top.state) { this.startTold = true; this.tell('sync', { state: this.top.state, log: this.log, from: 0, why: 'started' }); }
-    if (this.unkept || this.version > this.storedVersion) { this.unkept = false; this.storedVersion = this.version; this.store(); }
+    if (this.unkept || this.version > this.storedVersion || (this.has && !!this.owed !== this.waitingOn())) { this.unkept = false; this.storedVersion = this.version; this.store(); }
     if (this.version > this.sentVersion && this.ready && this.has) this.port.publish();
   }
 

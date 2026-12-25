@@ -2688,6 +2688,7 @@
     },
     "daily": {
       "name": "Daily",
+      "back": "Daily",
       "link": "Daily",
       "link_label": "Today’s daily puzzle",
       "date": "{date}, UTC",

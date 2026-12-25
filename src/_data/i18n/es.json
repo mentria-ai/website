@@ -2688,6 +2688,7 @@
     },
     "daily": {
       "name": "Reto diario",
+      "back": "Retos",
       "link": "Reto diario",
       "link_label": "El reto diario de hoy",
       "date": "{date}, UTC",

@@ -34,6 +34,7 @@ zoom: false
 </div>
 {% endmacro %}
 {% set daily = "tool.daily.name" | t %}
+{% set back = "tool.daily.back" | t %}
 {% set how = "tool.daily.how" | t %}
 
 <div class="dy-app" id="dy-app" data-view="hub">
@@ -57,7 +58,7 @@ zoom: false
   </section>
 
   <section class="dy-game ms-app" data-screen="minesweeper" aria-labelledby="dy-minesweeper-title" hidden>
-    {{ head("minesweeper", "tools.minesweeper.title" | t, daily, how) }}
+    {{ head("minesweeper", "tools.minesweeper.title" | t, back, how) }}
     <div class="dy-body">
       <dl class="dy-reads">
         <div><dt>{{ "tool.minesweeper.mines_left" | t }}</dt><dd class="is-pink" data-mines>20</dd></div>
@@ -95,7 +96,7 @@ zoom: false
   </section>
 
   <section class="dy-game" data-screen="chess" aria-labelledby="dy-chess-title" hidden>
-    {{ head("chess", "tools.chess.title" | t, daily, how) }}
+    {{ head("chess", "tools.chess.title" | t, back, how) }}
     <div class="dy-body">
       <div class="dy-reads dy-reads--task">
         <p data-task></p>
@@ -122,7 +123,7 @@ zoom: false
   </section>
 
   <section class="dy-game sk-app" data-screen="sudoku" data-over="0" data-paused="0" aria-labelledby="dy-sudoku-title" hidden>
-    {{ head("sudoku", "tools.sudoku.title" | t, daily, how) }}
+    {{ head("sudoku", "tools.sudoku.title" | t, back, how) }}
     <div class="dy-body">
       <dl class="dy-reads">
         <div><dt>{{ "tool.sudoku.level" | t }}</dt><dd class="dy-small" data-level></dd></div>
@@ -403,7 +404,9 @@ html.dy-moving::view-transition-old(root), html.dy-moving::view-transition-new(r
   .game-page .hero p { font-size: 12px; }
 
   .dy-hub { padding: 1rem 1rem 1.1rem; }
-  .dy-hub__name h2 { font-size: 1.35rem; }
+  .dy-hub__name { min-width: 0; }
+  .dy-hub__name h2 { font-size: 1.25rem; }
+  .dy-hub__left span { max-width: 6.8rem; text-align: right; }
   .dy-hub__left b { font-size: 1.1rem; }
   .dy-cards { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 0.9rem; }
   .dy-p { display: grid; grid-template-columns: 118px minmax(0, 1fr); column-gap: 1rem; align-items: center; padding: 0.8rem 0; border-top: 1px solid var(--term-border); }
@@ -464,7 +467,7 @@ html.dy-moving::view-transition-old(root), html.dy-moving::view-transition-new(r
   .sk-pad .sk-key--erase { grid-column: auto; flex-direction: column; gap: 2px; font-size: 0.65rem; }
 
   .dy-game[data-card="1"] .dy-reads { visibility: visible; }
-  .dy-game[data-card="1"] .dy-after { position: absolute; left: 1rem; right: 1rem; bottom: calc(1.4rem + env(safe-area-inset-bottom)); display: grid; }
+  .dy-card.is-down + .dy-after { position: absolute; left: 1rem; right: 1rem; bottom: calc(1.4rem + env(safe-area-inset-bottom)); display: grid; }
   .dy-body > .dy-card { position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; max-height: 100%; padding: 1.1rem 1.1rem calc(0.6rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--term-border-strong); border-radius: 18px 18px 0 0; background: #131516; box-shadow: 0 -18px 44px rgba(0, 0, 0, 0.6); overflow-y: auto; transition: transform 320ms cubic-bezier(0.4, 0, 0.2, 1), visibility 0s; }
   .dy-body > .dy-card.is-down { transform: translateY(105%); visibility: hidden; transition-delay: 0s, 320ms; }
   .dy-body > .dy-card.is-flying { overflow: visible; }
@@ -479,7 +482,11 @@ html.dy-moving::view-transition-old(root), html.dy-moving::view-transition-new(r
   .dy-game[data-screen="sudoku"] .sk-act { min-height: 44px; }
   .dy-game[data-screen="sudoku"] .sk-mode button { min-height: 42px; }
   .dy-body > .dy-card { padding-top: 0.8rem; }
-  .dy-card__map, .dy-stats { margin-top: 0.8rem; }
+  .dy-card .dy-card__head h3 { font-size: 1.15rem; }
+  .dy-card__map, .dy-stats { margin-top: 0.7rem; }
+  .dy-card__key { margin-top: 0.6rem; font-size: 0.7rem; line-height: 1.4; }
+  .dy-stats { padding: 0.5rem 0; }
+  .dy-card__acts { margin-top: 0.7rem; }
   .dy-body .dy-card .dy-map { --q: 26px; }
 }
 @media (min-width: 330px) and (max-width: 559px) and (max-height: 600px) {
@@ -490,6 +497,8 @@ html.dy-moving::view-transition-old(root), html.dy-moving::view-transition-new(r
   .sk-pad .sk-key--erase em { position: absolute; opacity: 0; }
 }
 @media (max-width: 370px) {
+  .dy-head h2 { font-size: 0.85rem; }
+  .dy-back { font-size: 0.78rem; }
   .dy-reads { padding-inline: 0.7rem; }
   .dy-reads > div { gap: 0.3rem; }
   .dy-reads dt { font-size: 0.68rem; }
@@ -511,13 +520,26 @@ html.dy-moving::view-transition-old(root), html.dy-moving::view-transition-new(r
   .dy-game[data-screen="sudoku"] .sk-acts { padding: 0; }
   .dy-game[data-screen="sudoku"] .sk-pad { padding: 6px 0 0; }
   .dy-app .sk-pad .sk-key, .dy-app .sk-pad .sk-key--erase { height: 42px; }
-  .dy-body > .dy-card { left: auto; right: 1rem; width: 310px; padding: 0.7rem 0.9rem 0.3rem; border: 1px solid var(--term-border-strong); border-radius: 12px; }
-  .dy-body .dy-card .dy-map { --q: 24px; }
-  .dy-card__map { margin-top: 0.7rem; }
-  .dy-stats { margin-top: 0.7rem; padding: 0.4rem 0; }
+  .dy-body > .dy-card { left: auto; right: 1rem; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 0.9rem; align-items: center; width: min(330px, 45vw); padding: 0.6rem 0.9rem 0.2rem; border: 1px solid var(--term-border-strong); border-radius: 12px; }
+  .dy-body > .dy-card > * { grid-column: 1 / -1; }
+  .dy-body > .dy-card > .dy-card__map { grid-column: 1; margin-top: 0.6rem; }
+  .dy-body > .dy-card > .dy-stats { grid-column: 2; grid-template-columns: auto auto; gap: 0.35rem 0.7rem; margin-top: 0.6rem; padding: 0; border: 0; }
+  .dy-stats dt { font-size: 0.62rem; }
+  .dy-card .dy-card__head h3 { font-size: 1.1rem; }
+  .dy-card__line { margin-top: 0.1rem; font-size: 0.92rem; }
+  .dy-body .dy-card .dy-map { --q: 23px; }
   .dy-card__acts { margin-top: 0.6rem; }
-  .dy-card__key, .dy-game[data-card="1"] .dy-after { display: none; }
+  .dy-card__next { margin-top: 0.1rem; }
+  .dy-card__key, .dy-card__see, .dy-card.is-down + .dy-after { display: none; }
   .dy-game[data-card="1"] .dy-reads { visibility: hidden; }
+}
+@media (max-height: 345px) and (pointer: coarse) {
+  .dy-body > .dy-card { padding-top: 0.35rem; }
+  .dy-body > .dy-card > :is(.dy-card__map, .dy-stats) { margin-top: 0.35rem; }
+  .dy-body .dy-card .dy-map { --q: 19px; }
+  .dy-card__acts { margin-top: 0.4rem; }
+  .dy-card__acts .dy-btn { min-height: 40px; }
+  .dy-card__next, .dy-card__next .dy-link { min-height: 38px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dy-body > .dy-card { transition: none; }

@@ -2688,6 +2688,7 @@
     },
     "daily": {
       "name": "デイリー",
+      "back": "デイリー",
       "link": "デイリー",
       "link_label": "今日のデイリー問題",
       "date": "{date}（UTC）",

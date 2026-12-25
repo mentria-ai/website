@@ -83,7 +83,7 @@ export function createReal(canvas, tier) {
   const motion = createMotion(), calm = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   const depthMat = depthMaterial();
   let W = null, look = null, group = null, actors = null, gun = null, shadowRT = null, blockRT = null, mirrorRT = null, floor = null, hideInMirror = [], casters = [], spare = [];
-  let mirrorOn = true, shadowDirty = true, ready = false, lost = false, scale = 1, cw = 0, ch = 0, time = 0, sunSeen = 1, seq = 0, dead = false, stop = null, warm = false;
+  let mirrorOn = true, shadowDirty = true, ready = false, lost = false, scale = 1, cw = 0, ch = 0, time = 0, sunSeen = 1, seq = 0, dead = false, warm = false;
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; });
 
   function drop() {
@@ -95,24 +95,23 @@ export function createReal(canvas, tier) {
   async function load(id, def, onProgress) {
     const mine = ++seq;
     ready = false;
-    if (stop) stop.abort();
-    stop = typeof AbortController === 'function' ? new AbortController() : null;
-    const signal = stop ? stop.signal : undefined, names = filesFor(id, tier), bake = BAKES[id];
+    const names = filesFor(id, tier), bake = BAKES[id];
     drop();
     look = LOOKS[id];
     const wet = look.wet > 0, info = SKIES[look.sky], F = look.floor, second = F.second || 'dirty_concrete';
     assets.keepOnly(new Set(names));
     const total = names.reduce((a, n) => a + (assets.has(n) ? 0 : sizeOf(n)), 0);
     let done = 0;
-    const got = (n) => { done += n; if (onProgress && mine === seq) onProgress(Math.min(1, done / Math.max(1, total))); };
+    assets.hear((n) => { done += n; if (onProgress && mine === seq) onProgress(Math.min(1, done / Math.max(1, total))); });
     const flat2 = { clamp: true, flat: true };
-    const tex = (n, o) => assets.tex(n, o, signal, got), set = async (n) => { const [a, b] = await Promise.all([tex(n + '_a'), tex(n + '_n')]); return { a, n: b }; };
-    const [env, s0, s1, light, probe, fl, dirty, wallT, oldT, paintT, rustA, treadT, sheetT, gunB, handsB] = await Promise.all([
-      assets.env('env_' + look.sky, info, signal, got), tex('sky_' + look.sky + '_0', flat2), tex('sky_' + look.sky + '_1', flat2),
-      tex('light_' + id, { clamp: true, flat: true, raw: true }), assets.probes('probes_' + id, bake.grid, signal, got), set(F.main), set(second), set('concrete_layers_02'), set('concrete_wall_007'),
-      set('green_metal_rust'), tex('rusty_metal_02_a'), set('metal_plate'), set('corrugated_iron_02'), assets.bytes(tier === 0 ? 'gun_low' : 'gun', signal, got), assets.bytes(tier === 0 ? 'hands_low' : 'hands', signal, got)
-    ]);
-    if (mine !== seq || dead) return false;
+    const tex = assets.tex, set = async (n) => { const [a, b] = await Promise.all([tex(n + '_a'), tex(n + '_n')]); return { a, n: b }; };
+    const parts = await Promise.all([
+      assets.env('env_' + look.sky, info), tex('sky_' + look.sky + '_0', flat2), tex('sky_' + look.sky + '_1', flat2),
+      tex('light_' + id, { clamp: true, flat: true, raw: true }), assets.probes('probes_' + id, bake.grid), set(F.main), set(second), set('concrete_layers_02'), set('concrete_wall_007'),
+      set('green_metal_rust'), tex('rusty_metal_02_a'), set('metal_plate'), set('corrugated_iron_02'), assets.bytes(tier === 0 ? 'gun_low' : 'gun'), assets.bytes(tier === 0 ? 'hands_low' : 'hands')
+    ]).catch((err) => { if (mine !== seq || dead) return null; throw err; });
+    if (!parts || mine !== seq || dead) return false;
+    const [env, s0, s1, light, probe, fl, dirty, wallT, oldT, paintT, rustA, treadT, sheetT, gunB, handsB] = parts;
     const U = uniforms;
     U.uSunDir.value.fromArray(info.sunDir); U.uSunE.value.fromArray(info.sunE);
     for (let i = 0; i < 9; i++) U.uSH.value[i].fromArray(info.sh, i * 3);
@@ -337,7 +336,7 @@ export function createReal(canvas, tier) {
     info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, programs: renderer.info.programs ? renderer.info.programs.length : 0, width: canvas.width, height: canvas.height }),
     debug: { uniforms, scene, camera, renderer, look: () => look, W: () => W, gun: () => gun },
     dispose() {
-      dead = true; seq++; if (stop) stop.abort();
+      dead = true; seq++;
       drop(); assets.dispose(); if (post) post.dispose();
       for (const t of [shadowRT, blockRT, mirrorRT]) if (t) t.dispose();
       renderer.dispose();

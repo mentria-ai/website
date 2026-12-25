@@ -43,15 +43,17 @@ function picture(blob) {
 
 export function createAssets(renderer, cfg) {
   const held = new Map(), loose = [];
+  let heard = null;
   const max = renderer.capabilities.getMaxAnisotropy();
 
-  function load(name, make, signal, onBytes) {
+  function load(name, make) {
     const old = held.get(name);
-    if (old) return old.then((v) => v);
-    const p = grab(name, signal).then((blob) => { if (onBytes) onBytes(sizeOf(name)); return make(blob); });
-    held.set(name, p);
-    p.catch(() => { if (held.get(name) === p) held.delete(name); });
-    return p;
+    if (old) return old.p;
+    const ctrl = new AbortController(), e = { done: false, stop: () => ctrl.abort(), p: null };
+    e.p = grab(name, ctrl.signal).then((blob) => { e.done = true; if (heard && held.get(name) === e) heard(sizeOf(name)); return make(blob); });
+    held.set(name, e);
+    e.p.catch(() => { if (held.get(name) === e) held.delete(name); });
+    return e.p;
   }
 
   async function texture(blob, o) {
@@ -95,11 +97,12 @@ export function createAssets(renderer, cfg) {
     return t;
   }
 
-  async function keepOnly(names) {
-    for (const [name, p] of Array.from(held)) {
+  function keepOnly(names) {
+    for (const [name, e] of Array.from(held)) {
       if (names.has(name)) continue;
       held.delete(name);
-      p.then((v) => { if (v && v.isTexture) v.dispose(); }).catch(() => {});
+      if (!e.done) e.stop();
+      e.p.then((v) => { if (v && v.isTexture) v.dispose(); }).catch(() => {});
     }
   }
 
@@ -139,11 +142,12 @@ export function createAssets(renderer, cfg) {
   }
 
   return {
-    has: (name) => held.has(name),
-    tex: (name, o, signal, onBytes) => load(name, (b) => texture(b, o || {}), signal, onBytes),
-    env: (name, info, signal, onBytes) => load(name, (b) => env(b, info), signal, onBytes),
-    probes: (name, grid, signal, onBytes) => load(name, (b) => probes(b, grid), signal, onBytes),
-    bytes: (name, signal, onBytes) => load(name, unpack, signal, onBytes),
+    has: (name) => held.has(name) && held.get(name).done,
+    hear(f) { heard = f; },
+    tex: (name, o) => load(name, (b) => texture(b, o || {})),
+    env: (name, info) => load(name, (b) => env(b, info)),
+    probes: (name, grid) => load(name, (b) => probes(b, grid)),
+    bytes: (name) => load(name, unpack),
     keepOnly, noise, solid,
     dispose() { keepOnly(new Set()); loose.forEach((t) => t.dispose()); loose.length = 0; }
   };

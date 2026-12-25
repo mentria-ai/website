@@ -631,19 +631,17 @@ localeReload: true
     document.querySelectorAll('.iv__doc textarea').forEach(autoResizeTextarea);
   };
 
+  const isLines = (v) => Array.isArray(v) && v.every((l) => l && typeof l === 'object' && ['Description', 'Quantity', 'Unit Price'].some((k) => k in l));
   const importJSON = (text) => {
     let parsed;
     try { parsed = JSON.parse(text); }
     catch { mentriaAlert(COPY.alertInvalidJson); return; }
-
-    if (Array.isArray(parsed)) {
-      // Legacy: array of line items
-      replaceLines(parsed);
-    } else if (parsed && typeof parsed === 'object') {
-      applyPayload(parsed);
-    } else {
-      mentriaAlert(COPY.alertUnknownFmt);
-    }
+    if (!isLines(Array.isArray(parsed) ? parsed : parsed && parsed.lines)) { mentriaAlert(COPY.alertUnknownFmt); return; }
+    if (syncTimer) syncNow();
+    setCur(null);
+    if (Array.isArray(parsed)) replaceLines(parsed);
+    else applyPayload(parsed);
+    scheduleSync();
   };
 
   const DOCS_KEY = 'docs';
@@ -919,10 +917,7 @@ localeReload: true
     }
     const reader = new FileReader();
     reader.onload = (ev) => {
-      if (syncTimer) syncNow();
-      setCur(null);
       importJSON(ev.target.result);
-      scheduleSync();
       fileInput.value = '';
     };
     reader.readAsText(file);

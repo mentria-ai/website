@@ -509,7 +509,13 @@
       else if (e.key === 'Escape') { e.preventDefault(); if (isExpanded()) collapseCurrent(); else exit(); }
     });
     var sx = 0, sy = 0, st = 0, scrolls = false, sideways = false, pinched = false;
-    function zoomedIn() { return !!window.visualViewport && window.visualViewport.scale > 1.05; }
+    var view = window.visualViewport;
+    function zoomedIn() { return !!view && view.scale > 1.05; }
+    function watchZoom() { root.classList.toggle('is-zoomed', zoomedIn()); }
+    if (view) {
+      view.addEventListener('resize', watchZoom);
+      watchZoom();
+    }
     root.addEventListener('touchstart', function (e) {
       pinched = e.touches.length > 1 || zoomedIn();
       var tch = e.touches[0]; sx = tch.clientX; sy = tch.clientY; st = Date.now();

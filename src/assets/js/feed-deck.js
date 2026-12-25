@@ -241,7 +241,13 @@
 
   /* ── Touch swipes (up = expand, down = exit, l/r = nav) ── */
   let tStart = null;
-  const zoomedIn = () => !!window.visualViewport && window.visualViewport.scale > 1.05;
+  const view = window.visualViewport;
+  const zoomedIn = () => !!view && view.scale > 1.05;
+  if (view) {
+    const watchZoom = () => root.classList.toggle('is-zoomed', zoomedIn());
+    view.addEventListener('resize', watchZoom);
+    watchZoom();
+  }
   root.addEventListener('touchstart', (e) => {
     if (e.touches.length > 1 || zoomedIn()) { tStart = null; return; }
     if (e.target.closest('.deck__eq')) return;

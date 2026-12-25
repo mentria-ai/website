@@ -1,0 +1,16 @@
+---
+layout: base.njk
+pagination:
+  data: locales
+  size: 1
+  alias: locale
+permalink: "{{ locale.pathPrefix }}/tools/dominoes/index.html"
+eleventyComputed:
+  lang: "{{ locale.code }}"
+  title: "{{ 'tools.dominoes.title' | t }}"
+  description: "{{ 'tools.dominoes.lede' | t }}"
+  seoDescription: "{{ 'tools.dominoes.seo_description' | t }}"
+  seoTitle: "{{ 'tools.dominoes.seo_title' | t }}"
+localeReload: true
+---
+{% include "tables.njk" %}

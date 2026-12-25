@@ -585,7 +585,7 @@ body:has(#comms-app)>main{flex:1;min-height:0;width:100%;max-width:none;margin:0
 .comms__who--me{color:var(--term-subtle)}
 .comms__time{margin-left:var(--space-1);color:var(--term-subtle);font-size:var(--text-2xs);font-variant-numeric:tabular-nums}
 .comms__verified{margin-left:var(--space-1);color:var(--accent);font-size:var(--text-2xs)}
-.comms__what{max-width:min(82%,470px);padding:var(--space-2) var(--space-3);background:var(--term-surface-2);border:1px solid var(--term-border);border-radius:var(--radius-lg);color:var(--term-fg);font-size:.94rem;line-height:1.5;overflow-wrap:anywhere}
+.comms__what{max-width:min(82%,470px);padding:var(--space-2) var(--space-3);background:var(--term-surface-2);border:1px solid var(--term-border);border-radius:var(--radius-lg);color:var(--term-fg);font-size:.94rem;line-height:1.5;overflow-wrap:anywhere;overflow:hidden;contain:content}
 .comms__line--me .comms__what{background:var(--cyan-8);border-color:var(--cyan-15)}
 .comms__line--sys .comms__what{max-width:94%;padding:var(--space-1) 0;background:none;border:0;color:var(--term-subtle);font-family:var(--font-mono);font-size:var(--text-2xs);font-style:normal;text-align:center}
 .comms__what--sys{color:var(--term-subtle)}
@@ -726,7 +726,7 @@ textarea.comms__input--msg{display:block;resize:none;line-height:1.4;max-height:
 .comms__avatar--agent{font:600 var(--text-xs) var(--font-mono);color:var(--accent)}
 .comms__turn{content-visibility:auto;contain-intrinsic-size:auto 480px}
 .comms__agentmsg{padding:var(--space-1) var(--space-2)}
-.comms__agent-text{color:var(--term-fg);overflow-wrap:anywhere}
+.comms__agent-text{color:var(--term-fg);overflow-wrap:anywhere;overflow:hidden;contain:content}
 .comms__agent-via{display:block;color:var(--term-muted);font-size:var(--text-2xs)}
 .comms__agent-earlier,.comms__turn-more{display:block;margin:var(--space-2) auto}
 .comms__tool{margin:var(--space-1) 0;padding:var(--space-2);background:var(--term-surface-2);border:1px solid var(--term-border);border-radius:var(--radius-md)}

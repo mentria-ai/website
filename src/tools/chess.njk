@@ -336,6 +336,7 @@ localeReload: true
   .chess-app:not([data-mode="online"]) #online, .chess-app[data-mode="online"] [data-sec="engine"], .chess-app[data-mode="online"] .ch-eval-num { display: none; }
   .chess-app[data-mode="online"] .ch-eval { visibility: hidden; }
   .ch-sec[data-sec="online"] { flex: 0 1 auto; }
+  .chess-app[data-mode="online"][data-stepped="1"] .ch-sheet-body { opacity: 1; }
   .chess-app[data-mode="online"] [data-sec="moves"] { flex: 1 1 30%; min-height: 96px; }
   .chess-app[data-mode="online"] #online.is-open { flex: 1 1 70%; }
   #online .ch-fold { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 4px 8px 0; }
@@ -469,6 +470,7 @@ localeReload: true
     .ch-stats dd { font-size: 0.86rem; }
     .ch-pill { min-height: 42px; font-size: 0.78rem; }
     .chess-app[data-stepped="1"] .ch-sheet.is-open .ch-quiet { opacity: 1; }
+    .ch-sheet.is-rest .pt-chat { height: 54px; }
 
     .ch-scrim { display: block; position: absolute; inset: 0; z-index: 78; }
     .ch-set { position: absolute; inset: auto 0 0; margin: 0; padding: 0.7rem 1rem 1rem; border-width: 1px 0 0; border-radius: 14px 14px 0 0; animation: ch-up 260ms var(--ease-in-out); }

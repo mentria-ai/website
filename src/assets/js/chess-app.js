@@ -1224,7 +1224,7 @@
     },
 
     take({ entry }) {
-      if (entry.kind !== 'move') { drawBars(); return; }
+      if (entry.kind !== 'move') { drawBars(); drawChrome(); return; }
       if (State.cursor >= 0) review(State.history.length);
       if (!play(entry.move, { remote: true })) this.lay('caught-up');
     },

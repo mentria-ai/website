@@ -29,7 +29,7 @@
   const beat = (ms) => new Promise((go) => setTimeout(go, ms));
 
   const S = {
-    match: Match.create(GAME), mode: 'computer', level: 1, human: 1, rules: 'classic', end: null,
+    match: Match.create(GAME), mode: 'computer', level: 1, human: 1, rules: 'classic', picked: '', end: null,
     cursor: -1, selected: -1, hop: null, flip: false, show: true, labels: REVERSI, method: 'pointer', held: false,
     focus: FOUR ? 3 : REVERSI ? 19 : 42
   };
@@ -84,7 +84,7 @@
     } catch (e) { return; }
   }
   const save = () => storeSet('games', SAVE, Match.encode(S.match, { mode: S.mode, human: S.human, end: S.end, turned: S.flip }));
-  const keepSettings = () => storeSet('tools', SET, { mode: S.mode, level: S.level, human: S.human, rules: S.rules, show: S.show, labels: S.labels });
+  const keepSettings = () => storeSet('tools', SET, { mode: S.mode, level: S.level, human: S.human, rules: S.picked, show: S.show, labels: S.labels });
 
   function buildCells() {
     pad.className = 'bd-cells';
@@ -662,6 +662,7 @@
     if (rules === S.rules) return;
     if (begun() && !(await sure(T.ask_rules))) return;
     S.rules = rules;
+    S.picked = rules;
     newGame();
   }
   async function resign() {
@@ -1313,10 +1314,12 @@
     S.level = [0, 1, 2, 3].includes(set.level) ? set.level : 1;
     S.mode = kept ? kept.mode : set.mode === 'pair' ? 'pair' : 'computer';
     S.human = kept ? kept.human : set.human === -1 ? -1 : 1;
-    S.rules = CHECKERS ? (kept ? kept.match.options.rules : set.rules === 'international' ? 'international' : 'classic') : '';
+    S.picked = CHECKERS && typeof set.rules === 'string' ? set.rules : '';
+    S.rules = CHECKERS ? (kept && kept.match.log.length ? kept.match.options.rules : Match.rulesFor(filming ? '' : lang, S.picked)) : '';
+    const same = kept && (!CHECKERS || kept.match.options.rules === S.rules);
     S.show = set.show !== false;
     S.labels = typeof set.labels === 'boolean' ? set.labels : REVERSI;
-    S.match = kept ? kept.match : Match.create(GAME, { options: CHECKERS ? { rules: S.rules } : {} });
+    S.match = same ? kept.match : Match.create(GAME, { options: CHECKERS ? { rules: S.rules } : {} });
     S.end = kept ? kept.end : null;
     S.flip = CHECKERS && (kept ? raw.turned === true : S.mode === 'computer' && S.human < 0);
     buildCells();

@@ -547,7 +547,7 @@ async function loadModelFor(engineFactory, opts) {
 
   if (cachedOnly) {
     const asked = typeof opts.tier === 'string' && Tiers.TIERS[opts.tier] ? opts.tier : null;
-    const c = opts.tier ? (asked && await Tiers.isTierCached(asked) ? asked : null) : await Tiers.effectiveTier({ cachedOnly: true });
+    const c = opts.tier ? (asked && await Tiers.isTierCached(asked, { vision }) ? asked : null) : await Tiers.effectiveTier({ cachedOnly: true, vision });
     if (!c) throw new Error('model-not-cached');
     return loadCached(c);
   }
@@ -567,7 +567,7 @@ async function loadModelFor(engineFactory, opts) {
   } else if (!choose && !upgradeRequested()) {
     const want = await Tiers.effectiveTier();
     if (want && !(await Tiers.isTierCached(want))) {
-      const old = await Tiers.effectiveTier({ cachedOnly: true });
+      const old = await Tiers.effectiveTier({ cachedOnly: true, vision });
       if (old && Tiers.isLegacyTier(old)) {
         const res = await loadCached(old);
         offerUpgradeBar(want, vision);

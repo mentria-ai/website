@@ -582,8 +582,6 @@
     return list.map((s) => ({ s, d: Math.hypot(table.at[s.pile].x - o.x, table.at[s.pile].y - o.y) })).sort((a, b) => a.d - b.d)[0].s;
   }
 
-  const quietTurn = (t) => /^[a-h]/.test(t) || (KIND === 'klondike' && t[0] === 's');
-
   function unpick() {
     if (!S.picked) return;
     S.picked = null;
@@ -901,7 +899,7 @@
     table.size(table.host.clientWidth, table.host.clientHeight);
     if (kept && !Model.won(kept.play.g)) {
       start(0, 0, { kept, quiet: true });
-      if (kept.play.turns.length && !filming) follow(200, quietTurn(last(kept.play.turns)));
+      if (kept.play.turns.length && !filming) follow(200, Model.quiet(kept.play.g, last(kept.play.turns)));
     } else start(option, linked || Model.pick(KIND, option), { quiet: !!linked });
     paintMethod();
     new ResizeObserver(measure).observe(table.host);

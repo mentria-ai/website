@@ -424,6 +424,8 @@
     return [...g.cols, ...g.founds].map((p) => `${g.piles[p].filter((c) => !g.up[c]).length}:${g.piles[p].join()}`).concat(g.cells.map((c) => g.piles[c].join()).sort(), list.join(), g.kind === 'spider' ? g.piles.stock.length : '').join('|');
   };
 
+  const quiet = (g, t) => /^[a-h]/.test(t) || (g.kind === 'klondike' && t[0] === 's');
+
   function settle(g, auto) {
     for (let t = due(g, auto); t; t = due(g, auto)) act(g, t);
     return g;
@@ -447,7 +449,7 @@
         g.piles.stock.forEach((c) => { g.up[c] = false; });
         if (!act(g, token(g, 'waste', i, s.to))) break;
       } else if (!act(g, token(g, s.from, s.i, s.to))) break;
-      settle(g, auto);
+      settle(g, auto && !(s.from && s.from[0] === 'f'));
     }
     return map;
   }
@@ -594,6 +596,6 @@
 
   globalThis.SolitaireModel = {
     KINDS, OPTIONS, NEVER, TOP, random, create, clone, key, keep, put, pile, headOf, lift, room, fits, token, act, refusal, won, targets, tap, due, reachable, plan, moves, hints,
-    route, follow, begin, turn, also, undo, seen, encode, decode, checked, pick, dealFor, stops, goals, stepTo, fmtTime, red, last
+    route, follow, quiet, begin, turn, also, undo, seen, encode, decode, checked, pick, dealFor, stops, goals, stepTo, fmtTime, red, last
   };
 })();

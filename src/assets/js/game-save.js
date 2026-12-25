@@ -9,6 +9,7 @@
     let base = null;
     let live = false;
     let wanted = false;
+    let dealt = false;
     let timer = 0;
     let left = '';
     let since = 0;
@@ -39,13 +40,14 @@
     function take() {
       live = false;
       wanted = false;
+      dealt = false;
       left = '';
       const raw = get();
       note(raw);
       return raw;
     }
     function begin(shown) {
-      base = shown ? core(pack()) : null;
+      base = shown && known !== '' ? core(pack()) : null;
       live = true;
       if (wanted) keep();
     }
@@ -55,7 +57,8 @@
       timer = 0;
       if (!live || document.hidden || !ready()) return;
       const theirs = get();
-      if (!strange(theirs) || (textOf(theirs) !== '' && progress(theirs) < 0)) return;
+      if (!strange(theirs)) return;
+      if (textOf(theirs) !== '' && progress(theirs) < (playing() ? 0 : 1)) return;
       if (late(theirs)) {
         if (playing()) keep();
         else {
@@ -78,6 +81,7 @@
           live = true;
         }
       }
+      dealt = !shown && known === '';
       begin(shown);
     }
 
@@ -87,7 +91,12 @@
       const theirs = get();
       const news = strange(theirs) && !late(theirs);
       const data = pack();
+      if (dealt) {
+        dealt = false;
+        if (progress(data) <= 0) base = core(data);
+      }
       const moved = core(data) !== base;
+      if (!moved && textOf(theirs) === '') return;
       if (news && !(moved && ahead(data, theirs))) {
         if (!timer) timer = setTimeout(check, 0);
         return;

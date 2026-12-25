@@ -351,7 +351,7 @@
       "added": "Adicionada às suas ferramentas",
       "removed": "{name} removida"
     },
-    "value_prop": "Ferramentas gratuitas que rodam totalmente no seu navegador — sem conta, sem analytics, funciona off-line.",
+    "value_prop": "Ferramentas gratuitas que rodam totalmente no seu navegador — sem conta, sem analytics, funciona offline.",
     "try_label": "experimente:",
     "feed": {
       "heading": "FEED_",
@@ -591,7 +591,7 @@
       "chooseHint": "Seu dispositivo pode executar até {name}. Modelos maiores são mais inteligentes, mas baixam mais.",
       "chooseTitleOne": "Baixar o modelo de IA?",
       "chooseHintOne": "O modelo {name} é o ideal para este dispositivo.",
-      "choosePitch": "Roda no seu dispositivo — grátis, funciona off-line após o download único, e seus dados continuam privados.",
+      "choosePitch": "Roda no seu dispositivo — grátis, funciona offline após o download único, e seus dados continuam privados.",
       "chooseSample": "Pergunte coisas como “explique computação quântica de forma simples” e a resposta é gerada no seu próprio hardware.",
       "chooseNotNow": "Agora não",
       "continueBg": "Continuar em segundo plano",
@@ -702,10 +702,10 @@
     "checkers": {
       "title": "Damas",
       "h1": "Damas contra o computador ou um amigo",
-      "lede": "Jogue damas clássicas contra o computador em quatro níveis, ou passe a vez a um amigo no mesmo aparelho. As regras internacionais estão a um toque.",
-      "tldr": "O jogo de damas usa as 32 casas escuras de um tabuleiro de 8x8. As pedras andam e capturam para a frente, capturar é obrigatório e a pedra que chega à última linha vira dama. Jogue contra o computador em um de quatro níveis ou divida a tela com outra pessoa. As regras internacionais mudam três coisas: as damas atravessam o tabuleiro, as pedras podem capturar para trás e é preciso capturar o máximo de peças. Há dicas, desfazer, a lista de lances e a partida salva. Dá para jogar com toque, mouse, teclado ou controle, também offline depois que a página carrega.",
+      "lede": "Jogue damas com as regras brasileiras contra o computador em quatro níveis, ou passe a vez a um amigo no mesmo aparelho. As regras clássicas estão a um toque.",
+      "tldr": "O jogo de damas usa as 32 casas escuras de um tabuleiro de 8x8. As pedras andam para a frente, capturar é obrigatório e a pedra que termina a jogada na última linha vira dama. Jogue contra o computador em um de quatro níveis ou divida a tela com outra pessoa. O jogo começa com as regras brasileiras: as damas atravessam o tabuleiro, as pedras também capturam para trás e é preciso capturar o máximo de peças. Nas regras clássicas, a dama anda uma casa por vez e as pedras só capturam para a frente. Há dicas, desfazer, a lista de lances e a partida salva. Dá para jogar com toque, mouse, teclado ou controle, também offline depois que a página carrega.",
       "seo_title": "Damas online: contra o computador ou 2 jogadores",
-      "seo_description": "Jogue damas grátis no navegador: quatro níveis contra o computador, dois jogadores no mesmo aparelho, regras clássicas ou internacionais, dicas e partida salva."
+      "seo_description": "Jogue damas grátis no navegador: quatro níveis contra o computador, dois jogadores no mesmo aparelho, regras brasileiras ou clássicas, dicas e partida salva."
     },
     "reversi": {
       "title": "Reversi",
@@ -2267,8 +2267,8 @@
       "cyan_first": "Ciano (começa)",
       "rules": "Regras",
       "rules_classic": "Clássicas",
-      "rules_international": "Internacionais",
-      "rules_note": "Internacionais: as damas atravessam o tabuleiro, as pedras podem capturar para trás e é preciso capturar o máximo.",
+      "rules_international": "Brasileiras",
+      "rules_note": "Brasileiras: as damas atravessam o tabuleiro, as pedras podem capturar para trás e é preciso capturar o máximo.",
       "show_moves": "Mostrar lances possíveis",
       "numbers": "Números das casas",
       "coords": "Coordenadas",

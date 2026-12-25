@@ -61,14 +61,14 @@
 
   const THUMBS = {
     minesweeper: (p) => window.DailyMines.thumb(p),
-    chess: (p, done) => window.DailyChess.thumb(p, done),
+    chess: (p, r) => window.DailyChess.thumb(p, r),
     sudoku: (p, done) => window.DailySudoku.thumb(p, done)
   };
   const BLANK = { puzzle: new Array(81).fill(0), solution: new Array(81).fill(0) };
 
   function picture(box, id, date, r) {
     if (r && id === 'minesweeper') { box.replaceChildren(Card.map(r.r.split('/'))); return; }
-    if (id !== 'sudoku') { box.innerHTML = THUMBS[id](Puzzles.now({ game: id, date }), !!r); return; }
+    if (id !== 'sudoku') { box.innerHTML = THUMBS[id](Puzzles.now({ game: id, date }), r); return; }
     box.innerHTML = THUMBS.sudoku(BLANK);
     Puzzles.of({ game: id, date }).then((p) => {
       if (!box.isConnected || box.dataset.date !== date) return;

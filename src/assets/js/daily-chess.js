@@ -9,7 +9,14 @@
   const BOX = 'M3 28V9A6 6 0 0 1 9 3H28M72 3H91A6 6 0 0 1 97 9V28M97 72V91A6 6 0 0 1 91 97H72M28 97H9A6 6 0 0 1 3 91V72';
   const coarse = window.matchMedia('(pointer: coarse)');
   const wait = (ms) => new Promise((res) => setTimeout(res, ms));
-  const other = (turn) => (turn === 'w' ? 'b' : 'w');
+
+  function played(puzzle, r) {
+    if (!r || !r.s || !r.l) return puzzle.line;
+    let { pos } = puzzle;
+    const start = puzzle.line.slice(0, -1);
+    for (const text of start) pos = applyMove(pos, Mate.move(pos, text));
+    return Mate.winners(pos, 1).some((m) => Mate.uci(m) === r.l) ? [...start, r.l] : puzzle.line;
+  }
 
   let worker = null;
   let asks = 0;
@@ -276,7 +283,7 @@
         State.help = 0;
         const step = State.step++;
         if (left > 1) save();
-        else commitEnd(true);
+        else commitEnd(true, Mate.uci(move));
         if (!(await slide(move, drop))) return;
         if (left === 1) { end(); return; }
         drawTries();
@@ -319,10 +326,10 @@
       render();
     }
 
-    function notes() {
+    function notes(r) {
       let { pos } = State.puzzle;
       const list = [];
-      State.puzzle.line.forEach((text, i) => {
+      played(State.puzzle, r).forEach((text, i) => {
         const m = Mate.move(pos, text);
         if (i % 2 === 0) list.push(moved(pos, m));
         pos = applyMove(pos, m);
@@ -330,9 +337,9 @@
       return list;
     }
 
-    function commitEnd(solved) {
+    function commitEnd(solved, last) {
       const rows = Array.from({ length: State.puzzle.mate }, (_, i) => State.rows[i] || 'k');
-      State.over = { s: solved ? 1 : 0, r: rows.join('/'), m: misses(), x: State.hints };
+      State.over = { s: solved ? 1 : 0, r: rows.join('/'), m: misses(), x: State.hints, ...(solved && last !== State.puzzle.line.at(-1) ? { l: last } : {}) };
       State.kept = daily.finish('chess', State.date, State.over);
     }
 
@@ -357,7 +364,7 @@
       if (run !== State.run) return;
       if (!State.kept) { o.onLate(); return; }
       const same = State.kept.r === State.over.r;
-      o.onEnd('chess', State.date, State.kept, same ? [...tries.querySelectorAll('.sq')] : null, notes());
+      o.onEnd('chess', State.date, State.kept, same ? [...tries.querySelectorAll('.sq')] : null, notes(State.kept));
     }
 
     function hint() {
@@ -568,7 +575,7 @@
       if (done || kept) {
         let { pos } = puzzle;
         let last = puzzle.setup;
-        for (const text of puzzle.line.slice(0, done ? puzzle.line.length : kept.step * 2)) { last = Mate.move(pos, text); pos = applyMove(pos, last); }
+        for (const text of done ? played(puzzle, done) : puzzle.line.slice(0, kept.step * 2)) { last = Mate.move(pos, text); pos = applyMove(pos, last); }
         Object.assign(State, { pos, last, rows: done ? done.r.split('/') : kept.rows.slice(), step: done ? puzzle.mate : kept.step, busy: false });
         if (kept) Object.assign(State, { hints: kept.hints > 0 ? kept.hints : 0, help: [0, 1, 2].includes(kept.help) ? kept.help : 0 });
         State.spot = findKing(pos, puzzle.pos.turn);
@@ -577,7 +584,7 @@
         render(true);
         if (State.help > 1) drawArrow(wanted());
         say(done ? '' : W.say('chess_back'));
-        if (done) o.onEnd('chess', puzzle.date, done, null, notes());
+        if (done) o.onEnd('chess', puzzle.date, done, null, notes(done));
         else aim();
         return;
       }
@@ -626,10 +633,10 @@
     return { open, close, pause() {}, key, pad, save() {}, check, begun, over: () => !!State.over, board: () => board, clear() {}, state: State, play: (text) => { const m = canMove() && Mate.move(State.pos, text); if (m) play(m); return !!m; } };
   }
 
-  function thumb(puzzle, ended) {
+  function thumb(puzzle, r) {
     let { pos } = puzzle;
     const flip = pos.turn === 'b';
-    if (ended) for (const text of puzzle.line) pos = applyMove(pos, Mate.move(pos, text));
+    if (r) for (const text of played(puzzle, r)) pos = applyMove(pos, Mate.move(pos, text));
     const parts = [];
     for (let v = 0; v < 64; v++) {
       const p = pos.b[flip ? 63 - v : v];

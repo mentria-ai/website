@@ -150,6 +150,7 @@ export function buildDressing(W, atlas, def, world, look, marks) {
   }
 
   let n = 0;
+  const walled = [];
   const labels = ['A-01', 'A-02', 'B-03', 'B-04', 'C-05', 'C-06', 'D-07', 'D-08', 'E-09', 'E-10', 'F-11', 'F-12'];
   labels.forEach((l) => marks.text(l, l, 118, '800 ', true));
   for (const p of W.prims) {
@@ -159,8 +160,10 @@ export function buildDressing(W, atlas, def, world, look, marks) {
       const k = Math.max(1, Math.floor(f.w / 34));
       for (let i = 0; i < k; i++) {
         const r = marks.rects[labels[n++ % labels.length]];
-        const slot = f.w / Math.max(1, Math.round(f.w / 3)), at = (Math.floor((i + 0.5) / k * f.w / slot) + 0.5) * slot, h = Math.min(0.85, f.h * 0.24), w = Math.min(slot * 0.86, h * r.aspect);
-        markRect(f, at - w / 2, Math.min(1.7, f.h * 0.5), at + w / 2, Math.min(1.7, f.h * 0.5) + w / r.aspect, r, [0.68, 0.68, 0.65], 0.9);
+        const slot = f.w / Math.max(1, Math.round(f.w / 3)), bay = look.trim === 'ribs' && Math.abs(f.n[0]) > 0.5 ? f.w / Math.round(f.w / 9) : slot, at = (Math.floor((i + 0.5) / k * f.w / bay) + 0.5) * bay, h = Math.min(0.85, f.h * 0.24), w = Math.min(slot * 0.86, h * r.aspect);
+        const y = Math.min(1.7, f.h * 0.5), spot = [at - w / 2, y, at + w / 2, y + w / r.aspect];
+        markRect(f, ...spot, r, [0.68, 0.68, 0.65], 0.9);
+        walled.push({ f, spot });
       }
     }
   }
@@ -365,6 +368,6 @@ export function buildDressing(W, atlas, def, world, look, marks) {
     addBox(steel, [x + s * 0.05, y + 0.1, z], [0.34, 0.12, 0.46], DARK, { f: PAINTED });
     signs.quad([[x - 0.1, y + 0.035, z - 0.2], [x + 0.2 * s, y + 0.035, z - 0.2], [x + 0.2 * s, y + 0.035, z + 0.2], [x - 0.1, y + 0.035, z + 0.2]], [0, -1, 0], q.color.map((v) => v * 3.2));
   }
-  return { steel, air, wire, mark, glow, signs, lamps, strips, top: H };
+  return { walled, steel, air, wire, mark, glow, signs, lamps, strips, top: H };
 }
 

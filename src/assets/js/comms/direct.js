@@ -41,7 +41,7 @@ export const sendCard = async ({ channel, contact, text, part }) => {
   const at = channel.secs();
   const ev = makeEvent(once.sk, once.s, { kind: CHAT_KIND, at, tags: [['x', topic], ['expiration', String(at + HISTORY_LOOKBACK_SEC)]], content: JSON.stringify({ cmid, ts, enc }) });
   note(contact.fp, cmid);
-  const r = await channel.publish(ev);
+  const r = await channel.deliver(ev);
   if (!r.ok) return { sent: false, alert: false, reason: r.reason };
   try { await keep(contact, roomName, cmid, ts, text, [part]); } catch (_) { return { sent: true, alert: false, reason: 'history' }; }
   let alert = false;

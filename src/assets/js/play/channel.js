@@ -236,6 +236,18 @@ export class Channel {
     });
   }
 
+  ready(wait = 9000) {
+    if (this.ws && this.ws.readyState === 1) return Promise.resolve(true);
+    this.open();
+    return new Promise((resolve) => {
+      const end = (v) => { off(); this.env.cancel(timer); resolve(v); };
+      const off = this.onState((s) => { if (s === 'on') end(true); });
+      const timer = this.env.later(wait, () => end(false));
+    });
+  }
+
+  async deliver(ev, wait) { return (await this.ready(wait)) ? this.publish(ev) : { ok: false, reason: 'offline' }; }
+
   answered(m) {
     const why = String(m[3] || '');
     if (m[2] !== true && this.waiting.has(m[1])) this.offset += /too early|ephemeral event expired/.test(why) ? AHEAD : /too late/.test(why) ? -BEHIND : 0;

@@ -6,7 +6,7 @@ import { newCode, cleanCode, readAt, CODE_MINUTES } from './invite.js';
 const put = async (channel, K, chan, body) => {
   const at = channel.secs();
   const content = await sealFor(chan, K.s, body);
-  return content ? channel.publish(eventFor(K.sk, K.s, chan, { at, until: at + CODE_MINUTES * 60, content })) : { ok: false };
+  return content ? channel.deliver(eventFor(K.sk, K.s, chan, { at, until: at + CODE_MINUTES * 60, content })) : { ok: false };
 };
 
 const once = (channel, K, chan, wait) => {

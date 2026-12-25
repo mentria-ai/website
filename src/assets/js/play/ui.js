@@ -1,0 +1,316 @@
+import { ALERTS_ON, handOver } from './page.js';
+
+export const fill = (text, vars = {}) => String(text == null ? '' : text).replace(/\{(\w+)\}/g, (all, k) => (vars[k] === undefined || vars[k] === null ? all : String(vars[k])));
+
+export const h = (tag, props = {}, ...kids) => {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === 'on') for (const [type, fn] of Object.entries(v)) el.addEventListener(type, fn);
+    else if (k === 'text') el.textContent = v;
+    else if (k in el && k !== 'list') el[k] = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  el.append(...kids.flat().filter((x) => x !== null && x !== undefined && x !== false));
+  return el;
+};
+
+export const button = (text, onClick, more = {}) => h('button', { type: 'button', className: `pt-btn${more.main ? ' pt-btn--on' : ''}${more.quiet ? ' pt-btn--quiet' : ''}`, on: { click: onClick }, ...more.props }, h('span', { text }));
+
+const scripts = new Map();
+export const loadScript = (src) => {
+  if (!scripts.has(src)) scripts.set(src, new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { scripts.delete(src); no(new Error(src)); }; document.head.append(s); }));
+  return scripts.get(src);
+};
+
+export const drawQr = async (canvas, text) => {
+  if (typeof window.qrcodegen === 'undefined') await loadScript('/assets/js/qrcode.js');
+  const q = window.qrcodegen.QrCode.encodeText(text, window.qrcodegen.QrCode.Ecc.MEDIUM);
+  const cell = 5;
+  const edge = 4;
+  canvas.width = canvas.height = (q.size + edge * 2) * cell;
+  const g = canvas.getContext('2d');
+  g.fillStyle = '#ffffff';
+  g.fillRect(0, 0, canvas.width, canvas.height);
+  g.fillStyle = '#0a0a0a';
+  for (let y = 0; y < q.size; y++) for (let x = 0; x < q.size; x++) if (q.getModule(x, y)) g.fillRect((x + edge) * cell, (y + edge) * cell, cell, cell);
+};
+
+export const copy = async (text) => { try { await navigator.clipboard.writeText(text); return true; } catch (_) { return false; } };
+
+export const share = async (title, text, url) => {
+  if (!navigator.share) return 'none';
+  try { await navigator.share({ title, text, url }); return 'shared'; } catch (e) { return e && e.name === 'AbortError' ? 'closed' : 'none'; }
+};
+
+export const ask = async (text, danger) => {
+  if (!window.mentriaConfirm) return true;
+  try { return await window.mentriaConfirm(text, { danger }); } catch (_) { return false; }
+};
+
+export const why = (P, e) => P.why[(e && e.code) || ''] || P.why.offline;
+
+export const friendOf = (table) => {
+  const list = table.seats.filter((s) => s.kind === 'friend');
+  return list[0] || null;
+};
+
+export const reasonText = (P, r, name) => {
+  if (!r) return '';
+  const known = { unfinished: P.end.unfinished, split: P.end.split, older: P.end.older, length: P.end.unfinished, lost: P.why['seat-taken'], agreed: P.end.agreed };
+  return fill(known[r.reason] || '', { name });
+};
+
+export const rowText = (P, t) => (t.news && t.status === 'invited' ? P.list.joined : { invited: P.list.invited, 'your-turn': P.list.your_turn, 'their-turn': P.list.their_turn, over: P.list.over }[t.status]);
+
+export const gameRow = (P, t, { gameName, onOpen, onRemove }) => {
+  const mine = !t.over && (t.status === 'your-turn' || t.news);
+  const name = t.name || (t.status === 'invited' ? P.panel.invite_sent : P.panel.friend);
+  return h('li', { className: `pt-row${mine ? ' is-mine' : ''}` },
+    h('button', { type: 'button', className: 'pt-row-open', on: { click: () => onOpen(t) } }, h('span', { className: 'pt-row-name', text: gameName ? `${gameName} \u00b7 ${name}` : name }), h('span', { className: 'pt-row-state', text: rowText(P, t) })),
+    onRemove ? h('button', { type: 'button', className: 'pt-x', 'aria-label': `${P.list.remove}: ${name}`, title: P.list.remove, on: { click: () => onRemove(t) } }, h('span', { 'aria-hidden': 'true', text: '\u00d7' })) : null);
+};
+
+export const mountPanel = (root, { play, game, strings: P, gameName, sides, prefix = '', onTable, sideOf }) => {
+  const S = P.panel;
+  let table = null;
+  let off = [];
+  let view = '';
+  let side = sides ? sides[0].value : undefined;
+  let busy = '';
+  let failed = '';
+  let told = '';
+  let invite = null;
+  let extra = '';
+  let codeInfo = null;
+  let sentTo = '';
+  let later = 0;
+  const chat = [];
+  const store = window.MentriaStore;
+  const nameNow = () => { const mine = store.get('play', 'me'); if (typeof mine === 'string') return mine; const p = store.get('comms', 'profile'); return p && typeof p.name === 'string' ? p.name : ''; };
+
+  const status = h('p', { className: 'pt-status', role: 'status' }, h('i', { className: 'pt-led', 'aria-hidden': 'true' }), h('span'));
+  const body = h('div', { className: 'pt-body' });
+  root.classList.add('pt');
+  root.replaceChildren(status, body);
+
+  const say = (kind, text) => { status.hidden = !text; status.firstChild.className = `pt-led${kind ? ` is-${kind}` : ''}`; if (status.lastChild.textContent !== text) status.lastChild.textContent = text; };
+  const run = async (label, fn) => {
+    if (busy) return undefined;
+    busy = label || S.working;
+    failed = '';
+    told = '';
+    draw();
+    try { return await fn(); } catch (e) { failed = why(P, e); return undefined; } finally { busy = ''; draw(); }
+  };
+
+  const nameField = () => {
+    const input = h('input', { className: 'pt-input', id: 'pt-name', maxLength: 24, autocomplete: 'nickname', placeholder: S.name_ph, value: nameNow(), on: { change: () => { store.set('play', 'me', input.value.trim().slice(0, 24)); } } });
+    return h('div', { className: 'pt-field' }, h('label', { htmlFor: 'pt-name', text: S.your_name }), input);
+  };
+
+  const hosted = async () => {
+    const input = root.querySelector('#pt-name');
+    if (input) store.set('play', 'me', input.value.trim().slice(0, 24));
+    const plan = sideOf ? sideOf(side) : {};
+    const t = await game.host({ name: input ? input.value : nameNow(), ...plan });
+    set(t);
+    onTable(t, 'new');
+    return t;
+  };
+
+  const makeLink = () => run(S.making, async () => { if (!table) await hosted(); invite = await table.invite(); extra = ''; });
+
+  const toContact = (fp, name) => run(S.sending, async () => {
+    await loadScript('/assets/js/mentria-identity.js');
+    const C = await import('./contacts.js');
+    if ((await C.unlock()) !== 'open') { failed = P.why.locked; return; }
+    const { sendCard } = await import('../comms/direct.js');
+    if (!table) await hosted();
+    const { game: g, token, url } = await table.inviteContact(C.bond(fp));
+    const me = C.profileName() || nameNow();
+    const text = `${fill(me ? P.card.text : P.card.text_plain, { game: gameName, name: me })}\n${url}`;
+    const r = await sendCard({ channel: table.hub.channel, contact: C.contact(fp), text, part: { type: 'game', m: 'table', g, tk: token } });
+    invite = await table.invite();
+    sentTo = r.sent ? name : '';
+    if (!r.sent) failed = P.why.card;
+  });
+
+  const contactsBlock = () => {
+    const list = store.get('comms', 'contacts');
+    const people = (Array.isArray(list) ? list : []).filter((c) => c && c.pub && c.fp);
+    if (!people.length) return h('p', { className: 'pt-note' }, h('a', { href: `${prefix}/comms/`, text: store.get('identity', 'vault') ? S.comms_empty : S.comms_setup }));
+    const unread = store.get('comms', 'unread') || {};
+    const at = (c) => Math.max(Number(c.addedAt) || 0, (unread[c.fp] && unread[c.fp].lastTs) || 0);
+    people.sort((a, b) => at(b) - at(a));
+    const shown = extra === 'people' ? people : people.slice(0, 3);
+    return h('div', { className: 'pt-people', role: 'group', 'aria-label': S.invite_comms },
+      h('p', { className: 'pt-label', text: S.invite_comms }),
+      shown.map((c) => button(c.name || c.fp, () => toContact(c.fp, c.name || c.fp), { props: { disabled: !!busy } })),
+      people.length > shown.length ? button(S.more, () => { extra = 'people'; draw(); }, { quiet: true }) : null);
+  };
+
+  const listBlock = () => {
+    const list = game.tables().filter((t) => !table || t.id !== table.id);
+    const open = list.filter((t) => !t.over && !t.stale);
+    const rest = list.filter((t) => t.over || t.stale).slice(0, 5);
+    if (!open.length && !rest.length) return null;
+    const row = (t) => gameRow(P, t, { onOpen: openTable, onRemove: removeTable });
+    return h('div', { className: 'pt-games' }, h('p', { className: 'pt-label', text: S.your_games }), h('ul', { className: 'pt-list' }, open.map(row), rest.map(row)));
+  };
+
+  const openTable = (t) => run(S.opening, async () => { const got = await game.open(t.id); set(got); onTable(got, 'opened'); });
+  const removeTable = async (t) => {
+    if (!(await ask(P.list.confirm_remove, true))) return;
+    await run('', async () => { const got = await game.open(t.id).catch(() => null); if (got) await got.forget(); else { store.remove('play', `k_${t.id}`); store.remove('play', `l_${t.id}`); } });
+  };
+
+  const startView = () => [
+    sides ? h('div', { className: 'pt-field' }, h('span', { className: 'pt-label', id: 'pt-side', text: S.you_play }), h('div', { className: 'pt-seg', role: 'group', 'aria-labelledby': 'pt-side' }, sides.map((x) => h('button', { type: 'button', 'aria-pressed': String(side === x.value), className: side === x.value ? 'is-on' : '', on: { click: () => { side = x.value; draw(); } } }, h('span', { text: x.label }))))) : null,
+    nameField(),
+    contactsBlock(),
+    button(S.send_link, makeLink, { main: true, props: { disabled: !!busy, id: 'pt-send' } }),
+    listBlock(),
+    h('p', { className: 'pt-note pt-note--small', text: P.privacy })
+  ];
+
+  const inviteView = () => {
+    const url = invite && invite.url;
+    const parts = [];
+    if (table.expired) return [h('p', { className: 'pt-note', text: P.why.expired }), button(S.back, leave)];
+    if (table.phase === 'lobby') return [button(S.back, leave)];
+    if (url) {
+      parts.push(h('p', { className: 'pt-ready', text: sentTo ? fill(S.sent_to, { name: sentTo }) : S.ready }));
+      parts.push(h('p', { className: 'pt-note', text: sentTo ? fill(S.sent_note, { name: sentTo }) : S.ready_note }));
+      const said = fill(nameNow() ? P.card.text : P.card.text_plain, { game: gameName, name: nameNow() });
+      parts.push(h('div', { className: 'pt-acts' },
+        navigator.share ? button(S.share, () => share(gameName, said, url), { main: !sentTo }) : null,
+        button(S.copy, async (e) => { const b = e.currentTarget; flash(b, (await copy(url)) ? S.copied : S.copy_failed); }, { main: !navigator.share && !sentTo }),
+        button(S.qr, () => { extra = extra === 'qr' ? '' : 'qr'; draw(); }, { props: { 'aria-expanded': String(extra === 'qr') } }),
+        button(S.show_code, () => run('', async () => { codeInfo = await table.code(); extra = 'code'; }), { props: { 'aria-expanded': String(extra === 'code') } })));
+      if (extra === 'qr') { const canvas = h('canvas', { className: 'pt-qr', role: 'img', 'aria-label': S.qr }); drawQr(canvas, url); parts.push(canvas); }
+      if (extra === 'code' && codeInfo) parts.push(h('p', { className: 'pt-code', lang: 'en', text: `${codeInfo.code.slice(0, 5)} ${codeInfo.code.slice(5)}` }), h('p', { className: 'pt-note', text: S.code_note }));
+    } else parts.push(button(S.show_link, makeLink, { main: true, props: { disabled: !!busy } }));
+    if (table.myTurn) parts.push(h('p', { className: 'pt-note', text: S.move_first }));
+    parts.push(h('div', { className: 'pt-acts' }, button(S.back, leave, { quiet: true }), button(S.take_back, async () => { if (await ask(S.confirm_take_back, true)) run('', async () => { const t = table; leave(); await t.forget(); }); }, { quiet: true })));
+    return parts;
+  };
+
+  const chatLine = (x) => h('p', { className: x.mine ? '' : 'is-peer' }, h('b', { text: x.mine ? S.you : x.name }), x.text);
+  const friendName = () => { const f = friendOf(table); return (f && f.name) || S.friend; };
+
+  const moveOn = () => {
+    const input = h('input', { className: 'pt-input pt-input--code', id: 'pt-move', maxLength: 12, autocomplete: 'off', autocapitalize: 'characters', spellcheck: false, lang: 'en', placeholder: 'ABCDE 23456' });
+    return h('form', { className: 'pt-field', on: { submit: (e) => {
+      e.preventDefault();
+      const code = input.value;
+      run(S.moving, async () => { const r = await handOver(table, code); if (!r.ok) { failed = P.why[r.reason === 'bad' || r.reason === 'gone' ? 'code' : 'offline']; return; } set(null); onTable(null, 'moved'); told = P.move.done; });
+    } } }, h('label', { htmlFor: 'pt-move', text: P.move.code }), h('div', { className: 'pt-line' }, input, h('button', { type: 'submit', className: 'pt-btn pt-btn--on' }, h('span', { text: P.move.go }))));
+  };
+
+  const gameView = () => {
+    const parts = [];
+    const f = friendOf(table);
+    const name = friendName();
+    const over = table.phase === 'over' || !!table.result;
+    if (table.elsewhere) parts.push(h('p', { className: 'pt-note', text: table.elsewhere === 'tab' ? P.why['other-tab'] : P.why['other-device'] }), button(S.play_here, () => run('', () => table.here()), { main: true, props: { id: 'pt-here' } }));
+    if (table.fault === 'newer' || extra === 'update') parts.push(h('p', { className: 'pt-note', text: P.why.update }), updateButton(P));
+    if (table.phase === 'lost') parts.push(h('p', { className: 'pt-note', text: P.why['seat-taken'] }));
+    if (table.missing) parts.push(h('p', { className: 'pt-note', text: S.looking }));
+    for (const s of table.seats) if (s.given !== undefined) parts.push(h('p', { className: 'pt-note', text: fill(S.given, { host: table.seats[s.given].kind === 'me' ? S.you : table.seats[s.given].name, name: s.name }) }));
+    if (table.score && over) { const me = table.mine[0]; parts.push(h('p', { className: 'pt-note', text: scoreText(P, table) })); if (me === undefined) parts.pop(); }
+    if (!over && !table.elsewhere && f) {
+      if (ALERTS_ON && !f.here && table.log.length && !table.l.al && !table.l.noAlerts) parts.push(h('div', { className: 'pt-bar' }, h('span', { text: fill(P.alerts.ask, { name }) }), button(P.alerts.on, () => run('', async () => { const r = await table.hub.alerts.enable(table); if (r !== 'on') failed = P.alerts[r] || ''; }), { main: true }), button(P.alerts.not_now, () => { table.l = { ...table.l, noAlerts: true }; table.save(); draw(); }, { quiet: true })));
+      if (table.quietFor >= 7 * 86400000) parts.push(h('p', { className: 'pt-note', text: fill(S.quiet_note, { name }) }), button(S.end_game, async () => { if (await ask(S.confirm_end, true)) { table.end(); draw(); } }));
+      const send = h('form', { className: 'pt-line', on: { submit: (e) => { e.preventDefault(); const text = input.value.trim(); if (!text || !table.say(text)) return; input.value = ''; chat.push({ mine: true, text: text.slice(0, 200) }); paintChat(); } } });
+      const input = h('input', { className: 'pt-input', id: 'pt-say', maxLength: 200, autocomplete: 'off', enterKeyHint: 'send', placeholder: S.chat_ph, 'aria-label': S.chat_ph, disabled: !f.here });
+      send.append(input, h('button', { type: 'submit', className: 'pt-btn', disabled: !f.here }, h('span', { text: S.send })));
+      parts.push(h('div', { className: 'pt-chat', id: 'pt-chat', 'aria-live': 'polite', 'data-empty': S.chat_empty }, chat.map(chatLine)), send);
+      if (!f.here && f.contact) parts.push(button(fill(S.chat_comms, { name }), () => { sessionStorage.setItem('mentria.play.dm', f.contact); location.href = `${prefix}/comms/`; }, { quiet: true }));
+      if (!f.here && table.log.length) parts.push(extra === 'again' && invite ? h('div', {}, h('p', { className: 'pt-note', text: fill(S.invite_again_note, { name }) }), h('div', { className: 'pt-acts' }, navigator.share ? button(S.share, () => share(gameName, fill(P.card.text_plain, { game: gameName }), invite.url), { main: true }) : null, button(S.copy, async (e) => { const b = e.currentTarget; flash(b, (await copy(invite.url)) ? S.copied : S.copy_failed); }))) : button(S.invite_again, () => run(S.making, async () => { invite = await table.invite(f.seat); extra = 'again'; }), { quiet: true }));
+    }
+    if (!table.elsewhere && !over) parts.push(extra === 'move' ? moveOn() : button(P.move.title, () => { extra = 'move'; draw(); const i = root.querySelector('#pt-move'); if (i) i.focus({ preventScroll: true }); }, { quiet: true }));
+    parts.push(button(S.back, leave, { quiet: true }));
+    return parts;
+  };
+
+  const flash = (b, text) => { const s = b.querySelector('span'); const old = b.dataset.label || s.textContent; b.dataset.label = old; s.textContent = text; clearTimeout(b.timer); b.timer = setTimeout(() => { s.textContent = old; }, 1500); };
+  const paintChat = () => { const box = root.querySelector('#pt-chat'); if (box) { box.replaceChildren(...chat.map(chatLine)); box.scrollTop = box.scrollHeight; } };
+
+  const statusNow = () => {
+    if (busy) return ['wait', busy];
+    if (failed) return ['bad', failed];
+    if (told) return ['live', told];
+    if (!table) return ['', ''];
+    if (table.phase === 'lost' || table.missing || table.fault) return ['', ''];
+    if (table.phase === 'waiting') return ['wait', table.unsent && table.link === 'lost' ? S.not_sent : S.waiting];
+    const name = friendName();
+    if (table.phase === 'over' || table.result) return ['', reasonText(P, table.result, name) || S.over];
+    if (table.link === 'lost' && later) return ['wait', table.unsent ? S.not_sent_offline : S.reconnecting];
+    if (table.unsent) return ['wait', S.sending];
+    const f = friendOf(table);
+    if (table.myTurn) return [f && f.here ? 'live' : '', S.your_turn];
+    if (f && !f.here) return ['', fill(table.log.length ? S.not_here : S.not_here_yet, { name })];
+    return ['live', fill(S.their_turn, { name })];
+  };
+
+  let sig = '';
+  const draw = () => {
+    const [kind, text] = statusNow();
+    say(kind, text);
+    const next = !table ? 'start' : table.phase === 'waiting' || table.phase === 'lobby' ? 'invite' : 'game';
+    const f = table && friendOf(table);
+    const now = JSON.stringify([next, side, extra, !!busy, invite && invite.url, sentTo, table && [table.id, table.phase, table.elsewhere, table.fault, table.missing, !!table.result, table.expired, table.log.length > 0, table.myTurn, f && [f.here, f.name, f.given], table.quietFor >= 7 * 86400000, table.score, !!table.l.al, !!table.l.noAlerts], next !== 'game' && game.tables().map((t) => [t.id, t.status, t.news, t.over])]);
+    if (now === sig && view === next) return;
+    const held = document.activeElement && root.contains(document.activeElement) ? document.activeElement : null;
+    const keep = held && held.id;
+    const typed = {};
+    for (const i of body.querySelectorAll('input[id]')) typed[i.id] = i.value;
+    sig = now;
+    view = next;
+    body.replaceChildren(...(next === 'start' ? startView() : next === 'invite' ? inviteView() : gameView()).filter(Boolean));
+    for (const i of body.querySelectorAll('input[id]')) if (i.id in typed) i.value = typed[i.id];
+    paintChat();
+    if (keep) { const again = document.getElementById(keep); if (again) again.focus({ preventScroll: true }); }
+  };
+
+  const set = (t) => {
+    for (const fn of off) fn();
+    off = [];
+    table = t;
+    invite = null;
+    extra = '';
+    codeInfo = null;
+    sentTo = '';
+    chat.length = 0;
+    failed = '';
+    later = 0;
+    if (t) {
+      for (const type of ['sync', 'move', 'seats', 'over', 'offer', 'again']) off.push(t.on(type, () => draw()));
+      off.push(t.on('link', () => { if (t.link === 'on') { later = 0; draw(); return; } setTimeout(() => { if (table === t && t.link !== 'on') { later = 1; draw(); } }, 3000); draw(); }));
+      off.push(t.on('say', (d) => { chat.push({ mine: false, name: t.seats[d.seat].name || S.friend, text: d.text }); if (chat.length > 100) chat.shift(); paintChat(); }));
+      off.push(t.on('problem', (d) => { failed = d.code === 'declined' ? P.why.declined : d.code === 'illegal' ? P.why.illegal : d.code === 'full' ? P.why.full : failed; if (d.code === 'version') extra = 'update'; draw(); }));
+      if (t.phase === 'waiting' && t.k.role === 'host' && !t.expired) t.invite().then((x) => { if (table === t && !invite) { invite = x; draw(); } }, () => {});
+    }
+    draw();
+  };
+
+  const leave = () => { const t = table; set(null); if (t) t.close(); onTable(null, 'left'); play.hub().then((x) => x.news()).then(draw, () => {}); };
+  const refresh = () => draw();
+  draw();
+  const beat = setInterval(() => { if (table) draw(); }, 20000);
+  return { set, refresh, get table() { return table; }, look: () => { if (play.tables().some((t) => !t.over)) play.hub().then((x) => x.news()).then(draw, () => {}); }, close: () => clearInterval(beat) };
+};
+
+export const scoreText = (P, table) => {
+  const { w } = table.score;
+  const me = table.mine[0];
+  const f = friendOf(table);
+  return fill(P.panel.score, { a: w[me], b: w[1 - me], name: (f && f.name) || P.panel.friend });
+};
+
+export const updateButton = (P) => button(P.page.update, () => {
+  const U = window.MentriaUpdate;
+  const go = () => { if (U && U.pending) U.apply(); else location.reload(); };
+  if (U && !U.pending) Promise.resolve(U.check()).then(() => setTimeout(go, 1500), go); else go();
+}, { main: true });

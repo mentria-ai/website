@@ -1,5 +1,6 @@
 import { b64u, bytesOf, random, sha256, canonical, isId, newId } from './hash.js';
 import { DAY, seatKeys, shared, signer, words, sealTo, openTo, openFrom, linkKeys, tagOf, tableKeys, RECORD_KIND } from './seal.js';
+import '../mentria-play.js';
 import { Ledger, cleanStart, cleanName, termsOf, MOVE, entriesOf } from './log.js';
 import { Table } from './table.js';
 import { Line } from './line.js';
@@ -8,7 +9,7 @@ import { INVITE_DAYS, makeToken, readToken, inviteLink, newSeat, cleanInvite, pe
 export const NS = 'play';
 export const MOST_OPEN = 20;
 export const MOST_DONE = 20;
-const STALE = 30 * DAY * 1000;
+const root = () => globalThis.MentriaPlay;
 const CORE_EVENTS = ['sync', 'move', 'roll', 'seats', 'link', 'offer', 'say', 'problem'];
 const fault = (code) => Object.assign(new Error(code), { code });
 const infoFor = (root, a, b) => `table|${root}|${a.s}|${b.s}`;
@@ -41,31 +42,12 @@ export class Hub extends Events {
     const out = [];
     for (const id of this.ids()) {
       const k = this.get('k', id);
-      if (!k || (game && k.g !== game) || k.lost) continue;
-      out.push(this.info(id, k));
+      if (k && !k.lost && (!game || k.g === game)) out.push(this.info(id, k));
     }
-    const rank = (t) => (t.over ? 3 : t.status === 'your-turn' || t.news ? 0 : t.status === 'invited' ? 1 : 2);
-    return out.sort((a, b) => rank(a) - rank(b) || b.at - a.at);
+    return root().order(out);
   }
 
-  info(id, k = this.get('k', id)) {
-    const l = this.get('l', id) || {};
-    const m = l.m || {};
-    const hint = l.hint && (l.hint.joined ? !k.start : l.hint.n > (m.steps || 0)) ? l.hint : null;
-    const mine = k.me || [0];
-    const names = k.start ? k.start.s.map((x) => x.n) : [];
-    const others = names.filter((_, i) => !mine.includes(i) && k.start.s[i].g >= 0);
-    const over = !!m.over || !!(hint && hint.t === -1);
-    const turn = hint ? hint.t : m.turn;
-    const at = Math.max((l.t && l.t.moved) || 0, k.at || 0, (hint && hint.at) || 0);
-    const status = !k.start ? 'invited' : over ? 'over' : mine.includes(turn) ? 'your-turn' : 'their-turn';
-    return { id, game: k.g, name: this.nameFor(k, others[0] || ''), names: others, status, over, steps: hint ? hint.n : m.steps || 0, result: m.result || null, mine, at, news: !!hint || !!l.news, stale: !over && this.env.now() - at > STALE, contact: k.con ? k.con.fp : null };
-  }
-
-  nameFor(k, fallback) {
-    const c = k.con && k.con.sure ? this.contactOf(k.con.fp) : null;
-    return (c && c.name) || fallback;
-  }
+  info(id, k = this.get('k', id)) { return root().describe(id, k, this.get('l', id), this.env.now(), this.contactOf); }
 
   results(game) { return this.store.list(NS).filter((x) => x.startsWith('r_')).map((x) => ({ id: x.slice(2), ...this.store.get(NS, x) })).filter((r) => !game || r.g === game).sort((a, b) => b.at - a.at); }
 
@@ -141,7 +123,7 @@ export class Hub extends Events {
       k.me = [];
     }
     this.keep(k, l);
-    const sent = await this.channel.publish(ev);
+    const sent = await this.channel.deliver(ev);
     if (!sent.ok) { this.drop('k', k.id); this.drop('l', k.id); throw fault('offline'); }
     return { id: k.id, game: k.g };
   }
@@ -151,30 +133,31 @@ export class Hub extends Events {
     if (got.status !== 'found') return false;
     const S = await contact.secret(got.keys);
     const ev = await makeClaim(got.keys, got.invite, { d: newId(), seats: [], at: this.channel.secs(), contact: S, no: true });
-    return (await this.channel.publish(ev)).ok;
+    return (await this.channel.deliver(ev)).ok;
   }
 
   isMine(k, s) { try { return this.seatKeysOf(k).s === s; } catch (_) { return false; } }
   seatKeysOf(k) { const kept = this.keyCache || (this.keyCache = new Map()); if (!kept.has(k.sec)) kept.set(k.sec, this.keysFrom(bytesOf(k.sec, 32))); return kept.get(k.sec); }
   keysFrom(secret) { return seatKeys(secret); }
 
-  async load(rules, id) {
+  async load(rules, id, { quiet = false } = {}) {
     const have = this.open.get(id);
     if (have && have.k.lost) throw fault('seat-taken');
-    if (have) return have;
+    if (have) { if (!quiet && have.quiet) have.wake(); return have; }
     const k = this.get('k', id);
     if (!k || k.g !== rules.id) throw fault('gone');
     if (k.lost) throw fault('seat-taken');
     const secret = bytesOf(k.sec, 32);
     const max = k.start ? k.start.m : (k.a || k.lobby.a).m;
     const t = new PlayTable(this, rules, k, await newSeat(secret, max));
-    if (this.open.get(id)) return this.open.get(id);
+    if (this.open.get(id)) return this.load(rules, id, { quiet });
+    t.quiet = quiet;
     this.open.set(id, t);
     await t.begin();
     return t;
   }
 
-  show(on) { this.visible = on; for (const t of this.open.values()) if (t.core) t.core.show_(on); if (on) this.channel.wake(); }
+  show(on) { this.visible = on; for (const t of this.open.values()) if (t.core && !t.quiet) t.core.show_(on); if (on) this.channel.wake(); }
 
   async news(ids = this.list().filter((t) => !t.over).map((t) => t.id)) {
     const want = [];
@@ -255,6 +238,11 @@ export class PlayTable extends Events {
     if (!this.holding) this.stolen();
   }
 
+  wake() {
+    this.quiet = false;
+    if (this.core) { this.core.show_(this.hub.visible); if (this.holding) this.core.takeSeat(); }
+  }
+
   stolen() {
     this.holding = false;
     if (this.core) this.core.lostTab(); else this.tell('problem', { code: 'other-tab', n: 0 });
@@ -294,9 +282,9 @@ export class PlayTable extends Events {
     core.on('over', (d) => this.finished(d));
     core.on('sent', (d) => { if (hub.alerts) hub.alerts.sent(this, d.n); });
     core.on('got', (d) => { if (hub.alerts) hub.alerts.got(this, d.seat, d.n); });
-    core.visible = hub.visible;
+    core.visible = hub.visible && !this.quiet;
     this.line = new Line({ table: core, channel: hub.channel, env: hub.env, secretFor: () => this.secret(), onGone: () => {}, extra: hub.alerts ? () => hub.alerts.extra(this) : null, onExtra: hub.alerts ? (s, x) => hub.alerts.take(this, s, x) : null });
-    if (this.holding) core.takeSeat();
+    if (this.holding && !this.quiet) core.takeSeat();
     this.line.start();
     if (this.k.next) this.tryAgain();
   }
@@ -338,7 +326,7 @@ export class PlayTable extends Events {
 
   pass(type, detail) {
     if (type === 'problem' && detail.code === 'found') { this.tell('sync', { state: this.state, log: this.log, from: 0, why: 'caught-up' }); return; }
-    if (type === 'move' || type === 'sync') { this.settled(); this.l.news = undefined; }
+    if (type === 'move' || type === 'sync') { this.settled(); }
     this.tell(type, type === 'seats' ? { seats: this.seats } : detail);
     if (type === 'offer' && detail.kind === 'again') this.tryAgain();
     this.hub.tell('tables', { id: this.id });
@@ -448,7 +436,7 @@ export class PlayTable extends Events {
     const ev = await inviteEvent(keys, this.seat.keys, body, at, Math.max(until, at + 60));
     if (!ev) return false;
     this.invAt = at;
-    const r = await channel.publish(ev);
+    const r = await channel.deliver(ev);
     if (r.reason === 'newer') { this.invAt = at + 60; return this.post(keys, body, until); }
     return r.ok;
   }
@@ -586,7 +574,7 @@ export class PlayTable extends Events {
     if (now.status !== 'found' && now.status !== 'answered') return;
     if (!now.invite) return;
     const ev = await makeClaim(L, now.invite, { d: this.k.claim.d, seats: [{ seat: this.seat, name: this.k.n }], at: this.hub.channel.secs(), contact: this.k.con && this.k.con.S });
-    await this.hub.channel.publish(ev);
+    await this.hub.channel.deliver(ev);
     return t;
   }
 

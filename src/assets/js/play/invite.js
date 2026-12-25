@@ -120,7 +120,7 @@ export const putCode = async (channel, code, token) => {
   const at = channel.secs();
   const until = at + CODE_MINUTES * 60;
   const ev = eventFor(K.sk, K.s, K.ask, { at, until, content: await sealFor(K.ask, K.s, { v: 1, u: token, until }) });
-  return { ...(await channel.publish(ev)), until };
+  return { ...(await channel.deliver(ev)), until };
 };
 
 export const readAt = async (channel, K, chan) => {

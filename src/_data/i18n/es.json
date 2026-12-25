@@ -8853,8 +8853,8 @@
       "confirm_remove": "¿Quitar esta partida de este dispositivo?"
     },
     "page": {
-      "invites": "{name} te invita a jugar a {game}",
-      "invites_plain": "Te invitan a jugar a {game}",
+      "invites": "{game}: {name} te invita a jugar",
+      "invites_plain": "{game}: te invitan a jugar",
       "takes_seat": "Ocupas un puesto en una partida ya empezada.",
       "has_moved": "{name} ya jugó. Te toca a ti.",
       "play": "Jugar",
@@ -8866,7 +8866,7 @@
       "update": "Actualizar y jugar",
       "updating": "Actualizando…",
       "home_tip": "¿Tienes Mentria en la pantalla de inicio? Copia este enlace y ábrelo allí para que la partida quede en la app.",
-      "meta": "Abre una invitación y juega a {game} con un amigo, ahora o a lo largo de unos días. Sin registro.",
+      "meta": "{game}: abre una invitación y juega con un amigo, ahora o a lo largo de unos días. Sin registro.",
       "see_all": "Ver todas tus partidas"
     },
     "code": {

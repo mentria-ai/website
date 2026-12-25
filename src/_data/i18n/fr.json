@@ -8853,8 +8853,8 @@
       "confirm_remove": "Retirer cette partie de cet appareil ?"
     },
     "page": {
-      "invites": "{name} vous invite à jouer à {game}",
-      "invites_plain": "Vous êtes invité à jouer à {game}",
+      "invites": "{game} : {name} vous invite à jouer",
+      "invites_plain": "{game} : vous êtes invité à jouer",
       "takes_seat": "Vous prenez une place dans une partie déjà commencée.",
       "has_moved": "{name} a joué. À vous ensuite.",
       "play": "Jouer",
@@ -8866,7 +8866,7 @@
       "update": "Mettre à jour et jouer",
       "updating": "Mise à jour…",
       "home_tip": "Mentria est sur votre écran d’accueil ? Copiez ce lien et ouvrez-le là-bas pour garder la partie dans l’app.",
-      "meta": "Ouvrez une invitation et jouez à {game} avec un ami, tout de suite ou sur quelques jours. Sans inscription.",
+      "meta": "{game} : ouvrez une invitation et jouez avec un ami, tout de suite ou sur quelques jours. Sans inscription.",
       "see_all": "Voir toutes vos parties"
     },
     "code": {

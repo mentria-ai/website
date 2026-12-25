@@ -2537,7 +2537,8 @@
       "zoom_menu": "O zoom da página está ligado e os tamanhos estão errados. Volte para 100% no menu do navegador.",
       "zoom_first": "Tire o zoom primeiro e depois calibre.",
       "card_wide": "Se o cartão for mais largo que a tela, use uma destas opções.",
-      "card_sideways": "Vire o celular na vertical para o cartão caber, ou use uma destas opções."
+      "card_sideways": "Vire o celular na vertical para o cartão caber, ou use uma destas opções.",
+      "move_first": "Ajuste o contorno ao seu cartão e depois salve."
     },
     "pivotfall": {
       "h1": "Pivotfall: o jogo de blocos que caem em que o poço gira",

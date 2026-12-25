@@ -2537,7 +2537,8 @@
       "zoom_menu": "Le zoom de la page est actif, les tailles sont donc fausses. Revenez à 100 % dans le menu du navigateur.",
       "zoom_first": "Annulez d'abord le zoom, puis calibrez.",
       "card_wide": "Si votre carte est plus large que l'écran, utilisez l'une de ces options.",
-      "card_sideways": "Tenez le téléphone à la verticale pour que la carte tienne, ou utilisez l'une de ces options."
+      "card_sideways": "Tenez le téléphone à la verticale pour que la carte tienne, ou utilisez l'une de ces options.",
+      "move_first": "Ajustez le contour à votre carte, puis enregistrez."
     },
     "pivotfall": {
       "h1": "Pivotfall : le jeu de blocs qui tombent où le puits tourne",

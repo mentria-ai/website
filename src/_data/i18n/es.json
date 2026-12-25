@@ -2537,7 +2537,8 @@
       "zoom_menu": "El zoom de la página está activado y las medidas no son reales. Vuelve al 100 % en el menú del navegador.",
       "zoom_first": "Quita primero el zoom y luego calibra.",
       "card_wide": "Si la tarjeta es más ancha que la pantalla, usa una de estas opciones.",
-      "card_sideways": "Pon el móvil en vertical para que quepa la tarjeta, o usa una de estas opciones."
+      "card_sideways": "Pon el móvil en vertical para que quepa la tarjeta, o usa una de estas opciones.",
+      "move_first": "Ajusta el contorno a tu tarjeta y luego guarda."
     },
     "pivotfall": {
       "h1": "Pivotfall: el juego de bloques que caen donde el pozo gira",

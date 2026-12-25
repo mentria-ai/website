@@ -950,8 +950,14 @@ async function handOver(name, bytes, share) {
   window.MentriaUI.downloadFile(name, file);
   return true;
 }
-const savePdf = (share) => (!st.doc || job ? null : work('save', () => writePdf(share)));
-async function writePdf(share) {
+async function savePdf(share) {
+  if (!st.doc || job) return;
+  const made = await work('save', makePdf);
+  if (!made || !(await handOver(made.name, made.bytes, share))) return;
+  if (made.gen === st.gen && made.edits === st.edits) { setUnsaved(false); noticeEdits(); }
+  toast(C.saved);
+}
+async function makePdf() {
   finishItems();
   noticeEdits();
   const { gen, edits } = st;
@@ -960,14 +966,11 @@ async function writePdf(share) {
   try {
     st.mark = editsMark();
     const bytes = await currentBytes();
-    const done = bytes && await handOver(name, bytes, share);
-    if (gen === st.gen) {
-      say('');
-      if (done && st.edits === edits) { setUnsaved(false); noticeEdits(); }
-    }
-    if (done) toast(C.saved);
+    if (gen === st.gen) say('');
+    return bytes && { name, bytes, gen, edits };
   } catch (e) {
     if (gen === st.gen) say(reason(e)); else toast(reason(e));
+    return null;
   }
 }
 $('pdf-save').addEventListener('click', () => savePdf(false));
@@ -1261,26 +1264,28 @@ async function compose(entries, sources = st.sources.slice()) {
 async function deliver(files) {
   const share = COARSE && navigator.canShare && navigator.canShare({ files });
   if (share) {
-    try { await navigator.share({ files }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.share({ files }); return true; } catch (e) { if (e && e.name === 'AbortError') return false; }
   }
   for (const f of files) window.MentriaUI.downloadFile(f.name, f);
+  return true;
 }
-const pageAction = (act) => {
-  if (job) return null;
-  if (act === 'add') { $('pdf-files').dataset.purpose = 'add'; $('pdf-files').click(); return null; }
-  return work(act, () => changePages(act));
-};
+async function pageAction(act) {
+  if (job) return;
+  if (act === 'add') { $('pdf-files').dataset.purpose = 'add'; $('pdf-files').click(); return; }
+  const made = await work(act, () => changePages(act));
+  if (made && await deliver(made.files)) toast(made.done);
+}
 async function changePages(act) {
   const sel = selected();
   if (act === 'rotate') {
     const list = sel.length ? sel : st.pages;
     for (const p of list) p.rot = (p.rot + 90) % 360;
     pagesChanged();
-    return;
+    return null;
   }
   if (act === 'delete') {
-    if (!sel.length) { toast(C.p_need_sel); return; }
-    if (sel.length >= st.pages.length) { toast(C.p_keep_one); return; }
+    if (!sel.length) { toast(C.p_need_sel); return null; }
+    if (sel.length >= st.pages.length) { toast(C.p_keep_one); return null; }
     const gone = st.pages.flatMap((p, k) => (st.sel.has(p.id) ? [{ p, k }] : []));
     const was = { sources: st.sources, dirty: st.pagesDirty, unsaved: st.unsaved, changed: st.changed, edits: st.edits + 1 };
     st.pages = st.pages.filter((p) => !st.sel.has(p.id));
@@ -1297,28 +1302,29 @@ async function changePages(act) {
       renderGrid();
     }, { label: C.p_undo });
     else toast(msg);
-    return;
+    return null;
   }
   const at = st.pages.findIndex((p) => st.sel.has(p.id));
-  if (act === 'extract' && !sel.length) { toast(C.p_need_sel); return; }
-  if (act === 'split' && at <= 0) { toast(C.p_split_need); return; }
+  if (act === 'extract' && !sel.length) { toast(C.p_need_sel); return null; }
+  if (act === 'split' && at <= 0) { toast(C.p_split_need); return null; }
   const sources = st.sources.slice();
-  await holding(sources.map((s) => s.doc), () => exportPages(act, sources, { all: st.pages.map((p) => ({ ...p })), picked: new Set(sel.map((p) => p.id)), at }));
+  return holding(sources.map((s) => s.doc), () => exportPages(act, sources, { all: st.pages.map((p) => ({ ...p })), picked: new Set(sel.map((p) => p.id)), at }));
 }
 async function exportPages(act, sources, { all, picked, at }) {
   const { gen } = st;
   const base = baseName();
   const list = picked.size ? all.filter((p) => picked.has(p.id)) : all;
   const pdf = (bytes, tail) => new File([bytes], `${base}-${tail}.pdf`, { type: 'application/pdf' });
+  let made = null;
   say(C.p_working);
   try {
     if (act === 'extract') {
       const bytes = await compose(list, sources);
-      if (bytes) { await deliver([pdf(bytes, C.extract_name)]); toast(fill(C.p_extracted, { n: list.length })); }
+      if (bytes) made = { files: [pdf(bytes, C.extract_name)], done: fill(C.p_extracted, { n: list.length }) };
     } else if (act === 'split') {
       const first = await compose(all.slice(0, at), sources);
       const second = first && await compose(all.slice(at), sources);
-      if (second) { await deliver([pdf(first, C.part + '-1'), pdf(second, C.part + '-2')]); toast(C.p_split_done); }
+      if (second) made = { files: [pdf(first, C.part + '-1'), pdf(second, C.part + '-2')], done: C.p_split_done };
     } else if (act === 'images') {
       const files = [];
       for (const p of list) {
@@ -1326,11 +1332,11 @@ async function exportPages(act, sources, { all, picked, at }) {
         await drawThumb(cv, sources[p.s].doc, p.i, p.rot, 1240);
         files.push(new File([await toBlob(cv)], `${base}-${all.indexOf(p) + 1}.png`, { type: 'image/png' }));
       }
-      await deliver(files);
-      toast(fill(C.p_images_done, { n: files.length }));
+      made = { files, done: fill(C.p_images_done, { n: files.length }) };
     }
   } catch (e) { toast(reason(e)); }
   if (gen === st.gen) say('');
+  return made;
 }
 document.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => pageAction(b.dataset.act)));
 

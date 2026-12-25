@@ -350,12 +350,18 @@
     mirror.remove();
     if (top < text.scrollTop + 8 || top > text.scrollTop + text.clientHeight - 48) text.scrollTop = Math.max(0, top - text.clientHeight / 3);
   }
+  const frame = $('cc').closest('.terminal-frame__body');
+  function backToText(smooth) {
+    const behavior = smooth ? 'smooth' : 'auto';
+    if (document.documentElement.classList.contains('is-fullscreen-tool')) frame.scrollTo({ top: 0, behavior });
+    else $('cc-head').scrollIntoView({ block: 'start', behavior });
+  }
   function select(a, b) {
     text.focus({ preventScroll: true });
     text.setSelectionRange(a, b);
     reveal(a);
-    const box = text.getBoundingClientRect();
-    if (box.top < 0 || box.top > window.innerHeight - 120) $('cc-head').scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
+    const top = text.getBoundingClientRect().top;
+    if (top < $('cc-head').getBoundingClientRect().bottom - 8 || top < 0 || top > window.innerHeight - 120) backToText(!calm.matches);
     picked();
   }
   $('cc-where').addEventListener('click', () => {
@@ -586,8 +592,8 @@
   }
   let scrolling = 0;
   strip.addEventListener('scroll', () => { cancelAnimationFrame(scrolling); scrolling = requestAnimationFrame(drawVisible); }, { passive: true });
-  $('cc-prev').addEventListener('click', () => goTo(Math.ceil((placeNow() - 2) / size.step) - 1, true));
-  $('cc-next').addEventListener('click', () => goTo(Math.floor((placeNow() + 2) / size.step) + 1, true));
+  $('cc-prev').addEventListener('click', () => { if (size) goTo(Math.ceil((placeNow() - 2) / size.step) - 1, true); });
+  $('cc-next').addEventListener('click', () => { if (size) goTo(Math.floor((placeNow() + 2) / size.step) + 1, true); });
   strip.addEventListener('click', (e) => {
     const line = e.target.closest('.cc__line');
     if (!line || !app.made) return;
@@ -628,13 +634,13 @@
 
   const view = window.visualViewport;
   function fitKeyboard() {
-    const open = touch.matches && document.activeElement === text && view.scale < 1.05 && window.innerHeight - view.height > 140;
+    const tall = Math.max(window.innerHeight, document.documentElement.clientHeight);
+    const open = touch.matches && document.activeElement === text && view.scale < 1.05 && tall - view.height > 140;
     if (!open) { if (text.style.height) text.style.height = ''; return; }
+    backToText(false);
     const above = text.getBoundingClientRect().top - $('cc-head').getBoundingClientRect().top;
-    const bar = $('cc').closest('.terminal-frame').querySelector('.terminal-frame__titlebar').offsetHeight;
     const full = document.documentElement.classList.contains('is-fullscreen-tool');
-    text.style.height = Math.max(96, Math.floor(view.height - above - (full ? bar + 22 : 12))) + 'px';
-    $('cc-head').scrollIntoView({ block: 'start' });
+    text.style.height = Math.max(96, Math.floor(view.height - above - (full ? frame.getBoundingClientRect().top + 14 : 12))) + 'px';
     if (view.offsetTop) window.scrollTo(0, 0);
     reveal(text.selectionEnd);
   }

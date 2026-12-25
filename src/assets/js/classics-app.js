@@ -884,8 +884,10 @@
     app.classList.remove('is-dragging');
     const ok = e.type === 'pointerup' && canMove();
     if (FOUR) {
-      const move = ok ? legal().find((m) => m.col === d.col) : null;
-      if (!move) { if (mouseCol < 0) stage.hover(-1); if (ok) note(T.note_full, 1600); return; }
+      const { x, y } = locate(e);
+      const near = Math.min(x, y) > -1 && Math.max(x, y) < wide + 1;
+      const move = ok && near ? legal().find((m) => m.col === d.col) : null;
+      if (!move) { if (mouseCol < 0 || !near) stage.hover(-1); if (ok && near) note(T.note_full, 1600); return; }
       dropIn(move);
       return;
     }

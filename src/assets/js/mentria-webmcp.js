@@ -298,7 +298,7 @@ function registerSummarize() {
         'You turn personal notes into a short plain summary.',
         'NOTES:\n' + text + '\nWrite a two or three sentence summary of these notes:',
         { maxTokens: 160, source: 'agent', display: tr('webmcp.panel_summarize', 'Summarizing your saved notes privately'), onToken: panelStream });
-      return { summary, notesSeen: notes.length, privacy: 'note contents never left this device' };
+      return { summary, notesSeen: notes.length, privacy: 'notes were read and summarized on this device, not uploaded' };
     })
   }).catch(() => { registered.delete('notes__summarize_private'); });
 }

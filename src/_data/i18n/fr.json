@@ -809,8 +809,8 @@
     },
     "calculator": {
       "title": "Calculatrice",
-      "lede": "Une calculatrice en ligne sans application à installer : tapez ou touchez une opération et voyez le résultat au fil de la saisie, avec des fonctions scientifiques. Vos calculs restent privés.",
-      "tldr": "Une calculatrice qui fonctionne entièrement dans votre navigateur : rien à installer, aucun compte, et vos calculs restent privés. Saisissez une opération au clavier ou touchez le pavé, et le résultat s’affiche au fur et à mesure ; appuyez sur = ou Entrée pour la garder dans l’historique, puis choisissez un calcul précédent pour le réutiliser. Elle gère les parenthèses, les puissances, les racines carrées, sin, cos et tan en degrés ou en radians, ln, log, π et e, et comprend 2π ou 2(3+4) comme vous les écririez sur papier. Le pourcentage fonctionne comme sur une calculatrice de bureau (200 + 10 % donne 220, alors que 10 % seul vaut 0,1) et les résultats sont arrondis à 12 chiffres significatifs, donc 0,1 + 0,2 affiche 0,3.",
+      "lede": "Une calculatrice en ligne sans application à installer : tapez ou touchez une opération et voyez le résultat au fil de la saisie, avec des fonctions scientifiques. Vos calculs ne sont pas envoyés.",
+      "tldr": "Une calculatrice qui fonctionne entièrement dans votre navigateur : rien à installer, aucun compte, et vos calculs ne sont pas envoyés. Saisissez une opération au clavier ou touchez le pavé, et le résultat s’affiche au fur et à mesure ; appuyez sur = ou Entrée pour la garder dans l’historique, puis choisissez un calcul précédent pour le réutiliser. Elle gère les parenthèses, les puissances, les racines carrées, sin, cos et tan en degrés ou en radians, ln, log, π et e, et comprend 2π ou 2(3+4) comme vous les écririez sur papier. Le pourcentage fonctionne comme sur une calculatrice de bureau (200 + 10 % donne 220, alors que 10 % seul vaut 0,1) et les résultats sont arrondis à 12 chiffres significatifs, donc 0,1 + 0,2 affiche 0,3.",
       "seo_title": "Calculatrice en ligne avec fonctions scientifiques"
     },
     "json-formatter": {

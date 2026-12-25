@@ -809,8 +809,8 @@
     },
     "calculator": {
       "title": "Calculadora",
-      "lede": "Una calculadora online sin app que instalar: escribe o toca una operación y ve el resultado al instante, con funciones científicas. Tus cálculos se mantienen privados.",
-      "tldr": "Una calculadora que funciona por completo en tu navegador: nada que instalar, sin cuentas, y tus cálculos se mantienen privados. Escribe la operación con el teclado o tócala en el teclado de la calculadora y el resultado aparece sobre la marcha; pulsa = o Intro para guardarla en el historial y elige cualquier cálculo anterior para volver a usarlo. Admite paréntesis, potencias, raíces cuadradas, seno, coseno y tangente en grados o radianes, ln, log, π y e, y entiende 2π o 2(3+4) tal como los escribirías en papel. El porcentaje funciona como en una calculadora de oficina (200 + 10% da 220, mientras que 10% solo es 0,1) y los resultados se redondean a 12 cifras significativas, así que 0,1 + 0,2 da 0,3.",
+      "lede": "Una calculadora online sin app que instalar: escribe o toca una operación y ve el resultado al instante, con funciones científicas. Tus cálculos no se suben.",
+      "tldr": "Una calculadora que funciona por completo en tu navegador: nada que instalar, sin cuentas, y tus cálculos no se suben. Escribe la operación con el teclado o tócala en el teclado de la calculadora y el resultado aparece sobre la marcha; pulsa = o Intro para guardarla en el historial y elige cualquier cálculo anterior para volver a usarlo. Admite paréntesis, potencias, raíces cuadradas, seno, coseno y tangente en grados o radianes, ln, log, π y e, y entiende 2π o 2(3+4) tal como los escribirías en papel. El porcentaje funciona como en una calculadora de oficina (200 + 10% da 220, mientras que 10% solo es 0,1) y los resultados se redondean a 12 cifras significativas, así que 0,1 + 0,2 da 0,3.",
       "seo_title": "Calculadora online con funciones científicas"
     },
     "json-formatter": {

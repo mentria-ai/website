@@ -169,6 +169,7 @@
   const OLD_BANK = ['panInp', 'bankAccNoInp', 'accHolderNameInp', 'ifscCodeInp', 'bankNameInp'];
   const OLD_MONEY = { '\u20b9': 'INR', '\u20ac': 'EUR', $: 'USD' };
   const OLD_CODE = '998314';
+  const OLD_NAME = 'John Doe';
 
   const str = (v) => (v == null || typeof v === 'object' ? '' : String(v));
   const bag = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
@@ -179,6 +180,7 @@
   const upgrade = (raw, words) => {
     const d = bag(raw), meta = bag(d.meta), bank = bag(d.bank), old = !(Number(d.version) >= 2);
     const from = pick(FROM, bag(d.from));
+    if (old && from.nameInp === OLD_NAME) from.nameInp = '';
     const lines = (Array.isArray(d.lines) ? d.lines : []).map((x) => {
       const l = bag(x);
       const line = {

@@ -13,6 +13,7 @@
   const slim = window.matchMedia('(max-width: 760px)');
   const low = window.matchMedia('(max-height: 500px) and (pointer: coarse) and (min-width: 560px)');
   const coarse = window.matchMedia('(pointer: coarse)');
+  const SEARCH = 2000;
 
   const app = $('mj-app');
   const stage = $('stage');
@@ -23,7 +24,7 @@
   const board = new Board(stage);
 
   const prefs = { layout: 'pebble', look: 'line', marks: true, free: false };
-  const S = { layout: null, seed: '', faces: [], past: [], way: null, left: 0, picked: null, ms: 0, last: 0, started: false, over: false, busy: false, hints: 0, shuffles: 0, run: 0, spot: -1, near: null, method: '' };
+  const S = { layout: null, seed: '', faces: [], past: [], way: null, lost: '', hunt: null, want: false, left: 0, picked: null, ms: 0, last: 0, started: false, over: false, busy: false, hints: 0, shuffles: 0, run: 0, spot: -1, near: null, method: '' };
   let asking = false;
   let covered = false;
   let shade = false;
@@ -52,7 +53,7 @@
   }
   function save() {
     if (!S.started || S.over) return;
-    storeSet('mahjong', Model.encodeSave({ layout: S.layout.key, seed: S.seed, faces: S.faces, past: S.past, ms: S.ms, hints: S.hints, shuffles: S.shuffles }));
+    storeSet('mahjong', Model.encodeSave({ layout: S.layout.key, seed: S.seed, faces: S.faces, past: S.past, way: S.way, ms: S.ms, hints: S.hints, shuffles: S.shuffles }));
   }
   const forget = () => { if (storeGet('mahjong') !== null) storeRemove('mahjong'); };
 
@@ -218,6 +219,7 @@
   function act(tile) {
     if (S.over || S.busy) return;
     begin();
+    callOff();
     S.spot = tile.id;
     if (!board.free(tile)) {
       board.refuse(tile);
@@ -235,13 +237,43 @@
     names();
   }
 
+  function know(way, lost = '') {
+    S.way = way;
+    S.lost = lost;
+    S.hunt = null;
+    if (!way && !lost && S.left) seek();
+  }
+  function seek() {
+    const hunt = { solver: Model.seeker(S.layout, board.at, S.faces, luck()), spent: 0 };
+    S.hunt = hunt;
+    const slice = () => {
+      if (S.hunt !== hunt) return;
+      const from = performance.now();
+      const until = from + (S.want ? 20 : 5);
+      let found;
+      do found = hunt.solver.step(); while (found === undefined && performance.now() < until);
+      hunt.spent += performance.now() - from;
+      if (found === undefined && hunt.spent < SEARCH) { setTimeout(slice, S.want ? 0 : 12); return; }
+      S.hunt = null;
+      S.way = found || null;
+      S.lost = found ? '' : found === null ? 'sure' : 'late';
+      const last = S.past[S.past.length - 1];
+      if (found && last && last.pair) last.way = null;
+      if (found) save();
+      if (S.want) reveal();
+    };
+    setTimeout(slice, 0);
+  }
   async function take(a, b) {
     const { run } = S;
+    const { way } = S;
+    const pair = [a.slot, b.slot];
     S.picked = null;
-    S.past.push({ pair: [[a.slot, a.id], [b.slot, b.id]], way: S.way });
     S.left -= 2;
     board.match(a, b);
-    S.way = S.way && Model.follow(S.layout, board.at, S.faces, S.way, a.slot, b.slot);
+    const next = way && Model.follow(S.layout, board.at, S.faces, way, ...pair);
+    S.past.push({ pair: [[a.slot, a.id], [b.slot, b.id]], way: next ? null : way });
+    know(next, S.lost === 'sure' ? 'sure' : '');
     board.lights(prefs.free);
     if (!S.left) { finish(); return; }
     save();
@@ -319,7 +351,7 @@
   function lay(game) {
     const held = [keys, card, $('stuck')].some((el) => el.contains(document.activeElement));
     S.run++;
-    Object.assign(S, { layout: Model.layoutOf(game.layout), seed: game.seed, faces: game.faces, past: game.past || [], way: game.way || null, picked: null, ms: game.ms || 0, last: performance.now(), started: false, over: false, busy: false, hints: game.hints || 0, shuffles: game.shuffles || 0, spot: -1, near: null });
+    Object.assign(S, { layout: Model.layoutOf(game.layout), seed: game.seed, faces: game.faces, past: game.past || [], want: false, picked: null, ms: game.ms || 0, last: performance.now(), started: false, over: false, busy: false, hints: game.hints || 0, shuffles: game.shuffles || 0, spot: -1, near: null });
     S.left = game.at.filter((t) => t >= 0).length;
     ringed = null;
     card.hidden = true;
@@ -331,6 +363,7 @@
       b.setAttribute('aria-pressed', on);
     });
     board.load(S.layout, game.at, S.faces);
+    know(game.way || null);
     view.reset();
     view.layout(false);
     board.lights(prefs.free);
@@ -370,13 +403,17 @@
   }
 
   function hint() {
-    if (S.over || S.busy) return;
+    if (S.over || S.busy || S.want) return;
     begin();
+    if (S.way || S.lost) { reveal(); return; }
+    S.want = true;
+    if (!S.hunt) seek();
+    const { hunt } = S;
+    setTimeout(() => { if (S.want && S.hunt === hunt) say(T.looking, SEARCH * 2); }, 250);
+  }
+  function reveal() {
+    S.want = false;
     const again = !!board.shown;
-    if (!S.way) {
-      const until = performance.now() + 60;
-      S.way = Model.solve(S.layout, board.at, S.faces, luck(), 3000, () => performance.now() > until);
-    }
     const pair = S.way ? S.way[0] : Model.openPairs(S.layout, board.at, S.faces)[0];
     if (!pair) return;
     drop();
@@ -390,24 +427,31 @@
     save();
     names();
   }
+  function callOff() {
+    if (!S.want) return;
+    S.want = false;
+    rest();
+  }
 
   async function undo() {
     if (S.over || S.busy || !S.past.length) return;
     begin();
+    callOff();
     const last = S.past.pop();
     const slots = last.pair && last.pair.map(([slot]) => slot);
-    S.way = last.way || (slots && S.way ? [slots, ...S.way] : null);
+    const way = last.way || (slots && S.way ? [slots, ...S.way] : null);
     drop();
     halt(false);
     if (last.pair) {
       S.left += 2;
       board.restore(last.pair, S.faces);
+      know(way);
       board.lights(prefs.free);
       say(T.undone, 1600);
       save();
     } else {
       say(T.unshuffled, 1600);
-      await move(last.from);
+      await move(last.from, way);
     }
     paint();
     names();
@@ -416,18 +460,18 @@
   async function shuffle() {
     if (S.over || S.busy || !canShuffle()) return;
     begin();
+    callOff();
     drop();
     halt(false);
     const from = [...board.at];
     const next = Model.shuffle(S.layout, from, S.faces, luck());
     S.past.push({ from, to: next.at, way: S.way });
-    S.way = next.order;
     S.shuffles++;
     say(next.moved ? T.moved : T.shuffled);
-    await move(next.at);
+    await move(next.at, next.order);
   }
 
-  async function move(at) {
+  async function move(at, way) {
     const { run } = S;
     const held = keys.contains(document.activeElement);
     S.busy = true;
@@ -435,6 +479,7 @@
     keys.inert = true;
     if (prefs.free) board.lights(false);
     const done = board.wash(at);
+    know(way);
     save();
     await done;
     if (run !== S.run) return;
@@ -622,7 +667,7 @@
   function facts() {
     return {
       layout: S.layout && S.layout.key, seed: S.seed, left: S.left, at: [...board.at], faces: [...S.faces], past: S.past.length, ms: S.ms, started: S.started, over: S.over, busy: S.busy || board.busy(),
-      hints: S.hints, shuffles: S.shuffles, picked: S.picked ? S.picked.slot : -1, spot: S.spot, way: S.way, stuck: stuck(), card: !card.hidden, method: S.method, near: view.zoomed(), tile: view.tile(), tall: board.tall,
+      hints: S.hints, shuffles: S.shuffles, lost: S.lost, picked: S.picked ? S.picked.slot : -1, spot: S.spot, way: S.way, stuck: stuck(), card: !card.hidden, method: S.method, near: view.zoomed(), tile: view.tile(), tall: board.tall,
       open: S.layout ? Model.openPairs(S.layout, board.at, S.faces) : [], prefs: { ...prefs }
     };
   }

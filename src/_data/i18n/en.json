@@ -2923,6 +2923,7 @@
         "hint_flowers": "Hint: these two flowers.",
         "hint_seasons": "Hint: these two seasons.",
         "hint_lost": "This board may not clear from here, so an undo or a shuffle could help.",
+        "looking": "Looking for a way through.",
         "undone": "Pair put back.",
         "unshuffled": "Shuffle undone.",
         "shuffled": "Shuffled. It can be cleared from here.",

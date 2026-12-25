@@ -2923,6 +2923,7 @@
         "hint_flowers": "Indice : ces deux fleurs.",
         "hint_seasons": "Indice : ces deux saisons.",
         "hint_lost": "La pile ne peut peut-être plus être vidée d'ici ; annuler ou mélanger pourrait aider.",
+        "looking": "Recherche d'une solution.",
         "undone": "Paire remise en place.",
         "unshuffled": "Mélange annulé.",
         "shuffled": "Mélangé. La pile peut être vidée d'ici.",

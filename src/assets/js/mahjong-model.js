@@ -39,6 +39,7 @@
 
   function shape(slots) {
     const above = [];
+    const below = slots.map(() => []);
     const left = [];
     const right = [];
     slots.forEach(([x, y, z], i) => {
@@ -47,12 +48,12 @@
       right[i] = [];
       slots.forEach(([u, v, w], j) => {
         if (i === j || Math.abs(v - y) > 1) return;
-        if (w > z && Math.abs(u - x) < 2) above[i].push(j);
+        if (w > z && Math.abs(u - x) < 2) { above[i].push(j); below[j].push(i); }
         else if (w === z && u === x - 2) left[i].push(j);
         else if (w === z && u === x + 2) right[i].push(j);
       });
     });
-    return { slots, n: slots.length, above, left, right };
+    return { slots, n: slots.length, above, below, left, right };
   }
 
   const LAYOUTS = Object.entries(SHAPES).map(([key, slots]) => ({ key, ...shape(slots) }));
@@ -167,48 +168,148 @@
     return { at: next, order, moved };
   }
 
-  function playout(s, start, faces, rnd) {
-    const at = Int16Array.from(start);
-    const order = [];
-    const count = new Int8Array(36);
-    let left = 0;
-    for (let i = 0; i < s.n; i++) if (at[i] >= 0) { left++; count[KIND[faces[at[i]]]]++; }
-    while (left) {
-      const open = freeSlots(s, at);
-      let pick = null;
-      let top = -1;
-      for (const l of byKind(open, (i) => KIND[faces[at[i]]])) {
-        if (l.length < 2) continue;
-        if (l.length === count[KIND[faces[at[l[0]]]]]) { pick = [l[0], l[1]]; break; }
-        for (let a = 0; a < l.length; a++) {
-          for (let b = a + 1; b < l.length; b++) {
-            const t1 = at[l[a]];
-            const t2 = at[l[b]];
-            at[l[a]] = -1;
-            at[l[b]] = -1;
-            const score = rnd() * 2.2 + freeSlots(s, at).length - open.length + 4;
-            at[l[a]] = t1;
-            at[l[b]] = t2;
-            if (score > top) { top = score; pick = [l[a], l[b]]; }
-          }
-        }
+  const PAIRINGS = [[1, 2, 3], [2, 1, 3], [3, 1, 2]];
+  const LOW = Array.from({ length: 36 }, (_, k) => (k < 30 ? 1 << k : 0));
+  const HIGH = Array.from({ length: 36 }, (_, k) => (k < 30 ? 0 : 1 << (k - 30)));
+  function seeker(s, at, faces, rnd) {
+    const { n, above, below, left, right } = s;
+    const kind = new Int8Array(n).fill(-1);
+    const sets = Array.from({ length: 36 }, () => []);
+    at.forEach((t, i) => { if (t >= 0) { kind[i] = KIND[faces[t]]; sets[kind[i]].push(i); } });
+    const load = (lists) => Uint8Array.from(lists, (l, i) => (kind[i] < 0 ? 0 : l.filter((j) => kind[j] >= 0).length));
+    const [up0, lo0, ro0] = [above, left, right].map(load);
+    const up = new Uint8Array(n);
+    const lo = new Uint8Array(n);
+    const ro = new Uint8Array(n);
+    const gone = new Uint8Array(n);
+    const mate = new Int16Array(n);
+    const plain = new Int16Array(n).fill(-1);
+    sets.forEach((l) => { if (l.length === 2) { [plain[l[1]], plain[l[0]]] = l; } });
+    const fours = sets.filter((l) => l.length === 4);
+    const heat = new Float64Array(36);
+    const work = [];
+    let order = [];
+    let low = 0;
+    let high = 0;
+    let runs = 0;
+    let fuel = 0;
+
+    const open = (i) => !gone[i] && !up[i] && (!lo[i] || !ro[i]);
+    const wake = (i) => { if (kind[i] >= 0 && open(i)) work.push(i); };
+    function lift(i) {
+      gone[i] = 1;
+      for (const j of below[i]) { up[j]--; wake(j); }
+      for (const j of right[i]) { lo[j]--; wake(j); }
+      for (const j of left[i]) { ro[j]--; wake(j); }
+    }
+    function stray() {
+      for (let q = fours.length - 1; q >= 0; q--) {
+        const l = fours[q];
+        if (mate[l[0]] >= 0) continue;
+        let out = 0;
+        let next = -1;
+        for (const t of l) if (gone[t]) out++; else if (open(t)) next = t;
+        if (out && next >= 0) return next;
       }
-      if (!pick) return null;
-      count[KIND[faces[at[pick[0]]]]] -= 2;
-      at[pick[0]] = -1;
-      at[pick[1]] = -1;
-      order.push(pick);
-      left -= 2;
+      return -1;
     }
-    return order;
-  }
-  function solve(s, at, faces, rnd, tries, late = () => false) {
-    for (let k = 0; k < tries; k++) {
-      const order = playout(s, at, faces, rnd);
-      if (order) return order;
-      if (late()) return null;
+    function blame() {
+      low = 0;
+      high = 0;
+      for (const l of fours) {
+        if (mate[l[0]] < 0 || (gone[l[0]] && gone[l[1]] && gone[l[2]] && gone[l[3]])) continue;
+        low |= LOW[kind[l[0]]];
+        high |= HIGH[kind[l[0]]];
+      }
+      return null;
     }
-    return null;
+    function run(plan) {
+      runs++;
+      up.set(up0);
+      lo.set(lo0);
+      ro.set(ro0);
+      mate.set(plan);
+      gone.fill(0);
+      work.length = 0;
+      order = [];
+      const bent = [];
+      let rest = 0;
+      for (let i = 0; i < n; i++) if (kind[i] >= 0) { rest++; wake(i); }
+      for (;;) {
+        while (work.length) {
+          const i = work.pop();
+          if (gone[i]) continue;
+          let j = mate[i];
+          if (j < 0) {
+            let out = 0;
+            for (const t of sets[kind[i]]) if (gone[t]) out++; else if (t !== i && open(t)) j = t;
+            if (j < 0 || out & 1) continue;
+          } else if (gone[j] || !open(j)) continue;
+          lift(i);
+          lift(j);
+          order.push([i, j]);
+          rest -= 2;
+        }
+        if (!rest) return bent;
+        const i = stray();
+        if (i < 0) return blame();
+        if (!bent.includes(kind[i])) bent.push(kind[i]);
+        lift(i);
+        rest--;
+      }
+    }
+    function settle(plan, k, [a, b, c]) {
+      const next = plan.slice();
+      const l = sets[k];
+      next[l[0]] = l[a];
+      next[l[a]] = l[0];
+      next[l[b]] = l[c];
+      next[l[c]] = l[b];
+      return next;
+    }
+    const blamed = (k) => (low & LOW[k]) | (high & HIGH[k]);
+    function* dig(plan, bent) {
+      const k = bent.reduce((best, now, i) => (heat[now] * 100 + i >= heat[best] * 100 + bent.indexOf(best) ? now : best));
+      const kids = [];
+      let a = 0;
+      let b = 0;
+      for (const pairing of PAIRINGS) {
+        const next = settle(plan, k, pairing);
+        const more = run(next);
+        if (more && !more.length) return true;
+        if (more) kids.push([next, more, rnd()]);
+        else {
+          if (!blamed(k)) return false;
+          heat[k]++;
+          a |= low;
+          b |= high;
+        }
+        yield;
+      }
+      kids.sort((u, v) => u[1].length - v[1].length || u[2] - v[2]);
+      for (const [next, more] of kids) {
+        if (yield* dig(next, more)) return true;
+        if (runs > fuel || !blamed(k)) return false;
+        heat[k]++;
+        a |= low;
+        b |= high;
+      }
+      low = a & ~LOW[k];
+      high = b & ~HIGH[k];
+      return false;
+    }
+    function* search() {
+      const bent = run(plain);
+      if (!bent) return null;
+      if (!bent.length) return order;
+      for (let size = 100; ; size *= 1.2) {
+        fuel = runs + size;
+        if (yield* dig(plain, bent)) return order;
+        if (runs <= fuel) return null;
+      }
+    }
+    const path = search();
+    return { step() { const r = path.next(); return r.done ? r.value : undefined; } };
   }
 
   function check(s, at, faces, order) {
@@ -254,10 +355,19 @@
   }
 
   const whole = (v) => Number.isInteger(v) && v >= 0;
+  const flat = (way) => way.flat();
+  function wayOf(s, at, faces, list) {
+    if (!Array.isArray(list) || !list.length || list.length % 2 || !list.every((v) => whole(v) && v < s.n)) return null;
+    const way = [];
+    for (let k = 0; k < list.length; k += 2) way.push([list[k], list[k + 1]]);
+    return check(s, at, faces, way) ? way : null;
+  }
   function encodeSave(g) {
     return {
       v: 1, layout: g.layout, seed: g.seed, faces: [...g.faces],
       past: g.past.map((p) => (p.to ? [...p.to] : p.pair.map(([slot]) => slot))),
+      ways: g.past.flatMap((p, i) => (p.way ? [[i, ...flat(p.way)]] : [])),
+      way: g.way ? flat(g.way) : null,
       ms: Math.round(g.ms), hints: g.hints, shuffles: g.shuffles
     };
   }
@@ -267,31 +377,29 @@
     if (!s || raw.faces.length !== s.n || !raw.faces.every((f) => whole(f) && f < FACES.length)) return null;
     if (!whole(raw.ms) || !whole(raw.hints) || !whole(raw.shuffles)) return null;
     const faces = [...raw.faces];
-    if (byKind(faces, (f) => KIND[f]).some((g) => g.length % 2)) return null;
-    const dealt = newDeal({ layout: s.key, seed: raw.seed });
-    let way = dealt.faces.every((f, i) => f === faces[i]) ? dealt.order : null;
+    if (byKind(faces, (f) => KIND[f]).some((g) => g.length !== 4)) return null;
+    const ways = new Map((Array.isArray(raw.ways) ? raw.ways : []).filter(Array.isArray).map(([i, ...list]) => [i, list]));
     let at = faces.map((f, i) => i);
     const past = [];
-    for (const p of raw.past) {
+    for (const [k, p] of raw.past.entries()) {
       if (!Array.isArray(p) || !p.every(Number.isInteger)) return null;
+      const way = wayOf(s, at, faces, ways.get(k));
       if (p.length === 2) {
         const [a, b] = p;
         if (a === b || !isFree(s, at, a) || !isFree(s, at, b) || !same(faces, at[a], at[b])) return null;
-        past.push({ pair: [[a, at[a]], [b, at[b]]] });
+        past.push({ pair: [[a, at[a]], [b, at[b]]], way });
         at[a] = -1;
         at[b] = -1;
-        way = way && follow(s, at, faces, way, a, b);
       } else {
         const here = new Set(at.filter((t) => t >= 0));
         const there = p.filter((t) => t >= 0);
         if (p.length !== s.n || there.length !== here.size || new Set(there).size !== here.size || !there.every((t) => here.has(t))) return null;
-        past.push({ from: at, to: [...p] });
+        past.push({ from: at, to: [...p], way });
         at = [...p];
-        way = null;
       }
     }
     if (at.every((t) => t < 0)) return null;
-    return { layout: s.key, seed: raw.seed, faces, at, past, way, ms: raw.ms, hints: raw.hints, shuffles: raw.shuffles };
+    return { layout: s.key, seed: raw.seed, faces, at, past, way: wayOf(s, at, faces, raw.way), ms: raw.ms, hints: raw.hints, shuffles: raw.shuffles };
   }
 
   function fmtTime(sec) {
@@ -301,5 +409,5 @@
     return h ? `${h}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}` : `${Math.floor(s / 60)}:${two(s % 60)}`;
   }
 
-  window.MahjongModel = { LAYOUTS, layoutOf, shape, FACES, FACE, KIND, random, isFree, covered, holders, freeSlots, openPairs, same, newDeal, shuffle, solve, check, follow, step, encodeSave, decodeSave, fmtTime };
+  window.MahjongModel = { LAYOUTS, layoutOf, shape, FACES, FACE, KIND, random, isFree, covered, holders, freeSlots, openPairs, same, newDeal, shuffle, seeker, check, follow, step, encodeSave, decodeSave, fmtTime };
 })();

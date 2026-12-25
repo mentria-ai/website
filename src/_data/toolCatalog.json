@@ -472,6 +472,20 @@
     ]
   },
   {
+    "slug": "hearing-test",
+    "title": "Hearing Age Test",
+    "summary": "How high can you hear? Three boxes light up and only one has a tone, so guessing doesn't get you far. See the highest pitch you pick out in hertz, with a wide age group, our own reading of published studies, as a rough guide. For fun, not a medical test. No microphone needed.",
+    "category": "Utility",
+    "group": "Everyday",
+    "added": "2026-12-25",
+    "starter": false,
+    "related": [
+      "decibel-meter",
+      "music-player",
+      "radio"
+    ]
+  },
+  {
     "slug": "compass",
     "title": "Compass",
     "summary": "Compass online with no app to install — works right in the browser and reads your magnetic heading from your phone's magnetometer. Rotating rose, tap-to-lock bearing, calibration hint. All on-device.",

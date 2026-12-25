@@ -60,8 +60,7 @@ export class Table {
     this.later = new Map();
     this.idle = false;
     this.topAct = 0;
-    this.claims = 0;
-    this.claimUntil = 0;
+    this.tookAt = env.now();
     this.shown = 0;
     if (saved) this.load(saved);
     this.shown = this.log_.length - 1;
@@ -493,7 +492,7 @@ export class Table {
     return this.during(() => {
       if (!p || p.v !== 1 || this.closed) return;
       if (!this.learn(p)) return;
-      if (own && typeof p.d === 'string' && p.d !== this.device) this.other(p.d, Number(p.a) || 0);
+      if (own && typeof p.d === 'string' && p.d !== this.device) this.topAct = Math.max(this.topAct, Number(p.a) || 0);
       if (p.rv > this.rules.v) { const got = this.led.read(p.l, this.log_); if (got && got.bad !== undefined) this.problem('version', 0); }
       const before = this.log_;
       if (!this.has) {
@@ -518,7 +517,7 @@ export class Table {
       const head = m.t === 'v' ? Math.max(0, ...list(m.e, 12).map((e) => (Array.isArray(e) && isInt(e[1], 0, MAX_LOG) && !this.led.stamps.get(e[0])?.has(`${e[2]}|${e[3]}`) && (e[1] >= this.log_.length || this.log_[e[1]].h !== e[2]) ? e[1] : 0))) : (m.t === 'h' || m.t === 'r') && isInt(m.n, 0, MAX_LOG) && m.n >= this.log_.length ? m.n : 0;
       if (head && this.env.now() - this.lastAsk > 3000) { this.lastAsk = this.env.now(); this.port.reread(); }
       if (m.t === 'h') {
-        if (own) { if (typeof m.d === 'string' && m.d !== this.device) this.other(m.d, Number(m.a) || 0); return; }
+        if (own) { if (typeof m.d === 'string' && m.d !== this.device) this.other(m.d, Number(m.a) || 0, Math.max(0, Number(m.o) || 0)); return; }
         const old = this.presence.get(seat);
         const known = !!old && old.here && this.env.now() - old.at < this.T.gone;
         this.saw(seat, true);
@@ -557,17 +556,15 @@ export class Table {
     if (was !== here) this.tell('seats', { seats: this.seats });
   }
 
-  other(device, act) {
+  other(device, act, held) {
     this.topAct = Math.max(this.topAct, act);
-    if (act >= this.act && this.acting && this.claims < 2 && this.env.now() < this.claimUntil) {
-      this.claims++;
-      this.act = act + 1;
-      this.sayHere();
-      return;
-    }
-    if (act > this.act || (act === this.act && device > this.device)) {
-      if (!this.elsewhere) { this.elsewhere = 'device'; this.acting = false; this.problem('other-device', this.log_.length - 1, { id: String(act) }); this.tell('seats', { seats: this.seats }); }
-    } else if (this.acting && this.visible) this.sayHere();
+    if (act < this.act || !this.acting || (act === this.act && device < this.device)) { if (this.acting && this.visible) this.sayHere(); return; }
+    if (act > this.act && held > this.env.now() - this.tookAt) { this.act = act + 1; this.sayHere(); return; }
+    if (this.elsewhere) return;
+    this.elsewhere = 'device';
+    this.acting = false;
+    this.problem('other-device', this.log_.length - 1, { id: String(act) });
+    this.tell('seats', { seats: this.seats });
   }
 
   lostTab() { this.during(() => { if (this.elsewhere === 'tab') return; this.elsewhere = 'tab'; this.acting = false; this.problem('other-tab', this.env.now()); this.tell('seats', { seats: this.seats }); }); }
@@ -575,8 +572,7 @@ export class Table {
   takeSeat() {
     return this.during(() => {
       this.act = Math.max(this.env.now(), this.act + 1, this.topAct + 1);
-      this.claims = 0;
-      this.claimUntil = this.env.now() + 5000;
+      this.tookAt = this.env.now();
       this.idle = false;
       this.elsewhere = null;
       this.acting = true;
@@ -589,7 +585,7 @@ export class Table {
 
   sayHere() {
     this.lastHere = this.env.now();
-    this.port.live({ t: 'h', d: this.device, a: this.act, n: this.log_.length - 1 });
+    this.port.live({ t: 'h', d: this.device, a: this.act, o: this.env.now() - this.tookAt, n: this.log_.length - 1 });
   }
 
   show_(on) {
@@ -614,7 +610,7 @@ export class Table {
     this.during(() => {
       this.ready = true;
       if (this.has && !this.top.end) for (const i of this.mine) if (this.tip.by === i && !this.led.signs(this.log_).some((x) => x.key === this.tip.seats[i].s && x.n === this.tip.n)) this.stamp(i, 0);
-      this.claimUntil = Math.min(this.claimUntil, this.env.now() + 1500);
+      if (this.acting && this.topAct >= this.act) this.act = this.topAct + 1;
       if (!mineThere && this.waitingOn()) { this.copyAt = this.env.now(); this.changed(); }
       if (this.visible && this.acting) this.sayHere();
       this.review();

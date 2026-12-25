@@ -237,7 +237,7 @@ export class Channel {
     const ws = this.ws;
     return new Promise((resolve) => {
       const timer = this.env.later(ANSWER, () => { this.answer(ev.id, { ok: false, reason: 'offline', tried: true }); if (this.ws === ws) this.probe(); });
-      this.waiting.set(ev.id, { resolve, timer });
+      this.waiting.set(ev.id, { resolve, timer, offset: this.offset });
       if (!this.send(['EVENT', ev])) this.answer(ev.id, { ok: false, reason: 'offline' });
     });
   }
@@ -256,7 +256,8 @@ export class Channel {
 
   answered(m) {
     const why = String(m[3] || '');
-    if (m[2] !== true && this.waiting.has(m[1])) this.offset += /too early|ephemeral event expired/.test(why) ? AHEAD : /too late/.test(why) ? -BEHIND : 0;
+    const w = this.waiting.get(m[1]);
+    if (m[2] !== true && w && w.offset === this.offset) this.offset += /too early|ephemeral event expired/.test(why) ? AHEAD : /too late/.test(why) ? -BEHIND : 0;
     if (m[2] === true || /^duplicate/.test(why)) this.answer(m[1], { ok: true });
     else this.answer(m[1], { ok: false, reason: /have newer event/.test(why) ? 'newer' : /too late|too early|ephemeral event expired/.test(why) ? 'clock' : 'refused', message: why.slice(0, 200) });
   }

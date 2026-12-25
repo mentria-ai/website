@@ -130,7 +130,7 @@ export class Line {
     if (this.sentIds.size > 200) this.sentIds.delete(this.sentIds.values().next().value);
   }
 
-  async say(m) {
+  async say(m, again = true) {
     const me = this.me;
     if (!me || this.stale || this.channel.state !== 'on' || this.closed) return false;
     const chan = this.chans.live;
@@ -140,7 +140,8 @@ export class Line {
     const at = this.channel.secs();
     const ev = eventFor(as.sk, as.s, chan, { at, until: at + LIVE_KEEP, content });
     this.remember(ev.id);
-    return (await this.channel.publish(ev)).ok;
+    const r = await this.channel.publish(ev);
+    return r.reason === 'clock' && again ? this.say(m, false) : r.ok;
   }
 
   publish() {

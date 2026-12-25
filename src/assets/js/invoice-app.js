@@ -388,7 +388,11 @@
     showSaved();
   };
   const numbersUsed = () => getDocs().map((d) => String((d.data.meta || {}).invnoInp || ''));
-  const following = (n) => (numbersUsed().includes(n) || !n ? M.nextNumber(numbersUsed(), n) : n);
+  const nextAfter = (n) => {
+    const dates = getDocs().filter((d) => String((d.data.meta || {}).invnoInp || '') === n).map((d) => String(d.data.meta.invoiceDate || ''));
+    return M.nextNumber(numbersUsed(), n, [today(), ...dates].map((d) => d.slice(0, 4)));
+  };
+  const following = (n) => (numbersUsed().includes(n) || !n ? nextAfter(n) : n);
   const blankFrom = (p) => {
     const issue = today();
     const m = p.meta;
@@ -414,7 +418,7 @@
     if (!d) return;
     const p = upgraded(d);
     const issue = today();
-    p.meta.invnoInp = M.nextNumber(numbersUsed(), p.meta.invnoInp);
+    p.meta.invnoInp = nextAfter(p.meta.invnoInp);
     p.meta.invoiceDate = issue;
     p.meta.dueDate = p.meta.dueTerm ? M.addDays(issue, p.meta.dueTerm) : '';
     openAs(p);

@@ -256,13 +256,18 @@
       return !isBlank({ Description: str(l.Description), 'Unit Price': number(l['Unit Price'], '0') });
     }));
 
-  const split = (raw) => {
-    const m = /^([\s\S]*?)(\d+)(\D*)$/.exec(str(raw));
-    return m && { pre: m[1], n: BigInt(m[2]), width: m[2].length, post: m[3] };
+  const split = (raw, years) => {
+    const s = str(raw);
+    const groups = [...s.matchAll(/\d+/g)];
+    if (!groups.length) return null;
+    const isYear = (i) => i >= 0 && years.includes(groups[i][0]);
+    const last = groups.length - 1;
+    const at = groups[last > 0 && isYear(last) && !isYear(last - 1) ? last - 1 : last];
+    return { pre: s.slice(0, at.index), n: BigInt(at[0]), width: at[0].length, post: s.slice(at.index + at[0].length) };
   };
-  const nextNumber = (used, last) => {
-    const all = used.map(split).filter(Boolean);
-    const base = split(last) || all[0];
+  const nextNumber = (used, last, years) => {
+    const all = used.map((n) => split(n, years || [])).filter(Boolean);
+    const base = split(last, years || []) || all[0];
     if (!base) return '0001';
     const best = all.filter((x) => x.pre === base.pre && x.post === base.post).reduce((a, b) => (b.n > a.n ? b : a), base);
     return best.pre + String(best.n + 1n).padStart(best.width, '0') + best.post;

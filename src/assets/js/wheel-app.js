@@ -45,7 +45,9 @@
   let frame = 0;
   let drawn = { f: 0, short: 0 };
   const later = [];
-  const prefs = (() => { const p = get('wheel_prefs') || {}; return { length: M.TURNS[p.length] ? p.length : 'normal', auto: p.auto === true }; })();
+  const prefs = {};
+  const readPrefs = () => { const p = get('wheel_prefs') || {}; prefs.length = M.TURNS[p.length] ? p.length : 'normal'; prefs.auto = p.auto === true; };
+  readPrefs();
   let soundOn = get('decision-wheel_sound') !== false;
   const sound = window.WheelSound.create({ on: soundOn });
 
@@ -54,7 +56,44 @@
     if (!ok && !told) { told = true; ui.toast(T.save_failed, { duration: 5000 }); }
     return ok;
   }
-  const save = () => put('wheel_session', { ...S, moved });
+  const here = (() => {
+    const make = () => crypto.getRandomValues(new Uint32Array(1))[0].toString(36);
+    try {
+      const had = sessionStorage.getItem('mentria-wheel-tab') || make();
+      sessionStorage.setItem('mentria-wheel-tab', had);
+      return had;
+    } catch (_) { return make(); }
+  })();
+  let writes = 0;
+  let held = '';
+  const stamp = (raw) => (raw && typeof raw === 'object' && raw.w ? String(raw.w) : '');
+  const behind = () => { const now = stamp(get('wheel_session')); return now !== '' && now !== held; };
+  function save(until = 0) {
+    if (behind()) { setTimeout(catchUp, 0); return false; }
+    const w = `${here}.${Date.now().toString(36)}.${++writes}`;
+    if (!put('wheel_session', { ...S, moved, w, until })) return false;
+    held = w;
+    return true;
+  }
+  function catchUp() {
+    if (busy()) { if (!later.includes(catchUp)) later.push(catchUp); return; }
+    const raw = get('wheel_session');
+    const next = stamp(raw) && stamp(raw) !== held ? M.read(raw) : null;
+    if (!next) return;
+    held = stamp(raw);
+    moved = !!raw.moved;
+    if (JSON.stringify(next) === JSON.stringify(S)) return;
+    [autoTimer, typing].forEach(clearTimeout);
+    autoTimer = 0;
+    typing = 0;
+    stale();
+    if (left) left.dismiss();
+    left = null;
+    emptied = null;
+    shown = null;
+    S = next;
+    paint();
+  }
   function lists() {
     if (!store) return [];
     return store.list(NS).filter((k) => k.startsWith(LIST)).map((k) => { const l = M.readList(get(k)); return l && { id: k.slice(LIST.length), ...l }; }).filter(Boolean).sort((a, b) => b.at - a.at);
@@ -255,7 +294,7 @@
   }
 
   function flush() {
-    if (!typing) return;
+    if (!typing) { catchUp(); return; }
     clearTimeout(typing);
     typing = 0;
     const { items, out } = M.lines(box.value);
@@ -337,7 +376,7 @@
     const plan = M.turn({ from: S.rot, n, i, spot: M.spot(), length });
     const from = S.rot;
     S = M.drawn(M.keep(S), i, M.mod(plan.to));
-    save();
+    save(Date.now() + plan.ms);
     ['dw-live', 'dw-show-live'].forEach((id) => { $(id).textContent = ''; });
     paintBox();
     return new Promise((done) => {
@@ -956,8 +995,13 @@
     });
 
     ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click'].forEach((k) => window.addEventListener(k, () => sound.unlock(), { capture: true, passive: true }));
-    document.addEventListener('visibilitychange', () => { sound.rest(document.hidden); if (document.hidden) flush(); });
+    document.addEventListener('visibilitychange', () => { sound.rest(document.hidden); flush(); });
     window.addEventListener('pagehide', flush);
+    window.addEventListener('storage', (e) => {
+      if (!e.key || e.key.endsWith('.tools.wheel_session')) catchUp();
+      if (e.key && e.key.endsWith('.tools.wheel_prefs')) { readPrefs(); $('dw-auto').checked = prefs.auto; paintAct(); }
+    });
+    ['pageshow', 'focus'].forEach((k) => window.addEventListener(k, catchUp));
     new ResizeObserver(() => { paintWheel(); fitName(); seat(); }).observe(wheel);
     window.addEventListener('resize', seat);
     if (document.fonts && document.fonts.load) {
@@ -985,8 +1029,10 @@
   }
   function boot() {
     const raw = get('wheel_session');
+    const kept = M.read(raw);
+    held = stamp(raw);
     moved = !!(raw && raw.moved);
-    S = M.read(raw);
+    S = kept;
     const old = moved ? null : M.oldOptions(get('decision_wheel_options'));
     if (old) {
       const gone = deleted(`${LIST}old`);
@@ -1000,12 +1046,12 @@
       const rest = held ? held.items.filter((n) => !S.won.some((w) => w.out && w.n === n)) : [];
       if (rest.length) emptied = { ...S, items: rest, hues: M.tint(rest.map(() => null)), hit: null };
     }
-    save();
+    if (!kept || JSON.stringify(kept) !== JSON.stringify(S) || !!raw.moved !== moved || !held) save();
     $('dw-auto').checked = prefs.auto;
     wire();
     paintSound();
     paint();
-    arm();
+    if (!raw || !(raw.until > Date.now()) || held.startsWith(`${here}.`)) arm();
     readLink();
   }
   boot();

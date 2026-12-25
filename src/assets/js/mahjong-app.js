@@ -24,7 +24,7 @@
   const board = new Board(stage);
 
   const prefs = { layout: 'pebble', look: 'line', marks: true, free: false };
-  const S = { layout: null, seed: '', faces: [], past: [], way: null, lost: '', hunt: null, want: false, left: 0, picked: null, ms: 0, last: 0, started: false, over: false, busy: false, hints: 0, shuffles: 0, run: 0, spot: -1, near: null, method: '' };
+  const S = { layout: null, seed: '', faces: [], past: [], way: null, lost: '', hunt: null, want: false, left: 0, picked: null, ms: 0, last: 0, started: false, over: false, busy: false, hints: 0, shuffles: 0, again: false, run: 0, spot: -1, near: null, method: '' };
   let asking = false;
   let covered = false;
   let shade = false;
@@ -53,7 +53,7 @@
   }
   function save() {
     if (!S.started || S.over) return;
-    storeSet('mahjong', Model.encodeSave({ layout: S.layout.key, seed: S.seed, faces: S.faces, past: S.past, way: S.way, ms: S.ms, hints: S.hints, shuffles: S.shuffles }));
+    storeSet('mahjong', Model.encodeSave({ layout: S.layout.key, seed: S.seed, faces: S.faces, past: S.past, way: S.way, ms: S.ms, hints: S.hints, shuffles: S.shuffles, again: S.again }));
   }
   const forget = () => { if (storeGet('mahjong') !== null) storeRemove('mahjong'); };
 
@@ -309,7 +309,7 @@
     } else if (inside) focusSpot();
   }
 
-  const helped = () => S.hints + S.shuffles > 0;
+  const excuse = () => (S.again ? T.known : S.hints + S.shuffles ? T.helped : '');
   async function finish() {
     const { run } = S;
     S.over = true;
@@ -317,7 +317,7 @@
     forget();
     const time = seconds();
     const old = best();
-    const record = !filming && !helped() && (old === null || time < old);
+    const record = !filming && !excuse() && (old === null || time < old);
     if (record) storeSet(`mahjong_best_${S.layout.key}`, time);
     rest();
     paint();
@@ -342,8 +342,8 @@
       row.append(Object.assign(document.createElement('dt'), { textContent: name }), Object.assign(document.createElement('dd'), { textContent: Model.fmtTime(value) }));
       return row;
     }));
-    $('card-note').hidden = !helped();
-    write('card-note', helped() ? T.helped : '');
+    $('card-note').hidden = !excuse();
+    write('card-note', excuse());
     write('card-again', T.again);
     write('card-new', T.new_game);
     card.hidden = false;
@@ -360,7 +360,7 @@
   function lay(game) {
     const held = [keys, card, $('stuck')].some((el) => el.contains(document.activeElement));
     S.run++;
-    Object.assign(S, { layout: Model.layoutOf(game.layout), seed: game.seed, faces: game.faces, past: game.past || [], want: false, picked: null, ms: game.ms || 0, last: performance.now(), started: false, over: false, busy: false, hints: game.hints || 0, shuffles: game.shuffles || 0, spot: -1, near: null });
+    Object.assign(S, { layout: Model.layoutOf(game.layout), seed: game.seed, faces: game.faces, past: game.past || [], want: false, picked: null, ms: game.ms || 0, last: performance.now(), started: false, over: false, busy: false, hints: game.hints || 0, shuffles: game.shuffles || 0, again: !!game.again, spot: -1, near: null });
     S.left = game.at.filter((t) => t >= 0).length;
     ringed = null;
     card.hidden = true;
@@ -386,7 +386,7 @@
 
   function start(deal) {
     forget();
-    lay({ layout: deal.layout, seed: deal.seed, faces: deal.faces, at: deal.at, way: deal.order });
+    lay({ layout: deal.layout, seed: deal.seed, faces: deal.faces, at: deal.at, way: deal.order, again: deal.again });
     board.deal();
     tell(fill(T.new, { name: document.querySelector(`[data-layout="${deal.layout}"] span`).textContent, n: S.left }));
   }
@@ -394,7 +394,7 @@
   function again() {
     const { order } = Model.newDeal({ layout: S.layout.key, seed: S.seed });
     const at = S.faces.map((face, i) => i);
-    start({ layout: S.layout.key, seed: S.seed, faces: S.faces, at, order: Model.check(S.layout, at, S.faces, order) ? order : null });
+    start({ layout: S.layout.key, seed: S.seed, faces: S.faces, at, order: Model.check(S.layout, at, S.faces, order) ? order : null, again: true });
   }
 
   async function sure() {
@@ -677,7 +677,7 @@
   function facts() {
     return {
       layout: S.layout && S.layout.key, seed: S.seed, left: S.left, at: [...board.at], faces: [...S.faces], past: S.past.length, ms: S.ms, started: S.started, over: S.over, busy: S.busy || board.busy(),
-      hints: S.hints, shuffles: S.shuffles, lost: S.lost, picked: S.picked ? S.picked.slot : -1, spot: S.spot, way: S.way, stuck: stuck(), card: !card.hidden, method: S.method, near: view.zoomed(), tile: view.tile(), tall: board.tall,
+      hints: S.hints, shuffles: S.shuffles, again: S.again, lost: S.lost, picked: S.picked ? S.picked.slot : -1, spot: S.spot, way: S.way, stuck: stuck(), card: !card.hidden, method: S.method, near: view.zoomed(), tile: view.tile(), tall: board.tall,
       open: S.layout ? Model.openPairs(S.layout, board.at, S.faces) : [], prefs: { ...prefs }
     };
   }

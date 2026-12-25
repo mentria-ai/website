@@ -368,7 +368,7 @@
       past: g.past.map((p) => (p.to ? [...p.to] : p.pair.map(([slot]) => slot))),
       ways: g.past.flatMap((p, i) => (p.way ? [[i, ...flat(p.way)]] : [])),
       way: g.way ? flat(g.way) : null,
-      ms: Math.round(g.ms), hints: g.hints, shuffles: g.shuffles
+      ms: Math.round(g.ms), hints: g.hints, shuffles: g.shuffles, again: !!g.again
     };
   }
   function decodeSave(raw) {
@@ -399,7 +399,7 @@
       }
     }
     if (at.every((t) => t < 0)) return null;
-    return { layout: s.key, seed: raw.seed, faces, at, past, way: wayOf(s, at, faces, raw.way), ms: raw.ms, hints: raw.hints, shuffles: raw.shuffles };
+    return { layout: s.key, seed: raw.seed, faces, at, past, way: wayOf(s, at, faces, raw.way), ms: raw.ms, hints: raw.hints, shuffles: raw.shuffles, again: raw.again === true };
   }
 
   function fmtTime(sec) {

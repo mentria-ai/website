@@ -286,7 +286,7 @@
     const record = filming ? null : best(S.level);
     const fresh = !filming && !S.free && !S.carried && (record === null || seconds < record);
     if (fresh) storeSet('games', Model.bestKey(S.level), seconds);
-    saved.drop();
+    saved.drop(true);
     S.result = { seconds, record: fresh ? seconds : record, fresh };
     const { epoch } = S;
     board.ripple(i, Model.unitsOf[i]);

@@ -270,7 +270,7 @@
     const next = Model.apply(State.g, action);
     if (!next) return false;
     State.g = next;
-    if (next.won >= 0) forget(); else save();
+    if (next.won >= 0) forget(true); else save();
     return true;
   }
 

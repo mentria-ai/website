@@ -304,7 +304,7 @@
 
   function endGame(isWin) {
     stopClock();
-    forget();
+    forget(isWin);
     app.dataset.over = '1';
     paintLeft();
     paintPause();

@@ -324,7 +324,7 @@
     const { run } = S;
     S.over = true;
     board.hover(null);
-    forget();
+    forget(true);
     const time = seconds();
     const old = best();
     const record = !filming && !excuse() && (old === null || time < old);

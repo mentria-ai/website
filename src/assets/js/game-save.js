@@ -66,11 +66,12 @@
       base = seen;
     }
 
-    function drop() {
+    function drop(won) {
       const theirs = get();
+      const reached = known === '' ? -1 : progress(JSON.parse(known));
       base = null;
       if (textOf(theirs) !== '') {
-        if (strange(theirs) && !same(theirs)) return;
+        if (strange(theirs) && !(same(theirs) && (won || reached >= progress(theirs)))) return;
         remove();
       }
       note(null);

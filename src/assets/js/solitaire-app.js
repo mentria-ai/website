@@ -423,7 +423,7 @@
     const old = best();
     const fresh = !filming && (old === null || sec < old);
     if (fresh) storeSet('games', bestKey(), sec);
-    saved.drop();
+    saved.drop(true);
     S.result = { sec, moves, old, fresh };
     tell('', false);
     announce(fill(T.a11y_won, { time: Model.fmtTime(sec), n: moves }));

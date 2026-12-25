@@ -254,7 +254,10 @@
     drawBars();
     if (S.passed >= 0) tag(S.passed, T.pass);
     await table.relax(300, { lift: 0.2 });
-    if (!live(id)) return;
+    if (live(id)) coverCard(p);
+  }
+
+  function coverCard(p) {
     card({ title: seatName(p), line: T.cover_line, buttons: [[T.cover_show, () => uncover(p), true]] });
     drawChrome();
     say(`${seatName(p)}. ${T.cover_line}`);
@@ -276,8 +279,9 @@
     S.phase = 'cover';
     table.seat(p, false);
     table.show(g());
+    table.paint();
     drawBars();
-    cover(p);
+    coverCard(p);
   }
 
   function offer(one) {

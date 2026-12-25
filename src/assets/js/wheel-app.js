@@ -723,6 +723,8 @@
     quiet = true;
     panel('dw-show').open();
     quiet = false;
+    const up = notice();
+    if (up) up.removeAttribute('inert');
     window.mentriaPadCapture = true;
     if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => { if (!presenting) document.exitFullscreen().catch(() => {}); }, () => {});
     import('/assets/js/mentria-wake.js').then((m) => { if (presenting && !wake) wake = m.holdAwake(); }).catch(() => {});

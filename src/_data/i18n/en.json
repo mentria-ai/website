@@ -1282,6 +1282,7 @@
       "p_layers_ok": "Continue",
       "p_same_fields": "Some form fields have the same name in both PDFs, so filling in one can fill in the other too.",
       "p_unrestricted": "One of these PDFs has restrictions, and the combined file won't have them.",
+      "p_needs_password": "{name} needs its password to open, so it wasn't added.",
       "p_working": "Working…",
       "p_extracted": "Saved {n} pages as a new PDF",
       "p_split_done": "Split into two PDFs",

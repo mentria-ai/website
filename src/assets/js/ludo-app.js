@@ -203,7 +203,9 @@
         }
         say(p, rolled, T.only_move);
         board.choose(moves);
+        await clear();
         await Fx.wait(320);
+        await clear();
         return moves[0];
       }
     },
@@ -220,6 +222,7 @@
       async move(p, moves, rolled) {
         say(p, rolled, T.moving);
         await Fx.wait(260);
+        await clear();
         return Model.pick(State.g, moves, Luck.any);
       }
     },

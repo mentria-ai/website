@@ -360,7 +360,7 @@
     act('draw').disabled = !table || !table.log.length || !!State.over || !!table.elsewhere || table.asked('draw') || table.offered('draw') >= 0 || table.phase !== 'playing';
     const again = table && !!State.over && table.phase === 'over' && table.result && ['resigned', 'agreed'].concat(Object.keys(RULE_ENDS)).includes(table.result.reason);
     const asked = again && table.asked('again');
-    $('btn-rematch').firstElementChild.textContent = !online ? T.rematch : asked ? P.ask.again_sent : again && table.offered('again') >= 0 ? P.ask.accept : P.ask.again_offer;
+    $('btn-rematch').firstElementChild.textContent = !online ? T.rematch : asked ? P.ask.again_sent : again && table.offered('again') >= 0 ? T.rematch : P.ask.again_offer;
     $('btn-rematch').disabled = online && !!asked;
     $('btn-rematch').hidden = online && !again;
     if (($('btn-rematch').disabled || $('btn-rematch').hidden) && document.activeElement === $('btn-rematch')) $('btn-see-board').focus({ preventScroll: true });
@@ -877,7 +877,7 @@
     think();
   }
 
-  function setMode(m) {
+  function setMode(m, id) {
     if (m === State.mode) { if (m === 'online') showTab('online'); return; }
     stopEngine();
     clearHint();
@@ -895,7 +895,8 @@
     State.cursor = -1;
     State.selected = -1;
     showPosition();
-    if (m === 'online') { Friend.enter(); showTab('online'); }
+    if (m !== 'online') return;
+    if (id === undefined) { Friend.enter(); showTab('online'); } else setTab('online');
   }
 
   function endText(s) {
@@ -1149,7 +1150,7 @@
           if (turn !== this.turn) return;
           panel.set(t);
           this.show(t);
-        } catch (e) { tell(P.why[e.code === 'gone' ? 'removed' : e.code] || P.why.removed, 6000); history.replaceState(null, '', location.pathname); panel.look(); }
+        } catch (e) { tell(P.why[e.code === 'gone' ? 'removed' : e.code] || P.why.removed, 6000); history.replaceState(null, '', location.pathname + location.search); panel.look(); }
       }, () => {});
     },
 
@@ -1157,7 +1158,7 @@
       for (const fn of this.off) fn();
       if (this.table && this.table !== t) this.table.close();
       this.table = t;
-      history.replaceState(null, '', `${location.pathname}#t=${t.id}`);
+      history.replaceState(null, '', `${location.pathname}${location.search}#t=${t.id}`);
       this.off = [
         t.on('move', (d) => this.take(d)),
         t.on('sync', (d) => { this.lay(d.why); }),
@@ -1287,7 +1288,7 @@
       this.seen = '';
       this.color = 'w';
       if (t && !t.closed) t.close();
-      history.replaceState(null, '', location.pathname);
+      history.replaceState(null, '', location.pathname + location.search);
       $('ask').hidden = true;
       if (State.mode !== 'online') return;
       closeEnd();
@@ -1542,8 +1543,8 @@
   }
 
   function goOnline(id, note) {
-    if (State.mode !== 'online') { setMode('online'); Friend.turn++; }
-    showTab('online');
+    if (State.mode !== 'online') setMode('online', id);
+    if (!id) showTab('online');
     Friend.enter(id, note);
   }
   boot();

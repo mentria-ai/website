@@ -143,7 +143,7 @@ export class Line {
       const content = await sealFor(chan, s, payload);
       if (!content) return { ok: false, reason: 'large', quiet: true };
       const at = Math.max(now, (this.ownAt.get(s) || 0) + 1);
-      const until = blank ? at + BLANK_KEEP : Math.max(at + 3600, Math.floor((t.movedAt + this.channel.offset) / 1000) + KEEP);
+      const until = blank ? at + BLANK_KEEP : Math.max(at + 3600, Math.floor((t.copyAt + this.channel.offset) / 1000) + KEEP);
       const ev = eventFor(me.keys.sk, s, chan, { at, until, content });
       this.remember(ev.id);
       const r = await this.channel.publish(ev);

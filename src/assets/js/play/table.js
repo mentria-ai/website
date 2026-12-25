@@ -49,6 +49,7 @@ export class Table {
     this.sentVersion = 0;
     this.sentStep = 0;
     this.movedAt = env.now();
+    this.copyAt = env.now();
     this.rolls = [];
     this.wantRoll = false;
     this.closed = false;
@@ -77,6 +78,7 @@ export class Table {
     const at = Number(saved.at) || this.env.now();
     this.times = got.log.map(() => at);
     this.movedAt = Number(saved.moved) || at;
+    this.copyAt = Number(saved.copy) || this.movedAt;
     this.lostAt = Number(saved.seen) || at;
     this.stop = ['split', 'unfinished'].includes(saved.stop) ? saved.stop : null;
     if (saved.unsent) this.version = 1;
@@ -201,7 +203,7 @@ export class Table {
 
   store(more) {
     return this.keep({
-      v: 1, p: this.record(false), at: this.times[this.times.length - 1], moved: this.movedAt, seen: this.current_(), stop: this.stop || undefined,
+      v: 1, p: this.record(false), at: this.times[this.times.length - 1], moved: this.movedAt, copy: this.copyAt, seen: this.current_(), stop: this.stop || undefined,
       unsent: this.unsent || undefined, wants: this.wants.size ? [...this.wants] : undefined, ...more
     }, { over: this.over, result: this.result, steps: this.log_.length - 1, turn: this.turn, mine: this.mine });
   }
@@ -321,7 +323,7 @@ export class Table {
     this.log_ = this.log_.concat(w);
     this.times = this.times.concat(this.env.now());
     if (seat !== undefined) this.stamp(seat, 0);
-    if (this.movable(w)) this.movedAt = this.env.now();
+    if (this.movable(w)) this.movedAt = this.copyAt = this.env.now();
     this.wantRoll = false;
     this.changed();
     return w;
@@ -336,7 +338,7 @@ export class Table {
     const now = this.env.now();
     this.log_ = next;
     this.times = this.times.slice(0, k + 1).concat(fresh.map(() => now));
-    if (fresh.some((w) => this.movable(w))) this.movedAt = now;
+    if (fresh.some((w) => this.movable(w))) this.movedAt = this.copyAt = now;
     this.led.forget([this.log_].concat(this.versions(), dropped.length ? [old] : []));
     this.wantRoll = false;
     this.unkept = true;
@@ -586,7 +588,7 @@ export class Table {
       this.ready = true;
       if (this.has && !this.top.end) for (const i of this.mine) if (this.tip.by === i && !this.led.signs(this.log_).some((x) => x.key === this.tip.seats[i].s && x.n === this.tip.n)) this.stamp(i, 0);
       this.claimUntil = Math.min(this.claimUntil, this.env.now() + 1500);
-      if (!mineThere && this.waitingOn()) { this.movedAt = this.env.now(); this.changed(); }
+      if (!mineThere && this.waitingOn()) { this.copyAt = this.env.now(); this.changed(); }
       if (this.visible && this.acting) this.sayHere();
       this.review();
       this.think();
@@ -772,12 +774,13 @@ export class Table {
       let next = this.led.next(this.tip, entry);
       if (!next && back.length) { entry = x; next = this.led.next(this.tip, entry); }
       if (!next || next.wait) return { ok: false, reason: 'illegal' };
-      const was = { log: this.log_, times: this.times, moved: this.movedAt, version: this.version };
+      const was = { log: this.log_, times: this.times, moved: this.movedAt, copy: this.copyAt, version: this.version };
       this.push(entry, t);
       if (!this.store()) {
         this.log_ = was.log;
         this.times = was.times;
         this.movedAt = was.moved;
+        this.copyAt = was.copy;
         this.version = was.version;
         return { ok: false, reason: 'full' };
       }

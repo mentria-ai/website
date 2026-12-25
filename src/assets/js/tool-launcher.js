@@ -24,7 +24,7 @@
   }
 
   function gated(tile) {
-    var req = tile.getAttribute('data-requires');
+    var req = tile.getAttribute('data-requires') || tile.getAttribute('data-needs');
     return !!req && document.documentElement.classList.contains('mentria-no-' + req);
   }
 
@@ -218,6 +218,21 @@
     var I = window.MentriaI18n;
     return (I && typeof I.t === 'function' && I.t(key)) || near.getAttribute(attr) || '';
   }
+  function phoneOnly(tile, box, on) {
+    var note = tile.querySelector('.launch-tile__note');
+    [tile, box].forEach(function (el) {
+      var need = el.getAttribute(on ? 'data-requires' : 'data-needs');
+      if (!need) return;
+      el.removeAttribute(on ? 'data-requires' : 'data-needs');
+      el.setAttribute(on ? 'data-needs' : 'data-requires', need);
+    });
+    if (!on && note) note.remove();
+    if (!on || note || !near) return;
+    note = document.createElement('span');
+    note.className = 'launch-tile__note';
+    note.textContent = say('tools_page.on_phone', 'data-label-phone');
+    tile.appendChild(note);
+  }
   function offerNear(raw, entries) {
     if (!near || !nearRow || !nearSearch) return;
     near.hidden = !raw;
@@ -231,13 +246,7 @@
     picks.slice(0, 4).forEach(function (i) {
       var tile = entries[i].tile.cloneNode(true);
       tile.style.viewTransitionName = 'none';
-      if (gated(tile)) {
-        tile.removeAttribute('data-requires');
-        var note = document.createElement('span');
-        note.className = 'launch-tile__note';
-        note.textContent = say('tools_page.on_phone', 'data-label-phone');
-        tile.appendChild(note);
-      }
+      phoneOnly(tile, tile, gated(tile));
       nearRow.appendChild(tile);
     });
     near.querySelector('.launcher__head').hidden = !nearRow.children.length;
@@ -256,11 +265,11 @@
       cat.querySelectorAll('.launch-tile').forEach(function (tile) {
         var name = tileName(tile) + ' ' + (tile.getAttribute('data-name') || '');
         var words = [name, tile.getAttribute('data-search') || '', tile.getAttribute('data-kw') || ''];
-        entries.push({ cat: cat, tile: tile, words: words, item: gated(tile) ? null : words });
+        entries.push({ cat: cat, tile: tile, words: words, phone: gated(tile) });
       });
     });
     var UI = window.MentriaUI;
-    var scores = raw && UI && UI.searchRank ? UI.searchRank(raw, entries.map(function (e) { return e.item; })) : null;
+    var scores = raw && UI && UI.searchRank ? UI.searchRank(raw, entries.map(function (e) { return e.words; })) : null;
     var q = !!scores;
     launcher.classList.toggle('is-searching', q);
     var hits = 0;
@@ -269,8 +278,9 @@
     firstHit = null;
     pages.querySelectorAll('.launcher__cat').forEach(function (cat) { stats.set(cat, { shown: 0, best: 0 }); });
     entries.forEach(function (e, i) {
-      var score = q ? scores[i] : (e.item ? 1 : 0);
+      var score = q ? scores[i] : (e.phone ? 0 : 1);
       var box = tileBox(e.tile);
+      phoneOnly(e.tile, box, e.phone && score > 0);
       var st = stats.get(e.cat);
       box.hidden = score <= 0;
       box.style.order = q && score > 0 ? String(4 - score) : '';

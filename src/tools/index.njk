@@ -184,9 +184,19 @@ localeReload: true
     if (nameEl) Array.prototype.forEach.call(nameEl.childNodes, function (n) { if (!(n.classList && n.classList.contains('tool-tile__new'))) name += n.textContent; });
     return [name, [t.textContent, h ? h.textContent : '', labels[t.getAttribute('data-shelf')] || '', t.getAttribute('data-search') || ''].join(' '), t.getAttribute('data-kw') || ''];
   });
-  function usable(t) {
-    var need = t.getAttribute('data-requires');
-    return !need || !root.classList.contains('mentria-no-' + need);
+  var needs = tiles.map(function (t) { return t.getAttribute('data-requires'); });
+  function lacks(need) { return !!need && root.classList.contains('mentria-no-' + need); }
+  function usable(t) { return !lacks(t.getAttribute('data-requires')); }
+  function phoneOnly(t, need, on) {
+    var note = t.querySelector('.tool-tile__phone');
+    if (on) t.removeAttribute('data-requires');
+    else if (need) t.setAttribute('data-requires', need);
+    if (!on && note) note.remove();
+    if (!on || note) return;
+    note = document.createElement('span');
+    note.className = 'tool-tile__phone';
+    note.textContent = ON_PHONE;
+    t.querySelector('.tool-tile__cat').after(note);
   }
 
   function buildRecent() {
@@ -211,13 +221,7 @@ localeReload: true
       var c = tiles[i].cloneNode(true);
       c.hidden = false;
       c.style.order = '';
-      if (!usable(tiles[i])) {
-        c.removeAttribute('data-requires');
-        var note = document.createElement('span');
-        note.className = 'tool-tile__phone';
-        note.textContent = ON_PHONE;
-        c.querySelector('.tool-tile__cat').after(note);
-      }
+      phoneOnly(c, needs[i], lacks(needs[i]));
       nearGrid.appendChild(c);
     });
     document.getElementById('tools-near-h').hidden = !nearGrid.children.length;
@@ -233,7 +237,8 @@ localeReload: true
     var hits = 0;
     tiles.forEach(function (t, i) {
       var score = scores ? scores[i] : 1;
-      var ok = usable(t) && (shelf === 'all' || t.getAttribute('data-shelf') === shelf) && score > 0;
+      var ok = (v || !lacks(needs[i])) && (shelf === 'all' || t.getAttribute('data-shelf') === shelf) && score > 0;
+      phoneOnly(t, needs[i], ok && lacks(needs[i]));
       t.hidden = !ok;
       t.style.order = v && ok ? String(4 - score) : '';
       if (ok) hits++;

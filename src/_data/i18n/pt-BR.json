@@ -3082,7 +3082,7 @@
         "button_16": "botão do meio",
         "button_n": "botão {n}",
         "axis_n": "eixo {n}",
-        "do_buttons": "Aperte cada botão uma vez. Faltam {n}.",
+        "do_buttons": "Aperte cada botão uma vez. Pendentes: {n}.",
         "do_edges": "Gire cada analógico uma volta pela borda.",
         "do_left": "Gire o analógico esquerdo uma volta pela borda.",
         "do_right": "Gire o analógico direito uma volta pela borda.",

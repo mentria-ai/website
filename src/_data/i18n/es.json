@@ -3082,7 +3082,7 @@
         "button_16": "botón central",
         "button_n": "botón {n}",
         "axis_n": "eje {n}",
-        "do_buttons": "Pulsa cada botón una vez. Faltan {n}.",
+        "do_buttons": "Pulsa cada botón una vez. Pendientes: {n}.",
         "do_edges": "Gira cada stick una vuelta por el borde.",
         "do_left": "Gira el stick izquierdo una vuelta por el borde.",
         "do_right": "Gira el stick derecho una vuelta por el borde.",

@@ -3185,7 +3185,7 @@
       "title_over": "Fin de la partida",
       "play_again": "Jugar otra vez",
       "confirm_new": "¿Empezar una partida nueva? Se perderá la partida en curso.",
-      "hint_touch": "Toca para girar, arrastra para mover, desliza rápido hacia abajo para soltar.",
+      "hint_touch": "Tocar gira, arrastrar mueve, deslizar abajo suelta.",
       "level_n": "Nivel {n}",
       "well_label": "Pozo de juego",
       "a11y_hold": "Reservar la pieza",

@@ -150,6 +150,25 @@ const ASSETS = [
   '/assets/js/chess-pieces.js',
   '/assets/js/chess-fx.js',
   '/assets/js/chess-app.js',
+  '/assets/js/mentria-play.js',
+  '/assets/js/play/hash.js',
+  '/assets/js/play/seal.js',
+  '/assets/js/play/dice.js',
+  '/assets/js/play/log.js',
+  '/assets/js/play/table.js',
+  '/assets/js/play/channel.js',
+  '/assets/js/play/line.js',
+  '/assets/js/play/invite.js',
+  '/assets/js/play/hub.js',
+  '/assets/js/play/alerts.js',
+  '/assets/js/play/move.js',
+  '/assets/js/play/page.js',
+  '/assets/js/play/ui.js',
+  '/assets/js/play/visit.js',
+  '/assets/js/play/contacts.js',
+  '/assets/js/comms/direct.js',
+  '/assets/vendor/noble-secp256k1-3.3.0/index.js',
+  '/assets/css/play.css',
   '/tools/solitaire/',
   '/tools/spider-solitaire/',
   '/tools/freecell/',
@@ -524,6 +543,7 @@ self.addEventListener('message', event => {
   if (type === 'SKIP_WAITING') self.skipWaiting();
   else if (type === 'comms-media-key') commsMediaKey = event.data.key || null;
   else if (type === 'comms-media-forget') commsMediaKey = null;
+  else if (type === 'knows-play' && event.ports[0]) event.ports[0].postMessage({ play: 1 });
 });
 
 function askMediaKey(client) {
@@ -664,7 +684,7 @@ self.addEventListener('activate', event => {
 
 const NOTIF_STRINGS = {
 {%- for l in locales %}
-  {{ l.code | dump | safe }}: { one: {{ "pwa.notif_message_one" | tlang(l.code) | dump | safe }}, many: {{ "pwa.notif_message_many" | tlang(l.code) | dump | safe }}, ring: {{ "pwa.notif_ring" | tlang(l.code) | dump | safe }}, reminder: {{ "pwa.notif_reminder" | tlang(l.code) | dump | safe }}, comms: {{ (l.pathPrefix + "/comms/") | dump | safe }} }{% if not loop.last %},{% endif %}
+  {{ l.code | dump | safe }}: { one: {{ "pwa.notif_message_one" | tlang(l.code) | dump | safe }}, many: {{ "pwa.notif_message_many" | tlang(l.code) | dump | safe }}, ring: {{ "pwa.notif_ring" | tlang(l.code) | dump | safe }}, games: {{ "pwa.notif_games" | tlang(l.code) | dump | safe }}, reminder: {{ "pwa.notif_reminder" | tlang(l.code) | dump | safe }}, comms: {{ (l.pathPrefix + "/comms/") | dump | safe }} }{% if not loop.last %},{% endif %}
 {%- endfor %}
 };
 
@@ -675,6 +695,30 @@ async function notifStrings() {
     if (typeof stored === 'string' && NOTIF_STRINGS[stored]) loc = stored;
   } catch (_) {}
   return NOTIF_STRINGS[loc] || NOTIF_STRINGS.en;
+}
+
+const pathOf = (u) => {
+  try { return new URL(u, self.location.origin).pathname.replace(LOCALE_PATH, '/'); } catch (_) { return null; }
+};
+
+async function showPlay(tag) {
+  const known = /^[A-Za-z0-9_-]{22}$/.test(tag);
+  let words = null;
+  if (known) { try { words = await self.MentriaPushDB.kvGet('play-' + tag); } catch (_) {} }
+  const S = await notifStrings();
+  const url = words && typeof words.url === 'string' && words.url.startsWith('/') ? words.url : '/play/';
+  await self.registration.showNotification((words && words.title) || 'Mentria', {
+    body: (words && words.body) || S.games,
+    tag: 'play-' + (known ? tag : 'news'),
+    icon: '/assets/img/icon-192x192.png',
+    badge: '/assets/img/badge.svg',
+    data: { url, play: (words && words.id) || null },
+    renotify: true
+  });
+  if (!words) return;
+  const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  if (!all.some((c) => c.visibilityState === 'visible' && pathOf(c.url) === pathOf(url) && new URL(c.url).hash === '#t=' + words.id)) return;
+  for (const n of await self.registration.getNotifications({ tag: 'play-' + tag })) n.close();
 }
 
 self.addEventListener('push', event => {
@@ -716,6 +760,10 @@ self.addEventListener('push', event => {
         data: { url: S.comms },
         renotify: true
       });
+      return;
+    }
+    if (data.kind === 'play') {
+      await showPlay(String(data.tag || ''));
       return;
     }
     const scheduleId = data.scheduleId;
@@ -1092,11 +1140,8 @@ self.addEventListener('notificationclick', event => {
 
   event.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const pageOf = (u) => {
-      try { return new URL(u, self.location.origin).pathname.replace(LOCALE_PATH, '/'); } catch (_) { return null; }
-    };
-    const want = pageOf(target);
-    const onTarget = all.find(c => pageOf(c.url) === want);
+    const want = pathOf(target);
+    const onTarget = all.find(c => pathOf(c.url) === want);
 
     if (action === 'stop-alarm') {
       const client = onTarget || all[0];
@@ -1109,6 +1154,7 @@ self.addEventListener('notificationclick', event => {
 
     if (onTarget) {
       try { await onTarget.focus(); } catch (_) {}
+      if (data.play) onTarget.postMessage({ type: 'open-play', id: data.play });
       return;
     }
     if (self.clients.openWindow) {

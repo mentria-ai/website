@@ -99,7 +99,8 @@
   }
 
   const stuck = () => app.classList.contains('is-stuck');
-  const canShuffle = () => S.left > 2 || (S.left > 1 && !Model.openPairs(S.layout, board.at, S.faces).length);
+  const shut = () => S.left > 0 && !Model.openPairs(S.layout, board.at, S.faces).length;
+  const canShuffle = () => S.left > 2 || shut();
   function paint() {
     const b = best();
     const playing = !S.over && !S.busy;
@@ -248,10 +249,9 @@
     tell(fill(T.matched, { name: nameOf(a.face), n: S.left }));
     paint();
     names();
-    const step = S.past.length;
-    if (Model.openPairs(S.layout, board.at, S.faces).length) return;
+    if (!shut()) return;
     await Clock.wait(board, calm.matches ? 200 : 620);
-    if (run === S.run && step === S.past.length && !S.busy) halt(true);
+    if (run === S.run && !S.busy && shut()) halt(true);
   }
 
   function halt(on) {
@@ -349,7 +349,11 @@
     tell(fill(T.new, { name: document.querySelector(`[data-layout="${deal.layout}"] span`).textContent, n: S.left }));
   }
   const deal = () => start(Model.newDeal({ layout: prefs.layout, seed: fresh() }));
-  const again = () => start(Model.newDeal({ layout: S.layout.key, seed: S.seed }));
+  function again() {
+    const { order } = Model.newDeal({ layout: S.layout.key, seed: S.seed });
+    const at = S.faces.map((face, i) => i);
+    start({ layout: S.layout.key, seed: S.seed, faces: S.faces, at, order: Model.check(S.layout, at, S.faces, order) ? order : null });
+  }
 
   async function sure() {
     if (!S.past.length || S.over || !window.mentriaConfirm) return true;
@@ -374,7 +378,7 @@
       S.way = Model.solve(S.layout, board.at, S.faces, luck(), 3000, () => performance.now() > until);
     }
     const pair = S.way ? S.way[0] : Model.openPairs(S.layout, board.at, S.faces)[0];
-    if (!pair) { halt(true); return; }
+    if (!pair) return;
     drop();
     if (!again) S.hints++;
     const tiles = pair.map((slot) => board.tileAt(slot));
@@ -440,6 +444,7 @@
     paint();
     names();
     if (held && document.activeElement === document.body) focusSpot();
+    if (shut()) halt(true);
   }
 
   const DRESS = () => ({ look: prefs.look, marks: prefs.marks ? (T.winds.length === 4 ? T.winds : '') : null });
@@ -705,7 +710,7 @@
     wire();
     if (saved) {
       lay(saved);
-      if (!Model.openPairs(S.layout, board.at, S.faces).length) halt(true);
+      if (shut()) halt(true);
     } else deal();
     showMethod();
     Art.font.then(dress);

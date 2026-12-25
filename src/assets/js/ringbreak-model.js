@@ -6,6 +6,7 @@
   const RULE = {
     speed: 92, speedUp: 4, speedTop: 112, late: 0.3,
     arc: 56, arcDown: 2, arcLeast: 46,
+    calm: 11, creep: 1, creepTop: 16, turnUp: 0.02, turnTop: 2.1, toughUp: 0.02, toughTop: 0.36,
     aim: 50, aimLeast: 2.5,
     rally: 0.006, rallyTop: 1.2,
     lives: 3, balls: 4,
@@ -72,7 +73,8 @@
   }
 
   const climb = (level) => Math.min(level - 1, 3) + Math.max(0, level - 4) * RULE.late;
-  const speedAt = (level) => Math.min(RULE.speedTop, RULE.speed + RULE.speedUp * climb(level));
+  const past = (level) => Math.max(0, level - RULE.calm);
+  const speedAt = (level) => Math.min(RULE.speedTop, RULE.speed + RULE.speedUp * climb(level)) + Math.min(RULE.creepTop, past(level) * RULE.creep);
   const arcAt = (level) => Math.max(RULE.arcLeast, RULE.arc - RULE.arcDown * climb(level));
   const tickOn = (mode, level) => mode === 'always' || (mode !== 'never' && level <= 3);
 
@@ -126,15 +128,17 @@
       this.level = level;
       const plan = this.levels[(level - 1) % this.levels.length];
       const lap = Math.floor((level - 1) / this.levels.length);
+      const turn = Math.min(RULE.turnTop, 1 + lap * 0.12 + past(level) * RULE.turnUp);
+      const extra = Math.min(RULE.toughTop, past(level) * RULE.toughUp);
       this.rings = plan.rings.map((p, k) => {
         const n = p.map.length;
         const slot = TAU / n;
         const mid = (p.r[0] + p.r[1]) / 2;
         const pad = 0.85 / mid;
-        const ring = { k, r0: p.r[0], r1: p.r[1], mid, n, slot, pad, half: slot / 2 - pad, turn: p.turn * (1 + lap * 0.12), hue: p.hue, a: p.a ?? -Math.PI / 2 - slot / 2, bricks: [], live: 0 };
+        const ring = { k, r0: p.r[0], r1: p.r[1], mid, n, slot, pad, half: slot / 2 - pad, turn: p.turn * turn, hue: p.hue, a: p.a ?? -Math.PI / 2 - slot / 2, bricks: [], live: 0 };
         for (let i = 0; i < n; i++) {
           let ch = p.map[i];
-          if (ch === 'o' && lap && (i + k) % Math.max(3, 6 - lap) === 0) ch = 't';
+          if (ch === 'o' && lap && ((i + k) % Math.max(3, 6 - lap) === 0 || ((i + k * 5) * 0.618034) % 1 < extra)) ch = 't';
           const [hp, gift] = KIND[ch] || [0, ''];
           const b = { i, ring, hp, max: hp, gift, at: (i + 0.5) * slot, seed: 1 + i * 37 + k * 911 + level * 131, hits: [] };
           ring.bricks.push(b);

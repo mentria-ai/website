@@ -16,7 +16,7 @@
   const ASK_MS = 250;
   const TYPES = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'];
   const PROCESSING = [['noiseSuppression', 'p_noise'], ['echoCancellation', 'p_echo'], ['autoGainControl', 'p_volume']];
-  const PANELS = { denied: 'denied', none: 'none', unsupported: 'unsupported', insecure: 'insecure' };
+  const PANELS = { denied: 'denied', none: 'none', unsupported: 'unsupported', insecure: 'insecure', suspended: 'asleep' };
 
   const audio = window.MentriaAudio.create();
   const buffer = new Float32Array(2048);

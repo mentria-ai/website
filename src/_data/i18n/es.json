@@ -228,10 +228,10 @@
     },
     "share": "Compartir",
     "heavy_download": "Esto descarga un modelo de IA grande (520 MB o más, según el modelo) y pareces estar en una conexión lenta o con ahorro de datos. ¿Continuar?",
-    "download_postponed": "Descarga en pausa: recarga la página para empezar.",
+    "download_postponed": "Aún no hay modelo de IA. Puedes elegir uno cuando quieras.",
     "ai_engine_offline": "Estás sin conexión y el motor de IA aún no está guardado en este dispositivo. Conéctate una vez para configurarlo; después funciona sin conexión.",
     "ai_engine_failed": "No se pudo cargar el motor de IA. Revisa tu conexión o el bloqueador de anuncios y vuelve a cargar la página.",
-    "ai_model_offline": "Estás sin conexión. El modelo se descargará cuando vuelvas a tener conexión.",
+    "ai_model_offline": "Estás sin conexión. El modelo se podrá descargar cuando vuelvas a tener conexión.",
     "data_areas": {
       "invoice": "facturas",
       "totp": "cuentas 2FA",
@@ -598,21 +598,33 @@
       "failedHintLater": "Puedes omitirlo por ahora y volver a intentarlo más tarde.",
       "still": "Sigue en marcha: la primera ejecución compila los sombreadores y puede tardar uno o dos minutos en el móvil.",
       "upgradeText": "Hay un modelo {name} mejor disponible · {size}",
-      "upgradeGo": "Descargar"
+      "upgradeGo": "Descargar",
+      "offlineTitle": "Estás sin conexión",
+      "offlineHint": "El modelo {name} necesita conexión para descargarse. Vuelve a intentarlo cuando tengas conexión.",
+      "interruptedTitle": "Descarga interrumpida",
+      "interruptedHint": "Se cortó la conexión mientras se descargaba el modelo {name}. Tu dispositivo está bien.",
+      "tryAgain": "Reintentar",
+      "descSmall": "El más pequeño y el que antes empieza. Bueno para preguntas cortas, borradores e imágenes sencillas.",
+      "descMid": "Un paso más: respuestas más claras y menos errores, con una descarga más larga.",
+      "descLarge": "Fuerte con preguntas largas y difíciles. Mejor en un ordenador reciente.",
+      "descTop": "El más capaz. Necesita un ordenador con buena tarjeta gráfica y 16 GB de memoria o más.",
+      "visionPart": "La parte que lee imágenes llega al final: {size} más.",
+      "damagedTitle": "El modelo guardado está incompleto",
+      "damagedHint": "Faltaba una parte del modelo {name} en este dispositivo, así que se eliminó. Tu dispositivo está bien; vuelve a descargarlo para usarlo."
     },
     "quote": {
       "title": "Cita motivadora",
       "lede": "Citas originales generadas por IA, ejecutándose localmente en tu navegador.",
-      "tldr": "Frase Motivacional genera aforismos originales con el mismo modelo local que AI Chat, ejecutándose por completo en tu navegador mediante WebGPU. Sin servidor, sin clave de API, sin cuenta. El modelo se descarga en la primera visita y queda en caché localmente para reutilizarlo al instante.",
+      "tldr": "Cita motivadora muestra frases ya preparadas al instante y puede escribir otras originales con el mismo modelo local que AI Chat, ejecutándose en tu navegador mediante WebGPU. Sin clave de API y sin cuenta. El modelo solo se descarga cuando lo eliges, y después se queda en este dispositivo.",
       "seo_title": "Generador de frases motivadoras con IA online",
       "seo_description": "Frases motivadoras originales escritas por un modelo de IA que funciona en local en tu navegador. Genera una nueva cuando quieras y comparte tus favoritas."
     },
     "radio": {
       "title": "Radio infinita",
-      "lede": "Música cinematográfica épica generada por IA, transmitiendo infinitamente. Aprende tus gustos en tu dispositivo, y lo que escuchas se mantiene privado.",
-      "tldr": "Música cinematográfica infinita generada por IA, en streaming directo en tu navegador. Las pistas vienen de un catálogo público y se reproducen con el elemento de audio HTML5 nativo del navegador (con crossfade entre dos reproductores); tu historial de escucha y tus 'me gusta' permanecen en el dispositivo en IndexedDB para aprender tu gusto localmente con el tiempo. Sin cuentas y sin personalización del lado del servidor.",
-      "seo_title": "Radio infinita: música con IA que nunca se acaba",
-      "seo_description": "Música cinematográfica creada por IA que suena sin fin. Aprende tus gustos en tu dispositivo mientras escuchas, y tu historial de escucha se mantiene privado."
+      "lede": "Música gratis de artistas independientes que suena sin fin, con algunas pistas de Mentria hechas con IA. Aprende tus gustos en tu dispositivo, y lo que escuchas se mantiene privado.",
+      "tldr": "Música gratis sin fin en tu navegador: chiptune, electrónica, downtempo, techno, house y más. La mayoría de las pistas son de artistas independientes que las comparten con licencias abiertas Creative Commons, y unas pocas las ha hecho Mentria con IA. Cada pista muestra quién la hizo y su licencia, y las de los artistas enlazan a la original. La música llega de un catálogo público, convertida para streaming, y tus me gusta y tu historial se quedan en este navegador, donde la radio los usa para aprender tus gustos. No hace falta cuenta.",
+      "seo_title": "Radio infinita: música gratis de artistas independientes",
+      "seo_description": "Radio online gratis que nunca se acaba: chiptune, electrónica, downtempo y house de artistas independientes con licencias abiertas. Sin cuenta, y aprende tus gustos."
     },
     "pivotfall": {
       "title": "Pivotfall",
@@ -712,9 +724,10 @@
     },
     "annotate-image": {
       "title": "Anotar imagen",
-      "lede": "Sube una imagen y obtén al instante una descripción de IA, texto alternativo, transcripción o etiquetas — con prompts probados de un toque. Se ejecuta localmente en tu navegador y la imagen se queda en tu dispositivo.",
-      "tldr": "Un complemento enfocado y con visión para AI Chat: suelta una imagen y se ejecuta automáticamente un prompt probado — sin necesidad de escribir uno. Cambia entre Describir, Leer texto (OCR), Texto alternativo y Objetos/etiquetas con un toque. Ejecuta el mismo modelo local que AI Chat, con su parte de visión (caché compartida — si ya le has mostrado una imagen a AI Chat, no hay descarga extra), enteramente en tu navegador mediante WebGPU. La imagen se procesa en tu dispositivo, y tus datos se mantienen privados. Arrastra y suelta, pega, elige un archivo o usa «abrir con» desde tu gestor de archivos una vez instalado. Copia o descarga el resultado. Requiere WebGPU (Chrome/Edge reciente o Safari 26+).",
-      "seo_title": "Anotación de imágenes con IA: texto alternativo y OCR"
+      "lede": "Sube una imagen y obtén con un toque una descripción de IA, texto alternativo, el texto que aparece o etiquetas. Se ejecuta localmente en tu navegador y la imagen se queda en tu dispositivo.",
+      "tldr": "Un complemento enfocado y con visión para AI Chat: suelta una imagen y se ejecuta automáticamente un prompt probado — sin necesidad de escribir uno. Cambia entre Describir, Leer texto (OCR), Texto alternativo y Objetos/etiquetas con un toque. Ejecuta el mismo modelo local que AI Chat, con su parte de visión (caché compartida — si ya le has mostrado una imagen a AI Chat, no hay descarga extra), enteramente en tu navegador mediante WebGPU. La imagen se procesa en tu dispositivo, y tus datos se mantienen privados. Arrastra y suelta, pega, elige un archivo o usa «abrir con» desde tu gestor de archivos una vez instalado. Copia o descarga el resultado. Requiere WebGPU (Chrome/Edge reciente o Safari 26+). Leer texto funciona mejor con letras grandes y nítidas, así que revisa los números y la letra pequeña.",
+      "seo_title": "Anotación de imágenes con IA: texto alternativo y OCR",
+      "seo_description": "Describe una foto, escribe su texto alternativo, lee el texto que contiene o saca etiquetas con una IA que funciona en tu navegador. La imagen se queda contigo."
     },
     "files": {
       "title": "Archivos",
@@ -784,6 +797,13 @@
       "tldr": "Un juego gratuito de traje de alas en el navegador, ambientado en el valle real de Lauterbrunnen, en Suiza.",
       "seo_title": "Wingline: juego gratis de traje de alas en tu navegador",
       "seo_description": "Vuela en traje de alas sobre el valle real de Lauterbrunnen desde tu navegador: líneas de proximidad con medallas, trucos, vuelo libre y cuatro estaciones. Gratis y sin descargas."
+    },
+    "mahjong": {
+      "title": "Mahjong solitario",
+      "lede": "Empareja fichas iguales y despeja la pila. Cuatro diseños, y todas las partidas se pueden despejar. Funciona en tu navegador, también sin conexión.",
+      "tldr": "El Mahjong solitario es un juego tranquilo de emparejar fichas para una persona. Las fichas forman una pila de varias capas. Retira dos fichas con la misma cara, siempre que las dos estén libres: nada encima y el lado izquierdo o el derecho abierto. Cualquier flor va con cualquier flor, y cualquier estación con cualquier estación. Despeja toda la pila para ganar. Hay cuatro diseños, desde Guijarro, con 40 fichas, hasta Tortuga, con 144. Todas las partidas se pueden despejar, aunque una mala elección puede dejarte sin jugadas; entonces basta con deshacer, pedir una pista o mezclar. Los números pequeños de la esquina ayudan si no lees los numerales chinos, y hay dos estilos de ficha. Juega con táctil, ratón, teclado o mando. Tu partida y tus mejores tiempos se guardan en tu dispositivo. Sigue funcionando sin conexión una vez cargada la página.",
+      "seo_title": "Mahjong solitario gratis: empareja fichas online",
+      "seo_description": "Juega al Mahjong solitario gratis en el navegador. Empareja fichas libres y despeja la pila. Cuatro diseños, pistas, deshacer y mejores tiempos."
     },
     "model-mirror": {
       "title": "Espejo de modelos",
@@ -934,7 +954,9 @@
       "result_heads": "Cara",
       "result_tails": "Cruz",
       "result_heads_wins": "¡Cara gana la serie!",
-      "result_tails_wins": "¡Cruz gana la serie!"
+      "result_tails_wins": "¡Cruz gana la serie!",
+      "letter_heads": "Ca",
+      "letter_tails": "Cr"
     },
     "quick-notes": {
       "note_deleted": "Se eliminó «{name}».",
@@ -1090,7 +1112,6 @@
       "presets_label": "Predefinidos:",
       "err_pick_dt": "Elige fecha y hora.",
       "err_passed": "Esta hora ya ha pasado.",
-      "err_max_99": "La cuenta atrás máxima es 99 horas.",
       "err_set_time": "¡Define una hora primero!",
       "err_max_99_brief": "¡Máx. 99 horas!",
       "timer_default": "Temporizador {n}",
@@ -1117,7 +1138,12 @@
       "preset_1hr": "1 h",
       "preset_save_aria": "Guardar la duración actual como preajuste",
       "preset_remove_aria": "Eliminar preajuste {label}",
-      "preset_save_invalid": "Define una duración primero y luego guárdala"
+      "preset_save_invalid": "Define una duración primero y luego guárdala",
+      "day_one": "{n} día",
+      "day_other": "{n} días",
+      "ended_at": "Terminó: {time}",
+      "ended_on": "Terminó: {date}, {time}",
+      "long_note": "La cuenta atrás se guarda aquí. Para oír la alarma, ten esta página abierta cuando termine."
     },
     "invoice": {
       "btn_new": "Nueva factura",
@@ -1351,7 +1377,9 @@
       "err_device_lost": "GPU perdida — recarga para recuperar",
       "err_load_prefix": "Fallo al cargar: ",
       "err_no_quote": "No se pudo generar una frase. Inténtalo de nuevo.",
-      "err_generation": "Error al generar la frase. Inténtalo de nuevo."
+      "err_generation": "Error al generar la frase. Inténtalo de nuevo.",
+      "btn_ai": "Escribir una con IA",
+      "ready_tag": "Frase ya preparada"
     },
     "radio": {
       "float_doc_title": "Radio infinita",
@@ -1385,7 +1413,9 @@
       "untitled": "Sin título",
       "progress_aria": "Posición de reproducción",
       "retry": "Reintentar",
-      "err_format": "Este navegador no puede reproducir el formato de audio de la radio. En iPhone y iPad necesita iOS 18.4 o posterior."
+      "err_format": "Este navegador no puede reproducir el formato de audio de la radio. En iPhone y iPad necesita iOS 18.4 o posterior.",
+      "source": "Pista original",
+      "made_with_ai": "hecha con IA"
     },
     "ai-chat": {
       "tldr_heading": "¿Qué es AI Chat?",
@@ -1394,7 +1424,7 @@
       "status_generating": "Generando…",
       "counter": "{n} tokens · {tps} tok/s",
       "status_ready": "Listo",
-      "status_model_deleted": "Modelo eliminado. Recarga para volver a descargar.",
+      "status_model_deleted": "Modelo eliminado.",
       "status_no_model": "Ningún modelo cargado",
       "tier_label": "Calidad del modelo",
       "tier_fast": "rápido",
@@ -1495,7 +1525,9 @@
       "photo_chat": "Chat de foto",
       "host_answering": "Respondiendo para tu {device}",
       "host_loading": "Cargando {model} para tu {device}…",
-      "host_stop": "Detener"
+      "host_stop": "Detener",
+      "length_cut": "Cortada: esta respuesta llegó a su longitud máxima.",
+      "btn_continue": "Continuar"
     },
     "extensions": {
       "install_heading": "Instalar una extensión",
@@ -1567,7 +1599,9 @@
       "type_chapter": "Capítulos",
       "label_tool": "Herramienta",
       "label_post": "Entrada",
-      "label_chapter": "Capítulo"
+      "label_chapter": "Capítulo",
+      "no_close_match": "No hay nada parecido a eso. Prueba con una o dos palabras, como «temporizador» o «PDF».",
+      "closest_match": "No hay una coincidencia exacta. Esto es lo más parecido."
     },
     "common": {
       "controls": "Controles"
@@ -1612,7 +1646,10 @@
       "pocket_note": "El modo bolsillo mantiene la pantalla encendida pero en negro puro, y los pasos se siguen contando en el bolsillo. Ideal en pantallas OLED. Desliza el punto de abajo para salir.",
       "pocket_exit": "Desliza para salir",
       "est_label": "est.",
-      "est_explain": "Estimación según tu ritmo de marcha mientras la pantalla estaba bloqueada"
+      "est_explain": "Estimación según tu ritmo de marcha mientras la pantalla estaba bloqueada",
+      "units_label": "Distancia en",
+      "units_km": "Kilómetros",
+      "units_mi": "Millas"
     },
     "qr-scanner": {
       "aria_video": "Vista previa de la cámara en vivo",
@@ -2344,7 +2381,8 @@
       "save_setup_btn": "Configurar",
       "save_unlock": "Desbloquea para guardar este chat",
       "save_unlock_btn": "Desbloquear",
-      "save_lost": "Los mensajes sin guardar se pierden al salir de esta página."
+      "save_lost": "Los mensajes sin guardar se pierden al salir de esta página.",
+      "check_text": "La letra pequeña y los números pueden salir mal. Revísalos antes de fiarte de ellos."
     },
     "files": {
       "db_group": "Bases de datos",
@@ -2358,7 +2396,7 @@
       "db_identity": "Clave de dispositivo de Comms",
       "db_ext": "Datos de extensión: {id}",
       "delete_models": "Eliminar modelos descargados",
-      "confirm_delete_models": "¿Eliminar los modelos de IA descargados? Las herramientas de IA los volverán a descargar la próxima vez que las uses.",
+      "confirm_delete_models": "¿Eliminar los modelos de IA descargados? Las herramientas de IA preguntarán antes de volver a descargar uno.",
       "clear_cache": "Vaciar",
       "confirm_clear_cache": "¿Vaciar «{name}»? Se volverá a llenar a medida que uses el sitio.",
       "delete_db": "Eliminar base de datos",
@@ -2526,7 +2564,10 @@
       "unsupported_body": "Un nivel de burbuja necesita un sensor de inclinación y este dispositivo no lo tiene. Escanea el código con el móvil para abrir el nivel allí.",
       "unsupported_qr": "Escanea para abrir el nivel en tu móvil.",
       "insecure_title": "Se necesita una conexión segura",
-      "insecure_body": "Los sensores de movimiento solo funcionan con HTTPS. Abre esta herramienta en el sitio publicado (https://mentria.ai)."
+      "insecure_body": "Los sensores de movimiento solo funcionan con HTTPS. Abre esta herramienta en el sitio publicado (https://mentria.ai).",
+      "wait_title": "Aún no hay lectura de inclinación",
+      "wait_body": "Tu móvil no ha enviado ninguna lectura de inclinación. Comprueba que este sitio puede usar los sensores de movimiento y vuelve a intentarlo. El nivel empieza solo en cuanto llegue una lectura.",
+      "btn_retry": "Reintentar"
     },
     "decibel-meter": {
       "start_title": "Mide el sonido que te rodea",
@@ -2569,7 +2610,8 @@
       "ref_100": "Concierto en directo",
       "ref_110": "Motosierra",
       "honesty_note": "Los micrófonos de móviles y portátiles no son instrumentos calibrados. Las lecturas de aquí son estimaciones: sirven de verdad para comparar una sala, una máquina o un momento con otro, pero no valen como mediciones laborales, legales ni médicas.",
-      "privacy_note": "El sonido se analiza en directo en tu dispositivo y se descarta fotograma a fotograma. El sonido no se graba, no se guarda ni se envía a ningún sitio."
+      "privacy_note": "El sonido se analiza en directo en tu dispositivo y se descarta fotograma a fotograma. El sonido no se graba, no se guarda ni se envía a ningún sitio.",
+      "stopped_note": "Detenido. Tus resultados siguen aquí hasta que los reinicies."
     },
     "compass": {
       "btn_start": "Iniciar brújula",
@@ -2644,14 +2686,14 @@
     },
     "ruler": {
       "status_label": "Calibración",
-      "state_uncalibrated": "Sin calibrar — estimación de 96 DPI",
+      "state_uncalibrated": "Sin calibrar: las medidas son una estimación",
       "state_calibrated": "Calibrada",
       "state_stale": "La calibración puede estar desfasada",
       "stale_note": "La densidad de píxeles de tu pantalla cambió desde que calibraste; seguramente sea otro monitor o un cambio de zoom. Vuelve a calibrar para que las marcas sean fiables.",
       "nerd_line": "{ppm} px/mm · ≈{dpi} DPI · {source} · densidad {dpr}",
       "btn_calibrate": "Calibrar",
       "btn_clear": "Borrar calibración",
-      "confirm_clear": "¿Borrar la calibración guardada y volver a la estimación de 96 DPI?",
+      "confirm_clear": "¿Borrar la calibración guardada y volver a la estimación automática?",
       "cleared": "Calibración borrada",
       "applied": "Calibración guardada",
       "units_label": "Mostrar primero",
@@ -2691,9 +2733,9 @@
       "measure_ab": "Modo A–B",
       "warn_uncalibrated": "Sin calibrar: las medidas reales saldrán mal. Calíbrala con una tarjeta bancaria.",
       "warn_action": "Calibrar ahora",
-      "state_detected": "Detectado: pantalla {device} — tamaño real con un error de ~1 %",
+      "state_detected": "Detectado: pantalla {device}",
       "state_diagonal": "Ajustada al tamaño de tu pantalla",
-      "detected_hint": "Ajustada con los datos conocidos de tu pantalla. Calíbrala con una tarjeta bancaria si la necesitas exacta.",
+      "detected_hint": "Ajustada con el tamaño de pantalla publicado para este modelo, no medida en tu dispositivo. Para estar seguro, compruébala con una tarjeta bancaria.",
       "src_calibrated": "calibrada",
       "src_detected": "modelo detectado",
       "src_diagonal": "tamaño de pantalla",
@@ -2702,7 +2744,16 @@
       "mode_diagonal": "Tamaño de mi pantalla",
       "diagonal_intro": "Elige la diagonal de tu pantalla o escríbela. Es el número de la ficha técnica: 15,6 pulgadas, 27 pulgadas, etc.",
       "diagonal_label": "Diagonal (pulgadas)",
-      "diagonal_result": "≈{ppi} PPI · {ppm} px/mm"
+      "diagonal_result": "≈{ppi} PPI · {ppm} px/mm",
+      "btn_calibrate_card": "Calibrar con una tarjeta",
+      "card_lead": "Empieza con una tarjeta bancaria: ajusta el contorno una vez y la regla quedará a tamaño real, en cm, mm y pulgadas, en esta pantalla.",
+      "state_zoomed": "Con zoom: las medidas no son reales",
+      "zoom_pinch": "Tienes la pantalla ampliada y las medidas no son reales. Junta los dedos hasta volver al 100 %.",
+      "zoom_menu": "El zoom de la página está activado y las medidas no son reales. Vuelve al 100 % en el menú del navegador.",
+      "zoom_first": "Quita primero el zoom y luego calibra.",
+      "card_wide": "Si la tarjeta es más ancha que la pantalla, usa una de estas opciones.",
+      "card_sideways": "Pon el móvil en vertical para que quepa la tarjeta, o usa una de estas opciones.",
+      "move_first": "Ajusta el contorno a tu tarjeta y luego guarda."
     },
     "pivotfall": {
       "h1": "Pivotfall: el juego de bloques que caen donde el pozo gira",
@@ -3039,6 +3090,109 @@
       "opengame": "Wingline también es nuestra participación en la Game Jam #1 de OpenGame.",
       "opengame_link": "Verlo en OpenGame"
     },
+    "mahjong": {
+      "layout": "Diseño",
+      "name_pebble": "Guijarro",
+      "name_courtyard": "Patio",
+      "name_hills": "Dos colinas",
+      "name_turtle": "Tortuga",
+      "tiles": "{n} fichas",
+      "left": "Quedan",
+      "time": "Tiempo",
+      "best": "Mejor",
+      "board_label": "Fichas",
+      "hint": "Pista",
+      "undo": "Deshacer",
+      "shuffle": "Mezclar",
+      "new_game": "Nueva partida",
+      "fit": "Ajustar",
+      "fit_label": "Ver todo el tablero",
+      "stuck": "No quedan parejas libres.",
+      "settings": "Ajustes",
+      "settings_close": "Cerrar ajustes",
+      "tile_style": "Estilo de ficha",
+      "style_line": "Línea",
+      "style_ivory": "Marfil",
+      "corner": "Números y letras en la esquina",
+      "corner_note": "1 a 9 en los palos, E S O N en los vientos.",
+      "show_free": "Mostrar fichas libres",
+      "show_free_note": "Atenúa las que aún no puedes retirar.",
+      "rule_match": "Empareja dos fichas con la misma cara para retirarlas. Despeja toda la pila para ganar.",
+      "rule_free": "Una ficha está libre cuando no tiene nada encima y su lado izquierdo o derecho está abierto.",
+      "rule_groups": "Cualquier flor va con cualquier flor. Cualquier estación va con cualquier estación.",
+      "rule_deal": "Todas las partidas se pueden despejar, pero una mala elección puede dejarte sin jugadas. Deshacer o Mezclar te saca del apuro.",
+      "rule_best": "El mejor tiempo cuenta en una partida nueva, sin pistas ni mezclas. Deshacer no importa.",
+      "help_pointer": "Táctil y ratón",
+      "help_keyboard": "Teclado",
+      "help_controller": "Mando",
+      "help_last_used": "Último usado",
+      "help_close": "Cerrar",
+      "key_tap": "Toca o haz clic",
+      "key_pinch": "Pellizca, o Ctrl y rueda",
+      "key_drag": "Arrastra",
+      "help_pick": "Elegir una ficha",
+      "help_zoom": "Acercar y alejar",
+      "help_pan": "Moverte por el tablero ampliado",
+      "help_move": "Moverte",
+      "help_back": "Dejar la ficha",
+      "help_help": "Ayuda",
+      "game": {
+        "winds": "ESON",
+        "idle_touch": "Toca dos fichas iguales con un lado abierto, izquierdo o derecho.",
+        "idle_pinch": "Toca dos fichas iguales con un lado abierto, izquierdo o derecho. Pellizca para acercar.",
+        "idle_mouse": "Empareja dos fichas con un lado abierto, izquierdo o derecho. Ctrl y rueda para acercar.",
+        "idle_keys": "Flechas para moverte, Intro elige, H pista, U deshacer, ? ayuda.",
+        "idle_pad": "Cruceta para moverte, A elige, B deja, Y pista, X mezclar, LB deshacer.",
+        "covered": "Esa ficha está tapada.",
+        "held": "Esa ficha está sujeta por los dos lados.",
+        "hint": "Pista: {name}.",
+        "hint_flowers": "Pista: estas dos flores.",
+        "hint_seasons": "Pista: estas dos estaciones.",
+        "hint_lost": "Puede que el tablero ya no se despeje desde aquí; deshacer o mezclar podría ayudar.",
+        "looking": "Buscando una salida.",
+        "undone": "Pareja devuelta.",
+        "unshuffled": "Mezcla deshecha.",
+        "shuffled": "Mezcladas. Desde aquí se puede despejar.",
+        "moved": "Mezcladas. Algunas fichas cambiaron de sitio.",
+        "won": "Pila despejada",
+        "time": "Tiempo",
+        "best": "Mejor",
+        "new_best": "Nuevo récord",
+        "helped": "Usaste pistas o mezclas, así que este tiempo no se guarda como récord.",
+        "known": "Ya conocías esta partida, así que este tiempo no se guarda como récord.",
+        "again": "La misma otra vez",
+        "new_game": "Nueva partida",
+        "confirm_new": "¿Empezar una partida nueva? Se perderá la partida en curso.",
+        "tile": "{name}, {state}",
+        "free": "libre",
+        "is_covered": "tapada",
+        "is_held": "sujeta por los dos lados",
+        "picked": "elegida",
+        "pick": "{name}: elegida.",
+        "back": "{name}: devuelta.",
+        "matched": "{name}: pareja retirada. Quedan {n}.",
+        "new": "Nueva partida: {name}, {n} fichas.",
+        "a11y_won": "Pila despejada en {time}.",
+        "dot": "{n} de círculos",
+        "bam": "{n} de bambú",
+        "chr": "{n} de caracteres",
+        "windE": "Viento del este",
+        "windS": "Viento del sur",
+        "windW": "Viento del oeste",
+        "windN": "Viento del norte",
+        "red": "Dragón rojo",
+        "green": "Dragón verde",
+        "white": "Dragón blanco",
+        "plum": "Flor de ciruelo",
+        "orchid": "Orquídea",
+        "mum": "Crisantemo",
+        "leaf": "Flor de bambú",
+        "spring": "Primavera",
+        "summer": "Verano",
+        "autumn": "Otoño",
+        "winter": "Invierno"
+      }
+    },
     "model-mirror": {
       "btn_start": "Empezar a compartir (450 MB)",
       "state_idle": "inactivo",
@@ -3046,13 +3200,15 @@
       "state_seeding": "compartiendo — mantén esta pestaña abierta",
       "peers": "pares",
       "uploaded": "compartido",
-      "note": "El modelo se descarga una vez — desde pares si hay disponibles, o desde la fuente oficial — y esta pestaña lo sirve a otros visitantes. Cierra la pestaña para parar. Los pares pueden ver las direcciones IP de los demás, como en cualquier red P2P; cada bloque se verifica con hash antes de usarse.",
+      "note": "El modelo se descarga una vez — desde pares si hay disponibles, o desde la fuente oficial — y esta pestaña lo sirve a otros visitantes. Cierra la pestaña para parar. Los pares pueden ver las direcciones IP de los demás, como en cualquier red P2P; cada bloque se verifica con hash antes de usarse. Los archivos que compartes también quedan listos para las herramientas de IA de este dispositivo, y Eliminar modelo los borra.",
       "err_prefix": "error: ",
       "peer_boost": "Impulso entre pares",
       "peer_boost_desc": "Apagado: las descargas vienen solo de espejos oficiales. Encendido: otros visitantes también ayudan — suele ser más rápido.",
       "peer_boost_ip": "Mientras esté activado, los pares pueden ver tu dirección IP.",
       "on_device": "en este dispositivo",
-      "seed_title": "compartir {name} con otros visitantes"
+      "seed_title": "compartir {name} con otros visitantes",
+      "unsaved": "El navegador no pudo guardar el archivo para las herramientas de IA, así que solo esta pestaña puede compartirlo. Queda una copia temporal en este dispositivo hasta que vuelvas a abrir Espejo de modelos o elimines los modelos.",
+      "mismatch": "El archivo no coincidía con su suma de verificación y se descartó. Inténtalo de nuevo."
     },
     "console": {
       "status_idle": "modelo inactivo",
@@ -3061,7 +3217,7 @@
       "status_working": "trabajando…",
       "not_supported": "la Consola necesita el modelo 27B local — no compatible con este dispositivo",
       "offer_27b": "La Consola funciona con el modelo 27B en el dispositivo: unos 3,8 GB, descargados una vez y guardados en este dispositivo (probado en Apple Silicon con 16 GB+ de memoria y GPUs NVIDIA con 6 GB+). ¿Descargarlo ahora?",
-      "postponed_27b": "la descarga del 27B se pospuso — recarga la Consola cuando quieras volver a intentarlo.",
+      "postponed_27b": "La Consola necesita el modelo 27B, que aún no está en este dispositivo. Envía una tarea o inicia una sesión de prueba cuando quieras descargarlo.",
       "no_webgpu": "WebGPU no está disponible en este navegador",
       "you": "tú",
       "model": "mentria",
@@ -3641,7 +3797,14 @@
       "err_pow": "Un número negativo elevado a una potencia fraccionaria no da un número real.",
       "err_overflow": "El resultado es demasiado grande para mostrarlo.",
       "err_too_long": "La operación es demasiado larga.",
-      "err_undefined": "El resultado no está definido."
+      "err_undefined": "El resultado no está definido.",
+      "key_asin": "Arcoseno",
+      "key_acos": "Arcocoseno",
+      "key_atan": "Arcotangente",
+      "key_log2": "Logaritmo en base 2",
+      "key_fact": "Factorial",
+      "err_asin": "asin y acos necesitan un número entre −1 y 1.",
+      "err_fact": "El factorial necesita un número entero, 0 o mayor."
     },
     "json-formatter": {
       "label_output": "Salida",

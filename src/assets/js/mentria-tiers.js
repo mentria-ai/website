@@ -5,6 +5,7 @@ const LS_PREF = 'mentria-tier';
 const LS_CAP = 'mentria-tier-cap';
 const LS_VALID = 'mentria-tier-validated';
 const LS_FAMILY = 'mentria-model-family';
+const LS_HOLD = 'mentria-model-hold';
 const GiB = 1073741824;
 const DEFAULT_FAMILY = 'b2';
 
@@ -168,6 +169,48 @@ for (const id of Object.keys(TIERS)) {
   TIERS[id].legacy = i < 0;
 }
 
+export function sizeFromManifest(manifest, id, { vision = false } = {}) {
+  const t = TIERS[id];
+  if (!t) return 0;
+  let bytes = 0;
+  for (const file of t.shards.concat(vision ? t.visionShards || [] : [], 'tokenizer.json')) {
+    const entry = manifest && manifest[file];
+    if (!entry || !(entry.bytes > 0)) return 0;
+    bytes += entry.bytes;
+  }
+  return bytes;
+}
+
+export function byteLabel(bytes) {
+  return bytes >= 1e9 ? (bytes / 1e9).toFixed(1) + ' GB' : Math.round(bytes / 1e7) * 10 + ' MB';
+}
+
+let manifestLoad = null;
+function modelManifest() {
+  if (!manifestLoad) {
+    manifestLoad = fetch('/assets/models-manifest.json')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('manifest ' + r.status))))
+      .catch(() => { manifestLoad = null; return {}; });
+  }
+  return manifestLoad;
+}
+
+export async function downloadLabel(id, opts) {
+  const bytes = sizeFromManifest(await modelManifest(), id, opts);
+  return bytes ? byteLabel(bytes) : ((TIERS[id] && TIERS[id].sizeLabel) || '');
+}
+
+export async function missingLabel(id, { vision = false } = {}) {
+  if (vision && !(await isTierCached(id, { vision })) && await isTierCached(id)) return visionLabel(id);
+  return downloadLabel(id, { vision });
+}
+
+export async function visionLabel(id) {
+  const manifest = await modelManifest();
+  const bytes = sizeFromManifest(manifest, id, { vision: true }) - sizeFromManifest(manifest, id);
+  return bytes > 0 ? byteLabel(bytes) : '';
+}
+
 export function isLegacyTier(id) { return !!(TIERS[id] && TIERS[id].legacy); }
 
 const SLOT_MAP = { '0.8b': 'b2-2b', '2b': 'b2-4b', '4b': 'b2-9b' };
@@ -233,9 +276,18 @@ export function setUserTier(id) {
   try {
     if (!id || !TIERS[id]) { localStorage.removeItem(LS_PREF); return; }
     localStorage.setItem(LS_PREF, id);
+    localStorage.removeItem(LS_HOLD);
     const cap = getTierCap();
     if (cap && TIERS[cap] && TIERS[id].order > TIERS[cap].order) localStorage.removeItem(LS_CAP);
   } catch (_) {}
+}
+
+export function holdDownloads() {
+  try { localStorage.setItem(LS_HOLD, '1'); } catch (_) {}
+}
+
+export function downloadsHeld() {
+  try { return localStorage.getItem(LS_HOLD) === '1'; } catch (_) { return false; }
 }
 
 const CAP_TTL_MS = 24 * 3600 * 1000;
@@ -316,17 +368,18 @@ export function clearValidatedTier() {
 
 export async function effectiveTier(opts) {
   const cachedOnly = !!(opts && opts.cachedOnly);
+  const vision = !!(opts && opts.vision);
   if (typeof navigator === 'undefined' || !navigator.gpu) return null;
   if (IS_IOS) {
     if (!cachedOnly) return SMALL_TIER;
-    for (const id of [SMALL_TIER].concat(LEGACY_CHAIN.slice(-1))) if (await isTierCached(id)) return id;
+    for (const id of [SMALL_TIER].concat(LEGACY_CHAIN.slice(-1))) if (await isTierCached(id, { vision })) return id;
     return null;
   }
   const caps = await detectCaps();
   if (!caps) return null;
   if (cachedOnly) {
     for (const id of TIER_CHAIN.concat(LEGACY_CHAIN)) {
-      if (capAllows(id) && await isTierCached(id)) return id;
+      if (capAllows(id) && await isTierCached(id, { vision })) return id;
     }
     return null;
   }
@@ -344,15 +397,16 @@ export async function effectiveTier(opts) {
   return SMALL_TIER;
 }
 
-export async function isTierCached(id) {
+export async function isTierCached(id, { vision = false } = {}) {
   try {
     const t = TIERS[id];
     const bases = [t.base];
     const cdn = cdnBaseFor(t);
     if (cdn) bases.push(cdn);
+    const files = vision ? t.shards.concat(t.visionShards || []) : t.shards;
     for (const b of bases) {
       let all = true;
-      for (const shard of t.shards) {
+      for (const shard of files) {
         const u = b + shard;
         const sep = u.includes('?') ? '&' : '?';
         if (!((await caches.match(u + sep + 'mentria_seg=meta')) || (await caches.match(u + sep + 'mentria_seg=mig')) || (await caches.match(u)))) { all = false; break; }
@@ -508,11 +562,13 @@ function cdnBaseFor(t) {
 async function cachedBaseFor(t, cdn) {
   try {
     const c = await caches.open('mentria-models');
-    for (const b of [cdn, t.base]) {
-      if (!b) continue;
-      const u = b + t.shards[0];
-      const sep = u.includes('?') ? '&' : '?';
-      if (await c.match(u + sep + 'mentria_seg=meta') || await c.match(u + sep + 'mentria_seg=mig') || await c.match(u)) return b;
+    for (const file of t.shards.concat(t.visionShards || [])) {
+      for (const b of [cdn, t.base]) {
+        if (!b) continue;
+        const u = b + file;
+        const sep = u.includes('?') ? '&' : '?';
+        if (await c.match(u + sep + 'mentria_seg=meta') || await c.match(u + sep + 'mentria_seg=mig') || await c.match(u)) return b;
+      }
     }
   } catch (_) {}
   return null;
@@ -573,6 +629,53 @@ async function compactTier(t, vision) {
   } catch (err) { console.warn('[mentria-tiers] cache re-split skipped', err); }
 }
 
+const NETWORK_ERRORS = [
+  /failed to fetch/i,
+  /^(typeerror: )?load failed\b/i,
+  /network ?error/i,
+  /(network|internet) connection/i,
+  /err_(network|internet|connection|timed_out|name_not)/i,
+  /connection (was )?(lost|reset|closed|refused|interrupted)/i,
+  /error in (body|input) stream/i,
+  /request timed out/i,
+  /importing a module script failed/i,
+  /^streamsafetensors: \d{3}\b/i,
+  /\bfetch \S+?:? (failed: |-> http )?\d{3}\b/i
+];
+
+export function isNetworkError(err) {
+  if (!err) return false;
+  if (err.network) return true;
+  const msg = String(err.message || err);
+  return NETWORK_ERRORS.some((re) => re.test(msg));
+}
+
+const STORAGE_ERRORS = [/^streamsafetensors: (eof|implausible)/i, /segmented cache: missing/i, /safetensors file too small/i];
+
+export function isStorageError(err) {
+  return !!err && (!!err.storage || STORAGE_ERRORS.some((re) => re.test(String(err.message || err))));
+}
+
+async function dropBroken(id, vision) {
+  const t = TIERS[id];
+  const manifest = await modelManifest();
+  const { dropIfBroken } = await import('./mentria-model-cache.js');
+  let n = 0;
+  for (const base of [cdnBaseFor(t), t.base]) {
+    if (!base) continue;
+    for (const file of t.shards.concat(vision ? t.visionShards || [] : [])) {
+      if (await dropIfBroken(base + file, manifest[file] && manifest[file].bytes)) n++;
+    }
+  }
+  if (n) console.warn('[mentria-tiers] removed ' + n + ' incomplete saved file(s) of ' + id);
+  return n;
+}
+
+async function wasNetwork(err, id, vision) {
+  if (isNetworkError(err)) return true;
+  return typeof navigator !== 'undefined' && navigator.onLine === false && !(await isTierCached(id, { vision }));
+}
+
 export async function loadWithFallback(createEngine, startTier, opts) {
   const release = holdAwake();
   try {
@@ -588,7 +691,7 @@ async function loadChain(createEngine, startTier, { vision = true, onFallback = 
   if (onlyCached) {
     const kept = [];
     for (const id of chain) {
-      if (!kept.length || await isTierCached(id)) kept.push(id);
+      if (!kept.length || await isTierCached(id, { vision })) kept.push(id);
     }
     chain = kept;
   }
@@ -612,6 +715,14 @@ async function loadChain(createEngine, startTier, { vision = true, onFallback = 
       lastErr = err;
       try { engine.terminate(); } catch (_) {}
       if (aborted && aborted()) throw err;
+      if (await wasNetwork(err, id, vision)) {
+        console.warn('[mentria-tiers] the connection failed while loading ' + id, err);
+        throw Object.assign(new Error(String((err && err.message) || err)), { network: true, tier: id, cause: err });
+      }
+      if (isStorageError(err)) {
+        const removed = await dropBroken(id, vision);
+        throw Object.assign(new Error(removed ? 'saved copy incomplete' : 'download ended early'), { [removed ? 'storage' : 'network']: true, tier: id, cause: err });
+      }
       const next = chain[i + 1];
       const lower = TIERS[id].legacy ? null : TIER_CHAIN[TIER_CHAIN.indexOf(id) + 1];
       console.warn('[mentria-tiers] load failed for ' + id +

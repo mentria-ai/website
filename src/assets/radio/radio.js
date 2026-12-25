@@ -1,6 +1,7 @@
 import { RadioPlayer } from "./player.js";
 import { loadCatalog } from "./catalog-loader.js";
 import { selectNextTrack } from "./selector.js";
+import { creditOf } from "./credit.js";
 import {
   getAllPreferences,
   updatePreference,
@@ -23,6 +24,8 @@ const COPY = window.RADIO_COPY || {
   errLoadTrack: "Failed to load track",
   trackCountFmt: "{n} tracks",
   untitled: "Untitled",
+  source: "Original track",
+  madeWithAi: "made with AI",
   btnPlayAria: "Play",
   btnPauseAria: "Pause",
 };
@@ -31,6 +34,29 @@ const PLAY_SVG =
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>';
 const PAUSE_SVG =
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+
+function nameWithArtist(track) {
+  const title = track.title || track.id;
+  const { artist } = creditOf(track);
+  return artist ? `${title} \u2013 ${artist}` : title;
+}
+
+function setLink(el, href) {
+  if (href) el.href = href;
+  else el.removeAttribute("href");
+}
+
+function creditLink(text, href, rel) {
+  const a = document.createElement(href ? "a" : "span");
+  a.className = "rd__credit";
+  a.textContent = text;
+  if (href) {
+    a.href = href;
+    a.target = "_blank";
+    a.rel = rel;
+  }
+  return a;
+}
 
 function formatTime(seconds) {
   if (!seconds || !isFinite(seconds)) return "0:00";
@@ -63,6 +89,10 @@ class MentriaRadio {
       trackCount: document.getElementById("rd-track-count"),
       title: document.getElementById("rd-title"),
       mood: document.getElementById("rd-mood"),
+      artist: document.getElementById("rd-artist"),
+      license: document.getElementById("rd-license"),
+      source: document.getElementById("rd-source"),
+      own: document.getElementById("rd-own"),
       art: document.getElementById("rd-art"),
       progress: document.getElementById("rd-progress"),
       progressFill: document.getElementById("rd-progress-fill"),
@@ -342,7 +372,7 @@ class MentriaRadio {
     const current = this.currentTrack;
     const track = this.pick([...this.history, current].filter(Boolean), current);
     if (!track) return;
-    this.el.nextTitle.textContent = track.title || track.id;
+    this.el.nextTitle.textContent = nameWithArtist(track);
     const req = this.player.load(track.url);
     this.next = { track, audio: req.audio, ready: req.ready };
     req.ready.catch((err) => console.warn("[radio] pre-load failed:", err));
@@ -416,10 +446,23 @@ class MentriaRadio {
       const name = document.createElement("span");
       name.className = "rd__liked-title";
       name.textContent = title;
+      const credit = creditOf(t);
+      const by = document.createElement("span");
+      by.className = "rd__liked-by";
+      by.textContent = credit.artist;
+      play.append(name, by);
+      const info = document.createElement("div");
+      info.className = "rd__liked-info";
+      const meta = document.createElement("div");
+      meta.className = "rd__meta rd__liked-meta";
       const mood = document.createElement("span");
-      mood.className = "rd__liked-mood";
+      mood.className = "rd__mood";
       mood.textContent = (t.mood || "").replace(/_/g, " ");
-      play.append(name, mood);
+      meta.append(mood);
+      if (credit.license) meta.append(creditLink(credit.license, credit.licenseUrl, "license noopener"));
+      if (credit.sourceUrl) meta.append(creditLink(COPY.source, credit.sourceUrl, "noopener"));
+      if (credit.own) meta.append(document.createTextNode(COPY.madeWithAi));
+      info.append(play, meta);
       play.addEventListener("click", () => this.playTrack(t));
       const unlike = document.createElement("button");
       unlike.type = "button";
@@ -429,7 +472,7 @@ class MentriaRadio {
       unlike.setAttribute("aria-label", unlikeLabel);
       unlike.title = unlikeLabel;
       unlike.addEventListener("click", () => this.setLiked(t.id, false));
-      li.append(play, unlike);
+      li.append(info, unlike);
       list.appendChild(li);
     });
   }
@@ -443,13 +486,14 @@ class MentriaRadio {
         ".pip__art{width:96px;height:96px;flex:0 0 auto;border-radius:8px;object-fit:cover;background:var(--raised)}" +
         ".pip__art[hidden]{display:none}.pip__info{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}" +
         ".pip__title{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+        ".pip__by{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
         ".pip__mood{font-size:11px;color:var(--muted)}.pip__row{display:flex;gap:6px;margin-top:6px}" +
         ".pip__row button{padding:6px 10px}.pip__like[aria-pressed=true]{color:var(--pink);border-color:var(--pink)}",
     });
     if (!win) return;
     this.floatWin = win;
     const d = win.document;
-    d.body.innerHTML = '<main class="pip"><img class="pip__art" alt=""><div class="pip__info"><div class="pip__title"></div><div class="pip__mood"></div><div class="pip__row"><button type="button" data-act="play"></button><button type="button" data-act="skip">\u23ED</button><button type="button" class="pip__like" data-act="like">\u2665</button></div></div></main>';
+    d.body.innerHTML = '<main class="pip"><img class="pip__art" alt=""><div class="pip__info"><div class="pip__title"></div><div class="pip__by"></div><div class="pip__mood"></div><div class="pip__row"><button type="button" data-act="play"></button><button type="button" data-act="skip">\u23ED</button><button type="button" class="pip__like" data-act="like">\u2665</button></div></div></main>';
     const sync = () => {
       if (win.closed || this.floatWin !== win) { clearInterval(timer); return; }
       const art = d.querySelector(".pip__art");
@@ -457,7 +501,9 @@ class MentriaRadio {
       if (art.getAttribute("src") !== src) art.setAttribute("src", src);
       art.hidden = !src;
       d.querySelector(".pip__title").textContent = this.el.title.textContent;
-      d.querySelector(".pip__mood").textContent = this.el.mood.textContent;
+      const credit = this.currentTrack ? creditOf(this.currentTrack) : null;
+      d.querySelector(".pip__by").textContent = credit ? credit.artist : "";
+      d.querySelector(".pip__mood").textContent = [this.el.mood.textContent, credit && credit.license].filter(Boolean).join(" \u00b7 ");
       const play = d.querySelector('[data-act="play"]');
       play.textContent = this.wantPlay ? "\u275A\u275A" : "\u25B6";
       play.setAttribute("aria-label", this.el.play.getAttribute("aria-label") || "");
@@ -580,6 +626,14 @@ class MentriaRadio {
     const title = this.currentTrack.title || this.currentTrack.id;
     if (this.el.title.textContent !== title) this.el.title.textContent = title;
     this.el.mood.textContent = (this.currentTrack.mood || "").replace(/_/g, " ");
+    const credit = creditOf(this.currentTrack);
+    this.el.artist.textContent = credit.artist;
+    this.el.license.textContent = credit.license;
+    this.el.license.hidden = !credit.license;
+    setLink(this.el.license, credit.licenseUrl);
+    this.el.source.hidden = !credit.sourceUrl;
+    setLink(this.el.source, credit.sourceUrl);
+    this.el.own.hidden = !credit.own;
     this.el.duration.textContent = formatTime(this.currentDuration);
     this.el.elapsed.textContent = "0:00";
     this.el.progressFill.style.width = "0%";
@@ -596,7 +650,7 @@ class MentriaRadio {
       const artUrl = artFile ? ART_BASE + artFile : "";
       navigator.mediaSession.metadata = new MediaMetadata({
         title: this.currentTrack.title || COPY.untitled,
-        artist: this.currentTrack.artist || "Mentria Infinite Radio",
+        artist: credit.artist || "Mentria",
         album: this.currentTrack.album_title || (this.currentTrack.mood || "").replace(/_/g, " "),
         artwork: artUrl ? [
           { src: artUrl, sizes: "512x512", type: "image/jpeg" },

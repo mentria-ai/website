@@ -1,5 +1,5 @@
 const TITLE_MAX = 60;
-const META_KEYS = ['model', 'repeatCut', 'img', 'stopped', 'host'];
+const META_KEYS = ['model', 'repeatCut', 'lengthCut', 'img', 'stopped', 'host'];
 
 export const newThreadId = (prefix) => `${prefix}-${crypto.randomUUID()}`;
 
@@ -26,6 +26,7 @@ export const messagesToTurns = (msgs) => msgs.map((m) => {
   if (image) turn.thumb = image.thumb;
   if (meta.model !== undefined) turn.model = meta.model;
   if (meta.repeatCut !== undefined) turn.repeatCut = meta.repeatCut;
+  if (meta.lengthCut !== undefined) turn.lengthCut = meta.lengthCut;
   return turn;
 });
 

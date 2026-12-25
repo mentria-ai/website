@@ -226,7 +226,7 @@ const st = {
   core: null, view: null, doc: null, bytes: null, name: '', size: 0, locked: false,
   viewer: null, bus: null, link: null, find: null, words: null,
   mode: 'read', tool: null, dirty: false, unsaved: false, changed: false, edits: 0, mark: '', hl: HL_COLORS[0], pen: PEN_COLORS[0],
-  sources: [], pages: [], sel: new Set(), pagesDirty: false, nextId: 1, pageCount: 0, gen: 0, shown: null
+  sources: [], pages: [], sel: new Set(), pagesDirty: false, nextId: 1, pageCount: 0, gen: 0, shown: null, ui: null
 };
 
 let libP = null;
@@ -378,6 +378,14 @@ function edited() {
   st.dirty = true;
   setUnsaved(true);
 }
+function finishItems() {
+  if (!st.ui || !st.doc) return;
+  st.ui.commitOrRemove();
+  for (let i = 0; i < st.doc.numPages; i++) {
+    const layer = st.ui.getLayer(i);
+    if (layer) layer.commitOrRemove();
+  }
+}
 function noticeEdits() {
   if (st.doc && !st.unsaved && st.mode !== 'pages' && editsMark() !== st.mark) edited();
 }
@@ -386,6 +394,7 @@ const noticeSoon = () => { clearTimeout(noticeTimer); noticeTimer = setTimeout(n
 
 let asking = false;
 async function mayReplace() {
+  finishItems();
   noticeEdits();
   if (!st.unsaved) return true;
   if (asking || typeof window.mentriaConfirm !== 'function') return false;
@@ -537,6 +546,7 @@ function mountViewer(page) {
   st.bus = bus;
   st.link = link;
   st.find = find;
+  st.ui = null;
   const on = (name, run) => bus.on(name, (e) => { if (st.bus === bus) run(e); });
   on('pagesinit', () => {
     st.pending = page || remembered() || 1;
@@ -544,6 +554,7 @@ function mountViewer(page) {
     showPage(viewer.currentPageNumber);
     applyMode();
   });
+  on('annotationeditoruimanager', (e) => { st.ui = e.uiManager; });
   on('pagechanging', (e) => { showPage(e.pageNumber); rememberPage(e.pageNumber); });
   on('scalechanging', (e) => { $('pdf-zoom').textContent = Math.round(e.scale * 100) + '%'; });
   const counted = (mc) => {
@@ -925,6 +936,8 @@ async function handOver(name, bytes, share) {
 }
 const savePdf = (share) => (!st.doc || job ? null : work('save', () => writePdf(share)));
 async function writePdf(share) {
+  finishItems();
+  noticeEdits();
   const { gen, edits } = st;
   const name = outName(st.changed ? C.pages_name : '');
   say(C.p_working);
@@ -959,6 +972,8 @@ async function setMode(mode) {
   if (!st.doc || (job && job.kind !== 'mode')) return;
   wanted = mode;
   if (job) return;
+  finishItems();
+  noticeEdits();
   const { gen } = st;
   await work('mode', async () => {
     while (wanted && gen === st.gen) {
@@ -1314,7 +1329,8 @@ $('pdf-files').addEventListener('change', async (e) => {
 
 const root = $('pdf');
 for (const name of ['pointerup', 'keyup', 'click']) root.addEventListener(name, noticeSoon, true);
-for (const name of ['input', 'change', 'resetform']) root.addEventListener(name, (e) => { if (e.target.closest('.annotationLayer')) edited(); }, true);
+for (const name of ['input', 'change', 'resetform']) root.addEventListener(name, (e) => { if (e.target.closest('.annotationLayer, .annotationEditorLayer')) edited(); }, true);
+root.addEventListener('pointerup', (e) => { if (st.tool === 'draw' && e.target.closest('.annotationEditorLayer')) edited(); }, true);
 root.addEventListener('dragover', (e) => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) { e.preventDefault(); root.classList.add('is-drop'); } });
 root.addEventListener('dragleave', (e) => { if (e.target === root || !root.contains(e.relatedTarget)) root.classList.remove('is-drop'); });
 root.addEventListener('drop', async (e) => {

@@ -63,7 +63,7 @@
     if (seat !== S.seat || over() || state().phase === 'open' || Shell.S.held) return '';
     if (!human(seat)) return S.phase === 'think' && !filming ? T.thinking : '';
     if (S.phase === 'roll') return S.mode === 'pair' ? T.to_roll : T.your_roll;
-    if (S.phase === 'move') return S.mode === 'pair' ? T.to_move : T.your_move;
+    if (S.phase === 'move' || S.phase === 'undo') return S.mode === 'pair' ? T.to_move : T.your_move;
     return '';
   }
 
@@ -180,7 +180,7 @@
     Clock.touch(board);
   }
 
-  const canUndo = () => !!(S.m.turn && S.m.turn.past.length && human(state().seat) && (S.phase === 'move' || S.phase === 'done'));
+  const canUndo = () => !!(S.m.turn && S.m.turn.past.length && human(state().seat) && ['move', 'done', 'undo'].includes(S.phase));
 
   function halt() {
     S.run++;
@@ -259,7 +259,7 @@
     await board.roll(s.seat, s.seat ? [b, a] : [a, b]);
     if (!live(id)) return;
     await wait(human(s.seat) ? 400 : 900);
-    if (live(id)) play();
+    if (live(id)) play(null, true);
   }
 
   function next() {
@@ -285,6 +285,7 @@
   async function botRoll() {
     const id = S.run;
     if (state().phase === 'choose') {
+      S.phase = 'think';
       const [yes] = await Promise.all([brain.ask('doubles', state()), wait(260)]);
       if (!live(id)) return;
       if (yes) { double(); return; }
@@ -309,12 +310,12 @@
     if (live(id)) play(idea);
   }
 
-  function play(idea) {
+  function play(idea, keep) {
     const id = S.run;
     const s = state();
     if (!Match.legal(S.m).length && !S.m.turn.steps.length) { stuck(); return; }
     if (human(s.seat)) {
-      if (!$('note').textContent.includes('\n')) quiet();
+      if (!keep) quiet();
       offer();
       return;
     }
@@ -512,7 +513,7 @@
     const id = ++S.run;
     Match.back(S.m);
     save();
-    S.phase = 'wait';
+    S.phase = 'undo';
     brain.hush();
     Clock.drop(board);
     pills([]);
@@ -520,7 +521,6 @@
     quiet();
     board.mark({}, true);
     board.light(S.m.turn.left);
-    S.phase = 'move';
     render();
     await board.morph(S.m.turn.at);
     if (live(id)) offer();
@@ -660,7 +660,7 @@
     if (S.phase === 'think' && !Shell.S.held) {
       S.run++;
       brain.hush();
-      play();
+      next();
     }
   }
 

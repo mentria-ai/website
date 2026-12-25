@@ -159,14 +159,15 @@
       this.goal = this.goals();
       const token = this.relaxing = {};
       const fades = calm();
-      const films = this.goal.map((q, t) => ({ p: this.tiles[t], q, f: { ...this.tiles[t] }, late: delay && !fades ? delay(t, q) : 0 })).filter(({ p }) => p.t !== skip && !p.busy);
-      films.forEach(({ p, q }) => Object.assign(p, { zone: q.zone, k: q.k }));
+      const films = this.goal.map((q, t) => ({ p: this.tiles[t], f: { ...this.tiles[t] }, late: delay && !fades ? delay(t, q) : 0 })).filter(({ p }) => p.t !== skip && !p.busy);
+      films.forEach(({ p }) => Object.assign(p, { zone: this.goal[p.t].zone, k: this.goal[p.t].k }));
       const total = fades ? 200 : ms + Math.max(0, ...films.map((o) => o.late));
       if (this.onlayout) this.onlayout();
       return run(this, total, (t) => {
         if (this.relaxing !== token) return;
-        for (const { p, q, f, late } of films) {
+        for (const { p, f, late } of films) {
           if (p.busy) continue;
+          const q = this.goal[p.t];
           const far = Math.abs(f.x - q.x) + Math.abs(f.y - q.y) > (fades ? 2 : 40) || Math.abs(f.face - q.face) > 0.5;
           if (fades) {
             Object.assign(p, { x: q.x, y: q.y, a: q.a, s: q.s, face: q.face, h: 0, alpha: far ? q.alpha * t / 200 : q.alpha });
@@ -182,7 +183,7 @@
           p.alpha = lerp(f.alpha, q.alpha, Math.min(1, k * 2));
           p.h = lerp(f.h, 0, k) + (far ? lift * arc(raw) : 0);
         }
-      }, () => { if (this.relaxing === token) films.forEach(({ p, q }) => { if (!p.busy) Object.assign(p, q, { h: 0 }); }); });
+      }, () => { if (this.relaxing === token) films.forEach(({ p }) => { if (!p.busy) Object.assign(p, this.goal[p.t], { h: 0 }); }); });
     }
 
     async place(t, end, next, { from = null } = {}) {

@@ -253,6 +253,7 @@
   }
   .tb-note { position: absolute; z-index: 4; width: max-content; max-width: 62%; margin: 0; padding: 0.45rem 0.8rem; border-radius: 8px; background: rgba(17, 22, 25, 0.94); box-shadow: 0 0 0 1px var(--term-border-strong); color: var(--term-fg-strong); font-size: 0.8rem; line-height: 1.35; text-align: center; text-wrap: balance; white-space: pre-line; transform: translate(-50%, -50%); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 180ms var(--ease-in-out), visibility 0s 180ms; }
   .tb-app[data-game="dominoes"] .tb-note { max-width: calc(100% - 14.5rem); padding: 0; background: none; box-shadow: none; }
+  .tb-app[data-game="dominoes"] .tb-pills[hidden] + .tb-note { max-width: calc(100% - 9.6rem); }
   .tb-note.is-on { opacity: 1; visibility: visible; transition: opacity 180ms var(--ease-in-out); }
   @keyframes tb-in { from { opacity: 0; } }
 
@@ -445,7 +446,7 @@
   @media (max-height: 500px) and (min-width: 560px) and (orientation: landscape) {
     .tb-grid, html.is-fullscreen-tool .tb-grid { --bh: calc(100svh - 54px); --bw: min(var(--bh) * 1.17, 100cqw - 300px); display: grid; grid-template: auto auto minmax(0, 1fr) auto auto / var(--bw) minmax(0, 1fr); grid-template-areas: "board top" "board above" "board side" "board below" "board under"; column-gap: 14px; justify-content: stretch; height: var(--bh); padding: 4px 10px 4px 6px; }
     .tb-app[data-game="dominoes"] .tb-grid, html.is-fullscreen-tool .tb-app[data-game="dominoes"] .tb-grid { --bw: calc(100cqw - 272px); }
-    .tb-app[data-game="dominoes"] .tb-note { max-width: 62%; padding: 0.3rem 0.7rem; background: rgba(17, 22, 25, 0.94); box-shadow: 0 0 0 1px var(--term-border-strong); }
+    .tb-app[data-game="dominoes"] .tb-pills + .tb-note { max-width: 62%; padding: 0.3rem 0.7rem; background: rgba(17, 22, 25, 0.94); box-shadow: 0 0 0 1px var(--term-border-strong); }
     html.is-fullscreen-tool body .game-page .terminal-frame--fullscreen .terminal-frame__body { padding: 0; }
     .tb-stage { display: contents; }
     .tb-board { grid-area: board; height: 100%; }

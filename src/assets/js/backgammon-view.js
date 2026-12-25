@@ -258,11 +258,18 @@
 
     respace(seat, r, skip) {
       const list = this.stacks[seat].get(r);
-      const moves = list.map((p, i) => ({ p, a: { x: p.x, y: p.y }, b: this.homeOf(seat, r, i, list.length) })).filter(({ p, a, b }) => p !== skip && !p.busy && Math.hypot(a.x - b.x, a.y - b.y) > 0.001);
+      const moves = list.map((p) => ({ p, a: { x: p.x, y: p.y } })).filter(({ p, a }) => {
+        const b = this.slotOf(p, seat, r);
+        return p !== skip && !p.busy && Math.hypot(a.x - b.x, a.y - b.y) > 0.001;
+      });
       if (!moves.length) return;
       run(this, 180, (t) => {
         const k = ease.inOut(t / 180);
-        for (const { p, a, b } of moves) if (!p.busy && list.includes(p)) Object.assign(p, { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) });
+        for (const { p, a } of moves) {
+          if (p.busy || !list.includes(p)) continue;
+          const b = this.slotOf(p, seat, r);
+          Object.assign(p, { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) });
+        }
       }, () => this.rest(seat, r));
     }
 
@@ -391,17 +398,18 @@
       this.at = at.slice();
       this.bursts = [];
       const films = [];
-      for (const seat of [0, 1]) for (const [r, list] of this.stacks[seat]) list.forEach((p, i) => films.push({ p, a: { x: p.x, y: p.y, e: p.e, h: p.h }, b: this.homeOf(seat, r, i, list.length) }));
+      for (const seat of [0, 1]) for (const [r, list] of this.stacks[seat]) list.forEach((p) => films.push({ p, a: { x: p.x, y: p.y, e: p.e, h: p.h }, goal: () => this.slotOf(p, seat, r) }));
       for (const p of this.pieces) Object.assign(p, { flight: null, busy: true, hidden: false, z: moved.includes(p) ? 5 : 0 });
       const fades = calm();
       await run(this, fades ? 200 : 280, (t) => {
         const q = t / (fades ? 200 : 280);
         const k = fades ? 1 : ease.inOut(q);
-        for (const { p, a, b } of films) {
+        for (const { p, a, goal } of films) {
+          const b = goal();
           Object.assign(p, { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), e: lerp(a.e, b.e, k), h: fades ? 0 : lerp(a.h, 0, k) + (p.z ? 0.2 * arc(q) : 0) });
           p.alpha = fades && p.z ? q : lerp(p.alpha, 1, k);
         }
-      }, () => films.forEach(({ p, b }) => Object.assign(p, b, { h: 0, alpha: 1, z: 0, busy: false })));
+      }, () => films.forEach(({ p, goal }) => Object.assign(p, goal(), { h: 0, alpha: 1, z: 0, busy: false })));
     }
 
     async ready() {

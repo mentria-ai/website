@@ -255,7 +255,7 @@
       seats: [2, 2],
       away: true,
       draws: false,
-      max: 1500,
+      max: 2000,
       opening: 2,
       options(raw) {
         if (raw === undefined || raw === null) return { to: 3, cube: false };

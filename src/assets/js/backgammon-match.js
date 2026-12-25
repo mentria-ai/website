@@ -2,6 +2,7 @@
   'use strict';
   const Rules = window.BackgammonRules;
   const Board = window.BackgammonBoard;
+  const LONGEST = 6000;
   const sum = (list) => list.reduce((s, v) => s + v, 0);
   const faces = (dice) => `${dice[0]}${dice[1]}`;
   const isPair = (d) => Array.isArray(d) && d.length === 2 && d.every((v) => Number.isInteger(v) && v > 0 && v < 7);
@@ -129,7 +130,7 @@
     m.rolls.push(rolled);
     m.turn = null;
     m.state = post;
-    const row = { game: pre.game, seat: pre.seat, kind: move.kind, dice: rolled, text: '' };
+    const row = { game: pre.game, seat: pre.seat, kind: move.kind, dice: [...rolled].sort().reverse().join(''), text: '' };
     if (move.kind === 'move') row.text = notation(pre.at, pre.seat, move.steps);
     if (move.kind === 'double') row.text = String(pre.value * 2);
     if (move.kind !== 'roll' && move.kind !== 'open') m.list.push(row);
@@ -151,7 +152,7 @@
     if (!Number.isInteger(raw.rules) || raw.rules < Rules.oldest || raw.rules > Rules.v) return null;
     const options = Rules.options(raw.options);
     if (!options || !isPair(raw.opening) || raw.opening[0] === raw.opening[1]) return null;
-    if (!Array.isArray(raw.log) || !Array.isArray(raw.rolls) || raw.log.length !== raw.rolls.length || raw.log.length > Rules.max) return null;
+    if (!Array.isArray(raw.log) || !Array.isArray(raw.rolls) || raw.log.length !== raw.rolls.length || raw.log.length > LONGEST) return null;
     const m = create({ options, opening: raw.opening, v: raw.rules });
     for (let i = 0; i < raw.log.length; i++) {
       const roll = raw.rolls[i];

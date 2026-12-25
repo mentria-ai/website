@@ -8,7 +8,7 @@
   const filming = params.get('replay') === 'block';
   Shell.S.filming = filming;
 
-  const S = { m: null, mode: 'computer', level: 1, players: 2, rules: 'draw', to: 100, hue: true, single: true, run: 0, phase: 'wait', live: null };
+  const S = { m: null, mode: 'computer', level: 1, players: 2, rules: 'draw', to: 100, hue: true, single: true, run: 0, phase: 'wait', live: null, passed: -1 };
   const brain = Shell.engine([M.source()], M);
   const table = new window.DominoesView.Table($('board'));
   $('board').prepend(table.canvas);
@@ -144,6 +144,7 @@
 
   function halt() {
     S.run++;
+    S.passed = -1;
     S.phase = 'wait';
     S.live = null;
     drag.end();
@@ -251,6 +252,7 @@
     table.turn();
     table.seat(p, false);
     drawBars();
+    if (S.passed >= 0) tag(S.passed, T.pass);
     await table.relax(300, { lift: 0.2 });
     if (!live(id)) return;
     card({ title: seatName(p), line: T.cover_line, buttons: [[T.cover_show, () => uncover(p), true]] });
@@ -268,7 +270,7 @@
   }
 
   function hide() {
-    if (S.mode !== 'pair' || !S.m || !['move', 'draw', 'stuck'].includes(S.phase)) return;
+    if (S.mode !== 'pair' || !S.m || !table.open || g().over || S.phase === 'deal') return;
     const p = g().turn;
     halt();
     S.phase = 'cover';
@@ -306,6 +308,7 @@
     note(T.you_pass);
     wait(1400).then(() => {
       if (!live(id) || S.phase !== 'stuck') return;
+      S.passed = S.mode === 'pair' ? g().turn : -1;
       table.g = act('.');
       quiet();
       next();
@@ -333,6 +336,8 @@
     const m = M.moves(g()).find((x) => M.textOf(x) === text);
     S.phase = 'play';
     S.live = null;
+    if (S.passed >= 0) tag(S.passed, '');
+    S.passed = -1;
     quiet();
     hits([]);
     say(fill(T.say_played, { name: nameOf(p), tile: tile(m.t) }));

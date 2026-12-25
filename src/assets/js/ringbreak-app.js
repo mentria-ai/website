@@ -2,7 +2,7 @@
   'use strict';
   const T = window.RINGBREAK_I18N;
   const here = document.currentScript ? document.currentScript.src : '';
-  const { World, SIZE, smooth, pack, unpack, mark, untouched, tickOn } = window.RingModel;
+  const { World, SIZE, smooth, pack, unpack, mark, untouched, progress, tickOn } = window.RingModel;
   const { Fx, calm } = window.RingFx;
   const { Painter, Slide } = window.RingView;
   const $ = (id) => document.getElementById(id);
@@ -30,16 +30,15 @@
     if (window.MentriaStore) return window.MentriaStore.get(ns, key);
     try { return JSON.parse(localStorage.getItem(`mentria_${ns}_${key}`)); } catch (e) { return null; }
   }
-  function write(ns, key, value) {
+  function write(ns, key, value, opts) {
     if (filming) return;
     try {
-      if (window.MentriaStore) window.MentriaStore.set(ns, key, value);
+      if (window.MentriaStore) window.MentriaStore.set(ns, key, value, opts);
       else localStorage.setItem(`mentria_${ns}_${key}`, JSON.stringify(value));
     } catch (e) { return; }
   }
-  function forget() {
-    const game = filming ? null : unpack(read('games', GAME));
-    if (!game || mark(game) !== State.saved) return;
+  function erase() {
+    if (filming) return;
     try {
       if (window.MentriaStore) window.MentriaStore.remove('games', GAME);
       else localStorage.removeItem(`mentria_games_${GAME}`);
@@ -61,6 +60,19 @@
   const world = new World({ seed: (Date.now() % 100000) + 1, say });
   const fx = new Fx(world);
   const sound = window.RingSound.create({ on: State.sound });
+  const saver = window.GameSave.open({
+    key: GAME,
+    get: () => read('games', GAME),
+    set: (data, opts) => write('games', GAME, data, opts),
+    remove: erase,
+    playing: () => !filming && world.phase !== 'idle' && world.phase !== 'over' && !untouched(world),
+    pack: () => pack(world, State.fresh),
+    idle: ['fresh', 'a', 'arc', 'balls', 'wide'],
+    progress,
+    ready: () => !State.asking,
+    show: reopen
+  });
+  const forget = saver.drop;
   const slide = new Slide({ turn: (rad) => world.turnBy(rad), tap: () => launch() });
   const finger = { id: null };
   const mouse = { x: null, y: null };
@@ -86,7 +98,7 @@
     const game = pack(world, State.fresh);
     if (!game || untouched(world) || mark(game) === State.saved) return;
     State.saved = mark(game);
-    write('games', GAME, game);
+    saver.keep();
   }
   function keepBest() {
     if (State.fresh && State.best > (Number(read('games', BEST)) || 0)) write('games', BEST, State.best);
@@ -153,6 +165,14 @@
     pause(world.phase === 'play', true);
     hint();
     wake();
+  }
+
+  function reopen(raw) {
+    const game = unpack(raw);
+    State.best = Math.max(State.best, Math.floor(Number(read('games', BEST)) || 0));
+    put('s-best', num(State.best));
+    begin(game);
+    return !!game;
   }
 
   function launch() {
@@ -524,7 +544,6 @@
   }
 
   function boot() {
-    const game = filming ? null : unpack(read('games', GAME));
     put('s-best', num(State.best));
     paintChoices();
     paintMethod();
@@ -539,7 +558,7 @@
       wirePad();
       wireButtons();
       wireAway();
-      begin(game);
+      saver.begin(reopen(saver.take()));
     }
     if (document.fonts && document.fonts.load) document.fonts.load('600 20px "JetBrains Mono"').catch(() => null);
     if (params.get('qa') === '1') {

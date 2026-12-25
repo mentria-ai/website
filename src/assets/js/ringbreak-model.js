@@ -626,5 +626,7 @@
     return { ...save, balls: balls.map((b) => [...b]), wide, arc };
   }
 
-  window.RingModel = { World, SIZE, RULE, TIME, LEVELS, TAU, RAD, clamp, mod, wrap, smooth, random, speedAt, arcAt, tickOn, pack, unpack, mark, untouched };
+  const progress = (raw) => (unpack(raw) ? raw.level * 1e10 + raw.score : -1);
+
+  window.RingModel = { World, SIZE, RULE, TIME, LEVELS, TAU, RAD, clamp, mod, wrap, smooth, random, speedAt, arcAt, tickOn, pack, unpack, mark, untouched, progress };
 })();

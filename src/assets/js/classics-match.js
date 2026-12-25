@@ -64,6 +64,14 @@
     };
   }
 
+  function progress(id, raw, mine) {
+    const kept = decode(id, raw);
+    if (!kept) return -1;
+    const { log } = kept.match;
+    const ended = kept.end || now(kept.match).end;
+    return ended && mine && log.every((text, i) => text === mine.log[i]) ? Infinity : log.length;
+  }
+
   function step(points, from, direction) {
     if (!points.length) return -1;
     const wide = direction === 'left' || direction === 'right';
@@ -87,5 +95,5 @@
     'four-in-a-row': { name: 'win', from: 14, log: '3 4 6 3 3 3 4 4 5 2 4 5 4 1 2 5 5 4 5' }
   };
 
-  window.ClassicsMatch = { rulesFor, create, add, back, now, rows, encode, decode, step, CLIPS };
+  window.ClassicsMatch = { rulesFor, create, add, back, now, rows, encode, decode, progress, step, CLIPS };
 })();

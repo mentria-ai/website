@@ -397,18 +397,31 @@
     growAll();
   };
 
-  let cur = null, stamp = 0, dirty = false, timer = 0;
+  let cur = null, stamp = 0, dirty = false, timer = 0, given = false;
+  const numberOf = (d) => String((d.data.meta || {}).invnoInp || '');
+  const nextIn = (docs, n) => M.nextNumber(docs.map(numberOf), n, [today(), ...docs.filter((d) => numberOf(d) === n).map((d) => String(d.data.meta.invoiceDate || ''))].map((d) => d.slice(0, 4)));
+  const following = (n) => { const docs = getDocs(); return !n || docs.some((d) => numberOf(d) === n) ? nextIn(docs, n) : n; };
+  const renumber = () => {
+    const n = following($('invnoInp').value);
+    if (n === $('invnoInp').value) return;
+    $('invnoInp').value = n;
+    recount();
+  };
   const saveNow = () => {
     clearTimeout(timer);
     timer = 0;
     if (!dirty) return;
     dirty = false;
-    const p = collect();
+    let p = collect();
     const docs = getDocs();
     const at = cur ? docs.findIndex((d) => d.id === cur) : -1;
     if (at < 0 && !M.hasContent(p)) {
-      save('draft', { savedAt: Date.now(), data: p });
+      save('draft', { savedAt: Date.now(), data: p, given });
       return;
+    }
+    if (at < 0 && given) {
+      renumber();
+      p = collect();
     }
     if (!cur) cur = newId();
     stamp = Date.now();
@@ -434,24 +447,20 @@
     cur = d.id;
     stamp = d.savedAt || 0;
     dirty = false;
+    given = false;
     apply(upgraded(d));
     if (load('open_id') !== cur) save('open_id', cur);
     showSaved();
   };
-  const openAs = (p) => {
+  const openAs = (p, numbered) => {
     cur = null;
     apply(p);
+    given = !!numbered;
     dirty = true;
     drop('open_id');
     saveNow();
     showSaved();
   };
-  const numbersUsed = () => getDocs().map((d) => String((d.data.meta || {}).invnoInp || ''));
-  const nextAfter = (n) => {
-    const dates = getDocs().filter((d) => String((d.data.meta || {}).invnoInp || '') === n).map((d) => String(d.data.meta.invoiceDate || ''));
-    return M.nextNumber(numbersUsed(), n, [today(), ...dates].map((d) => d.slice(0, 4)));
-  };
-  const following = (n) => (numbersUsed().includes(n) || !n ? nextAfter(n) : n);
   const blankFrom = (p) => {
     const issue = today();
     const m = p.meta;
@@ -467,7 +476,7 @@
   const toTop = () => $('iv-doc').scrollIntoView({ block: 'start', behavior: 'auto' });
   const startNew = () => {
     saveNow();
-    openAs(blankFrom(collect()));
+    openAs(blankFrom(collect()), true);
     show('edit');
     toTop();
   };
@@ -477,10 +486,10 @@
     if (!d) return;
     const p = upgraded(d);
     const issue = today();
-    p.meta.invnoInp = nextAfter(p.meta.invnoInp);
+    p.meta.invnoInp = nextIn(getDocs(), p.meta.invnoInp);
     p.meta.invoiceDate = issue;
     p.meta.dueDate = p.meta.dueTerm ? M.addDays(issue, p.meta.dueTerm) : '';
-    openAs(p);
+    openAs(p, true);
     show('edit');
     toTop();
   };
@@ -496,15 +505,24 @@
     if (was) {
       const next = docs.slice().sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0))[0];
       if (next) open(next);
-      else openAs(blankFrom(upgraded(gone)));
+      else openAs(blankFrom(upgraded(gone)), true);
     }
     showSaved();
     undo(fill(COPY.saved_deleted, { n: (gone.data.meta && gone.data.meta.invnoInp) || '' }), () => {
       saveNow();
       const now = getDocs();
       if (now.some((d) => d.id === gone.id)) return;
+      const twin = given && numberOf(gone) ? now.findIndex((d) => d.id === cur && numberOf(d) === numberOf(gone)) : -1;
+      if (twin >= 0) {
+        const data = JSON.parse(JSON.stringify(now[twin].data));
+        data.meta.invnoInp = nextIn([...now, gone], numberOf(gone));
+        now[twin] = Object.assign({}, now[twin], { data });
+        $('invnoInp').value = data.meta.invnoInp;
+        recount();
+      }
       now.splice(Math.min(at, now.length), 0, gone);
       if (!save('docs', now)) return;
+      if (twin >= 0) remember(now, cur, now.find((d) => d.id === cur).data);
       if (!isOld(gone)) remember(now, gone.id, gone.data);
       if (was) open(gone);
       else showSaved();
@@ -689,6 +707,7 @@
     } else if (n.tagName === 'TEXTAREA') grow(n);
     if (n.id === 'invoiceDate' && picks.dueTerm) $('dueDate').value = M.addDays(n.value, picks.dueTerm);
     if (n.id === 'dueDate') picks.dueTerm = '';
+    if (n.id === 'invnoInp') given = false;
     touch();
   });
   doc.addEventListener('compositionend', (e) => {
@@ -1177,10 +1196,11 @@
     if (title != null) document.title = title;
     title = null;
   };
-  window.addEventListener('beforeprint', () => { draw(); nameFile(); });
+  window.addEventListener('beforeprint', () => { saveNow(); draw(); nameFile(); });
   window.addEventListener('afterprint', () => { titleTimer = setTimeout(unname, 300); });
   $('iv-print').addEventListener('click', () => {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    saveNow();
     draw();
     nameFile();
     window.print();
@@ -1198,6 +1218,7 @@
     showClients();
     showItems();
     showLogo();
+    if (!cur && given) renumber();
     if (dirty || !cur || (document.hasFocus() && doc.contains(document.activeElement))) return;
     const d = getDocs().find((x) => x.id === cur);
     if (d && (d.savedAt || 0) > stamp) open(d);
@@ -1240,11 +1261,13 @@
         p.meta.invoiceDate = today();
         if (p.meta.dueTerm) p.meta.dueDate = M.addDays(p.meta.invoiceDate, p.meta.dueTerm);
       }
-      p.meta.invnoInp = following(p.meta.invnoInp);
+      given = draft.given !== false;
+      if (given) p.meta.invnoInp = following(p.meta.invnoInp);
       apply(p);
     } else {
       const recent = docs.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0))[0];
       apply(blankFrom(recent ? upgraded(recent) : M.upgrade({ version: 2 }, words)));
+      given = true;
     }
     showSaved();
   };

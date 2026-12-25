@@ -12,11 +12,12 @@
 
   const NL = 10;
   const CR = 13;
+  const isBreak = (code) => code === NL || code === CR || code === 11 || code === 0x2028 || code === 0x2029;
 
   const SPLITS = [[0x2E80, 0x2FFF], [0x3001, 0x303F], [0x3041, 0x312F], [0x3190, 0x9FFF], [0xF900, 0xFAFF], [0xFE30, 0xFE4F], [0xFF01, 0xFF0F], [0xFF1A, 0xFF20], [0xFF3B, 0xFF40], [0xFF5B, 0xFF9F], [0xFFE0, 0xFFE6]];
-  const FULLS = [[0x1100, 0x115F], [0x2E80, 0x303E], [0x3041, 0xA4CF], [0xA960, 0xA97F], [0xAC00, 0xD7A3], [0xF900, 0xFAFF], [0xFE10, 0xFE19], [0xFE30, 0xFE6F], [0xFF01, 0xFF60], [0xFFE0, 0xFFE6]];
+  const FULLS = [[0x1100, 0x115F], [0x2460, 0x24FF], [0x2776, 0x2793], [0x2E80, 0x303E], [0x3041, 0xA4CF], [0xA960, 0xA97F], [0xAC00, 0xD7A3], [0xF900, 0xFAFF], [0xFE10, 0xFE19], [0xFE30, 0xFE6F], [0xFF01, 0xFF60], [0xFFE0, 0xFFE6]];
   const PLAINS = [[0x20, 0x7E], [0xA0, 0xAC], [0xAE, 0x2FF], [0x370, 0x3FF], [0x400, 0x482], [0x48A, 0x52F], [0x2000, 0x200A], [0x2010, 0x2027], [0x202F, 0x205F], [0x20A0, 0x20C0], [0x2100, 0x2BFF], [0x2E80, 0x3029], [0x3030, 0x3098], [0x309B, 0x312F], [0x3131, 0x318E], [0x3190, 0xA48C], [0xAC00, 0xD7A3], [0xF900, 0xFAFF], [0xFF01, 0xFF9F], [0xFFE0, 0xFFE6]];
-  const HIDDENS = [[0, 8], [0x0B, 0x0C], [0x0E, 0x1F], [0x7F, 0x9F], [0xAD, 0xAD], [0x61C, 0x61C], [0x180B, 0x180F], [0x200B, 0x200F], [0x2028, 0x202E], [0x2060, 0x206F], [0xFE00, 0xFE0F], [0xFEFF, 0xFEFF], [0xFFF9, 0xFFFB], [0xE0000, 0xE0FFF]];
+  const HIDDENS = [[0, 8], [0x0C, 0x0C], [0x0E, 0x1F], [0x7F, 0x9F], [0xAD, 0xAD], [0x61C, 0x61C], [0x180B, 0x180F], [0x200B, 0x200F], [0x202A, 0x202E], [0x2060, 0x206F], [0xFE00, 0xFE0F], [0xFEFF, 0xFEFF], [0xFFF9, 0xFFFB], [0xE0000, 0xE0FFF]];
   const CIRCLED = [[0x2460, 0x24FF], [0x2776, 0x2793]];
   const inside = (list, code) => { for (let i = 0; i < list.length; i++) if (code >= list[i][0] && code <= list[i][1]) return true; return false; };
 
@@ -94,7 +95,7 @@
     let i = 0;
     while (i < n) {
       const code = text.charCodeAt(i);
-      if (code === NL || code === CR) {
+      if (isBreak(code)) {
         const end = code === CR && text.charCodeAt(i + 1) === NL ? i + 2 : i + 1;
         if (visit(i, end, NL) === false) return;
         i = end;
@@ -102,7 +103,7 @@
       }
       const next = i + 1 < n ? text.charCodeAt(i + 1) : NL;
       const alone = kindOf(code) & PLAIN;
-      if (alone && (next === NL || next === CR || kindOf(next) & PLAIN)) {
+      if (alone && (isBreak(next) || kindOf(next) & PLAIN)) {
         if (visit(i, i + 1, code) === false) return;
         i++;
         continue;
@@ -111,7 +112,7 @@
       while (end < n) {
         const a = text.charCodeAt(end - 1);
         const b = text.charCodeAt(end);
-        if (b === NL || b === CR || (kindOf(a) & PLAIN && kindOf(b) & PLAIN)) break;
+        if (isBreak(b) || (kindOf(a) & PLAIN && kindOf(b) & PLAIN)) break;
         end++;
       }
       const run = text.slice(i, end);
@@ -133,6 +134,7 @@
     }
   }
 
+  const breakSize = (text, start, wide) => { const c = text.charCodeAt(start); return c > 0x7F ? 3 : c === 11 ? 1 : wide; };
   const composed = (s) => { try { return s.normalize('NFC'); } catch (_) { return s; } };
 
   function traits(text, start, end, code, out) {
@@ -218,7 +220,7 @@
     clusters(text, (start, end, code) => {
       if (code === NL) {
         r.breaks++;
-        r.utf8 += breakBytes;
+        r.utf8 += breakSize(text, start, breakBytes);
         r.sjis += breakBytes;
         if (filled) r.paragraphs++;
         filled = false;
@@ -304,7 +306,7 @@
     const odd = new Set();
     let units = 0;
     let long = 0;
-    for (const c of text.replace(/\r\n?/g, '\n')) {
+    for (const c of text.replace(/\r\n?|[\u000B\u2028\u2029]/g, '\n')) {
       const size = DOUBLE.has(c) ? 2 : 1;
       if (size === 1 && !BASIC.has(c)) odd.add(c);
       sizes.push(size);
@@ -355,7 +357,7 @@
     if (unit === 'post') { eachPost(text, take); return at; }
     const t = {};
     clusters(text, (start, end, code) => {
-      if (code === NL) return take(start, unit === 'utf8' || unit === 'sjis' ? breakBytes : 0);
+      if (code === NL) return take(start, unit === 'utf8' ? breakSize(text, start, breakBytes) : unit === 'sjis' ? breakBytes : 0);
       traits(text, start, end, code, t);
       if (unit === 'utf8') return take(start, t.utf8);
       if (t.hidden) return true;

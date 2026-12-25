@@ -258,7 +258,7 @@
     const moved = (prev, m) => moveToSAN(prev, m, genMoves(prev));
 
     async function play(move, drop) {
-      if (!begun() && o.stale(State.date)) return;
+      if (o.halt(begun())) return;
       const { run } = State;
       const back = State.pos;
       const lastBack = State.last;
@@ -361,8 +361,7 @@
     }
 
     function hint() {
-      if (!canMove() || State.help > 1) return;
-      if (!begun() && o.stale(State.date)) return;
+      if (!canMove() || State.help > 1 || o.halt(begun())) return;
       const m = wanted();
       if (State.help) {
         State.help = 2;
@@ -557,7 +556,7 @@
       Fx.cancelAll();
       const run = ++State.run;
       const done = daily.result('chess', puzzle.date);
-      const raw = daily.play('chess', puzzle.date);
+      const raw = daily.take('chess', puzzle.date);
       const kept = !done && sane(raw, puzzle.mate) ? raw : null;
       Object.assign(State, { date: puzzle.date, puzzle, step: 0, rows: [], help: 0, hints: 0, sel: -1, busy: true, live: true, over: done, kept: done, flip: puzzle.pos.turn === 'b', pos: puzzle.before, last: null });
       drag = null;

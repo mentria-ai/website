@@ -3232,6 +3232,7 @@
       "copy_failed": "Could not copy. The text is below.",
       "new_day": "A new day, and new puzzles.",
       "too_late": "That puzzle’s day is over.",
+      "elsewhere": "This puzzle went on in another tab or on another device.",
       "help_mines_1": "Everyone gets this board today. It can be finished without a guess.",
       "help_mines_2": "Begin with the lit tile. The clock starts there.",
       "help_mines_3": "Tap to dig, hold to flag. Tap a number once its mines are flagged to clear around it.",

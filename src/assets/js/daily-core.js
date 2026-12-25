@@ -47,6 +47,9 @@
 
   function create({ store, now = () => Date.now() }) {
     const known = new Map();
+    const held = new Map();
+    const tab = Math.random().toString(36).slice(2, 10);
+    let saves = 0;
 
     const today = () => Math.floor(now() / DAY) - BASE + 1;
     const date = () => dateOf(today());
@@ -62,6 +65,14 @@
     function slot(game, d) {
       const p = store.get(slotKey(game, d));
       return p && typeof p === 'object' && p.d === d ? p : null;
+    }
+
+    const stamp = (p) => (p ? String(p.w) : '');
+    const spot = (game, d) => `${game} ${d}`;
+    const moved = (game, d) => { const p = slot(game, d); return !!p && stamp(p) !== held.get(spot(game, d)); };
+    function put(game, d, p) {
+      store.set(slotKey(game, d), { ...p, d, w: `${tab}.${++saves}` });
+      held.set(spot(game, d), stamp(slot(game, d)));
     }
 
     function write(key, d, r) {
@@ -86,7 +97,7 @@
       if (n < 1 || n > today() || over(d)) return null;
       const r = { ...made, at: now() };
       write(resultKey(game, d), d, r);
-      store.set(slotKey(game, d), { ...board, d, f: 1, r });
+      put(game, d, { ...board, f: 1, r });
       return r;
     }
 
@@ -109,9 +120,13 @@
       const r = result(game, d);
       return r && isResult(p.r) && p.r.at === r.at ? p : null;
     }
+    function take(game, d) {
+      held.set(spot(game, d), stamp(slot(game, d)));
+      return play(game, d);
+    }
     function keep(game, d, progress) {
-      if (result(game, d)) return false;
-      store.set(slotKey(game, d), { ...progress, d });
+      if (result(game, d) || moved(game, d)) return false;
+      put(game, d, progress);
       return true;
     }
 
@@ -172,7 +187,7 @@
       return { ...runs(days, list.filter((r) => r.n === end).length === GAMES.length), days, week: Array.from({ length: 7 }, (_, i) => monday + i) };
     }
 
-    return { now, today, date, left, over, result, finish, settle, play, keep, waiting, stateOf, stats, streak };
+    return { now, today, date, left, over, result, finish, settle, play, take, moved, keep, waiting, stateOf, stats, streak };
   }
 
   const shareText = ({ name, n, line, rows }) => [`${name} #${n}`, line, ...rows.map((row) => [...row].map((c) => SQUARES[c]).join('')), '', LINK].join('\n');

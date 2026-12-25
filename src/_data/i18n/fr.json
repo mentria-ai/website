@@ -3232,6 +3232,7 @@
       "copy_failed": "Copie impossible. Le texte est ci-dessous.",
       "new_day": "Un nouveau jour, de nouveaux défis.",
       "too_late": "Le jour de ce défi est passé.",
+      "elsewhere": "Ce défi a continué dans un autre onglet ou sur un autre appareil.",
       "help_mines_1": "Tout le monde reçoit cette grille aujourd’hui. Elle se termine sans deviner.",
       "help_mines_2": "Commencez par la case allumée. Le chrono part de là.",
       "help_mines_3": "Touchez pour creuser, maintenez pour un drapeau. Touchez un chiffre dont les mines sont marquées pour ouvrir autour.",

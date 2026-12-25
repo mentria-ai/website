@@ -331,7 +331,6 @@
       const { game } = State;
       if (!State.begun) {
         if (i !== State.puzzle.start) { nudge(); return; }
-        if (!State.film && o.stale(State.date)) return;
         begin();
       } else {
         if (game.cells[i].open || game.cells[i].mark === 'flag') return;
@@ -366,7 +365,7 @@
 
     function mark(i) {
       const { game } = State;
-      if (!running() || State.paused || game.cells[i].open || isHit(i)) return false;
+      if (!running() || State.paused || game.cells[i].open || isHit(i) || o.halt(true)) return false;
       note(i);
       const to = Model.cycle(game, i);
       Fx.mark(tiles[i], to);
@@ -384,7 +383,7 @@
 
     function act(i) {
       const { game } = State;
-      if (!State.live || game.over || State.paused || isHit(i)) return;
+      if (!State.live || game.over || State.paused || isHit(i) || o.halt(State.begun)) return;
       reach(i);
       const { open } = game.cells[i];
       if (State.begun && State.mode === 'flag' && !open) { mark(i); return; }
@@ -397,6 +396,7 @@
 
     function pause(on) {
       if (!running() || on === State.paused || State.film) return;
+      if (!on && o.halt(true)) { pause(false); return; }
       const held = document.activeElement === document.body || root.contains(document.activeElement);
       State.paused = on;
       if (on) { Fx.cancelAll(); stopClock(); }
@@ -424,7 +424,7 @@
       clearInterval(State.timer);
       Object.assign(State, { date: puzzle.date, puzzle, game: lay(puzzle), begun: false, hits: [], spent: new Array(ZONES.rows * ZONES.cols).fill(0), mark: 0, kept: 0, timer: 0, paused: false, live: true, film: !!film });
       const done = film ? null : daily.result('minesweeper', puzzle.date);
-      const raw = film ? null : daily.play('minesweeper', puzzle.date);
+      const raw = film ? null : daily.take('minesweeper', puzzle.date);
       const kept = sane(raw) ? raw : null;
       if (done) {
         State.begun = true;
@@ -460,7 +460,7 @@
       view.reveal(to);
     }
     function around() {
-      if (!running() || State.paused || !State.game.cells[State.spot].open || stillClosed(State.spot)) return;
+      if (!running() || State.paused || !State.game.cells[State.spot].open || stillClosed(State.spot) || o.halt(true)) return;
       Fx.cancelAll();
       chord(State.spot);
     }

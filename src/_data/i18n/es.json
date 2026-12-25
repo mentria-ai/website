@@ -3232,6 +3232,7 @@
       "copy_failed": "No se pudo copiar. El texto está abajo.",
       "new_day": "Nuevo día, nuevos retos.",
       "too_late": "El día de ese reto ya pasó.",
+      "elsewhere": "Este reto siguió en otra pestaña o en otro dispositivo.",
       "help_mines_1": "Hoy todo el mundo recibe este tablero. Se puede terminar sin adivinar.",
       "help_mines_2": "Empieza por la casilla iluminada. Ahí arranca el reloj.",
       "help_mines_3": "Toca para cavar, mantén pulsado para marcar. Toca un número con sus minas marcadas para despejar a su alrededor.",

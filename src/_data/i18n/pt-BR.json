@@ -3232,6 +3232,7 @@
       "copy_failed": "Não deu para copiar. O texto está abaixo.",
       "new_day": "Novo dia, novos desafios.",
       "too_late": "O dia desse desafio já passou.",
+      "elsewhere": "Este desafio continuou em outra aba ou em outro aparelho.",
       "help_mines_1": "Hoje todo mundo recebe este tabuleiro. Dá para terminar sem chutar.",
       "help_mines_2": "Comece pela casa iluminada. O relógio parte dali.",
       "help_mines_3": "Toque para cavar, segure para marcar. Toque num número com as minas já marcadas para abrir em volta.",

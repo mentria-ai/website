@@ -62,14 +62,13 @@
     }
     const running = () => State.live && State.begun && !State.over;
     const ready = () => State.live && !State.over && !State.paused && !o.covered();
+    const free = () => ready() && !o.halt(State.begun);
 
     function begin() {
-      if (State.begun) return true;
-      if (o.stale(State.date)) return false;
+      if (State.begun) return;
       State.begun = true;
       startClock(0);
       save();
-      return true;
     }
 
     const list = (g, on) => ALL.filter((i) => on(i));
@@ -154,7 +153,8 @@
 
     const focusSel = () => board.cells[board.sel >= 0 ? board.sel : 40].el.focus({ preventScroll: true });
     function pick(i, focus) {
-      if (!ready() || !begin()) return;
+      if (!free()) return;
+      begin();
       if (i !== board.sel) {
         board.select(i);
         names();
@@ -175,10 +175,10 @@
     }
 
     function press(d, asNote) {
-      if (!ready()) return;
+      if (!free()) return;
       const i = board.sel;
       if (i < 0) { say(T.say_pick); return; }
-      if (!begin()) return;
+      begin();
       const g = board.state;
       if (g.given[i] || g.hint[i]) { say(g.hint[i] ? T.say_locked : T.say_given); return; }
       if (d && (asNote || State.mode === 'note')) {
@@ -245,7 +245,7 @@
     }
 
     function undo() {
-      if (!ready()) return;
+      if (!free()) return;
       const was = State.undo.pop();
       if (!was) { say(T.say_no_undo); return; }
       board.sel = was.sel;
@@ -257,10 +257,11 @@
     }
 
     function hint() {
-      if (!ready()) return;
+      if (!free()) return;
       if (!State.hints) { say(T.say_no_hints); return; }
       const i = Model.hintSpot(board.state, board.sel);
-      if (i < 0 || !begin()) return;
+      if (i < 0) return;
+      begin();
       board.select(i);
       remember();
       State.hints--;
@@ -279,6 +280,7 @@
 
     function pause(on) {
       if (!running() || on === State.paused) return;
+      if (!on && o.halt(true)) { pause(false); return; }
       const held = document.activeElement === document.body || root.contains(document.activeElement);
       if (on) {
         stopClock();
@@ -367,7 +369,7 @@
       Object.assign(State, { date: puzzle.date, puzzle, level: T[`diff_${puzzle.level}`], lost: 0, hints: HINTS, bad: new Set(), helped: new Set(), undo: [], mode: 'number', begun: false, over: false, paused: false, live: true, kept: 0, timer: 0, padOpen: false });
       board.load(Model.create(puzzle));
       const done = daily.result('sudoku', puzzle.date);
-      const raw = daily.play('sudoku', puzzle.date);
+      const raw = daily.take('sudoku', puzzle.date);
       const kept = sane(raw) ? raw : null;
       if (done) {
         Object.assign(State, { begun: true, over: true, kept: (done.t || 0) * 1000, lost: done.m || 0, hints: HINTS - (done.x || 0) });

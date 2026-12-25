@@ -177,9 +177,12 @@
     toast(W.say('too_late'));
     leave();
   }
-  function stale(date) {
-    if (filming || D.numberOf(date) === daily.today()) return false;
-    freshDay();
+  function halt(begun) {
+    if (filming) return false;
+    if (!begun && D.numberOf(playing) !== daily.today()) { freshDay(); return true; }
+    if (!daily.moved(view, playing)) return false;
+    toast(W.say('elsewhere'));
+    setView(view);
     return true;
   }
 
@@ -187,7 +190,7 @@
     if (phone.matches) return { w: stage.clientWidth, h: stage.clientHeight };
     return { w: stage.clientWidth, h: Math.min(600, Math.max(380, window.innerHeight - 200)) };
   }
-  const shared = { daily, room, stale, onEnd, onLate: late, covered: () => blocked() || helpOpen() };
+  const shared = { daily, room, halt, onEnd, onLate: late, covered: () => blocked() || helpOpen() };
   const games = {
     minesweeper: window.DailyMines.mount({ root: screens.minesweeper, ...shared }),
     chess: window.DailyChess.mount({ root: screens.chess, ...shared }),

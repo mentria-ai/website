@@ -158,7 +158,7 @@ export function createReal(canvas, tier) {
     ledMat.side = signMat.side = THREE.DoubleSide;
     const led = new THREE.Mesh(dress.glow.geometry(), ledMat), sign = new THREE.Mesh(dress.signs.geometry(), signMat);
     group.add(led, sign);
-    const FAR = { FARSIDE: '' };
+    const FAR = { FARSIDE: '' }, near = new Set(group.children);
     add(out.sheet, surface(shared, KIND.sheet, { a: sheetT.a, n: sheetT.n, texA: [1 / 2.7, 1, 0, 0], bump: 1.4, side: THREE.DoubleSide, defines: Object.assign({ DOUBLE_SIDED: '' }, FAR) }), false);
     add(out.steel, surface(shared, KIND.steel, { bump: 0, defines: FAR }), false);
     if (!out.towers.empty) { const m = new THREE.Mesh(out.towers.geometry(), towerMaterial(shared)); m.frustumCulled = false; group.add(m); }
@@ -170,6 +170,7 @@ export function createReal(canvas, tier) {
       group.add(im);
     }
     group.add(createHills(shared, look));
+    for (const o of group.children) if (!near.has(o)) o.renderOrder = 10;
     group.add(createSky(shared, [s0, s1], info, look.disc === undefined ? 1 : look.disc));
     if (!actors) actors = createActors(shared, scene);
     actors.setTargets(def.targets, W); actors.clear();

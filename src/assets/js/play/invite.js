@@ -1,4 +1,4 @@
-import { b64u, bytesOf, random, canonical, isId, newId } from './hash.js';
+import { b64u, bytesOf, random, canonical, isId, newId, sha256 } from './hash.js';
 import { DAY, seatKeys, linkKeys, codeKeys, sealFor, openFrom, sealTo, openTo, eventFor, tagOf, signer, words, isSignKey, isSealKey, mark, marked } from './seal.js';
 import { chainSlow } from './dice.js';
 import { cleanStart, cleanName, chainLength, termsOf, MOVE } from './log.js';
@@ -31,12 +31,14 @@ export const newSeat = async (secret, max) => {
   return { keys, chain, secret, pub: { s: keys.s, e: keys.e, c: chain.commit } };
 };
 
+export const seatMark = (s) => b64u(sha256(`mentria-play-seat-v1|${s}`).subarray(0, 16));
+
 const pubOk = (k) => plainObject(k) && isSignKey(k.s) && isSealKey(k.e) && !!bytesOf(k.c, 32);
 const nameOk = (n) => typeof n === 'string' && cleanName(n) === n;
 
 export const cleanInvite = (raw, s, nowS) => {
   if (!plainObject(raw) || raw.v !== 1) return null;
-  if (Array.isArray(raw.done)) return { done: raw.done.filter(isId).slice(0, 4), boxes: plainObject(raw.boxes) ? raw.boxes : null };
+  if (Array.isArray(raw.done)) return { done: raw.done.filter((x) => Array.isArray(x) && isId(x[0]) && isId(x[1])).slice(0, 4), boxes: plainObject(raw.boxes) ? raw.boxes : null };
   if (!Number.isSafeInteger(raw.until) || raw.until <= nowS || !nameOk(raw.n) || !pubOk(raw.h) || raw.h.s !== s || !plainObject(raw.a)) return null;
   const out = { v: 1, until: raw.until, n: raw.n, h: { s: raw.h.s, e: raw.h.e, c: raw.h.c }, open: Number.isInteger(raw.open) && raw.open >= 1 && raw.open <= 3 ? raw.open : 1, ch: typeof raw.ch === 'string' ? raw.ch.slice(0, 60) : '', al: isId(raw.al) ? raw.al : '' };
   if (raw.t === 'seat') {

@@ -4,7 +4,7 @@ import '../mentria-play.js';
 import { Ledger, cleanStart, cleanName, termsOf, MOVE, entriesOf } from './log.js';
 import { Table } from './table.js';
 import { Line } from './line.js';
-import { INVITE_DAYS, makeToken, readToken, inviteLink, newSeat, cleanInvite, peek, makeClaim, readClaim, hostMark, hostSure, inviteEvent, newCode, putCode, hexOf } from './invite.js';
+import { INVITE_DAYS, makeToken, readToken, inviteLink, newSeat, cleanInvite, peek, makeClaim, readClaim, hostMark, hostSure, seatMark, inviteEvent, newCode, putCode, hexOf } from './invite.js';
 
 export const NS = 'play';
 export const MOST_OPEN = 20;
@@ -104,8 +104,10 @@ export class Hub extends Events {
     const S = contact ? await contact.secret(got.keys) : null;
     const at = this.channel.secs();
     const ev = await makeClaim(got.keys, inv, { d, seats: [{ seat, name: n }], at, contact: S });
-    const k = { v: 1, g: inv.a.g, id: inv.a.id, at: this.env.now(), role: 'guest', sec: b64u(secret), n, claim: { u: token, d, until: inv.until } };
-    if (this.get('k', k.id)) throw fault('own');
+    const k = { v: 1, g: inv.a.g, id: inv.a.id, at: this.env.now(), role: 'guest', sec: b64u(secret), n, claim: { u: token, d, ev: ev.id, until: inv.until } };
+    const old = this.get('k', k.id);
+    if (old && !this.gone(old)) return { id: old.id, game: old.g, own: true };
+    if (old) this.release(k.id);
     if (S) k.con = { fp: contact.fp, S, sure: hostSure(S, inv) };
     const l = {};
     if (inv.al) l.to = { [inv.h.s]: inv.al };
@@ -131,6 +133,15 @@ export class Hub extends Events {
     return { id: k.id, game: k.g };
   }
 
+  gone(k) { const l = this.get('l', k.id); return !!k.lost || !!(l && l.m && l.m.given); }
+
+  release(id) {
+    const t = this.open.get(id);
+    if (t) { t.holding = false; t.close(); }
+    this.drop('k', id);
+    this.drop('l', id);
+  }
+
   async refuse(token, contact) {
     const got = await this.peek(token);
     if (got.status !== 'found') return false;
@@ -144,11 +155,11 @@ export class Hub extends Events {
 
   async load(rules, id, { quiet = false } = {}) {
     const have = this.open.get(id);
-    if (have && have.k.lost) throw fault('seat-taken');
+    if (have && have.k.lost) throw fault(have.k.lost);
     if (have) { if (!quiet && have.quiet) have.wake(); return have; }
     const k = this.get('k', id);
     if (!k || k.g !== rules.id) throw fault('gone');
-    if (k.lost) throw fault('seat-taken');
+    if (k.lost) throw fault(k.lost);
     const secret = bytesOf(k.sec, 32);
     const max = k.start ? k.start.m : (k.a || k.lobby.a).m;
     const t = new PlayTable(this, rules, k, await newSeat(secret, max));
@@ -423,7 +434,7 @@ export class PlayTable extends Events {
   get link() { return this.core ? this.core.link : this.linkState; }
   get due() { return this.core ? this.core.version > this.core.sentVersion : this.unsent; }
   get unsent() { return this.core ? this.core.unsent : !!this.l.op && !this.opSent; }
-  get result() { return this.k.lost ? { winner: null, reason: 'lost' } : this.core ? this.core.result : null; }
+  get result() { return this.k.lost ? { winner: null, reason: this.k.lost } : this.core ? this.core.result : null; }
   get dice() { return this.core ? this.core.dice : null; }
   get elsewhere() { return this.core ? this.core.elsewhere : this.holding ? null : 'tab'; }
   get fault() { return this.core ? this.core.fault : null; }
@@ -562,10 +573,11 @@ export class PlayTable extends Events {
     this.tell('seats', { seats: this.seats });
     this.tell('sync', { state: this.state, log: this.log, from: this.log.length, why: 'joined' });
     this.hub.tell('tables', { id: this.id });
-    await this.shut(this.link_, [c.d], this.k.inv.until);
+    await this.shut(this.link_, [c], this.k.inv.until);
   }
 
-  async shut(keys, done, until, boxes) {
+  async shut(keys, taken, until, boxes) {
+    const done = taken.map((c) => [c.d, seatMark(c.seats[0].s)]);
     this.hub.channel.unfollow(`${this.id}|c`);
     this.hub.channel.unfollow(`${this.id}|i`);
     if (this.posting) await this.posting;
@@ -596,7 +608,7 @@ export class PlayTable extends Events {
     this.build();
     this.tell('seats', { seats: this.seats });
     this.tell('sync', { state: this.state, log: this.log, from: 0, why: 'joined' });
-    await this.shut(this.link_, taken.map(([c]) => c.d), k.inv.until, boxes);
+    await this.shut(this.link_, taken.map(([c]) => c), k.inv.until, boxes);
   }
 
   async follow() {
@@ -608,7 +620,7 @@ export class PlayTable extends Events {
       if (!body || this.closed || this.k.sat || this.k.lost) return;
       if (!body.done) { if (body.op && this.core && !this.l.op) this.takeOpening(body.op); this.askedFor = true; return; }
       this.askedFor = false;
-      if (!body.done.includes(this.k.claim.d)) { this.lose(); return; }
+      if (!body.done.some(([d, m]) => d === this.k.claim.d && m === seatMark(this.seat.keys.s))) { this.lose(body.done.length ? 'seat-taken' : 'gone'); return; }
       if (this.k.now && body.boxes) {
         const x = await openTo(this.seat.keys.ek, this.seat.keys.e, `go|${L.invite.topic}`, body.boxes[this.k.claim.d]);
         if (!x || !bytesOf(x.k, 32) || !Number.isInteger(x.at)) return;
@@ -628,7 +640,7 @@ export class PlayTable extends Events {
       channel.unfollow(`${this.id}|f`);
       this.tell('seats', { seats: this.seats });
     };
-    channel.follow(`${this.id}|f`, { kind: RECORD_KIND, topic: L.invite.topic, authors: [t.s], onEvent: (ev) => { this.looking = (this.looking || Promise.resolve()).then(() => look(ev)); }, onCaught: () => this.stillThere(L, t) });
+    channel.follow(`${this.id}|f`, { kind: RECORD_KIND, topic: L.invite.topic, authors: [t.s], onEvent: (ev) => { this.looking = (this.looking || Promise.resolve()).then(() => look(ev)); }, onCaught: () => this.stillThere(L) });
   }
 
   takeOpening(op) {
@@ -637,24 +649,29 @@ export class PlayTable extends Events {
     this.core.during(() => { this.core.hold([op.x]); this.core.review(); this.core.settleUp(); });
   }
 
-  async stillThere(L, t) {
+  async stillThere(L) {
     if (this.k.sat || this.k.lost || this.closed) return;
     await this.looking;
-    const got = await this.hub.channel.ask([{ kinds: [L.claim.kind], '#x': [L.claim.topic], authors: [hexOf(L.s)], limit: 40 }]);
-    if (!got || this.closed || this.k.sat || !this.askedFor || got.some((e) => tagOf(e, 'd') === this.k.claim.d)) return;
+    const { channel } = this.hub;
+    const got = await channel.ask([{ kinds: [L.claim.kind], '#x': [L.claim.topic], '#d': [this.k.claim.d], authors: [hexOf(L.s)], limit: 1 }]);
+    if (!got || this.closed || this.k.sat || !this.askedFor) return;
+    const there = got.find((e) => tagOf(e, 'd') === this.k.claim.d);
+    if (there && (there.id === this.k.claim.ev || there.created_at > channel.secs() + 600)) return;
     const now = await this.hub.peek(this.k.claim.u);
     if (now.status !== 'found' && now.status !== 'answered') return;
     if (!now.invite) return;
-    const ev = await makeClaim(L, now.invite, { d: this.k.claim.d, seats: [{ seat: this.seat, name: this.k.n }], at: this.hub.channel.secs(), contact: this.k.con && this.k.con.S });
-    await this.hub.channel.deliver(ev);
-    return t;
+    const at = Math.max(channel.secs(), there ? there.created_at + 1 : 0);
+    const ev = await makeClaim(L, now.invite, { d: this.k.claim.d, seats: [{ seat: this.seat, name: this.k.n }], at, contact: this.k.con && this.k.con.S });
+    if (!(await channel.deliver(ev)).ok || this.k.lost) return;
+    this.k.claim = { ...this.k.claim, ev: ev.id };
+    this.saveKeys();
   }
 
-  lose() {
-    this.k = { ...this.k, lost: true };
+  lose(why) {
+    this.k = { ...this.k, lost: why };
     this.saveKeys();
     this.hub.channel.unfollow(`${this.id}|f`);
-    this.tell('problem', { code: 'seat-taken', n: 0 });
+    this.tell('problem', { code: why, n: 0 });
     this.tell('over', { result: this.result });
   }
 
@@ -701,7 +718,7 @@ export class PlayTable extends Events {
     this.saveKeys();
     await this.line.listen();
     this.tell('seats', { seats: this.seats });
-    await this.shut(link, [c.d], until, key ? { [c.d]: await sealTo(who.e, `go|${link.invite.topic}`, { k: b64u(key), at }) } : undefined);
+    await this.shut(link, [c], until, key ? { [c.d]: await sealTo(who.e, `go|${link.invite.topic}`, { k: b64u(key), at }) } : undefined);
   }
 
   async code() {

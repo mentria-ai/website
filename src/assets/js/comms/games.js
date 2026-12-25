@@ -111,7 +111,7 @@ export const createGames = ({ strings: P, names, prefix, socket, onList }) => {
     const paint = () => {
       const own = mine(part.tk);
       if (own) {
-        if (own.k.lost) { set(P.why['seat-taken']); return; }
+        if (own.k.lost) { set(P.why[own.k.lost] || P.card.closed); return; }
         const t = play.tables().find((x) => x.id === own.k.id);
         const text = t && (isOver(t) || (t.status === 'invited' && !t.news ? P.card.mine : { 'your-turn': P.list.your_turn, 'their-turn': P.list.their_turn, invited: P.list.joined, over: P.list.over }[t.status]));
         set(text || P.card.closed, act(P.card.open, () => open(part.g, own.k.id), t && (t.status === 'your-turn' || t.news) && !t.over));

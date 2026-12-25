@@ -59,7 +59,7 @@ export const friendOf = (table) => {
 
 export const reasonText = (P, r, name) => {
   if (!r) return '';
-  const known = { unfinished: P.end.unfinished, split: P.end.split, older: P.end.older, length: P.end.unfinished, lost: P.why['seat-taken'], agreed: P.end.agreed };
+  const known = { unfinished: P.end.unfinished, split: P.end.split, older: P.end.older, length: P.end.unfinished, 'seat-taken': P.why['seat-taken'], gone: P.why.gone, agreed: P.end.agreed };
   return fill(known[r.reason] || '', { name });
 };
 
@@ -219,7 +219,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
     const over = table.phase === 'over' || !!table.result;
     if (table.elsewhere) parts.push(h('p', { className: 'pt-note', text: table.elsewhere === 'tab' ? P.why['other-tab'] : P.why['other-device'] }), button(S.play_here, () => run('', () => table.here()), { main: true, props: { id: 'pt-here' } }));
     if (table.fault === 'newer' || extra === 'update') parts.push(h('p', { className: 'pt-note', text: P.why.update }), updateButton(P));
-    if (table.phase === 'lost') parts.push(h('p', { className: 'pt-note', text: P.why['seat-taken'] }));
+    if (table.phase === 'lost') parts.push(h('p', { className: 'pt-note', text: P.why[table.k.lost] }));
     if (table.givenAway) parts.push(h('p', { className: 'pt-note', text: P.why['given-away'] }));
     if (table.missing) parts.push(h('p', { className: 'pt-note', text: S.looking }));
     for (const s of table.seats) if (s.given !== undefined) parts.push(h('p', { className: 'pt-note', text: fill(S.given, { host: table.seats[s.given].kind === 'me' ? S.you : table.seats[s.given].name, name: s.name }) }));

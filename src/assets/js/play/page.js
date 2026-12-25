@@ -66,8 +66,26 @@ const pageAlerts = (env) => new Alerts({
 });
 
 let one = null;
+let wired = false;
+const wire = () => {
+  if (wired) return;
+  wired = true;
+  const seen = () => document.visibilityState === 'visible';
+  document.addEventListener('visibilitychange', () => one.show(seen()));
+  window.addEventListener('pageshow', (e) => { one.show(seen()); if (e.persisted) one.regain(); });
+  window.addEventListener('pagehide', () => { one.show(false); });
+  window.addEventListener('online', () => one.channel.wake());
+  window.addEventListener('storage', (e) => { const m = /^mentria\.store\.play\.k_([A-Za-z0-9_-]{22})$/.exec(e.key || ''); if (m && e.newValue === null) one.vanished(m[1]); });
+  if (navigator.serviceWorker) {
+    navigator.serviceWorker.addEventListener('message', (e) => {
+      const d = e.data || {};
+      if (d.type === 'push-resubscribed' && one.alerts) one.alerts.move(one);
+    });
+  }
+};
+
 export const hub = () => {
-  if (one) return one;
+  if (one && !one.closed) return one;
   const env = pageEnv();
   const { MentriaStore: store, MentriaPlay: play } = window;
   const calls = pushCalls();
@@ -80,17 +98,7 @@ export const hub = () => {
   };
   one = new Hub({ store, channel, env, device: deviceId(), locks: pageLocks(), origin: location.origin, name, contact: play.contactOf, alerts: ALERTS_ON ? pageAlerts(env) : null });
   one.visible = document.visibilityState === 'visible';
-  document.addEventListener('visibilitychange', () => one.show(document.visibilityState === 'visible'));
-  window.addEventListener('pageshow', () => { one.show(document.visibilityState === 'visible'); });
-  window.addEventListener('pagehide', () => { one.show(false); });
-  window.addEventListener('online', () => channel.wake());
-  window.addEventListener('storage', (e) => { const m = /^mentria\.store\.play\.k_([A-Za-z0-9_-]{22})$/.exec(e.key || ''); if (m && e.newValue === null) one.vanished(m[1]); });
+  wire();
   if (one.alerts) one.alerts.sweep();
-  if (navigator.serviceWorker) {
-    navigator.serviceWorker.addEventListener('message', (e) => {
-      const d = e.data || {};
-      if (d.type === 'push-resubscribed' && one.alerts) one.alerts.move(one);
-    });
-  }
   return one;
 };

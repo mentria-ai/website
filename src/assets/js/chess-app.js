@@ -1107,7 +1107,8 @@
 
     colorOf(seat) { const s = this.table && this.table.state; return s && seat === s.first ? 'w' : 'b'; },
     seatOf(color) { const s = this.table && this.table.state; return s ? (color === 'w' ? s.first : 1 - s.first) : 0; },
-    other() { return this.table ? this.table.seats.find((x) => x.kind !== 'me') || null : null; },
+    mySeat() { const t = this.table; return t.mine.length ? t.mine[0] : (t.k.me || [])[0]; },
+    other() { return this.table ? this.table.seats.find((x) => x.seat !== this.mySeat()) || null : null; },
     friendName() { const o = this.other(); return (o && o.name) || P.panel.friend; },
     behind() { return this.playing || State.history.length !== this.table.log.filter((e) => e.kind === 'move').length; },
 
@@ -1131,7 +1132,8 @@
             play: window.MentriaPlay, game: this.game, strings: P, gameName: GAME, prefix: PREFIX,
             sides: [{ value: 'w', label: T.color_white }, { value: 'b', label: T.color_black }, { value: 'r', label: P.panel.random }],
             sideOf: (v) => (v === 'r' ? { first: 'random' } : { first: v === 'w' ? 0 : 1 }),
-            onTable: (t) => { if (t) this.show(t); else this.clear(); }
+            onTable: (t) => { if (t) this.show(t); else this.clear(); },
+            onList: () => drawChrome()
           });
           return this.panel;
         }, (e) => { this.loading = null; tell(P.why.offline, 5000); throw e; });
@@ -1156,7 +1158,7 @@
 
     show(t) {
       for (const fn of this.off) fn();
-      if (this.table && this.table !== t) this.table.close();
+      if (this.table && this.table !== t) this.table.letGo();
       this.table = t;
       history.replaceState(null, '', `${location.pathname}${location.search}#t=${t.id}`);
       this.off = [
@@ -1176,7 +1178,7 @@
 
     pickColor() {
       const was = this.color;
-      this.color = this.table && this.table.state ? this.colorOf(this.table.mine[0]) : 'w';
+      this.color = this.table && this.table.state ? this.colorOf(this.mySeat()) : 'w';
       return was !== this.color;
     },
 
@@ -1299,7 +1301,7 @@
       this.table = null;
       this.seen = '';
       this.color = 'w';
-      if (t && !t.closed) t.close();
+      if (t) t.letGo();
       history.replaceState(null, '', location.pathname + location.search);
       $('ask').hidden = true;
       if (State.mode !== 'online') return;

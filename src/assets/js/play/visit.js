@@ -1,5 +1,6 @@
 import { hub as pageHub, readCode, tokenIn, takeOver } from './page.js';
 import { fill, button, gameRow, ask, copy, why } from './ui.js';
+import { rulesFor } from './rules.js';
 
 const $ = (id) => document.getElementById(id);
 const IOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -67,6 +68,7 @@ export const openInvite = async ({ strings: P, gameName, slug, prefix, lang }) =
     say(note, button(P.page.play, join, { main: true, props: { id: 'pp-play' } }), later, tip);
   };
   window.addEventListener('hashchange', () => location.reload());
+  window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
   await look();
 };
 
@@ -84,13 +86,27 @@ export const showGames = ({ strings: P, names, prefix }) => {
       onRemove: async () => { if (await ask(P.list.confirm_remove, true)) { const gone = h.remove(t.id); list(); await gone; } }
     })));
   };
-  list();
-  h.on('tables', list);
-  if (play.tables().some((t) => !t.over)) { h.channel.open(); h.watch(); }
+  let sending = false;
+  const send = async () => {
+    if (sending) return;
+    sending = true;
+    for (const g of Object.keys(names)) {
+      if (!play.tables(g).some((t) => t.unsent || t.held || t.accepted)) continue;
+      const rules = await rulesFor(g).catch(() => null);
+      if (rules) await h.catchUp(rules);
+    }
+    sending = false;
+  };
+  const fresh = () => { list(); send(); };
+  fresh();
+  h.on('tables', fresh);
+  if (play.tables().some((t) => !t.over || t.recent)) { h.channel.open(); h.watch(); }
   window.addEventListener('storage', (e) => { if (e.key && e.key.startsWith('mentria.store.play.')) list(); });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) fresh(); });
 
   $('pp-code').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if ($('pp-code-in').value.replace(/[^A-Za-z0-9]/g, '').length === 8) { say(P.why.old); return; }
     say(P.panel.working);
     h.channel.open();
     const got = await readCode(h.channel, $('pp-code-in').value);

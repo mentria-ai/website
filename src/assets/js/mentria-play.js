@@ -21,7 +21,7 @@
     return {
       id, game: k.g, name: (con && con.name) || names[0] || (k.lobby && k.lobby.n) || '', names, over, at, mine,
       status: !k.start ? 'invited' : over ? 'over' : mine.includes(turn) ? 'your-turn' : 'their-turn',
-      steps: hint ? hint.n : m.steps || 0, result: m.result || null, news: !!hint, again, held: !!(m.held || kept.opDue), unsent: !!(kept.t && (kept.t.unsent || kept.t.due)),
+      steps: hint ? hint.n : m.steps || 0, result: m.result || null, news: !!hint, again, accepted: again && !!k.next, held: !!(m.held || kept.opDue), unsent: !!(kept.t && (kept.t.unsent || kept.t.due)),
       recent: now - at < 8 * DAY,
       stale: !over && now - at > 30 * DAY, contact: k.con ? k.con.fp : null
     };
@@ -95,7 +95,7 @@
 
   const flush = (g, current = () => '') => {
     const go = async () => {
-      if (!g.tables().some((t) => (t.unsent || t.held) && t.id !== current())) return;
+      if (!g.tables().some((t) => (t.unsent || t.held || t.accepted) && t.id !== current())) return;
       try { await (await hub()).catchUp(g.rules, current()); } catch (_) { page = null; }
     };
     root.addEventListener('online', go);

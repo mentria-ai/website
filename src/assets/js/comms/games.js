@@ -1,12 +1,14 @@
 import { hub as pageHub } from '../play/page.js';
-import { fill, h, button, gameRow, loadScript, why, ask } from '../play/ui.js';
+import { fill, h, button, gameRow, why, ask } from '../play/ui.js';
+import { rulesFor } from '../play/rules.js';
+import { b64u, sha256 } from '../play/hash.js';
 import { inviteLink } from '../play/invite.js';
 import { bond } from '../play/contacts.js';
 import { GAMES } from './wire.js';
 
-const RULES = { chess: { files: ['/assets/js/chess-engine.js', '/assets/js/chess-model.js'], get: () => window.ChessRules } };
 const NO = 'no';
 const WEEK = 7 * 86400000;
+const short = (tk) => b64u(sha256(`mentria-play-no-v1|${tk}`)).slice(0, 16);
 
 export const borrowSocket = (ensure) => () => {
   const on = {};
@@ -40,7 +42,7 @@ export const createGames = ({ strings: P, names, prefix, socket, onList }) => {
   let hub = null;
   const cards = new Set();
   const start = () => {
-    if (hub) return hub;
+    if (hub && !hub.closed) return hub;
     hub = pageHub();
     hub.channel.open();
     hub.on('tables', () => { onList(); for (const c of cards) c.paint(); });
@@ -49,7 +51,7 @@ export const createGames = ({ strings: P, names, prefix, socket, onList }) => {
   const board = (g, id) => `${prefix}/tools/${g}/#t=${id}`;
   const open = (g, id) => { if (hub) hub.close(); location.href = board(g, id); };
   const list = () => play.tables().filter((t) => names[t.game]);
-  const running = () => list().filter((t) => !t.over && !t.stale);
+  const running = () => list().filter((t) => t.again || (!t.over && !t.stale));
 
   const mine = (tk) => {
     for (const key of store.list('play')) {
@@ -61,8 +63,6 @@ export const createGames = ({ strings: P, names, prefix, socket, onList }) => {
     }
     return null;
   };
-
-  const rulesFor = async (g) => { for (const f of RULES[g].files) await loadScript(f); return RULES[g].get(); };
 
   const make = async (g, { fp, name }) => {
     const rules = await rulesFor(g);
@@ -96,6 +96,7 @@ export const createGames = ({ strings: P, names, prefix, socket, onList }) => {
       if (mine(part.tk)) { paint(); return; }
       if (got.status === 'offline') { set(P.why.offline, act(P.page.retry, look)); return; }
       if (got.status !== 'found') { set(P.card.closed); return; }
+      if (me) { set(P.card.mine); return; }
       invite();
     };
     const invite = (again) => set(again ? P.card.not_now_done : fill(P.card.invites, { name: who }), act(P.page.play, join, true), again ? '' : act(P.page.not_now, notNow));
@@ -104,7 +105,7 @@ export const createGames = ({ strings: P, names, prefix, socket, onList }) => {
       try { const got = await start().claim(part.tk, { contact: fp ? bond(fp) || undefined : undefined }); open(got.game, got.id); } catch (e) { set(why(P, e), e.code === 'offline' ? act(P.page.retry, join, true) : ''); }
     };
     const notNow = async () => {
-      store.set('play', NO, refused().concat(part.tk.slice(0, 22)).slice(-50));
+      store.set('play', NO, refused().concat(short(part.tk)).slice(-50));
       invite(true);
       if (fp && bond(fp)) await start().refuse(part.tk, bond(fp));
     };
@@ -117,8 +118,8 @@ export const createGames = ({ strings: P, names, prefix, socket, onList }) => {
         set(text || P.card.closed, act(P.card.open, () => open(part.g, own.k.id), t && (t.status === 'your-turn' || t.news) && !t.over));
         return;
       }
-      if (me || Date.now() - ts > WEEK) { set(P.card.closed); return; }
-      if (refused().includes(part.tk.slice(0, 22))) { invite(true); return; }
+      if (Date.now() - ts > WEEK) { set(P.card.closed); return; }
+      if (refused().includes(short(part.tk))) { invite(true); return; }
       look();
     };
     const card = { paint: () => { if (!box.isConnected) { cards.delete(card); return; } if (mine(part.tk)) paint(); } };
@@ -134,14 +135,16 @@ export const createGames = ({ strings: P, names, prefix, socket, onList }) => {
     return h('div', { className: 'comms__games', id: 'comms-games' }, h('span', { className: 'comms__lbl', text: P.panel.your_games }), h('ul', { className: 'pt-list' }, open_.slice(0, 6).map((t) => gameRow(P, t, { gameName: names[t.game], onOpen: () => open(t.game, t.id) }))));
   };
 
+  window.addEventListener('pageshow', (e) => { if (!e.persisted) return; seen = ''; for (const c of cards) c.paint(); onList(); });
+
   let seen = '';
   const news = () => {
-    const now = running().map((t) => t.id).join();
+    const now = list().filter((t) => !t.over || t.recent).map((t) => t.id).join();
     if (now === seen) return;
     seen = now;
     if (now || hub) start().watch().catch(() => { seen = ''; });
   };
   const forget = (id) => start().remove(id);
 
-  return { games: GAMES.filter((g) => names[g]), make, render, group, news, forget, fresh: () => list().filter((t) => t.news && !t.over).length, ask, button };
+  return { games: GAMES.filter((g) => names[g]), make, render, group, news, forget, fresh: () => list().filter((t) => t.news && (t.again || !t.over)).length, ask, button };
 };

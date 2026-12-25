@@ -1,0 +1,17 @@
+---
+layout: base.njk
+pagination:
+  data: locales
+  size: 1
+  alias: locale
+permalink: "{{ locale.pathPrefix }}/tools/mic-test/index.html"
+eleventyComputed:
+  lang: "{{ locale.code }}"
+  title: "{{ 'tools.mic-test.title' | t }}"
+  seoTitle: "{{ 'tools.mic-test.seo_title' | t }}"
+  description: "{{ 'tools.mic-test.lede' | t }}"
+  seoDescription: "{{ 'tools.mic-test.seo_description' | t }}"
+localeReload: true
+relatedInFrame: true
+---
+{% include "device-test.njk" %}

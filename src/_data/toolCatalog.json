@@ -466,6 +466,7 @@
     "group": "Everyday",
     "added": "2026-07-28",
     "related": [
+      "mic-test",
       "bubble-level",
       "ruler",
       "step-counter"
@@ -523,6 +524,34 @@
       "bubble-level",
       "compass",
       "decibel-meter"
+    ]
+  },
+  {
+    "slug": "controller-test",
+    "title": "Controller Test",
+    "summary": "Test a game controller in your browser: every button and trigger live, stick drift at rest, dead zone, circularity and vibration, with up to four controllers at once. The result comes in plain words, with a report to copy.",
+    "category": "Utility",
+    "group": "Everyday",
+    "starter": false,
+    "added": "2026-12-25",
+    "related": [
+      "mic-test",
+      "ringbreak",
+      "phosphor"
+    ]
+  },
+  {
+    "slug": "mic-test",
+    "title": "Mic Test",
+    "summary": "Check that your microphone works: see your level live, record five seconds and play them back, and compare how a call hears you. The result comes in plain words, with a report to copy. Recordings stay in the tab and aren't uploaded.",
+    "category": "Utility",
+    "group": "Everyday",
+    "starter": false,
+    "added": "2026-12-25",
+    "related": [
+      "decibel-meter",
+      "controller-test",
+      "step-counter"
     ]
   },
   {

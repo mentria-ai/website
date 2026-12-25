@@ -1,0 +1,149 @@
+<div class="dt-panel dt-panel--stop" data-on="unsupported" hidden>
+  <h2>{{ "tool.controller-test.unsupported_title" | t }}</h2>
+  <p>{{ "tool.controller-test.unsupported_body" | t }}</p>
+</div>
+
+<div class="ct" data-on="start live lost same">
+  <div class="ct-tabs" id="ct-tabs" role="group" aria-label="{{ 'tool.controller-test.pick' | t }}" hidden></div>
+
+  <div class="ct-say">
+    <div class="ct-ask" data-on="start">
+      <h2>{{ "tool.controller-test.start_title" | t }}</h2>
+      <p>{{ "tool.controller-test.start_body" | t }}</p>
+    </div>
+    <div class="ct-ask" id="ct-same" data-on="same" role="status" hidden>
+      <h2>{{ "tool.controller-test.same_title" | t }}</h2>
+      <p>{{ "tool.controller-test.same_body" | t }}</p>
+      <div class="dt-acts"><button type="button" class="dt-btn dt-btn--main" id="ct-goon">{{ "tool.controller-test.same_go" | t }}</button><button type="button" class="dt-btn dt-btn--quiet" id="ct-fresh">{{ "tool.device-test.again" | t }}</button></div>
+    </div>
+    <p class="ct-do" id="ct-do" data-on="live lost" hidden></p>
+    <span class="ct-count" id="ct-count" aria-hidden="true" hidden></span>
+  </div>
+
+  <div id="ct-known">
+    <svg class="ct-pad" id="ct-pad" viewBox="0 0 360 216" role="img" aria-label="{{ 'tool.controller-test.pad_label' | t }}">
+      <defs><clipPath id="ct-lt"><rect x="58" y="4" width="66" height="26" rx="8"/></clipPath><clipPath id="ct-rt"><rect x="236" y="4" width="66" height="26" rx="8"/></clipPath></defs>
+      <path class="ct-body" d="M96 54H264C304 54 324 80 335 124C344 160 349 200 325 209C301 218 288 186 268 171C261 166 253 164 244 164H116C107 164 99 166 92 171C72 186 59 218 35 209C11 200 16 160 25 124C36 80 56 54 96 54Z"/>
+      <g class="ct-b" data-b="6"><rect x="58" y="4" width="66" height="26" rx="8"/><g clip-path="url(#ct-lt)"><rect class="ct-fill" x="58" y="4" width="66" height="26"/></g><text x="91" y="21.5" data-v="6">0%</text></g>
+      <g class="ct-b" data-b="7"><rect x="236" y="4" width="66" height="26" rx="8"/><g clip-path="url(#ct-rt)"><rect class="ct-fill" x="236" y="4" width="66" height="26"/></g><text x="269" y="21.5" data-v="7">0%</text></g>
+      <g class="ct-b" data-b="4"><rect x="52" y="35" width="78" height="13" rx="6.5"/></g>
+      <g class="ct-b" data-b="5"><rect x="230" y="35" width="78" height="13" rx="6.5"/></g>
+      <g class="ct-b" data-b="12"><path d="M89 78.5a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3V90l-7 7-7-7Z"/></g>
+      <g class="ct-b" data-b="13"><path d="M89 125.5a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V114l-7-7-7 7Z"/></g>
+      <g class="ct-b" data-b="14"><path d="M72.5 95a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3H84l7-7-7-7Z"/></g>
+      <g class="ct-b" data-b="15"><path d="M119.5 95a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H108l-7-7 7-7Z"/></g>
+      <g class="ct-b" data-b="3"><circle cx="264" cy="82" r="10"/></g>
+      <g class="ct-b" data-b="1"><circle cx="284" cy="102" r="10"/></g>
+      <g class="ct-b" data-b="2"><circle cx="244" cy="102" r="10"/></g>
+      <g class="ct-b" data-b="0"><circle cx="264" cy="122" r="10"/></g>
+      <g class="ct-b" data-b="8"><rect x="148" y="72" width="18" height="9" rx="4.5"/></g>
+      <g class="ct-b" data-b="9"><rect x="194" y="72" width="18" height="9" rx="4.5"/></g>
+      <g class="ct-b" data-b="16"><circle cx="180" cy="98" r="8.5"/></g>
+      <g class="ct-stick" data-s="left"><circle class="ct-well" cx="143" cy="138" r="21"/><g class="ct-b" data-b="10"><circle cx="143" cy="138" r="13.5"/></g></g>
+      <g class="ct-stick" data-s="right"><circle class="ct-well" cx="217" cy="138" r="21"/><g class="ct-b" data-b="11"><circle cx="217" cy="138" r="13.5"/></g></g>
+    </svg>
+    <div class="ct-sticks">
+      {%- for side in ["left", "right"] %}
+      <section class="ct-one" data-stick="{{ side }}" aria-labelledby="ct-h-{{ side }}">
+        <canvas class="ct-plot" aria-hidden="true"></canvas>
+        <div class="ct-read">
+          <h2 id="ct-h-{{ side }}">{{ ("tool.controller-test.stick_" + side) | t }}</h2>
+          <p class="ct-xy" aria-hidden="true"><span data-x>0.00</span><span data-y>0.00</span></p>
+          <dl>
+            <div><dt>{{ "tool.controller-test.at_rest" | t }}</dt><dd data-rest>–</dd></div>
+            <div><dt>{{ "tool.controller-test.circularity" | t }}</dt><dd data-error>–</dd></div>
+          </dl>
+        </div>
+      </section>
+      {%- endfor %}
+    </div>
+  </div>
+
+  <div id="ct-unknown" hidden>
+    <p class="ct-note">{{ "tool.controller-test.unknown" | t }}</p>
+    <div class="ct-keys" id="ct-keys" aria-hidden="true"></div>
+    <div class="ct-axes" id="ct-axes" role="group" aria-label="{{ 'tool.controller-test.axes' | t }}"></div>
+  </div>
+
+  <ul class="dt-sr" id="ct-list" aria-label="{{ 'tool.controller-test.list_label' | t }}"></ul>
+  <p class="dt-sr" id="ct-last" aria-live="polite"></p>
+</div>
+
+<style>
+.ct { display: grid; gap: var(--space-3); }
+.ct-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.ct-tab { position: relative; min-height: 40px; padding: 0 0.95rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-pill); background: transparent; color: var(--term-muted); font-family: var(--font-mono); font-size: var(--text-xs); cursor: pointer; transition: border-color 140ms linear, color 140ms linear; }
+.ct-tab[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.ct-tab.is-busy { color: var(--term-fg); border-color: var(--term-muted); }
+.ct-tab.is-lost { opacity: 0.6; }
+.ct-say { display: flex; align-items: center; justify-content: center; gap: 0.8rem; min-height: 46px; text-align: center; }
+.ct-ask h2 { margin: 0 0 0.3rem; font-size: 1.1rem; color: var(--term-fg-strong); }
+.ct-ask .dt-acts { justify-content: center; margin-top: var(--space-3); }
+.dt[data-state="same"] #ct-known, .dt[data-state="same"] #ct-unknown { display: none; }
+.ct-ask p { margin: 0 auto; max-width: 46ch; font-family: var(--font-body); font-size: 0.92rem; line-height: 1.55; color: var(--term-muted); text-wrap: pretty; }
+.ct-do { margin: 0; font-size: 0.95rem; line-height: 1.4; color: var(--term-fg-strong); text-wrap: balance; }
+.dt[data-state="lost"] .ct-do { color: var(--syn-amber); }
+.ct-count { flex: none; min-width: 2ch; font-size: 1.5rem; font-weight: 600; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+.ct-pad { display: block; width: 100%; max-width: 500px; margin: 0 auto; }
+.ct-body { fill: rgba(255, 255, 255, 0.015); stroke: rgba(255, 255, 255, 0.26); stroke-width: 1.4; }
+.ct-well { fill: none; stroke: rgba(255, 255, 255, 0.16); stroke-width: 1.2; }
+.ct-b > rect, .ct-b > circle, .ct-b > path { fill: rgba(255, 255, 255, 0.03); stroke: rgba(255, 255, 255, 0.4); stroke-width: 1.3; stroke-linejoin: round; transition: fill 60ms linear, stroke 60ms linear; }
+.ct-b.is-seen > rect, .ct-b.is-seen > circle, .ct-b.is-seen > path { fill: rgba(110, 243, 197, 0.13); stroke: var(--accent); }
+.ct-b.is-down > rect, .ct-b.is-down > circle, .ct-b.is-down > path { fill: var(--accent); stroke: var(--accent); }
+.ct-b[data-b="6"].is-down > rect, .ct-b[data-b="7"].is-down > rect { fill: rgba(110, 243, 197, 0.13); }
+.ct-b.is-absent, .ct-stick.is-absent { display: none; }
+.ct-b.is-stuck > rect, .ct-b.is-stuck > circle, .ct-b.is-stuck > path { fill: var(--syn-pink); stroke: var(--syn-pink); }
+.ct-fill { fill: var(--accent); fill-opacity: 0.55; transform-box: fill-box; transform-origin: bottom; transform: scaleY(0); }
+.ct-pad text { fill: var(--term-fg-strong); font-family: var(--font-mono); font-size: 11px; text-anchor: middle; font-variant-numeric: tabular-nums; }
+.dt[data-state="start"] .ct-pad { opacity: 0.55; }
+.dt[data-state="start"] .ct-sticks { display: none; }
+.dt[data-state="lost"] #ct-known, .dt[data-state="lost"] #ct-unknown { opacity: 0.85; }
+
+.ct-sticks { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-top: var(--space-3); }
+.ct-one { display: grid; grid-template-columns: minmax(0, 132px) minmax(0, 1fr); align-items: center; gap: 0.8rem; min-width: 0; padding: 0.7rem; border: 1px solid var(--term-border); border-radius: var(--radius-lg); }
+.ct-one.is-absent { display: none; }
+.ct-plot { display: block; width: 100%; aspect-ratio: 1; }
+.ct-read h2 { margin: 0; font-size: var(--text-sm); color: var(--term-fg-strong); }
+.ct-xy { display: flex; gap: 0.8rem; margin: 0.15rem 0 0.45rem; font-size: var(--text-xs); color: var(--term-muted); font-variant-numeric: tabular-nums; }
+.ct-xy span { min-width: 5ch; }
+.ct-read dl { display: grid; gap: 0.25rem; margin: 0; font-size: var(--text-xs); line-height: 1.35; }
+.ct-read dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.6rem; }
+.ct-read dt { color: var(--term-muted); }
+.ct-read dd { margin: 0; color: var(--term-fg-strong); font-variant-numeric: tabular-nums; }
+
+.ct-note { margin: 0; font-family: var(--font-body); font-size: 0.88rem; line-height: 1.55; color: var(--term-muted); text-wrap: pretty; }
+.ct-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 0.4rem; margin: var(--space-3) 0; }
+.ct-key { display: grid; place-items: center; height: 44px; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: var(--radius-md); color: var(--term-muted); font-size: var(--text-sm); transition: background-color 60ms linear, border-color 60ms linear, color 60ms linear; }
+.ct-key.is-seen { border-color: var(--accent); background: rgba(110, 243, 197, 0.13); color: var(--term-fg); }
+.ct-key.is-down { background: var(--accent); color: #06231a; }
+.ct-key.is-stuck { border-color: var(--syn-pink); background: var(--syn-pink); color: #2a0718; }
+.ct-axes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.5rem 1.4rem; }
+.ct-axis { display: grid; grid-template-columns: 4.6rem 1fr 3.6rem; align-items: center; gap: 0.6rem; font-size: var(--text-xs); color: var(--term-muted); font-variant-numeric: tabular-nums; }
+.ct-axis i { position: relative; height: 10px; border: 1px solid var(--term-border-strong); border-radius: 5px; overflow: hidden; }
+.ct-axis i::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(255, 255, 255, 0.3); }
+.ct-axis b { position: absolute; left: 50%; top: 0; bottom: 0; width: 50%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+.ct-axis span:last-child { color: var(--term-fg); text-align: right; }
+
+.ct-more { display: grid; gap: var(--space-3); justify-items: center; margin-top: var(--space-1); }
+.ct-gone { display: grid; justify-items: center; gap: var(--space-2); width: 100%; text-align: center; }
+.ct-vib { display: grid; gap: var(--space-2); justify-items: center; width: 100%; padding-top: var(--space-3); border-top: 1px solid var(--term-border); }
+.ct-vib h2 { margin: 0; font-size: var(--text-sm); color: var(--term-fg-strong); }
+.ct-vib .dt-acts { justify-content: center; }
+.ct-felt { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem; margin: 0; font-size: var(--text-sm); color: var(--term-fg); }
+.ct-vib .ct-note { text-align: center; }
+
+@media (max-width: 640px) {
+  .ct { gap: 0.4rem; }
+  .ct-say { min-height: 44px; }
+  .ct-do { font-size: 0.88rem; }
+  .ct-pad { max-width: min(100%, 290px); }
+  .ct-sticks { gap: 0.5rem; margin-top: 0.4rem; }
+  .ct-one { display: block; padding: 0.4rem 0.6rem 0.5rem; }
+  .ct-plot { width: 78px; margin: 0 auto; }
+  .ct-read { display: grid; }
+  .ct-read h2 { margin-bottom: 0.15rem; font-size: var(--text-xs); text-align: center; }
+  .ct-xy { display: none; }
+  .ct-read dl { gap: 0.05rem; font-size: 0.7rem; }
+}
+</style>

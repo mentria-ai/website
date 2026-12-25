@@ -287,7 +287,7 @@
   function upward(g, all) {
     if (g.kind === 'spider') return null;
     let best = null;
-    for (const from of [...g.cols, ...g.cells, ...(g.piles.waste ? ['waste'] : [])]) {
+    for (const from of [...g.cols, ...g.cells, ...(g.piles.waste && (all || g.option === 1) ? ['waste'] : [])]) {
       const p = g.piles[from];
       if (!p.length) continue;
       const c = last(p);

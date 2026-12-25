@@ -3190,7 +3190,7 @@
       "call": "As a call hears you",
       "call_hint": "Turns on the browser's noise and echo processing, as most calls do.",
       "stop": "Stop",
-      "listen": "Listen again",
+      "listen": "Test the microphone again",
       "takes": "Your recordings",
       "help_title": "How to test",
       "help_1": "Speak at your normal volume for a few seconds and watch the bar.",

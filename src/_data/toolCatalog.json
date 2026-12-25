@@ -238,11 +238,13 @@
     "was": ["breakout", "pong"]
   },
   {
-    "slug": "flappy",
-    "title": "Flappy",
-    "summary": "Paper plane flapping through stacks of command prompts. Tap, click, or SPACE. Plays offline.",
+    "slug": "windthread",
+    "title": "Windthread",
+    "summary": "Kite fights over the rooftops on one button, with real wind, line and cutting technique. Pick your roof, pull or let it run, and cut the rival's line. Eight lessons, ten kites, touch, mouse, keyboard and controller. Plays offline.",
     "category": "Game",
-    "group": "Games"
+    "group": "Games",
+    "added": "2026-12-25",
+    "was": ["flappy"]
   },
   {
     "slug": "minesweeper",
@@ -297,6 +299,34 @@
       "reversi",
       "checkers",
       "chess",
+      "ludo"
+    ]
+  },
+  {
+    "slug": "backgammon",
+    "title": "Backgammon",
+    "summary": "Race fifteen checkers home against the computer at three levels, or share one device. Dice that really tumble, matches with gammons, a doubling cube, hints, undo and a saved game. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "related": [
+      "dominoes",
+      "checkers",
+      "ludo",
+      "chess"
+    ]
+  },
+  {
+    "slug": "dominoes",
+    "title": "Dominoes",
+    "summary": "Draw or Block dominoes for two to four players, against the computer at three levels or by passing one device around. Hints, undo, scores by round and a saved game. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "related": [
+      "backgammon",
+      "mahjong",
+      "solitaire",
       "ludo"
     ]
   },

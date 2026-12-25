@@ -17,12 +17,19 @@ vec4 ribbon(vec3 p, vec3 side, vec3 n, float h, float least, out float cover) {
   if (len < 1e-5) return e;
   vec2 q = vec2(-along.y, along.x) / len;
   if (q.y < 0.0) q = -q;
-  float d = dot(off, q), half0 = abs(d), dir = d < 0.0 ? -1.0 : 1.0, extra = least - half0 * 2.0;
-  if (extra <= 0.0) return e;
+  float d = dot(off, q), half0 = abs(d);
+  if (half0 * 2.0 >= least) return e;
   cover = half0 * 2.0 / least;
-  float up = step(0.5, n.y) * min(1.0, q.y * 4.0);
-  vec2 at = c.xy / c.w + (off + q * dir * extra * (0.5 + 0.5 * dir * up)) / hv;
-  return vec4(at * c.w, e.z / e.w * c.w, c.w);
+  float left = least * 0.5 - half0, dir = d < 0.0 ? -1.0 : 1.0, up = 0.0;
+  if (n.y > 0.5) up = min(1.0, q.y * 4.0);
+  else {
+    float grow = min(least * 0.5 / max(half0, 1e-6), 0.004 * c.w / h);
+    e = m * vec4(p + side * h * max(grow, 1.0), 1.0);
+    left = least * 0.5 - half0 * max(grow, 1.0);
+    if (left < 0.02 || e.w < 0.2) return e;
+  }
+  vec2 at = e.xy / e.w + q * dir * left * (1.0 + dir * up) / hv;
+  return vec4(at * e.w, e.z, e.w);
 }
 `;
 

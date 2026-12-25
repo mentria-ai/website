@@ -5,10 +5,10 @@
 
   const now = (m) => m.states[m.states.length - 1];
 
-  function create(id, { options, first = 0 } = {}) {
+  function create(id, { options, first = 0, v = Rules[id].v } = {}) {
     const rules = Rules[id];
     const clean = rules.options(options);
-    return { id, options: clean, first, log: [], states: [rules.start({ v: rules.v, options: clean, seats: 2, first })] };
+    return { id, v, options: clean, first, log: [], states: [rules.start({ v, options: clean, seats: 2, first })] };
   }
 
   function add(m, text) {
@@ -41,7 +41,7 @@
     return out;
   }
 
-  const encode = (m, extra) => ({ v: 1, rules: Rules[m.id].v, options: m.options, first: m.first, log: m.log.slice(), ...extra });
+  const encode = (m, extra) => ({ v: 1, rules: m.v, options: m.options, first: m.first, log: m.log.slice(), ...extra });
 
   function decode(id, raw) {
     if (!raw || typeof raw !== 'object' || raw.v !== 1) return null;
@@ -50,7 +50,7 @@
     if ((raw.first !== 0 && raw.first !== 1) || !Array.isArray(raw.log) || raw.log.length > LONGEST) return null;
     const options = rules.options(raw.options);
     if (!options) return null;
-    const match = create(id, { options, first: raw.first });
+    const match = create(id, { options, first: raw.first, v: raw.rules });
     for (const text of raw.log) if (!add(match, text)) return null;
     const end = raw.end;
     const resigned = !!end && end.reason === 'resigned' && (end.won === 1 || end.won === -1) && match.log.length > 0 && !now(match).end;

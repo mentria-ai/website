@@ -232,7 +232,7 @@ export async function composePages({ open, lib, sources, entries }) {
     list.sort((x, y) => x.i - y.i);
     return { document: s === main ? null : sources[s].bytes, includePages: list.map((x) => x.i), pageIndices: list.map((x) => x.at) };
   });
-  const details = await sources[0].doc.getMetadata();
+  const details = await sources[main].doc.getMetadata();
   let fields = 0;
   for (const [s, list] of used) fields += await countFields(sources[s].doc, new Set(list.map((x) => x.i)));
   const raw = await sources[main].doc.extractPages(infos);

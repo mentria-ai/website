@@ -293,6 +293,7 @@
     press(all('[data-human]', app), (b) => +b.dataset.human === S.human);
     press(all('[data-rules]', app), (b) => b.dataset.rules === S.rules);
     press(all('[data-tab]', $('sheet')), (b) => b.dataset.tab === app.dataset.tab);
+    all('[data-rules-help]').forEach((el) => { el.hidden = el.dataset.rulesHelp !== S.rules; });
     all('[data-switch]', app).forEach((b) => b.setAttribute('aria-checked', S[b.dataset.switch]));
     $('levels').hidden = S.mode !== 'computer';
     all('[data-for="computer"]', app).forEach((el) => { el.hidden = S.mode !== 'computer'; });

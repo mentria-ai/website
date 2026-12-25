@@ -24,11 +24,24 @@
     <p class="game-help-title">{{ "tool.classics.help_title" | t }}</p>
     <button type="button" class="game-help-x" id="btn-help-close" popovertarget="cl-help" popovertargetaction="hide" aria-label="{{ 'common.close' | t }}">{% include "icon-x.njk" %}</button>
   </div>
+  {%- if word == "checkers" %}
+  <ul class="cl-help__rules" data-rules-help="classic">
+    {%- for n in ["1", "2", "3", "4", "5"] %}
+    <li>{{ ("tool.classics.help_checkers_" + n) | t }}</li>
+    {%- endfor %}
+  </ul>
+  <ul class="cl-help__rules" data-rules-help="international" hidden>
+    {%- for n in ["1", "2", "3", "4", "5"] %}
+    <li>{{ ("tool.classics.help_intl_" + n) | t }}</li>
+    {%- endfor %}
+  </ul>
+  {%- else %}
   <ul class="cl-help__rules">
     {%- for n in (["1", "2", "3"] if word == "four" else ["1", "2", "3", "4", "5"]) %}
     <li>{{ ("tool.classics.help_" + word + "_" + n) | t }}</li>
     {%- endfor %}
   </ul>
+  {%- endif %}
   <div class="cl-help__methods">
     <section class="cl-help__method" data-method="pointer">
       <h2 class="cl-help__h">
@@ -203,6 +216,7 @@
   .cl-help__bar { display: flex; align-items: center; gap: 10px; margin-bottom: 0.7rem; }
   .cl-help__bar .game-help-title { margin: 0; flex: 1; letter-spacing: 0; text-transform: none; font-size: 0.9rem; color: var(--term-fg-strong); }
   .cl-help__rules { display: grid; gap: 0.35rem; margin: 0 0 1rem; padding-left: 1.1rem; font-size: 0.8rem; line-height: 1.5; color: var(--term-fg); }
+  .cl-help__rules[hidden] { display: none; }
   .cl-help__methods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: start; }
   .cl-help__method { border: 1px solid var(--term-divider); border-radius: 8px; padding: 10px 12px; }
   .cl-help__method.is-active { border-color: var(--cyan-30); background: var(--cyan-8); }

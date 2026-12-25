@@ -28,6 +28,7 @@
   root.CounterSurvey = survey;
   if (busy) {
     root.onmessage = (e) => {
+      root.postMessage({ id: e.data.id, started: true });
       const made = survey(e.data.text, e.data.ask);
       const p = made.paper;
       root.postMessage({ id: e.data.id, made }, [p.starts, p.ends, p.hangs, p.from, p.heads, p.tails].map((a) => a.buffer));

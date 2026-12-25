@@ -44,11 +44,12 @@
   let worker = null;
   let turn = 0;
   let waiting = 0;
+  let running = false;
+  let again = false;
   let soon = 0;
   let pause = 0;
 
   function done(made, source) {
-    clearTimeout(waiting);
     app.made = made;
     app.of = source;
     app.stale = false;
@@ -63,11 +64,21 @@
         const own = document.querySelector('script[src*="/counter-app.js"]');
         const v = own ? new URL(own.src).search : '';
         worker = new Worker('/assets/js/counter-worker.js' + v);
-        worker.onmessage = (e) => { if (e.data.id === turn && app.asked === text.value) done(e.data.made, app.asked); };
+        worker.onmessage = (e) => {
+          clearTimeout(waiting);
+          if (e.data.started) return;
+          running = false;
+          if (again) {
+            again = false;
+            if (app.stale && text.value.length > HERE) away();
+          } else if (e.data.id === turn && app.asked === text.value) done(e.data.made, app.asked);
+        };
         worker.onerror = (e) => { e.preventDefault(); giveUp(); };
       } catch (_) { worker = false; }
     }
     if (!worker) { here(); return; }
+    if (running) { again = true; return; }
+    running = true;
     app.asked = source;
     clearTimeout(waiting);
     waiting = setTimeout(giveUp, PATIENCE);
@@ -77,6 +88,8 @@
     clearTimeout(waiting);
     if (worker) worker.terminate();
     worker = false;
+    running = false;
+    again = false;
     turn++;
     if (app.stale) here();
   }
@@ -84,7 +97,6 @@
     cancelAnimationFrame(soon);
     clearTimeout(pause);
     turn++;
-    clearTimeout(waiting);
     app.stale = true;
     const size = text.value.length;
     if (size <= NOW && !document.hidden) soon = requestAnimationFrame(here);

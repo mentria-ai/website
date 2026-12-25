@@ -2,7 +2,7 @@
 {
   "id": "forge",
   "name": "Forge",
-  "version": "0.9.6",
+  "version": "0.9.7",
   "icon": "⚒️",
   "author": "Mentria",
   "description": "Describe a small app; the model on this phone writes it, checks it, repairs it and installs it.",
@@ -490,21 +490,31 @@
 
   var installing = false;
   async function installCurrent() {
-    if (!current || installing) return;
+    if (!current || installing) return null;
+    var made = current;
     installing = true; $('install').disabled = true;
     try {
       if (!window.MentriaStore && window.parent && window.parent !== window) { try { window.MentriaStore = window.parent.MentriaStore; } catch (_) {} }
+      if (!window.mentriaConfirm && window.parent && window.parent !== window) { try { window.mentriaConfirm = window.parent.mentriaConfirm; } catch (_) {} }
       var X = await import('/assets/js/mentria-extensions.js');
-      var info = X.inspect(current.html);
+      var ui = await import('/assets/js/mentria-ext-install-ui.js');
+      var info = X.inspect(made.html);
       var replaced = info.existing ? info.existing.manifest.name : null;
-      var entry = X.install(current.html, info.manifest);
-      if (entry && entry.enabled === false && X.setEnabled) { try { X.setEnabled(current.id, true); } catch (_) {} }
+      var entry = await ui.confirmInstall(made.html);
+      if (!entry) {
+        setStatus('<b>' + esc(made.manifest.icon + ' ' + made.manifest.name) + '</b> was not installed');
+        $('install').disabled = false;
+        return null;
+      }
+      if (entry.enabled === false && X.setEnabled) { try { X.setEnabled(made.id, true); } catch (_) {} }
       $('open').disabled = false;
-      notify(current.manifest.name + ' installed');
-      setStatus('<b>' + esc(current.manifest.icon + ' ' + current.manifest.name) + '</b> installed · it is in your tools now' + (replaced ? ' (replaced the earlier ' + esc(replaced) + ')' : ''));
+      notify(made.manifest.name + ' installed');
+      setStatus('<b>' + esc(made.manifest.icon + ' ' + made.manifest.name) + '</b> installed · it is in your tools now' + (replaced ? ' (replaced the earlier ' + esc(replaced) + ')' : ''));
+      return made;
     } catch (e) {
       setStatus('install failed: ' + esc(e && e.message || e));
       $('install').disabled = false;
+      return null;
     } finally { installing = false; }
   }
   function openCurrent() {
@@ -637,7 +647,7 @@
       if (!built) throw new Error('the model could not produce a working app for that description');
       return { id: built.id, name: built.manifest.name, icon: built.manifest.icon, installed: false };
     }, { description: 'Make a small app on this device from a one-line description; returns its id, then call forge.install to install it.', parameters: { type: 'object', properties: { description: { type: 'string' } }, required: ['description'] }, ai: true });
-    bus.provide('forge.install', async function () { if (!current) throw new Error('nothing has been made yet'); await installCurrent(); return { id: current.id, name: current.manifest.name, installed: true }; }, { description: 'Install the app Forge just made.', parameters: { type: 'object', properties: {} }, ai: true });
+    bus.provide('forge.install', async function () { if (!current) throw new Error('nothing has been made yet'); var made = await installCurrent(); if (!made) throw new Error('the app was not installed'); return { id: made.id, name: made.manifest.name, installed: true }; }, { description: 'Install the app Forge just made, after the person agrees.', parameters: { type: 'object', properties: {} }, ai: true, timeoutMs: 120000 });
   }).catch(function () {});
 })();
 </script>

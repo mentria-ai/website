@@ -719,7 +719,7 @@ function runApp(MentriaEngine, Tiers) {
         if (!next) addGhost('unanswered', true);
       } else {
         const bodyEl = addMessage('assistant', '', null, t.model || savedTierLabel());
-        if (window.renderMarkdown) bodyEl.innerHTML = renderMarkdown(t.text) || '';
+        if (window.renderMarkdown) bodyEl.innerHTML = renderMarkdown(t.text, { lineBreaks: true }) || '';
         else bodyEl.textContent = t.text;
         const msg = { role: 'assistant', content: t.text };
         if (t.model) assistantModels.set(msg, t.model);
@@ -1084,12 +1084,14 @@ function runApp(MentriaEngine, Tiers) {
     }
     for (const r of sources) {
       const line = document.createElement('div');
-      const a = document.createElement('a');
-      a.href = r.url; a.target = '_blank'; a.rel = 'noopener nofollow';
-      let host = r.url;
-      try { host = new URL(r.url).hostname.replace(/^www\./, ''); } catch (_) {}
-      a.textContent = host + ' — ' + (r.title || r.url);
-      line.appendChild(a);
+      let site = null;
+      try { site = new URL(r.url); } catch (_) {}
+      if (site && /^https?:$/.test(site.protocol)) {
+        const a = document.createElement('a');
+        a.href = site.href; a.target = '_blank'; a.rel = 'noopener nofollow';
+        a.textContent = site.hostname.replace(/^www\./, '') + ' — ' + (r.title || r.url);
+        line.appendChild(a);
+      } else line.textContent = r.title || String(r.url);
       box.appendChild(line);
     }
     if (errored) {
@@ -2248,7 +2250,7 @@ function runApp(MentriaEngine, Tiers) {
       // window.renderMarkdown escapes html before applying markdown patterns,
       // so model-emitted <script> tags are inert. Falls back to textContent if
       // markdown.js failed to load.
-      if (window.renderMarkdown) bodyEl.innerHTML = renderMarkdown(display) || '<p>…</p>';
+      if (window.renderMarkdown) bodyEl.innerHTML = renderMarkdown(display, { lineBreaks: true }) || '<p>…</p>';
       else bodyEl.textContent = display || '…';
       if (stick) scrollToBottom();
     }
@@ -2276,7 +2278,7 @@ function runApp(MentriaEngine, Tiers) {
       if (mode === 'lost') {
         bodyEl.parentNode.classList.add('ac__msg--ghost', 'ac__msg--cut');
         if (display) {
-          if (window.renderMarkdown) bodyEl.innerHTML = renderMarkdown(display) || '';
+          if (window.renderMarkdown) bodyEl.innerHTML = renderMarkdown(display, { lineBreaks: true }) || '';
           else bodyEl.textContent = display;
           const note = document.createElement('div');
           note.className = 'ac__msg-note';
@@ -2308,7 +2310,7 @@ function runApp(MentriaEngine, Tiers) {
         return;
       }
       const escEmpty = COPY.emptyResponse.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-      if (window.renderMarkdown) bodyEl.innerHTML = renderMarkdown(display) || `<p>${escEmpty}</p>`;
+      if (window.renderMarkdown) bodyEl.innerHTML = renderMarkdown(display, { lineBreaks: true }) || `<p>${escEmpty}</p>`;
       else bodyEl.textContent = display || COPY.emptyResponse;
       const msg = pushAssistant(display, bodyEl);
       if (loopCut) {

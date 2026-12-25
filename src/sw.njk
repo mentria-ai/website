@@ -16,6 +16,7 @@ const PDF_CACHE = 'mentria-pdf-6.4.299';
 const PDF_LIBS = /^\/assets\/vendor\/(pdfjs-|pdf-lib-)/;
 const EXT_DATA_CACHE = 'mentria-ext-data';
 const EXT_FILES_CACHE = 'mentria-ext-files';
+const APPLY_NOW = null;
 const DECKS_LIMIT = 60;
 const ART_LIMIT = 200;
 const FEED_PAGE = /^\/(({{ localeAlt }})\/)?(feed\/|learn\/[^/]+\/)/;
@@ -147,6 +148,16 @@ const ASSETS = [
   '/assets/js/chess-pieces.js',
   '/assets/js/chess-fx.js',
   '/assets/js/chess-app.js',
+  '/tools/solitaire/',
+  '/tools/spider-solitaire/',
+  '/tools/freecell/',
+  '/assets/js/solitaire-deals.js',
+  '/assets/js/solitaire-model.js',
+  '/assets/js/solitaire-solver.js',
+  '/assets/js/solitaire-fx.js',
+  '/assets/js/solitaire-art.js',
+  '/assets/js/solitaire-view.js',
+  '/assets/js/solitaire-app.js',
   '/tools/search/',
   '/assets/js/search-rank.js',
   '/tools/step-counter/',
@@ -166,6 +177,12 @@ const ASSETS = [
   '/tools/unit-converter/',
   '/tools/phosphor/',
   '/tools/wingline/',
+  '/tools/mahjong/',
+  '/assets/js/mahjong-model.js',
+  '/assets/js/mahjong-fx.js',
+  '/assets/js/mahjong-art.js',
+  '/assets/js/mahjong-view.js',
+  '/assets/js/mahjong-app.js',
   '/assets/phosphor/game.js',
   '/assets/phosphor/renderer.js',
   '/assets/phosphor/renderer-classic.js',
@@ -394,8 +411,14 @@ self.addEventListener('install', event => {
     });
     if (missed) throw new Error('precache incomplete');
     await refreshDecks();
+    if (await appliesNow(previous[0]).catch(() => false)) self.skipWaiting();
   })());
 });
+
+async function appliesNow(running) {
+  if (!APPLY_NOW || !running || await running.match(APPLY_NOW)) return false;
+  return !!(await running.match('/assets/js/site-end.en.js', { ignoreSearch: true }));
+}
 
 async function eachLimit(list, limit, fn) {
   const out = new Array(list.length);
@@ -614,6 +637,7 @@ async function serveCommsMedia(event, url) {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
+    if (APPLY_NOW) await caches.open(CACHE_NAME).then((c) => c.put(APPLY_NOW, new Response(''))).catch(() => {});
     const updating = keys.some(k => k.startsWith('mentria-cache-') && k !== CACHE_NAME);
     const hadOldModels = keys.some(k => k.startsWith('mentria-models-') && k !== MODELS_MARKER);
     await carryDecks(keys);

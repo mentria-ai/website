@@ -39,7 +39,7 @@
   Ctx.prototype.md = function (v) {
     var s = this.tx(v);
     if (!s) return '';
-    return global.renderMarkdown ? global.renderMarkdown(s) : '<p>' + esc(s) + '</p>';
+    return global.renderMarkdown ? global.renderMarkdown(s, this.native ? { html: true } : { basicTags: true }) : '<p>' + esc(s) + '</p>';
   };
 
   function render(card, opts) {
@@ -48,9 +48,10 @@
     s.dataset.cardId = card.id;
     s.dataset.type = card.type;
     var interactive = !!P.INTERACTIVE[card.type];
-    if (card.image) {
+    var picture = card.image ? P.safeCover(card.image, P.MAX_BYTES) : null;
+    if (picture) {
       var img = el('img', 'deck__slide-img');
-      img.src = card.image;
+      img.src = picture;
       img.alt = card.caption ? plain(ctx.md(card.caption)) : ctx.tx(card.title || '');
       img.loading = 'lazy';
       img.decoding = 'async';
@@ -61,8 +62,8 @@
       });
       if (interactive || card.type === 'checkpoint') img.classList.add('pack-slide__bg');
       s.appendChild(img);
-      s.style.setProperty('--slide-bg', 'url("' + card.image + '")');
-    } else if (card.type !== 'image') {
+      s.style.setProperty('--slide-bg', 'url("' + picture + '")');
+    } else {
       var ph = el('div', 'deck__slide-img deck__slide-img--placeholder pack-slide__ph');
       if (global.MentriaBackdrop) {
         var uri = global.MentriaBackdrop.dataUri(ctx.pack.id + '/' + card.id, { dim: interactive || card.type === 'checkpoint' ? 0.55 : 1 });
@@ -201,19 +202,22 @@
   function renderImage(card, ctx, slide) {
     var t = ctx.t;
     var wrap = el('div', 'pack-image');
-    var img = slide.querySelector('.deck__slide-img');
+    var img = slide.querySelector('img.deck__slide-img');
+    function nameSpots() {
+      Array.prototype.forEach.call(wrap.querySelectorAll('.pack-hotspot'), function (b) {
+        b.textContent = b.getAttribute('aria-label');
+        b.style.color = '#fff';
+        b.style.font = '600 0.9rem/1.2 var(--font-body, sans-serif)';
+        b.style.padding = '4px';
+        b.style.overflowWrap = 'anywhere';
+      });
+    }
     if (img) {
       img.classList.remove('deck__slide-img');
       img.classList.add('pack-image__img');
       img.addEventListener('error', function () {
         img.classList.add('deck__slide-img');
-        Array.prototype.forEach.call(wrap.querySelectorAll('.pack-hotspot'), function (b) {
-          b.textContent = b.getAttribute('aria-label');
-          b.style.color = '#fff';
-          b.style.font = '600 0.9rem/1.2 var(--font-body, sans-serif)';
-          b.style.padding = '4px';
-          b.style.overflowWrap = 'anywhere';
-        });
+        nameSpots();
       });
       wrap.appendChild(img);
     }
@@ -256,6 +260,7 @@
       });
       wrap.appendChild(b);
     });
+    if (!img) nameSpots();
     wrap.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || tip.hidden) return;
       e.preventDefault();

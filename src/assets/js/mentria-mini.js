@@ -12,6 +12,8 @@
     stopAlarm: 'tool.countdown-timer.notif_stop_alarm',
     notifTitle: 'tool.countdown-timer.notif_finished_format',
     notifBody: 'tool.countdown-timer.notif_body_open',
+    dayOne: 'tool.countdown-timer.day_one',
+    dayOther: 'tool.countdown-timer.day_other',
     paused: 'common.mini.paused',
     steps: 'common.mini.steps',
     tapResume: 'common.mini.tap_resume',
@@ -25,6 +27,8 @@
   var POS_KEY = 'mini_pos';
   var MAX_AGE = 12 * 3600000;
   var RING_FRESH = 60000;
+  var AWAKE_MS = 600000;
+  var LONG_S = 99 * 3600;
   var RING_EVERY = 1200;
   var UNLOCK_EVENTS = ['pointerup', 'touchend', 'click', 'keydown'];
   var SENS = { low: 1.7, med: 1.1, high: 0.7 };
@@ -228,7 +232,7 @@
 
   function wakeWanted() {
     if (listening) return true;
-    return !!readAll().timer && timerLive();
+    return !!readAll().timer && timerSoon();
   }
   function holdWake() {
     if (wakeLock || wakePending || !navigator.wakeLock || document.visibilityState !== 'visible') return;
@@ -253,6 +257,16 @@
     var mm = (h ? String(m).padStart(2, '0') : String(m)) + ':' + String(s).padStart(2, '0');
     return h ? h + ':' + mm : mm;
   }
+  function fmtLeft(sec, e) {
+    var total = Math.max(0, Math.ceil(sec));
+    var days = e.target || total > LONG_S ? Math.floor(total / 86400) : 0;
+    if (!days) return fmtClock(total);
+    var lang = document.documentElement.lang || undefined;
+    var one = days === 1;
+    try { one = new Intl.PluralRules(lang).select(days) === 'one'; } catch (_) {}
+    var rest = total - days * 86400;
+    return copy(one ? 'dayOne' : 'dayOther', '{n} days').replace('{n}', days.toLocaleString(lang)) + ' ' + (rest < 3600 ? '0:' : '') + (rest < 600 ? '0' : '') + fmtClock(rest);
+  }
   function timerList() {
     var list = S ? S.get('tools', 'countdown_active') : null;
     return Array.isArray(list) ? list.filter(function (e) { return e && typeof e === 'object'; }) : [];
@@ -268,6 +282,10 @@
     var now = Date.now();
     return runEntries(timerList()).some(function (e) { return e.endAt > now; });
   }
+  function timerSoon() {
+    var now = Date.now();
+    return runEntries(timerList()).some(function (e) { return e.endAt > now && e.endAt - now <= AWAKE_MS; });
+  }
   function timerView() {
     var list = timerList();
     if (!list.length) return null;
@@ -281,10 +299,10 @@
     if (!shown) shown = running.filter(function (e) { return e.endAt > now; })[0] || running[running.length - 1] || null;
     if (shown) {
       var left = (shown.endAt - now) / 1000;
-      return { value: left > 0 ? fmtClock(left) : copy('timesUp', "Time's up"), label: timerLabel(shown), done: left <= 0 };
+      return { value: left > 0 ? fmtLeft(left, shown) : copy('timesUp', "Time's up"), label: timerLabel(shown), done: left <= 0 };
     }
     var paused = list.filter(function (e) { return e.mode === 'pause'; })[0];
-    if (paused) return { value: fmtClock(paused.remaining), label: timerLabel(paused) + ' · ' + copy('paused', 'Paused') };
+    if (paused) return { value: fmtLeft(paused.remaining, paused), label: timerLabel(paused) + ' · ' + copy('paused', 'Paused') };
     return null;
   }
   function dueAlarm(all) {
@@ -547,7 +565,7 @@
     }
     if (ses.hidden) removePill('timer');
     else fill(pills.timer || build('timer'), 'timer', view);
-    if (timerLive()) holdWake();
+    if (timerSoon()) holdWake();
     else if (!wakeWanted()) releaseWake();
     if (fresh) alarm(fresh);
   }

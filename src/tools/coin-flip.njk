@@ -28,11 +28,11 @@ localeReload: true
     <button class="cf__coin" id="cf-coin" type="button" aria-label="{{ 'tool.coin-flip.aria_flip' | t }}">
       <div class="cf__coin-inner" id="cf-coin-inner">
         <div class="cf__face cf__face--heads">
-          <span class="cf__face-letter">H</span>
+          <span class="cf__face-letter">{{ "tool.coin-flip.letter_heads" | t }}</span>
           <span class="cf__face-label">{{ "tool.coin-flip.face_heads" | t }}</span>
         </div>
         <div class="cf__face cf__face--tails">
-          <span class="cf__face-letter">T</span>
+          <span class="cf__face-letter">{{ "tool.coin-flip.letter_tails" | t }}</span>
           <span class="cf__face-label">{{ "tool.coin-flip.face_tails" | t }}</span>
         </div>
       </div>
@@ -135,6 +135,8 @@ localeReload: true
   }
 
   var COPY = {
+    headsLetter: {{ ("tool.coin-flip.letter_heads"     | t) | dump | safe }},
+    tailsLetter: {{ ("tool.coin-flip.letter_tails"     | t) | dump | safe }},
     headsLabel: {{ ("tool.coin-flip.result_heads"      | t) | dump | safe }},
     tailsLabel: {{ ("tool.coin-flip.result_tails"      | t) | dump | safe }},
     historyEmpty: {{ ("tool.coin-flip.history_empty"   | t) | dump | safe }},
@@ -152,7 +154,7 @@ localeReload: true
     for (var i = history.length - 1; i >= 0; i--) {
       var h = history[i];
       var cls = h === "Heads" ? "cf__history-pip--heads" : "cf__history-pip--tails";
-      var letter = h === "Heads" ? "H" : "T";
+      var letter = h === "Heads" ? COPY.headsLetter : COPY.tailsLetter;
       var titleText = h === "Heads" ? COPY.headsLabel : COPY.tailsLabel;
       html += '<span class="cf__history-pip ' + cls + '" title="' + titleText + '">' + letter + "</span>";
     }
@@ -394,6 +396,7 @@ localeReload: true
   margin-top: 0.2rem;
 }
 
+html[lang="ja"] .cf__face-label { display: none; }
 .cf__face--heads .cf__face-label {
   color: rgba(74, 222, 128, 0.6);
 }

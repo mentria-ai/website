@@ -1,0 +1,3 @@
+.cp { display: block; width: 100%; height: 100%; overflow: visible; }
+  .cp--w { --cp-stroke: #e9fdff; --cp-glow: var(--syn-cyan); --cp-fill: #12303a; --cp-light: var(--syn-cyan-soft); --cp-deep: #13606f; }
+  .cp--b { --cp-stroke: #f9a8d4; --cp-glow: var(--syn-pink); --cp-fill: #160a11; --cp-light: var(--syn-pink); --cp-deep: #7a2450; }

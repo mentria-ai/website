@@ -1,0 +1,43 @@
+.sd { --s: 40px; --digit-font: var(--font-mono); --digit-weight: 600; --digit-size: 0.6; --digit-glow: 0.2; --ink-given: #e6edf5; --ink-mine: var(--syn-cyan); --ink-hint: var(--accent); --ink-wrong: var(--syn-amber); --ink-lit: var(--accent); --ink-litgiven: #c4fbe8; --ink-flash: #dffbff; --ink-note: #92a1b4; --ink-hot: #ff9ccd; position: relative; flex: none; width: calc(var(--s) * 9); height: calc(var(--s) * 9); border-radius: calc(var(--s) * 0.16); background: #060708; transition: opacity 160ms var(--ease-in-out); }
+.is-busy .sd { opacity: 0.5; }
+.sd-grid { position: absolute; inset: 0; display: grid; grid-template: repeat(9, var(--s)) / repeat(9, var(--s)); }
+.sd-row { display: contents; }
+.sd-fx { --pad: 20px; position: absolute; left: calc(var(--pad) * -1); top: calc(var(--pad) * -1); z-index: 5; width: calc(100% + var(--pad) * 2); height: calc(100% + var(--pad) * 2); pointer-events: none; display: none; }
+.sd-lines { position: absolute; left: 0; top: 0; z-index: 1; overflow: visible; pointer-events: none; }
+.sd-lines path, .sd-lines rect { fill: none; }
+.sd-lines .hair { stroke: rgba(255, 255, 255, 0.09); }
+.sd-lines .bold { stroke: rgba(103, 232, 249, 0.46); }
+.sd-ring { position: absolute; left: 0; top: 0; z-index: 3; width: var(--s); height: var(--s); opacity: 0; pointer-events: none; }
+.sd-ring::before { content: ""; position: absolute; inset: 0.5px; border: 1.5px solid var(--syn-cyan-soft); border-radius: calc(var(--s) * 0.14); background: rgba(34, 211, 238, 0.12); box-shadow: 0 0 calc(var(--s) * 0.26) rgba(34, 211, 238, 0.42); }
+.sd-ring.is-bad::before { border-color: var(--syn-amber); background: rgba(251, 191, 36, 0.06); box-shadow: 0 0 calc(var(--s) * 0.3) rgba(251, 191, 36, 0.42); }
+
+.sd .c { position: relative; contain: layout style; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.sd .c:focus { outline: none; }
+.sd .c::before { content: ""; position: absolute; inset: 1.5px; border: 1px solid transparent; border-radius: calc(var(--s) * 0.13); }
+.sd .n { position: absolute; inset: 0; font-family: var(--digit-font); font-weight: var(--digit-weight); font-size: calc(var(--s) * var(--digit-size)); line-height: var(--s); text-align: center; }
+.sd .p { position: absolute; inset: 9%; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); place-items: center; }
+.sd .p i { font-family: var(--digit-font); font-style: normal; font-weight: 500; font-size: calc(var(--s) * 0.255); line-height: 1; color: var(--ink-note); opacity: 0; }
+.sd .p i.on { opacity: 1; }
+.sd .p i.hot { color: var(--ink-hot); font-weight: 700; }
+.sd .is-given > .n { color: var(--ink-given); }
+.sd .is-mine > .n { color: var(--ink-mine); }
+.sd .is-hint > .n { color: var(--ink-hint); }
+.sd .is-wrong > .n { color: var(--ink-wrong); }
+.sd .is-lit > .n { color: var(--ink-lit); }
+.sd .is-litgiven > .n { color: var(--ink-litgiven); }
+.sd .c:not(.is-given) > .n { text-shadow: 0 0 calc(var(--s) * 0.28) color-mix(in srgb, currentColor 55%, transparent); }
+.sd .is-peer { background: rgba(34, 211, 238, 0.055); }
+.sd .is-same::before { border-color: rgba(103, 232, 249, 0.4); background: rgba(34, 211, 238, 0.13); }
+.sd .is-clash::before { border-color: transparent; background: none; }
+.sd .is-clash::after { content: ""; position: absolute; inset: 1.5px; border: 1px solid rgba(251, 191, 36, 0.62); border-radius: calc(var(--s) * 0.13); background: rgba(251, 191, 36, 0.08); }
+.sd .is-wrong::before { border-color: rgba(251, 191, 36, 0.85); background: rgba(251, 191, 36, 0.13); box-shadow: 0 0 calc(var(--s) * 0.24) rgba(251, 191, 36, 0.28); }
+.sd .is-wrong.is-sel::before { border-color: transparent; box-shadow: none; }
+@media (hover: hover) {
+  .sk-app[data-over="0"] .sd .c:hover:not(.is-sel)::before { background: rgba(34, 211, 238, 0.1); }
+}
+.sk-app[data-over="1"] .sd .c { cursor: default; }
+.sk-app[data-over="1"] .sd .c:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: -2px; border-radius: calc(var(--s) * 0.13); }
+.sk-app[data-paused="1"] .sd :is(.n, .p, .sd-ring) { visibility: hidden; }
+.sk-app[data-paused="1"] .sd .c { background: none; }
+.sk-app[data-paused="1"] .sd-lines { opacity: 0.35; }
+.sk-app[data-paused="1"] .sd .c::before, .sk-app[data-paused="1"] .sd .c::after { opacity: 0; }

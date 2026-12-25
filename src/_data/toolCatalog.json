@@ -103,7 +103,7 @@
   {
     "slug": "password-generator",
     "title": "Password Generator",
-    "summary": "Password generator online with no app to install — strong random passwords from 8 to 128 characters with every chosen character set guaranteed and an optional no-look-alikes mode, or passphrases from the EFF short wordlist, with an honest entropy readout. Made on-device with the Web Crypto API; passwords are never stored or sent.",
+    "summary": "Password generator online with no app to install — strong random passwords from 8 to 128 characters with every chosen character set guaranteed and an optional no-look-alikes mode, or passphrases from the EFF short wordlist, with an honest entropy readout. Made on-device with the Web Crypto API; passwords aren't saved or uploaded.",
     "category": "Security",
     "group": "Everyday",
     "added": "2026-09-24"
@@ -210,12 +210,23 @@
     "added": "2026-10-29"
   },
   {
+    "slug": "daily",
+    "title": "Daily Puzzles",
+    "summary": "A Minesweeper board, a chess problem and a Sudoku every day, the same for everyone. Keep a streak and share the result without giving it away. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "url": "/daily/",
+    "added": "2026-12-25",
+    "related": ["minesweeper", "chess", "sudoku", "ludo"]
+  },
+  {
     "slug": "pivotfall",
     "was": ["tetris"],
     "title": "Pivotfall",
     "summary": "Falling-block puzzle in a square well that turns on its side every few lines, dropping the loose blocks to a new floor. Touch, keyboard, mouse and controller. Plays offline.",
     "category": "Game",
-    "group": "Games"
+    "group": "Games",
+    "added": "2026-12-25"
   },
   {
     "slug": "ringbreak",
@@ -385,7 +396,7 @@
   {
     "slug": "phosphor",
     "title": "PHOSPHOR",
-    "summary": "Combat time trials in the browser — sprint, slide, mantle and a full-auto carbine across five dusk-lit courses. Medals, ghost racing, offline play.",
+    "summary": "Combat time trials in the browser — sprint, slide, mantle and a full-auto carbine across five courses, each with its own light and weather. Medals, ghost racing, offline play.",
     "category": "Game",
     "group": "Games",
     "added": "2026-07-31"
@@ -467,7 +478,7 @@
   {
     "slug": "speedometer",
     "title": "GPS Speedometer",
-    "summary": "GPS speedometer online without an app — live speed in km/h, mph or knots on a big auto-ranging dial, plus trip distance, moving time, average and top speed. Reads your device GPS in the browser; the position never leaves the device.",
+    "summary": "GPS speedometer online without an app — live speed in km/h, mph or knots on a big auto-ranging dial, plus trip distance, moving time, average and top speed. Reads your device GPS in the browser; your position isn't uploaded.",
     "category": "Utility",
     "group": "Everyday",
     "added": "2026-07-28",
@@ -493,7 +504,7 @@
   {
     "slug": "gallery",
     "title": "Gallery",
-    "summary": "Photo gallery and image viewer that runs in your browser: open a folder or pick photos and videos, browse them by the month they were taken, zoom, play videos, run a slideshow and see camera details. A private local gallery that never uploads your files.",
+    "summary": "Photo gallery and image viewer that runs in your browser: open a folder or pick photos and videos, browse them by the month they were taken, zoom, play videos, run a slideshow and see camera details. A private local gallery: your files aren't uploaded.",
     "category": "Media",
     "group": "Everyday",
     "added": "2026-10-01"
@@ -501,7 +512,7 @@
   {
     "slug": "video-player",
     "title": "Video Player",
-    "summary": "Play videos from your phone or computer in the browser: open files or a whole folder, resume where you stopped, change speed from 0.25× to 3×, load .srt or .vtt subtitles, and use picture-in-picture. A free local video player that never uploads your files.",
+    "summary": "Play videos from your phone or computer in the browser: open files or a whole folder, resume where you stopped, change speed from 0.25× to 3×, load .srt or .vtt subtitles, and use picture-in-picture. A free local video player: your files aren't uploaded.",
     "category": "Media",
     "group": "Everyday",
     "added": "2026-10-01"
@@ -509,7 +520,7 @@
   {
     "slug": "music-player",
     "title": "Music Player",
-    "summary": "Music player for your own files in the browser: open songs or a folder, browse songs, albums and artists from their tags with cover art, then shuffle, repeat, queue and build playlists with M3U export. Lock-screen controls and a sleep timer included. A private local music player that never uploads your files.",
+    "summary": "Music player for your own files in the browser: open songs or a folder, browse songs, albums and artists from their tags with cover art, then shuffle, repeat, queue and build playlists with M3U export. Lock-screen controls and a sleep timer included. A private local music player: your files aren't uploaded.",
     "category": "Media",
     "group": "Everyday",
     "added": "2026-10-01"

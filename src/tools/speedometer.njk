@@ -205,10 +205,41 @@ relatedInFrame: true
     } catch (_) {}
   }
 
+  function regionKit() {
+    var MILES = ' US GB IM JE GG AS GU MP PR VI UM FK SH KY VG TC MS AI KN AG DM GD LC VC BS BZ LR ';
+    var ZONES = ['America/New_York', 'America/Detroit', 'America/Indiana', 'America/Indianapolis', 'America/Fort_Wayne', 'America/Kentucky', 'America/Louisville', 'America/Chicago', 'America/Menominee', 'America/North_Dakota', 'America/Denver', 'America/Boise', 'America/Phoenix', 'America/Los_Angeles', 'America/Anchorage', 'America/Juneau', 'America/Sitka', 'America/Metlakatla', 'America/Yakutat', 'America/Nome', 'America/Adak', 'Pacific/Honolulu', 'Pacific/Guam', 'Pacific/Saipan', 'Pacific/Pago_Pago', 'America/Puerto_Rico', 'America/St_Thomas', 'America/Tortola', 'America/Cayman', 'America/Grand_Turk', 'America/Montserrat', 'America/Anguilla', 'America/St_Kitts', 'America/Antigua', 'America/Dominica', 'America/Grenada', 'America/St_Lucia', 'America/St_Vincent', 'America/Nassau', 'America/Belize', 'Atlantic/Stanley', 'Atlantic/St_Helena', 'Africa/Monrovia', 'Europe/London', 'Europe/Belfast', 'Europe/Isle_of_Man', 'Europe/Jersey', 'Europe/Guernsey', 'US/', 'GB'];
+
+    function regionOf(tags) {
+      for (var i = 0; i < tags.length; i++) {
+        var parts = String(tags[i] || '').split('-');
+        for (var j = 1; j < parts.length; j++) {
+          if (parts[j].length === 2) return parts[j].toUpperCase();
+        }
+      }
+      return '';
+    }
+
+    function usesMiles(tags, zone) {
+      var region = regionOf(tags || []);
+      var there = ZONES.some(function (z) { return !!zone && zone.indexOf(z) === 0; });
+      if (!region) return there;
+      if (MILES.indexOf(' ' + region + ' ') < 0) return false;
+      return there || !zone || zone.indexOf('/') < 0;
+    }
+
+    function here() {
+      var zone = '';
+      try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
+      return usesMiles(navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language], zone);
+    }
+
+    return { usesMiles: usesMiles, regionOf: regionOf, here: here };
+  }
+
   function loadUnit() {
     var v = storeGet('speedometer_unit');
     if (v === 'kmh' || v === 'mph' || v === 'kn') return v;
-    return 'kmh';
+    return regionKit().here() ? 'mph' : 'kmh';
   }
 
   function safeNumber(v) {

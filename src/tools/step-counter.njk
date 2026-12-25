@@ -127,6 +127,13 @@ relatedInFrame: true
       <input class="m-input" type="number" id="sc-stride" min="40" max="120" step="1" inputmode="numeric">
     </div>
     <div class="m-field">
+      <label id="sc-units-label">{{ "tool.step-counter.units_label" | t }}</label>
+      <div class="m-seg" id="sc-units" role="group" aria-labelledby="sc-units-label">
+        <button type="button" data-value="km">{{ "tool.step-counter.units_km" | t }}</button>
+        <button type="button" data-value="mi">{{ "tool.step-counter.units_mi" | t }}</button>
+      </div>
+    </div>
+    <div class="m-field">
       <label>{{ "tool.step-counter.sensitivity_label" | t }}</label>
       <div class="m-seg" id="sc-sens">
         <button data-sens="low" data-value="low">{{ "tool.step-counter.sens_low" | t }}</button>
@@ -156,6 +163,37 @@ relatedInFrame: true
     streakDays:  {{ ("tool.step-counter.streak_days"  | t) | dump | safe }},
     estLabel:    {{ ("tool.step-counter.est_label"    | t) | dump | safe }}
   };
+
+  function regionKit() {
+    var MILES = ' US GB IM JE GG AS GU MP PR VI UM FK SH KY VG TC MS AI KN AG DM GD LC VC BS BZ LR ';
+    var ZONES = ['America/New_York', 'America/Detroit', 'America/Indiana', 'America/Indianapolis', 'America/Fort_Wayne', 'America/Kentucky', 'America/Louisville', 'America/Chicago', 'America/Menominee', 'America/North_Dakota', 'America/Denver', 'America/Boise', 'America/Phoenix', 'America/Los_Angeles', 'America/Anchorage', 'America/Juneau', 'America/Sitka', 'America/Metlakatla', 'America/Yakutat', 'America/Nome', 'America/Adak', 'Pacific/Honolulu', 'Pacific/Guam', 'Pacific/Saipan', 'Pacific/Pago_Pago', 'America/Puerto_Rico', 'America/St_Thomas', 'America/Tortola', 'America/Cayman', 'America/Grand_Turk', 'America/Montserrat', 'America/Anguilla', 'America/St_Kitts', 'America/Antigua', 'America/Dominica', 'America/Grenada', 'America/St_Lucia', 'America/St_Vincent', 'America/Nassau', 'America/Belize', 'Atlantic/Stanley', 'Atlantic/St_Helena', 'Africa/Monrovia', 'Europe/London', 'Europe/Belfast', 'Europe/Isle_of_Man', 'Europe/Jersey', 'Europe/Guernsey', 'US/', 'GB'];
+
+    function regionOf(tags) {
+      for (var i = 0; i < tags.length; i++) {
+        var parts = String(tags[i] || '').split('-');
+        for (var j = 1; j < parts.length; j++) {
+          if (parts[j].length === 2) return parts[j].toUpperCase();
+        }
+      }
+      return '';
+    }
+
+    function usesMiles(tags, zone) {
+      var region = regionOf(tags || []);
+      var there = ZONES.some(function (z) { return !!zone && zone.indexOf(z) === 0; });
+      if (!region) return there;
+      if (MILES.indexOf(' ' + region + ' ') < 0) return false;
+      return there || !zone || zone.indexOf('/') < 0;
+    }
+
+    function here() {
+      var zone = '';
+      try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
+      return usesMiles(navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language], zone);
+    }
+
+    return { usesMiles: usesMiles, regionOf: regionOf, here: here };
+  }
 
   const LS = 'mentria-step-counter';
   const RING_CIRC = 2 * Math.PI * 86;
@@ -224,6 +262,7 @@ relatedInFrame: true
     s.estHistory = s.estHistory || {};
     s.goal = s.goal || 10000;
     s.stride = s.stride || 75;
+    if (s.units !== 'km' && s.units !== 'mi') delete s.units;
     s.sensitivity = SENS[s.sensitivity] ? s.sensitivity : 'med';
     if (s.date && s.date !== todayKey()) {
       if (s.steps > 0) s.history[s.date] = s.steps;
@@ -299,8 +338,18 @@ relatedInFrame: true
     return n / (windowMs / 60000);
   }
 
+  const localUnits = regionKit().here() ? 'mi' : 'km';
+  function distanceUnits() {
+    return state.units || localUnits;
+  }
+
   function fmtDistance(steps) {
     const m = steps * (state.stride / 100);
+    if (distanceUnits() === 'mi') {
+      const mi = m / 1609.344;
+      if (mi < 0.1) return Math.round(m * 3.28084).toLocaleString(LANG) + ' ft';
+      return mi.toLocaleString(LANG, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' mi';
+    }
     if (m < 1000) return Math.round(m).toLocaleString(LANG) + ' m';
     return (m / 1000).toLocaleString(LANG, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' km';
   }
@@ -410,6 +459,7 @@ relatedInFrame: true
     goalInput.value = state.goal;
     strideInput.value = state.stride;
     sensSegCtl.set(state.sensitivity);
+    unitsSegCtl.set(distanceUnits());
   }
 
   function updateSession() {
@@ -594,6 +644,12 @@ relatedInFrame: true
     state.sensitivity = value;
     persist();
     renderSettings();
+  });
+  const unitsSegCtl = MentriaUI.segmented($('sc-units'), value => {
+    if (value !== 'km' && value !== 'mi') return;
+    state.units = value;
+    persist();
+    renderCount();
   });
   resetBtn.addEventListener('click', async () => {
     if (!(await mentriaConfirm(COPY.confirmReset, { danger: true }))) return;

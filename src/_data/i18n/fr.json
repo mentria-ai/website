@@ -930,7 +930,9 @@
       "result_heads": "Face",
       "result_tails": "Pile",
       "result_heads_wins": "Face gagne la série !",
-      "result_tails_wins": "Pile gagne la série !"
+      "result_tails_wins": "Pile gagne la série !",
+      "letter_heads": "F",
+      "letter_tails": "P"
     },
     "quick-notes": {
       "note_deleted": "« {name} » supprimée.",
@@ -1086,7 +1088,6 @@
       "presets_label": "Préréglages :",
       "err_pick_dt": "Choisissez une date et une heure.",
       "err_passed": "Cette heure est déjà passée.",
-      "err_max_99": "Le compte à rebours maximum est de 99 heures.",
       "err_set_time": "Définissez d'abord une heure !",
       "err_max_99_brief": "Max 99 heures !",
       "timer_default": "Minuteur {n}",
@@ -1113,7 +1114,12 @@
       "preset_1hr": "1 h",
       "preset_save_aria": "Enregistrer la durée actuelle comme préréglage",
       "preset_remove_aria": "Supprimer le préréglage {label}",
-      "preset_save_invalid": "Définissez d’abord une durée, puis enregistrez-la"
+      "preset_save_invalid": "Définissez d’abord une durée, puis enregistrez-la",
+      "day_one": "{n} jour",
+      "day_other": "{n} jours",
+      "ended_at": "Terminé à {time}",
+      "ended_on": "Terminé le {date} à {time}",
+      "long_note": "Le compte à rebours est enregistré ici. Pour entendre l'alarme, gardez cette page ouverte au moment de la fin."
     },
     "invoice": {
       "btn_new": "Nouvelle facture",
@@ -1616,7 +1622,10 @@
       "pocket_note": "Le mode poche garde l'écran allumé mais tout noir : les pas continuent d'être comptés dans la poche. Idéal sur écran OLED. Faites glisser le point en bas pour quitter.",
       "pocket_exit": "Glissez pour quitter",
       "est_label": "est.",
-      "est_explain": "Estimation d'après votre cadence de marche pendant que l'écran était verrouillé"
+      "est_explain": "Estimation d'après votre cadence de marche pendant que l'écran était verrouillé",
+      "units_label": "Distance en",
+      "units_km": "Kilomètres",
+      "units_mi": "Miles"
     },
     "qr-scanner": {
       "aria_video": "Aperçu de la caméra en direct",
@@ -2374,7 +2383,10 @@
       "unsupported_body": "Un niveau à bulle a besoin d'un capteur d'inclinaison, et cet appareil n'en a pas. Scannez le code avec votre téléphone pour y ouvrir le niveau.",
       "unsupported_qr": "Scannez pour ouvrir le niveau sur votre téléphone.",
       "insecure_title": "Connexion sécurisée requise",
-      "insecure_body": "Les capteurs de mouvement ne fonctionnent qu'en HTTPS. Ouvrez cet outil sur le site en ligne (https://mentria.ai)."
+      "insecure_body": "Les capteurs de mouvement ne fonctionnent qu'en HTTPS. Ouvrez cet outil sur le site en ligne (https://mentria.ai).",
+      "wait_title": "Pas encore de mesure d'inclinaison",
+      "wait_body": "Votre téléphone n'a pas envoyé de mesure d'inclinaison. Vérifiez que ce site peut utiliser les capteurs de mouvement, puis réessayez. Le niveau démarre seul dès qu'une mesure arrive.",
+      "btn_retry": "Réessayer"
     },
     "decibel-meter": {
       "start_title": "Mesurez le bruit autour de vous",
@@ -2417,7 +2429,8 @@
       "ref_100": "Concert live",
       "ref_110": "Tronçonneuse",
       "honesty_note": "Les micros de téléphone et d'ordinateur ne sont pas des instruments étalonnés. Les valeurs affichées ici sont des estimations : très utiles pour comparer une pièce, une machine ou un moment à un autre, mais sans valeur pour une mesure professionnelle, légale ou médicale.",
-      "privacy_note": "Le son est analysé en direct sur votre appareil et jeté image par image. Le son n'est ni enregistré, ni stocké, ni envoyé où que ce soit."
+      "privacy_note": "Le son est analysé en direct sur votre appareil et jeté image par image. Le son n'est ni enregistré, ni stocké, ni envoyé où que ce soit.",
+      "stopped_note": "Arrêté. Vos résultats restent ici jusqu'à la réinitialisation."
     },
     "compass": {
       "btn_start": "Démarrer la boussole",
@@ -2492,14 +2505,14 @@
     },
     "ruler": {
       "status_label": "Calibrage",
-      "state_uncalibrated": "Non calibrée — estimation à 96 DPI",
+      "state_uncalibrated": "Non calibrée : les tailles sont estimées",
       "state_calibrated": "Calibrée",
       "state_stale": "Le calibrage est peut-être obsolète",
       "stale_note": "La densité de pixels de votre écran a changé depuis le calibrage : sans doute un autre moniteur ou un changement de zoom. Recalibrez pour retrouver des graduations fiables.",
       "nerd_line": "{ppm} px/mm · ≈{dpi} DPI · {source} · densité {dpr}",
       "btn_calibrate": "Calibrer",
       "btn_clear": "Effacer le calibrage",
-      "confirm_clear": "Effacer le calibrage enregistré et revenir à l'estimation à 96 DPI ?",
+      "confirm_clear": "Effacer le calibrage enregistré et revenir à l'estimation automatique ?",
       "cleared": "Calibrage effacé",
       "applied": "Calibrage enregistré",
       "units_label": "Afficher d'abord",
@@ -2539,9 +2552,9 @@
       "measure_ab": "Mode A–B",
       "warn_uncalibrated": "Non calibrée : les tailles réelles seront fausses. Calibrez avec une carte bancaire.",
       "warn_action": "Calibrer maintenant",
-      "state_detected": "Détecté : écran {device} — taille réelle à environ 1 % près",
+      "state_detected": "Détecté : écran {device}",
       "state_diagonal": "Ajustée à la taille de votre écran",
-      "detected_hint": "Ajustée d'après les caractéristiques connues de votre écran. Calibrez avec une carte bancaire s'il vous faut l'exactitude.",
+      "detected_hint": "Réglée d'après la taille d'écran publiée pour ce modèle, sans mesure sur votre appareil. Pour en être sûr, vérifiez avec une carte bancaire.",
       "src_calibrated": "calibrée",
       "src_detected": "modèle reconnu",
       "src_diagonal": "taille d'écran",
@@ -2550,7 +2563,16 @@
       "mode_diagonal": "Taille de mon écran",
       "diagonal_intro": "Choisissez la diagonale de votre écran ou saisissez-la. C'est le chiffre de la fiche technique : 15,6 pouces, 27 pouces, etc.",
       "diagonal_label": "Diagonale (pouces)",
-      "diagonal_result": "≈{ppi} PPI · {ppm} px/mm"
+      "diagonal_result": "≈{ppi} PPI · {ppm} px/mm",
+      "btn_calibrate_card": "Calibrer avec une carte",
+      "card_lead": "Commencez avec une carte bancaire : ajustez le contour une fois et la règle passe à taille réelle, en cm, mm et pouces, sur cet écran.",
+      "state_zoomed": "Zoom actif : tailles faussées",
+      "zoom_pinch": "La page est agrandie, les tailles sont donc fausses. Rapprochez deux doigts pour revenir à 100 %.",
+      "zoom_menu": "Le zoom de la page est actif, les tailles sont donc fausses. Revenez à 100 % dans le menu du navigateur.",
+      "zoom_first": "Annulez d'abord le zoom, puis calibrez.",
+      "card_wide": "Si votre carte est plus large que l'écran, utilisez l'une de ces options.",
+      "card_sideways": "Tenez le téléphone à la verticale pour que la carte tienne, ou utilisez l'une de ces options.",
+      "move_first": "Ajustez le contour à votre carte, puis enregistrez."
     },
     "pivotfall": {
       "h1": "Pivotfall : le jeu de blocs qui tombent où le puits tourne",
@@ -3594,7 +3616,14 @@
       "err_pow": "Un nombre négatif élevé à une puissance fractionnaire ne donne pas un nombre réel.",
       "err_overflow": "Le résultat est trop grand pour être affiché.",
       "err_too_long": "L’expression est trop longue.",
-      "err_undefined": "Le résultat n’est pas défini."
+      "err_undefined": "Le résultat n’est pas défini.",
+      "key_asin": "Arc sinus",
+      "key_acos": "Arc cosinus",
+      "key_atan": "Arc tangente",
+      "key_log2": "Logarithme en base 2",
+      "key_fact": "Factorielle",
+      "err_asin": "asin et acos attendent un nombre entre −1 et 1.",
+      "err_fact": "La factorielle attend un entier positif ou nul."
     },
     "json-formatter": {
       "label_output": "Sortie",

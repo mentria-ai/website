@@ -930,7 +930,9 @@
       "result_heads": "Heads",
       "result_tails": "Tails",
       "result_heads_wins": "Heads wins the series!",
-      "result_tails_wins": "Tails wins the series!"
+      "result_tails_wins": "Tails wins the series!",
+      "letter_heads": "H",
+      "letter_tails": "T"
     },
     "quick-notes": {
       "note_deleted": "Deleted “{name}”.",
@@ -1086,7 +1088,6 @@
       "presets_label": "Presets:",
       "err_pick_dt": "Pick a date & time.",
       "err_passed": "This time has already passed.",
-      "err_max_99": "Maximum countdown is 99 hours.",
       "err_set_time": "Set a time first!",
       "err_max_99_brief": "Max 99 hours!",
       "timer_default": "Timer {n}",
@@ -1113,7 +1114,12 @@
       "preset_1hr": "1 hr",
       "preset_save_aria": "Save the current duration as a preset",
       "preset_remove_aria": "Remove preset {label}",
-      "preset_save_invalid": "Set a duration first, then save it"
+      "preset_save_invalid": "Set a duration first, then save it",
+      "day_one": "{n} day",
+      "day_other": "{n} days",
+      "ended_at": "Ended at {time}",
+      "ended_on": "Ended on {date} at {time}",
+      "long_note": "The countdown is saved here. To hear the alarm, have this page open when it ends."
     },
     "invoice": {
       "btn_new": "New invoice",
@@ -1616,7 +1622,10 @@
       "pocket_note": "Pocket mode keeps the screen on but pure black, so steps keep counting in your pocket. Best on OLED screens. Slide the dot at the bottom to exit.",
       "pocket_exit": "Slide to exit",
       "est_label": "est.",
-      "est_explain": "Estimated from your walking pace while the screen was locked"
+      "est_explain": "Estimated from your walking pace while the screen was locked",
+      "units_label": "Distance in",
+      "units_km": "Kilometres",
+      "units_mi": "Miles"
     },
     "qr-scanner": {
       "aria_video": "Live camera preview",
@@ -2374,7 +2383,10 @@
       "unsupported_body": "A spirit level needs a tilt sensor, and this device doesn't have one. Scan the code with your phone to open the level there.",
       "unsupported_qr": "Scan to open the level on your phone.",
       "insecure_title": "Secure connection needed",
-      "insecure_body": "Motion sensors only work over HTTPS. Open this tool on the live site (https://mentria.ai)."
+      "insecure_body": "Motion sensors only work over HTTPS. Open this tool on the live site (https://mentria.ai).",
+      "wait_title": "No tilt reading yet",
+      "wait_body": "Your phone hasn't sent a tilt reading. Check that this site is allowed to use motion sensors, then try again. The level starts by itself as soon as a reading arrives.",
+      "btn_retry": "Try again"
     },
     "decibel-meter": {
       "start_title": "Measure the sound around you",
@@ -2417,7 +2429,8 @@
       "ref_100": "Live concert",
       "ref_110": "Chainsaw",
       "honesty_note": "Phone and laptop microphones are not calibrated instruments. The readings here are estimates — genuinely useful for comparing one room, machine or moment with another, but not valid as workplace, legal or medical measurements.",
-      "privacy_note": "Sound is analysed live on your device and discarded frame by frame. The sound isn't recorded, stored or sent anywhere."
+      "privacy_note": "Sound is analysed live on your device and discarded frame by frame. The sound isn't recorded, stored or sent anywhere.",
+      "stopped_note": "Stopped. Your results stay here until you reset them."
     },
     "compass": {
       "btn_start": "Start compass",
@@ -2492,14 +2505,14 @@
     },
     "ruler": {
       "status_label": "Calibration",
-      "state_uncalibrated": "Uncalibrated — using a 96 DPI guess",
+      "state_uncalibrated": "Not calibrated yet — sizes are a guess",
       "state_calibrated": "Calibrated",
       "state_stale": "Calibration may be stale",
       "stale_note": "Your screen's pixel ratio changed since you calibrated — probably a different monitor or a zoom change. Calibrate again for marks you can trust.",
       "nerd_line": "{ppm} px/mm · ≈{dpi} DPI · {source} · pixel ratio {dpr}",
       "btn_calibrate": "Calibrate",
       "btn_clear": "Clear calibration",
-      "confirm_clear": "Clear your saved calibration and go back to the 96 DPI estimate?",
+      "confirm_clear": "Clear your saved calibration and go back to the automatic estimate?",
       "cleared": "Calibration cleared",
       "applied": "Calibration saved",
       "units_label": "Show first",
@@ -2539,9 +2552,9 @@
       "measure_ab": "A–B mode",
       "warn_uncalibrated": "Uncalibrated — real-world sizes will be wrong. Calibrate with a bank card.",
       "warn_action": "Calibrate now",
-      "state_detected": "Detected: {device} display — true size within about 1%",
+      "state_detected": "Detected: {device} display",
       "state_diagonal": "Sized from your screen",
-      "detected_hint": "Sized from your device's known display. Calibrate with a bank card if you need it exact.",
+      "detected_hint": "Set from the screen size published for this model, not measured on your device. To be sure, check it with a bank card.",
       "src_calibrated": "calibrated",
       "src_detected": "device match",
       "src_diagonal": "screen size",
@@ -2550,7 +2563,16 @@
       "mode_diagonal": "My screen size",
       "diagonal_intro": "Pick your screen's diagonal, or type it. It's the number on the spec sheet — 15.6 inch, 27 inch, and so on.",
       "diagonal_label": "Diagonal (inches)",
-      "diagonal_result": "≈{ppi} PPI · {ppm} px/mm"
+      "diagonal_result": "≈{ppi} PPI · {ppm} px/mm",
+      "btn_calibrate_card": "Calibrate with a bank card",
+      "card_lead": "Start with a bank card: match the outline to it once, and the ruler is actual size on this screen, in cm, mm and inches.",
+      "state_zoomed": "Zoomed in — sizes are off",
+      "zoom_pinch": "You're zoomed in, so sizes are off. Pinch out to 100%.",
+      "zoom_menu": "Page zoom is on, so sizes are off. Set it back to 100% in your browser's menu.",
+      "zoom_first": "Zoom out first, then calibrate.",
+      "card_wide": "If your card is wider than this screen, use one of these instead.",
+      "card_sideways": "Turn your phone upright so a card fits, or use one of these instead.",
+      "move_first": "Match the outline to your card, then save."
     },
     "pivotfall": {
       "h1": "Pivotfall: the falling-block puzzle where the well turns",
@@ -3594,7 +3616,14 @@
       "err_pow": "A negative number to a fractional power isn't a real number.",
       "err_overflow": "The result is too large to show.",
       "err_too_long": "The expression is too long.",
-      "err_undefined": "The result is undefined."
+      "err_undefined": "The result is undefined.",
+      "key_asin": "Inverse sine",
+      "key_acos": "Inverse cosine",
+      "key_atan": "Inverse tangent",
+      "key_log2": "Logarithm, base 2",
+      "key_fact": "Factorial",
+      "err_asin": "asin and acos need a number from −1 to 1.",
+      "err_fact": "A factorial needs a whole number, 0 or more."
     },
     "json-formatter": {
       "label_output": "Output",

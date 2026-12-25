@@ -930,7 +930,9 @@
       "result_heads": "Cara",
       "result_tails": "Coroa",
       "result_heads_wins": "Cara vence a série!",
-      "result_tails_wins": "Coroa vence a série!"
+      "result_tails_wins": "Coroa vence a série!",
+      "letter_heads": "Ca",
+      "letter_tails": "Co"
     },
     "quick-notes": {
       "note_deleted": "“{name}” foi excluída.",
@@ -1086,7 +1088,6 @@
       "presets_label": "Predefinições:",
       "err_pick_dt": "Escolha data e hora.",
       "err_passed": "Esse horário já passou.",
-      "err_max_99": "Contagem máxima é de 99 horas.",
       "err_set_time": "Defina um horário primeiro!",
       "err_max_99_brief": "Máx. 99 horas!",
       "timer_default": "Cronômetro {n}",
@@ -1113,7 +1114,12 @@
       "preset_1hr": "1 h",
       "preset_save_aria": "Salvar a duração atual como predefinição",
       "preset_remove_aria": "Remover predefinição {label}",
-      "preset_save_invalid": "Defina uma duração primeiro e depois salve"
+      "preset_save_invalid": "Defina uma duração primeiro e depois salve",
+      "day_one": "{n} dia",
+      "day_other": "{n} dias",
+      "ended_at": "Terminou: {time}",
+      "ended_on": "Terminou: {date}, {time}",
+      "long_note": "A contagem fica salva aqui. Para ouvir o alarme, deixe esta página aberta quando ela terminar."
     },
     "invoice": {
       "btn_new": "Nova fatura",
@@ -1616,7 +1622,10 @@
       "pocket_note": "O modo bolso mantém a tela acesa, mas em preto puro — os passos continuam sendo contados no bolso. Ideal em telas OLED. Deslize o ponto na parte de baixo para sair.",
       "pocket_exit": "Deslize para sair",
       "est_label": "est.",
-      "est_explain": "Estimativa com base no seu ritmo de caminhada enquanto a tela estava bloqueada"
+      "est_explain": "Estimativa com base no seu ritmo de caminhada enquanto a tela estava bloqueada",
+      "units_label": "Distância em",
+      "units_km": "Quilômetros",
+      "units_mi": "Milhas"
     },
     "qr-scanner": {
       "aria_video": "Pré-visualização da câmera ao vivo",
@@ -2374,7 +2383,10 @@
       "unsupported_body": "Um nível de bolha precisa de sensor de inclinação, e este aparelho não tem. Escaneie o código com o celular para abrir o nível por lá.",
       "unsupported_qr": "Escaneie para abrir o nível no celular.",
       "insecure_title": "Precisa de conexão segura",
-      "insecure_body": "Sensores de movimento só funcionam em HTTPS. Abra esta ferramenta no site publicado (https://mentria.ai)."
+      "insecure_body": "Sensores de movimento só funcionam em HTTPS. Abra esta ferramenta no site publicado (https://mentria.ai).",
+      "wait_title": "Ainda sem leitura de inclinação",
+      "wait_body": "Seu celular ainda não enviou a leitura de inclinação. Confira se este site pode usar os sensores de movimento e tente de novo. O nível começa sozinho assim que chegar uma leitura.",
+      "btn_retry": "Tentar de novo"
     },
     "decibel-meter": {
       "start_title": "Meça o som ao seu redor",
@@ -2417,7 +2429,8 @@
       "ref_100": "Show ao vivo",
       "ref_110": "Motosserra",
       "honesty_note": "Microfones de celular e de notebook não são instrumentos calibrados. As leituras aqui são estimativas — realmente úteis para comparar um ambiente, uma máquina ou um momento com outro, mas não valem como medição trabalhista, legal ou médica.",
-      "privacy_note": "O som é analisado ao vivo no seu aparelho e descartado quadro a quadro. O som não é gravado, armazenado nem enviado para lugar nenhum."
+      "privacy_note": "O som é analisado ao vivo no seu aparelho e descartado quadro a quadro. O som não é gravado, armazenado nem enviado para lugar nenhum.",
+      "stopped_note": "Parado. Seus resultados ficam aqui até você zerar."
     },
     "compass": {
       "btn_start": "Iniciar bússola",
@@ -2492,14 +2505,14 @@
     },
     "ruler": {
       "status_label": "Calibração",
-      "state_uncalibrated": "Sem calibração — estimativa de 96 DPI",
+      "state_uncalibrated": "Sem calibração: os tamanhos são uma estimativa",
       "state_calibrated": "Calibrada",
       "state_stale": "A calibração pode estar desatualizada",
       "stale_note": "A densidade de pixels da sua tela mudou desde a calibração; provavelmente outro monitor ou uma mudança de zoom. Calibre de novo para ter marcações confiáveis.",
       "nerd_line": "{ppm} px/mm · ≈{dpi} DPI · {source} · densidade {dpr}",
       "btn_calibrate": "Calibrar",
       "btn_clear": "Limpar calibração",
-      "confirm_clear": "Limpar a calibração salva e voltar para a estimativa de 96 DPI?",
+      "confirm_clear": "Limpar a calibração salva e voltar para a estimativa automática?",
       "cleared": "Calibração removida",
       "applied": "Calibração salva",
       "units_label": "Mostrar primeiro",
@@ -2539,9 +2552,9 @@
       "measure_ab": "Modo A–B",
       "warn_uncalibrated": "Sem calibração: os tamanhos reais vão sair errados. Calibre com um cartão de banco.",
       "warn_action": "Calibrar agora",
-      "state_detected": "Detectado: tela de {device} — tamanho real com erro de cerca de 1%",
+      "state_detected": "Detectado: tela de {device}",
       "state_diagonal": "Ajustada pelo tamanho da sua tela",
-      "detected_hint": "Ajustada pelas especificações conhecidas da sua tela. Calibre com um cartão de banco se precisar de exatidão.",
+      "detected_hint": "Ajustada pelo tamanho de tela publicado para este modelo, não medida no seu aparelho. Para ter certeza, confira com um cartão de banco.",
       "src_calibrated": "calibrada",
       "src_detected": "modelo reconhecido",
       "src_diagonal": "tamanho da tela",
@@ -2550,7 +2563,16 @@
       "mode_diagonal": "Tamanho da minha tela",
       "diagonal_intro": "Escolha a diagonal da sua tela ou digite. É o número da ficha técnica: 15,6 polegadas, 27 polegadas, etc.",
       "diagonal_label": "Diagonal (polegadas)",
-      "diagonal_result": "≈{ppi} PPI · {ppm} px/mm"
+      "diagonal_result": "≈{ppi} PPI · {ppm} px/mm",
+      "btn_calibrate_card": "Calibrar com um cartão",
+      "card_lead": "Comece com um cartão de banco: ajuste o contorno uma vez e a régua fica em tamanho real, em cm, mm e polegadas, nesta tela.",
+      "state_zoomed": "Com zoom: os tamanhos estão errados",
+      "zoom_pinch": "A tela está ampliada e os tamanhos estão errados. Junte os dedos até voltar a 100%.",
+      "zoom_menu": "O zoom da página está ligado e os tamanhos estão errados. Volte para 100% no menu do navegador.",
+      "zoom_first": "Tire o zoom primeiro e depois calibre.",
+      "card_wide": "Se o cartão for mais largo que a tela, use uma destas opções.",
+      "card_sideways": "Vire o celular na vertical para o cartão caber, ou use uma destas opções.",
+      "move_first": "Ajuste o contorno ao seu cartão e depois salve."
     },
     "pivotfall": {
       "h1": "Pivotfall: o jogo de blocos que caem em que o poço gira",
@@ -3594,7 +3616,14 @@
       "err_pow": "Um número negativo elevado a uma potência fracionária não dá um número real.",
       "err_overflow": "O resultado é grande demais para exibir.",
       "err_too_long": "A conta é longa demais.",
-      "err_undefined": "O resultado é indefinido."
+      "err_undefined": "O resultado é indefinido.",
+      "key_asin": "Arco seno",
+      "key_acos": "Arco cosseno",
+      "key_atan": "Arco tangente",
+      "key_log2": "Logaritmo na base 2",
+      "key_fact": "Fatorial",
+      "err_asin": "asin e acos precisam de um número entre −1 e 1.",
+      "err_fact": "O fatorial precisa de um número inteiro, 0 ou maior."
     },
     "json-formatter": {
       "label_output": "Saída",

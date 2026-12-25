@@ -930,7 +930,9 @@
       "result_heads": "表",
       "result_tails": "裏",
       "result_heads_wins": "表がシリーズに勝ちました!",
-      "result_tails_wins": "裏がシリーズに勝ちました!"
+      "result_tails_wins": "裏がシリーズに勝ちました!",
+      "letter_heads": "表",
+      "letter_tails": "裏"
     },
     "quick-notes": {
       "note_deleted": "「{name}」を削除しました。",
@@ -1086,7 +1088,6 @@
       "presets_label": "プリセット:",
       "err_pick_dt": "日時を選んでください。",
       "err_passed": "この時刻はすでに過ぎています。",
-      "err_max_99": "最大カウントダウンは99時間です。",
       "err_set_time": "先に時間を設定してください!",
       "err_max_99_brief": "最大99時間!",
       "timer_default": "タイマー {n}",
@@ -1113,7 +1114,12 @@
       "preset_1hr": "1時間",
       "preset_save_aria": "現在の時間をプリセットとして保存",
       "preset_remove_aria": "プリセット {label} を削除",
-      "preset_save_invalid": "先に時間を設定してから保存してください"
+      "preset_save_invalid": "先に時間を設定してから保存してください",
+      "day_one": "{n}日",
+      "day_other": "{n}日",
+      "ended_at": "{time} に終了しました",
+      "ended_on": "{date} {time} に終了しました",
+      "long_note": "カウントダウンはここに保存されます。アラームを鳴らすには、終了時にこのページを開いておいてください。"
     },
     "invoice": {
       "btn_new": "新しい請求書",
@@ -1616,7 +1622,10 @@
       "pocket_note": "ポケットモードは画面を真っ黒のまま点灯し続け、ポケットの中でも歩数をカウントし続けます。OLED画面に最適。画面下の丸を右へスライドすると解除できます。",
       "pocket_exit": "スライドして解除",
       "est_label": "推定",
-      "est_explain": "画面ロック中の推定値（歩行ペースから算出）"
+      "est_explain": "画面ロック中の推定値（歩行ペースから算出）",
+      "units_label": "距離の単位",
+      "units_km": "キロメートル",
+      "units_mi": "マイル"
     },
     "qr-scanner": {
       "aria_video": "ライブカメラプレビュー",
@@ -2374,7 +2383,10 @@
       "unsupported_body": "水平器には傾きセンサーが必要ですが、この端末にはありません。コードをスマホで読み取ると、そちらで水平器が開きます。",
       "unsupported_qr": "スキャンしてスマホで水平器を開く",
       "insecure_title": "安全な接続が必要です",
-      "insecure_body": "モーションセンサーはHTTPSでのみ動作します。公開サイト（https://mentria.ai）でこのツールを開いてください。"
+      "insecure_body": "モーションセンサーはHTTPSでのみ動作します。公開サイト（https://mentria.ai）でこのツールを開いてください。",
+      "wait_title": "傾きのデータがまだ届いていません",
+      "wait_body": "スマホから傾きのデータが届いていません。このサイトでモーションセンサーの使用が許可されているか確認して、もう一度お試しください。データが届くと自動で始まります。",
+      "btn_retry": "もう一度試す"
     },
     "decibel-meter": {
       "start_title": "まわりの音を測る",
@@ -2417,7 +2429,8 @@
       "ref_100": "ライブ会場",
       "ref_110": "チェーンソー",
       "honesty_note": "スマホやノートパソコンのマイクは校正された計測器ではありません。ここでの数値はあくまで推定値です。部屋や機械、時間帯を比べる用途には十分役立ちますが、職場・法的・医療的な測定には使えません。",
-      "privacy_note": "音はお使いの端末上でリアルタイムに解析され、そのつど破棄されます。音を録音・保存・送信することはありません。"
+      "privacy_note": "音はお使いの端末上でリアルタイムに解析され、そのつど破棄されます。音を録音・保存・送信することはありません。",
+      "stopped_note": "停止しました。結果はリセットするまでここに残ります。"
     },
     "compass": {
       "btn_start": "コンパスを開始",
@@ -2492,14 +2505,14 @@
     },
     "ruler": {
       "status_label": "校正",
-      "state_uncalibrated": "未校正 — 96 DPI の推定値",
+      "state_uncalibrated": "未校正 — サイズは推定です",
       "state_calibrated": "校正済み",
       "state_stale": "校正が古くなっている可能性があります",
       "stale_note": "校正したときから画面のピクセル比が変わりました。別のモニターに接続したか、ズームが変わった可能性があります。信頼できる目盛りのために校正し直してください。",
       "nerd_line": "{ppm} px/mm · 約{dpi} DPI · {source} · ピクセル比 {dpr}",
       "btn_calibrate": "校正する",
       "btn_clear": "校正を消去",
-      "confirm_clear": "保存した校正を消去して、96 DPI の推定値に戻しますか？",
+      "confirm_clear": "保存した校正を消去して、自動の推定値に戻しますか？",
       "cleared": "校正を消去しました",
       "applied": "校正を保存しました",
       "units_label": "先に表示する単位",
@@ -2539,9 +2552,9 @@
       "measure_ab": "A–Bモード",
       "warn_uncalibrated": "未校正です。実寸は正しく出ません。銀行カードで校正してください。",
       "warn_action": "今すぐ校正",
-      "state_detected": "{device} の画面として認識 — 実寸との誤差はおよそ1%",
+      "state_detected": "{device} の画面として認識",
       "state_diagonal": "画面サイズから設定済み",
-      "detected_hint": "既知の画面仕様から寸法を割り出しています。正確さが必要なら銀行カードで校正してください。",
+      "detected_hint": "この機種の公表画面サイズをもとに設定しています（お使いの端末で実測した値ではありません）。確実にするには、銀行カードで確認してください。",
       "src_calibrated": "校正済み",
       "src_detected": "機種一致",
       "src_diagonal": "画面サイズ",
@@ -2550,7 +2563,16 @@
       "mode_diagonal": "画面のサイズ",
       "diagonal_intro": "画面の対角サイズを選ぶか入力してください。カタログに載っている数値です（15.6インチ、27インチなど）。",
       "diagonal_label": "対角サイズ（インチ）",
-      "diagonal_result": "約{ppi} PPI · {ppm} px/mm"
+      "diagonal_result": "約{ppi} PPI · {ppm} px/mm",
+      "btn_calibrate_card": "カードで校正する",
+      "card_lead": "まず銀行カードを用意してください。枠を一度合わせるだけで、この画面の定規が実寸（cm・mm・インチ）になります。",
+      "state_zoomed": "拡大中 — 寸法がずれています",
+      "zoom_pinch": "画面が拡大されているため、寸法がずれています。2本の指でつまんで100%に戻してください。",
+      "zoom_menu": "ページの拡大がオンのため、寸法がずれています。ブラウザのメニューで100%に戻してください。",
+      "zoom_first": "先に拡大を元に戻してから校正してください。",
+      "card_wide": "カードが画面より幅広い場合は、次の方法を使ってください。",
+      "card_sideways": "カードが収まるようにスマホを縦に持つか、次の方法を使ってください。",
+      "move_first": "枠をカードに合わせてから保存してください。"
     },
     "pivotfall": {
       "h1": "Pivotfall：井戸が回る落ちものパズル",
@@ -3594,7 +3616,14 @@
       "err_pow": "負の数の分数乗は実数になりません。",
       "err_overflow": "結果が大きすぎて表示できません。",
       "err_too_long": "式が長すぎます。",
-      "err_undefined": "結果が定義されません。"
+      "err_undefined": "結果が定義されません。",
+      "key_asin": "逆サイン",
+      "key_acos": "逆コサイン",
+      "key_atan": "逆タンジェント",
+      "key_log2": "2を底とする対数",
+      "key_fact": "階乗",
+      "err_asin": "asin と acos には −1 から 1 までの数が必要です。",
+      "err_fact": "階乗には 0 以上の整数が必要です。"
     },
     "json-formatter": {
       "label_output": "出力",

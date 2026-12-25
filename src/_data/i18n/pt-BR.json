@@ -3033,6 +3033,7 @@
       "help_4": "Não existe limite oficial para o drift. Aqui, menos de 4% está bom e mais de 10% é muito.",
       "say": {
         "begin": "Aperte todos os botões, gire os dois analógicos pela borda e solte. O resultado aparece aqui.",
+        "begin_plain": "Aperte todos os botões, mova tudo uma vez e solte. O resultado aparece aqui.",
         "all_fine": "Todos os botões e analógicos respondem, e os dois analógicos voltam ao centro.",
         "all_fine_one": "Todos os botões e o analógico respondem, e o analógico volta ao centro.",
         "all_fine_buttons": "Todos os botões respondem.",

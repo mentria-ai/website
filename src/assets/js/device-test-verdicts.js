@@ -80,7 +80,7 @@
     }
 
     if (found.length) return pack(tone, found.concat(again, open));
-    if (!s.seen.some(Boolean) && !s.rest && !s.sticks.some((k) => k.moved)) return pack('open', ['begin']);
+    if (!s.seen.some(Boolean) && !s.rest && !s.sticks.some((k) => k.moved)) return pack('open', [s.sticks.length === 2 ? 'begin' : 'begin_plain']);
     if (again.length || open.length) return pack('open', [].concat(again, fine, open));
     if (!s.axes.length) return pack('fine', ['all_fine_buttons']);
     if (!s.standard) return pack('fine', ['all_fine_axes']);
@@ -91,9 +91,11 @@
     return stick.far > 0 ? Math.ceil(stick.far * 100) + 1 : 0;
   }
 
-  function mic(f) {
-    if (f.silent) return f.seconds >= MIC.silentAfter ? pack('bad', ['silent']) : pack('open', ['begin']);
-    if (f.voice === null || f.heard < MIC.speech) return pack('open', [f.seconds >= MIC.waitFor ? 'no_voice' : 'begin']);
+  const spoke = (f) => f.voice !== null && f.heard >= MIC.speech;
+
+  function mic(f, ended) {
+    if (f.silent && f.seconds >= MIC.silentAfter) return pack('bad', ['silent']);
+    if (!spoke(f)) return pack('open', [ended || (!f.silent && f.seconds >= MIC.waitFor) ? 'no_voice' : 'begin']);
     const lines = [];
     const noisy = Math.round(f.voice - f.quiet) < MIC.gap;
     if (f.clip > MIC.clip) lines.push('loud');
@@ -125,5 +127,5 @@
     return `${found[0]} ${found[1][1]}${system ? `, ${system[0]}` : ''}`;
   }
 
-  global.DeviceVerdicts = { DRIFT, REACH, MIC, controller, mic, deadZone, report, browser };
+  global.DeviceVerdicts = { DRIFT, REACH, MIC, controller, mic, spoke, deadZone, report, browser };
 })(typeof window !== 'undefined' ? window : globalThis);

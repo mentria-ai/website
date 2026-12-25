@@ -3033,6 +3033,7 @@
       "help_4": "There is no official limit for drift. Here, under 4% is fine and over 10% is a lot.",
       "say": {
         "begin": "Press every button, roll both sticks round the edge, then let go. The result appears here.",
+        "begin_plain": "Press every button and move everything once, then let go. The result appears here.",
         "all_fine": "All buttons and sticks respond, and both sticks come back to the centre.",
         "all_fine_one": "All buttons and the stick respond, and the stick comes back to the centre.",
         "all_fine_buttons": "All buttons respond.",

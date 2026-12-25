@@ -3033,6 +3033,7 @@
       "help_4": "Il n’y a pas de limite officielle pour le drift. Ici, moins de 4 % est bien et plus de 10 % est beaucoup.",
       "say": {
         "begin": "Appuyez sur tous les boutons, faites tourner les deux sticks le long du bord, puis lâchez-les. Le résultat s’affiche ici.",
+        "begin_plain": "Appuyez sur tous les boutons, bougez tout une fois, puis lâchez. Le résultat s’affiche ici.",
         "all_fine": "Tous les boutons et les sticks répondent, et les deux sticks reviennent au centre.",
         "all_fine_one": "Tous les boutons et le stick répondent, et le stick revient au centre.",
         "all_fine_buttons": "Tous les boutons répondent.",

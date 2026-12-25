@@ -45,7 +45,9 @@
     }
 
     const say = (key, vars) => upper(fill(key, vars));
-    const sentences = (v) => v.lines.map((l) => say(l[0], l[1])).join(lang === 'ja' ? '' : ' ');
+    const gap = lang === 'ja' ? '' : ' ';
+    const lines = (v) => v.lines.map((l) => say(l[0], l[1]));
+    const sentences = (v) => lines(v).join(gap);
 
     function saved() {
       try { return JSON.parse(sessionStorage.getItem(DONE_KEY) || '{}') || {}; } catch (_) { return {}; }
@@ -82,7 +84,11 @@
       if (!v || text === shown) return text;
       shown = text;
       verdictEl.dataset.tone = v.tone;
-      textEl.textContent = text;
+      textEl.replaceChildren(...lines(v).flatMap((line, i) => {
+        const span = document.createElement('span');
+        span.textContent = line;
+        return i ? [gap, span] : [span];
+      }));
       if (v.tone !== 'open') keepDone(v.tone);
       return text;
     }

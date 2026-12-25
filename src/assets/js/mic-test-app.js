@@ -216,7 +216,7 @@
   function rows() {
     const f = M.facts(model);
     const out = [];
-    if (f.voice !== null) {
+    if (V.spoke(f)) {
       out.push([T.r_voice, word({ db: f.voice })]);
       out.push([T.r_quiet, word({ db: f.quiet })]);
       out.push([T.r_clip, say('part', { p: { share: f.clip } })]);
@@ -279,8 +279,8 @@
     cancelAnimationFrame(raf);
     audio.mic.close();
     shell.awake(false);
-    const v = V.mic(M.facts(model));
-    if (!shown || v.tone !== 'open') { shown = v; shell.verdict(v); }
+    shown = V.mic(M.facts(model), true);
+    shell.verdict(shown);
     shell.rows(rows());
     shell.show('result');
   }

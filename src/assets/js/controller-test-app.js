@@ -7,6 +7,7 @@
   const TRAIL_MS = 600;
   const SETTLE_MS = 800;
   const POLL_MS = 300;
+  const RULES_MS = 120;
   const SHOWN = 0.7;
   const pads = [];
   let current = null;
@@ -141,7 +142,7 @@
     measureEl.hidden = !s.axes.length;
     motors();
     step = '';
-    lastRules = 0;
+    render(performance.now(), true);
   }
 
   function grid(s) {
@@ -428,17 +429,21 @@
     place();
   }
 
+  function render(now, judge) {
+    paint(now);
+    const count = current.s.run ? String(Math.ceil(M.restLeft(current.s, now) / 1000) || 1) : '';
+    countEl.hidden = !count;
+    setText(countEl, count);
+    if (!judge) return;
+    lastRules = now;
+    rules(now);
+  }
+
   function frame() {
     raf = 0;
     const now = performance.now();
     sync(found(), now);
-    if (current) {
-      paint(now);
-      const count = current.s.run ? String(Math.ceil(M.restLeft(current.s, now) / 1000) || 1) : '';
-      countEl.hidden = !count;
-      setText(countEl, count);
-      if (now - lastRules > 120) { lastRules = now; rules(now); }
-    }
+    if (current) render(now, now - lastRules > RULES_MS);
     if (pads.some((p) => p.live)) raf = requestAnimationFrame(frame);
   }
 

@@ -497,7 +497,7 @@
       "title": "Generador de facturas",
       "lede": "Haz una factura profesional en tu navegador, en cualquier moneda, con impuestos, descuentos y tu logo. Imprímela o guárdala en PDF.",
       "tldr": "Un generador de facturas gratis para autónomos y pequeñas empresas de cualquier país. Añade tus líneas, elige la moneda y define el IVA o el impuesto que quieras, para toda la factura o línea por línea, sumado al precio o ya incluido. Añade un descuento, el envío, la fecha de vencimiento, notas, condiciones, datos de pago y tu logo. La página se ajusta a A4 o Carta, lista para imprimir o guardar en PDF. Los números de factura avanzan solos y puedes guardar clientes y artículos para la próxima vez. Sin cuenta; tus facturas se guardan en este navegador y puedes exportarlas a un archivo.",
-      "seo_title": "Generador de facturas gratis: impuestos, monedas y PDF",
+      "seo_title": "Generador de facturas gratis: monedas, IVA y PDF",
       "seo_description": "Generador de facturas gratis para cualquier país y moneda. Añade IVA u otro impuesto, descuentos, vencimiento y tu logo; imprime o guarda en PDF. Sin registro."
     },
     "markdown-pdf": {
@@ -732,7 +732,7 @@
       "h1": "Cuatro en raya contra la máquina o un amigo",
       "lede": "Deja caer fichas y alinea cuatro antes que nadie, en horizontal, vertical o diagonal. Juega contra la máquina en cuatro niveles, o con un amigo en el mismo dispositivo.",
       "tldr": "Cuatro en raya se aprende enseguida y cuesta dejarlo. Por turnos, cada jugador deja caer una ficha en una de las siete columnas y la ficha baja hasta donde puede. Gana quien alinee antes cuatro en horizontal, vertical o diagonal. La columna del centro vale mucho, y dos amenazas a la vez suelen decidir la partida. Juega contra la máquina en uno de cuatro niveles o comparte la pantalla con otra persona. Deshacer, las pistas y la lista de jugadas te ayudan a ver dónde cambió todo, y la partida queda guardada al cerrar la página. También funciona sin conexión una vez cargada.",
-      "seo_title": "Cuatro en raya online: contra la máquina o entre dos",
+      "seo_title": "Cuatro en raya online: contra la máquina o a dos",
       "seo_description": "Juega gratis a cuatro en raya en tu navegador. Alinea cuatro fichas contra la máquina en cuatro niveles, o entre dos en un dispositivo. Con pistas."
     },
     "backgammon": {
@@ -748,7 +748,7 @@
       "h1": "Dominó contra la máquina o con amigos",
       "lede": "Une los números, quédate sin fichas antes que nadie y anota lo que les quede a los demás. Con robo o bloqueo, de dos a cuatro jugadores, contra la máquina o en un solo dispositivo.",
       "tldr": "El dominó se juega con veintiocho fichas, de la doble blanca al doble seis. Por turnos se coloca una ficha cuyo número coincida con uno de los extremos de la línea. Quien se queda primero sin fichas anota todos los puntos que quedan en las otras manos y, si nadie puede mover, gana la ronda la mano más baja. En la variante con robo tomas fichas del pozo hasta que una encaje. En el bloqueo no hay pozo, así que cada ficha cuenta. Pueden jugar dos, tres o cuatro personas, contra la máquina en uno de tres niveles o pasándose un dispositivo, con una pantalla de cambio entre turnos para que nadie vea tus fichas. Gana quien llega antes a 50, 100 o 150 puntos. Hay pistas, se puede deshacer contra la máquina, la partida se guarda y también funciona sin conexión una vez cargada la página.",
-      "seo_title": "Dominó online: con robo o bloqueo, de 2 a 4 jugadores",
+      "seo_title": "Dominó online: robo o bloqueo, de 2 a 4 jugadores",
       "seo_description": "Juega gratis al dominó en el navegador. Con robo o bloqueo, de dos a cuatro jugadores, contra la máquina en tres niveles o por turnos en un dispositivo."
     },
     "chess": {

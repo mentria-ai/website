@@ -200,6 +200,11 @@ export async function downloadLabel(id, opts) {
   return bytes ? byteLabel(bytes) : ((TIERS[id] && TIERS[id].sizeLabel) || '');
 }
 
+export async function missingLabel(id, { vision = false } = {}) {
+  if (vision && !(await isTierCached(id, { vision })) && await isTierCached(id)) return visionLabel(id);
+  return downloadLabel(id, { vision });
+}
+
 export async function visionLabel(id) {
   const manifest = await modelManifest();
   const bytes = sizeFromManifest(manifest, id, { vision: true }) - sizeFromManifest(manifest, id);
@@ -663,7 +668,7 @@ async function loadChain(createEngine, startTier, { vision = true, onFallback = 
   if (onlyCached) {
     const kept = [];
     for (const id of chain) {
-      if (!kept.length || await isTierCached(id)) kept.push(id);
+      if (!kept.length || await isTierCached(id, { vision })) kept.push(id);
     }
     chain = kept;
   }

@@ -81,6 +81,7 @@ eleventyComputed:
   <div class="ac__notice" id="ac-notice" hidden>
     <span class="ac__notice-text" id="ac-notice-text"></span>
     <button type="button" class="ac__notice-btn" id="ac-notice-btn" hidden></button>
+    <button type="button" class="ac__notice-btn" id="ac-notice-more" hidden></button>
   </div>
 
   <div class="ac__savebar" id="ac-savebar" role="status" hidden>
@@ -420,6 +421,7 @@ function runApp(MentriaEngine, Tiers) {
   const noticeEl      = document.getElementById('ac-notice');
   const noticeText    = document.getElementById('ac-notice-text');
   const noticeBtn     = document.getElementById('ac-notice-btn');
+  const noticeMore    = document.getElementById('ac-notice-more');
 
   /* ── State ───────────────────────────────────────── */
   let engine = null;
@@ -1012,11 +1014,13 @@ function runApp(MentriaEngine, Tiers) {
     noticeText.textContent = copyText(notice.key, vars);
     noticeBtn.textContent = notice.actionKey ? COPY[notice.actionKey] : '';
     noticeBtn.hidden = !notice.actionKey;
+    noticeMore.textContent = notice.more ? COPY[notice.more.key] : '';
+    noticeMore.hidden = !notice.more;
   }
 
-  function showNotice(kind, key, vars, actionKey, action) {
+  function showNotice(kind, key, vars, actionKey, action, more) {
     if (notice && notice.kind === 'tooLong' && kind !== 'tooLong') clearTooLong();
-    notice = { kind, key, vars, actionKey, action };
+    notice = { kind, key, vars, actionKey, action, more };
     renderNotice();
     noticeEl.dataset.kind = kind;
     noticeEl.hidden = false;
@@ -1030,9 +1034,16 @@ function runApp(MentriaEngine, Tiers) {
     noticeText.textContent = '';
     noticeBtn.textContent = '';
     noticeBtn.hidden = true;
+    noticeMore.hidden = true;
+  }
+
+  function askForModel() {
+    const more = sharedPending() ? { key: 'btnSaveNote', action: saveSharedNote } : null;
+    showNotice('postponed', 'noModelNotice', null, 'btnChooseModel', () => loadModel(true), more);
   }
 
   noticeBtn.addEventListener('click', () => { if (notice && notice.action) notice.action(); });
+  noticeMore.addEventListener('click', () => { if (notice && notice.more) notice.more.action(); });
 
   const SEND_SVG = sendBtn.innerHTML;
   const STOP_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
@@ -1935,6 +1946,7 @@ function runApp(MentriaEngine, Tiers) {
       sendBtn.disabled = false;
       inputEl.focus();
       warmSystemPrompt();
+      if (sharedPending()) showNotice('shared', 'sharedNotice', null, 'btnSaveNote', saveSharedNote);
       if (handoffText) {
         const text = handoffText;
         handoffText = null;
@@ -1964,9 +1976,8 @@ function runApp(MentriaEngine, Tiers) {
       if (err && err.message === 'download-postponed') {
         if (strip) strip.hide();
         setStatus('idle', 'statusNoModel');
-        if (sharedPending()) showNotice('shared', 'sharedNotice', null, 'btnSaveNote', saveSharedNote);
-        else showNotice('postponed', 'noModelNotice', null, 'btnChooseModel', () => loadModel(true));
-        noticeBtn.focus({ preventScroll: true });
+        askForModel();
+        if (!auto) noticeBtn.focus({ preventScroll: true });
         return false;
       }
       console.error('Model load error:', err);

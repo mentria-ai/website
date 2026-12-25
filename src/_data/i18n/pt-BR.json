@@ -2195,7 +2195,7 @@
       "db_identity": "Chave do aparelho no Comms",
       "db_ext": "Dados da extensão: {id}",
       "delete_models": "Excluir modelos baixados",
-      "confirm_delete_models": "Excluir os modelos de IA baixados? As ferramentas de IA vão baixá-los de novo na próxima vez que você usá-las.",
+      "confirm_delete_models": "Excluir os modelos de IA baixados? As ferramentas de IA vão perguntar antes de baixar um de novo.",
       "clear_cache": "Limpar",
       "confirm_clear_cache": "Limpar “{name}”? Ele volta a ser preenchido conforme você usa o site.",
       "delete_db": "Excluir banco de dados",

@@ -2195,7 +2195,7 @@
       "db_identity": "Clé d’appareil Comms",
       "db_ext": "Données d’extension : {id}",
       "delete_models": "Supprimer les modèles téléchargés",
-      "confirm_delete_models": "Supprimer les modèles d’IA téléchargés ? Les outils d’IA les téléchargeront à nouveau la prochaine fois que vous les utiliserez.",
+      "confirm_delete_models": "Supprimer les modèles d’IA téléchargés ? Les outils d’IA demanderont avant d’en télécharger un à nouveau.",
       "clear_cache": "Vider",
       "confirm_clear_cache": "Vider « {name} » ? Il se remplira à nouveau au fil de votre utilisation du site.",
       "delete_db": "Supprimer la base",

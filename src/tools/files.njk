@@ -725,7 +725,7 @@ localeReload: true
     if (isModelCache(bucket.name)) {
       if (!(await window.mentriaConfirm(COPY.confirmDeleteModels, { danger: true }))) return;
       try { const names = await caches.keys(); await Promise.all(names.filter(isModelCache).map((nm) => caches.delete(nm))); } catch (_) {}
-      try { await (await import('/assets/js/mentria-model-cache.js')).clearMirrorStore(); } catch (_) {}
+      try { (await import('/assets/js/mentria-tiers.js')).holdDownloads(); await (await import('/assets/js/mentria-model-cache.js')).clearMirrorStore(); } catch (_) {}
       status.set(COPY.statusDeleted.replace('{name}', COPY.cacheModels), 'ok');
     } else {
       const label = cacheLabel(bucket.name);

@@ -2195,7 +2195,7 @@
       "db_identity": "Comms device key",
       "db_ext": "Extension data: {id}",
       "delete_models": "Delete downloaded models",
-      "confirm_delete_models": "Delete the downloaded AI models? The AI tools will download them again the next time you use them.",
+      "confirm_delete_models": "Delete the downloaded AI models? The AI tools will ask before they download one again.",
       "clear_cache": "Clear",
       "confirm_clear_cache": "Clear “{name}”? It fills up again as you use the site.",
       "delete_db": "Delete database",

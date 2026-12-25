@@ -2195,7 +2195,7 @@
       "db_identity": "Clave de dispositivo de Comms",
       "db_ext": "Datos de extensión: {id}",
       "delete_models": "Eliminar modelos descargados",
-      "confirm_delete_models": "¿Eliminar los modelos de IA descargados? Las herramientas de IA los volverán a descargar la próxima vez que las uses.",
+      "confirm_delete_models": "¿Eliminar los modelos de IA descargados? Las herramientas de IA preguntarán antes de volver a descargar uno.",
       "clear_cache": "Vaciar",
       "confirm_clear_cache": "¿Vaciar «{name}»? Se volverá a llenar a medida que uses el sitio.",
       "delete_db": "Eliminar base de datos",

@@ -276,7 +276,7 @@ function showCheck(candidate, ctl, cached) {
 
 async function sizesOf(ids, vision) {
   const out = {};
-  await Promise.all(ids.map(async (id) => { out[id] = await Tiers.downloadLabel(id, { vision }); }));
+  await Promise.all(ids.map(async (id) => { out[id] = await Tiers.missingLabel(id, { vision }); }));
   return out;
 }
 
@@ -540,7 +540,19 @@ async function loadModelFor(engineFactory, opts) {
     return loadCached(c);
   }
 
-  if (!choose && !upgradeRequested()) {
+  const auto = !!opts.auto && !choose && !upgradeRequested();
+  let candidate = null;
+  if (auto) {
+    const want = await Tiers.effectiveTier();
+    if (!want) throw new NoWebGpuError();
+    candidate = (await Tiers.isTierCached(want, { vision })) ? want : await Tiers.effectiveTier({ cachedOnly: true, vision });
+    if (!candidate) throw new Error('download-postponed');
+    if (Tiers.isLegacyTier(candidate)) {
+      const res = await loadCached(candidate);
+      offerUpgradeBar(want, vision);
+      return res;
+    }
+  } else if (!choose && !upgradeRequested()) {
     const want = await Tiers.effectiveTier();
     if (want && !(await Tiers.isTierCached(want))) {
       const old = await Tiers.effectiveTier({ cachedOnly: true });
@@ -553,39 +565,33 @@ async function loadModelFor(engineFactory, opts) {
   }
 
   let ask = choose;
-  if (!choose && Tiers.downloadsHeld()) {
+  if (!auto && !choose && Tiers.downloadsHeld()) {
     const want = await Tiers.effectiveTier();
-    if (want && !(await Tiers.isTierCached(want, { vision }))) {
-      if (opts.auto) {
-        const kept = await Tiers.effectiveTier({ cachedOnly: true, vision });
-        if (kept) return loadCached(kept);
-        throw new Error('download-postponed');
-      }
-      ask = true;
-    }
+    ask = !!want && !(await Tiers.isTierCached(want, { vision }));
   }
 
-  if (offerUpgrade && (ask || !Tiers.getUserTier())) {
+  if (!auto && offerUpgrade && (ask || !Tiers.getUserTier())) {
     const choices = await tierChoices();
-    if (choices.length > 1 || (choices.length === 1 && !(await Tiers.isTierCached(choices[0])))) {
+    if (choices.length > 1 || (choices.length === 1 && !(await Tiers.isTierCached(choices[0], { vision })))) {
       const pick = await offerTiers(choices, vision);
       if (pick === 'postpone') { Tiers.holdDownloads(); hide(); throw new Error('download-postponed'); }
       if (pick) Tiers.setUserTier(pick);
     }
   }
 
-  const candidate = await Tiers.effectiveTier();
+  if (!candidate) candidate = await Tiers.effectiveTier();
   if (!candidate) throw new NoWebGpuError();
 
   const validated = Tiers.getValidatedTier();
   const proven = validated && Tiers.TIERS[candidate].order <= Tiers.TIERS[validated].order;
-  const cached = await Tiers.isTierCached(candidate);
-  tellTier(candidate, cached);
+  const textCached = await Tiers.isTierCached(candidate);
+  const cached = await Tiers.isTierCached(candidate, { vision });
+  tellTier(candidate, textCached);
 
   if (proven && cached) {
     hide();
     requestPersistentStorage();
-    const res = await Tiers.loadWithFallback(makeEngine, candidate, { vision, onFallback: (from, to) => { Tiers.isTierCached(to).then((c) => tellTier(to, c), () => tellTier(to, false)); } });
+    const res = await Tiers.loadWithFallback(makeEngine, candidate, { vision, onlyCached: auto, onFallback: (from, to) => { Tiers.isTierCached(to).then((c) => tellTier(to, c), () => tellTier(to, false)); } });
     if (res.tier !== candidate) Tiers.clearValidatedTier();
     return { engine: attachDeviceLost(res.engine, res.tier), tier: res.tier, maxSeq: res.maxSeq, decodeRoute: res.decodeRoute || null };
   }
@@ -609,8 +615,8 @@ async function loadModelFor(engineFactory, opts) {
     const ok = await window.mentriaConfirmHeavyDownload();
     if (!ok) { Tiers.holdDownloads(); hide(); throw new Error('download-postponed'); }
   }
-  release = showCheck(candidate, ctl, cached);
-  if (vision && !(await Tiers.isTierCached(candidate, { vision }))) {
+  release = showCheck(candidate, ctl, textCached);
+  if (vision && !cached) {
     const more = await Tiers.visionLabel(candidate);
     const el = document.getElementById('mm-gate');
     if (more && el) setHint(el, t('visionPart', { size: sizeText(more) }));
@@ -628,10 +634,11 @@ async function loadModelFor(engineFactory, opts) {
   } catch (_) {}
   try {
     if (stopped) throw new Error('stopped');
-    if (offline() && !(await Tiers.isTierCached(candidate, { vision }))) throw Object.assign(new Error('offline'), { network: true });
+    if (offline() && !cached) throw Object.assign(new Error('offline'), { network: true });
     const res = await Promise.race([
       Tiers.loadWithFallback(makeEngine, candidate, {
         vision,
+        onlyCached: auto,
         aborted: () => stopped,
         validate: (engine) => validateRun(engine, candidate),
         onFallback: (from, to) => {
@@ -680,7 +687,7 @@ async function loadModelFor(engineFactory, opts) {
     if (pick && pick !== 'postpone') {
       Tiers.setUserTier(pick);
       hide();
-      return ensureModel(engineFactory, Object.assign({}, opts, { choose: false }));
+      return ensureModel(engineFactory, Object.assign({}, opts, { choose: false, auto: false }));
     }
     hide();
     throw wasStopped ? new Error('download-postponed') : e;

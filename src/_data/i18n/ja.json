@@ -2195,7 +2195,7 @@
       "db_identity": "Comms の端末キー",
       "db_ext": "拡張機能のデータ：{id}",
       "delete_models": "ダウンロードしたモデルを削除",
-      "confirm_delete_models": "ダウンロードしたAIモデルを削除しますか？次にAIツールを使うときに再度ダウンロードされます。",
+      "confirm_delete_models": "ダウンロードしたAIモデルを削除しますか？AIツールは、もう一度ダウンロードする前に確認します。",
       "clear_cache": "消去",
       "confirm_clear_cache": "「{name}」を消去しますか？サイトを使ううちに再びたまっていきます。",
       "delete_db": "データベースを削除",

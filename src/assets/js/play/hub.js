@@ -209,7 +209,7 @@ export class Hub extends Events {
     const inv = own && (k.re || (k.role === 'host' && !k.start ? k.inv : null));
     if (!inv) return false;
     const keys = await linkKeys(bytesOf(inv.k, 16));
-    return (await channel.insist((now) => inviteEvent(keys, me, { v: 1, done: [] }, now + 1, Math.max(inv.until, now + 61)))).ok;
+    return (await channel.insist((now) => inviteEvent(keys, k.re ? this.seatKeysOf(k.re) : me, { v: 1, done: [] }, now + 1, Math.max(inv.until, now + 61)))).ok;
   }
 
   async remove(id) {
@@ -536,7 +536,8 @@ export class PlayTable extends Events {
   get dice() { return this.core ? this.core.dice : null; }
   get elsewhere() { return this.core ? this.core.elsewhere : this.holding ? null : 'tab'; }
   get fault() { return this.core ? this.core.fault : null; }
-  get token() { const inv = this.k.re || this.k.inv; return inv ? makeToken(bytesOf(inv.k, 16), this.seat.keys.s) : null; }
+  get inviter() { return this.k.re ? this.hub.seatKeysOf(this.k.re) : this.seat.keys; }
+  get token() { const inv = this.k.re || this.k.inv; return inv ? makeToken(bytesOf(inv.k, 16), this.inviter.s) : null; }
   get score() { return this.k.sc || null; }
   get quietFor() { return this.core ? this.core.quietFor : 0; }
   get givenAway() { return !!this.core && this.core.has && !this.core.mine.length; }
@@ -601,7 +602,7 @@ export class PlayTable extends Events {
     const pub = this.seat.pub;
     const body = { v: 1, until: inv.until, n: k.n || '', h: pub };
     if (k.con && k.con.S && !k.re) body.ch = hostMark(k.con.S, pub.s);
-    if (k.re) { const { id, g, v, m, w, o, f, by, s } = k.start; return { ...body, t: 'seat', open: 1, size: s.length, a: { id, g, v, m, w, o, f, by } }; }
+    if (k.re) { const { id, g, v, m, w, o, f, by, s } = k.start; const me = this.inviter; return { ...body, h: { s: me.s, e: me.e }, t: 'seat', open: 1, size: s.length, a: { id, g, v, m, w, o, f, by } }; }
     body.t = 'new';
     body.a = k.a;
     body.size = k.plan.length;
@@ -612,15 +613,15 @@ export class PlayTable extends Events {
     return body;
   }
 
-  async post(keys, body, until, tries = 24) {
+  async post(keys, body, until, me = this.inviter, tries = 24) {
     const { channel } = this.hub;
     const at = Math.max(channel.secs(), (this.invAt || 0) + 1);
-    const ev = await inviteEvent(keys, this.seat.keys, body, at, Math.max(until, at + 60));
+    const ev = await inviteEvent(keys, me, body, at, Math.max(until, at + 60));
     if (!ev) return false;
     this.invAt = at;
     const r = await channel.deliver(ev);
-    if (r.reason === 'newer' && tries) { this.invAt = at + 60; return this.post(keys, body, until, tries - 1); }
-    if (r.reason === 'clock' && tries) { this.invAt = 0; return this.post(keys, body, until, tries - 1); }
+    if (r.reason === 'newer' && tries) { this.invAt = at + 60; return this.post(keys, body, until, me, tries - 1); }
+    if (r.reason === 'clock' && tries) { this.invAt = 0; return this.post(keys, body, until, me, tries - 1); }
     return r.ok;
   }
 
@@ -644,7 +645,7 @@ export class PlayTable extends Events {
     this.sorting = true;
     const re = !!this.k.re;
     const events = this.found.splice(0).sort((a, b) => a.created_at - b.created_at || (a.id < b.id ? -1 : 1));
-    const claims = await Promise.all(events.map((ev) => readClaim(re ? this.reLink : this.link_, this.seat.keys, ev, { open: 1, contact: !re && this.k.con && this.k.con.S })));
+    const claims = await Promise.all(events.map((ev) => readClaim(re ? this.reLink : this.link_, this.inviter, ev, { open: 1, contact: !re && this.k.con && this.k.con.S })));
     const open = re ? 1 : this.k.plan.filter((x) => x.kind === 'open').length;
     for (const c of claims.filter(Boolean).sort((a, b) => !!b.sure - !!a.sure)) {
       if (this.closed || (!re && this.k.start) || (re && !this.k.re)) break;
@@ -678,12 +679,12 @@ export class PlayTable extends Events {
     await this.shut(this.link_, [c], this.k.inv.until);
   }
 
-  async shut(keys, taken, until, boxes) {
+  async shut(keys, taken, until, boxes, me = this.inviter) {
     const done = taken.map((c) => [c.d, seatMark(c.seats[0].s)]);
     this.hub.channel.unfollow(`${this.id}|c`);
     this.hub.channel.unfollow(`${this.id}|i`);
     if (this.posting) await this.posting;
-    return this.post(keys, boxes ? { v: 1, done, boxes } : { v: 1, done }, Math.max(until, this.hub.channel.secs() + INVITE_DAYS * DAY));
+    return this.post(keys, boxes ? { v: 1, done, boxes } : { v: 1, done }, Math.max(until, this.hub.channel.secs() + INVITE_DAYS * DAY), me);
   }
 
   async start() {
@@ -786,7 +787,7 @@ export class PlayTable extends Events {
     const z = seat === undefined ? this.core.top.seats.findIndex((x) => x.g >= 0 && !this.core.keys.has(x.s)) : seat;
     if (this.core.over || this.core.mine.includes(z) || !this.core.top.seats[z] || this.core.top.seats[z].g < 0) throw fault('seats');
     if (!this.k.re || this.k.re.z !== z || this.k.re.until <= this.hub.channel.secs()) {
-      this.k = { ...this.k, re: { k: b64u(random(16)), z, until: this.hub.channel.secs() + INVITE_DAYS * DAY } };
+      this.k = { ...this.k, re: { k: b64u(random(16)), sec: b64u(random(32)), z, until: this.hub.channel.secs() + INVITE_DAYS * DAY } };
       if (!this.saveKeys()) throw fault('full');
       this.lone = false;
       this.invAt = 0;
@@ -809,6 +810,7 @@ export class PlayTable extends Events {
     const at = this.core.giveSeat(z, who, boxes);
     if (!at) { this.tell('problem', { code: 'seat', n: 0 }); return; }
     const link = this.reLink;
+    const me = this.inviter;
     if (this.hub.alerts) this.hub.alerts.seated(this);
     this.k = { ...this.k, re: undefined, con: undefined };
     if (key) this.k.keys = { ...(this.k.keys || {}), [at]: b64u(key) };
@@ -816,7 +818,7 @@ export class PlayTable extends Events {
     await this.line.listen();
     this.tell('seats', { seats: this.seats });
     const now = this.core.top.seats.map((x) => (x.s ? { s: x.s, e: x.e } : null));
-    await this.shut(link, [c], until, { [c.d]: await sealTo(who.e, `go|${link.invite.topic}`, { start: this.k.start, z, now, ...(key ? { k: b64u(key), at } : {}) }) });
+    await this.shut(link, [c], until, { [c.d]: await sealTo(who.e, `go|${link.invite.topic}`, { start: this.k.start, z, now, ...(key ? { k: b64u(key), at } : {}) }) }, me);
   }
 
   async code() {

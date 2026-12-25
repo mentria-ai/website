@@ -42,16 +42,18 @@ const nameOk = (n) => typeof n === 'string' && cleanName(n) === n;
 export const cleanInvite = (raw, s, nowS) => {
   if (!plainObject(raw) || raw.v !== 1) return null;
   if (Array.isArray(raw.done)) return { done: raw.done.filter((x) => Array.isArray(x) && isId(x[0]) && isId(x[1])).slice(0, 4), boxes: plainObject(raw.boxes) ? raw.boxes : null };
-  if (!Number.isSafeInteger(raw.until) || raw.until <= nowS || !nameOk(raw.n) || !pubOk(raw.h) || raw.h.s !== s || !plainObject(raw.a)) return null;
-  const out = { v: 1, until: raw.until, n: raw.n, h: { s: raw.h.s, e: raw.h.e, c: raw.h.c }, open: Number.isInteger(raw.open) && raw.open >= 1 && raw.open <= 3 ? raw.open : 1, ch: typeof raw.ch === 'string' ? raw.ch.slice(0, 60) : '', al: isId(raw.al) ? raw.al : '' };
+  if (!Number.isSafeInteger(raw.until) || raw.until <= nowS || !nameOk(raw.n) || !plainObject(raw.h) || raw.h.s !== s || !plainObject(raw.a)) return null;
+  const again = raw.t === 'seat';
+  if (!pubOk(again ? { ...raw.h, c: spareC } : raw.h)) return null;
+  const out = { v: 1, until: raw.until, n: raw.n, h: again ? { s: raw.h.s, e: raw.h.e } : { s: raw.h.s, e: raw.h.e, c: raw.h.c }, open: Number.isInteger(raw.open) && raw.open >= 1 && raw.open <= 3 ? raw.open : 1, ch: typeof raw.ch === 'string' ? raw.ch.slice(0, 60) : '', al: isId(raw.al) ? raw.al : '' };
   const two = { n: 'x', g: 1, s: '', e: '', c: '' };
   const a = raw.a;
-  const probe = cleanStart({ ...a, s: Array.from({ length: Number.isInteger(raw.size) && raw.size >= 2 && raw.size <= 4 ? raw.size : 0 }, (_, i) => (i === a.by ? { n: raw.n, g: 0, ...out.h } : i === (a.by === 0 ? 1 : 0) ? { ...two, ...stand } : { n: '', g: -1 })) });
+  const probe = cleanStart({ ...a, s: Array.from({ length: Number.isInteger(raw.size) && raw.size >= 2 && raw.size <= 4 ? raw.size : 0 }, (_, i) => (i === a.by ? { n: raw.n, g: 0, c: spareC, ...out.h } : i === (a.by === 0 ? 1 : 0) ? { ...two, ...stand } : { n: '', g: -1 })) });
   if (!probe) return null;
   const terms = { id: probe.id, g: probe.g, v: probe.v, m: probe.m, w: probe.w, o: probe.o, f: probe.f, by: probe.by };
-  const inv = { ...out, t: raw.t === 'seat' ? 'seat' : 'new', a: terms, size: raw.size };
+  const inv = { ...out, t: again ? 'seat' : 'new', a: terms, size: raw.size };
   if (raw.op !== undefined) {
-    if (inv.t === 'seat' || !plainObject(raw.op) || typeof raw.op.x !== 'string' || !MOVE.test(raw.op.x) || raw.size !== 2 || !signer.verify(words.open(termsOf({ ...terms, ...out.h, n: raw.n }), raw.op.x), raw.op.sig, s)) return null;
+    if (again || !plainObject(raw.op) || typeof raw.op.x !== 'string' || !MOVE.test(raw.op.x) || raw.size !== 2 || !signer.verify(words.open(termsOf({ ...terms, ...out.h, n: raw.n }), raw.op.x), raw.op.sig, s)) return null;
     inv.op = { x: raw.op.x, sig: raw.op.sig };
   }
   return inv;
@@ -67,10 +69,11 @@ export const readSeat = (raw, { a, h, size, seat }, mine) => {
   const same = (x, y) => x.s === y.s && x.e === y.e;
   if (!seat) return same(start.s[raw.z], mine) && start.s[raw.z].c === mine.c && same(start.s[a.by], h) && start.s[a.by].c === h.c ? { start, z: raw.z, key: raw.k } : null;
   if (!Array.isArray(raw.now) || raw.now.length !== size || !raw.now.every((x, i) => (start.s[i].g < 0 ? x === null : plainObject(x) && isSignKey(x.s) && isSealKey(x.e)))) return null;
-  if (!same(raw.now[raw.z], mine) || !raw.now.some((x, i) => i !== raw.z && x && same(x, h)) || (!two && !Number.isInteger(raw.at))) return null;
+  if (!same(raw.now[raw.z], mine) || (!two && !Number.isInteger(raw.at))) return null;
   return { start, z: raw.z, now: raw.now.map((x) => x && { s: x.s, e: x.e }), key: raw.k, at: raw.at };
 };
 
+const spareC = b64u(new Uint8Array(32).fill(2));
 const stand = (() => { const k = seatKeys(new Uint8Array(32).fill(7)); return { s: k.s, e: k.e, c: b64u(new Uint8Array(32).fill(1)) }; })();
 
 export const newestOf = (events) => events.reduce((a, b) => (!a || b.created_at > a.created_at || (b.created_at === a.created_at && b.id < a.id) ? b : a), null);

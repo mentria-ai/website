@@ -433,14 +433,15 @@ html.is-fullscreen-tool .so-stage { height: auto; }
   .so-note { min-height: 1.3em; font-size: 0.7rem; }
 }
 @media (max-height: 500px) and (pointer: coarse) and (min-width: 560px) {
-  .so-app { grid-template: "gear tabs opts reads reads" auto "stage stage stage stage acts" minmax(0, 1fr) / auto auto auto minmax(0, 1fr) 64px; column-gap: 0.5rem; padding: 0.1rem 0.4rem 0.2rem; }
-  html.is-fullscreen-tool .so-app { grid-template-rows: auto minmax(0, 1fr); }
+  .so-app { grid-template: "gear tabs opts reads reads" auto "stage stage stage stage acts" minmax(0, 1fr) "note note note note deal" 27px / auto auto auto minmax(0, 1fr) 74px; column-gap: 0.5rem; padding: 0.1rem 0.4rem 0.2rem; }
+  html.is-fullscreen-tool .so-app { grid-template-rows: auto minmax(0, 1fr) 27px; }
   .so-gear { width: 38px; height: 36px; margin: 0; }
   .so-tabs { padding: 0; }
   .so-tabs a { min-height: 36px; padding: 0 0.55rem; font-size: 0.76rem; }
-  .so-opts { justify-content: flex-start; min-height: 36px; padding: 0; }
+  .so-opts { display: contents; }
+  .so-opts .so-seg { grid-area: opts; justify-self: start; }
   .so-seg button { min-height: 32px; padding: 0 0.5rem; font-size: 0.72rem; }
-  .so-deal { display: none; }
+  .so-deal { grid-area: deal; min-height: 26px; margin: 0; padding: 0; font-size: 0.62rem; text-align: center; }
   .so-reads { align-items: center; justify-content: flex-end; gap: 0.7rem; margin: 0; padding: 0 0.3rem 0 0; }
   .so-reads div { gap: 0.3rem; }
   .so-reads dt { font-size: 0.66rem; }
@@ -448,8 +449,7 @@ html.is-fullscreen-tool .so-stage { height: auto; }
   .so-stage { border: 0; background: none; }
   .so-acts { grid-template: repeat(4, minmax(0, 1fr)) / minmax(0, 1fr); align-self: stretch; margin: 0; padding: 0; }
   .so-act { gap: 2px; min-height: 44px; font-size: 0.6rem; }
-  .so-note { position: absolute; left: 0; right: 80px; bottom: 5px; z-index: 5600; width: fit-content; min-height: 0; margin: 0 auto; padding: 0.15rem 0.7rem; border-radius: var(--radius-md); background: rgba(10, 10, 10, 0.86); pointer-events: none; }
-  .so-note:empty { display: none; }
+  .so-note { align-self: center; max-height: 27px; min-height: 0; margin: 0; padding: 0 0.5rem; overflow: hidden; font-size: 0.68rem; line-height: 1.2; }
 }
 @media (max-height: 500px) and (pointer: coarse) and (min-width: 560px) and (max-width: 700px) {
   .so-reads__best { display: none; }

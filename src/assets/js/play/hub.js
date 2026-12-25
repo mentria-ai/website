@@ -501,8 +501,9 @@ export class PlayTable extends Events {
     this.link_ = await linkKeys(bytesOf(inv.k, 16));
     const { channel, env } = this.hub;
     const secs = Math.floor(env.now() / 1000);
-    if (inv.until <= secs) { this.expired = true; this.tell('problem', { code: 'expired', n: 0 }); return; }
+    this.late = inv.until <= secs;
     channel.follow(`${this.id}|c`, { kind: RECORD_KIND, topic: this.link_.claim.topic, authors: [this.link_.s], tags: true, most: MOST_CLAIMS, onEvent: (ev) => { this.found.push(ev); if (this.heardAll) this.sort(); }, onCaught: () => { this.heardAll = true; this.sort(); } });
+    if (this.late) return;
     this.there = false;
     channel.follow(`${this.id}|i`, { kind: RECORD_KIND, topic: this.link_.invite.topic, authors: [this.seat.keys.s], onEvent: (ev) => { this.there = true; this.invAt = Math.max(this.invAt || 0, ev.created_at); }, onCaught: () => { if (!this.there || (this.l.op && !this.opSent)) this.offerInvite(); } });
   }
@@ -559,6 +560,7 @@ export class PlayTable extends Events {
     const open = re ? 1 : this.k.plan.filter((x) => x.kind === 'open').length;
     for (const c of claims.filter(Boolean).sort((a, b) => !!b.sure - !!a.sure)) {
       if (this.closed || (!re && this.k.start) || (re && !this.k.re)) break;
+      if (!c.no && c.at > (re ? this.k.re : this.k.inv).until + 60) continue;
       if (c.no) { this.tell('problem', { code: 'declined', n: 0 }); continue; }
       if (c.seats.some((x) => x.s === this.seat.keys.s)) continue;
       if (re) { await this.replace(c); break; }
@@ -568,7 +570,8 @@ export class PlayTable extends Events {
       this.tell('seats', { seats: this.seats });
     }
     this.sorting = false;
-    if (this.resort) { this.resort = false; this.sort(); }
+    if (this.resort) { this.resort = false; this.sort(); return; }
+    if (this.late && !this.k.start && !this.guests.length && !this.expired && !this.closed) { this.expired = true; this.tell('problem', { code: 'expired', n: 0 }); }
   }
 
   async seatTwo(c) {
@@ -688,7 +691,7 @@ export class PlayTable extends Events {
 
   async invite(seat) {
     if (!this.core) {
-      if (!this.k.inv || this.expired) throw fault('expired');
+      if (!this.k.inv || this.late) throw fault('expired');
       if (!this.there && !(await this.offerInvite())) throw fault('offline');
       return { url: inviteLink(this.hub.origin, this.k.g, this.token), until: this.k.inv.until * 1000 };
     }
@@ -737,7 +740,7 @@ export class PlayTable extends Events {
   }
 
   async inviteContact(bond) {
-    if (this.core || !this.k.inv || this.k.plan.length !== 2 || this.expired) throw fault('seats');
+    if (this.core || !this.k.inv || this.k.plan.length !== 2 || this.late) throw fault('seats');
     if (!this.k.con || this.k.con.fp !== bond.fp) {
       const k = { ...this.k, con: { fp: bond.fp, S: await bond.secret(this.link_), sure: false } };
       if (!this.hub.set('k', this.id, k)) throw fault('full');

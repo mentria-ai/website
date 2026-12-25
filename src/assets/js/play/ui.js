@@ -184,6 +184,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
     if (table.expired) return [h('p', { className: 'pt-note', text: P.why.expired }), button(S.back, leave)];
     if (table.phase === 'lobby') return [button(S.back, leave)];
     if (table.k.role === 'guest') return [h('p', { className: 'pt-note', text: P.page.takes_seat }), button(S.back, leave)];
+    if (table.late) return [h('p', { className: 'pt-note', text: S.looking }), button(S.back, leave)];
     if (url) {
       parts.push(h('p', { className: 'pt-ready', text: sentTo ? fill(S.sent_to, { name: sentTo }) : S.ready }));
       parts.push(h('p', { className: 'pt-note', text: sentTo ? fill(S.sent_note, { name: sentTo }) : S.ready_note }));
@@ -268,7 +269,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
     say(kind, text);
     const next = !table ? 'start' : table.phase === 'waiting' || table.phase === 'lobby' ? 'invite' : 'game';
     const f = table && friendOf(table);
-    const now = JSON.stringify([next, side, extra, !!busy, invite && invite.url, sentTo, table && [table.id, table.phase, table.elsewhere, table.fault, table.missing, table.givenAway, !!table.result, table.expired, table.log.length > 0, table.myTurn, f && [f.here, f.name, f.given], table.quietFor >= 7 * 86400000, table.score, !!table.l.al, !!table.l.noAlerts], next !== 'game' && game.tables().map((t) => [t.id, t.status, t.news, t.over])]);
+    const now = JSON.stringify([next, side, extra, !!busy, invite && invite.url, sentTo, table && [table.id, table.phase, table.elsewhere, table.fault, table.missing, table.givenAway, !!table.result, !!table.late, table.expired, table.log.length > 0, table.myTurn, f && [f.here, f.name, f.given], table.quietFor >= 7 * 86400000, table.score, !!table.l.al, !!table.l.noAlerts], next !== 'game' && game.tables().map((t) => [t.id, t.status, t.news, t.over])]);
     if (now === sig && view === next) return;
     const held = document.activeElement && root.contains(document.activeElement) ? document.activeElement : null;
     const keep = held && held.id;
@@ -298,7 +299,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
       off.push(t.on('link', () => { if (t.link === 'on') { later = 0; draw(); return; } setTimeout(() => { if (table === t && t.link !== 'on') { later = 1; draw(); } }, 3000); draw(); }));
       off.push(t.on('say', (d) => { chat.push({ mine: false, name: t.seats[d.seat].name || S.friend, text: d.text }); if (chat.length > 100) chat.shift(); paintChat(); }));
       off.push(t.on('problem', (d) => { failed = d.code === 'declined' ? P.why.declined : d.code === 'illegal' ? P.why.illegal : d.code === 'full' ? P.why.full : d.code === 'removed' ? P.why.removed : failed; if (d.code === 'version') extra = 'update'; if (d.code === 'removed') { set(null); onTable(null, 'removed'); failed = P.why.removed; } draw(); }));
-      if (t.phase === 'waiting' && t.k.role === 'host' && !t.expired) t.invite().then((x) => { if (table === t && !invite) { invite = x; draw(); } }, () => {});
+      if (t.phase === 'waiting' && t.k.role === 'host' && !t.late) t.invite().then((x) => { if (table === t && !invite) { invite = x; draw(); } }, () => {});
     }
     draw();
   };

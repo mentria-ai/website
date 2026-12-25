@@ -224,7 +224,7 @@ const EDITOR_WORDS = {
 const st = {
   core: null, view: null, doc: null, bytes: null, name: '', size: 0, locked: false,
   viewer: null, bus: null, link: null, find: null, words: null,
-  mode: 'read', tool: null, dirty: false, unsaved: false, changed: false, edits: 0, hl: HL_COLORS[0], pen: PEN_COLORS[0],
+  mode: 'read', tool: null, dirty: false, unsaved: false, changed: false, edits: 0, mark: '', hl: HL_COLORS[0], pen: PEN_COLORS[0],
   sources: [], pages: [], sel: new Set(), pagesDirty: false, nextId: 1, pageCount: 0
 };
 
@@ -325,8 +325,23 @@ async function loadDoc(bytes) {
   return { doc, locked };
 }
 
+function editsMark() {
+  if (!st.doc) return '';
+  const { hash, transfer } = st.doc.annotationStorage.serializable;
+  for (const b of transfer || []) if (b.close) b.close();
+  return hash;
+}
+function noticeEdits() {
+  if (!st.doc || st.unsaved || st.mode === 'pages' || editsMark() === st.mark) return;
+  st.dirty = true;
+  setUnsaved(true);
+}
+let noticeTimer = 0;
+const noticeSoon = () => { clearTimeout(noticeTimer); noticeTimer = setTimeout(noticeEdits, 80); };
+
 let asking = false;
 async function mayReplace() {
+  noticeEdits();
   if (!st.unsaved) return true;
   if (asking || typeof window.mentriaConfirm !== 'function') return false;
   asking = true;
@@ -372,6 +387,7 @@ async function openBytes(bytes, name, opts) {
   st.locked = locked;
   st.pageCount = doc.numPages;
   st.dirty = false;
+  st.mark = '';
   if (o.fresh) {
     st.mode = 'read';
     st.changed = false;
@@ -470,6 +486,7 @@ function mountViewer(page) {
   bus.on('updatefindcontrolstate', (e) => counted(e.matchesCount));
   for (const id of ['pdf-undo', 'pdf-redo', 'pdf-del']) $(id).disabled = true;
   bus.on('editingstateschanged', (e) => {
+    noticeSoon();
     const d = e.details || {};
     $('pdf-undo').disabled = !d.hasSomethingToUndo;
     $('pdf-redo').disabled = !d.hasSomethingToRedo;
@@ -838,12 +855,14 @@ async function savePdf(share) {
   say(C.p_working);
   try {
     const edits = st.edits;
+    st.mark = editsMark();
     const bytes = await currentBytes();
     if (!bytes) { say(''); return; }
     const done = await handOver(outName(st.changed ? C.pages_name : ''), bytes, share);
     say('');
     if (!done) return;
     if (st.edits === edits) setUnsaved(false);
+    noticeEdits();
     toast(C.saved);
   } catch (e) {
     say(reason(e));
@@ -1168,6 +1187,7 @@ $('pdf-files').addEventListener('change', async (e) => {
 });
 
 const root = $('pdf');
+for (const name of ['pointerup', 'keyup', 'click']) root.addEventListener(name, noticeSoon, true);
 root.addEventListener('dragover', (e) => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) { e.preventDefault(); root.classList.add('is-drop'); } });
 root.addEventListener('dragleave', (e) => { if (e.target === root || !root.contains(e.relatedTarget)) root.classList.remove('is-drop'); });
 root.addEventListener('drop', async (e) => {

@@ -947,19 +947,24 @@
     var terms = searchTerms(searchFold(query).trim());
     var long = terms.filter(function (term) { return term.length > 2 || SEARCH_CJK.test(term); });
     if (!long.length) return [];
-    return items.map(function (it, i) {
-      if (!it) return { i: i, like: 0 };
+    var rows = items.map(function (it, i) {
+      var row = { i: i, guess: 0, likes: [] };
+      if (!it) return row;
       var name = searchTokens(searchFold(it[0])), words = searchTokens(searchFold(it[2]));
-      var guess = searchGuess(terms, name, words);
-      if (guess) return { i: i, like: guess };
       var tokens = name.concat(words).filter(function (token) { return token.length > 2 || SEARCH_CJK.test(token); });
-      var sum = 0;
-      long.forEach(function (term) {
-        sum += tokens.reduce(function (best, token) {
+      row.guess = searchGuess(terms, name, words);
+      row.likes = long.map(function (term) {
+        return tokens.reduce(function (best, token) {
           return SEARCH_CJK.test(term) || token.charAt(0) === term.charAt(0) ? Math.max(best, likeness(term, token)) : best;
         }, 0);
       });
-      return { i: i, like: sum / long.length };
+      return row;
+    });
+    var known = long.map(function (_, t) { return rows.some(function (row) { return row.likes[t] >= 0.5; }); });
+    var count = known.filter(Boolean).length;
+    return rows.map(function (row) {
+      var sum = row.likes.reduce(function (total, like, t) { return known[t] ? total + like : total; }, 0);
+      return { i: row.i, like: row.guess || (count ? sum / count : 0) };
     }).filter(function (x) { return x.like >= 0.5; })
       .sort(function (a, b) { return b.like - a.like || a.i - b.i; })
       .slice(0, most).map(function (x) { return x.i; });

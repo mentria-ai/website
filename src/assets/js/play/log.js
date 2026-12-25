@@ -7,6 +7,7 @@ export const MOVE = /^[!-?A-~][!-~]{0,39}$/;
 const GAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const STAMPS_KEPT = 24;
 const MOST_KEYS = 400;
+const MOST_SIGNERS = 120;
 const isInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 const plainObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
@@ -69,6 +70,7 @@ export class Ledger {
     const seats = start.s;
     for (const x of seats) if (x.g >= 0) this.opened.set(x.c, new Opened(x.c, chainLength(start.m)));
     this.firm = new Set(this.opened.keys());
+    this.seats = new Set(seats.filter((x) => x.g >= 0).map((x) => x.s));
     this.guard = null;
     const fixed = start.f >= 0 && !rules.opening;
     this.root = {
@@ -347,7 +349,12 @@ export class Ledger {
     return false;
   }
 
-  hold(log) { for (const w of log) if (w.entry && w.entry.k === 'seat') this.firm.add(w.entry.q.c); }
+  hold(log) { for (const w of log) if (w.entry && w.entry.k === 'seat') { this.firm.add(w.entry.q.c); this.seats.add(w.entry.q.s); } }
+
+  spareSigner() {
+    for (const s of this.stamps.keys()) if (!this.seats.has(s)) return this.stamps.delete(s);
+    return false;
+  }
 
   guarded(far, fn) {
     this.guard = { far, left: (this.start.s.length + 4) * chainLength(this.start.m), wrong: new Set() };
@@ -374,6 +381,7 @@ export class Ledger {
     const id = `${h}|${r}`;
     if (own.has(id)) return false;
     if (!this.sound(words.step(this.start.id, n, h, r ? [r, v] : null), sig, s)) return false;
+    if (!this.stamps.has(s) && this.stamps.size >= MOST_SIGNERS && !this.spareSigner()) return false;
     own.set(id, { s, n, h, r, v, sig });
     this.stamps.set(s, own);
     return true;

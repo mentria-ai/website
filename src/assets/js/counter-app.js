@@ -161,6 +161,7 @@
   }
 
   let earlier = '';
+  let fitted = 0;
   let wasOver = false;
   function draw() {
     const made = app.made;
@@ -222,6 +223,7 @@
     $('cc-send').disabled = !app.of.trim();
     show('cc-clear', some || !!earlier);
     keptLine();
+    if (fitted && fitted !== $('cc-head').offsetHeight) fitKeyboard();
     drawPaper();
     picked();
     if (app.told !== undefined && over !== wasOver) tell(0);
@@ -379,7 +381,7 @@
     text.parentNode.appendChild(mirror);
     const top = spot.offsetTop;
     mirror.remove();
-    if (top < text.scrollTop + 8 || top > text.scrollTop + text.clientHeight - 48) text.scrollTop = Math.max(0, top - text.clientHeight / 3);
+    if (top < text.scrollTop + 8 || top > text.scrollTop + text.clientHeight - 48) text.scrollTop = Math.max(0, top - Math.min(text.clientHeight / 3, Math.max(8, text.clientHeight - 48)));
   }
   const frame = $('cc').closest('.terminal-frame__body');
   function backToText(smooth) {
@@ -667,20 +669,43 @@
   $('cc-crlf').addEventListener('change', (e) => { prefs.crlf = e.target.checked; savePrefs(); look(); });
 
   const view = window.visualViewport;
+  const ENOUGH = 100;
+  function resizeText(height) {
+    text.style.height = height;
+    text.style.minHeight = height;
+  }
   function fitKeyboard() {
     const tall = Math.max(window.innerHeight, document.documentElement.clientHeight);
     const open = touch.matches && document.activeElement === text && view.scale < 1.05 && tall - view.height > 140;
-    if (!open) { if (text.style.height) text.style.height = ''; return; }
-    backToText(false);
-    const above = text.getBoundingClientRect().top - $('cc-head').getBoundingClientRect().top;
-    const full = document.documentElement.classList.contains('is-fullscreen-tool');
-    text.style.height = Math.max(96, Math.floor(view.height - above - (full ? frame.getBoundingClientRect().top + 14 : 12))) + 'px';
+    if (!open) {
+      if (fitted) {
+        $('cc').classList.remove('is-low');
+        resizeText('');
+      }
+      fitted = 0;
+      return;
+    }
     if (view.offsetTop) window.scrollTo(0, 0);
+    const full = document.documentElement.classList.contains('is-fullscreen-tool');
+    const top = full ? frame.getBoundingClientRect().top : 0;
+    const head = $('cc-head');
+    const under = view.height - top - head.offsetHeight - 26;
+    const low = under < ENOUGH;
+    $('cc').classList.toggle('is-low', low);
+    if (low) {
+      resizeText(Math.max(48, Math.floor(view.height - top - 12)) + 'px');
+      const by = text.getBoundingClientRect().top - top - 6;
+      if (full) frame.scrollTop += by; else window.scrollBy(0, by);
+    } else {
+      backToText(false);
+      resizeText(Math.floor(view.height - text.getBoundingClientRect().top - 10) + 'px');
+    }
+    fitted = head.offsetHeight;
     reveal(text.selectionEnd);
   }
   if (view) {
     view.addEventListener('resize', fitKeyboard);
-    text.addEventListener('blur', () => setTimeout(fitKeyboard, 60));
+    for (const type of ['focus', 'blur']) text.addEventListener(type, () => setTimeout(fitKeyboard, 60));
   }
 
   setEarlier(readEarlier(), true);

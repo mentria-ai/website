@@ -1,5 +1,5 @@
 import * as secp from '../../vendor/noble-secp256k1-3.3.0/index.js';
-import { sha256, hmac, hkdf, concat, utf8, text, b64u, unb64u, bytesOf, hex, unhex, random } from './hash.js';
+import { sha256, hmac, hkdf, concat, utf8, text, b64u, unb64u, bytesOf, hex, unhex, random, same } from './hash.js';
 
 secp.hashes.sha256 = sha256;
 secp.hashes.hmacSha256 = hmac;
@@ -159,4 +159,12 @@ export const codeKeys = async (code) => {
   return { ask, reply, ack, sk, s: b64u(secp.schnorr.getPublicKey(sk)), mark: b64u(derive(raw, 'mark', 16)) };
 };
 
-export const mark = (secret, said) => b64u(hmac(secret, utf8(said)));
+export const mark = (secret, said) => {
+  const key = bytesOf(secret, 32);
+  return key && b64u(hmac(key, utf8(said)));
+};
+
+export const marked = (secret, said, value) => {
+  const real = mark(secret, said);
+  return !!real && same(bytesOf(value, 32), bytesOf(real, 32));
+};

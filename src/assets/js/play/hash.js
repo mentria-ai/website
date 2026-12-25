@@ -51,14 +51,17 @@ export const concat = (...parts) => {
   return out;
 };
 
+const keyed = (key) => { if (!(key instanceof Uint8Array)) throw new TypeError('a key is bytes'); return key; };
+
 export const hmac = (key, msg) => {
+  keyed(key);
   const block = new Uint8Array(64);
   block.set(key.length > 64 ? sha256(key) : key);
   return sha256(concat(block.map((x) => x ^ 0x5c), sha256(concat(block.map((x) => x ^ 0x36), msg))));
 };
 
 export const hkdf = (secret, salt, info, length = 32) => {
-  const prk = hmac(typeof salt === 'string' ? te.encode(salt) : salt, secret);
+  const prk = hmac(typeof salt === 'string' ? te.encode(salt) : salt, keyed(secret));
   const out = new Uint8Array(length);
   let last = new Uint8Array(0);
   for (let i = 1, at = 0; at < length; i++) {

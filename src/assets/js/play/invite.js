@@ -1,5 +1,5 @@
-import { b64u, bytesOf, random, canonical, isId, newId, same } from './hash.js';
-import { DAY, seatKeys, linkKeys, codeKeys, sealFor, openFrom, sealTo, openTo, eventFor, tagOf, signer, words, isSignKey, isSealKey, mark } from './seal.js';
+import { b64u, bytesOf, random, canonical, isId, newId } from './hash.js';
+import { DAY, seatKeys, linkKeys, codeKeys, sealFor, openFrom, sealTo, openTo, eventFor, tagOf, signer, words, isSignKey, isSealKey, mark, marked } from './seal.js';
 import { chainSlow } from './dice.js';
 import { cleanStart, cleanName, chainLength, termsOf, MOVE } from './log.js';
 
@@ -100,15 +100,15 @@ export const readClaim = async (keys, host, ev, { open, contact }) => {
   if (!isId(d)) return null;
   const body = await openTo(host.ek, host.e, `claim|${keys.invite.topic}`, ev.content);
   if (!body || body.v !== 1) return null;
-  if (body.no === 1) return contact && typeof body.ch === 'string' && body.ch === mark(contact, 'claim|no') ? { d, no: true } : null;
+  if (body.no === 1) return marked(contact, 'claim|no', body.ch) ? { d, no: true } : null;
   if (!Array.isArray(body.k) || !body.k.length || body.k.length > open || !body.k.every((x) => pubOk(x) && nameOk(x.n) && typeof x.p === 'string')) return null;
   const said = claimBody(body.k);
   if (!body.k.every((x) => signer.verify(words.claim(keys.invite.topic, said), x.p, x.s))) return null;
-  return { d, at: ev.created_at, seats: body.k.map((x) => ({ n: x.n, s: x.s, e: x.e, c: x.c })), al: isId(body.al) ? body.al : '', sure: !!contact && typeof body.ch === 'string' && body.ch === mark(contact, `claim|${said}`) };
+  return { d, at: ev.created_at, seats: body.k.map((x) => ({ n: x.n, s: x.s, e: x.e, c: x.c })), al: isId(body.al) ? body.al : '', sure: marked(contact, `claim|${said}`, body.ch) };
 };
 
 export const hostMark = (contact, s) => mark(contact, `host|${s}`);
-export const hostSure = (contact, invite) => !!contact && invite.ch !== '' && same(bytesOf(invite.ch, 32), bytesOf(hostMark(contact, invite.h.s), 32));
+export const hostSure = (contact, invite) => marked(contact, `host|${invite.h.s}`, invite.ch);
 
 export const inviteEvent = async (keys, me, body, at, until) => {
   const content = await sealFor(keys.invite, me.s, body);

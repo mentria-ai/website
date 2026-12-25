@@ -63,6 +63,7 @@ localeReload: true
     countMany:      {{ ("tool.search.result_count_many" | t) | dump | safe }},
     noResults:      {{ ("tool.search.no_results"        | t) | dump | safe }},
     noClose:        {{ ("tool.search.no_close_match"    | t) | dump | safe }},
+    closest:        {{ ("tool.search.closest_match"     | t) | dump | safe }},
     noResultsType:  {{ ("tool.search.no_results_filter" | t) | dump | safe }},
     emptyHint:      {{ ("tool.search.empty_hint"        | t) | dump | safe }},
     aiThinking:     {{ ("tool.search.ai_thinking"       | t) | dump | safe }},
@@ -229,7 +230,7 @@ localeReload: true
       $ai.hidden = true;
       return;
     }
-    $count.textContent = pluralize(results.length);
+    $count.textContent = close === 'near' ? COPY.closest : pluralize(results.length);
     $hint.style.display = 'none';
     renderMore();
     if (modelCacheChecked && aiEngine) $ai.hidden = false;

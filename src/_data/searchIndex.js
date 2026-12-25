@@ -18,7 +18,10 @@ for (const loc of locales) {
 const GAME_WORDS = { en: "game games play", es: "juego juegos jugar", fr: "jeu jeux jouer", ja: "ゲーム 遊ぶ", "pt-BR": "jogo jogos jogar" };
 
 const MORE_WORDS = {
-  calculator: { en: "split a bill, tip, share", es: "dividir la cuenta, propina, repartir", fr: "partager l'addition, pourboire", ja: "割り勘, チップ", "pt-BR": "dividir a conta, gorjeta, rachar" },
+  calculator: { en: "split a bill, tip, share", es: "dividir la cuenta, propina, repartir, por ciento", fr: "partager l'addition, pourboire, pour cent", ja: "割り勘, チップ", "pt-BR": "dividir a conta, gorjeta, rachar, por cento" },
+  "coin-flip": { en: "who goes first", es: "quién empieza", fr: "qui commence", ja: "先攻 後攻, 誰が先", "pt-BR": "quem começa" },
+  "unit-converter": { en: "cups, litres, liters, millilitres, ounces, lbs, kilos", es: "tazas, litros, mililitros, onzas, kilos", fr: "tasses, litres, millilitres, onces, kilos", ja: "カップ, リットル, ミリリットル, オンス, キロ", "pt-BR": "xícaras, litros, mililitros, onças, quilos" },
+  comms: { en: "send a photo from phone to laptop, phone to computer", es: "enviar foto del móvil al ordenador", fr: "envoyer une photo du téléphone à l'ordinateur", ja: "スマホからパソコンへ写真を送る", "pt-BR": "enviar foto do celular para o computador" },
   "annotate-image": { en: "picture, photo, read text", es: "foto, imagen, leer texto", fr: "photo, image, lire du texte", ja: "写真, 画像, 文字を読む", "pt-BR": "foto, imagem, ler texto" },
   "decibel-meter": { en: "measure noise", es: "medir ruido", fr: "mesurer le bruit", ja: "騒音を測る", "pt-BR": "medir barulho" }
 };

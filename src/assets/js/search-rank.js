@@ -1,10 +1,10 @@
 (function (root) {
   var STOP = {
-    en: "a an the i i'm im me my we our you your it its is are was be been am do does did can could would should will may to of in on at for from with without by and or but if so as that this these those there here what which who whom when where why how want wants wanted need needs like please help find get got give make making made use using used show tell let some any all more most very just also about into out up down not no one two thing things something someone way best good free online app apps tool tools website site browser",
-    es: "a al de del el la los las lo un una unos unas y e o u que qué como cómo con sin entre por para en es son ser estar está mi mis tu tus su sus me se te yo quiero quisiera querría necesito puedo puede podría hay cual cuál cuales donde dónde cuando cuándo hacer hago haz crear algo alguna algún más muy ver usar gratis online linea línea app aplicación herramienta herramientas web página sitio navegador",
-    fr: "a à au aux de des du d le la les l un une et ou que qu qui quoi quel quelle comment avec sans entre par pour en dans sur est sont être mon ma mes ton ta tes son sa ses me se te je j tu il elle on nous vous veux voudrais voudrait besoin ai peux peut puis faire fais créer c ce cet cette ces plus très y où quand n ne pas gratuit gratuite ligne appli application outil outils site web navigateur",
-    'pt-BR': "a à ao aos as às o os de do da dos das um uma uns umas e ou que como com sem entre por para pra em no na nos nas é são ser estar está meu minha meus minhas seu sua se me te eu quero queria gostaria preciso posso pode há qual quais onde quando fazer faço criar algo alguma algum mais muito ver usar grátis gratis online app aplicativo ferramenta ferramentas web página site navegador",
-    ja: "を に の は が と で も へ や か な ね よ から まで より など し する した して したい たい たく て た だ です ます でし まし ました ましょう ください ほしい 欲しい こと もの ため よう 用 方法 やり方 方 できる でき いる ある い なる れる られる せる ない 無料 オンライン アプリ ツール サイト ブラウザ 私 自分 何 どう どこ いい 作る 作り 使う 使い 教え"
+    en: "a an the i i'm im me my we our you your it its is are was be been am do does did can could would should will may to of in on at for from with without by and or but if so as that this these those there here what which who whom when where why how want wants wanted need needs like please help find get got give make making made use using used show tell let some any all more most very just also about into out up down not no one two thing things something someone way best good free online app apps tool tools website site browser know many much too while today tonight tomorrow now going goes really around new",
+    es: "a al de del el la los las lo un una unos unas y e o u que qué como cómo con sin entre por para en es son ser estar está mi mis tu tus su sus me se te yo quiero quisiera querría necesito puedo puede podría hay cual cuál cuales donde dónde cuando cuándo hacer hago haz crear algo alguna algún más muy ver usar gratis online linea línea app aplicación herramienta herramientas web página sitio navegador saber cuánto cuántos cuánta cuántas he ha hoy ahora mucho muchos demasiado pasar mientras nuevo nueva",
+    fr: "a à au aux de des du d le la les l un une et ou que qu qui quoi quel quelle comment avec sans entre par pour en dans sur est sont être mon ma mes ton ta tes son sa ses me se te je j tu il elle on nous vous veux voudrais voudrait besoin ai peux peut puis faire fais créer c ce cet cette ces plus très y où quand n ne pas gratuit gratuite ligne appli application outil outils site web navigateur savoir combien aujourd'hui maintenant trop beaucoup chez pendant nouveau nouvelle",
+    'pt-BR': "a à ao aos as às o os de do da dos das um uma uns umas e ou que como com sem entre por para pra em no na nos nas é são ser estar está meu minha meus minhas seu sua se me te eu quero queria gostaria preciso posso pode há qual quais onde quando fazer faço criar algo alguma algum mais muito ver usar grátis gratis online app aplicativo ferramenta ferramentas web página site navegador saber quanto quantos quanta quantas hoje agora demais enquanto passar novo nova",
+    ja: "を に の は が と で も へ や か な ね よ から まで より など し する した して したい たい たく て た だ です ます でし まし ました ましょう ください ほしい 欲しい こと もの ため よう 用 方法 やり方 方 できる でき いる ある い なる れる られる せる ない 無料 オンライン アプリ ツール サイト ブラウザ 私 自分 何 どう どこ いい 作る 作り 使う 使い 教え 今日 今 たくさん"
   };
   var CJK = /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\u30fc]/;
   var KANJI = /^[\u3400-\u9fff\uf900-\ufaff]+$/;
@@ -67,10 +67,14 @@
     var stop = stopSet(code);
     var all = words(query, code);
     var kept = all.filter(function (w) {
-      if (stop.has(w)) return false;
-      return !(CJK.test(w) && /^[\u3040-\u309f]{1,2}$/.test(w));
+      if (stop.has(w) || /^\p{N}+$/u.test(w)) return false;
+      return !/^[\u3040-\u309f\u30fc]{1,2}$/.test(w);
     });
-    return Array.from(new Set(kept.length ? kept : all));
+    return Array.from(new Set(kept.length ? kept : all.filter(function (w) { return !/^\u30fc+$/.test(w); })));
+  }
+
+  function toKatakana(s) {
+    return s.replace(/[\u3041-\u3096]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) + 96); });
   }
 
   function prep(entry, code) {
@@ -122,7 +126,7 @@
     var best = 0;
     for (var i = 0; i < field.words.length && best < 1; i++) {
       var q = wordMatch(term, field.words[i], STRONG[field.name]);
-      if (!q && loose && term.length >= 4 && field.name !== 'tldr' && near(term, field.words[i], term.length >= 8 ? 2 : 1)) q = 0.5;
+      if (!q && loose && term.length >= 5 && STRONG[field.name] && near(term, field.words[i], term.length >= 8 ? 2 : 1)) q = 0.5;
       if (q > best) best = q;
     }
     return best;
@@ -133,11 +137,11 @@
     var hits = pool.map(function (fields) {
       var score = 0;
       var best = 0;
-      var named = false;
+      var named = 0;
       fields.forEach(function (f) {
         var q = fieldMatch(term, f, loose);
         if (!q) return;
-        if (STRONG[f.name]) named = true;
+        if (STRONG[f.name] && f.name !== 'tags') named = Math.max(named, q);
         best = Math.max(best, f.name === 'tldr' ? 0.5 * q : q);
         score = Math.max(score, f.weight * q) + 0.08 * Math.min(score, f.weight * q);
       });
@@ -147,30 +151,43 @@
     return { df: df, hits: hits };
   }
 
+  function isTool(entry) {
+    return entry.type === 'tool' || entry.type === 'extension';
+  }
+
   function rank(query, entries, code) {
     var phrase = fold(query).trim().replace(/\s+/g, ' ');
-    var list = terms(query, code);
+    if (/^[\u3041-\u3096\u30fc]{3,}$/.test(phrase)) {
+      var loud = rankPhrase(toKatakana(phrase), entries, code);
+      if (loud.results.length) return loud;
+    }
+    return rankPhrase(phrase, entries, code);
+  }
+
+  function rankPhrase(phrase, entries, code) {
+    var list = terms(phrase, code);
     if (!phrase || !list.length) return { results: [], close: true };
     var pool = entries.map(function (e) { return prep(e, code); });
     var per = list.map(function (t) {
       var m = matchAll(t, pool, false);
       return m.df ? m : matchAll(t, pool, true);
-    });
-    var rarity = per.map(function (m) { return Math.log(1 + pool.length / Math.max(1, m.df)); });
+    }).filter(function (m) { return m.df; });
+    if (!per.length) return { results: [], close: list.length === 1 };
+    var rarity = per.map(function (m) { return Math.log(1 + pool.length / m.df); });
     var total = rarity.reduce(function (a, b) { return a + b; }, 0);
     var scored = [];
     entries.forEach(function (entry, i) {
       var score = 0;
       var covered = 0;
       var count = 0;
-      var named = false;
+      var named = 0;
       per.forEach(function (m, t) {
         var h = m.hits[i];
         if (!h.score) return;
         score += h.score * rarity[t];
         covered += rarity[t] * Math.min(1, h.best + 0.2);
         if (h.best >= 0.45) count++;
-        if (h.named) named = true;
+        if (h.named) named = Math.max(named, h.named);
       });
       if (!score) return;
       var title = pool[i][0].text;
@@ -178,18 +195,24 @@
       if (title === phrase) score += 200;
       else if (title.indexOf(phrase) === 0) score += 60;
       else if (list.length > 1 && title.indexOf(phrase) >= 0) score += 30;
-      if (entry.type === 'tool' || entry.type === 'extension') score *= 1.5;
+      if (isTool(entry)) score *= 1.5;
       scored.push({ entry: entry, score: score * (0.35 + 0.65 * cover), cover: cover, count: count, named: named });
     });
     scored.sort(function (a, b) { return b.score - a.score; });
-    if (!scored.length) return { results: [], close: list.length === 1 };
-    var need = list.length === 1 ? 1 : Math.ceil(list.length / 2);
-    var good = scored.filter(function (s) { return s.count >= need && (list.length < 3 || (s.cover >= 0.4 && (s.named || s.count === list.length))); });
-    if (!good.length) return { results: [], close: false };
+    var known = per.length;
+    var partial = known * 2 <= list.length;
+    var need = Math.ceil(known / 2);
+    var good = partial && list.length > 2 ? [] : scored.filter(function (s) {
+      return s.count >= need && (list.length < 3 || (s.cover >= 0.4 && (s.named || s.count === known)));
+    });
+    if (!good.length || (list.length > 2 && good[0].count * 2 < list.length)) {
+      var near = scored.filter(function (s) { return isTool(s.entry) && s.named >= 0.6; }).slice(0, 3);
+      return { results: near.map(function (s) { return s.entry; }), close: near.length ? 'near' : false };
+    }
     var top = good[0].score;
-    var mostly = list.length > 1 && good.some(function (s) { return s.count === list.length; });
-    var kept = good.filter(function (s) { return s.score >= top * (list.length === 1 ? 0.04 : mostly ? 0.3 : 0.4); });
-    return { results: kept.map(function (s) { return s.entry; }), close: true };
+    var mostly = known > 1 && good.some(function (s) { return s.count === known; });
+    var kept = good.filter(function (s) { return s.score >= top * (partial ? 0.5 : known === 1 ? 0.04 : mostly ? 0.3 : 0.4); });
+    return { results: kept.map(function (s) { return s.entry; }), close: partial ? 'near' : true };
   }
 
   var api = { rank: rank, terms: terms, fold: fold };

@@ -1562,7 +1562,8 @@
       "label_tool": "Ferramenta",
       "label_post": "Post",
       "label_chapter": "Capítulo",
-      "no_close_match": "Nada parecido com isso. Tente uma ou duas palavras, como “timer” ou “PDF”."
+      "no_close_match": "Nada parecido com isso. Tente uma ou duas palavras, como “timer” ou “PDF”.",
+      "closest_match": "Nenhum resultado exato. Estes são os mais próximos."
     },
     "common": {
       "controls": "Controles"

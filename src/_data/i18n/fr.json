@@ -1562,7 +1562,8 @@
       "label_tool": "Outil",
       "label_post": "Publication",
       "label_chapter": "Chapitre",
-      "no_close_match": "Rien ne s’en approche. Essayez un ou deux mots, comme « minuteur » ou « PDF »."
+      "no_close_match": "Rien ne s’en approche. Essayez un ou deux mots, comme « minuteur » ou « PDF ».",
+      "closest_match": "Pas de résultat exact. Voici ce qui s’en rapproche le plus."
     },
     "common": {
       "controls": "Commandes"

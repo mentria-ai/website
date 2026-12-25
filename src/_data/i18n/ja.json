@@ -1562,7 +1562,8 @@
       "label_tool": "ツール",
       "label_post": "投稿",
       "label_chapter": "チャプター",
-      "no_close_match": "近いものは見つかりませんでした。「タイマー」や「PDF」のように、一語か二語でお試しください。"
+      "no_close_match": "近いものは見つかりませんでした。「タイマー」や「PDF」のように、一語か二語でお試しください。",
+      "closest_match": "ぴったりのものはありません。近いものはこちらです。"
     },
     "common": {
       "controls": "操作"

@@ -1562,7 +1562,8 @@
       "label_tool": "Tool",
       "label_post": "Post",
       "label_chapter": "Chapter",
-      "no_close_match": "No close match for that. Try one or two words, like “timer” or “PDF”."
+      "no_close_match": "No close match for that. Try one or two words, like “timer” or “PDF”.",
+      "closest_match": "No exact match. These come closest."
     },
     "common": {
       "controls": "Controls"

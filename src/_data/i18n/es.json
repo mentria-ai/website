@@ -1562,7 +1562,8 @@
       "label_tool": "Herramienta",
       "label_post": "Entrada",
       "label_chapter": "Capítulo",
-      "no_close_match": "No hay nada parecido a eso. Prueba con una o dos palabras, como «temporizador» o «PDF»."
+      "no_close_match": "No hay nada parecido a eso. Prueba con una o dos palabras, como «temporizador» o «PDF».",
+      "closest_match": "No hay una coincidencia exacta. Esto es lo más parecido."
     },
     "common": {
       "controls": "Controles"

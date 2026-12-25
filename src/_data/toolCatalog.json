@@ -444,8 +444,6 @@
     "starter": false,
     "related": [
       "decibel-meter",
-      "guitar-tuner",
-      "speaker-cleaner",
       "music-player",
       "radio"
     ]

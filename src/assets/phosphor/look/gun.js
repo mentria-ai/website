@@ -98,7 +98,7 @@ export function createGun(shared, camera, data) {
   let cc = 0, last = 0, tilt = 0, fov = 49, aspect = 1.6;
   const HIP = new THREE.Vector3(0.118, -0.148, -0.36), ADS = new THREE.Vector3(0, -OY, -0.085), pos = new THREE.Vector3();
   function project() {
-    const f = aspect < 1 ? 64 : fov, t = 0.01 * Math.tan(f * Math.PI / 360);
+    const f = aspect < 1 ? 74 : fov, t = 0.01 * Math.tan(f * Math.PI / 360);
     U.uGunProj.value.makePerspective(-t * aspect, t * aspect, t, -t, 0.01, 6);
   }
   function setHands(list) { for (const g of list || []) hands.push(add(g)); }

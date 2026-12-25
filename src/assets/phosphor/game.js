@@ -846,10 +846,8 @@ function lookBusy() {
 
 function onLook(next) {
   gfxState = next;
-  if (settings.gfx === 'realistic' && gfxState.phase === 'failed') {
-    settings.gfx = 'classic';
-    if (dom.stage) dom.stage.classList.remove('is-gfx-realistic');
-  }
+  settings.gfx = gfxState.mode === 'realistic' && gfxState.phase !== 'failed' ? 'realistic' : 'classic';
+  if (dom.stage) dom.stage.classList.toggle('is-gfx-realistic', settings.gfx === 'realistic');
   updateGfxBtns();
   const busy = lookBusy();
   const text = busy ? (COPY.lookLoading || '').split('{n}').join(String(Math.round(gfxState.progress * 100))) : '';
@@ -2373,9 +2371,9 @@ function boot() {
   gfxAuto = !storedGfx;
   settings.gfx = storedGfx || call(renderer, 'defaultGraphics') || 'classic';
   settings.detail = loadDetailPref();
+  applyGraphics();
   call(renderer, 'onStatus', onLook);
   call(renderer, 'setDetail', settings.detail);
-  applyGraphics();
 
   constants = simMod.CONSTANTS && typeof simMod.CONSTANTS === 'object' ? simMod.CONSTANTS : FALLBACK_CONSTANTS;
 

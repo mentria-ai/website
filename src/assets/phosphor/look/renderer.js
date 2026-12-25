@@ -80,7 +80,7 @@ export function createReal(canvas, tier) {
   const shared = { tier, uniforms, tone, white, flat };
   const post = cfg.post ? createPost(renderer, shared, cfg) : null;
   const meter = createMeter(renderer);
-  const motion = createMotion();
+  const motion = createMotion(), calm = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   const depthMat = depthMaterial();
   let W = null, look = null, group = null, actors = null, gun = null, shadowRT = null, blockRT = null, mirrorRT = null, floor = null, hideInMirror = [], casters = [], spare = [];
   let mirrorOn = true, shadowDirty = true, ready = false, lost = false, scale = 1, cw = 0, ch = 0, time = 0, sunSeen = 1, seq = 0, dead = false, stop = null, warm = false;
@@ -296,7 +296,7 @@ export function createReal(canvas, tier) {
     renderer.info.reset();
     const c = sc.camera, p = c.pos;
     let y = p[1], roll = 0;
-    if (!(opt && opt.still)) { motion.update(p[0], p[1], p[2], Math.cos(c.yaw), -Math.sin(c.yaw), step, time); y -= motion.state.dip || 0; roll = motion.state.roll || 0; }
+    if (!(opt && opt.still) && !(calm && calm.matches)) { motion.update(p[0], p[1], p[2], Math.cos(c.yaw), -Math.sin(c.yaw), step, time); y -= motion.state.dip || 0; roll = motion.state.roll || 0; }
     camera.position.set(p[0], y, p[2]);
     camera.rotation.set(Math.max(-1.55, Math.min(1.55, c.pitch)), c.yaw, roll, 'YXZ');
     const f = Math.max(0.35, Math.min(2.6, c.fovY)) * 180 / Math.PI;

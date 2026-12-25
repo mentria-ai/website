@@ -15,7 +15,7 @@ export function createRenderer(canvas) {
   let classic = null, classicWorld = null;
   let world = null, worldId = '';
   let look = null, gpu = null, real = null, layer = null, realId = '', tier = -1, scale = 1;
-  let phase = 'idle', progress = 0, token = 0, startedAt = 0, settle = 0, slow = false, shown = false, drop = false, weak = false, losses = 0;
+  let phase = 'idle', progress = 0, token = 0, startedAt = 0, settle = 0, slow = false, shown = false, drop = false, weak = false, losses = 0, broken = false;
 
   canvas.addEventListener('webglcontextlost', () => { if (!shown) tell(lostCbs); });
   canvas.addEventListener('webglcontextrestored', () => { classicWorld = null; setTimeout(() => { if (!shown) tell(restoredCbs); }, 0); });
@@ -82,7 +82,7 @@ export function createRenderer(canvas) {
         layer.setAttribute('aria-hidden', 'true');
         canvas.insertAdjacentElement('afterend', layer);
         layer.addEventListener('webglcontextlost', onLost);
-        real = look.createReal(layer, tier);
+        try { real = look.createReal(layer, tier); } catch (err) { broken = true; throw err; }
       }
       show(false);
       real.setScale(scale);
@@ -106,7 +106,7 @@ export function createRenderer(canvas) {
     token++;
     phase = 'loading'; progress = 0;
     if (was) tell(lostCbs);
-    if (++losses > 3) { fail(new Error('graphics context lost')); tell(restoredCbs); return; }
+    if (++losses > 3) { broken = true; fail(new Error('graphics context lost')); tell(restoredCbs); return; }
     setTimeout(() => {
       close();
       start().then(() => { if (phase === 'ready' || phase === 'failed') tell(restoredCbs); });
@@ -117,7 +117,7 @@ export function createRenderer(canvas) {
     const same = def === world && id === worldId;
     world = def || null;
     worldId = id || '';
-    if (want === REALISTIC && phase !== 'failed') {
+    if (want === REALISTIC && (phase !== 'failed' || (!same && !broken))) {
       if (same && (phase === 'loading' || (phase === 'ready' && realId === worldId))) return;
       clearTimeout(settle);
       token++;
@@ -164,7 +164,7 @@ export function createRenderer(canvas) {
     token++;
     clearTimeout(settle);
     if (mode === CLASSIC) { close(); phase = 'idle'; useClassic(); emit(); return want; }
-    phase = 'idle'; weak = false; losses = 0;
+    phase = 'idle'; weak = false; losses = 0; broken = false;
     if (world) start();
     return want;
   }

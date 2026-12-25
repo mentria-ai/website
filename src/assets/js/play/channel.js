@@ -8,10 +8,27 @@ const PROBE = 3000;
 const AHEAD = 600000;
 const BEHIND = 900000;
 const PER_SECOND = { [RECORD_KIND]: 4, [LIVE_KIND]: 12 };
+const NOTE_AGE = 1200;
 const KINDS = [RECORD_KIND, LIVE_KIND];
 const NAMES = { [RECORD_KIND]: 'r', [LIVE_KIND]: 'l' };
 
 export const pageEnv = () => ({ now: () => Date.now(), later: (ms, fn) => setTimeout(fn, ms), cancel: (t) => clearTimeout(t), random: () => Math.random() });
+
+export const ask = (kind, feeds) => {
+  const out = [];
+  for (const tags of [false, true]) {
+    const some = feeds.filter((f) => !!f.tags === tags);
+    const topics = [...new Set(some.map((f) => f.topic))].sort();
+    const authors = [...new Set(some.flatMap((f) => [...f.authors].map(authorHex)))].sort();
+    if (!topics.length || !authors.length) continue;
+    const filter = { kinds: [kind], '#x': topics, authors };
+    if (kind === LIVE_KIND) filter.limit = 20;
+    else if (tags) filter.limit = 200;
+    else filter['#d'] = topics;
+    out.push(filter);
+  }
+  return out;
+};
 
 export class Channel {
   constructor({ url = RELAY, connect = (u) => new WebSocket(u), env = pageEnv(), time = null } = {}) {
@@ -20,7 +37,6 @@ export class Channel {
     this.subs = new Map();
     this.waiting = new Map();
     this.asks = new Map();
-    this.seen = new Set();
     this.rates = new Map();
     this.states = new Set();
     this.state = 'connecting';
@@ -129,13 +145,7 @@ export class Channel {
   }
 
   filters(kind) {
-    const topics = new Set();
-    const authors = new Set();
-    for (const f of this.feeds.values()) if (f.kind === kind) { topics.add(f.topic); for (const a of f.authors) authors.add(authorHex(a)); }
-    if (!topics.size || !authors.size) return [];
-    const out = { kinds: [kind], '#x': [...topics].sort(), authors: [...authors].sort() };
-    if (kind === LIVE_KIND) out.limit = 20;
-    return [out];
+    return ask(kind, [...this.feeds.values()].filter((f) => f.kind === kind));
   }
 
   subscribe() {
@@ -196,16 +206,12 @@ export class Channel {
     if (!ev || typeof ev !== 'object' || ev.kind !== sub.kind || !eventShape(ev)) { this.stats.refused++; return; }
     const s = authorOf(ev);
     const topic = tagOf(ev, 'x');
-    const feeds = [...this.feeds.values()].filter((f) => f.kind === ev.kind && f.topic === topic && f.authors.has(s));
-    if (!feeds.length) { this.stats.refused++; return; }
+    const feeds = [...this.feeds.values()].filter((f) => f.kind === ev.kind && f.topic === topic && f.authors.has(s) && (ev.kind === LIVE_KIND || f.tags || tagOf(ev, 'd') === topic));
+    if (!feeds.length || (ev.kind === LIVE_KIND && Math.abs(ev.created_at - this.secs()) > NOTE_AGE)) { this.stats.refused++; return; }
     const fresh = feeds.filter((f) => !f.seen.has(ev.id) && !(f.most && f.seen.size >= f.most));
     if (!fresh.length) return;
     if (!sub.stored && !this.allowed(ev, s, sub)) return;
-    if (!this.seen.has(ev.id)) {
-      if (!eventSigned(ev)) { this.stats.refused++; return; }
-      this.seen.add(ev.id);
-      if (this.seen.size > 4000) this.seen = new Set([...this.seen].slice(-2000));
-    }
+    if (!eventSigned(ev)) { this.stats.refused++; return; }
     for (const f of fresh) { f.seen.add(ev.id); if (f.seen.size > 1000) f.seen = new Set([...f.seen].slice(-500)); }
     for (const f of fresh) f.onEvent(ev, s, { stored: sub.stored && ev.kind === LIVE_KIND });
   }

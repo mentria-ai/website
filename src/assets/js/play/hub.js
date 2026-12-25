@@ -4,6 +4,7 @@ import '../mentria-play.js';
 import { Ledger, cleanStart, cleanName, termsOf, MOVE, entriesOf } from './log.js';
 import { Table } from './table.js';
 import { Line, blankCopy } from './line.js';
+import { ask } from './channel.js';
 import { INVITE_DAYS, makeToken, readToken, inviteLink, newSeat, cleanInvite, peek, makeClaim, readClaim, hostMark, hostSure, seatMark, readSeat, inviteEvent, newCode, putCode, hexOf } from './invite.js';
 
 export const NS = 'play';
@@ -220,7 +221,7 @@ export class Hub extends Events {
       if (!k.start) {
         if (k.role !== 'host') continue;
         const L = await linkKeys(bytesOf(k.inv.k, 16));
-        want.push({ id, topic: L.claim.topic, authors: [L.s], take: async () => ({ n: 0, t: null, joined: true }) });
+        want.push({ id, topic: L.claim.topic, tags: true, authors: [L.s], take: async () => ({ n: 0, t: null, joined: true }) });
         continue;
       }
       const secret = Hub.tableSecret(k, this.seatKeysOf(k), l);
@@ -244,18 +245,18 @@ export class Hub extends Events {
     if (turn !== this.watching) return;
     for (const id of this.watched || []) this.channel.unfollow(id);
     this.watched = want.map((w) => `${w.id}|w`);
-    for (const w of want) this.channel.follow(`${w.id}|w`, { kind: RECORD_KIND, topic: w.topic, authors: w.authors, onEvent: async (ev, s) => { if (this.take(w, ev, await w.take(ev, s))) this.tell('tables', { id: w.id }); } });
+    for (const w of want) this.channel.follow(`${w.id}|w`, { kind: RECORD_KIND, topic: w.topic, tags: w.tags, authors: w.authors, onEvent: async (ev, s) => { if (this.take(w, ev, await w.take(ev, s))) this.tell('tables', { id: w.id }); } });
   }
 
   async news() {
     const want = await this.targets();
     if (!want.length) return true;
-    const got = await this.channel.ask([{ kinds: [RECORD_KIND], '#x': want.map((w) => w.topic), authors: [...new Set(want.flatMap((w) => w.authors))].map(hexOf) }]);
+    const got = await this.channel.ask(ask(RECORD_KIND, want));
     if (!got) return false;
     let any = false;
     for (const w of want) {
       for (const ev of got) {
-        if (tagOf(ev, 'x') !== w.topic) continue;
+        if (tagOf(ev, 'x') !== w.topic || (!w.tags && tagOf(ev, 'd') !== w.topic)) continue;
         const from = w.authors.find((x) => hexOf(x) === ev.pubkey);
         if (from && this.take(w, ev, await w.take(ev, from))) any = true;
       }
@@ -499,7 +500,7 @@ export class PlayTable extends Events {
     const { channel, env } = this.hub;
     const secs = Math.floor(env.now() / 1000);
     if (inv.until <= secs) { this.expired = true; this.tell('problem', { code: 'expired', n: 0 }); return; }
-    channel.follow(`${this.id}|c`, { kind: RECORD_KIND, topic: this.link_.claim.topic, authors: [this.link_.s], most: MOST_CLAIMS, onEvent: (ev) => { this.found.push(ev); if (this.heardAll) this.sort(); }, onCaught: () => { this.heardAll = true; this.sort(); } });
+    channel.follow(`${this.id}|c`, { kind: RECORD_KIND, topic: this.link_.claim.topic, authors: [this.link_.s], tags: true, most: MOST_CLAIMS, onEvent: (ev) => { this.found.push(ev); if (this.heardAll) this.sort(); }, onCaught: () => { this.heardAll = true; this.sort(); } });
     this.there = false;
     channel.follow(`${this.id}|i`, { kind: RECORD_KIND, topic: this.link_.invite.topic, authors: [this.seat.keys.s], onEvent: (ev) => { this.there = true; this.invAt = Math.max(this.invAt || 0, ev.created_at); }, onCaught: () => { if (!this.there || (this.l.op && !this.opSent)) this.offerInvite(); } });
   }
@@ -680,7 +681,7 @@ export class PlayTable extends Events {
   async waitSeat() {
     this.reLink = await linkKeys(bytesOf(this.k.re.k, 16));
     this.heardAll = false;
-    this.hub.channel.follow(`${this.id}|c`, { kind: RECORD_KIND, topic: this.reLink.claim.topic, authors: [this.reLink.s], most: MOST_CLAIMS, onEvent: (ev) => { this.found.push(ev); if (this.heardAll) this.sort(); }, onCaught: () => { this.heardAll = true; this.sort(); } });
+    this.hub.channel.follow(`${this.id}|c`, { kind: RECORD_KIND, topic: this.reLink.claim.topic, authors: [this.reLink.s], tags: true, most: MOST_CLAIMS, onEvent: (ev) => { this.found.push(ev); if (this.heardAll) this.sort(); }, onCaught: () => { this.heardAll = true; this.sort(); } });
   }
 
   async invite(seat) {

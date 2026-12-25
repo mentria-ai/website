@@ -75,6 +75,7 @@ export class Table {
     const got = this.led.read(p.l, null);
     if (!got || got.bad !== undefined || got.wait !== undefined || !this.led.signed(got.log, 0)) { this.has = false; return; }
     this.log_ = got.log;
+    this.led.hold(got.log);
     const at = Number(saved.at) || this.env.now();
     this.times = got.log.map(() => at);
     this.movedAt = Number(saved.moved) || at;
@@ -223,8 +224,14 @@ export class Table {
 
   current_() { return this.linkState === 'on' && this.ready ? this.env.now() : this.lostAt; }
 
+  reach(n) { return this.top.roll + Math.max(0, n - this.tip.n) + 4; }
+
   learn(p) {
     if (!p || typeof p !== 'object' || !Array.isArray(p.l) || p.l.length > MAX_LOG) return false;
+    return this.led.guarded(this.reach(p.l.length), () => this.take(p));
+  }
+
+  take(p) {
     const keys = this.led.keysIn(p.l);
     if (p.o) this.led.setOpen(p.o);
     for (const r of list(p.r, 70)) {
@@ -335,6 +342,7 @@ export class Table {
     const w = this.led.next(this.tip, entry);
     if (!w || w.wait) return null;
     this.log_ = this.log_.concat(w);
+    this.led.hold([w]);
     this.times = this.times.concat(this.env.now());
     if (seat !== undefined) this.stamp(seat, 0);
     if (this.movable(w)) this.movedAt = this.copyAt = this.env.now();
@@ -351,6 +359,7 @@ export class Table {
     const fresh = next.slice(k + 1);
     const now = this.env.now();
     this.log_ = next;
+    this.led.hold(fresh);
     this.times = this.times.slice(0, k + 1).concat(fresh.map(() => now));
     if (fresh.some((w) => this.movable(w))) this.movedAt = this.copyAt = now;
     this.led.forget([this.log_].concat(this.versions(), dropped.length ? [old] : []));
@@ -520,7 +529,7 @@ export class Table {
       else if (m.t === 'v') {
         const keys = new Map(this.led.keysIn(entriesOf(this.log_)).filter((k) => k.s).map((k) => [k.s, k.c]));
         let fresh = false;
-        for (const e of list(m.e, 12)) if (Array.isArray(e) && keys.has(e[0])) fresh = this.stampFrom({ s: e[0], n: e[1], h: e[2], r: e[3], v: e[4], sig: e[5] }, keys.get(e[0])) || fresh;
+        this.led.guarded(this.reach(Math.max(0, ...list(m.e, 12).map((e) => (Array.isArray(e) && isInt(e[1], 0, this.start.m) ? e[1] : 0)))), () => { for (const e of list(m.e, 12)) if (Array.isArray(e) && keys.has(e[0])) fresh = this.stampFrom({ s: e[0], n: e[1], h: e[2], r: e[3], v: e[4], sig: e[5] }, keys.get(e[0])) || fresh; });
         if (!own) this.saw(seat, true);
         if (fresh) { const was = this.dice; this.review(); this.think(); this.thrown(was); this.settleUp(); }
       } else if (m.t === 'c' && !own) { const text = cleanChat(m.x); if (text) { this.saw(seat, true); this.tell('say', { seat, text }); } }

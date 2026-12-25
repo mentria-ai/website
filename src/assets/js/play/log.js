@@ -6,6 +6,7 @@ export const MAX_SEATS = 4;
 export const MOVE = /^[!-?A-~][!-~]{0,39}$/;
 const GAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const STAMPS_KEPT = 24;
+const MOST_KEYS = 400;
 const isInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 const plainObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
@@ -67,6 +68,8 @@ export class Ledger {
     this.fault = start.g !== rules.id ? 'game' : start.v > rules.v ? 'newer' : start.v < rules.oldest ? 'older' : start.m !== rules.max || !this.options || start.s.length < least || start.s.length > most ? 'terms' : null;
     const seats = start.s;
     for (const x of seats) if (x.g >= 0) this.opened.set(x.c, new Opened(x.c, chainLength(start.m)));
+    this.firm = new Set(this.opened.keys());
+    this.guard = null;
     const fixed = start.f >= 0 && !rules.opening;
     this.root = {
       n: 0, h: b64u(sha256(`mentria-play-start-v1|${canonical(start)}`)), up: null, entry: null, by: -1, auto: false, dice: null,
@@ -325,7 +328,7 @@ export class Ledger {
       const q = cleanSeat(e.q);
       if (!q || q.g < 0) continue;
       if (!this.opened.has(q.c)) {
-        if (this.opened.size > 400) break;
+        if (this.opened.size >= MOST_KEYS && !this.spare()) break;
         this.opened.set(q.c, new Opened(q.c, chainLength(this.start.m)));
       }
       out.push({ seat: e.z, s: q.s, c: q.c, g: q.g });
@@ -334,10 +337,29 @@ export class Ledger {
     return out;
   }
 
+  spare() {
+    for (const c of this.opened.keys()) if (!this.firm.has(c)) return this.opened.delete(c);
+    return false;
+  }
+
+  hold(log) { for (const w of log) if (w.entry && w.entry.k === 'seat') this.firm.add(w.entry.q.c); }
+
+  guarded(far, fn) {
+    this.guard = { far, left: (this.start.s.length + 4) * chainLength(this.start.m), wrong: new Set() };
+    try { return fn(); } finally { this.guard = null; }
+  }
+
   addValue(c, roll, value) {
     const o = this.opened.get(c);
     if (!o || o.has(roll)) return false;
-    return o.add(roll, value);
+    const g = this.guard;
+    if (!g) return o.add(roll, value);
+    const cost = roll - (o.newest ? o.newest[0] : 0);
+    if (roll > g.far || cost > g.left || g.wrong.has(c)) return false;
+    g.left -= cost;
+    if (o.add(roll, value)) return true;
+    g.wrong.add(c);
+    return false;
   }
 
   addStamp(raw) {

@@ -194,7 +194,7 @@
       var recent = recentTools(4);
       if (recent.length) {
         html += '<div class="stream-hero__tools"><span class="stream-hero__tools-label">' + esc(t('your_tools')) + '</span>' +
-          recent.map(function (x) { return '<a class="stream-hero__tool" href="' + esc(x.url || prefix + '/tools/' + x.slug + '/') + '">' + esc(x.title) + '</a>'; }).join('') +
+          recent.map(function (x) { return '<a class="stream-hero__tool" href="' + esc(prefix + (x.url || '/tools/' + x.slug + '/')) + '">' + esc(x.title) + '</a>'; }).join('') +
           '</div>';
       }
     }

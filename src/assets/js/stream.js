@@ -139,6 +139,10 @@
 
     var todayKey = P.dayKey();
     daily.filter(function (d) { return d.date === todayKey; }).forEach(function (d) { dailyItems.push({ kind: 'daily', item: d }); });
+    var puzzleDay = Math.floor((now - Date.UTC(2026, 11, 28)) / 86400000) + 1;
+    var puzzleDate = new Date(now).toISOString().slice(0, 10);
+    var played = ['minesweeper', 'chess', 'sudoku'].filter(function (g) { return S.get('games', 'daily_' + g + '_' + puzzleDate); }).length;
+    if (puzzleDay > 0 && played < 3) dailyItems.push({ kind: 'daily', item: { kind: 'puzzles', title: t('puzzles_title'), text: t('puzzles_text'), href: prefix + '/daily/', cta: t('puzzles_cta'), chip: t('puzzles_chip', { n: puzzleDay }) } });
     if (tools.length) {
       var tool = seededOrder(tools, 1)[0];
       toolItems.push({ kind: 'daily', item: { kind: 'tool', title: tx(tool.title), text: tx(tool.summary), href: prefix + '/tools/' + tool.slug + '/', cta: t('open_tool'), chip: t('try_tool') } });

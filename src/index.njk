@@ -45,7 +45,11 @@ eleventyComputed:
     continue_offline: {{ ("stream.continue_offline" | t) | dump | safe }},
     week_n: {{ ("stream.week_n" | t) | dump | safe }},
     week_zero: {{ ("stream.week_zero" | t) | dump | safe }},
-    your_tools: {{ ("stream.your_tools" | t) | dump | safe }}
+    your_tools: {{ ("stream.your_tools" | t) | dump | safe }},
+    puzzles_chip: {{ ("stream.puzzles_chip" | t) | dump | safe }},
+    puzzles_title: {{ ("stream.puzzles_title" | t) | dump | safe }},
+    puzzles_text: {{ ("stream.puzzles_text" | t) | dump | safe }},
+    puzzles_cta: {{ ("stream.puzzles_cta" | t) | dump | safe }}
   };
 </script>
 <script src="/assets/js/mentria-packs.js?v={{ buildHash }}"></script>

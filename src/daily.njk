@@ -1,0 +1,590 @@
+---
+layout: base.njk
+pagination:
+  data: locales
+  size: 1
+  alias: locale
+permalink: "{{ locale.pathPrefix }}/daily/index.html"
+eleventyComputed:
+  lang: "{{ locale.code }}"
+  title: "{{ 'tools.daily.title' | t }}"
+  description: "{{ 'tools.daily.lede' | t }}"
+  seoDescription: "{{ 'tools.daily.seo_description' | t }}"
+  seoTitle: "{{ 'tools.daily.seo_title' | t }}"
+localeReload: true
+zoom: false
+---
+<div class="game-page">
+
+<section class="hero" style="padding-top:1rem;">
+  <p class="eyebrow eyebrow--crumbs"><a class="eyebrow__link" href="{{ locale.pathPrefix }}/" aria-label="{{ 'nav.home' | t }}">~</a><span class="eyebrow__sep">/</span><a class="eyebrow__link" href="{{ locale.pathPrefix }}/tools/">tools</a><span class="eyebrow__sep">/</span><span class="eyebrow__current">daily</span></p>
+  <h1>{{ "tools.daily.title" | t }}</h1>
+  <p>{{ "tools.daily.lede" | t }}</p>
+  {% include "tldr.njk" %}
+</section>
+
+{% set terminalTitle = "daily" %}
+{% include "terminal-frame-open.njk" %}
+
+{% macro head(game, title, label, how) %}
+<div class="dy-head">
+  <button type="button" class="dy-back" data-act="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span>{{ label }}</span></button>
+  <h2 id="dy-{{ game }}-title" tabindex="-1">{{ title }} <b data-n></b></h2>
+  <button type="button" class="dy-icon dy-head__help" popovertarget="dy-help-{{ game }}" aria-label="{{ how }}" title="{{ how }}">?</button>
+</div>
+{% endmacro %}
+{% set daily = "tool.daily.name" | t %}
+{% set back = "tool.daily.back" | t %}
+{% set how = "tool.daily.how" | t %}
+
+<div class="dy-app" id="dy-app" data-view="hub">
+  <section class="dy-hub" data-screen="hub" aria-labelledby="dy-hub-title">
+    <div class="dy-hub__top">
+      <div class="dy-hub__name">
+        <h2 id="dy-hub-title">{{ daily }} <b data-n></b></h2>
+        <p data-date></p>
+      </div>
+      <div class="dy-hub__left">
+        <span data-left-word>{{ "tool.daily.next_in" | t }}</span>
+        <b data-left></b>
+      </div>
+    </div>
+    <div class="dy-cards" data-cards></div>
+    <div class="dy-week">
+      <div class="dy-week__count"><b data-streak>0</b><span data-streak-word>{{ "tool.daily.streak" | t }}</span></div>
+      <ol class="dy-week__days" data-week></ol>
+      <p>{{ "tool.daily.streak_note" | t }}</p>
+    </div>
+  </section>
+
+  <section class="dy-game ms-app" data-screen="minesweeper" aria-labelledby="dy-minesweeper-title" hidden>
+    {{ head("minesweeper", "tools.minesweeper.title" | t, back, how) }}
+    <div class="dy-body">
+      <dl class="dy-reads">
+        <div><dt>{{ "tool.minesweeper.mines_left" | t }}</dt><dd class="is-pink" data-mines>20</dd></div>
+        <div><dt>{{ "tool.minesweeper.time" | t }}</dt><dd data-time>0:00</dd></div>
+        <div><dt>{{ "tool.daily.hits" | t }}</dt><dd><span class="dy-lives" role="img"></span></dd></div>
+      </dl>
+      <div class="dy-stage dy-stage--mines">
+        <div class="ms-field">
+          <div class="ms-board" role="grid" aria-label="{{ 'tool.minesweeper.board_label' | t }}"></div>
+          <canvas class="ms-fx" aria-hidden="true"></canvas>
+          <div class="ms-ring" aria-hidden="true"></div>
+          <div class="dy-zones" aria-hidden="true"></div>
+        </div>
+        <div class="dy-veil" hidden>
+          <h3>{{ "tool.minesweeper.title_paused" | t }}</h3>
+          <p>{{ "tool.daily.paused_text" | t }}</p>
+          <button type="button" class="dy-btn dy-btn--main" data-act="resume">{{ "tool.minesweeper.btn_resume" | t }}</button>
+        </div>
+      </div>
+      <div class="dy-acts">
+        <div class="dy-acts__row">
+          <button type="button" class="dy-act dy-act--fit" data-act="fit"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 11V8h3M16 13v3h-3"/></svg><span>{{ "tool.minesweeper.fit" | t }}</span></button>
+          <div class="dy-mode" role="group" aria-label="{{ 'tool.minesweeper.tap_to' | t }}">
+            <button type="button" data-mode="dig" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.5h12v12"/><rect x="4.5" y="8.5" width="11" height="11" rx="1.5"/></svg><span>{{ "tool.minesweeper.dig" | t }}</span></button>
+            <button type="button" data-mode="flag" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16.5M4.5 20.5h5.5M7 4.5c4 .4 7.5 2 11.5 4-4 2-7.5 3.9-11.5 4.3"/></svg><span>{{ "tool.minesweeper.flag" | t }}</span></button>
+          </div>
+          <button type="button" class="dy-act dy-act--pause" data-act="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span>{{ "tool.minesweeper.pause" | t }}</span></button>
+        </div>
+        <p class="dy-hint" data-hint></p>
+      </div>
+      <div class="dy-card" data-card role="region" aria-label="{{ 'tool.daily.result' | t }}" hidden></div>
+      <div class="dy-after"><button type="button" class="dy-btn dy-btn--main" data-act="result">{{ "tool.daily.result" | t }}</button></div>
+    </div>
+    <div class="sr-only" role="status" aria-live="polite" data-live></div>
+  </section>
+
+  <section class="dy-game" data-screen="chess" aria-labelledby="dy-chess-title" hidden>
+    {{ head("chess", "tools.chess.title" | t, back, how) }}
+    <div class="dy-body">
+      <div class="dy-reads dy-reads--task">
+        <p data-task></p>
+        <p class="dc-misses" data-misses></p>
+      </div>
+      <div class="dy-stage dy-stage--chess">
+        <div class="dc-board">
+          <div class="cb-squares" role="grid" aria-label="{{ 'tool.chess.board_label' | t }}"></div>
+          <div class="cb-marks" aria-hidden="true"></div>
+          <div class="cb-pieces" aria-hidden="true"></div>
+          <svg class="dc-arrow" viewBox="0 0 8 8" aria-hidden="true"></svg>
+          <div class="dc-fx" aria-hidden="true"></div>
+          <div class="dc-promo" role="group" aria-label="{{ 'tool.chess.promo_label' | t }}" hidden></div>
+        </div>
+      </div>
+      <div class="dy-acts">
+        <p class="dc-say" data-say role="status" aria-live="polite"></p>
+        <div class="dc-tries"></div>
+        <button type="button" class="dy-btn dc-hint" data-act="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.5c0-2-3-3.2-3-6.5a5.5 5.5 0 0 1 11 0c0 3.3-3 4.5-3 6.5zM10 19.5h4"/></svg><span>{{ "tool.daily.hint" | t }}</span></button>
+      </div>
+      <div class="dy-card" data-card role="region" aria-label="{{ 'tool.daily.result' | t }}" hidden></div>
+      <div class="dy-after"><button type="button" class="dy-btn dy-btn--main" data-act="result">{{ "tool.daily.result" | t }}</button></div>
+    </div>
+  </section>
+
+  <section class="dy-game sk-app" data-screen="sudoku" data-over="0" data-paused="0" aria-labelledby="dy-sudoku-title" hidden>
+    {{ head("sudoku", "tools.sudoku.title" | t, back, how) }}
+    <div class="dy-body">
+      <dl class="dy-reads">
+        <div><dt>{{ "tool.sudoku.level" | t }}</dt><dd class="dy-small" data-level></dd></div>
+        <div><dt>{{ "tool.sudoku.mistakes" | t }}</dt><dd data-lost>0</dd></div>
+        <div><dt>{{ "tool.sudoku.time" | t }}</dt><dd data-time>0:00</dd></div>
+      </dl>
+      <div class="dy-stage dy-stage--sudoku">
+        <div class="ds-board" role="grid" aria-label="{{ 'tool.sudoku.board_label' | t }}"><div class="dy-zones" aria-hidden="true"></div></div>
+        <div class="dy-veil" hidden>
+          <h3>{{ "tool.sudoku.paused_title" | t }}</h3>
+          <p>{{ "tool.sudoku.paused_text" | t }}</p>
+          <button type="button" class="dy-btn dy-btn--main" data-act="resume">{{ "tool.sudoku.resume" | t }}</button>
+        </div>
+      </div>
+      <div class="dy-acts">
+        <p class="ds-say" data-say></p>
+        <div class="sk-acts">
+          <button type="button" class="sk-act" data-act="undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 4.5 9l4 4M4.5 9H14a5 5 0 0 1 0 10h-3.5"/></svg><span>{{ "tool.sudoku.undo" | t }}</span></button>
+          <div class="sk-mode" role="group" aria-label="{{ 'tool.sudoku.pad_writes' | t }}">
+            <button type="button" data-mode="number" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 8.5 12.5 6v12M9.5 18h6"/></svg><span>{{ "tool.sudoku.number" | t }}</span></button>
+            <button type="button" data-mode="note" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 19 1-4L15.5 5.5l3 3L9 18zM13.5 7.5l3 3"/></svg><span>{{ "tool.sudoku.note" | t }}</span></button>
+          </div>
+          <button type="button" class="sk-act" data-act="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.5c0-2-3-3.2-3-6.5a5.5 5.5 0 0 1 11 0c0 3.3-3 4.5-3 6.5zM10 19.5h4"/></svg><span data-hints aria-hidden="true"></span><span class="sr-only" data-hints-text></span></button>
+          <button type="button" class="sk-act" data-act="pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span>{{ "tool.sudoku.pause" | t }}</span></button>
+        </div>
+        <div class="sk-pad" role="group" aria-label="{{ 'tool.sudoku.pad_label' | t }}">
+          {%- for d in [1, 2, 3, 4, 5, 6, 7, 8, 9] %}
+          <button type="button" class="sk-key" data-d="{{ d }}"><span aria-hidden="true">{{ d }}</span><small aria-hidden="true"></small><i class="sr-only"></i></button>
+          {%- endfor %}
+          <button type="button" class="sk-key sk-key--erase" data-d="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h10.5v12H9l-5-6zM11.5 9.7l4.6 4.6M16.1 9.7l-4.6 4.6"/></svg><em>{{ "tool.sudoku.erase" | t }}</em></button>
+        </div>
+      </div>
+      <div class="dy-card" data-card role="region" aria-label="{{ 'tool.daily.result' | t }}" hidden></div>
+      <div class="dy-after"><button type="button" class="dy-btn dy-btn--main" data-act="result">{{ "tool.daily.result" | t }}</button></div>
+    </div>
+    <div class="sr-only" role="status" aria-live="polite" data-live></div>
+  </section>
+
+  {% for h in [["minesweeper", "mines", "tool.daily.help_mines_keys", "tool.daily.help_mines_pad"], ["chess", "chess", "tool.daily.help_chess_keys", "tool.daily.help_chess_pad"], ["sudoku", "sudoku", "tool.sudoku.idle_keys", "tool.sudoku.idle_pad"]] %}
+  <div id="dy-help-{{ h[0] }}" popover class="game-help dy-help">
+    <div class="dy-help__bar"><p class="game-help-title">{{ ("tools." + h[0] + ".title") | t }}</p><button type="button" class="game-help-x" popovertarget="dy-help-{{ h[0] }}" popovertargetaction="hide" aria-label="{{ 'tool.minesweeper.help_close' | t }}">{% include "icon-x.njk" %}</button></div>
+    <ul>
+      {%- for i in [1, 2, 3, 4, 5] %}
+      <li>{{ ("tool.daily.help_" + h[1] + "_" + i) | t }}</li>
+      {%- endfor %}
+    </ul>
+    <p>{{ h[2] | t }}</p>
+    <p>{{ h[3] | t }} {{ "tool.daily.help_back" | t }}</p>
+  </div>
+  {% endfor %}
+</div>
+
+{% include "terminal-frame-close.njk" %}
+
+</div>
+
+{% include "tool-schema.njk" %}
+
+<style>
+{% include "games/minesweeper-tiles.css" %}
+{% include "games/chess-pieces.css" %}
+{% include "games/chess-board.css" %}
+{% include "games/sudoku-board.css" %}
+{% include "games/sudoku-pad.css" %}
+
+main { max-width: 1100px; }
+
+.game-page .hero { text-align: center; padding: 0; margin-bottom: 28px; position: relative; z-index: 1; }
+.game-page .hero .eyebrow { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--term-muted); letter-spacing: 0.1em; margin: 0 0 12px; }
+.game-page .hero h1 { font-family: var(--font-mono); font-weight: 700; font-size: clamp(2rem, 4vw, 2.6rem); color: var(--term-fg-strong); margin: 0 0 12px; letter-spacing: -0.005em; line-height: 1.2; }
+.game-page .hero p { font-family: var(--font-mono); color: var(--term-muted); font-size: var(--text-sm); margin: 0 auto; max-width: 56ch; line-height: 1.6; }
+.game-page .terminal-frame { view-transition-name: none !important; }
+.game-page .terminal-frame__body { padding: 0; }
+
+.dy-app { position: relative; font-family: var(--font-mono); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.dy-app [hidden] { display: none !important; }
+.dy-app button { font-family: var(--font-mono); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.dy-app h2 b { font-weight: 500; color: var(--term-muted); }
+
+.dy-icon { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--term-muted); font-size: 0.95rem; cursor: pointer; }
+.dy-icon:hover { color: var(--syn-cyan); }
+.dy-app svg:not(.ms-art, .cp, .dy-thumb, .sd-lines, .dc-arrow, .mk svg) { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.dy-link { display: inline-flex; align-items: center; gap: 0.2rem; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--syn-cyan); font: 0.8rem var(--font-mono); text-align: left; text-decoration: none; cursor: pointer; }
+.dy-link:hover { color: var(--syn-cyan-soft); }
+.dy-app .dy-link svg { flex: none; width: 17px; height: 17px; }
+.dy-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; padding: 0.3rem 1.1rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: transparent; color: var(--term-fg); font: 0.85rem/1.25 var(--font-mono); text-decoration: none; cursor: pointer; transition: color 140ms var(--ease-in-out), border-color 140ms var(--ease-in-out), background-color 140ms var(--ease-in-out); }
+.dy-btn:hover { border-color: var(--cyan-30); color: var(--syn-cyan); }
+.dy-btn:disabled { opacity: 0.4; border-color: var(--term-border-strong); color: var(--term-muted); cursor: default; }
+.dy-btn--main { border-color: var(--accent); color: var(--accent); }
+.dy-btn--main:hover { border-color: var(--accent); color: var(--accent); background: rgba(110, 243, 197, 0.1); }
+.dy-app :is(.dy-btn, .dy-link, .dy-icon, .dy-back):focus-visible, .dy-app[data-method="gamepad"] :is(.dy-btn, .dy-link):focus { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
+
+.sq { display: block; border: 1px solid; border-radius: 16%; }
+.sq--g { border-color: rgba(110, 243, 197, 0.75); background: rgba(110, 243, 197, 0.2); }
+.sq--y { border-color: rgba(251, 191, 36, 0.9); background: rgba(251, 191, 36, 0.42); }
+.sq--o { border-color: #ffb14a; background: rgba(255, 149, 0, 0.7); }
+.sq--r { border-color: #ffa3a3; background: rgba(255, 123, 123, 0.75); }
+.sq--k { border-color: var(--term-border-strong); background: transparent; }
+.sq--next { border-color: rgba(103, 232, 249, 0.8); border-style: dashed; background: transparent; }
+
+.dy-hub { padding: 1.5rem; }
+.dy-hub__top { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+.dy-hub__name h2 { font-size: 1.6rem; line-height: 1.1; color: var(--term-fg-strong); }
+.dy-hub__name p { margin: 0.35rem 0 0; font-size: 0.8rem; line-height: 1.45; color: var(--term-muted); }
+.dy-hub__left { flex: none; display: grid; justify-items: end; gap: 0.2rem; font-size: 0.75rem; color: var(--term-muted); }
+.dy-hub__left b { font-size: 1.25rem; line-height: 1.1; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--term-fg-strong); }
+
+.dy-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.75rem; margin-top: 1.5rem; }
+.dy-p { display: flex; flex-direction: column; min-width: 0; }
+.dy-p__pic { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 6px; background: transparent; cursor: pointer; }
+.dy-p__art { position: absolute; inset: 0; display: grid; place-items: center; grid-template: 100% / 100%; }
+.dy-thumb { display: block; height: 100%; max-width: 100%; }
+.dy-thumb--mines, .dy-thumb--sudoku { width: auto; }
+.dy-thumb--chess { display: grid; grid-template: repeat(8, 1fr) / repeat(8, 1fr); width: 100%; aspect-ratio: 1; height: auto; border-radius: 5px; overflow: hidden; }
+.dy-thumb--chess i { min-width: 0; min-height: 0; }
+.dy-thumb--chess .light { background: #252c32; }
+.dy-thumb--chess .dark { background: #14191d; }
+.dy-thumb text { transition: opacity 260ms var(--ease-in-out); }
+@media (hover: hover) {
+  .dy-p__pic:hover .dy-thumb { opacity: 0.86; }
+}
+.dy-p .dy-map { height: 100%; }
+.dy-p[data-game="minesweeper"] .dy-map { aspect-ratio: 5 / 6; grid-template-rows: repeat(4, 1fr); }
+.dy-p__text { margin-top: 0.9rem; min-width: 0; }
+.dy-p__text h3 { font-size: 1.05rem; color: var(--term-fg-strong); }
+.dy-p__text p { margin: 0.2rem 0 0; font-size: 0.8rem; line-height: 1.45; color: var(--term-muted); }
+.dy-p[data-state="solved"] .dy-p__text p { color: var(--accent); }
+.dy-p[data-state="missed"] .dy-p__text p { color: #ff9a9a; }
+.dy-p__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; margin-top: 0.8rem; min-height: 44px; }
+.dy-p__acts .dy-btn { min-width: 7rem; }
+
+.dy-week { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 0.5rem 2rem; margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px solid var(--term-border-strong); }
+.dy-week__count { display: flex; align-items: baseline; gap: 0.5rem; font-size: 0.85rem; color: var(--term-fg); }
+.dy-week__count b { font-size: 1.6rem; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.dy-week__days { display: flex; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.dy-week__days li { display: grid; justify-items: center; gap: 0.3rem; font-size: 0.7rem; color: var(--term-muted); }
+.dy-week__days i { width: 24px; height: 24px; }
+.dy-week__days .is-today { color: var(--term-fg-strong); }
+.dy-week > p { margin: 0; justify-self: end; font-size: 0.75rem; color: var(--term-muted); text-align: right; }
+
+.dy-map { display: grid; gap: 6px; }
+.dy-map__row { display: flex; align-items: center; gap: 6px; }
+.dy-map .sq { flex: none; width: var(--q, 34px); height: auto; aspect-ratio: 1; }
+.dy-p .dy-map .sq { flex: 1; width: auto; height: 100%; aspect-ratio: auto; border-radius: 9px; }
+.dy-p .dy-map__row { align-items: stretch; }
+.dy-map b { margin-left: 0.4rem; font-weight: 500; font-size: 0.85rem; color: var(--term-fg); }
+
+.dy-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.5rem; min-height: 52px; padding: 0 0.75rem 0 1rem; border-bottom: 1px solid var(--term-border); }
+.dy-head h2 { font-size: 0.95rem; text-align: center; white-space: nowrap; color: var(--term-fg-strong); }
+.dy-head h2:focus { outline: none; }
+.dy-back { justify-self: start; display: inline-flex; align-items: center; gap: 0.15rem; min-height: 44px; min-width: 0; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--term-muted); font-size: 0.85rem; cursor: pointer; }
+.dy-back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dy-app .dy-back svg { flex: none; }
+.dy-back:hover { color: var(--syn-cyan); }
+.dy-head__help { justify-self: end; }
+
+.dy-body { position: relative; display: grid; grid-template: auto 1fr / minmax(0, 1fr) 320px; gap: 0 2.25rem; padding: 1.5rem; }
+.dy-stage { grid-area: 1 / 1 / 3 / 2; position: relative; min-width: 0; min-height: 0; overflow: hidden; overflow: clip; }
+.dy-stage--mines { height: var(--need, 480px); touch-action: none; }
+.dy-stage--sudoku { overflow: visible; display: grid; place-items: center; align-content: start; }
+.dy-reads { grid-area: 1 / 2; margin: 0; }
+.dy-acts { grid-area: 2 / 2; }
+.dy-body > .dy-card { grid-area: 1 / 2 / 3 / 3; }
+.dy-game[data-card="1"] :is(.dy-reads, .dy-acts) { visibility: hidden; }
+.dy-after { display: none; }
+
+.dy-reads > div { display: flex; align-items: center; justify-content: space-between; min-height: 46px; border-bottom: 1px solid var(--term-border); }
+.dy-reads dt { font-size: 0.8rem; color: var(--term-muted); }
+.dy-reads dd { margin: 0; font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--term-fg-strong); }
+.dy-reads .is-pink { color: var(--syn-pink); }
+.dy-reads .is-many { color: var(--syn-amber); }
+.dy-reads .dy-small { font-size: 0.95rem; }
+.dy-lives { display: flex; gap: 4px; }
+.dy-lives .ms-art { position: static; width: 24px; height: 24px; --ms-ink: #5d6877; --ms-glow: transparent; --ms-body: transparent; }
+.dy-lives .ms-art.is-used { --ms-ink: #fbb6d9; --ms-glow: var(--syn-pink); --ms-body: #1b0b14; }
+
+.dy-game[data-screen="minesweeper"] .dy-acts { display: grid; align-content: start; grid-template-columns: 1fr 1fr; gap: 0 0.5rem; }
+.dy-game[data-screen="minesweeper"] .dy-acts > * { grid-column: 1 / -1; }
+.dy-acts__row { display: contents; }
+.dy-mode { grid-column: 1 / -1; margin-top: 1.25rem; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--term-border-strong); border-radius: var(--radius-lg); overflow: hidden; }
+.dy-mode button, .dy-act { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-width: 0; min-height: 46px; padding: 0; border: 0; background: transparent; color: var(--term-muted); font-size: 0.85rem; cursor: pointer; transition: color 140ms var(--ease-in-out), background-color 140ms var(--ease-in-out); }
+.dy-mode button:hover, .dy-act:hover { color: var(--term-fg-strong); }
+.dy-mode button:focus-visible { outline-offset: -2px; }
+.dy-mode [data-mode="dig"].is-active { color: var(--syn-cyan); background: var(--cyan-15); }
+.dy-mode [data-mode="flag"].is-active { color: var(--syn-pink); background: var(--pink-15); }
+.dy-act { order: 2; justify-content: flex-start; }
+.dy-act--fit { order: 3; visibility: hidden; color: var(--syn-cyan); }
+.dy-game[data-zoomed="1"] .dy-act--fit { visibility: visible; }
+.dy-game:not([data-phase="on"]) .dy-act--pause { visibility: hidden; }
+.dy-hint { order: 1; margin: 1rem 0 0.4rem; min-height: 3em; font-size: 0.8rem; line-height: 1.5; color: var(--term-muted); }
+
+.dy-game[data-phase="ready"] .tile { cursor: default; }
+.dy-game[data-phase="ready"] .tile.is-start { cursor: pointer; }
+.dy-game[data-phase="ready"] .tile:not(.is-start):hover > .lid::after { opacity: 0; }
+.tile.is-start > .lid { border-color: var(--syn-cyan-soft); background: #0f3a44; }
+.tile.is-start > .lid::after, .dy-game[data-phase="ready"] .tile.is-start:hover > .lid::after { content: ""; opacity: 1; background: none; box-shadow: 0 0 calc(var(--s) * 0.4) rgba(34, 211, 238, 0.45); }
+.dy-zones { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+.dy-zone { position: absolute; border-radius: calc(var(--s) * 0.24); background-clip: padding-box; border-width: 2px; }
+.dy-veil { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem; padding: 1rem; background: var(--term-bg-raised); text-align: center; }
+.dy-veil h3 { font-size: 1.1rem; color: var(--term-fg-strong); }
+.dy-veil p { margin: 0 0 0.8rem; font-size: 0.8rem; color: var(--term-muted); }
+.dy-stage--sudoku .dy-veil { background: none; }
+
+.dy-stage--chess { display: grid; place-items: center; min-height: min(560px, max(380px, 100svh - 230px)); touch-action: none; }
+.dc-board { position: relative; width: var(--b, 480px); height: var(--b, 480px); border-radius: 8px; box-shadow: 0 0 0 1px var(--term-border-strong); isolation: isolate; }
+.cb-squares, .cb-marks, .cb-pieces, .dc-fx { position: absolute; inset: 0; }
+.cb-marks, .cb-pieces, .dc-fx { pointer-events: none; }
+.dc-fx { z-index: 25; }
+.dc-board .cb-sq { touch-action: none; cursor: default; }
+.dc-board .cb-sq.mine { cursor: grab; }
+.dc-board .cb-sq:focus-visible { box-shadow: none; }
+.mk-hint { background: rgba(251, 191, 36, 0.16); color: var(--syn-amber); }
+.dc-arrow { position: absolute; inset: 0; z-index: 40; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 180ms var(--ease-in-out); }
+.dc-arrow.is-on { opacity: 0.85; }
+.dc-arrow .shaft { fill: none; stroke: var(--syn-cyan); stroke-width: 0.09; stroke-linecap: round; }
+.dc-arrow .head { fill: var(--syn-cyan); }
+.dc-promo { position: absolute; top: 0; z-index: 70; display: flex; flex-direction: column; width: 12.5%; border-radius: 6px; background: #1b2227; box-shadow: 0 0 0 1px var(--syn-cyan), 0 10px 24px rgba(0, 0, 0, 0.6); overflow: hidden; }
+.dc-promo button { display: block; width: 100%; aspect-ratio: 1; padding: 6%; border: 0; background: transparent; cursor: pointer; }
+.dc-promo button:is(:hover, :focus-visible) { background: var(--cyan-15); outline: none; }
+.dy-reads--task p { margin: 0; }
+.dy-reads--task [data-task] { font-size: 1.15rem; line-height: 1.35; font-weight: 600; color: var(--term-fg-strong); }
+.dc-misses { font-size: 0.8rem; color: var(--term-muted); }
+.dy-reads--task .dc-misses { margin-top: 0.4rem; }
+.dc-say { min-height: 4.2em; margin: 1.4rem 0 0; font-size: 0.88rem; line-height: 1.5; color: var(--term-fg); }
+.dc-say[data-tone="good"] { color: var(--accent); }
+.dc-say[data-tone="bad"] { color: #f9a8d4; }
+.dc-tries { display: grid; gap: 0.55rem; margin: 0.4rem 0 1.25rem; }
+.dc-try { display: grid; grid-template-columns: minmax(4.4rem, auto) 1fr; align-items: center; gap: 0.6rem; font-size: 0.75rem; color: var(--term-muted); }
+.dc-try > div { display: flex; gap: 6px; }
+.dc-try .sq { width: 28px; height: 28px; }
+
+.ds-board { position: relative; flex: none; }
+.ds-say { min-height: 3em; margin: 0.9rem 0 0.6rem; font-size: 0.78rem; line-height: 1.5; color: var(--term-muted); }
+.dy-game[data-screen="sudoku"] .sk-pad { margin-top: 0.75rem; }
+.dy-app .sk-pad .sk-key { height: 56px; }
+.dy-app .sk-pad .sk-key--erase { height: 46px; }
+.sk-app:is([data-over="1"], [data-paused="1"]) :is(.sk-pad, .sk-mode, [data-act="undo"], [data-act="hint"]) { opacity: 0.4; pointer-events: none; }
+.sk-act[aria-pressed="true"] { color: var(--syn-cyan); }
+
+.dy-card { font-family: var(--font-mono); }
+.dy-card__head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.dy-card .dy-card__head h3 { font-size: 1.35rem; line-height: 1.2; color: var(--accent); }
+.dy-card[data-solved="0"] .dy-card__head h3 { color: #ff9a9a; }
+.dy-card__head p { margin: 0; font-size: 0.78rem; color: var(--term-muted); white-space: nowrap; }
+.dy-card__line { margin: 0.25rem 0 0; font-size: 1.05rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--term-fg-strong); }
+.dy-card__map { margin: 1.1rem 0 0; }
+.dy-card__key { margin: 0.9rem 0 0; font-size: 0.75rem; line-height: 1.5; color: var(--term-muted); }
+.dy-stats { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 0.6rem; margin: 1.1rem 0 0; padding: 0.75rem 0; border: solid var(--term-border-strong); border-width: 1px 0; }
+.dy-stats dt { font-size: 0.7rem; color: var(--term-muted); }
+.dy-stats dd { margin: 0.1rem 0 0; font-size: 1.1rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--term-fg-strong); }
+.dy-card__acts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.6rem; margin-top: 1rem; }
+.dy-card__acts .dy-btn { padding: 0.3rem 0.5rem; }
+.dy-card__text { margin: 0.8rem 0 0; padding: 0.7rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); font: 0.8rem/1.4 var(--font-mono); white-space: pre-wrap; -webkit-user-select: text; user-select: text; }
+.dy-card__next { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; margin-top: 0.5rem; }
+.dy-card__next p { margin: 0; font-size: 0.75rem; line-height: 1.45; color: var(--term-muted); }
+.dy-card__next b { font-weight: 500; color: var(--term-fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dy-card__next .dy-link { text-align: right; }
+
+.dy-help { max-width: min(460px, calc(100vw - 1.5rem)); -webkit-user-select: text; user-select: text; }
+.dy-help__bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; }
+.dy-help__bar .game-help-title { margin: 0; letter-spacing: 0; text-transform: none; font-size: 0.95rem; color: var(--term-fg-strong); }
+.dy-help__bar .game-help-x { float: none; margin: 0; }
+.dy-help ul { display: grid; gap: 0.5rem; margin: 0; padding-left: 1.1rem; font-family: var(--font-body); font-size: 0.86rem; line-height: 1.45; }
+.dy-help > p { margin: 0.8rem 0 0; font-family: var(--font-body); font-size: 0.8rem; line-height: 1.45; color: var(--term-muted); }
+
+::view-transition-group(dy-board) { animation-duration: 380ms; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+::view-transition-old(dy-board), ::view-transition-new(dy-board) { height: 100%; object-fit: fill; animation-duration: 260ms; }
+html.dy-moving::view-transition-old(root), html.dy-moving::view-transition-new(root) { animation-duration: 240ms; }
+
+@media (min-width: 761px) and (pointer: fine), (min-width: 761px) and (min-height: 501px) {
+  .dy-card__see { display: none; }
+  .dy-body > .dy-card.is-down { display: block; }
+  html.is-fullscreen-tool .dy-app { width: min(1100px, 100%); margin: auto; }
+}
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .game-page .hero { margin-bottom: 18px; }
+  .game-page .hero h1 { font-size: 1.6rem; }
+  .game-page .hero p { font-size: 12px; }
+
+  .dy-hub { padding: 1rem 1rem 1.1rem; }
+  .dy-hub__name { min-width: 0; }
+  .dy-hub__name h2 { font-size: 1.25rem; }
+  .dy-hub__left span { max-width: 6.8rem; text-align: right; }
+  .dy-hub__left b { font-size: 1.1rem; }
+  .dy-cards { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 0.9rem; }
+  .dy-p { display: grid; grid-template-columns: 118px minmax(0, 1fr); column-gap: 1rem; align-items: center; padding: 0.8rem 0; border-top: 1px solid var(--term-border); }
+  .dy-p__pic { grid-row: 1 / 3; }
+  .dy-p__text { align-self: end; margin: 0; }
+  .dy-p__acts { align-self: start; margin-top: 0.45rem; }
+  .dy-p__acts .dy-btn { min-width: 6.2rem; }
+  .dy-map, .dy-map__row { gap: 4px; }
+  .dy-p .dy-map .sq { border-radius: 5px; }
+  .dy-week { grid-template-columns: 1fr; gap: 0.7rem; margin-top: 0.2rem; padding-top: 0.9rem; }
+  .dy-week__days { justify-content: space-between; }
+  .dy-week__days i { width: 30px; height: 30px; }
+  .dy-week > p { justify-self: start; text-align: left; }
+
+  html.dy-cover { overflow: hidden; }
+  html.dy-cover .game-page, html.dy-cover .game-page > .terminal-frame { position: static; z-index: auto; }
+  html.dy-cover .game-page > :not(.terminal-frame), html.dy-cover .terminal-frame__titlebar { visibility: hidden; }
+  html.dy-cover body .app-bar { display: none; }
+  .dy-app:not([data-view="hub"]) { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; background: var(--term-bg); padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); overscroll-behavior: none; }
+  .dy-app:not([data-view="hub"]) .dy-game { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .dy-head { min-height: 48px; padding: 0 0.4rem; border: 0; }
+  .dy-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0; padding: 0 0 calc(0.5rem + env(safe-area-inset-bottom)); overflow: hidden; }
+  .dy-stage { flex: 1; min-height: 0; }
+  .dy-stage--mines { height: auto; }
+  .dy-reads { display: flex; justify-content: space-between; gap: 0.6rem; padding: 0 1rem 0.4rem; }
+  .dy-reads > div { gap: 0.5rem; min-height: 32px; border: 0; }
+  .dy-reads dt { font-size: 0.75rem; }
+  .dy-reads dd { font-size: 1.05rem; }
+  .dy-reads .dy-small { font-size: 0.85rem; }
+  .dy-lives { gap: 2px; }
+  .dy-lives .ms-art { width: 22px; height: 22px; }
+  .dy-reads--task { align-items: baseline; }
+  .dy-reads--task [data-task] { font-size: 0.98rem; }
+  .dy-reads--task .dc-misses { flex: none; margin: 0; font-size: 0.75rem; }
+  .dy-acts, .dy-game[data-screen="minesweeper"] .dy-acts { flex: none; display: block; }
+  .dy-acts__row { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 0; margin: 0.4rem 0 0; padding: 0 0.35rem; }
+  .dy-mode { grid-column: 2; grid-row: 1; margin: 0; }
+  .dy-act { justify-content: center; }
+  .dy-act--fit { grid-column: 1; grid-row: 1; }
+  .dy-act--pause { grid-column: 3; grid-row: 1; }
+  .dy-mode button, .dy-act { flex-direction: column; gap: 2px; min-height: 52px; font-size: 0.7rem; }
+  .dy-hint { min-height: 2.8em; margin: 0.45rem 0 0; padding: 0 1rem; font-size: 0.76rem; line-height: 1.4; text-align: center; }
+  .dy-stage--chess { min-height: 0; place-items: center; }
+  .dc-board { border-radius: 0; box-shadow: none; }
+  .dc-board .cb-squares { border-radius: 0; }
+  .dy-game[data-screen="chess"] .dy-acts { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 1rem; padding: 0.6rem 1rem 0.4rem; }
+  .dc-say { grid-column: 1 / -1; margin: 0; min-height: 3em; font-size: 0.85rem; }
+  .dc-tries { grid-column: 1; margin: 0.5rem 0 0; }
+  .dc-hint { grid-column: 2; min-width: 5.5rem; }
+  .dy-stage--sudoku { align-content: center; }
+  .ds-say { display: flex; align-items: center; justify-content: center; height: 38px; min-height: 0; margin: 0; padding: 0 0.75rem; font-size: 0.72rem; line-height: 1.35; text-align: center; }
+  .dy-game[data-screen="sudoku"] .sk-acts { padding: 0 8px; }
+  .dy-game[data-screen="sudoku"] .sk-act { min-height: 50px; font-size: 0.68rem; }
+  .dy-game[data-screen="sudoku"] .sk-mode button { min-height: 48px; font-size: 0.68rem; }
+  .dy-game[data-screen="sudoku"] .sk-pad { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 8px 8px 0; }
+  .dy-app .sk-pad .sk-key, .dy-app .sk-pad .sk-key--erase { height: clamp(40px, 7.1svh, 62px); }
+  .sk-pad .sk-key small { right: 6px; bottom: 5px; font-size: 0.65rem; }
+  .sk-pad .sk-key--erase { grid-column: auto; flex-direction: column; gap: 2px; font-size: 0.65rem; }
+
+  .dy-game[data-card="1"] .dy-reads { visibility: visible; }
+  .dy-card.is-down + .dy-after { position: absolute; left: 1rem; right: 1rem; bottom: calc(1.4rem + env(safe-area-inset-bottom)); display: grid; }
+  .dy-body > .dy-card { position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; max-height: 100%; padding: 1.1rem 1.1rem calc(0.6rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--term-border-strong); border-radius: 18px 18px 0 0; background: #131516; box-shadow: 0 -18px 44px rgba(0, 0, 0, 0.6); overflow-y: auto; transition: transform 320ms cubic-bezier(0.4, 0, 0.2, 1), visibility 0s; }
+  .dy-body > .dy-card.is-down { transform: translateY(105%); visibility: hidden; transition-delay: 0s, 320ms; }
+  .dy-body > .dy-card.is-flying { overflow: visible; }
+  .dy-body .dy-card .dy-map { --q: 30px; }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  .dy-head { min-height: 44px; }
+  .dy-reads { padding-bottom: 0.15rem; }
+  .dy-hint { min-height: 0; margin-top: 0.25rem; font-size: 0.7rem; }
+  .dy-mode button, .dy-act { min-height: 46px; }
+  .ds-say { height: 32px; font-size: 0.68rem; line-height: 1.25; }
+  .dy-game[data-screen="sudoku"] .sk-act { min-height: 44px; }
+  .dy-game[data-screen="sudoku"] .sk-mode button { min-height: 42px; }
+  .dy-body > .dy-card { padding-top: 0.8rem; }
+  .dy-card .dy-card__head h3 { font-size: 1.15rem; }
+  .dy-card__map, .dy-stats { margin-top: 0.7rem; }
+  .dy-card__key { margin-top: 0.6rem; font-size: 0.7rem; line-height: 1.4; }
+  .dy-stats { padding: 0.5rem 0; }
+  .dy-card__acts { margin-top: 0.7rem; }
+  .dy-body .dy-card .dy-map { --q: 26px; }
+}
+@media (min-width: 330px) and (max-width: 559px) and (max-height: 600px) {
+  .dy-game[data-screen="sudoku"] .sk-pad { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+  .dy-app .sk-pad .sk-key, .dy-app .sk-pad .sk-key--erase { height: 46px; border-radius: 7px; }
+  .sk-pad .sk-key span { font-size: 1.25rem; transform: translateY(-5px); }
+  .sk-pad .sk-key small { right: 0; left: 0; bottom: 4px; text-align: center; }
+  .sk-pad .sk-key--erase em { position: absolute; opacity: 0; }
+}
+@media (max-width: 370px) {
+  .dy-head h2 { font-size: 0.85rem; }
+  .dy-back { font-size: 0.78rem; }
+  .dy-reads { padding-inline: 0.7rem; }
+  .dy-reads > div { gap: 0.3rem; }
+  .dy-reads dt { font-size: 0.68rem; }
+  .dy-reads dd { font-size: 0.92rem; }
+  .dy-lives .ms-art { width: 17px; height: 17px; }
+  .dy-reads--task [data-task] { font-size: 0.85rem; }
+  .dy-reads--task .dc-misses { font-size: 0.7rem; }
+  .dy-stats dt { font-size: 0.64rem; }
+}
+@media (max-height: 500px) and (pointer: coarse) {
+  .dy-app:not([data-view="hub"]) .dy-game { display: grid; grid-template: auto 1fr / 100%; }
+  .dy-head { min-height: 40px; }
+  .dy-head :is(.dy-back, .dy-icon) { min-height: 40px; height: 40px; }
+  .dy-body { display: grid; grid-template: auto 1fr / minmax(0, 1fr) 280px; gap: 0 1rem; padding: 0 1rem 0.4rem; }
+  .dy-stage { grid-area: 1 / 1 / 3 / 2; }
+  .dy-reads { flex-wrap: wrap; padding: 0; }
+  .dy-game[data-screen="chess"] .dy-acts { grid-template-columns: 1fr; padding: 0; align-content: start; gap: 0.4rem; }
+  .dy-game[data-screen="chess"] .dc-hint { grid-column: 1; }
+  .dy-game[data-screen="sudoku"] .sk-acts { padding: 0; }
+  .dy-game[data-screen="sudoku"] .sk-pad { padding: 6px 0 0; }
+  .dy-app .sk-pad .sk-key, .dy-app .sk-pad .sk-key--erase { height: 42px; }
+  .dy-body > .dy-card { left: auto; right: 1rem; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 0.9rem; align-items: center; width: min(330px, 45vw); padding: 0.6rem 0.9rem 0.2rem; border: 1px solid var(--term-border-strong); border-radius: 12px; }
+  .dy-body > .dy-card > * { grid-column: 1 / -1; }
+  .dy-body > .dy-card > .dy-card__map { grid-column: 1; margin-top: 0.6rem; }
+  .dy-body > .dy-card > .dy-stats { grid-column: 2; grid-template-columns: auto auto; gap: 0.35rem 0.7rem; margin-top: 0.6rem; padding: 0; border: 0; }
+  .dy-stats dt { font-size: 0.62rem; }
+  .dy-card .dy-card__head h3 { font-size: 1.1rem; }
+  .dy-card__line { margin-top: 0.1rem; font-size: 0.92rem; }
+  .dy-body .dy-card .dy-map { --q: 23px; }
+  .dy-card__acts { margin-top: 0.6rem; }
+  .dy-card__next { margin-top: 0.1rem; }
+  .dy-card__key, .dy-card__see, .dy-card.is-down + .dy-after { display: none; }
+  .dy-game[data-card="1"] .dy-reads { visibility: hidden; }
+}
+@media (max-height: 345px) and (pointer: coarse) {
+  .dy-body > .dy-card { padding-block: 0.25rem 0.1rem; }
+  .dy-body > .dy-card > :is(.dy-card__map, .dy-stats) { margin-top: 0.35rem; }
+  .dy-body .dy-card .dy-map { --q: 19px; }
+  .dy-card__acts { margin-top: 0.3rem; }
+  .dy-card__acts .dy-btn { min-height: 40px; }
+  .dy-card__next, .dy-card__next .dy-link { min-height: 38px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dy-body > .dy-card { transition: none; }
+  .mk, .pc.is-in { animation-duration: 180ms; }
+}
+</style>
+
+<script>
+  window.DAILY_SETUP = {
+    lang: {{ lang | dump | safe }},
+    prefix: {{ locale.pathPrefix | dump | safe }},
+    worker: "/assets/js/daily-chess-worker.js?v={{ buildHash }}",
+    words: {{ "tool.daily" | tsub | dump | safe }},
+    names: {
+      minesweeper: {{ ("tools.minesweeper.title" | t) | dump | safe }},
+      chess: {{ ("tools.chess.title" | t) | dump | safe }},
+      sudoku: {{ ("tools.sudoku.title" | t) | dump | safe }}
+    },
+    mines: {
+      a11y_pos: {{ ("tool.minesweeper.a11y_pos" | t) | dump | safe }},
+      a11y_hidden: {{ ("tool.minesweeper.a11y_hidden" | t) | dump | safe }},
+      a11y_flagged: {{ ("tool.minesweeper.a11y_flagged" | t) | dump | safe }},
+      a11y_question: {{ ("tool.minesweeper.a11y_question" | t) | dump | safe }},
+      a11y_mine: {{ ("tool.minesweeper.a11y_mine" | t) | dump | safe }},
+      a11y_empty: {{ ("tool.minesweeper.a11y_empty" | t) | dump | safe }},
+      a11y_count: {{ ("tool.minesweeper.a11y_count" | t) | dump | safe }},
+      see_board: {{ ("tool.minesweeper.see_board" | t) | dump | safe }}
+    },
+    chess: {
+      w: {{ ("tool.chess.color_white" | t) | dump | safe }},
+      b: {{ ("tool.chess.color_black" | t) | dump | safe }},
+      K: {{ ("tool.chess.piece_king" | t) | dump | safe }},
+      Q: {{ ("tool.chess.piece_queen" | t) | dump | safe }},
+      R: {{ ("tool.chess.piece_rook" | t) | dump | safe }},
+      B: {{ ("tool.chess.piece_bishop" | t) | dump | safe }},
+      N: {{ ("tool.chess.piece_knight" | t) | dump | safe }},
+      P: {{ ("tool.chess.piece_pawn" | t) | dump | safe }}
+    },
+    sudoku: {
+      {%- for k in ["diff_medium", "diff_hard", "hint", "hint_label", "hint_label_one", "hint_label_none", "idle_touch", "idle_mouse", "idle_keys", "idle_pad", "say_pick", "say_given", "say_locked", "say_erase_first", "say_wrong_one", "say_wrong_many", "say_hint", "say_hint_one", "say_hint_last", "say_no_hints", "say_no_undo", "a11y_pos", "a11y_empty", "a11y_given", "a11y_hint", "a11y_wrong", "a11y_notes", "a11y_placed", "a11y_row_done", "a11y_column_done", "a11y_box_done", "a11y_erased", "a11y_note_on", "a11y_note_off", "a11y_win", "a11y_undo", "a11y_pad_open", "a11y_pad_closed", "pad_key_aria", "pad_key_aria_one", "pad_key_done"] %}
+      {{ k }}: {{ (("tool.sudoku." + k) | t) | dump | safe }}{% if not loop.last %},{% endif %}
+      {%- endfor %}
+    }
+  };
+</script>
+{% for file in ["minesweeper-model", "minesweeper-art", "minesweeper-view", "minesweeper-fx", "chess-engine", "chess-model", "chess-pieces", "chess-fx", "sudoku-maker", "sudoku-model", "sudoku-fx", "sudoku-art", "sudoku-view", "daily-core", "daily-mines-maker", "daily-chess-mate", "daily-chess-problems", "daily-puzzles", "daily-card", "daily-mines", "daily-chess", "daily-sudoku", "daily-app"] -%}
+<script src="/assets/js/{{ file }}.js?v={{ buildHash }}"></script>
+{% endfor %}

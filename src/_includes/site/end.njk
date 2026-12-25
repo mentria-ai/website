@@ -806,6 +806,8 @@ try {
             slug = m[1];
           } else if ((m = p.match(/^\/extensions\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/))) {
             slug = 'ext-' + m[1]; ext = true;
+          } else if (/^\/daily\/?$/.test(p)) {
+            slug = 'daily';
           }
           if (!slug) return;
           var KEY = 'mentria_tool_usage', u = {};

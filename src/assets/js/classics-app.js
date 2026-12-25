@@ -791,7 +791,8 @@
   }
 
   function nudge(i) {
-    if (!canMove() || !CHECKERS || i < 0) return;
+    if (!canMove() || FOUR || i < 0) return;
+    if (REVERSI) { note(live().b[i] ? T.note_taken : T.note_no_trap); return; }
     const list = routes();
     const v = (S.hop ? S.hop.state : live()).b[i];
     if (v * live().side <= 0) return;
@@ -905,8 +906,9 @@
     }
     const i = squareUnder(e);
     if (REVERSI) {
-      const move = ok && i === d.i ? legal().find((m) => m.at === i) : null;
-      if (move) commit(move);
+      if (!ok || i !== d.i) return;
+      const move = legal().find((m) => m.at === i);
+      if (move) commit(move); else nudge(i);
       return;
     }
     if (d.tap) { if (ok && i === d.i) advance(i); return; }
@@ -988,7 +990,7 @@
       return;
     }
     const i = squareAt(k);
-    if (REVERSI) { const move = legal().find((m) => m.at === i); if (move) commit(move); return; }
+    if (REVERSI) { const move = legal().find((m) => m.at === i); if (move) commit(move); else nudge(i); return; }
     if (S.selected >= 0 && S.selected !== i && advance(i)) return;
     if (S.selected === i && deselect()) return;
     if (!routes().some((m) => startOf(m) === i)) { nudge(i); return; }

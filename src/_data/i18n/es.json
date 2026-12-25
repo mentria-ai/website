@@ -2142,6 +2142,8 @@
       "note_must_most": "Debes capturar el máximo. Las piezas marcadas pueden.",
       "note_blocked": "Esa pieza no puede moverse.",
       "note_two_ways": "Hay más de un camino hasta ahí. Toca la siguiente casilla del salto.",
+      "note_no_trap": "Ahí no encierras nada. La ficha debe encerrar al menos una del rival.",
+      "note_taken": "Esa casilla está ocupada.",
       "note_chain": "La captura no ha terminado. Sigue con la misma pieza.",
       "hint_say": "Pista: {move}",
       "hint_column": "Pista: columna {n}",

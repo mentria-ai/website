@@ -2142,6 +2142,8 @@
       "note_must_most": "Il faut prendre le maximum. Les pièces marquées le peuvent.",
       "note_blocked": "Cette pièce ne peut pas bouger.",
       "note_two_ways": "Plusieurs chemins y mènent. Touchez la case suivante du saut.",
+      "note_no_trap": "Cette case n'encadre rien. Il faut encadrer au moins un pion adverse.",
+      "note_taken": "Cette case est occupée.",
       "note_chain": "La prise n'est pas finie. Continuez avec la même pièce.",
       "hint_say": "Indice : {move}",
       "hint_column": "Indice : colonne {n}",

@@ -1384,7 +1384,7 @@
       "status_generating": "Génération…",
       "counter": "{n} jetons · {tps} jetons/s",
       "status_ready": "Prêt",
-      "status_model_deleted": "Modèle supprimé. Rechargez pour le retélécharger.",
+      "status_model_deleted": "Modèle supprimé.",
       "status_no_model": "Aucun modèle chargé",
       "tier_label": "Qualité du modèle",
       "tier_fast": "rapide",

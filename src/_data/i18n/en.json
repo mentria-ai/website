@@ -1384,7 +1384,7 @@
       "status_generating": "Generating…",
       "counter": "{n} tokens · {tps} tok/s",
       "status_ready": "Ready",
-      "status_model_deleted": "Model deleted. Reload to re-download.",
+      "status_model_deleted": "Model deleted.",
       "status_no_model": "No model loaded",
       "tier_label": "Model quality",
       "tier_fast": "fast",

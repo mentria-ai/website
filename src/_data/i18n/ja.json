@@ -1384,7 +1384,7 @@
       "status_generating": "生成中…",
       "counter": "{n} トークン · {tps} トークン/秒",
       "status_ready": "準備完了",
-      "status_model_deleted": "モデル削除済み。再読込して再ダウンロード。",
+      "status_model_deleted": "モデルを削除しました。",
       "status_no_model": "モデル未読み込み",
       "tier_label": "モデル品質",
       "tier_fast": "高速",

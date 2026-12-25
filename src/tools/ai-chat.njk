@@ -1870,10 +1870,10 @@ function runApp(MentriaEngine, Tiers) {
 
   tierSel.addEventListener('change', async () => {
     const id = tierSel.value;
-    if (id === currentTier || generating || recovering) { tierSel.value = currentTier; return; }
+    if (id === currentTier || generating || recovering) { tierSel.value = currentTier || tierDecision.tier; return; }
     if (id !== Tiers.SMALL_TIER && !(await Tiers.isTierCached(id))) {
       const ok = await window.mentriaConfirm(COPY.tierConfirm.replace('{size}', sizeText(sizes[id] || Tiers.TIERS[id].sizeLabel)));
-      if (!ok) { tierSel.value = currentTier; return; }
+      if (!ok) { tierSel.value = currentTier || tierDecision.tier; return; }
     }
     Tiers.setUserTier(id);
     tierDecision = await Tiers.decideTier();
@@ -2625,7 +2625,11 @@ function runApp(MentriaEngine, Tiers) {
       sendBtn.disabled = true;
       deviceLost = false;
       hideNotice('lost');
+      currentTier = null;
+      syncThinkToggle();
       setStatus('idle', 'statusModelDeleted');
+      askForModel();
+      noticeBtn.focus({ preventScroll: true });
     } catch (err) {
       console.error('Delete error:', err);
       mentriaAlert(COPY.errDeletePrefix + err.message);

@@ -1384,7 +1384,7 @@
       "status_generating": "Gerando…",
       "counter": "{n} tokens · {tps} tok/s",
       "status_ready": "Pronto",
-      "status_model_deleted": "Modelo excluído. Recarregue para baixar novamente.",
+      "status_model_deleted": "Modelo excluído.",
       "status_no_model": "Nenhum modelo carregado",
       "tier_label": "Qualidade do modelo",
       "tier_fast": "rápido",

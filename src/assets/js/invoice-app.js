@@ -101,44 +101,98 @@
   const getDocs = () => getList('docs').filter((d) => d.data && typeof d.data === 'object');
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
-  const moveOldForm = () => {
+  const quiet = (key, value) => !!store && store.set(NS, key, value);
+  const isOld = (d) => !(Number(d.data.version) >= 2);
+  const alike = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const keptBook = () => { const v = load('kept'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
+  const upgraded = (d) => {
+    const k = isOld(d) && keptBook()[d.id];
+    return k && k.d ? M.rejoin(d.data, k, words) : M.upgrade(d.data, words);
+  };
+  const remember = (docs, id, p, was) => {
+    const book = keptBook(), next = {};
+    docs.forEach((d) => { if (book[d.id]) next[d.id] = book[d.id]; });
+    next[id] = { d: p, s: was || (book[id] || {}).s };
+    quiet('kept', next);
+  };
+  const rejoinOld = () => {
+    const docs = getDocs(), book = keptBook();
+    let some = false;
+    docs.forEach((d, i) => {
+      const k = book[d.id];
+      if (!k || !k.d || !isOld(d)) return;
+      const p = M.rejoin(d.data, k, words);
+      docs[i] = { id: d.id, savedAt: d.savedAt, data: p };
+      book[d.id] = { d: p, s: d.data };
+      some = true;
+    });
+    if (some && save('docs', docs)) quiet('kept', book);
+  };
+  const oldKeys = () => store.list(NS).filter(M.isOldField);
+  const readOldForm = () => {
+    const f = {};
+    oldKeys().sort().forEach((k) => { f[k] = store.get(NS, k); });
+    return f;
+  };
+  const dropOldForm = () => {
+    oldKeys().forEach((k) => store.remove(NS, k));
+    ['current_id', 'old_seen'].forEach((k) => { if (load(k) != null) store.remove(NS, k); });
+  };
+  const noteOldForm = () => {
     if (!store) return;
-    const fields = {};
-    const raw = [];
+    const id = load('current_id'), book = keptBook(), k = id != null && book[id];
+    const d = k && k.d && getDocs().find((x) => x.id === id);
+    if (!d || isOld(d)) return;
+    const form = M.fromFields(readOldForm(), d.data);
+    if (!form || !M.hasContent(form) || alike(form, k.s)) return;
+    const own = M.upgrade(k.d, words);
+    if (!alike(Object.assign(M.rejoin(form, { d: k.d }, words), { pay: own.pay }), own)) return;
+    k.s = form;
+    quiet('kept', book);
+  };
+  const MONTH = 30 * 864e5;
+  const moveOldForm = () => {
+    if (!store) return null;
     try {
+      const raw = [];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (k && k.indexOf(RAW) === 0) raw.push(k);
       }
-      raw.forEach((k) => { fields[k.slice(RAW.length)] = localStorage.getItem(k); });
+      raw.forEach((k) => {
+        const id = k.slice(RAW.length);
+        if (load(id) != null || store.set(NS, id, localStorage.getItem(k))) localStorage.removeItem(k);
+      });
     } catch (_) {}
-    const kept = store.list(NS).filter(M.isOldField);
-    kept.forEach((k) => { fields[k] = store.get(NS, k); });
-    const oldId = load('current_id');
-    const form = M.fromFields(fields, (getDocs().find((d) => d.id === oldId) || {}).data);
-    if (!form && oldId == null) return;
-    let ok = true;
-    if (form) {
-      const docs = getDocs();
-      const at = oldId ? docs.findIndex((d) => d.id === oldId) : -1;
-      const now = Date.now();
-      if (at >= 0) {
-        const was = docs[at].data;
-        if (!(Number(was.version) >= 2) && M.hasContent(form) && JSON.stringify(M.upgrade(was, words)) !== JSON.stringify(M.upgrade(form, words))) {
-          docs[at] = { id: oldId, savedAt: now, data: form };
-          ok = save('docs', docs);
-        }
-        if (ok) ok = save('open_id', oldId);
-      } else if (M.hasContent(form)) {
-        const id = newId();
-        docs.push({ id, savedAt: now, data: form });
-        ok = save('docs', docs) && save('open_id', id);
-      } else if (!load('draft')) ok = save('draft', { savedAt: now, data: form });
-    } else if (load('open_id') == null) ok = save('open_id', oldId);
-    if (!ok) return;
-    kept.forEach((k) => store.remove(NS, k));
-    if (oldId != null) store.remove(NS, 'current_id');
-    try { raw.forEach((k) => localStorage.removeItem(k)); } catch (_) {}
+    const f = readOldForm();
+    const id = load('current_id');
+    if (!Object.keys(f).length && id == null) return null;
+    const docs = getDocs();
+    const at = id == null ? -1 : docs.findIndex((d) => d.id === id);
+    const form = M.fromFields(f, at < 0 ? null : docs[at].data);
+    const print = M.printOf([id, f]);
+    const first = at < 0 ? null : { id };
+    if (load('old_seen') === print) {
+      const last = Math.max(0, ...[...oldKeys(), 'current_id'].map((k) => (store.getMeta(NS, k) || {}).mtime || 0));
+      if (Date.now() - last > MONTH && (load('open_id') != null || !first || save('open_id', id))) dropOldForm();
+      return first;
+    }
+    const now = Date.now();
+    if (at >= 0) {
+      if (form && isOld(docs[at]) && M.hasContent(form) && !alike(M.upgrade(docs[at].data, words), M.upgrade(form, words))) {
+        docs[at] = { id, savedAt: now, data: form };
+        if (!save('docs', docs)) return { id, data: form };
+      }
+    } else if (form && M.hasContent(form)) {
+      const own = id == null ? newId() : id;
+      docs.push({ id: own, savedAt: now, data: form });
+      if (!save('docs', docs)) return { id: own, data: form };
+      if (id == null) quiet('current_id', own);
+      quiet('old_seen', M.printOf([own, f]));
+      return { id: own };
+    } else if (form && load('draft') == null && load('open_id') == null) save('draft', { savedAt: now, data: form });
+    quiet('old_seen', print);
+    return first;
   };
 
   const amounts = new WeakMap();
@@ -244,7 +298,7 @@
     return o;
   };
   const buildCurrencies = () => {
-    const used = getDocs().map((d) => M.upgrade(d.data, words).meta.currencyInp).filter(Boolean).reverse();
+    const used = getDocs().map((d) => upgraded(d).meta.currencyInp).filter(Boolean).reverse();
     const first = [...new Set([...used, M.currencyFor(region), 'USD', 'EUR', 'GBP'])].slice(0, 7);
     const near = el('optgroup');
     near.label = COPY.cur_suggested;
@@ -342,7 +396,6 @@
   };
 
   let cur = null, stamp = 0, dirty = false, timer = 0;
-  const upgraded = (d) => M.upgrade(d.data, words);
   const saveNow = () => {
     clearTimeout(timer);
     timer = 0;
@@ -358,10 +411,14 @@
     if (!cur) cur = newId();
     stamp = Date.now();
     const entry = { id: cur, savedAt: stamp, data: p };
+    const was = at >= 0 && isOld(docs[at]) ? docs[at].data : null;
     if (at < 0) docs.push(entry);
     else docs[at] = entry;
     if (!save('docs', docs)) dirty = true;
-    else drop('draft');
+    else {
+      drop('draft');
+      remember(docs, cur, p, was);
+    }
     if (load('open_id') !== cur) save('open_id', cur);
     showSaved();
   };
@@ -432,6 +489,7 @@
     if (at < 0) return;
     const gone = docs.splice(at, 1)[0];
     if (!save('docs', docs)) return;
+    if (load('current_id') === id) dropOldForm();
     const was = cur === id;
     if (was) {
       const next = docs.slice().sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0))[0];
@@ -445,6 +503,7 @@
       if (now.some((d) => d.id === gone.id)) return;
       now.splice(Math.min(at, now.length), 0, gone);
       if (!save('docs', now)) return;
+      if (!isOld(gone)) remember(now, gone.id, gone.data);
       if (was) open(gone);
       else showSaved();
     });
@@ -1125,6 +1184,8 @@
   document.addEventListener('visibilitychange', away);
   window.addEventListener('pagehide', saveNow);
   const fromElsewhere = () => {
+    if (store) rejoinOld();
+    noteOldForm();
     showSaved();
     showClients();
     showItems();
@@ -1134,12 +1195,16 @@
     if (d && (d.savedAt || 0) > stamp) open(d);
     else drawSoon();
   };
-  window.addEventListener('storage', (e) => { if (!e.key || e.key.indexOf('mentria.store.' + NS + '.') === 0) fromElsewhere(); });
-  if (store) window.addEventListener(store.EVENT_NAME, (e) => { if (e.detail && e.detail.ns === NS && e.detail.remote) fromElsewhere(); });
+  let hearing = 0;
+  const hear = () => { clearTimeout(hearing); hearing = setTimeout(fromElsewhere, 60); };
+  window.addEventListener('storage', (e) => { if (!e.key || e.key.indexOf('mentria.store.' + NS + '.') === 0) hear(); });
+  if (store) window.addEventListener(store.EVENT_NAME, (e) => { if (e.detail && e.detail.ns === NS && e.detail.remote) hear(); });
   window.addEventListener('pageshow', (e) => { if (e.persisted) fromElsewhere(); });
 
   const start = () => {
-    moveOldForm();
+    const moved = moveOldForm();
+    if (store) rejoinOld();
+    noteOldForm();
     buildCurrencies();
     const prefs = load('prefs');
     setPaper(prefs && M.PAPERS[prefs.paper] ? prefs.paper : M.paperFor(region));
@@ -1147,7 +1212,16 @@
     showClients();
     showItems();
     const docs = getDocs();
-    const now = docs.find((d) => d.id === load('open_id'));
+    if (moved && moved.data) {
+      cur = moved.id;
+      apply(M.upgrade(moved.data, words));
+      dirty = true;
+      saveNow();
+      showSaved();
+      return;
+    }
+    const openId = load('open_id');
+    const now = docs.find((d) => d.id === (openId == null && moved ? moved.id : openId));
     if (now) { open(now); return; }
     const draft = load('draft');
     if (draft && draft.data) {

@@ -235,6 +235,55 @@
     };
   };
 
+  const LINE = ['Description', 'Quantity', 'Unit Price'];
+  const edited = (mine, his, before, blank) => (his === blank || his === mine || his === before ? mine : his);
+  const pairUp = (from, to) => {
+    const free = to.map(() => true), out = from.map(() => -1);
+    const take = (i, j) => { if (out[i] < 0 && j >= 0 && j < to.length && free[j]) { out[i] = j; free[j] = false; } };
+    const alike = (i, j) => !!to[j] && to[j].Description === from[i].Description;
+    from.forEach((x, i) => { if (alike(i, i)) take(i, i); });
+    from.forEach((x, i) => { if (out[i] < 0) take(i, to.findIndex((y, j) => free[j] && alike(i, j))); });
+    from.forEach((x, i) => take(i, i));
+    return out;
+  };
+  const rejoinLines = (ours, theirs, seen) => {
+    const mine = ours.lines, his = theirs.lines, before = seen ? seen.lines : mine;
+    if (his.every(isBlank)) return mine;
+    const toBefore = pairUp(his, before), toMine = seen ? pairUp(before, mine) : mine.map((l, i) => i);
+    const used = new Set(), out = [];
+    his.forEach((h, i) => {
+      const b = before[toBefore[i]], m = b && mine[toMine[toBefore[i]]];
+      if (!m) {
+        if (!b || LINE.some((k) => h[k] !== b[k])) out.push(Object.assign({}, h, { Code: h.Code === OLD_CODE && !mine.some((x) => x.Code === OLD_CODE) ? '' : h.Code }));
+        return;
+      }
+      used.add(m);
+      const line = Object.assign({}, m);
+      LINE.forEach((k) => { line[k] = h[k] === b[k] ? m[k] : h[k]; });
+      if (h.Code && h.Code !== OLD_CODE && h.Code !== b.Code) line.Code = h.Code;
+      out.push(line);
+    });
+    const old = new Set(toMine.map((j) => mine[j]));
+    mine.forEach((m, i) => { if (!used.has(m) && !old.has(m)) out.splice(Math.min(i, out.length), 0, m); });
+    return out;
+  };
+  const rejoin = (raw, kept, words) => {
+    const ours = upgrade(kept.d, words), theirs = upgrade(raw, words), seen = kept.s ? upgrade(kept.s, words) : null;
+    const p = upgrade(kept.d, words);
+    const part = (group, ids) => ids.forEach((id) => { p[group][id] = edited(ours[group][id], theirs[group][id], seen ? seen[group][id] : '', ''); });
+    if (!hasContent(theirs)) return p;
+    part('from', FROM);
+    part('billTo', BILL);
+    part('meta', OLD_META);
+    p.notes = edited(ours.notes, theirs.notes, seen ? seen.notes : '', '');
+    p.lines = rejoinLines(ours, theirs, seen);
+    if (p.lines.some((l, i) => l.Code && !(ours.lines[i] && ours.lines[i].Code === l.Code))) p.meta.showCode = true;
+    if (p.meta.dueTerm && p.meta.invoiceDate !== ours.meta.invoiceDate) p.meta.dueDate = addDays(p.meta.invoiceDate, p.meta.dueTerm);
+    const known = new Set([...ours.pay, ...(seen ? seen.pay : [])].map((x) => x.value));
+    p.pay.push(...theirs.pay.filter((x) => !known.has(x.value)));
+    return p;
+  };
+
   const ROW_FIELD = /^(desc|sac|qty|price)(\d+)Inp$/;
   const isOldField = (id) => ROW_FIELD.test(id) || id === 'notesInp' || FROM.includes(id) || BILL.includes(id) || OLD_META.includes(id) || OLD_BANK.includes(id);
   const over = (ids, f, base) => ids.reduce((o, id) => { o[id] = str(f[id] == null ? bag(base)[id] : f[id]); return o; }, {});
@@ -288,10 +337,20 @@
     return isNaN(d) ? '' : d.toISOString().slice(0, 10);
   };
 
+  const printOf = (value) => {
+    const s = JSON.stringify(value);
+    let a = 0xdeadbeef, b = 0x41c6ce57;
+    for (let i = 0; i < s.length; i++) {
+      a = Math.imul(a ^ s.charCodeAt(i), 2654435761);
+      b = Math.imul(b ^ s.charCodeAt(i), 1597334677);
+    }
+    return (a >>> 0).toString(36) + (b >>> 0).toString(36) + s.length.toString(36);
+  };
+
   window.InvoiceModel = {
     MONEY, CURRENCIES, PAPERS, FROM, BILL,
     regionOf, currencyFor, paperFor, isCurrency, digitsOf,
     numbers, dec, text, lineTotal, totals, isBlank, blankLine,
-    upgrade, fromFields, isOldField, hasContent, nextNumber, addDays
+    upgrade, rejoin, fromFields, isOldField, hasContent, nextNumber, addDays, printOf
   };
 })();

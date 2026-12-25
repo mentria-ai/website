@@ -890,22 +890,25 @@
   }
 
   function searchNear(term, tokens) {
-    var limit = SEARCH_CJK.test(term) || term.length < 5 ? 0 : (term.length < 8 ? 1 : 2);
+    if (SEARCH_CJK.test(term) || term.length < 5) return false;
     return tokens.some(function (token) {
-      if (token.indexOf(term) === 0) return true;
-      if (!limit) return false;
-      return editsWithin(term, token, limit) || (term.length > 5 && token.length > term.length && editsWithin(term, token.slice(0, term.length), limit));
+      if (token.length < 5 || token.charAt(0) !== term.charAt(0)) return false;
+      return editsWithin(term, token, Math.min(term.length, token.length) < 8 ? 1 : 2);
     });
   }
 
   function searchGuess(terms, name, words) {
-    var inName = true;
+    var inName = true, guessed = false;
     for (var i = 0; i < terms.length; i++) {
-      if (searchNear(terms[i], name)) continue;
-      if (!searchNear(terms[i], words)) return 0;
+      var term = terms[i];
+      if (name.some(function (t) { return t.indexOf(term) === 0; })) continue;
+      if (searchNear(term, name)) { guessed = true; continue; }
       inName = false;
+      if (words.some(function (t) { return t.indexOf(term) === 0; })) continue;
+      if (!searchNear(term, words)) return 0;
+      guessed = true;
     }
-    return inName ? 2 : 1;
+    return !guessed ? 0 : (inName ? 2 : 1);
   }
 
   function searchRank(query, items) {
@@ -922,10 +925,7 @@
       scores = run(searchLower, lowered);
       if (hit(scores)) return scores;
     }
-    scores = run(searchFold, folded);
-    if (hit(scores)) return scores;
-    var terms = searchTerms(folded);
-    return items.map(function (it) { return it ? searchGuess(terms, searchTokens(searchFold(it[0])), searchTokens(searchFold(it[2]))) : 0; });
+    return run(searchFold, folded);
   }
 
   function pairsOf(v) {
@@ -947,7 +947,10 @@
     var terms = searchTerms(searchFold(query).trim());
     return items.map(function (it, i) {
       if (!it) return { i: i, like: 0 };
-      var tokens = searchTokens(searchFold(it[0] + ' ' + (it[2] || '')));
+      var name = searchTokens(searchFold(it[0])), words = searchTokens(searchFold(it[2]));
+      var guess = searchGuess(terms, name, words);
+      if (guess) return { i: i, like: guess };
+      var tokens = name.concat(words);
       var sum = 0;
       terms.forEach(function (term) {
         sum += tokens.reduce(function (best, token) { return Math.max(best, likeness(term, token)); }, 0);

@@ -95,7 +95,7 @@ export class Hub extends Events {
     const link = random(16);
     const now = this.env.now();
     const k = { v: 1, g: rules.id, id, at: now, role: 'host', sec: b64u(secret), me: [by], n: cleanName(name === undefined ? this.myName() : name), a: { id, g: rules.id, v: rules.v, m: rules.max, w: wait, o, f: first === 'random' ? -1 : first, by }, plan: seats.map((x) => ({ kind: x.kind, name: x.name ? cleanName(x.name) : '' })), inv: { k: b64u(link), until: Math.floor(now / 1000) + INVITE_DAYS * DAY } };
-    if (contact) k.con = { fp: contact.fp, S: contact.secret(await linkKeys(link)), sure: false };
+    if (contact) k.con = { fp: contact.fp, S: await contact.secret(await linkKeys(link)), sure: false };
     this.keep(k, {});
     const t = new PlayTable(this, rules, k, me);
     this.open.set(id, t);
@@ -125,6 +125,7 @@ export class Hub extends Events {
     if (this.get('k', k.id)) throw fault('own');
     if (S) k.con = { fp: contact.fp, S, sure: hostSure(S, inv) };
     const l = {};
+    if (inv.al) l.to = { [inv.h.s]: inv.al };
     if (inv.t === 'seat') {
       k.start = inv.start;
       k.me = [inv.z];
@@ -143,6 +144,14 @@ export class Hub extends Events {
     const sent = await this.channel.publish(ev);
     if (!sent.ok) { this.drop('k', k.id); this.drop('l', k.id); throw fault('offline'); }
     return { id: k.id, game: k.g };
+  }
+
+  async refuse(token, contact) {
+    const got = await this.peek(token);
+    if (got.status !== 'found') return false;
+    const S = await contact.secret(got.keys);
+    const ev = await makeClaim(got.keys, got.invite, { d: newId(), seats: [], at: this.channel.secs(), contact: S, no: true });
+    return (await this.channel.publish(ev)).ok;
   }
 
   isMine(k, s) { try { return this.seatKeysOf(k).s === s; } catch (_) { return false; } }
@@ -428,6 +437,8 @@ export class PlayTable extends Events {
     body.size = k.plan.length;
     body.open = Math.min(3, k.plan.filter((x) => x.kind === 'open').length);
     if (this.l.op) body.op = this.l.op;
+    const al = this.hub.alerts ? this.hub.alerts.guestToken(this) : '';
+    if (al) body.al = al;
     return body;
   }
 
@@ -639,6 +650,18 @@ export class PlayTable extends Events {
     const r = await putCode(this.hub.channel, code, this.token);
     if (!r.ok) throw fault('offline');
     return { code, until: r.until * 1000 };
+  }
+
+  async inviteContact(bond) {
+    if (this.core || !this.k.inv || this.k.plan.length !== 2 || this.expired) throw fault('seats');
+    if (!this.k.con || this.k.con.fp !== bond.fp) {
+      const k = { ...this.k, con: { fp: bond.fp, S: await bond.secret(this.link_), sure: false } };
+      if (!this.hub.set('k', this.id, k)) throw fault('full');
+      this.k = k;
+      this.there = false;
+    }
+    if (!this.there && !(await this.offerInvite())) throw fault('offline');
+    return { game: this.k.g, token: this.token, url: inviteLink(this.hub.origin, this.k.g, this.token) };
   }
 
   play(move) {

@@ -797,7 +797,7 @@
     if (entry.value.trim()) undoInForm(COPY.row_removed, () => { payBox.insertBefore(makePay(entry), payBox.children[at] || null); touch(); });
   });
 
-  let logo = '';
+  let logo = '', logoUndo = null;
   const paperLogo = el('img', 'ivp__logo');
   paperLogo.alt = '';
   paperLogo.addEventListener('load', () => drawSoon());
@@ -842,6 +842,8 @@
     try { data = await shrinkLogo(file); }
     catch (_) { mentriaAlert(COPY.logo_bad); return; }
     if (!store || !store.set(NS, 'logo', data)) { mentriaAlert(COPY.logo_full); return; }
+    if (logoUndo) logoUndo.dismiss();
+    logoUndo = null;
     showLogo();
     drawSoon();
   });
@@ -851,7 +853,7 @@
     showLogo();
     drawSoon();
     $('iv-logo-add').focus();
-    undo(COPY.logo_removed, () => { save('logo', was); showLogo(); drawSoon(); });
+    logoUndo = undo(COPY.logo_removed, () => { save('logo', was); showLogo(); drawSoon(); });
   });
 
   const isLines = (v) => Array.isArray(v) && v.every((l) => l && typeof l === 'object' && ['Description', 'Quantity', 'Unit Price'].some((k) => k in l));

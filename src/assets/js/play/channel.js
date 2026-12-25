@@ -84,7 +84,7 @@ export class Channel {
     if (ws !== this.ws && ws !== null) return;
     this.ws = null;
     this.subs.clear();
-    for (const [id, w] of [...this.waiting]) this.answer(id, { ok: false, reason: 'offline' });
+    for (const [id] of [...this.waiting]) this.answer(id, { ok: false, reason: 'offline', tried: true });
     this.setState('lost');
     if (this.closed) return;
     const base = WAITS[Math.min(this.tries++, WAITS.length - 1)];
@@ -230,7 +230,7 @@ export class Channel {
     if (!this.ws || this.ws.readyState !== 1) return Promise.resolve({ ok: false, reason: 'offline' });
     const ws = this.ws;
     return new Promise((resolve) => {
-      const timer = this.env.later(ANSWER, () => { this.answer(ev.id, { ok: false, reason: 'offline' }); if (this.ws === ws) this.probe(); });
+      const timer = this.env.later(ANSWER, () => { this.answer(ev.id, { ok: false, reason: 'offline', tried: true }); if (this.ws === ws) this.probe(); });
       this.waiting.set(ev.id, { resolve, timer });
       if (!this.send(['EVENT', ev])) this.answer(ev.id, { ok: false, reason: 'offline' });
     });

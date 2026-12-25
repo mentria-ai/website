@@ -7502,7 +7502,8 @@
       "chat_empty": "O chat funciona com os dois aqui. Não fica salvo.",
       "chat_comms": "Falar com {name} no Comms",
       "invite_again": "Convidar de novo",
-      "invite_again_note": "Quem abrir este link fica com o lugar de {name}. Isso aparece até o fim da partida."
+      "invite_again_note": "Quem abrir este link fica com o lugar de {name}. Isso aparece até o fim da partida.",
+      "safari_note": "O Safari pode apagar esta partida se você ficar 7 dias sem entrar. Se a Mentria está na tela de início, continue por lá."
     },
     "ask": {
       "draw_offer": "Propor empate",
@@ -7603,6 +7604,7 @@
     "alerts": {
       "ask": "Receber um aviso quando {name} jogar?",
       "on": "Ativar",
+      "mute": "Silenciar esta partida",
       "not_now": "Agora não",
       "denied": "Os avisos estão bloqueados para este site nas configurações do navegador.",
       "home-screen": "Os avisos precisam da Mentria na tela de início.",

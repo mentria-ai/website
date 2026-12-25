@@ -1,4 +1,4 @@
-import { ALERTS_ON, handOver } from './page.js';
+import { ALERTS_ON } from './page.js';
 
 export const fill = (text, vars = {}) => String(text == null ? '' : text).replace(/\{(\w+)\}/g, (all, k) => (vars[k] === undefined || vars[k] === null ? all : String(vars[k])));
 
@@ -16,6 +16,8 @@ export const h = (tag, props = {}, ...kids) => {
 };
 
 export const button = (text, onClick, more = {}) => h('button', { type: 'button', className: `pt-btn${more.main ? ' pt-btn--on' : ''}${more.quiet ? ' pt-btn--quiet' : ''}`, on: { click: onClick }, ...more.props }, h('span', { text }));
+
+const inSafariTab = () => !navigator.standalone && !matchMedia('(display-mode: standalone)').matches && (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
 const scripts = new Map();
 export const loadScript = (src) => {
@@ -88,6 +90,8 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
   const chat = [];
   const store = window.MentriaStore;
   const nameNow = () => { const mine = store.get('play', 'me'); if (typeof mine === 'string') return mine; const p = store.get('comms', 'profile'); return p && typeof p.name === 'string' ? p.name : ''; };
+
+  play.words = (t) => { const f = friendOf(t); return { title: gameName, body: fill(P.alerts.moved, { name: (f && f.name) || S.friend }), url: `${prefix}/tools/${t.k.g}/#t=${t.id}`, id: t.id }; };
 
   const status = h('p', { className: 'pt-status', role: 'status' }, h('i', { className: 'pt-led', 'aria-hidden': 'true' }), h('span'));
   const body = h('div', { className: 'pt-body' });
@@ -162,7 +166,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
   const openTable = (t) => run(S.opening, async () => { const got = await game.open(t.id); set(got); onTable(got, 'opened'); });
   const removeTable = async (t) => {
     if (!(await ask(P.list.confirm_remove, true))) return;
-    await run('', async () => { const got = await game.open(t.id).catch(() => null); if (got) await got.forget(); else { store.remove('play', `k_${t.id}`); store.remove('play', `l_${t.id}`); } });
+    await run('', async () => { await (await play.hub()).remove(t.id); });
   };
 
   const startView = () => [
@@ -204,7 +208,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
     return h('form', { className: 'pt-field', on: { submit: (e) => {
       e.preventDefault();
       const code = input.value;
-      run(S.moving, async () => { const r = await handOver(table, code); if (!r.ok) { failed = P.why[r.reason === 'bad' || r.reason === 'gone' ? 'code' : 'offline']; return; } set(null); onTable(null, 'moved'); told = P.move.done; });
+      run(S.moving, async () => { const r = await table.handOver(code); if (!r.ok) { failed = P.why[r.reason === 'bad' || r.reason === 'gone' ? 'code' : 'offline']; return; } set(null); onTable(null, 'moved'); told = P.move.done; });
     } } }, h('label', { htmlFor: 'pt-move', text: P.move.code }), h('div', { className: 'pt-line' }, input, h('button', { type: 'submit', className: 'pt-btn pt-btn--on' }, h('span', { text: P.move.go }))));
   };
 
@@ -221,7 +225,9 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
     for (const s of table.seats) if (s.given !== undefined) parts.push(h('p', { className: 'pt-note', text: fill(S.given, { host: table.seats[s.given].kind === 'me' ? S.you : table.seats[s.given].name, name: s.name }) }));
     if (table.score && over) { const me = table.mine[0]; parts.push(h('p', { className: 'pt-note', text: scoreText(P, table) })); if (me === undefined) parts.pop(); }
     if (!over && !table.elsewhere && !table.givenAway && f) {
-      if (ALERTS_ON && !f.here && table.log.length && !table.l.al && !table.l.noAlerts) parts.push(h('div', { className: 'pt-bar' }, h('span', { text: fill(P.alerts.ask, { name }) }), button(P.alerts.on, () => run('', async () => { const r = await table.hub.alerts.enable(table); if (r !== 'on') failed = P.alerts[r] || ''; }), { main: true }), button(P.alerts.not_now, () => { table.l = { ...table.l, noAlerts: true }; table.save(); draw(); }, { quiet: true })));
+      if (ALERTS_ON && !f.here && table.log.length && !table.l.al && !table.l.noAlerts) parts.push(h('div', { className: 'pt-bar' }, h('span', { text: fill(P.alerts.ask, { name }) }), button(P.alerts.on, () => run('', async () => { const r = await table.alerts(true); if (r !== 'on') failed = P.alerts[r] || ''; }), { main: true }), button(P.alerts.not_now, () => { table.l = { ...table.l, noAlerts: true }; table.save(); draw(); }, { quiet: true })));
+      if (ALERTS_ON && table.l.al) parts.push(button(P.alerts.mute, () => run('', () => table.alerts(false)), { quiet: true }));
+      if (inSafariTab() && Date.now() - table.k.at > 86400000 && table.log.length) parts.push(h('p', { className: 'pt-note', text: S.safari_note }));
       if (table.quietFor >= 7 * 86400000) parts.push(h('p', { className: 'pt-note', text: fill(S.quiet_note, { name }) }), button(S.end_game, async () => { if (await ask(S.confirm_end, true)) { table.end(); draw(); } }));
       const send = h('form', { className: 'pt-line', on: { submit: (e) => { e.preventDefault(); const text = input.value.trim(); if (!text || !table.say(text)) return; input.value = ''; chat.push({ mine: true, text: text.slice(0, 200) }); paintChat(); } } });
       const input = h('input', { className: 'pt-input', id: 'pt-say', maxLength: 200, autocomplete: 'off', enterKeyHint: 'send', placeholder: S.chat_ph, 'aria-label': S.chat_ph, disabled: !f.here });
@@ -290,7 +296,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
       for (const type of ['sync', 'move', 'seats', 'over', 'offer', 'again']) off.push(t.on(type, () => draw()));
       off.push(t.on('link', () => { if (t.link === 'on') { later = 0; draw(); return; } setTimeout(() => { if (table === t && t.link !== 'on') { later = 1; draw(); } }, 3000); draw(); }));
       off.push(t.on('say', (d) => { chat.push({ mine: false, name: t.seats[d.seat].name || S.friend, text: d.text }); if (chat.length > 100) chat.shift(); paintChat(); }));
-      off.push(t.on('problem', (d) => { failed = d.code === 'declined' ? P.why.declined : d.code === 'illegal' ? P.why.illegal : d.code === 'full' ? P.why.full : failed; if (d.code === 'version') extra = 'update'; draw(); }));
+      off.push(t.on('problem', (d) => { failed = d.code === 'declined' ? P.why.declined : d.code === 'illegal' ? P.why.illegal : d.code === 'full' ? P.why.full : d.code === 'removed' ? P.why.removed : failed; if (d.code === 'version') extra = 'update'; if (d.code === 'removed') { set(null); onTable(null, 'removed'); failed = P.why.removed; } draw(); }));
       if (t.phase === 'waiting' && t.k.role === 'host' && !t.expired) t.invite().then((x) => { if (table === t && !invite) { invite = x; draw(); } }, () => {});
     }
     draw();

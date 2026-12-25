@@ -81,8 +81,9 @@ export class Table {
     this.copyAt = Number(saved.copy) || this.movedAt;
     this.lostAt = Number(saved.seen) || at;
     this.stop = ['split', 'unfinished'].includes(saved.stop) ? saved.stop : null;
-    if (saved.unsent) this.version = 1;
+    if (saved.unsent || saved.due) this.version = 1;
     this.takeWishes(p.w, p.l);
+    if (!this.version) for (const x of this.wishes.values()) x.told = true;
     for (const kind of list(saved.wants, 8)) this.wants.add(String(kind));
   }
 
@@ -204,8 +205,8 @@ export class Table {
   store(more) {
     return this.keep({
       v: 1, p: this.record(false), at: this.times[this.times.length - 1], moved: this.movedAt, copy: this.copyAt, seen: this.current_(), stop: this.stop || undefined,
-      unsent: this.unsent || undefined, wants: this.wants.size ? [...this.wants] : undefined, ...more
-    }, { over: this.over, result: this.result, steps: this.log_.length - 1, turn: this.turn, mine: this.mine });
+      unsent: this.unsent || undefined, due: this.version > this.sentVersion || undefined, wants: this.wants.size ? [...this.wants] : undefined, ...more
+    }, { over: this.over || !!this.result, result: this.result, steps: this.log_.length - 1, turn: this.turn, mine: this.mine });
   }
 
   current_() { return this.linkState === 'on' && this.ready ? this.env.now() : this.lostAt; }
@@ -289,6 +290,7 @@ export class Table {
     if (!me) return null;
     const x = { kind, seat, s: me.keys.s, n: w.n, extra, own: true, sig: this.signer.sign(words.note(this.id, kind, w.n, w.h, extra), me.keys.sk) };
     this.wishes.set(`${kind}|${seat}`, x);
+    x.since = this.version + 1;
     if (!this.led.signs(this.log_).some((y) => y.key === x.s && y.n === w.n)) this.stamp(seat, 0);
     this.changed();
     return x;
@@ -622,6 +624,7 @@ export class Table {
       const was = this.unsent;
       this.sentVersion = Math.max(this.sentVersion, version);
       if (step > this.sentStep) { this.sentStep = step; this.tell('sent', { n: step }); }
+      for (const x of this.wishes.values()) if (x.own && !x.told && (x.since || 0) <= version && ['resign', 'draw', 'again'].includes(x.kind)) { x.told = true; this.tell('sent', { n: step, wish: x.kind }); }
       this.store();
       if (was !== this.unsent) this.tell('link', { link: this.linkState, unsent: this.unsent });
     });

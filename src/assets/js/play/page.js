@@ -62,7 +62,7 @@ const pageAlerts = (env) => new Alerts({
   knows: swKnowsPlay,
   homeScreen: () => IOS() && !navigator.standalone && !(window.MentriaPush && window.MentriaPush.isSupported()),
   words: (table) => window.MentriaPlay.words(table),
-  store: { put: (tag, value) => window.MentriaPushDB.kvSet(`play-${tag}`, value) }
+  store: { put: (tag, value) => window.MentriaPushDB.kvSet(`play-${tag}`, value), tags: () => window.MentriaStore.get(NS, 'l_tags'), keepTags: (list) => window.MentriaStore.set(NS, 'l_tags', list) }
 });
 
 let one = null;
@@ -84,10 +84,12 @@ export const hub = () => {
   window.addEventListener('pageshow', () => { one.show(document.visibilityState === 'visible'); });
   window.addEventListener('pagehide', () => { one.show(false); });
   window.addEventListener('online', () => channel.wake());
+  window.addEventListener('storage', (e) => { const m = /^mentria\.store\.play\.k_([A-Za-z0-9_-]{22})$/.exec(e.key || ''); if (m && e.newValue === null) one.vanished(m[1]); });
+  if (one.alerts) one.alerts.sweep();
   if (navigator.serviceWorker) {
     navigator.serviceWorker.addEventListener('message', (e) => {
       const d = e.data || {};
-      if (d.type === 'push-resubscribed' && one.alerts) for (const t of one.open.values()) if (t.l.al) one.alerts.permit(t);
+      if (d.type === 'push-resubscribed' && one.alerts) one.alerts.move(one);
     });
   }
   return one;

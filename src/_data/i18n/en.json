@@ -7502,7 +7502,8 @@
       "chat_empty": "Chat works while you're both here. It isn't saved.",
       "chat_comms": "Message {name} in Comms",
       "invite_again": "Invite again",
-      "invite_again_note": "Whoever opens this link takes {name}'s seat. Both of you will see that for the rest of the game."
+      "invite_again_note": "Whoever opens this link takes {name}'s seat. Both of you will see that for the rest of the game.",
+      "safari_note": "Safari can clear this game if you stay away for 7 days. If Mentria is on your Home Screen, continue there."
     },
     "ask": {
       "draw_offer": "Offer a draw",
@@ -7603,6 +7604,7 @@
     "alerts": {
       "ask": "Get an alert when {name} plays?",
       "on": "Turn on",
+      "mute": "Stop alerts for this game",
       "not_now": "Not now",
       "denied": "Alerts are blocked for this site in your browser settings.",
       "home-screen": "Alerts need Mentria on your Home Screen.",

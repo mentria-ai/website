@@ -81,7 +81,7 @@ export const showGames = ({ strings: P, names, prefix }) => {
     $('pp-games').replaceChildren(...all.map((t) => gameRow(P, t, {
       gameName: names[t.game],
       onOpen: () => { location.href = `${prefix}/tools/${t.game}/#t=${t.id}`; },
-      onRemove: async () => { if (await ask(P.list.confirm_remove, true)) { window.MentriaStore.remove('play', `k_${t.id}`); window.MentriaStore.remove('play', `l_${t.id}`); list(); } }
+      onRemove: async () => { if (await ask(P.list.confirm_remove, true)) { const gone = h.remove(t.id); list(); await gone; } }
     })));
   };
   list();

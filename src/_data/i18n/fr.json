@@ -7502,7 +7502,8 @@
       "chat_empty": "La discussion marche quand vous êtes là tous les deux. Elle n’est pas gardée.",
       "chat_comms": "Écrire à {name} dans Comms",
       "invite_again": "Inviter à nouveau",
-      "invite_again_note": "La personne qui ouvre ce lien prend la place de {name}. Ce sera visible jusqu’à la fin de la partie."
+      "invite_again_note": "La personne qui ouvre ce lien prend la place de {name}. Ce sera visible jusqu’à la fin de la partie.",
+      "safari_note": "Safari peut effacer cette partie après 7 jours sans visite. Si Mentria est sur votre écran d’accueil, continuez là-bas."
     },
     "ask": {
       "draw_offer": "Proposer la nulle",
@@ -7603,6 +7604,7 @@
     "alerts": {
       "ask": "Recevoir une alerte quand {name} joue ?",
       "on": "Activer",
+      "mute": "Couper les alertes de cette partie",
       "not_now": "Pas maintenant",
       "denied": "Les alertes sont bloquées pour ce site dans les réglages du navigateur.",
       "home-screen": "Les alertes demandent Mentria sur l’écran d’accueil.",

@@ -19,7 +19,7 @@
     return {
       id, game: k.g, name: (con && con.name) || names[0] || '', names, over, at, mine,
       status: !k.start ? 'invited' : over ? 'over' : mine.includes(turn) ? 'your-turn' : 'their-turn',
-      steps: hint ? hint.n : m.steps || 0, result: m.result || null, news: !!hint, unsent: !!(kept.t && kept.t.unsent),
+      steps: hint ? hint.n : m.steps || 0, result: m.result || null, news: !!hint, unsent: !!(kept.t && (kept.t.unsent || kept.t.due)),
       stale: !over && now - at > 30 * DAY, contact: k.con ? k.con.fp : null
     };
   };
@@ -91,12 +91,12 @@
   });
 
   const flush = async (g, current) => {
-    for (const t of g.tables().filter((x) => x.unsent && !x.over && x.id !== current())) {
+    for (const t of g.tables().filter((x) => x.unsent && x.id !== current())) {
       try {
         const h = await hub();
         const table = await h.load(g.rules, t.id, { quiet: true });
         const done = () => { if (table.quiet) table.close(); };
-        table.on('link', () => { if (!table.unsent) setTimeout(done, 1000); });
+        table.on('link', () => { if (!table.due) setTimeout(done, 1000); });
         setTimeout(done, 60000);
       } catch (_) { continue; }
     }

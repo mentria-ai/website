@@ -141,7 +141,7 @@ export const createGames = ({ strings: P, names, prefix, socket, onList }) => {
     seen = now;
     if (now || hub) start().watch().catch(() => { seen = ''; });
   };
-  const forget = async (id) => { const t = await start().load(await rulesFor(store.get('play', `k_${id}`).g), id); await t.forget(); };
+  const forget = (id) => start().remove(id);
 
   return { games: GAMES.filter((g) => names[g]), make, render, group, news, forget, fresh: () => list().filter((t) => t.news && !t.over).length, ask, button };
 };

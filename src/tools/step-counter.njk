@@ -180,9 +180,10 @@ relatedInFrame: true
 
     function usesMiles(tags, zone) {
       var region = regionOf(tags || []);
-      if (!region || MILES.indexOf(' ' + region + ' ') < 0) return false;
-      if (!zone || zone.indexOf('/') < 0) return true;
-      return ZONES.some(function (z) { return zone.indexOf(z) === 0; });
+      var there = ZONES.some(function (z) { return !!zone && zone.indexOf(z) === 0; });
+      if (!region) return there;
+      if (MILES.indexOf(' ' + region + ' ') < 0) return false;
+      return there || !zone || zone.indexOf('/') < 0;
     }
 
     function here() {

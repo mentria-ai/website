@@ -83,7 +83,7 @@ localeReload: true
     <div class="ct-widget__inputs ct-widget__inputs--hidden" data-panel="datetime">
       <div class="ct-input-grp ct-input-grp--wide">
         <label>{{ "tool.countdown-timer.input_until_label" | t }}</label>
-        <input class="m-input" type="datetime-local" data-field="datetime" />
+        <input class="m-input" type="datetime-local" max="9999-12-31T23:59" data-field="datetime" />
       </div>
       <div class="ct-widget__dt-error" data-role="dt-error"></div>
     </div>
@@ -678,12 +678,17 @@ localeReload: true
       if (window.MentriaPush) MentriaPush.cancel('ct-' + state.id);
     }
 
+    function pickedTime() {
+      const bad = inputDT.validity && (inputDT.validity.badInput || inputDT.validity.rangeOverflow);
+      const target = bad || !inputDT.value ? NaN : new Date(inputDT.value).getTime();
+      return Number.isFinite(target) ? target : 0;
+    }
+
     function getSecondsFromDatetime() {
-      const val = inputDT.value;
-      if (!val) { dtError.textContent = COPY.errPickDt; return -1; }
-      const target = new Date(val).getTime();
+      const target = pickedTime();
+      if (!target) { dtError.textContent = COPY.errPickDt; return -1; }
       const diff = Math.floor((target - Date.now()) / 1000);
-      if (diff <= 0) { dtError.textContent = COPY.errPassed; return -1; }
+      if (!(diff > 0)) { dtError.textContent = COPY.errPassed; return -1; }
       dtError.textContent = '';
       return diff;
     }
@@ -723,7 +728,7 @@ localeReload: true
         const secs = getSecondsFromDatetime();
         if (secs < 0) return;
         state.totalSeconds = secs;
-        state.target = new Date(inputDT.value).getTime();
+        state.target = pickedTime();
       } else {
         state.totalSeconds = durationSeconds();
         state.target = 0;

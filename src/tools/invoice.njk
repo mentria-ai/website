@@ -871,6 +871,15 @@ localeReload: true
   let pressed = null;
   table.addEventListener('pointerdown', (e) => { pressed = isAmountField(e.target) && document.activeElement !== e.target ? e.target : null; });
   table.addEventListener('mousedown', (e) => { if (e.target.closest('.iv__sign')) e.preventDefault(); });
+  table.addEventListener('focusout', (e) => {
+    const el = e.target;
+    if (!isAmountField(el) || !/^\s*-\s*$/.test(el.value)) return;
+    setAmount(el, '0');
+    persist(el);
+    calculateLineTotal(el.closest('tr'));
+    calculateGrandTotal();
+    scheduleSync();
+  });
   table.addEventListener('focusin', (e) => { if (isAmountField(e.target)) e.target.select(); });
   table.addEventListener('click', (e) => {
     const sign = e.target.closest('.iv__sign');

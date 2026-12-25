@@ -288,12 +288,17 @@ export class Ledger {
     return this.grow(w, entry, t, { end: { winner: null, reason: 'agreed' } });
   }
 
+  movedSince(w, seat, n) {
+    for (let x = w; x && x.n > n; x = x.up) if (x.by === seat && !x.auto && x.entry.k !== 'resign') return true;
+    return false;
+  }
+
   nextResign(w, entry) {
     const t = this.turnOf(w);
     const { z, p } = entry;
     if (t < 0 || w.seats.length !== 2 || !this.exact(entry, ['z', 'p']) || !isInt(z, 0, 1)) return null;
-    if (z === t ? p !== undefined : !Array.isArray(p) || p.length !== 2 || !this.noteOk(w, z, 'resign', p[0], p[1], w.keyFrom[z])) return null;
-    return this.grow(w, entry, t, { end: { winner: 1 - z, reason: 'resigned' } });
+    if (p === undefined ? z !== t : !Array.isArray(p) || p.length !== 2 || !this.noteOk(w, z, 'resign', p[0], p[1], w.keyFrom[z]) || this.movedSince(w, z, p[0])) return null;
+    return this.grow(w, entry, p === undefined ? t : 1 - z, { end: { winner: 1 - z, reason: 'resigned' } });
   }
 
   nextSeat(w, entry) {

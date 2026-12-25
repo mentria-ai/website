@@ -418,10 +418,18 @@ export class PlayTable extends Events {
 
   pass(type, detail) {
     if (type === 'problem' && detail.code === 'found') { this.tell('sync', { state: this.state, log: this.log, from: 0, why: 'caught-up' }); return; }
-    if (type === 'move' || type === 'sync') { this.settled(); }
+    if (type === 'move' || type === 'sync') { this.settled(); this.recount(); }
     this.tell(type, type === 'seats' ? { seats: this.seats } : detail);
     if (type === 'offer' && detail.kind === 'again') this.tryAgain();
     this.hub.tell('tables', { id: this.id });
+  }
+
+  recount() {
+    const kept = this.hub.get('r', this.id);
+    if (!kept) return;
+    const r = this.result;
+    if (!r) this.hub.drop('r', this.id);
+    else if (kept.winner !== r.winner || kept.reason !== r.reason) this.hub.set('r', this.id, { ...kept, winner: r.winner, reason: r.reason, steps: this.core.log.length });
   }
 
   settled() {

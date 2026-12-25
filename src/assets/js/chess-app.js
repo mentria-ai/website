@@ -1183,6 +1183,7 @@
     entries() { return this.table.log.filter((e) => e.kind === 'move' && e.move); },
 
     lay(why) {
+      if (!this.table.result) this.seen = '';
       const list = this.entries();
       const turned = this.pickColor();
       const known = !turned && why !== 'opened' && list.length === State.history.length && State.history.every((h, i) => Rules.write(h.move) === list[i].text);

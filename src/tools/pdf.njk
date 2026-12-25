@@ -1198,15 +1198,15 @@ async function changePages(act) {
   if (act === 'delete') {
     if (!sel.length) { toast(C.p_need_sel); return; }
     if (sel.length >= st.pages.length) { toast(C.p_keep_one); return; }
-    const before = st.pages.slice();
+    const gone = st.pages.flatMap((p, k) => (st.sel.has(p.id) ? [{ p, k }] : []));
     const was = { sources: st.sources, dirty: st.pagesDirty, unsaved: st.unsaved, changed: st.changed, edits: st.edits + 1 };
     st.pages = st.pages.filter((p) => !st.sel.has(p.id));
     st.sel.clear();
     pagesChanged();
     const msg = sel.length === 1 ? C.p_deleted_one : fill(C.p_deleted, { n: sel.length });
     if (window.MentriaUI && window.MentriaUI.undoToast) window.MentriaUI.undoToast(msg, () => {
-      if (st.sources !== was.sources) return;
-      st.pages = before;
+      if (st.sources !== was.sources || (job && job.kind === 'mode')) return;
+      for (const { p, k } of gone) st.pages.splice(Math.min(k, st.pages.length), 0, p);
       if (st.edits !== was.edits) { pagesChanged(); return; }
       st.pagesDirty = was.dirty;
       setUnsaved(was.unsaved);

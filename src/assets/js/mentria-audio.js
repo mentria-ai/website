@@ -363,6 +363,7 @@
         since: 0,
         settings: () => (live ? live.track.getSettings() : null),
         get live() { return !!live; },
+        get stream() { return live ? live.stream : null; },
         get rate() { return live ? live.rate : 0; }
       };
       return api;

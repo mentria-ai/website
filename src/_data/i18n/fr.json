@@ -3200,6 +3200,7 @@
       "say": {
         "begin": "Dites quelque chose à votre volume habituel. Le résultat s’affiche ici.",
         "good": "Votre micro fonctionne. Votre voix passe clairement.",
+        "no_sound": "Pas encore de son. Si vous parlez, cherchez un bouton de coupure.",
         "silent": "Le micro est actif mais n’envoie aucun son. Cherchez un bouton ou une touche de coupure.",
         "quiet": "Votre micro fonctionne, mais le niveau est faible. Rapprochez-vous ou augmentez-le dans les réglages du système.",
         "loud": "Votre voix est trop forte pour le micro. Reculez ou baissez son niveau.",

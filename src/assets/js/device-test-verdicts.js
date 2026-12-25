@@ -4,7 +4,7 @@
   const DRIFT = { some: 4, high: 10 };
   const REACH = 90;
   const SILENT_MAX = 3;
-  const MIC = { low: -45, clip: 0.01, gap: 15, speech: 1, silentAfter: 2, waitFor: 8 };
+  const MIC = { low: -45, clip: 0.01, gap: 15, speech: 1, hintAfter: 2, silentAfter: 8, waitFor: 8 };
   const SIDES = ['up', 'right', 'down', 'left'];
   const CENTRE = ['rest_fine'];
 
@@ -97,8 +97,11 @@
   const spoke = (f) => f.voice !== null && f.heard >= MIC.speech;
 
   function mic(f, ended) {
-    if (f.silent && f.seconds >= MIC.silentAfter) return pack('bad', ['silent']);
-    if (!spoke(f)) return pack('open', [ended || (!f.silent && f.seconds >= MIC.waitFor) ? 'no_voice' : 'begin']);
+    if (f.silent) {
+      if (f.seconds >= MIC.silentAfter) return pack('bad', ['silent']);
+      return pack('open', [ended || f.seconds >= MIC.hintAfter ? 'no_sound' : 'begin']);
+    }
+    if (!spoke(f)) return pack('open', [ended || f.seconds >= MIC.waitFor ? 'no_voice' : 'begin']);
     const lines = [];
     const noisy = Math.round(f.voice - f.quiet) < MIC.gap;
     if (f.clip > MIC.clip) lines.push('loud');

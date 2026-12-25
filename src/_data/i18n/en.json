@@ -3200,6 +3200,7 @@
       "say": {
         "begin": "Say something at your normal volume. The result appears here.",
         "good": "Your microphone works. Your voice comes through clearly.",
+        "no_sound": "No sound yet. If you are speaking, look for a mute switch.",
         "silent": "The microphone is on but sends no sound. Look for a mute switch or key.",
         "quiet": "Your microphone works, but it's quiet. Move closer or raise its level in your system settings.",
         "loud": "Your voice is too loud for the microphone. Move back or lower its level.",

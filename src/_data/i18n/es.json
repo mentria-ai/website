@@ -3200,6 +3200,7 @@
       "say": {
         "begin": "Di algo a tu volumen normal. El resultado aparece aquí.",
         "good": "Tu micrófono funciona. Tu voz llega con claridad.",
+        "no_sound": "Aún no llega sonido. Si estás hablando, busca un interruptor de silencio.",
         "silent": "El micrófono está encendido, pero no envía sonido. Busca un interruptor o una tecla de silencio.",
         "quiet": "Tu micrófono funciona, pero se oye bajo. Acércate o sube su nivel en los ajustes del sistema.",
         "loud": "Tu voz es demasiado fuerte para el micrófono. Aléjate o baja su nivel.",

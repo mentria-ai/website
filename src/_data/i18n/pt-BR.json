@@ -3200,6 +3200,7 @@
       "say": {
         "begin": "Diga algo no seu volume normal. O resultado aparece aqui.",
         "good": "Seu microfone funciona. Sua voz chega com clareza.",
+        "no_sound": "Ainda não chegou som. Se você está falando, procure uma chave de mudo.",
         "silent": "O microfone está ligado, mas não envia som. Procure uma chave ou tecla de mudo.",
         "quiet": "Seu microfone funciona, mas está baixo. Chegue mais perto ou aumente o nível nas configurações do sistema.",
         "loud": "Sua voz está alta demais para o microfone. Afaste-se ou diminua o nível.",

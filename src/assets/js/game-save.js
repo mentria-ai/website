@@ -48,7 +48,17 @@
         const data = pack();
         if (core(data) !== base && ahead(data, theirs)) return;
       }
-      begin(show(take()));
+      const before = [known, seen, base];
+      let shown = null;
+      try {
+        shown = show(take());
+      } finally {
+        if (shown === null) {
+          [known, seen, base] = before;
+          live = true;
+        }
+      }
+      begin(shown);
     }
 
     function keep() {

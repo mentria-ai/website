@@ -399,7 +399,7 @@
     hold();
     S.waiting = true;
     S.level = level;
-    storeSet('games', 'sudoku_diff', level);
+    if (storeGet('games', 'sudoku_diff') !== level) storeSet('games', 'sudoku_diff', level);
     const slow = setTimeout(() => app.classList.add('is-busy'), 150);
     const made = await take(level);
     clearTimeout(slow);
@@ -821,7 +821,8 @@
   function reopen(raw) {
     const kept = Model.decodeSave(raw);
     if (!kept) {
-      start(S.level);
+      const liked = storeGet('games', 'sudoku_diff');
+      start(Model.LEVELS.includes(liked) ? liked : S.level);
       return false;
     }
     S.epoch++;

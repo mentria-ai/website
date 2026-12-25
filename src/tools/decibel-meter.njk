@@ -293,7 +293,10 @@ relatedInFrame: true
     peakAt = lastFrameAt;
     renderStats();
     keepResult();
-    if (!running) showPanel('start');
+    if (running) return;
+    var follow = hasFocus([resetBtn]);
+    showPanel('start');
+    if (follow) startBtn.focus({ preventScroll: true });
   }
 
   function keepResult() {
@@ -343,13 +346,19 @@ relatedInFrame: true
     return true;
   }
 
+  function hasFocus(btns) {
+    return btns.indexOf(document.activeElement) >= 0;
+  }
+
   function showStopped() {
+    var follow = hasFocus([stopBtn]);
     stopBtn.hidden = true;
     againBtn.hidden = false;
     stoppedEl.hidden = false;
     clearLive();
     renderStats();
     showPanel('live');
+    if (follow) againBtn.focus({ preventScroll: true });
   }
 
   function renderStats() {
@@ -551,6 +560,7 @@ relatedInFrame: true
     if (!Ctx) { showPanel('unsupported'); return; }
 
     setStartError('');
+    var follow = hasFocus([startBtn, againBtn]);
     startBtn.disabled = true;
     againBtn.disabled = true;
 
@@ -598,6 +608,7 @@ relatedInFrame: true
       againBtn.hidden = true;
       stoppedEl.hidden = true;
       showPanel('live');
+      if (follow) stopBtn.focus({ preventScroll: true });
       syncWakeLock();
       rafId = requestAnimationFrame(frame);
     }).catch(function (err) {

@@ -705,6 +705,22 @@
   <rect x="32" y="9.4" width="7.4" height="2.2" rx="1.1" fill="#F8FAFC"></rect>
   <rect x="9.5" y="38.4" width="29" height="1.8" rx=".9" fill="url(#cydbm)" opacity=".6"></rect>
 </g></symbol>
+<symbol id="tool-hearing-test" viewBox="0 0 48 48"><defs>
+<linearGradient id="cyear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67E8F9"></stop><stop offset="1" stop-color="#1FBFDB"></stop></linearGradient>
+<linearGradient id="pkear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBA6D2"></stop><stop offset="1" stop-color="#F25FA8"></stop></linearGradient>
+<linearGradient id="glossear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"></stop><stop offset="1" stop-color="#fff" stop-opacity="0"></stop></linearGradient>
+<radialGradient id="dkear" cx="34%" cy="24%" r="86%"><stop offset="0" stop-color="#332F45"></stop><stop offset="1" stop-color="#14131D"></stop></radialGradient>
+<filter id="shear" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.3" stdDeviation="1.2" flood-color="#000" flood-opacity="0.32"></feDropShadow></filter>
+</defs><g filter="url(#shear)">
+  <rect x="5" y="6" width="38" height="36" rx="9" fill="url(#dkear)"></rect>
+  <path d="M14 6h20a9 9 0 0 1 9 9v3.5a9 9 0 0 0-9-9H14a9 9 0 0 0-9 9V15a9 9 0 0 1 9-9Z" fill="url(#glossear)" opacity=".5"></path>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12.2 22.4a8.6 8.6 0 0 1 17.2 0c0 5.6-5.6 6.4-6.6 11.2-.5 2.4-2.2 3.8-4.4 3.8a4.6 4.6 0 0 1-4.3-2.9" stroke="url(#cyear)" stroke-width="3.4"></path>
+    <path d="M16.9 22.6a3.9 3.9 0 0 1 7.8 0c0 2.6-2.3 3.4-3.4 5.2" stroke="url(#cyear)" stroke-width="2.6"></path>
+    <path d="M33.2 18.2a9.4 9.4 0 0 1 0 8.6" stroke="url(#pkear)" stroke-width="2.4"></path>
+    <path d="M37 15.4a15.6 15.6 0 0 1 0 14.2" stroke="url(#pkear)" stroke-width="2.4" opacity=".75"></path>
+  </g>
+</g></symbol>
 <symbol id="tool-compass" viewBox="0 0 48 48"><defs>
 <linearGradient id="cycmp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67E8F9"></stop><stop offset="1" stop-color="#1FBFDB"></stop></linearGradient>
 <linearGradient id="pkcmp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBA6D2"></stop><stop offset="1" stop-color="#F25FA8"></stop></linearGradient>

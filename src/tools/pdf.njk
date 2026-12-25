@@ -470,6 +470,7 @@ async function openBytes(bytes, name, opts) {
   if (o.mode) st.mode = o.mode;
   if (o.fresh) {
     st.gen++;
+    dropUndo();
     wanted = null;
     job = null;
     paintJob();
@@ -1002,8 +1003,14 @@ async function setMode(mode) {
     }
   });
 }
+let undoNote = null;
+function dropUndo() {
+  if (undoNote) undoNote.dismiss();
+  undoNote = null;
+}
 async function switchMode(mode) {
   if (mode === st.mode) { applyMode(); return; }
+  dropUndo();
   const { gen } = st;
   if (mode === 'pages') {
     if (st.locked) { toast(C.p_locked); return; }
@@ -1292,8 +1299,8 @@ async function changePages(act) {
     st.sel.clear();
     pagesChanged();
     const msg = sel.length === 1 ? C.p_deleted_one : fill(C.p_deleted, { n: sel.length });
-    if (window.MentriaUI && window.MentriaUI.undoToast) window.MentriaUI.undoToast(msg, () => {
-      if (st.sources !== was.sources || (job && job.kind === 'mode')) return;
+    if (window.MentriaUI && window.MentriaUI.undoToast) undoNote = window.MentriaUI.undoToast(msg, () => {
+      if (st.sources !== was.sources) return;
       for (const { p, k } of gone) st.pages.splice(Math.min(k, st.pages.length), 0, p);
       if (st.edits !== was.edits) { pagesChanged(); return; }
       st.pagesDirty = was.dirty;

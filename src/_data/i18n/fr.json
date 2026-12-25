@@ -796,7 +796,7 @@
     "hearing-test": {
       "title": "Test de l’âge des oreilles",
       "lede": "Jusqu’où entendez-vous dans les aigus ? Trois cases s’allument, une seule a un son, à vous de la trouver. Une minute, pour le plaisir, sans micro et sans rien installer.",
-      "tldr": "Un test de l’âge des oreilles où deviner ne suffit pas. Trois cases s’allument l’une après l’autre et une seule contient un son : un coup de chance réussit une fois sur trois, et le test repose la question. Vous réglez le volume une seule fois avec un son ordinaire ; les sons du test jouent à un niveau fixe, plus fort que ce son, et ce niveau ne monte pas quand le son devient plus aigu. Le résultat est le son le plus aigu que vous avez reconnu, en hertz, avec une large tranche d’âge tirée d’études publiées comme repère. C’est pour le plaisir, pas un test médical, et les haut-parleurs et casques changent beaucoup de choses.",
+      "tldr": "Un test de l’âge des oreilles où deviner ne suffit pas. Trois cases s’allument l’une après l’autre et une seule contient un son : un coup de chance réussit une fois sur trois, et le test repose la question. Vous réglez le volume une seule fois avec un son ordinaire ; les sons du test jouent à un niveau fixe, plus fort que ce son, et ce niveau ne monte pas quand le son devient plus aigu. Le résultat est le son le plus aigu que vous avez reconnu, en hertz, avec une large tranche d’âge, notre lecture d’études publiées, comme repère. C’est pour le plaisir, pas un test médical, et les haut-parleurs et casques changent beaucoup de choses.",
       "seo_title": "Test d’audition en ligne : l’âge de vos oreilles",
       "seo_description": "Test d’audition en ligne où deviner ne suffit pas : trois cases, un seul son. Découvrez votre limite dans les aigus et un repère d’âge. Sans micro."
     },
@@ -2886,7 +2886,7 @@
       "btn_over": "Recommencer",
       "res_label": "Vous avez entendu jusqu’à",
       "hz": "{n} Hz",
-      "age_any": "Courant à tout âge adulte.",
+      "age_any": "Courant chez les adultes jusqu’à 70 ans.",
       "age_50": "Proche des personnes dans la cinquantaine ou plus jeunes.",
       "age_40": "Proche des personnes dans la quarantaine ou plus jeunes.",
       "age_30": "Proche des personnes dans la trentaine ou plus jeunes.",

@@ -796,7 +796,7 @@
     "hearing-test": {
       "title": "Teste da idade do ouvido",
       "lede": "Até que agudo você ouve? Três caixas acendem, uma tem um tom e você escolhe. Leva um minuto, é por diversão, sem microfone e sem instalar nada.",
-      "tldr": "Um teste da idade do ouvido em que não adianta chutar. Três caixas acendem uma depois da outra e só uma tem um tom, então um chute acerta uma vez em três e o teste pergunta de novo. Você ajusta o volume uma única vez com um tom comum; os tons do teste tocam em um nível fixo, mais forte que esse tom, e o nível não aumenta conforme o tom fica mais agudo. O resultado é o tom mais agudo que você distinguiu, em hertz, com uma faixa de idade ampla tirada de estudos publicados como guia aproximado. É por diversão, não é um exame médico, e alto-falantes e fones fazem muita diferença.",
+      "tldr": "Um teste da idade do ouvido em que não adianta chutar. Três caixas acendem uma depois da outra e só uma tem um tom, então um chute acerta uma vez em três e o teste pergunta de novo. Você ajusta o volume uma única vez com um tom comum; os tons do teste tocam em um nível fixo, mais forte que esse tom, e o nível não aumenta conforme o tom fica mais agudo. O resultado é o tom mais agudo que você distinguiu, em hertz, com uma faixa de idade ampla, nossa leitura de estudos publicados, como guia aproximado. É por diversão, não é um exame médico, e alto-falantes e fones fazem muita diferença.",
       "seo_title": "Teste de audição online: qual a idade do seu ouvido?",
       "seo_description": "Teste de audição online em que não adianta chutar: três caixas e um só tom. Veja até que agudo você ouve e um guia de idade. Sem microfone, por diversão."
     },
@@ -2886,7 +2886,7 @@
       "btn_over": "Recomeçar",
       "res_label": "Você ouviu até",
       "hz": "{n} Hz",
-      "age_any": "Comum em qualquer idade adulta.",
+      "age_any": "Comum em adultos de até 70 anos.",
       "age_50": "Parecido com pessoas na casa dos 50 anos ou mais novas.",
       "age_40": "Parecido com pessoas na casa dos 40 anos ou mais novas.",
       "age_30": "Parecido com pessoas na casa dos 30 anos ou mais novas.",

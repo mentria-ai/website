@@ -796,7 +796,7 @@
     "hearing-test": {
       "title": "Test de edad auditiva",
       "lede": "¿Hasta qué agudo oyes? Se iluminan tres cajas, una tiene un tono y tú la eliges. Un minuto, por diversión, sin micrófono y sin instalar nada.",
-      "tldr": "Un test de edad auditiva en el que no vale adivinar. Tres cajas se iluminan una tras otra y solo una tiene un tono, así que un acierto por suerte sale una de cada tres veces y el test vuelve a preguntar. Ajustas el volumen una sola vez con un tono corriente; los tonos del test suenan a un nivel fijo, más fuerte que ese tono, y el nivel no sube aunque el tono sea más agudo. El resultado es el tono más agudo que has distinguido, en hercios, con un grupo de edad amplio sacado de estudios publicados como guía aproximada. Es por diversión, no una prueba médica, y los altavoces y auriculares influyen mucho.",
+      "tldr": "Un test de edad auditiva en el que no vale adivinar. Tres cajas se iluminan una tras otra y solo una tiene un tono, así que un acierto por suerte sale una de cada tres veces y el test vuelve a preguntar. Ajustas el volumen una sola vez con un tono corriente; los tonos del test suenan a un nivel fijo, más fuerte que ese tono, y el nivel no sube aunque el tono sea más agudo. El resultado es el tono más agudo que has distinguido, en hercios, con un grupo de edad amplio, nuestra lectura de estudios publicados, como guía aproximada. Es por diversión, no una prueba médica, y los altavoces y auriculares influyen mucho.",
       "seo_title": "Test auditivo online: la edad de tu oído",
       "seo_description": "Test auditivo online en el que no vale adivinar: tres cajas y un solo tono. Descubre hasta qué agudo oyes y una guía de edad. Sin micrófono, por diversión."
     },
@@ -2886,7 +2886,7 @@
       "btn_over": "Empezar de nuevo",
       "res_label": "Has oído hasta",
       "hz": "{n} Hz",
-      "age_any": "Habitual a cualquier edad adulta.",
+      "age_any": "Habitual en adultos de hasta 70 años.",
       "age_50": "Parecido a personas de 50 y tantos años o menos.",
       "age_40": "Parecido a personas de 40 y tantos años o menos.",
       "age_30": "Parecido a personas de 30 y tantos años o menos.",

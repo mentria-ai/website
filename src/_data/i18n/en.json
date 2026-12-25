@@ -796,7 +796,7 @@
     "hearing-test": {
       "title": "Hearing Age Test",
       "lede": "How high can you hear? Three boxes light up, one has a tone, and you pick it. About a minute, for fun, with no microphone and nothing to install.",
-      "tldr": "A hearing age test you can't guess your way through. Three boxes light up one after the other and only one of them has a tone, so a lucky guess is right one time in three and the test simply asks again. You set the volume once with an ordinary tone; the test tones play at one fixed level, stronger than that tone, and the level never rises as the pitch goes up. The result is the highest pitch you picked out, in hertz, with a wide age group from published studies as a rough guide. It is for fun, not a medical test, and speakers and headphones make a real difference.",
+      "tldr": "A hearing age test you can't guess your way through. Three boxes light up one after the other and only one of them has a tone, so a lucky guess is right one time in three and the test simply asks again. You set the volume once with an ordinary tone; the test tones play at one fixed level, stronger than that tone, and the level never rises as the pitch goes up. The result is the highest pitch you picked out, in hertz, with a wide age group, our own reading of published studies, as a rough guide. It is for fun, not a medical test, and speakers and headphones make a real difference.",
       "seo_title": "Hearing Age Test: How High Can You Hear?",
       "seo_description": "A hearing age test online that guessing can't beat: three boxes, one tone. See the highest pitch you hear, with a rough age guide. No microphone. For fun only."
     },
@@ -2886,7 +2886,7 @@
       "btn_over": "Start over",
       "res_label": "You heard up to",
       "hz": "{n} Hz",
-      "age_any": "Common at any adult age.",
+      "age_any": "Common in adults up to 70.",
       "age_50": "Most like people in their 50s or younger.",
       "age_40": "Most like people in their 40s or younger.",
       "age_30": "Most like people in their 30s or younger.",

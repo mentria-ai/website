@@ -471,13 +471,17 @@ select.iv__input { appearance: none; padding-right: 2rem; text-overflow: ellipsi
 .ivp__lines th.ivp__desc { white-space: normal; }
 .ivp__lines .ivp__code { overflow-wrap: anywhere; color: #4b525e; }
 .ivp__lines .ivp__n { padding-left: 10px; text-align: right; white-space: nowrap; }
+.ivp__lines th.ivp__n { white-space: normal; }
+.ivp__lines .ivp__tax > span { display: inline-block; max-width: 116px; overflow-wrap: anywhere; }
+.ivp__lines--set { table-layout: fixed; }
+.ivp__lines--tight :is(td, th).ivp__n { padding-left: 6px; font-size: 11px; white-space: normal; overflow-wrap: anywhere; }
 .ivp__lines :is(th, td):last-child { padding-right: 0; }
 .ivp__strong { font-weight: 600; }
 .ivp__block { margin-top: 22px; }
 .ivp__sum { width: 340px; margin: 0 0 0 auto; }
 .ivp__sum-row { display: flex; justify-content: space-between; gap: 18px; padding: 4px 0; color: #4b525e; }
 .ivp__sum-row > :first-child { min-width: 0; overflow-wrap: anywhere; }
-.ivp__sum-value { flex: 0 0 auto; color: #14171c; white-space: nowrap; }
+.ivp__sum-value { flex: 0 0 auto; max-width: 64%; color: #14171c; text-align: right; overflow-wrap: anywhere; }
 .ivp__sum-row--total { margin-top: 6px; padding: 9px 0 6px; border-top: 1.5px solid #14171c; color: #14171c; font-size: 16px; font-weight: 700; }
 .ivp__sum-row--in { font-size: 12px; }
 .ivp .ivp__text { white-space: pre-wrap; overflow-wrap: anywhere; color: #2c323b; }

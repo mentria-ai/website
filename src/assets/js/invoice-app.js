@@ -1004,16 +1004,16 @@
     const names = [[COPY.tbl_description, 'ivp__desc']];
     if (codes(p)) names.push([COPY.tbl_code, 'ivp__code']);
     names.push([COPY.tbl_quantity, 'ivp__n'], [COPY.tbl_unit_price, 'ivp__n']);
-    if (p.meta.taxMode === 'line') names.push([p.meta.taxName.trim() || COPY.tax_default, 'ivp__n']);
+    if (p.meta.taxMode === 'line') names.push([p.meta.taxName.trim() || COPY.tax_default, 'ivp__n ivp__tax']);
     names.push([COPY.tbl_total, 'ivp__n']);
     if (widths) {
-      tb.style.tableLayout = 'fixed';
+      tb.classList.add('ivp__lines--set');
       const group = el('colgroup');
       widths.forEach((w) => { const col = el('col'); col.style.width = w + 'px'; group.append(col); });
       tb.append(group);
     }
     const tr = el('tr');
-    names.forEach(([text, cls]) => { const th = el('th', cls, text); th.scope = 'col'; tr.append(th); });
+    names.forEach(([text, cls]) => { const th = el('th', cls); th.append(el('span', '', text)); th.scope = 'col'; tr.append(th); });
     const head = el('thead');
     head.append(tr);
     const body = el('tbody');
@@ -1065,14 +1065,25 @@
     all.body.append(...lines);
     const sum = sumEl(state), pay = payEl(p);
     body.append(headEl(state), all.table, sum);
+    const wide = body.getBoundingClientRect().width;
+    let shares = null;
+    if (all.table.getBoundingClientRect().width > wide + 1) {
+      const n = all.table.querySelectorAll('th').length;
+      shares = Array.from({ length: n }, (x, i) => wide * (i ? 0.76 / (n - 1) : 0.24));
+      const tight = tableEl(p, shares);
+      tight.table.classList.add('ivp__lines--tight');
+      tight.body.append(...lines);
+      all.table.replaceWith(tight.table);
+      all.table = tight.table;
+    }
     if (pay) body.append(pay);
     texts.forEach(([title, text]) => body.append(block('ivp__note', title, text)));
     if (!over()) return pages;
 
-    const widths = [...all.table.querySelectorAll('th')].map((n) => n.getBoundingClientRect().width);
+    const widths = shares || [...all.table.querySelectorAll('th')].map((n) => n.getBoundingClientRect().width);
     body.replaceChildren(body.firstElementChild);
     let now = null;
-    const open = () => { now = tableEl(p, widths); body.append(now.table); };
+    const open = () => { now = tableEl(p, widths); now.table.classList.toggle('ivp__lines--tight', !!shares); body.append(now.table); };
     open();
     lines.forEach((tr) => {
       now.body.append(tr);

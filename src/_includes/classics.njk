@@ -457,7 +457,8 @@
 
     .cl-side { flex: 1 1 50px; min-height: 50px; margin: 0; z-index: 75; }
     .cl-links--side { display: none; }
-    .cl-sheet { inset: auto 0 0; height: var(--open); transform: translateY(calc(var(--open) - var(--rest, 50px))); border-top: 1px solid var(--term-border-strong); border-radius: 14px 14px 0 0; background: #131313; transition: transform 300ms var(--ease-in-out); }
+    .cl-sheet { inset: auto 0 0; height: var(--open); transform: translateY(calc(var(--open) - var(--rest, 50px))); border-top: 1px solid var(--term-border-strong); border-radius: 14px 14px 0 0; background: #131313; }
+    .cl-sheet.is-moving { transition: transform 300ms var(--ease-in-out); }
     .cl-app[data-tab="computer"] .cl-grid { --open: min(100cqh - 86px, max(var(--rest, 50px), 190px)); }
     .cl-sheet.is-open { transform: none; box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.55); }
     .cl-sheet.is-drag { transition: none; }
@@ -526,7 +527,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .cl-sheet, .cl-quiet, .cl-eval-fill, .cl-switch i, .cl-arrow { transition: none; }
+    .cl-sheet.is-moving, .cl-quiet, .cl-eval-fill, .cl-switch i, .cl-arrow { transition: none; }
     .cl-set, .cl-end { animation: cl-in 160ms var(--ease-in-out); }
     .cl-score i { animation: none; }
   }

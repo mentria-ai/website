@@ -1025,14 +1025,23 @@
   const side = sheet.parentNode;
   const strip = sheet.querySelector('.cl-sheet-bar');
   let sheetOpen = false;
+  let sheetTimer = 0;
+  const measure = () => app.style.setProperty('--rest', `${side.clientHeight}px`);
   function openSheet(on) {
     const was = sheetOpen;
+    const slides = phone.matches && !Fx.still() && (on !== was || sheet.classList.contains('is-drag'));
     sheetOpen = on;
+    clearTimeout(sheetTimer);
+    sheet.classList.toggle('is-moving', slides);
+    if (slides) sheetTimer = setTimeout(() => {
+      sheet.classList.remove('is-moving');
+      if (!sheetOpen) { sheet.classList.add('is-rest'); drawMoves(); }
+    }, 340);
     sheet.classList.remove('is-drag');
     sheet.style.transform = '';
     sheet.classList.toggle('is-open', on);
     if (on) sheet.classList.remove('is-rest');
-    else if (!was || Fx.still() || !phone.matches) sheet.classList.add('is-rest');
+    else if (!slides) sheet.classList.add('is-rest');
     $('btn-sheet').setAttribute('aria-expanded', on);
     $('btn-sheet').setAttribute('aria-label', on ? T.panel_close : T.panel_open);
     if (on) drawMoves();
@@ -1046,7 +1055,6 @@
 
   function wireSheet() {
     let slide = null;
-    sheet.addEventListener('transitionend', (e) => { if (e.target === sheet && !sheetOpen) { sheet.classList.add('is-rest'); drawMoves(); } });
     strip.addEventListener('pointerdown', (e) => {
       if (!phone.matches || e.button || !e.isPrimary) return;
       const full = sheet.offsetHeight - side.offsetHeight;
@@ -1080,7 +1088,6 @@
     window.addEventListener('pointerup', letGo);
     window.addEventListener('pointercancel', letGo);
     phone.addEventListener('change', () => { openSheet(false); drawMoves(); });
-    new ResizeObserver(([entry]) => app.style.setProperty('--rest', `${entry.contentRect.height}px`)).observe(side);
   }
 
   function goBack() {
@@ -1315,6 +1322,8 @@
     buildCells();
     if (filming) S.show = false;
     lean(0.5, T.even);
+    measure();
+    new ResizeObserver(measure).observe(side);
     openSheet(false);
     paintMethod();
     if (params.get('qa') === '1') window.__classics = { check, S, stage, brain, Fx, commit, newGame };

@@ -3189,6 +3189,7 @@
       "busy_body": "Une autre appli l’utilise peut-être. Fermez-la et réessayez.",
       "speak": "Dites quelque chose à votre volume habituel.",
       "muted": "Votre appareil a coupé le micro. Réactivez-le et le test continue.",
+      "asleep": "Votre navigateur a mis le son en pause.",
       "level": "Niveau",
       "zone_low": "faible",
       "zone_good": "bon",

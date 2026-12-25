@@ -48,6 +48,7 @@
   <div class="mt-live" data-on="live" hidden>
     <p class="mt-do" id="mt-do">{{ "tool.mic-test.speak" | t }}</p>
     <p class="mt-do mt-do--stop" id="mt-muted" role="status" hidden>{{ "tool.mic-test.muted" | t }}</p>
+    <p class="mt-do mt-do--stop" id="mt-asleep" role="status" hidden><span>{{ "tool.mic-test.asleep" | t }}</span> <button type="button" class="dt-btn" id="mt-wake">{{ "tool.mic-test.go_on" | t }}</button></p>
     <canvas class="mt-wave" id="mt-wave" aria-hidden="true"></canvas>
     <div class="mt-level" id="mt-level" role="meter" aria-label="{{ 'tool.mic-test.level' | t }}" aria-valuemin="-60" aria-valuemax="0" aria-valuenow="-60">
       <div class="mt-track"><i id="mt-fill"></i><b id="mt-peak"></b></div>

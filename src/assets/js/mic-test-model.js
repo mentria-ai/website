@@ -46,6 +46,12 @@
     return db(p);
   }
 
+  function skip(m, ms) {
+    if (m.began === null) return;
+    m.began += ms;
+    m.last += ms;
+  }
+
   function facts(m) {
     const seconds = m.began === null ? 0 : (m.now - m.began) / 1000;
     if (!m.frames.length || m.loudest < DEAD) return { silent: true, seconds, heard: 0, voice: null, quiet: null, clip: 0 };
@@ -66,5 +72,5 @@
     };
   }
 
-  global.MicModel = { FRAME_MS, FLOOR, create, add, facts, level };
+  global.MicModel = { FRAME_MS, FLOOR, create, add, skip, facts, level };
 })(typeof window !== 'undefined' ? window : globalThis);

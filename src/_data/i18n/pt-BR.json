@@ -3189,6 +3189,7 @@
       "busy_body": "Outro app pode estar usando o microfone. Feche esse app e tente de novo.",
       "speak": "Diga algo no seu volume normal.",
       "muted": "Seu aparelho silenciou o microfone. Ligue de novo e o teste continua.",
+      "asleep": "O navegador pausou o som.",
       "level": "Nível",
       "zone_low": "baixo",
       "zone_good": "bom",

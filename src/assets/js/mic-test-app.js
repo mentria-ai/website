@@ -31,6 +31,9 @@
   let recordedAt = 0;
   let playing = '';
   let muted = false;
+  let engine = null;
+  let asleep = false;
+  let stillAt = 0;
   let shown = null;
   let next = null;
   let nextAt = 0;
@@ -64,6 +67,19 @@
     live = { fast: 0, at: 0, peak: LOWEST, peakAt: 0, bars: [], barAt: 0, bar: LOWEST, spokenAt: 0, rulesAt: 0 };
   }
 
+  function watching(call) {
+    const key = window.AudioContext ? 'AudioContext' : 'webkitAudioContext';
+    const Native = window[key];
+    if (!Native) return call();
+    window[key] = class extends Native {
+      constructor(...args) {
+        super(...args);
+        engine = this;
+      }
+    };
+    try { return call(); } finally { window[key] = Native; }
+  }
+
   async function open(focus) {
     const mine = ++turn;
     quit();
@@ -76,7 +92,7 @@
     let failed = null;
     for (const id of asked ? new Set([asked, works, '']) : ['']) {
       try {
-        await audio.mic.open({ processing: callEl.checked, deviceId: id || undefined });
+        await watching(() => audio.mic.open({ processing: callEl.checked, deviceId: id || undefined }));
         failed = null;
         chosen = id;
         break;
@@ -98,6 +114,8 @@
     const track = audio.mic.stream.getAudioTracks()[0];
     info = { label: track.label, ...audio.mic.settings() };
     muted = track.muted;
+    asleep = false;
+    stillAt = 0;
     works = info.deviceId || '';
     if (chosen !== asked) note('fell_back', { a: name, b: info.label });
     fresh();
@@ -136,23 +154,57 @@
     deviceEl.disabled = on;
     if (!on) setText(recordEl, T[takes[mode()] ? 'record_again' : 'record']);
     $('mt-muted').hidden = !muted;
-    $('mt-do').hidden = muted;
+    $('mt-asleep').hidden = muted || !asleep;
+    $('mt-do').hidden = muted || asleep;
   }
 
   function frame(now) {
     if (!audio.mic.live) return;
     raf = requestAnimationFrame(frame);
+    const sleeps = !!engine && engine.state !== 'running';
+    if (sleeps !== asleep) {
+      asleep = sleeps;
+      controls();
+    }
+    const still = muted || asleep;
+    if (still && !stillAt) {
+      stillAt = now;
+      rest();
+    }
+    if (!still && stillAt) {
+      M.skip(model, now - stillAt);
+      stillAt = 0;
+    }
     audio.mic.read(buffer);
-    if (!muted) {
+    if (!still) {
       M.add(model, buffer, now);
       meter(now);
     }
     if (recorder && recordedAt) setText(recordEl, say('recording', { n: Math.max(1, Math.ceil((TAKE_MS - (now - recordedAt)) / 1000)) }));
     if (now - live.rulesAt >= RULES_MS) {
       live.rulesAt = now;
-      if (!muted) rules(now);
+      if (!still) rules(now);
       shell.rows(rows());
     }
+  }
+
+  function bar(db) {
+    const share = (v) => (v - LOWEST) / -LOWEST * 100;
+    fillEl.style.clipPath = `inset(0px ${(100 - share(db)).toFixed(1)}% 0px 0px)`;
+    peakEl.style.transform = `translateX(${share(live.peak).toFixed(1)}%)`;
+  }
+
+  function speak(db) {
+    levelEl.setAttribute('aria-valuenow', Math.round(db));
+    levelEl.setAttribute('aria-valuetext', say('level_now', { db: { db } }));
+  }
+
+  function rest() {
+    live.fast = 0;
+    live.at = 0;
+    live.peak = LOWEST;
+    bar(LOWEST);
+    speak(LOWEST);
   }
 
   function meter(now) {
@@ -172,13 +224,10 @@
     } else if (now - live.peakAt > PEAK_HOLD_MS) {
       live.peak = Math.max(db, live.peak - PEAK_FALL * dt / 1000);
     }
-    const share = (v) => (v - LOWEST) / -LOWEST * 100;
-    fillEl.style.clipPath = `inset(0px ${(100 - share(db)).toFixed(1)}% 0px 0px)`;
-    peakEl.style.transform = `translateX(${share(live.peak).toFixed(1)}%)`;
+    bar(db);
     if (now - live.spokenAt >= SPEAK_MS) {
       live.spokenAt = now;
-      levelEl.setAttribute('aria-valuenow', Math.round(db));
-      levelEl.setAttribute('aria-valuetext', say('level_now', { db: { db } }));
+      speak(db);
     }
     live.bar = Math.max(live.bar, top > 0 ? 20 * Math.log10(top) : LOWEST);
     if (now - live.barAt >= COLUMN_MS) {
@@ -414,6 +463,7 @@
     finish();
     $('mt-listen').focus({ preventScroll: true });
   });
+  $('mt-wake').addEventListener('click', () => { audio.unlock({ capture: true }).catch(() => {}); });
   recordEl.addEventListener('click', record);
   deviceEl.addEventListener('change', () => {
     chosen = deviceEl.value;

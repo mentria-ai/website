@@ -21,11 +21,11 @@
     "ja": "QRコード, QR読み取り, QR作成, バーコード, 読み取り, スキャン"
   },
   "decision-wheel": {
-    "en": "spin the wheel, spinner, wheel of names, name picker, random picker, random choice, roulette, raffle, draw",
-    "es": "ruleta, girar la ruleta, ruleta de nombres, sorteo, elegir al azar, aleatorio, azar",
-    "pt-BR": "roleta, girar a roleta, roleta de nomes, sorteio, sortear, escolher ao acaso, aleatório",
-    "fr": "roulette, roue, tourner la roue, roue des prénoms, tirage au sort, choix au hasard, aléatoire",
-    "ja": "ルーレット, 抽選, くじ引き, ランダム, 選ぶ, 名前ルーレット, 決める"
+    "en": "spin the wheel, wheel spinner, spinner, random name picker, name wheel, names on a wheel, decision wheel, yes or no wheel, random picker, random choice, pick a student, roulette, raffle, draw, winner",
+    "es": "ruleta, girar la ruleta, ruleta de nombres, ruleta aleatoria, rueda de decisiones, sí o no, sorteo, sortear, ganador, elegir al azar, aleatorio, azar",
+    "pt-BR": "roleta, girar a roleta, roleta de nomes, sorteador, sorteador de nomes, roda de decisões, sim ou não, sorteio, sortear, ganhador, escolher ao acaso, aleatório",
+    "fr": "roulette, roue, tourner la roue, roue des prénoms, roue de décision, oui ou non, tirage au sort, tombola, gagnant, choix au hasard, aléatoire",
+    "ja": "ルーレット, 抽選, くじ引き, くじ, ランダム, 選ぶ, 名前ルーレット, 決定の輪, 当選, 席決め, 順番決め, 決める"
   },
   "countdown-timer": {
     "en": "stopwatch, stop watch, timer, alarm, kitchen timer, egg timer, chronometer, countdown, count down, minutes, seconds",
@@ -363,6 +363,13 @@
     "fr": "sonomètre, mesure du bruit, bruit, volume, niveau sonore, db, décibels, mesurer le bruit",
     "ja": "騒音計, 騒音測定, 音量, デシベル, うるさい, 音の大きさ, dB, 騒音を測る"
   },
+  "hearing-test": {
+    "en": "hearing test, how old are my ears, ear age, high frequency, high pitch, hertz, hz, tone, headphones, sound test",
+    "es": "test auditivo, prueba de audición, edad del oído, frecuencias, agudos, hercios, hz, tono, auriculares",
+    "pt-BR": "teste de audição, idade do ouvido, teste auditivo, frequência, agudos, hertz, hz, tom, fones",
+    "fr": "test auditif, test d'audition, âge des oreilles, fréquence, aigus, hertz, hz, son, casque",
+    "ja": "モスキート音, 耳年齢, 年齢チェック, 聴力, 高い音, 高周波, 周波数, ヘルツ, Hz, イヤホン"
+  },
   "compass": {
     "en": "north, direction, heading, bearing, navigation, azimuth",
     "es": "norte, dirección, rumbo, orientación, navegación, acimut",
@@ -383,6 +390,20 @@
     "pt-BR": "régua, medir, medida, cm, mm, polegadas, tamanho real, comprimento, trena, fita métrica",
     "fr": "règle, mesurer, mesure, cm, mm, pouces, taille réelle, longueur, mètre ruban",
     "ja": "定規, ものさし, 物差し, 測る, 長さ, 実寸, センチ, ミリ, メジャー"
+  },
+  "controller-test": {
+    "en": "gamepad test, gamepad tester, joystick test, stick drift, drift test, dead zone, deadzone, button test, trigger, vibration, rumble, circularity, joypad",
+    "es": "probar mando, probar control, gamepad, joystick, palanca, drift, deriva, zona muerta, botones, gatillos, vibración, circularidad",
+    "pt-BR": "testar controle, gamepad, joystick, manete, drift, analógico, zona morta, botões, gatilhos, vibração, circularidade",
+    "fr": "tester manette, gamepad, joystick, joypad, drift, dérive du stick, zone morte, boutons, gâchettes, vibration, circularité",
+    "ja": "ゲームパッド, ジョイスティック, パッド, スティック, ドリフト, デッドゾーン, ボタン, トリガー, 振動, 真円度, 動作確認"
+  },
+  "mic-test": {
+    "en": "microphone test, mic check, test my mic, record voice, hear myself, voice recorder, headset, mic not working, input level, voice call",
+    "es": "probar micrófono, micro, grabar voz, escucharme, auriculares, diadema, no funciona el micrófono, nivel de entrada, llamada",
+    "pt-BR": "testar microfone, microfone não funciona, gravar voz, ouvir minha voz, fone, headset, nível de entrada, chamada",
+    "fr": "tester micro, microphone, enregistrer sa voix, s'entendre, casque, micro ne marche pas, niveau d'entrée, appel",
+    "ja": "マイク, マイクチェック, 録音, 自分の声, ヘッドセット, イヤホン, 音が入らない, 入力レベル, 通話"
   },
   "gallery": {
     "en": "photos, pictures, images, photo viewer, album, slideshow",

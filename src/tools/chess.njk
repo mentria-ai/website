@@ -12,6 +12,8 @@ eleventyComputed:
   description: "{{ 'tools.chess.lede' | t }}"
 localeReload: true
 ---
+<meta name="mentria-play" content="chess:1">
+<link rel="stylesheet" href="/assets/css/play.css?v={{ buildHash }}">
 <div class="game-page game-page--wide">
 
 <section class="hero" style="padding-top:1rem;">
@@ -84,9 +86,9 @@ localeReload: true
 
   <div class="ch-top">
     <div class="ch-tabs ch-quiet" id="modes" role="group" aria-label="{{ 'tool.chess.mode_label' | t }}">
-      <button type="button" data-mode="hotseat">{{ "tool.chess.mode_hotseat" | t }}</button>
       <button type="button" data-mode="engine">{{ "tool.chess.mode_engine" | t }}</button>
-      <button type="button" data-mode="online">{{ "tool.chess.mode_online" | t }}</button>
+      <button type="button" data-mode="hotseat">{{ "tool.chess.mode_hotseat" | t }}</button>
+      <button type="button" data-mode="online"><span>{{ "tool.chess.mode_online" | t }}</span><span class="ch-count" id="mode-count"></span></button>
     </div>
     <div class="ch-tabs ch-tabs--sub ch-quiet" id="skills" role="group" aria-label="{{ 'tool.chess.skill' | t }}">
       <button type="button" data-skill="0">{{ "tool.chess.skill_beginner" | t }}</button>
@@ -124,11 +126,12 @@ localeReload: true
       <div class="ch-acts ch-quiet" id="actions" role="group" aria-label="{{ 'tool.chess.actions_label' | t }}">
         <button type="button" data-act="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg><span class="ch-cap">{{ "tool.chess.new_game" | t }}</span></button>
         <button type="button" data-act="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 4.5 9l4 4M4.8 9h9.4a5.2 5.2 0 0 1 0 10.4H9"/></svg><span class="ch-cap">{{ "tool.chess.undo" | t }}</span></button>
+        <button type="button" data-act="draw" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg><span class="ch-cap">{{ "play.bar.draw" | t }}</span></button>
         <button type="button" data-act="flip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 19.5v-15M4.5 8 8 4.5 11.5 8M16 4.5v15M12.5 16l3.5 3.5 3.5-3.5"/></svg><span class="ch-cap">{{ "tool.chess.flip" | t }}</span></button>
         <button type="button" data-act="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 17.2c0-1.9-3-3.4-3-7a5.7 5.7 0 0 1 11.4 0c0 3.6-3 5.1-3 7ZM10 20.3h4"/></svg><span class="ch-cap">{{ "tool.chess.hint" | t }}</span></button>
         <button type="button" data-act="resign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20.5V4.2M6 5h11.5l-2.7 3.9 2.7 3.9H6"/></svg><span class="ch-cap">{{ "tool.chess.resign" | t }}</span></button>
       </div>
-      <div class="ch-ask" id="rematch-ask" role="group" aria-labelledby="rematch-text" hidden><span id="rematch-text">{{ "tool.chess.rematch_wanted" | t }}</span><button type="button" class="ch-pill ch-pill--on" id="btn-accept"><span class="ch-cap">{{ "tool.chess.accept" | t }}</span></button><button type="button" class="ch-x" id="btn-ask-close" aria-label="{{ 'common.close' | t }}">{% include "icon-x.njk" %}</button></div>
+      <div class="ch-ask" id="ask" role="group" aria-labelledby="ask-text" hidden><span id="ask-text"></span><button type="button" class="ch-pill ch-pill--on" id="btn-accept"><span class="ch-cap">{{ "play.ask.accept" | t }}</span></button><button type="button" class="ch-pill" id="btn-decline"><span class="ch-cap">{{ "play.ask.decline" | t }}</span></button></div>
     </div>
   </div>
 
@@ -156,19 +159,7 @@ localeReload: true
         </section>
         <section class="ch-sec ch-sec--fold is-open" id="online" data-sec="online">
           <button type="button" class="ch-sec-h" data-fold="online" aria-expanded="true" aria-controls="online-fold"><span class="ch-cap">{{ "tool.chess.room_chat" | t }}</span><i class="ch-caret" aria-hidden="true"></i></button>
-          <div class="ch-fold" id="online-fold">
-            <p class="ch-status" id="room-status" role="status"><i class="ch-led" aria-hidden="true"></i><span class="ch-cap">{{ "tool.chess.peer_offline" | t }}</span></p>
-            <div class="ch-room" id="room-start"><button type="button" class="ch-pill" id="btn-host"><span class="ch-cap">{{ "tool.chess.create_room" | t }}</span></button><button type="button" class="ch-pill" id="btn-guest"><span class="ch-cap">{{ "tool.chess.join_room" | t }}</span></button></div>
-            <form class="ch-room-box" id="room-form" hidden>
-              <label for="room-code" class="ch-cap" id="room-label"></label>
-              <div class="ch-code"><input id="room-code" maxlength="8" enterkeyhint="go" autocomplete="off" autocapitalize="characters" spellcheck="false" lang="en" dir="ltr" placeholder="ABCD2345"><button type="button" class="ch-pill" id="btn-copy-code"><span class="ch-cap">{{ "tool.chess.copy" | t }}</span></button><button type="submit" class="ch-pill ch-pill--on" id="btn-join"><span class="ch-cap">{{ "tool.chess.join" | t }}</span></button></div>
-              <button type="button" class="ch-pill ch-pill--on" id="btn-share-link"><span class="ch-cap">{{ "tool.chess.share_link" | t }}</span></button>
-              <p class="ch-cap" id="room-note">{{ "tool.chess.host_note" | t }}</p>
-            </form>
-            <div class="ch-chat" id="chat-log" aria-live="polite" data-empty="{{ 'tool.chess.chat_empty' | t }}"></div>
-            <form class="ch-code" id="chat-form"><input id="chat-input" maxlength="200" enterkeyhint="send" autocomplete="off" placeholder="{{ 'tool.chess.message_ph' | t }}" aria-label="{{ 'tool.chess.message_ph' | t }}"><button type="submit" class="ch-pill" id="btn-chat-send"><span class="ch-cap">{{ "tool.chess.send" | t }}</span></button></form>
-            <button type="button" class="ch-pill ch-pill--quiet" id="btn-leave" hidden><span class="ch-cap">{{ "tool.chess.leave_room" | t }}</span></button>
-          </div>
+          <div class="ch-fold" id="online-fold"><div id="friend-panel"></div></div>
         </section>
       </div>
     </div>
@@ -308,7 +299,17 @@ localeReload: true
   .ch-sheet-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .ch-sec { display: flex; flex-direction: column; min-height: 0; }
   .ch-sec[data-sec="moves"] { flex: 1 1 0; }
-  .chess-app:not([data-mode="online"]) #online { display: none; }
+  .chess-app:not([data-mode="online"]) #online, .chess-app[data-mode="online"] [data-sec="engine"], .chess-app[data-mode="online"] .ch-eval-num { display: none; }
+  .chess-app[data-mode="online"] .ch-eval { visibility: hidden; }
+  .ch-sec[data-sec="online"] { flex: 0 1 auto; }
+  .chess-app[data-mode="online"][data-stepped="1"] .ch-sheet-body { opacity: 1; }
+  .chess-app[data-mode="online"] [data-sec="moves"] { flex: 1 1 30%; min-height: 96px; }
+  .chess-app[data-mode="online"] #online.is-open { flex: 1 1 70%; }
+  #online .ch-fold { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 4px 8px 0; }
+  .ch-count:not(:empty)::before { content: " \00b7 "; }
+  .ch-bar.is-friend .pb-name::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 0.5rem; border-radius: 50%; background: var(--term-subtle); vertical-align: 1px; }
+  .ch-bar.is-here .pb-name::after { background: var(--syn-green); }
+  .ch-bar.is-sure .pb-name::before { content: "\2713"; margin-right: 0.35rem; color: var(--syn-green); }
   .ch-sec-h { display: flex; align-items: center; gap: 0.6rem; width: 100%; min-height: 36px; margin: 0; padding: 0; border: 0; background: transparent; color: var(--term-fg-strong); font-size: 0.8rem; font-weight: 600; text-align: left; }
   button.ch-sec-h { cursor: pointer; }
   button.ch-sec-h:hover { color: var(--syn-cyan); }
@@ -339,30 +340,10 @@ localeReload: true
   .ch-stats dt { display: block; font-size: 0.68rem; color: var(--term-subtle); }
   .ch-stats dd { margin: 0; font-size: 0.76rem; color: var(--term-fg); font-variant-numeric: tabular-nums; }
 
-  .ch-led { display: inline-block; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--term-subtle); }
-  .ch-led.is-wait { background: var(--syn-amber); }
-  .ch-led.is-live { background: var(--syn-green); }
-  .ch-status { display: flex; align-items: baseline; gap: 0.5rem; margin: 0.1rem 0 0.6rem; font-family: var(--font-body); font-size: 0.84rem; line-height: 1.4; color: var(--term-muted); }
   .ch-pill { min-height: 34px; padding: 0 0.8rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: transparent; color: var(--term-fg); font-size: 0.76rem; white-space: nowrap; cursor: pointer; transition: color 140ms var(--ease-in-out), border-color 140ms var(--ease-in-out); }
   .ch-pill:hover { border-color: var(--cyan-30); color: var(--syn-cyan); }
   .ch-pill--on { border-color: var(--syn-cyan); color: var(--syn-cyan); }
-  .ch-pill--quiet { padding-inline: 0; border-color: transparent; color: var(--term-muted); }
   .ch-pill:disabled { opacity: 0.5; cursor: default; }
-  .ch-room { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
-  .ch-room-box label, .ch-room-box p { display: block; margin: 0 0 0.4rem; font-family: var(--font-body); font-size: 0.82rem; color: var(--term-muted); }
-  .ch-room-box p { margin: 0.5rem 0 0; }
-  #btn-share-link { width: 100%; margin-top: 0.4rem; }
-  .ch-code { display: flex; gap: 0.4rem; }
-  .ch-code input { flex: 1; min-width: 0; min-height: 34px; padding: 0 0.6rem; border: 1px solid var(--field-border); border-radius: var(--radius-md); background: #0c0f11; color: var(--term-fg); font-family: var(--font-mono); font-size: 0.8rem; }
-  .ch-code input[readonly] { border-color: var(--term-border-strong); letter-spacing: 0.06em; }
-  .ch-code input:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: 1px; }
-  .ch-chat { height: 104px; margin: 0.6rem 0; overflow-y: auto; font-family: var(--font-body); font-size: 0.84rem; line-height: 1.5; color: var(--term-fg); }
-  .ch-chat:empty::before { content: attr(data-empty); color: var(--term-muted); }
-  .ch-chat p { margin: 0 0 0.2rem; overflow-wrap: anywhere; }
-  .ch-chat b { display: inline-block; margin-right: 0.4rem; font-weight: 600; color: var(--syn-cyan); }
-  .ch-chat b::first-letter { text-transform: uppercase; }
-  .ch-chat p.is-peer b { color: var(--syn-pink); }
-  #chat-form { padding-bottom: 3px; }
 
   .ch-set { grid-column: 2; grid-row: 2; align-self: start; position: relative; z-index: 80; min-width: 0; margin: -2px -6px 0; padding: 0.6rem 0.9rem 0.8rem; border: 1px solid var(--term-border-strong); border-radius: 10px; background: #151515; box-shadow: var(--elev-3); animation: ch-in 160ms var(--ease-in-out); }
   .ch-set-h { display: flex; align-items: center; justify-content: space-between; min-height: 34px; }
@@ -389,7 +370,7 @@ localeReload: true
 
   @media (max-width: 960px) {
     .pb-captured.is-many span + span { margin-left: -13px; }
-    .ch-acts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; }
+    .ch-acts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; }
     .ch-acts button { flex-direction: column; justify-content: center; gap: 2px; min-width: 0; height: 54px; padding: 0; font-size: 0.68rem; line-height: 1.15; white-space: normal; text-align: center; }
   }
   @media (max-width: 960px) and (min-width: 641px) {
@@ -434,7 +415,7 @@ localeReload: true
     .ch-side { flex: 1 1 50px; min-height: 50px; margin: 0; z-index: 75; }
     .ch-sheet { inset: auto 0 0; height: var(--open); transform: translateY(calc(var(--open) - var(--rest, 50px))); border-top: 1px solid var(--term-border-strong); border-radius: 14px 14px 0 0; background: #131313; transition: transform 300ms var(--ease-in-out); }
     .chess-app[data-tab="engine"] .ch-grid { --open: min(100cqh - 86px, max(var(--rest, 50px), 268px)); }
-    .chess-app[data-tab="online"] .ch-grid { --open: min(100cqh - 86px, 430px); }
+    .chess-app[data-tab="online"] .ch-grid { --open: min(100cqh - 86px, 520px); }
     .ch-sheet.is-open { transform: none; box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.55); }
     .ch-sheet.is-drag { transition: none; }
     .ch-sheet-bar { display: block; position: relative; flex: none; height: 50px; padding-top: 8px; touch-action: none; }
@@ -446,7 +427,7 @@ localeReload: true
     .ch-sheet.is-rest .ch-sheet-body { height: calc(var(--rest, 50px) - 52px); overflow: hidden; }
     .chess-app .ch-sec, .chess-app:not([data-mode="online"]) #online { display: none; border: 0; }
     .chess-app[data-tab="moves"] [data-sec="moves"], .chess-app[data-tab="engine"] [data-sec="engine"], .chess-app[data-tab="online"] [data-sec="online"], .chess-app[data-tab="online"]:not([data-mode="online"]) #online { display: flex; flex: 1 1 0; }
-    .chess-app .ch-sec-h { display: none; }
+    .chess-app .ch-sec-h, .chess-app[data-mode="online"] button[data-tab="engine"], .chess-app:not([data-mode="online"]) button[data-tab="online"], .chess-app[data-mode="online"] [data-sec="engine"], .chess-app[data-mode="online"] .ch-eval { display: none; }
     .chess-app .ch-fold { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow-y: auto; animation: none; }
     .ch-mv button { min-height: 38px; font-size: 0.86rem; }
     .ch-lines { flex: none; min-height: 0; order: 2; }
@@ -454,11 +435,8 @@ localeReload: true
     .ch-stats { flex: none; margin: 0.2rem 0 0.6rem; }
     .ch-stats dd { font-size: 0.86rem; }
     .ch-pill { min-height: 42px; font-size: 0.78rem; }
-    .ch-pill--quiet { align-self: flex-start; }
-    .ch-code { flex: none; }
-    .ch-code input { min-height: 42px; font-size: 16px; }
-    .ch-chat { flex: 1 1 60px; height: auto; min-height: 60px; }
     .chess-app[data-stepped="1"] .ch-sheet.is-open .ch-quiet { opacity: 1; }
+    .ch-sheet.is-rest .pt-chat { height: 54px; }
 
     .ch-scrim { display: block; position: absolute; inset: 0; z-index: 78; }
     .ch-set { position: absolute; inset: auto 0 0; margin: 0; padding: 0.7rem 1rem 1rem; border-width: 1px 0 0; border-radius: 14px 14px 0 0; animation: ch-up 260ms var(--ease-in-out); }
@@ -501,21 +479,9 @@ localeReload: true
     color_white: {{ ("tool.chess.color_white" | t) | dump | safe }},
     color_black: {{ ("tool.chess.color_black" | t) | dump | safe }},
     chat_you: {{ ("tool.chess.chat_you" | t) | dump | safe }},
-    chat_peer: {{ ("tool.chess.chat_peer" | t) | dump | safe }},
-    peer_offline: {{ ("tool.chess.peer_offline" | t) | dump | safe }},
-    peer_waiting: {{ ("tool.chess.peer_waiting" | t) | dump | safe }},
-    peer_connecting: {{ ("tool.chess.peer_connecting" | t) | dump | safe }},
-    peer_connected: {{ ("tool.chess.peer_connected" | t) | dump | safe }},
-    peer_disconnected: {{ ("tool.chess.peer_disconnected" | t) | dump | safe }},
-    peer_error: {{ ("tool.chess.peer_error" | t) | dump | safe }},
-    relay_unreachable: {{ ("tool.chess.relay_unreachable" | t) | dump | safe }},
     copy_fen: {{ ("tool.chess.copy_fen" | t) | dump | safe }},
-    room_invalid: {{ ("tool.chess.room_invalid" | t) | dump | safe }},
-    copy: {{ ("tool.chess.copy" | t) | dump | safe }},
     copied: {{ ("tool.chess.copied" | t) | dump | safe }},
     copy_failed: {{ ("common.copy_failed" | t) | dump | safe }},
-    share_link: {{ ("tool.chess.share_link" | t) | dump | safe }},
-    link_copied: {{ ("tool.chess.link_copied" | t) | dump | safe }},
     play_black: {{ ("tool.chess.play_black" | t) | dump | safe }},
     play_white: {{ ("tool.chess.play_white" | t) | dump | safe }},
     board_label: {{ ("tool.chess.board_label" | t) | dump | safe }},
@@ -532,29 +498,23 @@ localeReload: true
     piece_pawn: {{ ("tool.chess.piece_pawn" | t) | dump | safe }},
     settings: {{ ("tool.chess.settings" | t) | dump | safe }},
     eval_label: {{ ("tool.chess.eval_label" | t) | dump | safe }},
-    friend: {{ ("tool.chess.friend" | t) | dump | safe }},
     to_move: {{ ("tool.chess.to_move" | t) | dump | safe }},
     thinking: {{ ("tool.chess.thinking" | t) | dump | safe }},
-    ask_rematch: {{ ("tool.chess.ask_rematch" | t) | dump | safe }},
-    rematch_sent: {{ ("tool.chess.rematch_sent" | t) | dump | safe }},
-    rematch_fallback: {{ ("tool.chess.rematch_fallback" | t) | dump | safe }},
-    rematch_wanted: {{ ("tool.chess.rematch_wanted" | t) | dump | safe }},
     hint_say: {{ ("tool.chess.hint_say" | t) | dump | safe }},
     panel_open: {{ ("tool.chess.panel_open" | t) | dump | safe }},
     panel_close: {{ ("tool.chess.panel_close" | t) | dump | safe }},
-    chat_empty: {{ ("tool.chess.chat_empty" | t) | dump | safe }},
     back_to_live: {{ ("tool.chess.back_to_live" | t) | dump | safe }},
     rematch: {{ ("tool.chess.rematch" | t) | dump | safe }},
     new_game: {{ ("tool.chess.new_game" | t) | dump | safe }},
-    enter_code: {{ ("tool.chess.enter_code" | t) | dump | safe }},
-    share_code: {{ ("tool.chess.share_code" | t) | dump | safe }},
     engine: {{ ("tool.chess.engine" | t) | dump | safe }},
     skill_beginner: {{ ("tool.chess.skill_beginner" | t) | dump | safe }},
     skill_casual: {{ ("tool.chess.skill_casual" | t) | dump | safe }},
     skill_strong: {{ ("tool.chess.skill_strong" | t) | dump | safe }},
     skill_brutal: {{ ("tool.chess.skill_brutal" | t) | dump | safe }}
   };
+  window.CHESS_PLAY = { strings: {{ "play" | tsub | dump | safe }}, name: {{ ("tools.chess.title" | t) | dump | safe }}, prefix: {{ locale.pathPrefix | dump | safe }} };
 </script>
+<script src="/assets/js/mentria-play.js?v={{ buildHash }}"></script>
 <script src="/assets/js/chess-engine.js?v={{ buildHash }}"></script>
 <script src="/assets/js/chess-model.js?v={{ buildHash }}"></script>
 <script src="/assets/js/chess-pieces.js?v={{ buildHash }}"></script>

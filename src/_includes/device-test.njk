@@ -1,0 +1,158 @@
+{%- set slug = page.fileSlug -%}
+{%- set key = "tool." + slug -%}
+{%- set here = (toolCatalog | where("slug", slug))[0] -%}
+<section class="hero" style="padding-top:1rem;">
+  <p class="eyebrow eyebrow--crumbs"><a class="eyebrow__link" href="{{ locale.pathPrefix }}/" aria-label="{{ 'nav.home' | t }}">~</a><span class="eyebrow__sep">/</span><a class="eyebrow__link" href="{{ locale.pathPrefix }}/tools/">tools</a><span class="eyebrow__sep">/</span><span class="eyebrow__current">{{ slug }}</span></p>
+  <h1>{{ ("tools." + slug + ".h1") | t }}</h1>
+  <p>{{ ("tools." + slug + ".lede") | t }}</p>
+  {% include "tldr.njk" %}
+</section>
+
+{% set terminalTitle = slug %}
+{% set terminalHelpId = "dt-help" %}
+{% include "terminal-frame-open.njk" %}
+
+<div id="dt-help" popover class="game-help dt-help">
+  <button type="button" class="game-help-x" popovertarget="dt-help" popovertargetaction="hide" aria-label="{{ 'common.close' | t }}">{% include "icon-x.njk" %}</button>
+  <p class="game-help-title">{{ (key + ".help_title") | t }}</p>
+  <ol class="dt-help__list">
+    {%- for n in ["1", "2", "3", "4"] %}
+    <li>{{ (key + ".help_" + n) | t }}</li>
+    {%- endfor %}
+  </ol>
+</div>
+
+<div class="dt" id="dt" data-test="{{ slug }}" data-state="start" data-side="off">
+  <nav class="dt-row" aria-label="{{ 'tool.device-test.nav' | t }}">
+    {%- for item in [["controller-test", "controller"], ["mic-test", "mic"]] %}
+    {%- set entry = (toolCatalog | where("slug", item[0]))[0] %}
+    {%- if entry and (not entry.held or here.held) %}
+    <a class="dt-row__link" data-row="{{ item[0] }}" href="{{ ('/tools/' + item[0] + '/') | localeUrl(lang) }}"{% if item[0] == slug %} aria-current="page"{% endif %}><span>{{ ("tool.device-test.nav_" + item[1]) | t }}</span><span class="dt-row__done" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.6 11.5 12.5 4.8"/></svg><span class="dt-sr"></span></span></a>
+    {%- endif %}
+    {%- endfor %}
+  </nav>
+
+  <div class="dt-grid">
+    <div class="dt-col">
+      <div class="dt-main">
+        {% include "device-tests/" + slug + ".njk" %}
+      </div>
+      {% include "device-tests/" + slug + "-more.njk" ignore missing %}
+    </div>
+    <div class="dt-col">
+      <section class="dt-verdict" id="dt-verdict" data-tone="open" aria-labelledby="dt-result" hidden>
+        <h2 class="dt-verdict__h" id="dt-result">{{ "tool.device-test.result" | t }}</h2>
+        <p class="dt-verdict__text" id="dt-text" role="status"></p>
+        <div class="dt-acts">
+          <button type="button" class="dt-btn" id="dt-copy">{{ "tool.device-test.copy" | t }}</button>
+          <button type="button" class="dt-btn dt-btn--quiet" id="dt-again">{{ "tool.device-test.again" | t }}</button>
+        </div>
+      </section>
+      <section class="dt-numbers" id="dt-numbers" aria-labelledby="dt-numbers-h" hidden>
+        <h2 class="dt-h" id="dt-numbers-h">{{ "tool.device-test.numbers" | t }}</h2>
+        <dl id="dt-rows"></dl>
+      </section>
+    </div>
+  </div>
+
+  <div class="dt-page">
+    {% include "device-tests/" + slug + "-page.njk" %}
+  </div>
+</div>
+{% include "terminal-frame-close.njk" %}
+{% include "tool-schema.njk" %}
+
+<style>
+.terminal-frame .terminal-frame__help { display: inline-flex; }
+.dt { width: 100%; max-width: 1060px; margin: 0 auto; font-family: var(--font-mono); --dt-tone: var(--term-muted); }
+.dt [hidden] { display: none; }
+.dt:lang(ja) { word-break: auto-phrase; }
+.dt-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.dt-row { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0 0 var(--space-4); border-bottom: 1px solid var(--term-border); }
+.dt-row__link { position: relative; display: inline-flex; align-items: center; gap: 0.4rem; min-height: 40px; padding: 0 0.8rem; border-bottom: 2px solid transparent; margin-bottom: -1px; color: var(--term-muted); font-size: var(--text-sm); }
+.dt-row__link:hover { color: var(--term-fg); }
+.dt-row__link[aria-current] { color: var(--accent); border-color: var(--accent); }
+.dt-row__done { display: inline-flex; }
+.dt-row__done svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.dt-grid { display: grid; gap: var(--space-4); align-items: start; }
+.dt-col { display: grid; gap: var(--space-4); min-width: 0; }
+.dt-main { min-width: 0; }
+.dt-h { margin: 0 0 var(--space-3); font-size: var(--text-sm); font-weight: 600; color: var(--term-fg-strong); }
+
+.dt-btn { min-height: 44px; padding: 0.45rem 1.05rem; border: 1px solid var(--accent); border-radius: var(--radius-pill); background: transparent; color: var(--accent); font-family: var(--font-mono); font-size: var(--text-sm); font-weight: 500; cursor: pointer; transition: background-color 140ms linear, border-color 140ms linear, color 140ms linear; }
+.dt-btn:hover { background: rgba(110, 243, 197, 0.1); }
+.dt-btn--main { background: var(--accent); color: #06231a; font-weight: 600; }
+.dt-btn--main:hover { background: #93f7d5; border-color: #93f7d5; }
+.dt-btn--quiet { border-color: var(--term-border-strong); color: var(--term-fg); }
+.dt-btn--quiet:hover { background: rgba(255, 255, 255, 0.05); }
+.dt-btn:disabled { opacity: 0.45; cursor: default; }
+.dt-acts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.dt-verdict { display: grid; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--term-border-strong); border-left: 3px solid var(--dt-tone); border-radius: var(--radius-lg); background: var(--term-bg-raised); }
+.dt-verdict[data-tone="fine"] { --dt-tone: var(--accent); }
+.dt-verdict[data-tone="look"] { --dt-tone: var(--syn-amber); }
+.dt-verdict[data-tone="bad"] { --dt-tone: var(--syn-pink); }
+.dt-verdict__h { margin: 0; font-size: var(--text-xs); font-weight: 500; color: var(--dt-tone); }
+.dt-verdict__text { margin: 0; font-family: var(--font-body); font-size: 1.02rem; line-height: 1.5; color: var(--term-fg-strong); text-wrap: pretty; }
+.dt-verdict__text span { display: block; }
+.dt-verdict__text span + span { margin-top: 0.4rem; }
+.dt-numbers { padding: 0 var(--space-1); }
+.dt-numbers dl { display: grid; margin: 0; }
+.dt-numbers dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding: 0.42rem 0; border-top: 1px solid var(--term-border); font-size: var(--text-xs); line-height: 1.55; }
+.dt-numbers dt { color: var(--term-muted); }
+.dt-numbers dd { margin: 0; color: var(--term-fg); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
+.dt-panel { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-6) var(--space-4); border: 1px solid var(--term-border); border-radius: var(--radius-lg); background: rgba(255, 255, 255, 0.015); text-align: center; }
+.dt-panel:focus { outline: none; }
+.dt-panel:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
+.dt-panel h2 { margin: 0; font-size: 1.05rem; color: var(--term-fg-strong); }
+.dt-panel--stop h2 { color: var(--syn-amber); }
+.dt-panel p { margin: 0; max-width: 46ch; font-family: var(--font-body); font-size: 0.92rem; line-height: 1.6; color: var(--term-muted); text-wrap: pretty; }
+
+.dt-page { display: grid; gap: var(--space-5); max-width: 68ch; margin: var(--space-7) 0 var(--space-5); font-family: var(--font-body); font-size: 0.95rem; line-height: 1.65; color: var(--term-muted); }
+.dt-page h2 { margin: 0 0 var(--space-2); font-size: 1rem; color: var(--term-fg-strong); }
+.dt-page h3 { margin: var(--space-4) 0 0.2rem; font-family: var(--font-body); font-size: 0.95rem; font-weight: 600; color: var(--term-fg); }
+.dt-page p { margin: 0; text-wrap: pretty; }
+.dt-page p + p, .dt-page dl + p { margin-top: var(--space-2); }
+.dt-page ul { display: grid; gap: 0.45rem; margin: 0; padding-left: 1.1rem; }
+.dt-page dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); margin: var(--space-3) 0; border-top: 1px solid var(--term-border); }
+.dt-page dl > div { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; column-gap: 1.2rem; padding: 0.5rem 0; border-bottom: 1px solid var(--term-border); }
+.dt-page dt { color: var(--dt-tone); font-weight: 600; }
+.dt-page dd { margin: 0; }
+.dt-page [data-tone="fine"] { --dt-tone: var(--accent); }
+.dt-page [data-tone="look"] { --dt-tone: var(--syn-amber); }
+.dt-page [data-tone="bad"] { --dt-tone: var(--syn-pink); }
+
+.dt-help { max-width: min(400px, calc(100vw - 1.5rem)); }
+.dt-help__list { display: grid; gap: 0.6rem; margin: 0; padding-left: 1.3rem; font-family: var(--font-body); font-size: 0.9rem; line-height: 1.5; }
+.dt-help__list li::marker { color: var(--term-muted); }
+
+@media (min-width: 900px) {
+  .dt-grid { gap: var(--space-5); }
+  .dt[data-side="on"] .dt-grid { grid-template-columns: minmax(0, 1fr) 350px; }
+  .dt[data-side="off"] .dt-col + .dt-col { display: none; }
+}
+@media (max-width: 899px) {
+  .dt-col { display: contents; }
+  .dt-verdict { order: 1; }
+  .dt-more { order: 2; }
+  .dt-numbers { order: 3; }
+}
+@media (max-width: 640px) {
+  .dt-row { margin-bottom: var(--space-2); }
+  .dt-grid { gap: 0.6rem; }
+  .dt-verdict { gap: 0.6rem; padding: 0.75rem 0.85rem; }
+  .dt-verdict__text { font-size: 0.95rem; line-height: 1.42; }
+}
+</style>
+
+<script>
+  window.DEVICE_TEST_I18N = Object.assign({{ "tool.device-test.say" | tsub | dump | safe }}, {{ (key + ".say") | tsub | dump | safe }});
+</script>
+<script src="/assets/js/device-test-verdicts.js?v={{ buildHash }}"></script>
+<script src="/assets/js/{{ slug }}-model.js?v={{ buildHash }}"></script>
+<script src="/assets/js/device-test.js?v={{ buildHash }}"></script>
+{%- if slug == "mic-test" %}
+<script src="/assets/js/mentria-audio.js?v={{ buildHash }}"></script>
+{%- endif %}
+<script src="/assets/js/{{ slug }}-app.js?v={{ buildHash }}"></script>

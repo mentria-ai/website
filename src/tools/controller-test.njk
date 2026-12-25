@@ -1,0 +1,17 @@
+---
+layout: base.njk
+pagination:
+  data: locales
+  size: 1
+  alias: locale
+permalink: "{{ locale.pathPrefix }}/tools/controller-test/index.html"
+eleventyComputed:
+  lang: "{{ locale.code }}"
+  title: "{{ 'tools.controller-test.title' | t }}"
+  seoTitle: "{{ 'tools.controller-test.seo_title' | t }}"
+  description: "{{ 'tools.controller-test.lede' | t }}"
+  seoDescription: "{{ 'tools.controller-test.seo_description' | t }}"
+localeReload: true
+relatedInFrame: true
+---
+{% include "device-test.njk" %}

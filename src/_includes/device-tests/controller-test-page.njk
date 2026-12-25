@@ -1,0 +1,35 @@
+{%- set p = "tool.controller-test.page." -%}
+<section>
+  <h2>{{ (p + "means_h") | t }}</h2>
+  <p>{{ (p + "means_lead") | t }}</p>
+  <dl>
+    <div data-tone="fine"><dt>{{ (p + "band_1") | t }}</dt><dd>{{ (p + "band_1_t") | t }}</dd></div>
+    <div data-tone="look"><dt>{{ (p + "band_2") | t }}</dt><dd>{{ (p + "band_2_t") | t }}</dd></div>
+    <div data-tone="bad"><dt>{{ (p + "band_3") | t }}</dt><dd>{{ (p + "band_3_t") | t }}</dd></div>
+  </dl>
+  <p>{{ (p + "means_note") | t }}</p>
+</section>
+<section>
+  <h2>{{ (p + "circle_h") | t }}</h2>
+  <p>{{ (p + "circle_t") | t }}</p>
+</section>
+<section>
+  <h2>{{ (p + "try_h") | t }}</h2>
+  <ul>
+    {%- for n in ["1", "2", "3", "4"] %}
+    <li>{{ (p + "try_" + n) | t }}</li>
+    {%- endfor %}
+  </ul>
+</section>
+<section>
+  <h2>{{ (p + "cant_h") | t }}</h2>
+  <p>{{ (p + "cant_t") | t }}</p>
+</section>
+<section>
+  <h2>{{ (p + "q_h") | t }}</h2>
+  {%- for n in ["1", "2", "3", "4"] %}
+  <h3>{{ (p + "q" + n) | t }}</h3>
+  <p>{{ (p + "a" + n) | t }}</p>
+  {%- endfor %}
+</section>
+<p>{{ (p + "privacy") | t }}</p>

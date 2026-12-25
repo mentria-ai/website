@@ -1,8 +1,9 @@
 (() => {
   'use strict';
-  const { TRACK, LANE, SLOTS, YARD, REST, WEDGE, SAFE, STARTS } = window.LudoModel;
+  const { SAFE, STARTS, facing } = window.LudoModel;
   const CAP = 'stroke-linecap="round" stroke-linejoin="round"';
   const C = 40;
+  const LOCAL = facing(0);
 
   const TONE = [
     { core: '#a5f3fc', glow: '#22d3ee', fill: '#0b3a45', wash: '#0a1c21' },
@@ -35,8 +36,9 @@
   const at = ([x, y], half = 18.5) => `x="${(x * C - half).toFixed(2)}" y="${(y * C - half).toFixed(2)}" width="${half * 2}" height="${half * 2}"`;
   const poly = (pts) => `M${pts.map(([x, y]) => `${(x * C).toFixed(2)} ${(y * C).toFixed(2)}`).join('L')}Z`;
 
-  function wedge(p, by = 0.9) {
-    const pts = WEDGE[p];
+  function wedge(p, geo = LOCAL) {
+    const by = 0.9;
+    const pts = geo.WEDGE[p];
     const cx = (pts[0][0] + pts[1][0] + pts[2][0]) / 3;
     const cy = (pts[0][1] + pts[1][1] + pts[2][1]) / 3;
     return pts.map(([x, y]) => [cx + (x - cx) * by, cy + (y - cy) * by]);
@@ -53,12 +55,12 @@
     return `M${x + r} ${y}H${x + s - r}A${r} ${r} 0 0 1 ${x + s} ${y + r}V${y + s - r}A${r} ${r} 0 0 1 ${x + s - r} ${y + s}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + s - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
   }
 
-  function yardArt(p, on) {
+  function yardArt(p, on, geo) {
     const c = TONE[p];
-    const [x, y] = YARD[p];
+    const [x, y] = geo.YARD[p];
     const d = box(x * C, y * C, 110, 20);
     if (!on) return `<path d="${d}" fill="#0b0e10" stroke="#fff" stroke-opacity=".07" stroke-width="1.500"/>`;
-    const spots = SLOTS[p].map(([sx, sy]) => `<ellipse cx="${sx * C}" cy="${sy * C + 15}" rx="27" ry="14" fill="#07090b" fill-opacity=".8" stroke="${c.glow}" stroke-opacity=".42" stroke-width="1.700"/>`).join('');
+    const spots = geo.SLOTS[p].map(([sx, sy]) => `<ellipse cx="${sx * C}" cy="${sy * C + 15}" rx="27" ry="14" fill="#07090b" fill-opacity=".8" stroke="${c.glow}" stroke-opacity=".42" stroke-width="1.700"/>`).join('');
     return `<path d="${d}" fill="${c.wash}" fill-opacity=".75"/><g opacity=".62">${neon(d, c, 2)}</g>${spots}`;
   }
 
@@ -72,21 +74,21 @@
     return `${tile}<path d="${star(pt[0] * C, pt[1] * C, 12.5)}" fill="none" stroke="${c ? c.core : '#c3d6df'}" stroke-opacity="${c ? 0.85 : 0.6}" stroke-width="1.800" stroke-linejoin="round"/>`;
   }
 
-  function endArt(p, on) {
+  function endArt(p, on, geo) {
     const c = TONE[p];
-    const lane = LANE[p].map((pt) => `<rect ${at(pt)} rx="6" fill="${on ? c.fill : '#0b0e10'}" fill-opacity="${on ? 0.4 : 1}" stroke="${on ? c.glow : '#fff'}" stroke-opacity="${on ? 0.55 : 0.07}" stroke-width="1.400"/>`).join('');
-    const d = poly(wedge(p));
+    const lane = geo.LANE[p].map((pt) => `<rect ${at(pt)} rx="6" fill="${on ? c.fill : '#0b0e10'}" fill-opacity="${on ? 0.4 : 1}" stroke="${on ? c.glow : '#fff'}" stroke-opacity="${on ? 0.55 : 0.07}" stroke-width="1.400"/>`).join('');
+    const d = poly(wedge(p, geo));
     if (!on) return `${lane}<path d="${d}" fill="#0b0e10" stroke="#fff" stroke-opacity=".07" stroke-width="1.400"/>`;
-    const seats = REST[p].map(([x, y]) => `<circle cx="${x * C}" cy="${y * C}" r="3.200" fill="${c.glow}" fill-opacity=".5"/>`).join('');
+    const seats = geo.REST[p].map(([x, y]) => `<circle cx="${x * C}" cy="${y * C}" r="3.200" fill="${c.glow}" fill-opacity=".5"/>`).join('');
     return `${lane}<path d="${d}" fill="${c.fill}" fill-opacity=".5"/><g opacity=".8">${neon(d, c, 1.7, 0.8)}</g>${seats}`;
   }
 
-  function board(seats) {
+  function board(seats, geo = LOCAL) {
     const all = [0, 1, 2, 3];
-    return `<svg viewBox="0 0 600 600" aria-hidden="true" focusable="false"><rect width="600" height="600" fill="#07090b"/>${all.map((p) => yardArt(p, seats.includes(p))).join('')}${TRACK.map((pt, i) => cellArt(pt, i, seats)).join('')}${all.map((p) => endArt(p, seats.includes(p))).join('')}</svg>`;
+    return `<svg viewBox="0 0 600 600" aria-hidden="true" focusable="false"><rect width="600" height="600" fill="#07090b"/>${all.map((p) => yardArt(p, seats.includes(p), geo)).join('')}${geo.TRACK.map((pt, i) => cellArt(pt, i, seats)).join('')}${all.map((p) => endArt(p, seats.includes(p), geo)).join('')}</svg>`;
   }
 
-  const lit = () => `<svg viewBox="0 0 600 600" aria-hidden="true" focusable="false">${[0, 1, 2, 3].map((p) => `<path class="lb-wedge" d="${poly(wedge(p))}" fill="${TONE[p].glow}"/>`).join('')}</svg>`;
+  const lit = (geo) => `<svg viewBox="0 0 600 600" aria-hidden="true" focusable="false">${[0, 1, 2, 3].map((p) => `<path class="lb-wedge" d="${poly(wedge(p, geo))}" fill="${TONE[p].glow}"/>`).join('')}</svg>`;
 
   const litStar = () => `<svg viewBox="-50 -50 100 100" aria-hidden="true" focusable="false"><path d="${star(0, 0, 44, 0.5)}" fill="none" stroke="var(--glow)" stroke-opacity=".28" stroke-width="13" stroke-linejoin="round"/><path d="${star(0, 0, 44, 0.5)}" fill="var(--glow)" fill-opacity=".16" stroke="var(--core)" stroke-width="4.500" stroke-linejoin="round"/></svg>`;
 

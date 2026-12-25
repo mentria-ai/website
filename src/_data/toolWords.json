@@ -251,6 +251,27 @@
     "fr": "jeu de société, petits chevaux, dés, jeu en famille, deux joueurs",
     "ja": "ボードゲーム, すごろく, サイコロ, 家族, 二人用"
   },
+  "checkers": {
+    "en": "draughts, board game, two players, kings, jump, play against computer",
+    "es": "damas, juego de damas, juego de mesa, dos jugadores, contra el ordenador",
+    "pt-BR": "dama, jogo de damas, jogo de tabuleiro, dois jogadores, contra o computador",
+    "fr": "jeu de dames, dames, jeu de société, deux joueurs, contre l'ordinateur",
+    "ja": "チェッカー, ドラフツ, ボードゲーム, 二人用, 対戦"
+  },
+  "reversi": {
+    "en": "discs, flip, turn over, board game, two players, play against computer",
+    "es": "fichas, dar la vuelta, juego de mesa, dos jugadores, contra el ordenador",
+    "pt-BR": "discos, virar, jogo de tabuleiro, dois jogadores, contra o computador",
+    "fr": "pions, retourner, jeu de société, deux joueurs, contre l'ordinateur",
+    "ja": "リバーシ, 石, 裏返す, ボードゲーム, 二人用, 対戦"
+  },
+  "four-in-a-row": {
+    "en": "4 in a row, four in a line, drop discs, board game, two players",
+    "es": "4 en raya, cuatro en línea, 4 en línea, fichas, juego de mesa, dos jugadores",
+    "pt-BR": "4 em linha, quatro em fila, discos, jogo de tabuleiro, dois jogadores",
+    "fr": "4 à la suite, quatre alignés, jetons, jeu de société, deux joueurs",
+    "ja": "四目並べ, 4つ並べ, 四つ並べ, ボードゲーム, 二人用, 対戦"
+  },
   "chess": {
     "en": "board game, checkmate, strategy, two players, play against computer",
     "es": "juego de mesa, jaque mate, estrategia, dos jugadores, contra el ordenador",

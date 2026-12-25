@@ -133,9 +133,11 @@
       const pick = named >= 0 ? named : Math.max(0, wordy.findIndex((w) => w >= rows.length / 2));
       return { rows, sep, width, heading: named >= 0, pick };
     }
-    if (csv) return gather(cells(text, '').map((r) => r[0]));
+    const list = csv ? cells(text, '').map((r) => r[0]) : full;
+    if (list.length > 1 && HEADING.test(clip(list[0]))) list.shift();
+    if (csv) return gather(list);
     const numbered = /^\s*\d{1,4}[.)．）]\s*(?=[^\d\s])/;
-    return gather(full.every((l) => numbered.test(l)) ? full.map((l) => l.replace(numbered, '')) : full);
+    return gather(list.every((l) => numbered.test(l)) ? list.map((l) => l.replace(numbered, '')) : list);
   }
   function column({ rows, sep }, i, heading) {
     const body = heading ? rows.slice(1) : rows;

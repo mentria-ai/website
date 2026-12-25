@@ -460,7 +460,7 @@
     const found = M.digest(text);
     if (found.rows) { e.preventDefault(); askColumn(found); return; }
     if (S.kind === 'sample' && !typing && box.selectionStart === box.selectionEnd) box.select();
-    if (found.items.length < 2) return;
+    if (found.items.length < 2 && M.lines(text).items.length < 2) return;
     e.preventDefault();
     insert(found.items.join('\n'));
     if (found.out) ui.toast(say('over', { max: M.MOST, n: found.out }), { duration: 4500 });

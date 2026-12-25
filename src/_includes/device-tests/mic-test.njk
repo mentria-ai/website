@@ -1,0 +1,113 @@
+<div class="dt-panel" data-on="start">
+  <h2>{{ "tool.mic-test.start_title" | t }}</h2>
+  <p>{{ "tool.mic-test.start_body" | t }}</p>
+  <button type="button" class="dt-btn dt-btn--main" id="mt-start">{{ "tool.mic-test.start" | t }}</button>
+</div>
+<div class="dt-panel" data-on="asking" role="status" hidden>
+  <p>{{ "tool.mic-test.asking" | t }}</p>
+</div>
+<div class="dt-panel dt-panel--stop" data-on="denied" hidden>
+  <h2>{{ "tool.decibel-meter.denied_title" | t }}</h2>
+  <p>{{ "tool.decibel-meter.denied_body" | t }}</p>
+  <button type="button" class="dt-btn" data-start>{{ "tool.decibel-meter.btn_retry" | t }}</button>
+</div>
+<div class="dt-panel dt-panel--stop" data-on="none" hidden>
+  <h2>{{ "tool.decibel-meter.err_no_mic" | t }}</h2>
+  <button type="button" class="dt-btn" data-start>{{ "tool.decibel-meter.btn_retry" | t }}</button>
+</div>
+<div class="dt-panel dt-panel--stop" data-on="busy" hidden>
+  <h2>{{ "tool.mic-test.busy_title" | t }}</h2>
+  <p>{{ "tool.mic-test.busy_body" | t }}</p>
+  <button type="button" class="dt-btn" data-start>{{ "tool.decibel-meter.btn_retry" | t }}</button>
+</div>
+<div class="dt-panel dt-panel--stop" data-on="unsupported" hidden>
+  <h2>{{ "tool.decibel-meter.unsupported_title" | t }}</h2>
+  <p>{{ "tool.decibel-meter.unsupported_body" | t }}</p>
+</div>
+<div class="dt-panel dt-panel--stop" data-on="insecure" hidden>
+  <h2>{{ "tool.decibel-meter.insecure_title" | t }}</h2>
+  <p>{{ "tool.decibel-meter.insecure_body" | t }}</p>
+</div>
+<div class="dt-panel dt-panel--stop" data-on="lost" hidden>
+  <h2>{{ "tool.mic-test.lost_title" | t }}</h2>
+  <p>{{ "tool.mic-test.lost_body" | t }}</p>
+  <button type="button" class="dt-btn" data-start>{{ "tool.mic-test.start" | t }}</button>
+</div>
+<div class="dt-panel" data-on="changed" hidden>
+  <h2>{{ "tool.mic-test.changed_title" | t }}</h2>
+  <p>{{ "tool.mic-test.changed_body" | t }}</p>
+  <button type="button" class="dt-btn dt-btn--main" data-start>{{ "tool.mic-test.go_on" | t }}</button>
+</div>
+<div class="dt-panel" data-on="paused" hidden>
+  <h2>{{ "tool.mic-test.paused_title" | t }}</h2>
+  <p>{{ "tool.mic-test.paused_body" | t }}</p>
+  <button type="button" class="dt-btn dt-btn--main" data-start>{{ "tool.mic-test.go_on" | t }}</button>
+</div>
+
+<div class="mt" data-on="live result" hidden>
+  <div class="mt-live" data-on="live" hidden>
+    <p class="mt-do" id="mt-do">{{ "tool.mic-test.speak" | t }}</p>
+    <p class="mt-do mt-do--stop" id="mt-muted" role="status" hidden>{{ "tool.mic-test.muted" | t }}</p>
+    <canvas class="mt-wave" id="mt-wave" aria-hidden="true"></canvas>
+    <div class="mt-level" id="mt-level" role="meter" aria-label="{{ 'tool.mic-test.level' | t }}" aria-valuemin="-60" aria-valuemax="0" aria-valuenow="-60">
+      <div class="mt-track"><i id="mt-fill"></i><b id="mt-peak"></b></div>
+      <div class="mt-zones" aria-hidden="true"><span>{{ "tool.mic-test.zone_low" | t }}</span><span>{{ "tool.mic-test.zone_good" | t }}</span><span>{{ "tool.mic-test.zone_high" | t }}</span></div>
+    </div>
+  </div>
+  <div class="mt-set" data-on="live result" hidden>
+    <label class="mt-pick" id="mt-pick" hidden><span>{{ "tool.mic-test.pick" | t }}</span><select id="mt-device"></select></label>
+    <label class="mt-call"><input type="checkbox" id="mt-call" role="switch"><i aria-hidden="true"></i><span><b>{{ "tool.mic-test.call" | t }}</b><small>{{ "tool.mic-test.call_hint" | t }}</small></span></label>
+  </div>
+  <div class="mt-acts">
+    <button type="button" class="dt-btn dt-btn--main" id="mt-record"></button>
+    <button type="button" class="dt-btn dt-btn--quiet" id="mt-stop" data-on="live" hidden>{{ "tool.mic-test.stop" | t }}</button>
+    <button type="button" class="dt-btn dt-btn--quiet" id="mt-listen" data-on="result" hidden>{{ "tool.mic-test.listen" | t }}</button>
+  </div>
+  <p class="mt-note" id="mt-note" role="status" hidden></p>
+  <section class="mt-takes" id="mt-takes" aria-labelledby="mt-takes-h" hidden>
+    <h2 class="dt-h" id="mt-takes-h">{{ "tool.mic-test.takes" | t }}</h2>
+    <div id="mt-list"></div>
+  </section>
+</div>
+
+<style>
+.mt, .mt-live { display: grid; gap: var(--space-3); }
+.mt-do { margin: 0; text-align: center; font-size: 1rem; line-height: 1.4; color: var(--term-fg-strong); text-wrap: balance; }
+.mt-do--stop { color: var(--syn-amber); }
+.mt-wave { display: block; width: 100%; height: 132px; border: 1px solid var(--term-border); border-radius: var(--radius-lg); background: rgba(255, 255, 255, 0.015); }
+.mt-track { position: relative; height: 22px; border: 1px solid var(--term-border-strong); border-radius: var(--radius-pill); overflow: hidden; background: linear-gradient(to right, rgba(251, 191, 36, 0.12) 25%, rgba(110, 243, 197, 0.12) 25% 93.4%, rgba(244, 114, 182, 0.18) 93.4%); }
+.mt-track i { position: absolute; inset: 0; background: linear-gradient(to right, var(--syn-amber) 25%, var(--accent) 25% 93.4%, var(--syn-pink) 93.4%); clip-path: inset(0 100% 0 0); }
+.mt-track b { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; border-left: 2px solid var(--term-fg-strong); }
+.mt-zones { display: grid; grid-template-columns: 25% 1fr auto; margin-top: 0.35rem; font-size: var(--text-xs); color: var(--term-muted); }
+.mt-zones span:nth-child(2) { text-align: center; }
+.mt-zones span:last-child { text-align: right; }
+.mt-set { display: grid; gap: var(--space-3); }
+.mt-pick { display: grid; gap: 0.35rem; font-size: var(--text-xs); color: var(--term-muted); }
+.mt-pick select { width: 100%; min-height: 44px; padding: 0 0.7rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: var(--term-bg-raised); color: var(--term-fg); font-family: var(--font-mono); font-size: 1rem; text-overflow: ellipsis; }
+.mt-call { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.8rem; min-height: 44px; cursor: pointer; }
+.mt-call input { position: absolute; width: 46px; height: 28px; margin: 0; opacity: 0; cursor: pointer; }
+.mt-call i { position: relative; width: 46px; height: 28px; border: 1px solid var(--term-muted); border-radius: 14px; background: transparent; transition: background-color 160ms linear, border-color 160ms linear; }
+.mt-call i::after { content: ""; position: absolute; left: 4px; top: 4px; width: 18px; height: 18px; border-radius: 50%; background: var(--term-muted); transition: transform 180ms var(--ease-in-out), background-color 160ms linear; }
+.mt-call input:checked + i { border-color: var(--accent); background: rgba(110, 243, 197, 0.18); }
+.mt-call input:checked + i::after { transform: translateX(18px); background: var(--accent); }
+.mt-call input:focus-visible + i { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
+.mt-call input:disabled ~ * { opacity: 0.5; }
+.mt-call b { display: block; font-size: var(--text-sm); font-weight: 500; color: var(--term-fg-strong); }
+.mt-call small { display: block; font-family: var(--font-body); font-size: 0.82rem; line-height: 1.4; color: var(--term-muted); }
+.mt-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+.mt-acts .dt-btn { min-width: 9.5rem; }
+.mt-note { margin: 0; text-align: center; font-size: var(--text-sm); color: var(--syn-amber); }
+.mt-takes { padding: 0.9rem; border: 1px solid var(--term-border); border-radius: var(--radius-lg); }
+.mt-take { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.35rem 0.8rem; padding: 0.5rem 0; border-top: 1px solid var(--term-border); font-size: var(--text-sm); color: var(--term-fg); }
+.mt-take:first-child { border-top: 0; }
+.mt-take .dt-btn { min-width: 6.2rem; }
+.mt-take i { grid-column: 1 / -1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.mt-take i b { display: block; width: 100%; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+@media (max-width: 640px) {
+  .mt, .mt-live, .mt-set { gap: 0.6rem; }
+  .mt-wave { height: 96px; }
+  .mt-acts .dt-btn { flex: 1 1 0; min-width: 0; padding: 0.45rem 0.6rem; }
+  .dt[data-test="mic-test"] .dt-panel { padding: var(--space-5) var(--space-3); }
+}
+@media (prefers-reduced-motion: reduce) { .mt-call i, .mt-call i::after { transition: none; } }
+</style>

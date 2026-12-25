@@ -4,10 +4,14 @@
   const BINS = 72;
   const BIN = Math.PI * 2 / BINS;
   const REST_MS = 3000;
+  const REST_READS = 20;
   const STILL_MS = 400;
   const CALM = 0.03;
   const TOUCH = 0.12;
   const OUT = 0.5;
+  const NEAR = 0.3;
+  const NEAR_READS = 12;
+  const HIDDEN = 0.05;
   const GIVE_UP_MS = 9000;
   const TRIGGERS = [6, 7];
   const TRIGGER_FULL = 0.95;
@@ -33,7 +37,7 @@
       value: new Array(count).fill(0),
       max: new Array(count).fill(0),
       analog: new Array(count).fill(false),
-      sticks: pairs.map((p) => ({ id: p[0], ax: p[1], ay: p[2], x: 0, y: 0, edge: new Array(BINS).fill(0), last: null, low: null, moved: false })),
+      sticks: pairs.map((p) => ({ id: p[0], ax: p[1], ay: p[2], x: 0, y: 0, edge: new Array(BINS).fill(0), last: null, low: null, near: 0, moved: false })),
       axes: axes.map((v) => ({ v, lo: v, hi: v })),
       still: { at: null, since: 0 },
       run: null,
@@ -60,7 +64,10 @@
     const r = Math.hypot(stick.x, stick.y);
     const a = Math.atan2(stick.y, stick.x);
     const was = stick.last;
-    if (r > 0.0005 && (stick.low === null || r < stick.low)) stick.low = r;
+    if (r > 0.0005 && r < NEAR && !(was && was.r === r)) {
+      stick.near++;
+      stick.low = stick.low === null ? r : Math.min(stick.low, r);
+    }
     if (r >= OUT) {
       stick.moved = true;
       mark(stick, r, a);
@@ -98,6 +105,10 @@
       n++;
     }
     return n ? sum / n : 0;
+  }
+
+  function hidden(stick) {
+    return stick.near >= NEAR_READS && stick.low >= HIDDEN ? stick.low : 0;
   }
 
   function watched(s, axes) {
@@ -163,7 +174,7 @@
     run.held = run.held ? new Set(down.filter((i) => run.held.has(i))) : new Set(down);
     run.sum = run.sum ? run.sum.map((v, i) => v + axes[i]) : axes.slice();
     run.samples.push(axes);
-    if (now - run.since < REST_MS) return false;
+    if (now - run.since < REST_MS || run.samples.length < REST_READS) return false;
     finish(s, now);
     return true;
   }
@@ -220,5 +231,5 @@
     };
   }
 
-  global.ControllerModel = { BINS, REST_MS, OUT, SIDES, TRIGGERS, create, diff, read, rest, restLeft, edge, reach, left };
+  global.ControllerModel = { BINS, REST_MS, OUT, SIDES, TRIGGERS, create, diff, read, rest, restLeft, edge, reach, hidden, left };
 })(typeof window !== 'undefined' ? window : globalThis);

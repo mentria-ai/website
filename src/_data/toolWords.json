@@ -377,6 +377,20 @@
     "fr": "règle, mesurer, mesure, cm, mm, pouces, taille réelle, longueur, mètre ruban",
     "ja": "定規, ものさし, 物差し, 測る, 長さ, 実寸, センチ, ミリ, メジャー"
   },
+  "controller-test": {
+    "en": "gamepad test, gamepad tester, joystick test, stick drift, drift test, dead zone, deadzone, button test, trigger, vibration, rumble, circularity, joypad",
+    "es": "probar mando, probar control, gamepad, joystick, palanca, drift, deriva, zona muerta, botones, gatillos, vibración, circularidad",
+    "pt-BR": "testar controle, gamepad, joystick, manete, drift, analógico, zona morta, botões, gatilhos, vibração, circularidade",
+    "fr": "tester manette, gamepad, joystick, joypad, drift, dérive du stick, zone morte, boutons, gâchettes, vibration, circularité",
+    "ja": "ゲームパッド, ジョイスティック, パッド, スティック, ドリフト, デッドゾーン, ボタン, トリガー, 振動, 真円度, 動作確認"
+  },
+  "mic-test": {
+    "en": "microphone test, mic check, test my mic, record voice, hear myself, voice recorder, headset, mic not working, input level, voice call",
+    "es": "probar micrófono, micro, grabar voz, escucharme, auriculares, diadema, no funciona el micrófono, nivel de entrada, llamada",
+    "pt-BR": "testar microfone, microfone não funciona, gravar voz, ouvir minha voz, fone, headset, nível de entrada, chamada",
+    "fr": "tester micro, microphone, enregistrer sa voix, s'entendre, casque, micro ne marche pas, niveau d'entrée, appel",
+    "ja": "マイク, マイクチェック, 録音, 自分の声, ヘッドセット, イヤホン, 音が入らない, 入力レベル, 通話"
+  },
   "gallery": {
     "en": "photos, pictures, images, photo viewer, album, slideshow",
     "es": "fotos, imágenes, visor de fotos, álbum, presentación",

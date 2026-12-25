@@ -473,6 +473,36 @@
     ]
   },
   {
+    "slug": "controller-test",
+    "title": "Controller Test",
+    "summary": "Test a game controller in your browser: every button and trigger live, stick drift at rest, dead zone, circularity and vibration, with up to four controllers at once. The result comes in plain words, with a report to copy.",
+    "category": "Utility",
+    "group": "Everyday",
+    "starter": false,
+    "held": true,
+    "added": "2026-12-25",
+    "related": [
+      "mic-test",
+      "ringbreak",
+      "phosphor"
+    ]
+  },
+  {
+    "slug": "mic-test",
+    "title": "Mic Test",
+    "summary": "Check that your microphone works: see your level live, record five seconds and play them back, and compare how a call hears you. The result comes in plain words, with a report to copy. Recordings stay in the tab and aren't uploaded.",
+    "category": "Utility",
+    "group": "Everyday",
+    "starter": false,
+    "held": true,
+    "added": "2026-12-25",
+    "related": [
+      "decibel-meter",
+      "controller-test",
+      "step-counter"
+    ]
+  },
+  {
     "slug": "gallery",
     "title": "Gallery",
     "summary": "Photo gallery and image viewer that runs in your browser: open a folder or pick photos and videos, browse them by the month they were taken, zoom, play videos, run a slideshow and see camera details. A private local gallery: your files aren't uploaded.",

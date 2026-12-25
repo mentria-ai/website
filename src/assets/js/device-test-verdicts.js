@@ -9,7 +9,7 @@
   const CENTRE = ['rest_fine'];
 
   const percent = (v) => ({ percent: Math.round(v * 100) });
-  const button = (i) => ({ part: 'button', i });
+  const button = (s, i) => ({ part: s.standard ? 'button' : 'plain', i });
   const stickName = (id) => ({ part: `${id}_stick` });
   const pack = (tone, lines) => ({ tone, lines: lines.map((l) => (Array.isArray(l) ? l : [l, {}])) });
 
@@ -49,7 +49,7 @@
     };
     const rested = s.rest && !s.rest.moved;
     if (rested && s.rest.held.length) {
-      const list = s.rest.held.map(button);
+      const list = s.rest.held.map((i) => button(s, i));
       add('bad', list.length === 1 ? ['held_one', { name: list[0] }] : ['held_many', { list }]);
     }
     const off = rested ? drift(s) : null;
@@ -68,9 +68,9 @@
         const stick = s.sticks.find((k) => k.id === todo.sticks[0]);
         open.push(stick.moved ? ['open', { list: [{ part: `${stick.id}_edge` }] }] : ['silent_stick', { name: stickName(stick.id) }]);
       }
-      if (todo.buttons.length === 1) open.push(['silent_button', { name: button(todo.buttons[0]) }]);
-      else if (todo.buttons.length) open.push(['silent_buttons', { list: todo.buttons.map(button) }]);
-      if (!open.length) for (const i of todo.triggers) open.push(['trigger_low', { name: button(i), p: percent(s.max[i]) }]);
+      if (todo.buttons.length === 1) open.push(['silent_button', { name: button(s, todo.buttons[0]) }]);
+      else if (todo.buttons.length) open.push(['silent_buttons', { list: todo.buttons.map((i) => button(s, i)) }]);
+      if (!open.length) for (const i of todo.triggers) open.push(['trigger_low', { name: button(s, i), p: percent(s.max[i]) }]);
     } else {
       const list = [];
       if (todo.buttons.length) list.push({ part: 'buttons', n: todo.buttons.length });

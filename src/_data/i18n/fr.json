@@ -2915,7 +2915,7 @@
       "btn_back": "Retour",
       "how_title": "Comment marche le test",
       "how_1": "Trois cases s’allument l’une après l’autre, et une seule a le son. Un coup de chance réussit une fois sur trois : le test repose donc la question autour du son le plus aigu que vous reconnaissez.",
-      "how_2": "Chaque réponse compte. Le test monte quand vous avez raison, descend sinon, et s’arrête quand vos réponses concordent. Il faut en général 10 à 15 questions.",
+      "how_2": "Chaque réponse compte. Le test monte quand vous avez raison, descend sinon, et s’arrête quand vos réponses concordent. Il faut en général 8 à 14 questions.",
       "how_3": "Vous réglez le volume une fois avec un son ordinaire. Les sons du test jouent à un niveau fixe, plus fort que ce son, et ce niveau ne monte pas quand le son devient plus aigu.",
       "device_title": "Le haut-parleur ou le casque compte",
       "device_1": "Beaucoup de haut-parleurs de téléphone et d’ordinateur faiblissent dans les sons les plus aigus, et certains casques sans fil aussi. Un silence peut venir de l’appareil et non de vos oreilles : comparez avec le même téléphone ou le même casque.",

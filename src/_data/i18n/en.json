@@ -2915,7 +2915,7 @@
       "btn_back": "Back",
       "how_title": "How the test works",
       "how_1": "Three boxes light up one after the other, and only one has the tone. A lucky guess is right one time in three, so the test asks again around the highest pitch you pick out.",
-      "how_2": "Every answer counts. The test goes higher when you're right and lower when you're not, and it ends when your answers agree. Usually that takes 10 to 15 questions.",
+      "how_2": "Every answer counts. The test goes higher when you're right and lower when you're not, and it ends when your answers agree. Usually 8 to 14 questions.",
       "how_3": "You set the volume once with an ordinary tone. The test tones play at one fixed level, stronger than that tone, and the level never rises as the pitch goes up.",
       "device_title": "Your speaker or headphones matter",
       "device_1": "Many phone and laptop speakers fade out at the top, and so do some wireless headphones. A silent tone may be the device and not your ears, so compare results from the same phone or headphones.",

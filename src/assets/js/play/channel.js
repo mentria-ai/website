@@ -1,0 +1,262 @@
+import { RECORD_KIND, LIVE_KIND, eventShape, eventSigned, authorOf, authorHex, tagOf } from './seal.js';
+import { bytesOf } from './hash.js';
+
+export const RELAY = 'wss://relay.mentria.ai';
+export const WAITS = [1000, 2000, 4000, 8000, 15000];
+const ANSWER = 6000;
+const PROBE = 3000;
+const AHEAD = 600000;
+const BEHIND = 900000;
+const PER_SECOND = { [RECORD_KIND]: 4, [LIVE_KIND]: 12 };
+const KINDS = [RECORD_KIND, LIVE_KIND];
+const NAMES = { [RECORD_KIND]: 'r', [LIVE_KIND]: 'l' };
+
+export const pageEnv = () => ({ now: () => Date.now(), later: (ms, fn) => setTimeout(fn, ms), cancel: (t) => clearTimeout(t), random: () => Math.random() });
+
+export class Channel {
+  constructor({ url = RELAY, connect = (u) => new WebSocket(u), env = pageEnv(), time = null } = {}) {
+    Object.assign(this, { url, connect, env, time });
+    this.feeds = new Map();
+    this.subs = new Map();
+    this.waiting = new Map();
+    this.asks = new Map();
+    this.seen = new Set();
+    this.rates = new Map();
+    this.states = new Set();
+    this.state = 'connecting';
+    this.tries = 0;
+    this.serial = 0;
+    this.offset = 0;
+    this.closed = false;
+    this.ws = null;
+    this.stats = { refused: 0, held: 0 };
+  }
+
+  now() { return this.env.now() + this.offset; }
+  secs() { return Math.floor(this.now() / 1000); }
+
+  onState(fn) { this.states.add(fn); return () => this.states.delete(fn); }
+
+  setState(state) {
+    if (this.state === state) return;
+    this.state = state;
+    for (const fn of [...this.states]) fn(state);
+  }
+
+  open() {
+    if (this.closed || this.ws) return;
+    this.env.cancel(this.retry);
+    let ws;
+    try { ws = this.connect(this.url); } catch (_) { this.lost(null); return; }
+    this.ws = ws;
+    ws.addEventListener('open', () => {
+      if (this.ws !== ws) return;
+      this.tries = 0;
+      this.subs.clear();
+      this.askTime();
+      this.setState('on');
+      this.subscribe();
+      for (const ask of this.asks.values()) this.send(['REQ', ask.sub, ...ask.filters]);
+    });
+    ws.addEventListener('message', (e) => { if (this.ws === ws) this.message(e.data); });
+    ws.addEventListener('close', () => this.lost(ws));
+    ws.addEventListener('error', () => { try { ws.close(); } catch (_) { this.lost(ws); } });
+    this.env.cancel(this.giveUp);
+    this.giveUp = this.env.later(12000, () => { if (this.ws === ws && ws.readyState === 0) this.drop(ws); });
+  }
+
+  askTime() {
+    if (!this.time) return;
+    const at = this.env.now();
+    Promise.resolve().then(() => this.time()).then((now) => {
+      const back = this.env.now();
+      if (Number.isFinite(now) && back - at < 5000) this.offset = Math.round(now - (at + back) / 2);
+    }, () => {});
+  }
+
+  drop(ws = this.ws) {
+    if (!ws) return;
+    try { ws.close(); } catch (_) { return this.lost(ws); }
+    return this.lost(ws);
+  }
+
+  lost(ws) {
+    if (ws !== this.ws && ws !== null) return;
+    this.ws = null;
+    this.subs.clear();
+    for (const [id, w] of [...this.waiting]) this.answer(id, { ok: false, reason: 'offline' });
+    this.setState('lost');
+    if (this.closed) return;
+    const base = WAITS[Math.min(this.tries++, WAITS.length - 1)];
+    this.env.cancel(this.retry);
+    this.retry = this.env.later(base * (0.8 + this.env.random() * 0.4), () => this.open());
+  }
+
+  wake() {
+    if (this.closed) return;
+    if (!this.ws) { this.tries = 0; this.open(); return; }
+    if (this.ws.readyState === 1) this.probe();
+  }
+
+  probe() {
+    const ws = this.ws;
+    if (!ws || ws.readyState !== 1 || this.probing) return;
+    this.probing = true;
+    const sub = `p${++this.serial}`;
+    const filters = this.filters(RECORD_KIND);
+    const timer = this.env.later(PROBE, () => { this.probing = false; this.subs.delete(sub); if (this.ws === ws) this.drop(ws); });
+    this.subs.set(sub, { kind: RECORD_KIND, stored: true, done: () => { this.env.cancel(timer); this.probing = false; this.subs.delete(sub); this.send(['CLOSE', sub]); } });
+    this.send(['REQ', sub, ...(filters.length ? filters : [{ kinds: [RECORD_KIND], authors: ['0'.repeat(64)], limit: 1 }])]);
+  }
+
+  send(msg) {
+    if (!this.ws || this.ws.readyState !== 1) return false;
+    try { this.ws.send(JSON.stringify(msg)); return true; } catch (_) { return false; }
+  }
+
+  follow(id, feed) {
+    this.feeds.set(id, { ...feed, authors: new Set(feed.authors), caught: false });
+    this.later();
+    this.open();
+  }
+
+  unfollow(id) { if (this.feeds.delete(id)) this.later(); }
+
+  later() {
+    if (this.pending) return;
+    this.pending = true;
+    this.env.later(0, () => { this.pending = false; if (!this.closed) this.subscribe(); });
+  }
+
+  filters(kind) {
+    const topics = new Set();
+    const authors = new Set();
+    for (const f of this.feeds.values()) if (f.kind === kind) { topics.add(f.topic); for (const a of f.authors) authors.add(authorHex(a)); }
+    if (!topics.size || !authors.size) return [];
+    const out = { kinds: [kind], '#x': [...topics].sort(), authors: [...authors].sort() };
+    if (kind === LIVE_KIND) out.limit = 20;
+    return [out];
+  }
+
+  subscribe() {
+    if (this.state !== 'on') return;
+    for (const kind of KINDS) {
+      const filters = this.filters(kind);
+      const wire = JSON.stringify(filters);
+      const old = [...this.subs].find(([, s]) => s.kind === kind && s.standing);
+      if (old && old[1].wire === wire) continue;
+      if (filters.length) {
+        const sub = `${NAMES[kind]}${++this.serial}`;
+        const feeds = [...this.feeds].filter(([, f]) => f.kind === kind);
+        for (const [, f] of feeds) f.caught = false;
+        this.subs.set(sub, { kind, wire, standing: true, stored: true, done: () => { for (const [id, f] of feeds) if (this.feeds.get(id) === f && !f.caught) { f.caught = true; if (f.onCaught) f.onCaught(); } } });
+        this.send(['REQ', sub, ...filters]);
+      }
+      if (old) { this.subs.delete(old[0]); this.send(['CLOSE', old[0]]); }
+    }
+  }
+
+  ask(filters, wait = 8000) {
+    return new Promise((resolve) => {
+      const sub = `a${++this.serial}`;
+      const events = [];
+      const finish = (v) => { if (!this.asks.delete(sub)) return; this.env.cancel(timer); this.send(['CLOSE', sub]); resolve(v); };
+      const timer = this.env.later(wait, () => finish(null));
+      this.asks.set(sub, { sub, filters, take: (ev) => { if (events.length < 200) events.push(ev); }, end: () => finish(events) });
+      if (!this.send(['REQ', sub, ...filters])) this.open();
+    });
+  }
+
+  message(data) {
+    let m;
+    if (typeof data !== 'string' || data.length > 70000) return;
+    try { m = JSON.parse(data); } catch (_) { return; }
+    if (!Array.isArray(m)) return;
+    if (m[0] === 'OK') { this.answered(m); return; }
+    if (m[0] === 'EVENT') {
+      const ask = this.asks.get(m[1]);
+      if (ask) { if (this.good(m[2])) ask.take(m[2]); return; }
+      const sub = this.subs.get(m[1]);
+      if (sub) this.event(m[2], sub);
+      return;
+    }
+    if (m[0] === 'EOSE') {
+      const ask = this.asks.get(m[1]);
+      if (ask) { ask.end(); return; }
+      const sub = this.subs.get(m[1]);
+      if (sub) { sub.stored = false; if (sub.done) { const done = sub.done; sub.done = null; done(); } }
+      return;
+    }
+    if (m[0] === 'CLOSED' && this.subs.has(m[1])) { this.subs.delete(m[1]); this.env.later(WAITS[2], () => this.subscribe()); }
+  }
+
+  good(ev) { return eventShape(ev) && eventSigned(ev); }
+
+  event(ev, sub) {
+    if (!ev || typeof ev !== 'object' || ev.kind !== sub.kind || !eventShape(ev)) { this.stats.refused++; return; }
+    const s = authorOf(ev);
+    const topic = tagOf(ev, 'x');
+    const feeds = [...this.feeds.values()].filter((f) => f.kind === ev.kind && f.topic === topic && f.authors.has(s));
+    if (!feeds.length) { this.stats.refused++; return; }
+    if (this.seen.has(ev.id)) return;
+    if (!sub.stored && !this.allowed(ev, s, sub)) return;
+    if (!eventSigned(ev)) { this.stats.refused++; return; }
+    this.seen.add(ev.id);
+    if (this.seen.size > 4000) this.seen = new Set([...this.seen].slice(-2000));
+    for (const f of feeds) f.onEvent(ev, s, { stored: sub.stored && ev.kind === LIVE_KIND });
+  }
+
+  allowed(ev, s, sub) {
+    const id = `${ev.kind}|${s}`;
+    const now = this.env.now();
+    const most = PER_SECOND[ev.kind];
+    const r = this.rates.get(id) || { at: now, left: most, next: null };
+    this.rates.set(id, r);
+    r.left = Math.min(most, r.left + (now - r.at) * most / 1000);
+    r.at = now;
+    if (r.left >= 1 && !r.next) { r.left--; return true; }
+    this.stats.held++;
+    if (ev.kind !== RECORD_KIND) return false;
+    if (!r.next) this.env.later(1000 / most, () => { const last = r.next; r.next = null; r.left = Math.max(r.left, 1); if (last && !this.closed) this.event(last, { ...sub, stored: false }); });
+    if (!r.next || ev.created_at >= r.next.created_at) r.next = ev;
+    return false;
+  }
+
+  publish(ev) {
+    if (!this.ws || this.ws.readyState !== 1) return Promise.resolve({ ok: false, reason: 'offline' });
+    const ws = this.ws;
+    return new Promise((resolve) => {
+      const timer = this.env.later(ANSWER, () => { this.answer(ev.id, { ok: false, reason: 'offline' }); if (this.ws === ws) this.probe(); });
+      this.waiting.set(ev.id, { resolve, timer });
+      if (!this.send(['EVENT', ev])) this.answer(ev.id, { ok: false, reason: 'offline' });
+    });
+  }
+
+  answered(m) {
+    const why = String(m[3] || '');
+    if (m[2] !== true && this.waiting.has(m[1])) this.offset += /too early|ephemeral event expired/.test(why) ? AHEAD : /too late/.test(why) ? -BEHIND : 0;
+    if (m[2] === true || /^duplicate/.test(why)) this.answer(m[1], { ok: true });
+    else this.answer(m[1], { ok: false, reason: /have newer event/.test(why) ? 'newer' : /too late|too early|ephemeral event expired/.test(why) ? 'clock' : 'refused', message: why.slice(0, 200) });
+  }
+
+  answer(id, result) {
+    const w = this.waiting.get(id);
+    if (!w) return;
+    this.waiting.delete(id);
+    this.env.cancel(w.timer);
+    w.resolve(result);
+  }
+
+  close() {
+    this.closed = true;
+    this.env.cancel(this.retry);
+    this.env.cancel(this.giveUp);
+    this.feeds.clear();
+    for (const ask of [...this.asks.values()]) ask.end();
+    const ws = this.ws;
+    this.lost(ws);
+    try { if (ws) ws.close(); } catch (_) { this.ws = null; }
+  }
+}
+
+export const isAuthor = (s) => !!bytesOf(s, 32);

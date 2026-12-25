@@ -27,7 +27,7 @@ const cleanSeat = (x) => {
 export const cleanStart = (raw) => {
   if (!plainObject(raw) || !isId(raw.id) || typeof raw.g !== 'string' || raw.g.length > 40 || !GAME.test(raw.g)) return null;
   if (!isInt(raw.v, 1, 9999) || !isInt(raw.m, 1, 4096) || !plainObject(raw.o) || !Array.isArray(raw.s) || raw.s.length < 2 || raw.s.length > MAX_SEATS) return null;
-  if (!isInt(raw.f, -1, raw.s.length - 1) || !isInt(raw.by, 0, raw.s.length - 1)) return null;
+  if (!isInt(raw.f, -1, raw.s.length - 1) || !isInt(raw.by, 0, raw.s.length - 1) || !isInt(raw.w, 0, 600)) return null;
   const s = raw.s.map(cleanSeat);
   if (s.some((x) => !x) || s[raw.by].g < 0) return null;
   const people = s.filter((x) => x.g >= 0);
@@ -38,14 +38,14 @@ export const cleanStart = (raw) => {
     if (wire.length > 1024) return null;
     o = JSON.parse(wire);
   } catch (_) { return null; }
-  return { id: raw.id, g: raw.g, v: raw.v, m: raw.m, o, f: raw.f, by: raw.by, s };
+  return { id: raw.id, g: raw.g, v: raw.v, m: raw.m, w: raw.w, o, f: raw.f, by: raw.by, s };
 };
 
-export const termsOf = (t) => b64u(sha256(`mentria-play-terms-v1|${canonical([t.id, t.g, t.v, t.m, t.o, t.f, t.by, t.s, t.e, t.c, t.n])}`));
+export const termsOf = (t) => b64u(sha256(`mentria-play-terms-v1|${canonical([t.id, t.g, t.v, t.m, t.w, t.o, t.f, t.by, t.s, t.e, t.c, t.n])}`));
 
 const startTerms = (start) => {
   const h = start.s[start.by];
-  return termsOf({ id: start.id, g: start.g, v: start.v, m: start.m, o: start.o, f: start.f, by: start.by, s: h.s, e: h.e, c: h.c, n: h.n });
+  return termsOf({ id: start.id, g: start.g, v: start.v, m: start.m, w: start.w, o: start.o, f: start.f, by: start.by, s: h.s, e: h.e, c: h.c, n: h.n });
 };
 
 const set = (list, i, v) => { const out = list.slice(); out[i] = v; return out; };
@@ -314,8 +314,21 @@ export class Ledger {
         out.state = this.rules.skip(w.state);
       }
     }
-    if (!this.opened.has(seat.c)) this.opened.set(seat.c, new Opened(seat.c, chainLength(this.start.m)));
+    this.keysIn([entry]);
     return this.grow(w, entry, s, out);
+  }
+
+  keysIn(entries) {
+    const out = this.start.s.map((x, seat) => ({ seat, s: x.s, c: x.c, g: x.g }));
+    for (const e of Array.isArray(entries) ? entries : []) {
+      if (!plainObject(e) || e.k !== 'seat' || !isInt(e.z, 0, this.start.s.length - 1)) continue;
+      const q = cleanSeat(e.q);
+      if (!q || q.g < 0) continue;
+      if (!this.opened.has(q.c)) this.opened.set(q.c, new Opened(q.c, chainLength(this.start.m)));
+      out.push({ seat: e.z, s: q.s, c: q.c, g: q.g });
+      if (out.length > 60) break;
+    }
+    return out;
   }
 
   addValue(c, roll, value) {
@@ -381,8 +394,9 @@ export class Ledger {
     return out;
   }
 
-  signedAfter(log, k) {
-    const out = new Set(this.signs(log).filter((x) => x.n > k).map((x) => x.g));
+  signedAfter(log, k, others = []) {
+    const out = new Set();
+    for (const known of [log].concat(others)) if (known === log || (known.length > k + 1 && log.length > k + 1 && known[k + 1].h === log[k + 1].h)) for (const x of this.signs(known)) if (x.n > k) out.add(x.g);
     if (k === 0 && this.openedBy(log)) out.add(this.start.s[this.start.by].g);
     return out;
   }
@@ -421,13 +435,13 @@ export class Ledger {
     } catch (_) { return null; }
   }
 
-  compare(mine, theirs) {
+  compare(mine, theirs, others) {
     let k = 0;
     while (k + 1 < mine.length && k + 1 < theirs.length && mine[k + 1].h === theirs[k + 1].h) k++;
     if (k === theirs.length - 1) return { k, take: false, why: k === mine.length - 1 ? 'same' : 'behind' };
     if (k === mine.length - 1) return { k, take: true, why: 'longer' };
-    const a = this.signedAfter(mine, k);
-    const b = this.signedAfter(theirs, k);
+    const a = this.signedAfter(mine, k, others);
+    const b = this.signedAfter(theirs, k, others);
     const at = this.settle(mine[k]);
     const w = this.line(at)[0];
     const g = w === undefined ? null : at.seats[w].g;

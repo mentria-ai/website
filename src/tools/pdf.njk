@@ -225,7 +225,7 @@ const st = {
   core: null, view: null, doc: null, bytes: null, name: '', size: 0, locked: false,
   viewer: null, bus: null, link: null, find: null, words: null,
   mode: 'read', tool: null, dirty: false, unsaved: false, changed: false, edits: 0, mark: '', hl: HL_COLORS[0], pen: PEN_COLORS[0],
-  sources: [], pages: [], sel: new Set(), pagesDirty: false, nextId: 1, pageCount: 0, gen: 0
+  sources: [], pages: [], sel: new Set(), pagesDirty: false, nextId: 1, pageCount: 0, gen: 0, shown: null
 };
 
 let libP = null;
@@ -311,9 +311,13 @@ function freeDocs() {
   }
 }
 const stillReading = new WeakSet();
+const endings = new Map();
 async function letGo(doc) {
   const pages = stillReading.has(doc) ? doc.numPages : 1;
   try { await Promise.allSettled([doc.getMetadata(), doc.getOptionalContentConfig({ intent: 'display' }), ...Array.from({ length: pages }, (_, i) => doc.getPage(i + 1))]); } catch (_) {}
+  await new Promise((r) => setTimeout(r, 0));
+  if (endings.has(doc)) endings.get(doc)();
+  endings.delete(doc);
   doc.loadingTask.destroy().catch(() => {});
 }
 
@@ -500,7 +504,11 @@ function rememberPage(n) {
 
 function mountViewer(page) {
   const { core, view } = st;
-  if (st.viewer) { try { st.viewer.setDocument(null); st.link.setDocument(null); } catch (_) {} }
+  if (st.viewer) {
+    const old = { viewer: st.viewer, link: st.link };
+    const end = () => { try { old.viewer.setDocument(null); old.link.setDocument(null); } catch (_) {} };
+    if (stillReading.has(st.shown)) endings.set(st.shown, end); else end();
+  }
   const { box, inner } = freshScroll();
   const bus = new view.EventBus();
   const link = new view.PDFLinkService({ eventBus: bus });
@@ -528,22 +536,23 @@ function mountViewer(page) {
   st.bus = bus;
   st.link = link;
   st.find = find;
-  bus.on('pagesinit', () => {
+  const on = (name, run) => bus.on(name, (e) => { if (st.bus === bus) run(e); });
+  on('pagesinit', () => {
     st.pending = page || remembered() || 1;
     if (!$('pdf-view').hidden) settleView();
     showPage(viewer.currentPageNumber);
     applyMode();
   });
-  bus.on('pagechanging', (e) => { showPage(e.pageNumber); rememberPage(e.pageNumber); });
-  bus.on('scalechanging', (e) => { $('pdf-zoom').textContent = Math.round(e.scale * 100) + '%'; });
+  on('pagechanging', (e) => { showPage(e.pageNumber); rememberPage(e.pageNumber); });
+  on('scalechanging', (e) => { $('pdf-zoom').textContent = Math.round(e.scale * 100) + '%'; });
   const counted = (mc) => {
     const q = $('pdf-find').value.trim();
     $('pdf-find-count').textContent = !q ? '' : (mc && mc.total ? fill(C.find_count, { c: mc.current, t: mc.total }) : C.find_none);
   };
-  bus.on('updatefindmatchescount', (e) => counted(e.matchesCount));
-  bus.on('updatefindcontrolstate', (e) => counted(e.matchesCount));
+  on('updatefindmatchescount', (e) => counted(e.matchesCount));
+  on('updatefindcontrolstate', (e) => counted(e.matchesCount));
   for (const id of ['pdf-undo', 'pdf-redo', 'pdf-del']) $(id).disabled = true;
-  bus.on('editingstateschanged', (e) => {
+  on('editingstateschanged', (e) => {
     noticeSoon();
     const d = e.details || {};
     $('pdf-undo').disabled = !d.hasSomethingToUndo;
@@ -551,6 +560,7 @@ function mountViewer(page) {
     $('pdf-del').disabled = !d.hasSelectedEditor;
   });
   const { doc } = st;
+  st.shown = doc;
   stillReading.add(doc);
   bus.on('pagesloaded', () => stillReading.delete(doc));
   viewer.setDocument(doc);

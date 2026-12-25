@@ -7,7 +7,9 @@
   const REST_READS = 20;
   const STILL_MS = 400;
   const CALM = 0.03;
-  const TOUCH = 0.12;
+  const TOUCH = 0.15;
+  const EARLY = 12;
+  const STRAY = 2;
   const OUT = 0.5;
   const AWAY = 0.3;
   const SHIFT = 0.05;
@@ -131,7 +133,7 @@
     const run = s.run;
     const n = run.samples.length;
     const mean = run.sum.map((v) => v / n);
-    const spread = (pick) => run.samples.reduce((most, axes) => Math.max(most, pick(axes)), 0);
+    const spread = (pick) => run.samples.map(pick).sort((a, b) => b - a)[STRAY];
     s.rest = {
       at: now,
       moved: false,
@@ -157,7 +159,8 @@
   function measure(s, axes, touched, now) {
     const run = s.run;
     const n = run.samples.length;
-    const moved = n > 0 && axes.some((v, i) => Math.abs(v - run.sum[i] / n) > TOUCH);
+    const most = n < EARLY ? TOUCH * 2 : TOUCH;
+    const moved = n > 0 && axes.some((v, i) => Math.abs(v - run.sum[i] / n) > most);
     if (touched || moved) {
       if (run.auto) {
         s.run = null;

@@ -3,6 +3,7 @@
 
   const DRIFT = { some: 4, high: 10 };
   const REACH = 90;
+  const SHAKE = 5;
   const SILENT_MAX = 3;
   const MIC = { low: -45, clip: 0.01, gap: 15, speech: 1, hintAfter: 2, silentAfter: 8, waitFor: 8 };
   const SIDES = ['up', 'right', 'down', 'left'];
@@ -23,6 +24,14 @@
     const tone = high ? 'bad' : 'look';
     if (s.standard && off.length === 2) return { tone, line: [high ? 'drift_both_high' : 'drift_both_mid', { a: parts[0].p, b: parts[1].p }] };
     return { tone, line: [high ? 'drift_high' : 'drift_mid', { name: off[0].name, p: off[0].p }] };
+  }
+
+  function tremble(s) {
+    const parts = s.standard
+      ? s.rest.sticks.map((k) => ({ name: stickName(k.id), p: percent(k.shake) }))
+      : s.rest.axes.filter((a) => a.stick).map((a) => ({ name: { part: 'axis', i: a.i }, p: percent(a.shake) }));
+    const worst = parts.sort((a, b) => b.p.percent - a.p.percent)[0];
+    return worst && worst.p.percent >= SHAKE ? ['shake', worst] : null;
   }
 
   function short(s) {
@@ -54,12 +63,14 @@
     }
     const off = rested ? drift(s) : null;
     if (off) add(off.tone, off.line);
+    const shaky = rested ? tremble(s) : null;
+    if (shaky) add('look', shaky);
     const stop = short(s);
     if (stop) add('look', ['reach_low', stop]);
 
     const again = [];
     if (s.rest && s.rest.moved) again.push('rest_moving');
-    const fine = rested && !off && !todo.axes.length && s.axes.length ? CENTRE : [];
+    const fine = rested && !off && !shaky && !todo.axes.length && s.axes.length ? CENTRE : [];
     const rest = todo.rest && !(s.rest && s.rest.moved);
     const almost = !rest && !again.length && todo.buttons.length <= SILENT_MAX && todo.sticks.length <= 1;
     const open = [];

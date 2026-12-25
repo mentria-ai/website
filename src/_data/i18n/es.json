@@ -3046,6 +3046,7 @@
         "drift_high": "{name} queda un {p} fuera del centro en reposo. En muchos juegos eso puede mover cosas solo.",
         "drift_both_mid": "Los dos sticks quedan fuera del centro en reposo: el izquierdo un {a} y el derecho un {b}. La mayoría de los juegos lo disimula.",
         "drift_both_high": "Los dos sticks quedan fuera del centro en reposo: el izquierdo un {a} y el derecho un {b}. En muchos juegos eso puede mover cosas solo.",
+        "shake": "{name} tiembla un {p} en reposo.",
         "held_one": "Hay un botón pulsado sin que nadie lo toque: {name}.",
         "held_many": "Hay botones pulsados sin que nadie los toque: {list}.",
         "reach_low": "{name} solo llega al {p} {side}. Gíralo otra vez por el borde, empujando hacia fuera, para confirmarlo.",

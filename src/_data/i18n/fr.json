@@ -3046,6 +3046,7 @@
         "drift_high": "{name} reste à {p} du centre au repos. Dans beaucoup de jeux, cela peut faire bouger des choses tout seul.",
         "drift_both_mid": "Les deux sticks restent à côté du centre au repos : {a} à gauche, {b} à droite. La plupart des jeux masquent cet écart.",
         "drift_both_high": "Les deux sticks restent à côté du centre au repos : {a} à gauche, {b} à droite. Dans beaucoup de jeux, cela peut faire bouger des choses tout seul.",
+        "shake": "{name} tremble de {p} au repos.",
         "held_one": "Un bouton reste enfoncé alors que personne n’y touche : {name}.",
         "held_many": "Des boutons restent enfoncés alors que personne n’y touche : {list}.",
         "reach_low": "{name} n’atteint que {p} {side}. Refaites un tour le long du bord, en poussant vers l’extérieur, pour vérifier.",

@@ -18,7 +18,7 @@
     back: (d, i) => ({ dur: clamp(230 + d * 0.35, 260, 480), delay: i * 10, curve: 'heavy', top: 1000 + i }),
     draw: (d, i) => ({ dur: 300, delay: i * 75, lift: 1, top: 1000 + i }),
     auto: (d) => ({ dur: clamp(230 + d * 0.3, 260, 430), delay: 0, lift: 1, top: 1500 }),
-    quick: (d) => ({ dur: clamp(210 + d * 0.22, 230, 350), delay: 0, lift: 0.8 }),
+    quick: (d) => ({ dur: clamp(210 + d * 0.22, 230, 350), delay: 0 }),
     undo: (d, i) => ({ dur: clamp(180 + d * 0.22, 210, 340), delay: 0, lift: 0.6, top: 1000 + i }),
     row: (d, i) => ({ dur: 340, delay: i * 45, lift: 1, top: 2000 - i })
   };
@@ -312,17 +312,11 @@
 
     show(c, up) { c.el.dataset.up = up ? 1 : 0; }
 
-    turn(c, up, delay, dur, flat) {
+    turn(c, up, delay, dur) {
       const trip = ++c.flip;
       const go = () => {
         if (c.flip !== trip) return;
         const { el, inn } = c;
-        if (flat) {
-          el.classList.remove('is-turn');
-          c.spin = play(inn, [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0.02)' }, { transform: 'scaleX(1)' }], { dur, curve: 'even', owner: this });
-          Fx.after(dur / 2, () => { if (c.flip === trip) this.show(c, up); }, this);
-          return;
-        }
         this.show(c, up);
         el.classList.add('is-turn');
         const p = `perspective(${this.w * 7}px)`;
@@ -348,16 +342,24 @@
       el.style.opacity = '';
       el.style.transform = put(goal);
       this.squeeze(c, goal);
-      if (far(from, goal) > 0.4) c.fly = play(el, [{ transform: put(from) }, { transform: put(goal) }], { dur, delay, curve, owner: this });
+      const thin = flat && turns;
+      if (thin) {
+        const mid = { x: (from.x + goal.x) / 2, y: (from.y + goal.y) / 2 };
+        const flipped = ++c.flip;
+        Fx.cancel(c.spin);
+        el.classList.remove('is-turn');
+        c.fly = play(el, [{ transform: `${put(from)} scaleX(1)` }, { transform: `${put(mid)} scaleX(0.02)`, offset: 0.5 }, { transform: `${put(goal)} scaleX(1)` }], { dur, delay, owner: this });
+        Fx.after(delay + dur * 0.306, () => { if (c.flip === flipped) this.show(c, goal.up); }, this);
+      } else if (far(from, goal) > 0.4) c.fly = play(el, [{ transform: put(from) }, { transform: put(goal) }], { dur, delay, curve, owner: this });
       if (held) {
         inn.style.transform = '';
         play(inn, [{ transform: HELD }, { transform: 'none' }], { dur, delay, curve: 'even', owner: this });
         play(el, [{ opacity: 1 }, { opacity: 0 }], { dur, delay, curve: 'even', owner: this, pseudo: '::after' });
-      } else if (lift) {
+      } else if (lift && !thin) {
         play(el, [{ opacity: 0 }, { opacity: lift, offset: 0.25 }, { opacity: lift, offset: 0.6 }, { opacity: 0 }], { dur, delay, curve: 'linear', owner: this, pseudo: '::after' });
         if (!turns) play(inn, [{ transform: 'none' }, { transform: `scale(${1 + 0.045 * lift})`, offset: 0.4 }, { transform: 'none' }], { dur, delay, curve: 'even', owner: this });
       }
-      if (turns) this.turn(c, goal.up, flipAt, flipDur || flip, flat);
+      if (turns && !flat) this.turn(c, goal.up, flipAt, flipDur || flip);
       el.style.zIndex = top || goal.z;
       if (top) Fx.after(delay + dur, () => { if (c.trip === trip) el.style.zIndex = goal.z; }, this);
       return delay + dur;
@@ -394,6 +396,7 @@
           Fx.after(320, () => { if (c.trip === trip) c.el.style.opacity = ''; }, this);
           continue;
         }
+        if (c.at.pile === 'stock' && goal.pile === 'stock' && (this.g.kind !== 'spider' || goal.z % 10)) { this.place(c, goal); continue; }
         const d = far(this.where(c), goal);
         let o;
         if (packs && packs.show.has(c.id)) o = { dur: 320, lift: 0.8, top: 1000 + packs.show.get(c.id) };

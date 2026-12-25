@@ -37,6 +37,7 @@
   const jobs = new Set();
   let rate = 1;
   let frame = 0;
+  let timer = 0;
   let last = 0;
 
   function play(el, frames, { delay = 0, dur = 200, curve = 'carry', pseudo, owner } = {}) {
@@ -56,10 +57,17 @@
     a.cancel();
   }
 
-  function wake() {
-    if (frame || !rate) return;
-    last = performance.now();
-    frame = requestAnimationFrame(tick);
+  const since = () => (performance.now() - last) * rate;
+
+  function schedule() {
+    clearTimeout(timer);
+    timer = 0;
+    const drawing = rate && [...jobs].some((j) => j.draw);
+    if (!drawing) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      if (rate && jobs.size) timer = setTimeout(tick, Math.max(0, (Math.min(...[...jobs].map((j) => j.ms - j.t)) - since()) / rate));
+    } else if (!frame) frame = requestAnimationFrame(tick);
   }
 
   function run(ms) {
@@ -67,7 +75,7 @@
     for (const j of [...jobs]) {
       if (!jobs.has(j)) continue;
       j.t += ms;
-      if (j.draw) { j.draw(Math.min(j.t, j.ms), ms); owners.add(j.owner); }
+      if (j.draw) { j.draw(clamp(j.t, 0, j.ms), ms); owners.add(j.owner); }
       if (j.t < j.ms) continue;
       jobs.delete(j);
       if (j.done) j.done();
@@ -76,14 +84,20 @@
     owners.forEach((o) => { if (o && o.paint) o.paint(); });
   }
 
-  function tick(now) {
+  function tick() {
     frame = 0;
-    run(clamp(now - last, 0, 64) * rate);
-    last = now;
-    if (jobs.size && rate) frame = requestAnimationFrame(tick);
+    timer = 0;
+    const ms = since();
+    last = performance.now();
+    run(ms);
+    schedule();
   }
 
-  function add(job) { jobs.add({ t: 0, ...job }); wake(); }
+  function add(job) {
+    if (!jobs.size) last = performance.now();
+    jobs.add({ t: -since(), ...job });
+    schedule();
+  }
   const after = (ms, done, owner) => add({ ms, done, owner });
   const draw = (ms, fn, owner, done) => add({ ms, draw: fn, owner, done });
   const wait = (ms, owner) => new Promise((done) => { after(ms, done, owner); });
@@ -92,14 +106,18 @@
     for (const j of [...jobs]) if (j.owner === owner) jobs.delete(j);
     for (const a of [...live]) if (a.owner === owner) cancel(a);
     if (owner && owner.paint) owner.paint();
+    schedule();
   }
 
   const busy = () => jobs.size + live.size;
 
   function pace(to) {
+    const ms = since();
+    jobs.forEach((j) => { j.t += ms; });
+    last = performance.now();
     rate = to;
     for (const a of live) a.updatePlaybackRate(to);
-    if (jobs.size) wake();
+    schedule();
   }
 
   function step(ms) {

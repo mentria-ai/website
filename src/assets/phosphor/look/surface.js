@@ -3,7 +3,30 @@ import { TONE, COMMON, SHADOW, PROBE, LIT } from './glsl.js';
 
 export const KIND = { floor: 0, wall: 1, block: 2, paint: 3, tread: 4, sheet: 5, steel: 6, mark: 7, gun: 8 };
 
-const VERT = `
+export const RIBBON = `
+uniform vec2 uView;
+vec4 ribbon(vec3 p, vec3 side, vec3 n, float h, float least, out float cover) {
+  mat4 m = projectionMatrix * viewMatrix;
+  vec4 c = m * vec4(p, 1.0), e = m * vec4(p + side * h, 1.0);
+  cover = 1.0;
+  if (c.w < 0.4 || e.w < 0.2) return e;
+  vec2 hv = uView * 0.5;
+  vec4 t = m * vec4(cross(n, side), 0.0), s = m * vec4(side, 0.0);
+  vec2 along = (t.xy * c.w - c.xy * t.w) * hv, off = (s.xy * c.w - c.xy * s.w) / (c.w * c.w) * hv * h;
+  float len = length(along);
+  if (len < 1e-5) return e;
+  vec2 q = vec2(-along.y, along.x) / len;
+  if (q.y < 0.0) q = -q;
+  float d = dot(off, q), half0 = abs(d), dir = d < 0.0 ? -1.0 : 1.0, extra = least - half0 * 2.0;
+  if (extra <= 0.0) return e;
+  cover = half0 * 2.0 / least;
+  float up = step(0.5, n.y) * min(1.0, q.y * 4.0);
+  vec2 at = c.xy / c.w + (off + q * dir * extra * (0.5 + 0.5 * dir * up)) / hv;
+  return vec4(at * c.w, e.z / e.w * c.w, c.w);
+}
+`;
+
+const VERT = RIBBON + `
 attribute vec3 aT;
 attribute vec2 aL;
 attribute vec4 aC;
@@ -50,6 +73,15 @@ void main() {
   vec4 cp = uGunProj * viewMatrix * w;
   cp.z = (cp.z / cp.w * uGunDepth - (1.0 - uGunDepth)) * cp.w;
   gl_Position = cp;
+#elif KIND == 7
+  gl_Position = projectionMatrix * viewMatrix * w;
+  if (aF.w > 0.0) { float k; gl_Position = ribbon(w.xyz - aF.xyz * aF.w, aF.xyz, n, aF.w, 1.4, k); vC.a *= k; }
+#elif KIND == 6
+  if (aL.y > 0.0) {
+    float want = distance(w.xyz, cameraPosition) * 1.4 / (projectionMatrix[1][1] * uView.y);
+    if (want > aL.y) { w.xyz += normalize(vN) * (want - aL.y); vL.x = aL.y / want; }
+  }
+  gl_Position = projectionMatrix * viewMatrix * w;
 #else
   gl_Position = projectionMatrix * viewMatrix * w;
 #endif
@@ -295,6 +327,9 @@ void main() {
   alb = vC.rgb * (0.82 + 0.36 * nw.r);
   rough = clamp(vF.x + 0.18 * (nw.g - 0.5), 0.12, 0.95);
   metal = vF.y;
+#ifdef AIR
+  alpha = vL.x;
+#endif
 #elif KIND == 7
   vec4 mk = texture2D(tMark, vU);
   vec4 nw = texture2D(tNoise, vP.xz * 0.7 + vP.y * 0.53);
@@ -439,10 +474,9 @@ export function glowMaterial(shared, color, level) {
   return new THREE.ShaderMaterial({
     name: 'real-glow', defines: direct ? { DIRECT: '' } : {},
     uniforms: Object.assign({}, shared.uniforms, { uColor: { value: color.clone() }, uLevel: { value: level } }),
-    vertexShader: `
+    vertexShader: RIBBON + `
 attribute vec3 aGlow;
 attribute vec4 aOff;
-uniform float uPix;
 varying vec3 vP;
 varying vec3 vG;
 varying vec3 vN;
@@ -455,19 +489,21 @@ void main() {
 #endif
   vec4 w = modelMatrix * p;
   vG = aGlow;
+  vec3 on = normalize(mat3(modelMatrix) * n);
+  gl_Position = projectionMatrix * viewMatrix * w;
   if (aOff.w > 0.0) {
-    float want = max(aOff.w, length(w.xyz - cameraPosition) * uPix);
+    float k;
     vec3 od = mat3(modelMatrix) * aOff.xyz;
-    w.xyz += od / max(length(od), 1e-5) * want;
 #ifdef DIRECT
-    vG *= max(aOff.w / want, 0.7);
+    gl_Position = ribbon(w.xyz, normalize(od), on, aOff.w, 1.9, k);
+    vG *= max(k, 0.7);
 #else
-    vG *= max(aOff.w / want, 0.45);
+    gl_Position = ribbon(w.xyz, normalize(od), on, aOff.w, 1.6, k);
+    vG *= max(k, 0.5);
 #endif
   }
   vP = w.xyz;
-  vN = mat3(modelMatrix) * n;
-  gl_Position = projectionMatrix * viewMatrix * w;
+  vN = on;
 }`,
     fragmentShader: COMMON + (direct ? TONE : '') + `
 uniform vec3 uColor;

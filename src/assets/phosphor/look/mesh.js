@@ -62,12 +62,12 @@ export function addTube(b, from, to, r0, r1, seg, color, opts) {
   let u = [w[1] * h[2] - w[2] * h[1], w[2] * h[0] - w[0] * h[2], w[0] * h[1] - w[1] * h[0]];
   const ul = Math.hypot(...u); u = u.map((v) => v / ul);
   const v = [w[1] * u[2] - w[2] * u[1], w[2] * u[0] - w[0] * u[2], w[0] * u[1] - w[1] * u[0]];
-  const ring = [];
+  const ring = [], thin = [1, r0 < 0.12 && r1 < 0.12 ? Math.max(r0, r1) : 0];
   for (let i = 0; i <= seg; i++) {
     const a = i / seg * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
     const n = [u[0] * ca + v[0] * sa, u[1] * ca + v[1] * sa, u[2] * ca + v[2] * sa];
-    const A = b.vert([from[0] + n[0] * r0, from[1] + n[1] * r0, from[2] + n[2] * r0], n, w, [i / seg * r0 * 6.283, 0], NOL, color, o.f || NOF);
-    const B = b.vert([to[0] + n[0] * r1, to[1] + n[1] * r1, to[2] + n[2] * r1], n, w, [i / seg * r0 * 6.283, L], NOL, color, o.f || NOF);
+    const A = b.vert([from[0] + n[0] * r0, from[1] + n[1] * r0, from[2] + n[2] * r0], n, w, [i / seg * r0 * 6.283, 0], thin, color, o.f || NOF);
+    const B = b.vert([to[0] + n[0] * r1, to[1] + n[1] * r1, to[2] + n[2] * r1], n, w, [i / seg * r0 * 6.283, L], thin, color, o.f || NOF);
     ring.push([A, B]);
   }
   for (let i = 0; i < seg; i++) b.quad(ring[i][0], ring[i + 1][0], ring[i + 1][1], ring[i][1]);

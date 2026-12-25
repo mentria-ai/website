@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Builder, addBox, addTube } from './mesh.js';
+import { Builder, addBox, addTube as tube } from './mesh.js';
 import { lightmapUv, projectStrips, hash } from './layout.js';
 
 const PAINTED = [0.48, 0, 0, 0], GALV = [0.46, 0.75, 0, 0], RUBBER = [0.8, 0, 0, 0];
@@ -92,14 +92,15 @@ export function markAtlas() {
 }
 
 export function buildDressing(W, atlas, def, world, look, marks) {
-  const steel = new Builder(), wire = new Builder(), mark = new Builder(), glow = new GlowBuilder(), signs = new GlowBuilder();
+  const steel = new Builder(), air = new Builder(), wire = new Builder(), mark = new Builder(), glow = new GlowBuilder(), signs = new GlowBuilder();
+  const addTube = (b, from, to, r0, r1, seg, color, opts) => tube(r0 < 0.12 && r1 < 0.12 ? air : b, from, to, r0, r1, seg, color, opts);
   const byPrim = new Map();
   for (const f of atlas.faces) { if (!byPrim.has(f.prim)) byPrim.set(f.prim, new Map()); byPrim.get(f.prim).set(f.kind, f); }
   const on = (f, q) => { const d = [q[0] - f.o[0], q[1] - f.o[1], q[2] - f.o[2]]; return [d[0] * f.u[0] + d[1] * f.u[1] + d[2] * f.u[2], d[0] * f.v[0] + d[1] * f.v[1] + d[2] * f.v[2]]; };
-  function markQuad(f, pts, uvs, tint, a, lift) {
+  function markQuad(f, pts, uvs, tint, a, lift, edge) {
     const ids = pts.map(([x, y], i) => {
       const p = world.P(f, x, y, lift === undefined ? 0.003 : lift);
-      return mark.vert(p, f.n, f.u, uvs[i], lightmapUv(f, atlas, Math.max(0, Math.min(f.w, x)), Math.max(0, Math.min(f.h, y))), [tint[0], tint[1], tint[2], a === undefined ? 1 : a], [x, y, f.w, f.h]);
+      return mark.vert(p, f.n, f.u, uvs[i], lightmapUv(f, atlas, Math.max(0, Math.min(f.w, x)), Math.max(0, Math.min(f.h, y))), [tint[0], tint[1], tint[2], a === undefined ? 1 : a], edge ? edge(i) : [0, 0, 0, 0]);
     });
     mark.quad(ids[0], ids[1], ids[2], ids[3]);
   }
@@ -110,7 +111,7 @@ export function buildDressing(W, atlas, def, world, look, marks) {
   const flat4 = [mid, mid, mid, mid];
   function line(f, p0, p1, w, tint, a) {
     const dx = p1[0] - p0[0], dy = p1[1] - p0[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * w / 2, ny = dx / l * w / 2;
-    markQuad(f, [[p0[0] - nx, p0[1] - ny], [p1[0] - nx, p1[1] - ny], [p1[0] + nx, p1[1] + ny], [p0[0] + nx, p0[1] + ny]], flat4, tint, a);
+    markQuad(f, [[p0[0] - nx, p0[1] - ny], [p1[0] - nx, p1[1] - ny], [p1[0] + nx, p1[1] + ny], [p0[0] + nx, p0[1] + ny]], flat4, tint, a, undefined, (i) => { const k = (i < 2 ? -2 : 2) / w; return [0, 1, 2].map((j) => (f.u[j] * nx + f.v[j] * ny) * k).concat(w / 2); });
   }
 
   const strips = projectStrips(W, def.strips);
@@ -294,7 +295,7 @@ export function buildDressing(W, atlas, def, world, look, marks) {
     } else if (kind === 'cable') {
       const h = top + 2.6, sag = (x1 - x0) * 0.03, at = (x) => { const t = (x - x0) / (x1 - x0) * 2 - 1; return h - sag * (1 - t * t); };
       lineAt.set(z, at);
-      for (let i = 0; i < 18; i++) { const a = x0 + (x1 - x0) * i / 18, b = x0 + (x1 - x0) * (i + 1) / 18; addTube(wire, [a, at(a), z], [b, at(b), z], 0.018, 0.018, 5, DARK, { f: GALV, cap: false }); }
+      for (let i = 0; i < 18; i++) { const a = x0 + (x1 - x0) * i / 18, b = x0 + (x1 - x0) * (i + 1) / 18; tube(wire, [a, at(a), z], [b, at(b), z], 0.018, 0.018, 5, DARK, { f: GALV, cap: false }); }
       for (const [x, s] of [[x0 + 0.8, -1], [x1 - 0.8, 1]]) {
         addTube(steel, [x, top, z], [x, h + 0.25, z], 0.085, 0.065, 9, ZINC, { f: GALV });
         addBox(steel, [x, top + 0.02, z], [0.4, 0.05, 0.4], GREY, { f: PAINTED });
@@ -319,7 +320,7 @@ export function buildDressing(W, atlas, def, world, look, marks) {
     const [x, y, z] = q.pos;
     let gz = z, end = hung[i];
     if (end === null) { gz = placed.reduce((a, b) => Math.abs(b - z) < Math.abs(a - z) ? b : a, placed[0]); end = lineAt.get(gz)(x); }
-    addTube(wire, [x, y + 0.34, z], [x, end, gz], 0.012, 0.012, 5, DARK, { f: RUBBER, cap: false });
+    tube(wire, [x, y + 0.34, z], [x, end, gz], 0.012, 0.012, 5, DARK, { f: RUBBER, cap: false });
     if (hung[i] !== null) addTube(steel, [x, end - 0.04, z], [x, end, z], 0.07, 0.07, 10, DARK, { f: PAINTED });
     addTube(steel, [x, y + 0.12, z], [x, y + 0.34, z], 0.13, 0.09, 14, DARK, { f: PAINTED });
     addTube(steel, [x, y - 0.03, z], [x, y + 0.12, z], 0.26, 0.13, 20, DARK, { f: PAINTED, cap: false });
@@ -364,6 +365,6 @@ export function buildDressing(W, atlas, def, world, look, marks) {
     addBox(steel, [x + s * 0.05, y + 0.1, z], [0.34, 0.12, 0.46], DARK, { f: PAINTED });
     signs.quad([[x - 0.1, y + 0.035, z - 0.2], [x + 0.2 * s, y + 0.035, z - 0.2], [x + 0.2 * s, y + 0.035, z + 0.2], [x - 0.1, y + 0.035, z + 0.2]], [0, -1, 0], q.color.map((v) => v * 3.2));
   }
-  return { steel, wire, mark, glow, signs, lamps, strips, top: H };
+  return { steel, air, wire, mark, glow, signs, lamps, strips, top: H };
 }
 

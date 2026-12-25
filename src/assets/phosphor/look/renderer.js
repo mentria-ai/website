@@ -74,7 +74,7 @@ export function createReal(canvas, tier) {
     uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunE: { value: new THREE.Vector3() }, uSH: { value: Array.from({ length: 9 }, () => new THREE.Vector3()) },
     tEnv: { value: null }, tNoise: { value: assets.noise() }, uFog: V4(), tShadow: { value: null }, tBlock: { value: black }, uShadowMat: { value: new THREE.Matrix4() },
     uShadowInfo: V4(), uShadowB: V4(), uTargets: { value: Array.from({ length: 12 }, () => new THREE.Vector4()) }, uTargetN: { value: 0 },
-    tProbe: { value: null }, uProbeA: V4(), uProbeB: V4(), uProbeY: V4(), uProbeScale: { value: 6 }, uGunSun: { value: 1 }, uAmbSat: { value: 0.72 }, uFlash: V4(), uPix: { value: 0.001 },
+    tProbe: { value: null }, uProbeA: V4(), uProbeB: V4(), uProbeY: V4(), uProbeScale: { value: 6 }, uGunSun: { value: 1 }, uAmbSat: { value: 0.72 }, uFlash: V4(), uView: { value: new THREE.Vector2(1, 1) },
     tLight: { value: white }, uLightScale: { value: 1 }, uWet: { value: 0 }, tMirror: { value: black }, uMirror: V4()
   }, tone);
   const shared = { tier, uniforms, tone, white, flat };
@@ -141,7 +141,9 @@ export function createReal(canvas, tier) {
     add(B.sheet, surface(shared, KIND.sheet, { a: sheetT.a, n: sheetT.n, texA: [1 / 2.7, 1, 0, 0], bump: 1, defines: Object.assign({}, LM) }), true);
     add(B.dark, surface(shared, KIND.steel, { bump: 0 }), true);
     add(dress.steel, surface(shared, KIND.steel, { bump: 0, defines: tier > 0 ? { SHINY: '' } : {} }), true);
-    add(dress.wire, surface(shared, KIND.steel, { bump: 0 }), false);
+    const airy = (extra) => surface(shared, KIND.steel, { bump: 0, transparent: true, depthWrite: true, defines: Object.assign({ AIR: '' }, extra) });
+    add(dress.air, airy(tier > 0 ? { SHINY: '' } : {}), true);
+    add(dress.wire, airy({}), false);
     const solid = new Builder();
     for (const p of W.prims) {
       if (p.type === 'ramp' || p.role === 'floor') continue;
@@ -160,6 +162,7 @@ export function createReal(canvas, tier) {
     const FAR = { FARSIDE: '' }, near = new Set(group.children);
     add(out.sheet, surface(shared, KIND.sheet, { a: sheetT.a, n: sheetT.n, texA: [1 / 2.7, 1, 0, 0], bump: 1.4, side: THREE.DoubleSide, defines: Object.assign({ DOUBLE_SIDED: '' }, FAR) }), false);
     add(out.steel, surface(shared, KIND.steel, { bump: 0, defines: FAR }), false);
+    add(out.air, airy(FAR), false);
     if (!out.towers.empty) { const m = new THREE.Mesh(out.towers.geometry(), towerMaterial(shared)); m.frustumCulled = false; group.add(m); }
     if (out.red.p.length) group.add(new THREE.Mesh(out.red.geometry(), Object.assign(glowMaterial(shared, new THREE.Color(1, 1, 1), 4), { side: THREE.DoubleSide })));
     if (look.around === 'port') {
@@ -250,7 +253,9 @@ export function createReal(canvas, tier) {
     gun.visible = false; hideInMirror.forEach((m) => { m.visible = false; }); actors.soft.forEach((m) => { m.userData.was = m.visible; m.visible = false; });
     uniforms.tMirror.value = black;
     tone.uRaw.value = 1;
+    uniforms.uView.value.set(mw, mh);
     renderer.setRenderTarget(mirrorRT); renderer.clear(); renderer.render(scene, mirrorCam);
+    uniforms.uView.value.set(w, h);
     gun.visible = g; hideInMirror.forEach((m) => { m.visible = true; }); actors.soft.forEach((m) => { m.visible = m.userData.was; });
     tone.uRaw.value = 0;
     uniforms.tMirror.value = mirrorRT.texture;
@@ -301,7 +306,7 @@ export function createReal(canvas, tier) {
     camera.rotation.set(Math.max(-1.55, Math.min(1.55, c.pitch)), c.yaw, roll, 'YXZ');
     const f = Math.max(0.35, Math.min(2.6, c.fovY)) * 180 / Math.PI;
     if (Math.abs(camera.fov - f) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); }
-    uniforms.uPix.value = Math.tan(f * Math.PI / 360) / canvas.height * (tier === 0 ? 1.15 : 0.9);
+    uniforms.uView.value.set(canvas.width, canvas.height);
     camera.updateMatrixWorld(true);
     const seen = sunAt(p);
     sunSeen += (seen - sunSeen) * (opt && opt.still ? 1 : 1 - Math.exp(-step * 9));

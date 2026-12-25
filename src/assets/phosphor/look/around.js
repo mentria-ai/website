@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Builder, addBox, addTube, addSphere } from './mesh.js';
+import { Builder, addBox, addTube as tube, addSphere } from './mesh.js';
 import { GlowBuilder } from './dressing.js';
 import { hash } from './layout.js';
 import { COMMON, TONE } from './glsl.js';
@@ -58,7 +58,8 @@ void main() {
 }
 
 export function buildAround(W, look) {
-  const sheet = new Builder(), steel = new Builder(), towers = new Builder(), red = new GlowBuilder();
+  const sheet = new Builder(), steel = new Builder(), air = new Builder(), towers = new Builder(), red = new GlowBuilder();
+  const addTube = (b, from, to, r0, r1, seg, color, opts) => tube(r0 < 0.12 && r1 < 0.12 ? air : b, from, to, r0, r1, seg, color, opts);
   const [x0, z0, x1, z1] = W.play;
   const G = -0.6;
   const panel = (b, q, n, u, tint, seed, f) => {
@@ -208,7 +209,7 @@ export function buildAround(W, look) {
       else { tower(towers, bx + w * 0.12, bz, w * 0.36, l * 0.3, h, h + 4.2, rot, 2); if (hash(k * 9.1) > 0.7) red.strip([bx - 0.7, h + 4.8, bz], [bx + 0.7, h + 4.8, bz], [0, 1, 0], 0.6, [0, 0, 1], [1, 0.05, 0.03]); }
     }
   }
-  return { sheet, steel, red, towers };
+  return { sheet, steel, air, red, towers };
 }
 
 export function stackSpots(W, pal) {

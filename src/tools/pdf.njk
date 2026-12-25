@@ -1245,9 +1245,9 @@ grid.addEventListener('keydown', (e) => {
 
 const pagesLib = () => import('/assets/js/pdf-pages.js');
 const agreed = new WeakSet();
-async function mayShowLayers(docs, hidesLayers) {
+async function mayShowLayers(pagesOf, hidesLayers) {
   const hiding = [];
-  for (const doc of docs) if (!agreed.has(doc) && await hidesLayers(doc)) hiding.push(doc);
+  for (const [doc, pages] of pagesOf) if (!agreed.has(doc) && await hidesLayers(doc, pages, st.core.OPS.beginMarkedContentProps)) hiding.push(doc);
   if (!hiding.length) return true;
   if (!(await window.mentriaConfirm(C.p_layers, { ok: C.p_layers_ok, danger: true }))) return false;
   hiding.forEach((doc) => agreed.add(doc));
@@ -1257,7 +1257,9 @@ async function compose(entries, sources = st.sources.slice()) {
   const list = entries.map((e) => ({ ...e }));
   return holding(sources.map((s) => s.doc), async () => {
     const { composePages, hidesLayers } = await pagesLib();
-    if (!(await mayShowLayers(new Set(list.map((e) => sources[e.s].doc)), hidesLayers))) return null;
+    const pagesOf = new Map();
+    for (const e of list) pagesOf.set(sources[e.s].doc, [...(pagesOf.get(sources[e.s].doc) || []), e.i]);
+    if (!(await mayShowLayers(pagesOf, hidesLayers))) return null;
     const made = await composePages({
       open: (bytes) => settle(st.core.getDocument(docArgs(bytes))),
       lib: pdfLib,

@@ -256,9 +256,15 @@ export async function fieldNames(doc) {
   const all = await doc.getFieldObjects();
   return new Set(!all ? [] : all instanceof Map ? all.keys() : Object.keys(all));
 }
-export async function hidesLayers(doc) {
+export async function hidesLayers(doc, pages, marker) {
   const layers = await doc.getOptionalContentConfig({ intent: 'display' });
-  return [...layers].some(([, layer]) => !layer.visible);
+  const all = [...layers];
+  if (!all.length || all.some(([, layer]) => !layer.visible)) return all.length > 0;
+  for (const i of pages) {
+    const { fnArray, argsArray } = await (await doc.getPage(i + 1)).getOperatorList();
+    if (fnArray.some((fn, k) => fn === marker && argsArray[k][0] === 'OC' && !layers.isVisible(argsArray[k][1]))) return true;
+  }
+  return false;
 }
 async function countFields(doc, pages) {
   const all = await doc.getFieldObjects();

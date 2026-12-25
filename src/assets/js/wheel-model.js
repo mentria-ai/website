@@ -11,7 +11,8 @@
     long: { ms: 10000, up: 600, p: 1.8 }
   };
   const BREAKS = /\r\n|[\n\r\u000b\u000c\u0085\u2028\u2029]/;
-  const HIDDEN = /[\u0000-\u0008\u000e-\u001f\u007f-\u0084\u0086-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g;
+  const HIDDEN = /[\u0000-\u0008\u000e-\u001f\u007f-\u0084\u0086-\u009f\u00ad\u180e\u200b\u200e\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/g;
+  const UNSEEN = /^[\s\u115f\u1160\u200c\u200d\u2800\u3164\ufe0e\ufe0f\uffa0]*$/;
   const HEADING = /^(first ?name|full ?name|last ?name|names?|student|pupil|player|nombres?|apellidos?|alumn[oa]s?|nomes?|alun[oa]s?|pr[ée]noms?|noms?|[ée]l[èe]ves?|名前|氏名|生徒|名)$/i;
 
   const mod = (x) => ((x % 360) + 360) % 360;
@@ -82,6 +83,7 @@
 
   function clip(text) {
     let t = String(text).replace(HIDDEN, '').replace(/\s+/g, ' ').trim();
+    if (UNSEEN.test(t)) return '';
     if (t.length <= LONG) return t;
     const signs = [...t];
     if (signs.length <= LONG) return t;

@@ -23,7 +23,7 @@ async function grab(name, signal) {
       if (!r.ok) throw new Error('Could not load ' + url);
       return await r.blob();
     } catch (e) {
-      if (i > 2 || (signal && signal.aborted)) throw e;
+      if (i > 2 || signal.aborted || navigator.onLine === false) throw e;
       await wait(300 * (i + 1));
     }
   }

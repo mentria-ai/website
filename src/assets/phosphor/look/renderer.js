@@ -105,10 +105,11 @@ export function createReal(canvas, tier) {
     assets.hear((n) => { done += n; if (onProgress && mine === seq) onProgress(Math.min(1, done / Math.max(1, total))); });
     const flat2 = { clamp: true, flat: true };
     const tex = assets.tex, set = async (n) => { const [a, b] = await Promise.all([tex(n + '_a'), tex(n + '_n')]); return { a, n: b }; };
+    const either = (n) => { const two = tier === 0 ? [n + '_low', n] : [n, n + '_low']; return assets.bytes(two[0]).catch((err) => { if (mine !== seq || dead) throw err; return assets.bytes(two[1]); }); };
     const parts = await Promise.all([
       assets.env('env_' + look.sky, info), tex('sky_' + look.sky + '_0', flat2), tex('sky_' + look.sky + '_1', flat2),
       tex('light_' + id, { clamp: true, flat: true, raw: true }), assets.probes('probes_' + id, bake.grid), set(F.main), set(second), set('concrete_layers_02'), set('concrete_wall_007'),
-      set('green_metal_rust'), tex('rusty_metal_02_a'), set('metal_plate'), set('corrugated_iron_02'), assets.bytes(tier === 0 ? 'gun_low' : 'gun'), assets.bytes(tier === 0 ? 'hands_low' : 'hands')
+      set('green_metal_rust'), tex('rusty_metal_02_a'), set('metal_plate'), set('corrugated_iron_02'), either('gun'), either('hands')
     ]).catch((err) => { if (mine !== seq || dead) return null; throw err; });
     if (!parts || mine !== seq || dead) return false;
     const [env, s0, s1, light, probe, fl, dirty, wallT, oldT, paintT, rustA, treadT, sheetT, gunB, handsB] = parts;

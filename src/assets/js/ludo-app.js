@@ -71,7 +71,7 @@
     if (!kept) return -1;
     const { seats, pos, rolls } = kept.game;
     const spots = seats.flatMap((p) => pos[p]);
-    return spots.filter((v) => v === HOME).length * 1e9 + spots.reduce((sum, v) => sum + v + 1, 0) * 1e6 + Math.min(rolls, 999999);
+    return rolls * 1e5 + spots.filter((v) => v === HOME).length * 1e3 + spots.reduce((sum, v) => sum + v + 1, 0);
   }
   const saver = window.GameSave.open({
     key: GAME,

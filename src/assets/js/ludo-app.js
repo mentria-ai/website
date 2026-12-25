@@ -49,24 +49,43 @@
       return JSON.parse(localStorage.getItem(old));
     } catch (e) { return null; }
   }
-  function storeSet(ns, key, value, old) {
+  function storeSet(ns, key, value, old, opts) {
     if (filming) return;
     try {
-      if (window.MentriaStore) window.MentriaStore.set(ns, key, value);
+      if (window.MentriaStore) window.MentriaStore.set(ns, key, value, opts);
       else localStorage.setItem(old, JSON.stringify(value));
     } catch (e) { return; }
   }
   const prefGet = (key) => storeGet('tools', key, `mentria_${key}`);
   const prefSet = (key, value) => storeSet('tools', key, value, `mentria_${key}`);
 
-  const save = () => storeSet('games', GAME, Model.encodeSave(State.g, State), OLD_KEY);
-  function forget() {
+  function erase() {
     if (filming) return;
     try {
       if (window.MentriaStore) window.MentriaStore.remove('games', GAME);
       localStorage.removeItem(OLD_KEY);
     } catch (e) { return; }
   }
+  function progress(raw) {
+    const kept = Model.decodeSave(raw);
+    if (!kept) return -1;
+    const { seats, pos, rolls } = kept.game;
+    const spots = seats.flatMap((p) => pos[p]);
+    return spots.filter((v) => v === HOME).length * 1e9 + spots.reduce((sum, v) => sum + v + 1, 0) * 1e6 + Math.min(rolls, 999999);
+  }
+  const saver = window.GameSave.open({
+    key: GAME,
+    get: () => storeGet('games', GAME, OLD_KEY),
+    set: (data, opts) => storeSet('games', GAME, data, OLD_KEY, opts),
+    remove: erase,
+    playing: () => !filming && State.g.won < 0,
+    pack: () => Model.encodeSave(State.g, State),
+    progress,
+    ready: () => !asking,
+    show: reopen
+  });
+  const save = saver.keep;
+  const forget = saver.drop;
   function rememberSetup() {
     const { mode } = State;
     const { count, quick } = State.g;
@@ -610,14 +629,39 @@
     return { ok: !wrong.length, wrong, off, ...facts() };
   }
 
-  function boot() {
-    const kept = filming ? Model.decodeSave(Model.REPLAY.save) : Model.decodeSave(storeGet('games', GAME, OLD_KEY));
+  function open(raw) {
+    const kept = Model.decodeSave(raw);
     const setup = prefGet('ludo_setup') || {};
-    State.auto = prefGet('ludo_auto_move') !== false;
-    State.method = prefGet('ludo_last_input') || '';
     State.mode = kept ? kept.mode : setup.mode === 'hotseat' ? 'hotseat' : 'ai';
     State.who = kept ? kept.who : Model.seated(State.mode);
     State.g = kept ? kept.game : Model.create({ count: [2, 3, 4].includes(setup.players) ? setup.players : 4, quick: setup.quick === true });
+    return !!kept;
+  }
+  function greet(kept) {
+    const p = Model.current(State.g);
+    face(p);
+    if (kept && Model.begun(State.g)) {
+      say(p, T.turn_you, T.roll, false);
+      hold(true);
+      return;
+    }
+    save();
+    rememberSetup();
+    loop();
+  }
+  function reopen(raw) {
+    const kept = open(raw);
+    hold(false);
+    lay();
+    ready(false);
+    greet(kept);
+    return kept;
+  }
+
+  function boot() {
+    const kept = open(filming ? Model.REPLAY.save : saver.take());
+    State.auto = prefGet('ludo_auto_move') !== false;
+    State.method = prefGet('ludo_last_input') || '';
     lay();
     fit();
     new ResizeObserver(fit).observe(stage);
@@ -632,16 +676,8 @@
       loop();
       return;
     }
-    const p = Model.current(State.g);
-    face(p);
-    if (kept && Model.begun(State.g)) {
-      say(p, T.turn_you, T.roll, false);
-      hold(true);
-      return;
-    }
-    save();
-    rememberSetup();
-    loop();
+    greet(kept);
+    saver.begin(kept);
   }
   boot();
 })();

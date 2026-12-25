@@ -12,651 +12,358 @@ eleventyComputed:
   description: "{{ 'tools.decision-wheel.lede' | t }}"
   seoDescription: "{{ 'tools.decision-wheel.seo_description' | t }}"
 localeReload: true
+relatedInFrame: true
+clearView: true
 ---
 <section class="hero" style="padding-top:1rem;">
   <p class="eyebrow eyebrow--crumbs"><a class="eyebrow__link" href="{{ locale.pathPrefix }}/" aria-label="{{ 'nav.home' | t }}">~</a><span class="eyebrow__sep">/</span><a class="eyebrow__link" href="{{ locale.pathPrefix }}/tools/">tools</a><span class="eyebrow__sep">/</span><span class="eyebrow__current">decision-wheel</span></p>
-  <h1>{{ "tools.decision-wheel.title" | t }}</h1>
+  <h1>{{ "tools.decision-wheel.h1" | t }}</h1>
   <p>{{ "tools.decision-wheel.lede" | t }}</p>
   {% include "tldr.njk" %}
 </section>
 
-{% set terminalTitle = "decision-wheel.js" %}
+{% set terminalTitle = "Name picker" %}
 {% include "terminal-frame-open.njk" %}
-<section class="dw">
-  <div class="dw__stage">
-    <div class="dw__ring-outer"></div>
+<div class="dw-offer" id="dw-offer" role="status" hidden>
+  <span id="dw-offer-text"></span>
+  <button type="button" class="dw-btn dw-btn--main" id="dw-offer-open">{{ "tool.decision-wheel.offer_open" | t }}</button>
+  <button type="button" class="dw-btn" id="dw-offer-keep">{{ "tool.decision-wheel.offer_keep" | t }}</button>
+</div>
+<section class="dw" id="dw" aria-label="{{ 'tools.decision-wheel.title' | t }}">
+  <div class="dw-top">
+    <button type="button" class="dw-pick" id="dw-lists-btn" aria-haspopup="dialog" data-idle><span id="dw-name"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
+    <button type="button" class="dw-icon dw-icon--sound" id="dw-sound" aria-pressed="true" aria-label="{{ 'tool.decision-wheel.sound' | t }}" title="{{ 'tool.decision-wheel.sound' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.7v4.6h3.2l4.3 3.5V6.2L7.7 9.7z"/><path class="dw-on" d="M15.2 9.3a4 4 0 0 1 0 5.4M17.8 6.9a7.4 7.4 0 0 1 0 10.2"/><path class="dw-off" d="m15.4 9.9 4.2 4.2M19.6 9.9l-4.2 4.2"/></svg></button>
+    <button type="button" class="dw-icon" id="dw-present" aria-label="{{ 'tool.decision-wheel.present' | t }}" title="{{ 'tool.decision-wheel.present' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/></svg></button>
+  </div>
 
-    <div class="dw__wheel-wrap">
-      <div class="dw__pointer" aria-hidden="true">
-        <svg width="20" height="28" viewBox="0 0 20 28"><path d="M10 28L0 0h20z" fill="var(--syn-cyan)"/></svg>
-      </div>
-      <div class="dw__wheel" id="dw-wheel">
-        <div class="dw__segments" id="dw-segments" role="img" aria-label="{{ 'tool.decision-wheel.aria_wheel' | t }}"></div>
-        <button class="dw__hub" id="dw-hub" type="button" aria-label="{{ 'tool.decision-wheel.aria_spin' | t }}"></button>
+  <div class="dw-stage" id="dw-stage">
+    <div class="dw-unit" id="dw-unit">
+      <p class="dw-read" id="dw-read" aria-hidden="true"></p>
+      <button type="button" class="dw-wheel" id="dw-wheel">
+        <span class="dw-disc" id="dw-disc"><canvas id="dw-base" aria-hidden="true"></canvas><canvas class="dw-lit" id="dw-lit" aria-hidden="true"></canvas></span>
+        <span class="dw-hub" aria-hidden="true"></span>
+        <svg class="dw-flap" id="dw-flap" viewBox="0 0 24 40" aria-hidden="true"><path d="M12 39 3.4 12.2a9 9 0 1 1 17.2 0Z"/><circle cx="12" cy="9.6" r="3"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="dw-act" id="dw-act">
+    <div class="dw-ready" id="dw-ready">
+      <button type="button" class="dw-go" id="dw-spin"><span id="dw-spin-text">{{ "tool.decision-wheel.btn_spin" | t }}</span></button>
+      <p class="dw-fair" id="dw-fair">{{ "tool.decision-wheel.fair" | t }}</p>
+      <p class="dw-fair dw-keys">{{ "tool.decision-wheel.keys" | t }}</p>
+    </div>
+    <div class="dw-result" id="dw-result" hidden>
+      <p class="dw-result__n" id="dw-result-n"></p>
+      <p class="dw-result__name" id="dw-result-name"></p>
+      <div class="dw-result__do">
+        <button type="button" class="dw-btn dw-btn--main" id="dw-next"></button>
+        <button type="button" class="dw-btn" id="dw-keep">{{ "tool.decision-wheel.keep" | t }}</button>
       </div>
     </div>
   </div>
 
-  <div class="dw__result-wrap">
-    <div class="dw__result-label">{{ "tool.decision-wheel.result_label" | t }}</div>
-    <div class="dw__result" id="dw-result" data-outcome="" role="status" aria-live="polite">
-      <span class="dw__result-text">{{ "tool.decision-wheel.result_ready" | t }}</span>
+  <div class="dw-panel" id="dw-panel">
+    <div class="dw-tabs" role="tablist" aria-label="{{ 'tool.decision-wheel.lists' | t }}">
+      <button type="button" role="tab" class="dw-tab" id="dw-tab-names" aria-controls="dw-names" aria-selected="true">{{ "tool.decision-wheel.tab_names" | t }} <b id="dw-n-names">0</b></button>
+      <button type="button" role="tab" class="dw-tab" id="dw-tab-won" aria-controls="dw-won" aria-selected="false" tabindex="-1">{{ "tool.decision-wheel.tab_won" | t }} <b id="dw-n-won">0</b></button>
+    </div>
+    <div class="dw-pane" id="dw-names" role="tabpanel" aria-labelledby="dw-tab-names">
+      <textarea class="dw-box" id="dw-box" rows="5" aria-label="{{ 'tool.decision-wheel.box_label' | t }}" placeholder="{{ 'tool.decision-wheel.box_label' | t }}" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" wrap="off"></textarea>
+      <p class="dw-note" id="dw-note"><span id="dw-note-text"></span> <button type="button" class="dw-link" id="dw-note-do" hidden></button></p>
+      <div class="dw-tools">
+        <button type="button" class="dw-tool" id="dw-import" data-idle><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v9.5M8 10.5l4 4 4-4M5 16.5v3h14v-3"/></svg><span>{{ "tool.decision-wheel.import" | t }}</span></button>
+        <button type="button" class="dw-tool" id="dw-shuffle" data-idle data-some><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3.2c1.6 0 3 .8 3.9 2.1l2.8 4.8A4.6 4.6 0 0 0 17.8 17H20M4 17h3.2c1 0 2-.3 2.7-.9M14.2 8a4.6 4.6 0 0 1 3.6-1H20M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5"/></svg><span>{{ "tool.decision-wheel.shuffle" | t }}</span></button>
+        <button type="button" class="dw-tool" id="dw-sort" data-idle data-some><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M5 12h6.5M5 17h4M17.5 6v12M14.5 15l3 3 3-3"/></svg><span>{{ "tool.decision-wheel.sort" | t }}</span></button>
+        <button type="button" class="dw-tool" id="dw-share" data-idle data-some aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.8" r="2.3"/><circle cx="6.5" cy="12" r="2.3"/><circle cx="17.5" cy="18.2" r="2.3"/><path d="m8.6 10.9 6.8-3.9M8.6 13.1l6.8 3.9"/></svg><span>{{ "tool.decision-wheel.share" | t }}</span></button>
+        <input type="file" id="dw-file" accept=".txt,.csv,.tsv,text/plain,text/csv" hidden>
+      </div>
+    </div>
+    <div class="dw-pane" id="dw-won" role="tabpanel" aria-labelledby="dw-tab-won" hidden>
+      <label class="dw-switch"><input type="checkbox" role="switch" id="dw-auto"><span>{{ "tool.decision-wheel.auto" | t }}</span></label>
+      <p class="dw-none" id="dw-won-none">{{ "tool.decision-wheel.won_none" | t }}</p>
+      <ol class="dw-won" id="dw-won-list" tabindex="0" aria-label="{{ 'tool.decision-wheel.tab_won' | t }}"></ol>
+      <div class="dw-tools dw-tools--won">
+        <button type="button" class="dw-tool" id="dw-won-copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 5.5v-1h-11v11h1"/></svg><span>{{ "tool.decision-wheel.won_copy" | t }}</span></button>
+        <button type="button" class="dw-tool" id="dw-back-all" data-idle><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11a7 7 0 1 1 2.1 5.7M4.5 5.5V11H10"/></svg><span>{{ "tool.decision-wheel.put_back_all" | t }}</span></button>
+        <button type="button" class="dw-tool" id="dw-won-clear" data-idle><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9.5 7V4.5h5V7M7 7l.8 12.5h8.4L17 7M10.3 10.5v5.5M13.7 10.5v5.5"/></svg><span>{{ "tool.decision-wheel.won_clear" | t }}</span></button>
+      </div>
     </div>
   </div>
+  <div class="sr-only" id="dw-live" role="status" aria-live="polite"></div>
+</section>
 
-  <div class="dw__controls">
-    <button class="dw__spin-btn" id="dw-spin">
-      <span class="dw__spin-icon">&#x25B6;</span>
-      {{ "tool.decision-wheel.btn_spin" | t }}
-    </button>
-  </div>
-
-  <div class="dw__options">
-    <div class="dw__options-label" id="dw-options-label">{{ "tool.decision-wheel.options_label" | t }}</div>
-    <ul class="dw__option-list" id="dw-option-list" aria-labelledby="dw-options-label"></ul>
-    <form class="dw__option-form" id="dw-option-form">
-      <input class="m-input dw__option-input" id="dw-option-input" maxlength="24" autocomplete="off" placeholder="{{ 'tool.decision-wheel.add_placeholder' | t }}" aria-label="{{ 'tool.decision-wheel.add_placeholder' | t }}">
-      <button type="submit" class="m-btn m-btn--ghost" id="dw-option-add">{{ "tool.decision-wheel.btn_add" | t }}</button>
-      <button type="button" class="m-btn m-btn--ghost" id="dw-option-reset">{{ "tool.decision-wheel.btn_reset" | t }}</button>
-      <button type="button" class="m-btn m-btn--ghost" id="dw-option-share">{{ "tool.decision-wheel.btn_share" | t }}</button>
-    </form>
+<section class="dw-qa" aria-labelledby="dw-qa-title">
+  <h2 id="dw-qa-title">{{ "tool.decision-wheel.qa_title" | t }}</h2>
+  <div class="dw-qa__list">
+    <div><h3>{{ "tool.decision-wheel.q_fair" | t }}</h3><p>{{ "tool.decision-wheel.a_fair" | t }}</p></div>
+    <div><h3>{{ "tool.decision-wheel.q_twice" | t }}</h3><p>{{ "tool.decision-wheel.a_twice" | t }}</p></div>
+    <div><h3>{{ "tool.decision-wheel.q_class" | t }}</h3><p>{{ "tool.decision-wheel.a_class" | t }}</p></div>
   </div>
 </section>
 {% include "terminal-frame-close.njk" %}
 
+<div class="m-modal dw-modal" id="dw-lists" hidden>
+  <div class="m-modal__card dw-card" aria-labelledby="dw-lists-title">
+    <div class="dw-card__bar"><h2 id="dw-lists-title">{{ "tool.decision-wheel.lists" | t }}</h2><button type="button" class="dw-x" data-close aria-label="{{ 'common.close' | t }}">{% include "icon-x.njk" %}</button></div>
+    <div class="dw-now">
+      <p><b id="dw-now-name"></b> <span id="dw-now-count"></span> <i id="dw-now-state">{{ "tool.decision-wheel.unsaved" | t }}</i></p>
+      <div class="dw-row">
+        <button type="button" class="dw-btn dw-btn--main" id="dw-save">{{ "tool.decision-wheel.save" | t }}</button>
+        <button type="button" class="dw-btn" id="dw-save-as">{{ "tool.decision-wheel.save_as" | t }}</button>
+        <button type="button" class="dw-btn" id="dw-new">{{ "tool.decision-wheel.new_list" | t }}</button>
+      </div>
+      <form class="dw-form" id="dw-name-form" hidden>
+        <label for="dw-name-in">{{ "tool.decision-wheel.list_name" | t }}</label>
+        <span class="dw-row"><input class="dw-in" id="dw-name-in" maxlength="60" autocomplete="off" enterkeyhint="done"><button type="submit" class="dw-btn dw-btn--main">{{ "tool.decision-wheel.save" | t }}</button></span>
+      </form>
+    </div>
+    <h3>{{ "tool.decision-wheel.saved_lists" | t }}</h3>
+    <p class="dw-none" id="dw-saved-none">{{ "tool.decision-wheel.saved_none" | t }}</p>
+    <ul class="dw-saved" id="dw-saved"></ul>
+    <h3>{{ "tool.decision-wheel.starters" | t }}</h3>
+    <div class="dw-row dw-row--fill" id="dw-starters">
+      <button type="button" class="dw-btn" data-start="names">{{ "tool.decision-wheel.st_names" | t }}</button>
+      <button type="button" class="dw-btn" data-start="yesno">{{ "tool.decision-wheel.st_yesno" | t }}</button>
+      <button type="button" class="dw-btn" data-start="numbers" aria-expanded="false" aria-controls="dw-num-form">{{ "tool.decision-wheel.st_numbers" | t }}</button>
+      <button type="button" class="dw-btn" data-start="decide">{{ "tool.decision-wheel.st_decide" | t }}</button>
+    </div>
+    <form class="dw-form" id="dw-num-form" hidden novalidate>
+      <span class="dw-row">
+        <label>{{ "tool.decision-wheel.num_from" | t }} <input class="dw-in dw-in--num" id="dw-num-from" type="number" inputmode="numeric" step="1" value="1"></label>
+        <label>{{ "tool.decision-wheel.num_to" | t }} <input class="dw-in dw-in--num" id="dw-num-to" type="number" inputmode="numeric" step="1" value="30"></label>
+        <button type="submit" class="dw-btn dw-btn--main">{{ "tool.decision-wheel.num_use" | t }}</button>
+      </span>
+      <p class="dw-bad" id="dw-num-bad" role="alert"></p>
+    </form>
+    <h3 id="dw-turn-title">{{ "tool.decision-wheel.turn" | t }}</h3>
+    <div class="dw-seg" id="dw-turn" role="radiogroup" aria-labelledby="dw-turn-title">
+      <button type="button" data-value="short">{{ "tool.decision-wheel.turn_short" | t }}</button>
+      <button type="button" data-value="normal">{{ "tool.decision-wheel.turn_normal" | t }}</button>
+      <button type="button" data-value="long">{{ "tool.decision-wheel.turn_long" | t }}</button>
+    </div>
+  </div>
+</div>
+
+<div class="m-modal dw-modal" id="dw-shared" hidden>
+  <div class="m-modal__card dw-card" aria-labelledby="dw-shared-title">
+    <div class="dw-card__bar"><h2 id="dw-shared-title">{{ "tool.decision-wheel.share_title" | t }}</h2><button type="button" class="dw-x" data-close aria-label="{{ 'common.close' | t }}">{% include "icon-x.njk" %}</button></div>
+    <p class="dw-shared__note">{{ "tool.decision-wheel.share_note" | t }}</p>
+    <canvas class="dw-qr" id="dw-qr" role="img" aria-label="{{ 'tool.decision-wheel.share_qr' | t }}" hidden></canvas>
+    <p class="dw-none" id="dw-shared-why" hidden></p>
+    <div class="dw-row dw-row--fill">
+      <button type="button" class="dw-btn dw-btn--main" id="dw-copy">{{ "tool.decision-wheel.share_copy" | t }}</button>
+      <button type="button" class="dw-btn" id="dw-send" hidden>{{ "tool.decision-wheel.share" | t }}</button>
+    </div>
+  </div>
+</div>
+
+<div class="m-modal dw-modal" id="dw-cols" hidden>
+  <div class="m-modal__card dw-card" aria-labelledby="dw-cols-title">
+    <div class="dw-card__bar"><h2 id="dw-cols-title">{{ "tool.decision-wheel.col_title" | t }}</h2><button type="button" class="dw-x" data-close aria-label="{{ 'common.close' | t }}">{% include "icon-x.njk" %}</button></div>
+    <label class="dw-switch"><input type="checkbox" role="switch" id="dw-cols-head"><span>{{ "tool.decision-wheel.col_heading" | t }}</span></label>
+    <div class="dw-cols" id="dw-cols-list" role="radiogroup" aria-labelledby="dw-cols-title"></div>
+    <button type="button" class="dw-btn dw-btn--main" id="dw-cols-add">{{ "tool.decision-wheel.col_add" | t }}</button>
+  </div>
+</div>
+
+<div class="dw-show" id="dw-show" role="dialog" aria-modal="true" aria-label="{{ 'tools.decision-wheel.title' | t }}" hidden>
+  <div class="dw-show__wheel" id="dw-show-wheel"></div>
+  <div class="dw-show__side" id="dw-show-side">
+    <p class="dw-show__n" id="dw-show-n"></p>
+    <p class="dw-show__name" id="dw-show-name"></p>
+    <p class="dw-show__left" id="dw-show-left"></p>
+    <ol class="dw-show__won" id="dw-show-won"></ol>
+  </div>
+  <div class="dw-show__bar">
+    <button type="button" class="dw-go" id="dw-show-spin">{{ "tool.decision-wheel.btn_spin" | t }}</button>
+    <button type="button" class="dw-btn" id="dw-show-remove">{{ "tool.decision-wheel.remove" | t }}</button>
+    <button type="button" class="dw-btn" id="dw-show-sound" aria-pressed="true">{{ "tool.decision-wheel.sound" | t }}</button>
+    <button type="button" class="dw-btn" id="dw-show-exit">{{ "tool.decision-wheel.exit" | t }}</button>
+  </div>
+</div>
+
 {% include "tool-schema.njk" %}
 
+{% set words = ["btn_spin", "btn_turning", "fair", "empty", "spin_none", "spin_one", "spin_many", "winner_n", "remove_spin", "spin_again", "off_wheel", "live", "remove", "put_back_all", "sample_note", "sample_start", "repeats_one", "repeats_many", "repeats_drop", "over", "added_one", "added_many", "added_over", "file_bad", "file_none", "col_n", "col_whole", "put_back", "put_back_name", "won_copied", "won_cleared", "all_back", "removed_one", "removed_many", "shuffled", "sorted", "repeats_gone", "lists_open", "untitled", "count_one", "count_many", "left_one", "left_many", "new_done", "rename", "delete", "saved", "saved_whole", "opened", "deleted", "save_failed", "st_names", "st_yesno", "st_numbers", "st_decide", "num_err", "share_copied", "share_no_qr", "share_long", "offer_one", "offer_many", "swapped", "link_cut", "link_new", "my_options", "samples", "outcome_yes", "outcome_no", "outcome_upto", "outcome_wait"] %}
 <script>
-(() => {
-  const COPY = {
-    yes:  {{ ("tool.decision-wheel.outcome_yes"  | t) | dump | safe }},
-    no:   {{ ("tool.decision-wheel.outcome_no"   | t) | dump | safe }},
-    upto: {{ ("tool.decision-wheel.outcome_upto" | t) | dump | safe }},
-    wait: {{ ("tool.decision-wheel.outcome_wait" | t) | dump | safe }},
-    errMin: {{ ("tool.decision-wheel.err_min" | t) | dump | safe }},
-    errMax: {{ ("tool.decision-wheel.err_max" | t) | dump | safe }},
-    btnRemove: {{ ("tool.decision-wheel.btn_remove" | t) | dump | safe }},
-    linkCopied: {{ ("tool.decision-wheel.link_copied" | t) | dump | safe }},
-    copyFailed: {{ ("common.copy_failed" | t) | dump | safe }},
-    useShared: {{ ("tool.decision-wheel.use_shared" | t) | dump | safe }}
-  };
-  const DEFAULTS = [COPY.yes, COPY.no, COPY.upto, COPY.wait];
-  const PALETTE = [
-    { dot: "var(--syn-green)",  hi: "var(--green-30)",  glow: "var(--green-15)",  soft: "var(--green-8)" },
-    { dot: "var(--syn-pink)",   hi: "var(--pink-30)",   glow: "var(--pink-15)",   soft: "var(--pink-10)" },
-    { dot: "var(--syn-cyan)",   hi: "var(--cyan-30)",   glow: "var(--cyan-15)",   soft: "var(--cyan-8)" },
-    { dot: "var(--syn-amber)",  hi: "var(--amber-30)",  glow: "var(--amber-15)",  soft: "var(--amber-8)" },
-    { dot: "var(--syn-purple)", hi: "var(--purple-20)", glow: "var(--purple-20)", soft: "var(--purple-8)" },
-    { dot: "var(--syn-orange)", hi: "var(--orange-30)", glow: "var(--orange-15)", soft: "var(--orange-8)" }
-  ];
-  const MINN = 2, MAXN = 8;
-  const NS = "tools", KEY = "decision_wheel_options";
-
-  const wheel = document.getElementById("dw-wheel");
-  const segWrap = document.getElementById("dw-segments");
-  const resultEl = document.getElementById("dw-result");
-  const resultText = resultEl.querySelector(".dw__result-text");
-  const spinBtn = document.getElementById("dw-spin");
-  const hubBtn = document.getElementById("dw-hub");
-  const listEl = document.getElementById("dw-option-list");
-  const formEl = document.getElementById("dw-option-form");
-  const inputEl = document.getElementById("dw-option-input");
-  const resetBtn = document.getElementById("dw-option-reset");
-  const readyLabel = resultText.textContent;
-  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  function loadOptions() {
-    try {
-      const v = window.MentriaStore && window.MentriaStore.get(NS, KEY);
-      if (Array.isArray(v)) {
-        const clean = v.filter((x) => typeof x === "string" && x.trim()).map((x) => x.trim().slice(0, 24));
-        if (clean.length >= MINN && clean.length <= MAXN) return clean;
-      }
-    } catch (_) {}
-    return null;
-  }
-
-  let options = loadOptions() || DEFAULTS.slice();
-  let customized = !!loadOptions();
-  let segments = [];
-
-  function persist() {
-    if (!window.MentriaStore) return;
-    if (customized) window.MentriaStore.set(NS, KEY, options);
-    else window.MentriaStore.remove(NS, KEY);
-  }
-
-  function colorIdx(i, n) {
-    let c = i % PALETTE.length;
-    if (i === n - 1 && n > PALETTE.length && c === 0) c = 1;
-    return c;
-  }
-
-  function wedgeClip(a0, a1) {
-    const pts = ["50% 50%"];
-    const steps = Math.max(1, Math.ceil((a1 - a0) / 22.5));
-    for (let k = 0; k <= steps; k++) {
-      const ang = (a0 + (a1 - a0) * k / steps) * Math.PI / 180;
-      const x = 50 + 150 * Math.sin(ang);
-      const y = 50 - 150 * Math.cos(ang);
-      pts.push(x.toFixed(2) + "% " + y.toFixed(2) + "%");
-    }
-    return "polygon(" + pts.join(", ") + ")";
-  }
-
-  function buildWheel() {
-    segWrap.innerHTML = "";
-    segments = [];
-    const angle = 360 / options.length;
-    options.forEach((label, i) => {
-      const pal = PALETTE[colorIdx(i, options.length)];
-      const d = document.createElement("div");
-      d.className = "dw__segment";
-      d.style.clipPath = wedgeClip(i * angle, (i + 1) * angle);
-      d.style.setProperty("--seg-angle", (i * angle + angle / 2) + "deg");
-      d.style.setProperty("--seg-hi", pal.hi);
-      d.style.setProperty("--seg-glow", pal.glow);
-      d.style.setProperty("--seg-soft", pal.soft);
-      segWrap.appendChild(d);
-      segments.push(d);
-    });
-    if (options.length > 1) {
-      options.forEach((_, i) => {
-        const line = document.createElement("div");
-        line.className = "dw__divider";
-        line.style.transform = "translateX(-50%) rotate(" + (i * angle) + "deg)";
-        segWrap.appendChild(line);
-      });
-    }
-  }
-
-  function renderOptions() {
-    listEl.innerHTML = "";
-    options.forEach((label, i) => {
-      const pal = PALETTE[colorIdx(i, options.length)];
-      const li = document.createElement("li");
-      li.className = "dw__option-row";
-      const dot = document.createElement("span");
-      dot.className = "dw__option-dot";
-      dot.style.background = pal.dot;
-      const text = document.createElement("span");
-      text.className = "dw__option-text";
-      text.textContent = label;
-      const rm = document.createElement("button");
-      rm.type = "button";
-      rm.className = "dw__option-remove m-btn m-btn--ghost m-btn--icon";
-      rm.textContent = "\u00d7";
-      rm.setAttribute("aria-label", COPY.btnRemove.replace("{name}", label));
-      rm.disabled = options.length <= MINN;
-      rm.addEventListener("click", () => {
-        if (options.length <= MINN) return;
-        options.splice(i, 1);
-        customized = true;
-        applyChange();
-      });
-      li.append(dot, text, rm);
-      listEl.appendChild(li);
-    });
-  }
-
-  function resetResult() {
-    resultText.textContent = readyLabel;
-    resultEl.dataset.outcome = "";
-    resultEl.style.removeProperty("--result-color");
-  }
-
-  function applyChange() {
-    persist();
-    buildWheel();
-    renderOptions();
-    resetResult();
-  }
-
-  formEl.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const v = inputEl.value.trim().slice(0, 24);
-    if (!v) return;
-    if (options.length >= MAXN) {
-      if (window.MentriaUI) MentriaUI.toast(COPY.errMax);
-      return;
-    }
-    options.push(v);
-    customized = true;
-    inputEl.value = "";
-    applyChange();
-    inputEl.focus();
-  });
-
-  resetBtn.addEventListener("click", () => {
-    options = DEFAULTS.slice();
-    customized = false;
-    applyChange();
-  });
-
-  function rand() {
-    try { return crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296; }
-    catch (_) { return Math.random(); }
-  }
-
-  let rotation = rand() * 360;
-  let velocity = 0;
-  let animating = false;
-  let lastActiveIndex = -1;
-  let lastFrame = 0;
-  const FRICTION = 0.985;
-  const STOP_THRESHOLD = 0.3;
-
-  function getSegmentAtPointer() {
-    const angle = 360 / options.length;
-    const norm = ((rotation % 360) + 360) % 360;
-    const pointerAngle = (360 - norm) % 360;
-    return Math.floor(pointerAngle / angle) % options.length;
-  }
-
-  function highlightSegment(index) {
-    if (index === lastActiveIndex) return;
-    segments.forEach((s2) => s2.classList.remove("dw__segment--active"));
-    if (index >= 0 && index < segments.length) segments[index].classList.add("dw__segment--active");
-    lastActiveIndex = index;
-  }
-
-  function settle(finalIndex) {
-    const pal = PALETTE[colorIdx(finalIndex, options.length)];
-    resultText.textContent = options[finalIndex];
-    resultEl.style.setProperty("--result-color", pal.dot);
-    segments.forEach((s2) => s2.classList.remove("dw__segment--active"));
-    segments[finalIndex].classList.add("dw__segment--winner");
-    lastActiveIndex = -1;
-    if (navigator.vibrate) { try { navigator.vibrate(30); } catch (_) {} }
-  }
-
-  function tick(ts) {
-    if (!animating) return;
-    const dt = lastFrame && ts > lastFrame ? Math.min(4, (ts - lastFrame) / (1000 / 60)) : 1;
-    lastFrame = ts;
-    velocity *= Math.pow(FRICTION, dt);
-    rotation += velocity * dt;
-    wheel.style.transform = "rotate(" + rotation + "deg)";
-    highlightSegment(getSegmentAtPointer());
-    if (velocity < STOP_THRESHOLD) {
-      animating = false;
-      velocity = 0;
-      wheel.classList.remove("dw__wheel--spinning");
-      settle(getSegmentAtPointer());
-      return;
-    }
-    requestAnimationFrame(tick);
-  }
-
-  function spin() {
-    segments.forEach((s2) => s2.classList.remove("dw__segment--winner"));
-    resultText.textContent = "...";
-    resultEl.dataset.outcome = "";
-    if (reducedMotion) {
-      const n = options.length;
-      const angle = 360 / n;
-      const finalIndex = Math.floor(rand() * n);
-      rotation = (360 - (finalIndex * angle + angle / 2)) % 360;
-      wheel.style.transform = "rotate(" + rotation + "deg)";
-      settle(finalIndex);
-      return;
-    }
-    velocity += 15 + rand() * 10 + rand() * 8;
-    if (velocity > 80) velocity = 80;
-    wheel.classList.add("dw__wheel--spinning");
-    if (!animating) {
-      animating = true;
-      lastFrame = 0;
-      requestAnimationFrame(tick);
-    }
-  }
-
-  if (spinBtn) spinBtn.addEventListener("click", spin);
-
-  document.getElementById("dw-option-share").addEventListener("click", () => {
-    const url = location.origin + location.pathname + "?" + options.map((o) => "o=" + encodeURIComponent(o)).join("&");
-    if (window.MentriaUI) MentriaUI.copyText(url).then((ok) => { MentriaUI.toast(ok ? COPY.linkCopied : COPY.copyFailed); });
-  });
-
-  const sharedOpts = new URLSearchParams(location.search).getAll("o").map((s) => s.trim().slice(0, 24)).filter(Boolean);
-  if (sharedOpts.length) {
-    history.replaceState(null, "", location.pathname);
-    if (sharedOpts.length >= MINN && sharedOpts.length <= MAXN && sharedOpts.join("\n") !== options.join("\n")) {
-      const useShared = () => { options = sharedOpts; customized = true; applyChange(); };
-      const offer = () => {
-        if (!customized) useShared();
-        else if (window.mentriaConfirm) window.mentriaConfirm(COPY.useShared.replace("{list}", sharedOpts.join(", ")), { danger: true }).then((ok) => { if (ok) useShared(); });
-      };
-      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", offer, { once: true });
-      else offer();
-    }
-  }
-
-  import('/assets/js/mentria-bus.js').then(({ MentriaBus }) => {
-    MentriaBus.provide('wheel.spin', async (p) => {
-      const o = p || {};
-      if (Array.isArray(o.options)) {
-        const clean = o.options.map((s) => String(s).trim().slice(0, 24)).filter(Boolean);
-        if (clean.length < MINN || clean.length > MAXN) throw new Error('need ' + MINN + '-' + MAXN + ' options');
-        options = clean;
-        customized = true;
-        applyChange();
-      }
-      if (animating) throw new Error('the wheel is already spinning');
-      spin();
-      await new Promise((r) => setTimeout(r, 900));
-      for (let i = 0; i < 40 && animating; i++) await new Promise((r) => setTimeout(r, 150));
-      if (animating) {
-        animating = false;
-        velocity = 0;
-        wheel.classList.remove("dw__wheel--spinning");
-        settle(getSegmentAtPointer());
-      }
-      const winner = resultText.textContent.trim();
-      if (!winner || winner === '...') throw new Error('the spin did not settle');
-      return { winner, options: options.slice() };
-    }, { description: 'Spin the decision wheel and return the winning option. Optionally replace the options (2-8 short strings) first.', parameters: { type: 'object', properties: { options: { type: 'array', items: { type: 'string' } } } }, ai: true });
-  });
-  if (hubBtn) hubBtn.addEventListener("click", spin);
-
-  wheel.style.transform = "rotate(" + rotation + "deg)";
-  buildWheel();
-  renderOptions();
-})();
+  window.WHEEL_I18N = { {%- for w in words %}{{ w }}: {{ (("tool.decision-wheel." + w) | t) | dump | safe }}, {% endfor -%} copy_failed: {{ ("common.copy_failed" | t) | dump | safe }} };
 </script>
+<script src="/assets/js/wheel-model.js?v={{ buildHash }}"></script>
+<script src="/assets/js/wheel-art.js?v={{ buildHash }}"></script>
+<script src="/assets/js/wheel-sound.js?v={{ buildHash }}"></script>
+<script src="/assets/js/wheel-app.js?v={{ buildHash }}" data-qr="/assets/js/qrcode.js?v={{ buildHash }}"></script>
 
 <style>
-.dw {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2rem;
-  padding: 1rem 0;
-  font-family: var(--font-mono);
-}
+.dw { --dw: clamp(230px, min(calc(100vw - 46px), calc(100svh - 304px)), 380px); display: grid; grid-template: "top" auto "stage" auto "act" auto "panel" auto / minmax(0, 1fr); gap: 0.3rem; width: 100%; max-width: 1120px; margin: 0 auto; font-family: var(--font-mono); color: var(--term-fg); }
+.dw [hidden], .dw-offer[hidden], .dw-modal[hidden], .dw-card [hidden], .dw-show[hidden] { display: none; }
+.dw button, .dw-offer button, .dw-card button, .dw-show button { font-family: var(--font-mono); -webkit-tap-highlight-color: transparent; }
+.dw :is(p, h2, h3, ol, ul), .dw-card :is(p, h2, h3, ul), .dw-show :is(p, ol) { margin: 0; padding: 0; }
 
-.dw__stage {
-  position: relative;
-  width: min(340px, 80vw);
-  aspect-ratio: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+.dw-offer { width: 100%; max-width: 1120px; box-sizing: border-box; margin: 0 auto 0.6rem; font-family: var(--font-mono); display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.6rem; padding: 0.45rem 0.5rem 0.45rem 0.85rem; border: 1px solid var(--cyan-30); border-radius: var(--radius-md); background: var(--cyan-8); font-size: 0.8rem; line-height: 1.45; }
+.dw-offer span { flex: 1 1 12rem; }
 
-.dw__ring-outer {
-  position: absolute;
-  inset: -8px;
-  border-radius: 50%;
-  border: 1px solid rgba(34, 211, 238, 0.12);
-  pointer-events: none;
-}
-.dw__ring-outer::before {
-  content: '';
-  position: absolute;
-  inset: -12px;
-  border-radius: 50%;
-  border: 1px dashed rgba(34, 211, 238, 0.06);
-}
+.dw-top { grid-area: top; display: flex; align-items: center; gap: 0.25rem; min-width: 0; }
+.dw-pick { display: inline-flex; align-items: center; gap: 0.25rem; min-width: 0; min-height: 44px; margin-right: auto; padding: 0 0.4rem 0 0.6rem; border: 1px solid transparent; border-radius: var(--radius-md); background: transparent; color: var(--term-fg-strong); font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+.dw-pick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dw-pick svg, .dw-icon svg, .dw-tool svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.dw-pick svg { color: var(--term-muted); }
+.dw-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--term-muted); cursor: pointer; }
+.dw-icon[aria-pressed="true"] { color: var(--syn-cyan); }
+.dw-icon--sound .dw-off, .dw-icon--sound[aria-pressed="false"] .dw-on { display: none; }
+.dw-icon--sound[aria-pressed="false"] .dw-off { display: inline; }
 
-.dw__wheel-wrap {
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
+.dw-stage { grid-area: stage; display: grid; justify-items: center; min-width: 0; }
+.dw-unit { display: grid; justify-items: center; width: var(--dw); }
+.dw .dw-read, .dw-show .dw-read { width: min(100%, 100vw - 2rem); height: 1.4rem; margin-bottom: calc(var(--dw) * 0.07); overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; font-size: 0.95rem; line-height: 1.4rem; color: var(--term-fg); opacity: 0; transition: opacity 160ms var(--ease-in-out); }
+.dw-read.is-on { opacity: 1; }
+.dw-wheel { position: relative; display: block; width: var(--dw); height: var(--dw); padding: 0; border: 0; border-radius: 50%; background: #0d0f12; box-shadow: 0 0 0 1px var(--term-border-strong), 0 0 0 7px rgba(255, 255, 255, 0.025), 0 0 0 8px var(--term-border); cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.dw-wheel:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: 12px; }
+.dw-disc { position: absolute; inset: 0; border-radius: 50%; will-change: transform; transition: opacity 100ms linear; }
+.dw-disc.is-away { opacity: 0; }
+.dw-disc canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.dw-lit { opacity: 0; transition: opacity 200ms var(--ease-in-out); }
+.dw-lit.is-on { opacity: 1; }
+.dw-lit.is-now { transition: none; }
+.dw-hub { position: absolute; left: 50%; top: 50%; width: max(40px, 13%); height: max(40px, 13%); transform: translate(-50%, -50%); border: 1px solid var(--term-border-strong); border-radius: 50%; background: #0b0c0e; }
+.dw-hub::after { content: ""; position: absolute; inset: 36%; border-radius: 50%; background: var(--accent); }
+.dw-flap { position: absolute; left: 50%; top: -6.6%; width: 6%; aspect-ratio: 24 / 40; transform-origin: 50% 24%; transform: translateX(-50%); overflow: visible; }
+.dw-flap path { fill: var(--term-fg-strong); stroke: #0a0a0a; stroke-width: 1.5; }
+.dw-flap circle { fill: #0a0a0a; }
 
-.dw__wheel {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  position: relative;
-  overflow: hidden;
-  background: #0d0d0d;
-  box-shadow:
-    0 0 0 2px var(--term-border),
-    0 0 40px rgba(0,0,0,0.6),
-    inset 0 0 30px rgba(0,0,0,0.8);
-}
+.dw-act { grid-area: act; display: grid; align-items: center; min-height: 118px; padding-top: 0.9rem; }
+.dw-ready, .dw-result { display: grid; justify-items: center; gap: 0.5rem; width: 100%; max-width: 420px; margin: 0 auto; text-align: center; }
+.dw-go { display: inline-flex; align-items: center; justify-content: center; width: min(100%, 300px); min-height: 56px; padding: 0.4rem 1.5rem; border: 1px solid var(--accent); border-radius: var(--radius-pill); background: var(--accent); color: #07120e; font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: background-color 160ms var(--ease-in-out), color 160ms var(--ease-in-out); }
+.dw-go[aria-disabled="true"] { background: transparent; border-color: var(--term-border-strong); color: var(--term-muted); cursor: default; }
+.dw-fair { font-size: 0.75rem; line-height: 1.5; color: var(--term-muted); }
+.dw .dw-keys { display: none; margin-top: -0.45rem; color: var(--term-subtle); }
+@media (hover: hover) and (pointer: fine) and (min-width: 861px) { .dw .dw-keys { display: block; } }
+.dw-result__n { font-size: 0.75rem; color: var(--term-muted); }
+.dw .dw-result__name { max-width: 100%; margin-top: -0.35rem; font-size: 1.65rem; font-weight: 700; line-height: 1.2; color: var(--term-fg-strong); overflow-wrap: anywhere; text-wrap: balance; }
+.dw .dw-result__name[data-size="m"] { font-size: 1.2rem; }
+.dw .dw-result__name[data-size="l"] { font-size: 0.95rem; }
+.dw-result__do { display: flex; justify-content: center; gap: 0.5rem; width: 100%; }
 
-.dw__wheel--spinning {
-  box-shadow:
-    0 0 0 2px rgba(34, 211, 238, 0.2),
-    0 0 60px rgba(34, 211, 238, 0.1),
-    inset 0 0 30px rgba(0,0,0,0.8);
-}
+.dw-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0.35rem 0.95rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: transparent; color: var(--term-fg); font-size: 0.85rem; line-height: 1.25; cursor: pointer; transition: border-color 160ms var(--ease-in-out), background-color 160ms var(--ease-in-out); }
+.dw-btn--main { border-color: var(--accent); color: var(--accent); }
+.dw-btn[aria-pressed="false"] { color: var(--term-muted); }
+.dw-btn[aria-pressed="true"] { color: var(--syn-cyan); }
+.dw-btn:disabled, .dw-tool:disabled, .dw-pick:disabled { opacity: 0.45; cursor: default; }
 
-.dw__segments { position: absolute; inset: 0; }
+.dw-panel { grid-area: panel; display: flex; flex-direction: column; min-width: 0; }
+.dw-tabs { display: flex; border-bottom: 1px solid var(--term-border-strong); }
+.dw-tab { flex: 1 1 0; min-height: 44px; padding: 0 0.5rem; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: transparent; color: var(--term-muted); font-size: 0.85rem; cursor: pointer; }
+.dw-tab b { margin-left: 0.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dw-tab[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--term-fg-strong); }
+.dw-tab[aria-selected="true"] b { color: var(--accent); }
+.dw-pane { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; padding-top: 0.6rem; }
+.dw-box { flex: 1 1 auto; display: block; width: 100%; min-height: 6.4rem; padding: 0.55rem 0.8rem; box-sizing: border-box; border: 1px solid var(--field-border); border-radius: var(--radius-md); background: var(--term-surface-2); color: var(--term-fg); font-family: var(--font-mono); font-size: 16px; line-height: 1.6; resize: none; overflow: auto; }
+.dw-box:focus { border-color: var(--accent); outline: none; }
+.dw-box:read-only { color: var(--term-muted); }
+.dw-box.is-over { border-color: var(--syn-cyan); background: var(--cyan-8); }
+.dw .dw-note { min-height: 1.9rem; padding: 0.3rem 0 0; font-size: 0.75rem; line-height: 1.6rem; color: var(--term-muted); }
+.dw-link { padding: 0.35rem 0.25rem; margin: -0.35rem 0; border: 0; background: transparent; color: var(--syn-cyan); font-size: inherit; line-height: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.dw-tools { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.dw-tool { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 50px; padding: 0.2rem 0.1rem; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--term-muted); font-size: 0.72rem; line-height: 1.2; cursor: pointer; }
+.dw-tool span { max-width: 100%; overflow-wrap: anywhere; }
 
-.dw__segment {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(var(--seg-angle), var(--seg-glow) 0%, var(--seg-soft) 100%);
-  transition: background 0.15s ease, box-shadow 0.15s ease;
-}
+.dw-switch { display: flex; align-items: center; gap: 0.7rem; min-height: 44px; font-size: 0.82rem; line-height: 1.35; cursor: pointer; }
+.dw-switch input { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 42px; height: 24px; margin: 0; border: 1px solid var(--field-border); border-radius: 999px; background: transparent; cursor: pointer; transition: background-color 160ms var(--ease-in-out), border-color 160ms var(--ease-in-out); }
+.dw-switch input::after { content: ""; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--term-muted); transition: transform 160ms var(--ease-in-out), background-color 160ms var(--ease-in-out); }
+.dw-switch input:checked { border-color: var(--accent); background: rgba(110, 243, 197, 0.16); }
+.dw-switch input:checked::after { background: var(--accent); transform: translateX(18px); }
+.dw-none { font-size: 0.78rem; line-height: 1.55; color: var(--term-muted); }
+.dw .dw-won { flex: 1 1 auto; min-height: 5.5rem; max-height: 60svh; overflow-y: auto; list-style: none; font-size: 0.88rem; }
+.dw-won li { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; border-bottom: 1px solid var(--term-border); }
+.dw-won li > i { flex: none; min-width: 1.9rem; font-style: normal; font-variant-numeric: tabular-nums; text-align: right; color: var(--term-muted); }
+.dw-won li > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
+.dw-won li .dw-link { flex: none; min-height: 44px; margin: 0; font-size: 0.78rem; }
 
-.dw__segment--active {
-  background: linear-gradient(var(--seg-angle), var(--seg-hi) 0%, var(--seg-soft) 100%);
-  box-shadow: inset 0 0 30px var(--seg-glow);
-}
+.dw-card { max-width: 27rem; max-height: calc(100svh - 2rem); padding: 0.9rem 1.1rem 1.2rem; overflow-y: auto; overscroll-behavior: contain; gap: 0.75rem; font-family: var(--font-mono); color: var(--term-fg); }
+.dw-card__bar { display: flex; align-items: center; min-height: 40px; }
+.dw-card__bar h2 { flex: 1; font-family: var(--font-mono); font-size: 1.05rem; color: var(--term-fg-strong); }
+.dw-x { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-right: -0.7rem; padding: 0; border: 0; background: transparent; color: var(--term-muted); cursor: pointer; }
+.dw-x svg { width: 16px; height: 16px; }
+.dw-card h3 { margin-top: 0.35rem; font-family: var(--font-mono); font-size: 0.78rem; font-weight: 500; color: var(--term-muted); }
+.dw-now { display: grid; gap: 0.6rem; }
+.dw-now p { font-size: 0.88rem; line-height: 1.5; overflow-wrap: anywhere; }
+.dw-now b { color: var(--term-fg-strong); }
+.dw-now span { color: var(--term-muted); }
+.dw-now i { font-style: normal; font-size: 0.75rem; color: var(--syn-amber); }
+.dw-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.dw-row--fill > * { flex: 1 1 auto; }
+.dw-form { display: grid; gap: 0.4rem; font-size: 0.8rem; color: var(--term-muted); }
+.dw-in { flex: 1 1 9rem; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 0 0.7rem; border: 1px solid var(--field-border); border-radius: var(--radius-md); background: var(--term-surface-2); color: var(--term-fg); font-family: var(--font-mono); font-size: 16px; }
+.dw-in--num { width: 6.2rem; flex: none; }
+.dw-bad { font-size: 0.78rem; line-height: 1.5; color: var(--syn-pink); }
+.dw-bad:empty { display: none; }
+.dw-saved { display: grid; list-style: none; }
+.dw-saved li { display: flex; align-items: center; border-bottom: 1px solid var(--term-border); }
+.dw-saved__open { flex: 1 1 auto; display: flex; align-items: center; gap: 0.6rem; min-width: 0; min-height: 46px; padding: 0 0.3rem; border: 0; background: transparent; color: var(--term-fg); font-size: 0.88rem; text-align: left; cursor: pointer; }
+.dw-saved__open span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dw-saved__open small { flex: none; font-size: 0.75rem; color: var(--term-muted); }
+.dw-saved li.is-open .dw-saved__open span { color: var(--accent); }
+.dw-saved .dw-icon svg { width: 18px; height: 18px; }
+.dw-saved .dw-form { flex: 1; padding: 0.5rem 0; }
+.dw-seg { display: flex; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); overflow: hidden; }
+.dw-seg button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 0.3rem; border: 0; background: transparent; color: var(--term-muted); font-size: 0.8rem; cursor: pointer; }
+.dw-seg button + button { border-left: 1px solid var(--term-border-strong); }
+.dw-seg button.is-active { background: var(--cyan-15); color: var(--syn-cyan); }
+.dw-seg button:focus-visible { outline-offset: -3px; }
+.dw-shared__note { font-size: 0.82rem; line-height: 1.55; }
+.dw-qr { justify-self: center; align-self: center; width: min(264px, 100%); height: auto; border-radius: var(--radius-md); background: #fff; image-rendering: pixelated; }
+.dw-cols { display: grid; gap: 0.5rem; }
+.dw-cols button { display: grid; gap: 0.2rem; min-height: 52px; padding: 0.55rem 0.8rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: transparent; color: var(--term-muted); font-size: 0.75rem; line-height: 1.4; text-align: left; cursor: pointer; }
+.dw-cols button span { color: var(--term-fg); font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dw-cols button.is-active { border-color: var(--accent); background: rgba(110, 243, 197, 0.07); }
+.m-toast { z-index: 10002; }
 
-.dw__segment--winner {
-  background: linear-gradient(var(--seg-angle), var(--seg-hi) 0%, var(--seg-soft) 100%);
-  box-shadow: inset 0 0 40px var(--seg-glow), 0 0 20px var(--seg-soft);
-}
+.dw-show { --dw: min(960px, calc(100svh - 166px), 56vw); position: fixed; inset: 0; z-index: 10000; display: grid; grid-template: "wheel side" minmax(0, 1fr) "bar bar" auto / minmax(0, 1.3fr) minmax(0, 1fr); gap: 0.6rem 2.5vw; padding: max(1.1rem, env(safe-area-inset-top)) max(3vw, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(3vw, env(safe-area-inset-left)); background: #0a0a0a; font-family: var(--font-mono); color: var(--term-fg); }
+.dw-show__wheel { grid-area: wheel; display: grid; place-items: center; min-width: 0; min-height: 0; }
+.dw-show .dw-read { font-size: clamp(1rem, 2.6vh, 1.9rem); height: 2.2rem; line-height: 2.2rem; }
+.dw-show__side { grid-area: side; display: flex; flex-direction: column; justify-content: center; gap: 1.5vh; min-width: 0; min-height: 0; overflow: hidden; }
+.dw-show__n { font-size: clamp(0.9rem, 2.8vh, 1.9rem); color: var(--term-muted); }
+.dw-show__name { font-weight: 700; line-height: 1.08; color: var(--term-fg-strong); overflow-wrap: anywhere; }
+.dw-show__left { font-size: clamp(0.85rem, 2.3vh, 1.5rem); color: var(--term-muted); }
+.dw-show__won { display: flex; flex-wrap: wrap; gap: 0.4em 1.3em; max-height: 4.8em; overflow: hidden; list-style: none; font-size: clamp(0.85rem, 2.3vh, 1.5rem); line-height: 1.35; }
+.dw-show__won li { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dw-show__won i { font-style: normal; color: var(--term-subtle); }
+.dw-show__bar { grid-area: bar; display: flex; justify-content: center; align-items: center; gap: 0.6rem; }
+.dw-show__bar .dw-go { width: auto; min-width: 9.5rem; min-height: 52px; }
+.dw-show__bar .dw-btn { min-height: 52px; }
 
-.dw__options {
-  width: 100%;
-  max-width: 24rem;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-.dw__options-label {
-  font-size: var(--text-2xs);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--term-muted);
-}
-.dw__option-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-.dw__option-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--term-border);
-  border-radius: var(--radius-sm);
-  font-size: var(--text-xs);
-  color: var(--term-fg);
-}
-.dw__option-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-.dw__option-text {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.dw__option-remove {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  font-size: var(--text-sm);
-  line-height: 1;
-}
-.dw__option-form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-.dw__option-input { flex: 1 0 100%; min-width: 0; }
-.dw__option-form .m-btn { flex: 1 1 auto; }
+.dw-qa { width: 100%; max-width: 1120px; margin: 1.9rem auto 0.5rem; padding-top: 1.3rem; border-top: 1px solid var(--term-border); font-family: var(--font-mono); }
+.dw-qa h2 { margin: 0 0 0.9rem; font-family: var(--font-mono); font-size: 1rem; color: var(--term-fg-strong); }
+.dw-qa__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1.3rem 2rem; }
+.dw-qa h3 { margin: 0 0 0.4rem; font-family: var(--font-mono); font-size: 0.85rem; font-weight: 600; color: var(--term-fg); }
+.dw-qa p { margin: 0; font-size: 0.8rem; line-height: 1.65; color: var(--term-muted); }
 
-.dw__hub {
-  position: absolute;
-  top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #1a1a1a 0%, var(--term-bg) 100%);
-  border: 2px solid rgba(255,255,255,0.08);
-  box-shadow:
-    0 0 20px rgba(0,0,0,0.8),
-    inset 0 1px 0 rgba(255,255,255,0.05);
-  z-index: 2;
-  cursor: pointer;
-  padding: 0;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+@media (hover: hover) {
+  .dw-pick:hover:not(:disabled), .dw-icon:hover, .dw-saved__open:hover { background: rgba(255, 255, 255, 0.05); }
+  .dw-tool:hover:not(:disabled), .dw-tab:hover, .dw-x:hover { color: var(--term-fg-strong); }
+  .dw-btn:hover:not(:disabled) { border-color: var(--term-muted); }
+  .dw-btn--main:hover:not(:disabled) { border-color: var(--accent); background: rgba(110, 243, 197, 0.09); }
+  .dw-go:hover:not([aria-disabled="true"]) { background: #8df7d3; }
 }
-.dw__hub:hover {
-  border-color: var(--cyan-30);
-  box-shadow:
-    0 0 20px rgba(0,0,0,0.8),
-    0 0 12px var(--cyan-15),
-    inset 0 1px 0 rgba(255,255,255,0.05);
+@media (min-width: 861px) {
+  .dw { --dw: clamp(260px, min(calc(100svh - 300px), 46vw), 560px); grid-template: "stage top" auto "stage panel" minmax(0, 1fr) "act panel" auto / minmax(0, 1fr) minmax(320px, 400px); gap: 0.5rem 2.5rem; }
+  .dw-pane { padding-top: 0.9rem; }
+  .dw-panel { min-height: 0; }
+  .dw .dw-won { max-height: none; flex-basis: 0; }
+  .dw-box { min-height: 12rem; }
 }
-.dw__hub::after {
-  content: '';
-  position: absolute;
-  top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--syn-cyan);
-  box-shadow: 0 0 10px var(--syn-cyan), 0 0 20px var(--cyan-30);
+@media (max-width: 860px) and (orientation: landscape) and (max-height: 520px) {
+  .dw { --dw: clamp(190px, calc(100svh - 110px), 340px); grid-template: "stage top" auto "stage act" auto "panel panel" auto / var(--dw) minmax(0, 1fr); gap: 0.3rem 1.5rem; }
 }
-
-.dw__pointer {
-  position: absolute;
-  top: -14px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10;
-  filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.5));
-  animation: dw-pointer-pulse 2s ease-in-out infinite;
+@media (orientation: portrait) {
+  .dw-show { --dw: min(calc(100vw - 2.5rem), 50svh); grid-template: "wheel" auto "side" minmax(0, 1fr) "bar" auto / minmax(0, 1fr); }
+  .dw-show__side { justify-content: flex-start; padding-top: 0.5rem; text-align: center; }
+  .dw-show__won { justify-content: center; }
+  .dw-show__bar { gap: 0.4rem; }
+  .dw-show__bar .dw-go { flex: 1 1 auto; min-width: 0; padding-inline: 0.75rem; }
+  .dw-show__bar .dw-btn { flex: 0 1 auto; padding-inline: 0.7rem; }
 }
-
-@keyframes dw-pointer-pulse {
-  0%, 100% { filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.4)); }
-  50% { filter: drop-shadow(0 0 14px rgba(34, 211, 238, 0.7)); }
-}
-
-.dw__result-wrap {
-  text-align: center;
-}
-
-.dw__result-label {
-  font-size: 0.65rem;
-  color: var(--term-muted);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  margin-bottom: 0.4rem;
-}
-
-.dw__result {
-  --result-color: var(--term-muted);
-  font-size: clamp(1.6rem, 5vw, 2.2rem);
-  font-weight: 700;
-  color: var(--result-color);
-  min-height: 1.5em;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-shadow: 0 0 20px color-mix(in srgb, var(--result-color) 50%, transparent);
-  transition: color 0.3s ease;
-}
-
-.dw__result[data-outcome="yes"] { --result-color: var(--syn-green); }
-.dw__result[data-outcome="no"] { --result-color: var(--syn-pink); }
-.dw__result[data-outcome="upto"] { --result-color: var(--syn-cyan); }
-.dw__result[data-outcome="wait"] { --result-color: var(--syn-amber); }
-
-.dw__controls {
-  display: flex;
-  justify-content: center;
-}
-
-.dw__spin-btn {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  border: none;
-  border-radius: var(--radius-pill);
-  padding: 0.7rem 2rem;
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  cursor: pointer;
-  color: #000;
-  background: linear-gradient(135deg, var(--syn-cyan) 0%, #0ea5e9 100%);
-  box-shadow: 0 4px 20px var(--cyan-30);
-  transition: all 0.25s ease;
-}
-
-.dw__spin-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 28px rgba(34, 211, 238, 0.45);
-}
-
-.dw__spin-btn:active:not(:disabled) {
-  transform: translateY(0);
-}
-
-
-.dw__spin-icon {
-  font-size: 0.75rem;
-}
-
-.dw__legend {
-  display: flex;
-  gap: 1.25rem;
-  flex-wrap: wrap;
-  justify-content: center;
-  font-size: 0.75rem;
-  color: var(--term-muted);
-}
-
-.dw__legend-item {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.dw__legend-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  box-shadow: 0 0 6px currentColor;
-}
-
-.dw__divider {
-  position: absolute;
-  top: 0; left: 50%;
-  width: 1px;
-  height: 50%;
-  background: var(--term-divider);
-  transform-origin: 50% 100%;
-}
-
-@media (max-width: 480px) {
-  .dw__legend {
-    gap: 0.75rem;
-    font-size: 0.7rem;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .dw-switch input, .dw-switch input::after, .dw-go, .dw-btn { transition: none; }
 }
 </style>

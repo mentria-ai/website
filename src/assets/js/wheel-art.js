@@ -14,7 +14,7 @@
 
   const slices = (n) => Array.from({ length: n }, (_, i) => ({ from: i * 360 / n, to: (i + 1) * 360 / n }));
   const lines = (n) => (n > 1 ? n : 0);
-  const pad = (R) => Math.max(8, R * 0.05);
+  const pad = (R) => R * 0.085;
   const hub = (R) => Math.max(26, R * 0.17);
   const wide = (n) => (n > 2 ? 1.05 * n / (2 * Math.PI) : 0);
 
@@ -178,8 +178,13 @@
     }
     return out;
   }
-  function dust(canvas, { size, scale, parts, hue, p, turn }) {
+  function dust(canvas, { size, scale, parts, hue, p, turn, veil }) {
     const pen = open(canvas, size, scale);
+    if (veil && p < 0.5) {
+      wedge(pen, size / 2 - 1, 0, 360);
+      pen.fillStyle = css([9, 10, 12], 0.62 * (1 - p * 2));
+      pen.fill();
+    }
     const spin = turn * TURN;
     const c = Math.cos(spin);
     const n = Math.sin(spin);

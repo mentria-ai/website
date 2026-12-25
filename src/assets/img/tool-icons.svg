@@ -399,6 +399,7 @@
 <linearGradient id="pkdecisionwheel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBA6D2"></stop><stop offset="1" stop-color="#F25FA8"></stop></linearGradient>
 <linearGradient id="amdecisionwheel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCD661"></stop><stop offset="1" stop-color="#F7B015"></stop></linearGradient>
 <linearGradient id="gndecisionwheel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86EFAC"></stop><stop offset="1" stop-color="#34C46A"></stop></linearGradient>
+<linearGradient id="ordecisionwheel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB95C"></stop><stop offset="1" stop-color="#FF9500"></stop></linearGradient>
 <linearGradient id="amEdecisionwheel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C2790F"></stop><stop offset="1" stop-color="#9A5B08"></stop></linearGradient>
 <linearGradient id="puEdecisionwheel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7C5BE0"></stop><stop offset="1" stop-color="#5B36C4"></stop></linearGradient>
 <linearGradient id="glossdecisionwheel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"></stop><stop offset="1" stop-color="#fff" stop-opacity="0"></stop></linearGradient>
@@ -408,10 +409,12 @@
 <filter id="softdecisionwheel" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.1"></feGaussianBlur></filter>
 </defs><g filter="url(#shdecisionwheel)">
    <g transform="translate(24 26)">
-     <path d="M0 0 V-14 A14 14 0 0 1 14 0 Z" fill="url(#cydecisionwheel)"></path>
-     <path d="M0 0 H14 A14 14 0 0 1 0 14 Z" fill="url(#pkdecisionwheel)"></path>
-     <path d="M0 0 V14 A14 14 0 0 1 -14 0 Z" fill="url(#amdecisionwheel)"></path>
-     <path d="M0 0 H-14 A14 14 0 0 1 0 -14 Z" fill="url(#pudecisionwheel)"></path>
+     <path d="M0 0 L0 -14 A14 14 0 0 1 12.12 -7 Z" fill="url(#cydecisionwheel)"></path>
+     <path d="M0 0 L12.12 -7 A14 14 0 0 1 12.12 7 Z" fill="url(#pkdecisionwheel)"></path>
+     <path d="M0 0 L12.12 7 A14 14 0 0 1 0 14 Z" fill="url(#amdecisionwheel)"></path>
+     <path d="M0 0 L0 14 A14 14 0 0 1 -12.12 7 Z" fill="url(#pudecisionwheel)"></path>
+     <path d="M0 0 L-12.12 7 A14 14 0 0 1 -12.12 -7 Z" fill="url(#gndecisionwheel)"></path>
+     <path d="M0 0 L-12.12 -7 A14 14 0 0 1 0 -14 Z" fill="url(#ordecisionwheel)"></path>
    </g>
    <circle cx="24" cy="26" r="14" fill="url(#glossdecisionwheel)" opacity=".28"></circle>
    <circle cx="24" cy="26" r="3.4" fill="#fff"></circle>

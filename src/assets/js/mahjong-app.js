@@ -36,9 +36,9 @@
     if (window.MentriaStore) return window.MentriaStore.get('games', key);
     try { return JSON.parse(localStorage.getItem(`mentria_${key}`)); } catch (e) { return null; }
   }
-  function storeSet(key, value) {
+  function storeSet(key, value, opts) {
     if (filming) return;
-    if (window.MentriaStore) { window.MentriaStore.set('games', key, value); return; }
+    if (window.MentriaStore) { window.MentriaStore.set('games', key, value, opts); return; }
     try { localStorage.setItem(`mentria_${key}`, JSON.stringify(value)); } catch (e) { return; }
   }
   function storeRemove(key) {
@@ -51,11 +51,21 @@
     const v = filming ? null : storeGet(`mahjong_best_${S.layout.key}`);
     return Number.isFinite(v) && v >= 0 ? v : null;
   }
-  function save() {
-    if (!S.started || S.over) return;
-    storeSet('mahjong', Model.encodeSave({ layout: S.layout.key, seed: S.seed, faces: S.faces, past: S.past, way: S.way, ms: S.ms, hints: S.hints, shuffles: S.shuffles, again: S.again }));
-  }
-  const forget = () => { if (storeGet('mahjong') !== null) storeRemove('mahjong'); };
+  const saved = window.GameSave.open({
+    key: 'mahjong',
+    get: () => storeGet('mahjong'),
+    set: (data, opts) => storeSet('mahjong', data, opts),
+    remove: () => storeRemove('mahjong'),
+    playing: () => S.started && !S.over,
+    pack: () => Model.encodeSave({ layout: S.layout.key, seed: S.seed, faces: S.faces, past: S.past, way: S.way, ms: S.ms, hints: S.hints, shuffles: S.shuffles, again: S.again }),
+    idle: ['ms', 'way', 'ways'],
+    progress: Model.progress,
+    same: (raw) => !!S.layout && raw.layout === S.layout.key && raw.seed === S.seed,
+    ready: () => !asking,
+    show: resume
+  });
+  const save = saved.keep;
+  const forget = saved.drop;
 
   function write(id, text) {
     const el = $(id);
@@ -395,6 +405,18 @@
     const { order } = Model.newDeal({ layout: S.layout.key, seed: S.seed });
     const at = S.faces.map((face, i) => i);
     start({ layout: S.layout.key, seed: S.seed, faces: S.faces, at, order: Model.check(S.layout, at, S.faces, order) ? order : null, again: true });
+  }
+
+  function resume(raw) {
+    const kept = Model.decodeSave(raw);
+    if (!kept) {
+      deal();
+      return false;
+    }
+    prefs.layout = kept.layout;
+    lay(kept);
+    if (shut()) halt(true);
+    return true;
   }
 
   async function sure() {
@@ -757,16 +779,11 @@
     S.method = storeGet('mahjong_last_input') || '';
     dress();
     await Promise.race([Art.font, new Promise((done) => setTimeout(done, 300))]);
-    const saved = filming ? null : Model.decodeSave(storeGet('mahjong'));
-    if (saved) prefs.layout = saved.layout;
     if (params.get('qa') === '1') window.__mahjong = { S, prefs, board, view, facts, check, act, start, lay };
     setInterval(tick, 250);
     if (filming) { film(); Art.font.then(dress); return; }
     wire();
-    if (saved) {
-      lay(saved);
-      if (shut()) halt(true);
-    } else deal();
+    saved.begin(resume(saved.take()));
     showMethod();
     Art.font.then(dress);
   }

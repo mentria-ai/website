@@ -402,6 +402,11 @@
     return { layout: s.key, seed: raw.seed, faces, at, past, way: wayOf(s, at, faces, raw.way), ms: raw.ms, hints: raw.hints, shuffles: raw.shuffles, again: raw.again === true };
   }
 
+  function progress(raw) {
+    const kept = decodeSave(raw);
+    return kept ? kept.past.filter((p) => p.pair).length : -1;
+  }
+
   function fmtTime(sec) {
     const s = Math.max(0, Math.floor(sec));
     const two = (v) => String(v).padStart(2, '0');
@@ -409,5 +414,5 @@
     return h ? `${h}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}` : `${Math.floor(s / 60)}:${two(s % 60)}`;
   }
 
-  window.MahjongModel = { LAYOUTS, layoutOf, shape, FACES, FACE, KIND, random, isFree, covered, holders, freeSlots, openPairs, same, newDeal, shuffle, seeker, check, follow, step, encodeSave, decodeSave, fmtTime };
+  window.MahjongModel = { LAYOUTS, layoutOf, shape, FACES, FACE, KIND, random, isFree, covered, holders, freeSlots, openPairs, same, newDeal, shuffle, seeker, check, follow, step, encodeSave, decodeSave, progress, fmtTime };
 })();

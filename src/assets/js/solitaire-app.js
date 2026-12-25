@@ -42,9 +42,9 @@
     if (window.MentriaStore) return window.MentriaStore.get(ns, key);
     try { return JSON.parse(localStorage.getItem(`mentria_${key}`)); } catch (e) { return null; }
   }
-  function storeSet(ns, key, value) {
+  function storeSet(ns, key, value, opts) {
     if (filming) return;
-    if (window.MentriaStore) { window.MentriaStore.set(ns, key, value); return; }
+    if (window.MentriaStore) { window.MentriaStore.set(ns, key, value, opts); return; }
     try { localStorage.setItem(`mentria_${key}`, JSON.stringify(value)); } catch (e) { return; }
   }
   function storeRemove(ns, key) {
@@ -60,7 +60,20 @@
   }
 
   const elapsed = () => S.spent + (S.ticking ? performance.now() - S.from : 0);
-  const save = () => { if (S.play && !S.over) storeSet('games', SAVE, Model.encode(S.play, elapsed())); };
+  const saved = window.GameSave.open({
+    key: SAVE,
+    get: () => storeGet('games', SAVE),
+    set: (data, opts) => storeSet('games', SAVE, data, opts),
+    remove: () => storeRemove('games', SAVE),
+    playing: () => !!S.play && !S.over,
+    pack: () => Model.encode(S.play, elapsed()),
+    idle: ['ms'],
+    progress: (raw) => Model.progress(KIND, raw),
+    same: (raw) => raw.deal === S.play.g.deal && raw.option === S.play.g.option,
+    ready: () => !asking,
+    show: (raw) => open(Model.decode(KIND, raw))
+  });
+  const save = saved.keep;
 
   function beat() {
     const go = S.begun && S.awake && !S.over && !document.hidden && !busyElsewhere();
@@ -410,7 +423,7 @@
     const old = best();
     const fresh = !filming && (old === null || sec < old);
     if (fresh) storeSet('games', bestKey(), sec);
-    storeRemove('games', SAVE);
+    saved.drop();
     S.result = { sec, moves, old, fresh };
     tell('', false);
     announce(fill(T.a11y_won, { time: Model.fmtTime(sec), n: moves }));
@@ -927,22 +940,34 @@
     app.dataset.replay = 'done';
   }
 
+  const favourite = () => {
+    const liked = CHOICE ? storeGet('tools', CHOICE) : 0;
+    return Model.OPTIONS[KIND].includes(liked) ? liked : Model.OPTIONS[KIND][0];
+  };
+  function open(kept, linked = 0) {
+    const option = favourite();
+    if (!kept || Model.won(kept.play.g)) {
+      start(option, linked || Model.pick(KIND, option), { quiet: !!linked });
+      return false;
+    }
+    start(0, 0, { kept, quiet: true });
+    if (kept.play.turns.length && !filming) follow(200, Model.quiet(kept.play.g, last(kept.play.turns)));
+    return true;
+  }
+
   function boot() {
     Art.sprite();
     $('card-suits').innerHTML = [0, 1, 2, 3].map(Art.pip).join('');
     S.method = storeGet('tools', 'solitaire_last_input') || '';
     if (byKeys() && window.matchMedia('(pointer: coarse)').matches) S.method = '';
     const options = Model.OPTIONS[KIND];
-    const liked = CHOICE ? storeGet('tools', CHOICE) : 0;
     const wish = Number(params.get(KIND === 'spider' ? 'suits' : 'draw'));
-    const option = options.includes(liked) ? liked : options[0];
+    const option = favourite();
     const linked = filming ? 0 : Model.dealFor({ kind: KIND, option: options.includes(wish) ? wish : option, seed: params.get('deal') });
-    const kept = Model.decode(KIND, filming ? { v: 1, option: REPLAY.option, deal: REPLAY.deal, log: REPLAY.log, ms: 0 } : storeGet('games', SAVE));
+    const kept = Model.decode(KIND, filming ? { v: 1, option: REPLAY.option, deal: REPLAY.deal, log: REPLAY.log, ms: 0 } : saved.take());
     table.size(table.host.clientWidth, table.host.clientHeight);
-    if (kept && !Model.won(kept.play.g)) {
-      start(0, 0, { kept, quiet: true });
-      if (kept.play.turns.length && !filming) follow(200, Model.quiet(kept.play.g, last(kept.play.turns)));
-    } else start(option, linked || Model.pick(KIND, option), { quiet: !!linked });
+    const resumed = open(kept, linked);
+    if (!filming) saved.begin(resumed);
     paintMethod();
     new ResizeObserver(measure).observe(table.host);
     if (params.get('qa') === '1') window.__sol = { check, facts, table, act, tap, draw, undo, hint, rush, start, S, ask };

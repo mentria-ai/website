@@ -233,7 +233,8 @@
     "title": "Pivotfall",
     "summary": "Falling-block puzzle in a square well that turns on its side every few lines, dropping the loose blocks to a new floor. Touch, keyboard, mouse and controller. Plays offline.",
     "category": "Game",
-    "group": "Games"
+    "group": "Games",
+    "added": "2026-12-25"
   },
   {
     "slug": "ringbreak",
@@ -304,6 +305,34 @@
       "reversi",
       "checkers",
       "chess",
+      "ludo"
+    ]
+  },
+  {
+    "slug": "backgammon",
+    "title": "Backgammon",
+    "summary": "Race fifteen checkers home against the computer at three levels, or share one device. Dice that really tumble, matches with gammons, a doubling cube, hints, undo and a saved game. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "related": [
+      "dominoes",
+      "checkers",
+      "ludo",
+      "chess"
+    ]
+  },
+  {
+    "slug": "dominoes",
+    "title": "Dominoes",
+    "summary": "Draw or Block dominoes for two to four players, against the computer at three levels or by passing one device around. Hints, undo, scores by round and a saved game. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "related": [
+      "backgammon",
+      "mahjong",
+      "solitaire",
       "ludo"
     ]
   },

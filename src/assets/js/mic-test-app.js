@@ -15,6 +15,7 @@
   const SPEAK_MS = 2000;
   const ASK_MS = 250;
   const TYPES = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'];
+  const PROCESSING = [['noiseSuppression', 'p_noise'], ['echoCancellation', 'p_echo'], ['autoGainControl', 'p_volume']];
   const PANELS = { denied: 'denied', none: 'none', unsupported: 'unsupported', insecure: 'insecure' };
 
   const audio = window.MentriaAudio.create();
@@ -233,7 +234,8 @@
       out.push([T.r_clip, say('part', { p: { share: f.clip } })]);
     }
     if (info) {
-      out.push([T.r_mode, say(info.echoCancellation || info.noiseSuppression || info.autoGainControl ? 'on' : 'off')]);
+      const kinds = PROCESSING.filter(([k]) => info[k]).map(([, name]) => T[name]);
+      out.push([T.r_mode, kinds.length ? shell.upper(word(kinds)) : say('off')]);
       out.push([T.r_device, info.label]);
       if (info.sampleRate) out.push([T.r_rate, `${new Intl.NumberFormat(shell.lang, { maximumFractionDigits: 1 }).format(info.sampleRate / 1000)}\u00a0kHz`]);
     }
@@ -429,6 +431,8 @@
   fresh();
   controls();
   const media = navigator.mediaDevices;
+  const can = media && media.getSupportedConstraints ? media.getSupportedConstraints() : null;
+  if (can && !can.noiseSuppression && !can.autoGainControl) $('mt-hint').textContent = T.hint_echo;
   if (!window.isSecureContext) shell.show('insecure');
   else if (!media || !media.getUserMedia || !(window.AudioContext || window.webkitAudioContext)) shell.show('unsupported');
   else shell.show('start');

@@ -164,7 +164,7 @@
     global.addEventListener('pagehide', () => stop('left'));
     tick();
 
-    return { root, T, lang, calm, show, verdict, rows, forget, awake, say, word, reportText, fixed: (v) => fixed.format(v), get state() { return state; } };
+    return { root, T, lang, calm, show, verdict, rows, forget, awake, say, word, upper, reportText, fixed: (v) => fixed.format(v), get state() { return state; } };
   }
 
   global.DeviceTest = { create };

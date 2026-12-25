@@ -246,6 +246,11 @@ function keepDetails(doc, { PDFDict, PDFName, PDFString, PDFHexString }, { info,
   dict.set(PDFName.of('ModDate'), PDFString.fromDate(new Date()));
   if (info.Language) doc.setLanguage(info.Language);
 }
+function keepMetadata(doc, { PDFName }, raw) {
+  if (!raw || /pdf(a|ua)id:/.test(raw)) return;
+  const stream = doc.context.stream(new TextEncoder().encode(raw), { Type: 'Metadata', Subtype: 'XML' });
+  doc.catalog.set(PDFName.of('Metadata'), doc.context.register(stream));
+}
 
 export async function fieldNames(doc) {
   const all = await doc.getFieldObjects();
@@ -324,6 +329,7 @@ export async function composePages({ open, lib, sources, entries }) {
     const pages = doc.getPages();
     for (const [k, t] of turns) pages[k].setRotation(L.degrees(t.angle));
     keepDetails(doc, L, details);
+    if (used.size === 1) keepMetadata(doc, L, details.metadata && details.metadata.getRaw());
     return doc.save({ objectsPerTick: 1500 });
   };
   let bytes = locked ? update(own) : await rebuild().catch(() => update({}));

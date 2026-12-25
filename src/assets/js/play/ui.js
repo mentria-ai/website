@@ -183,6 +183,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
     const parts = [];
     if (table.expired) return [h('p', { className: 'pt-note', text: P.why.expired }), button(S.back, leave)];
     if (table.phase === 'lobby') return [button(S.back, leave)];
+    if (table.k.role === 'guest') return [h('p', { className: 'pt-note', text: P.page.takes_seat }), button(S.back, leave)];
     if (url) {
       parts.push(h('p', { className: 'pt-ready', text: sentTo ? fill(S.sent_to, { name: sentTo }) : S.ready }));
       parts.push(h('p', { className: 'pt-note', text: sentTo ? fill(S.sent_note, { name: sentTo }) : S.ready_note }));
@@ -250,7 +251,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
     if (told) return ['live', told];
     if (!table) return ['', ''];
     if (table.phase === 'lost' || table.missing || table.fault || table.givenAway) return ['', ''];
-    if (table.phase === 'waiting') return ['wait', table.unsent && table.link === 'lost' ? S.not_sent : S.waiting];
+    if (table.phase === 'waiting') return ['wait', table.unsent && table.link === 'lost' ? S.not_sent : table.k.role === 'guest' ? S.looking : S.waiting];
     const name = friendName();
     if (table.phase === 'over' || table.result) return ['', reasonText(P, table.result, name) || S.over];
     if (table.link === 'lost' && later) return ['wait', table.unsent ? S.not_sent_offline : S.reconnecting];

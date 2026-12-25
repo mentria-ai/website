@@ -4,7 +4,7 @@ import '../mentria-play.js';
 import { Ledger, cleanStart, cleanName, termsOf, MOVE, entriesOf } from './log.js';
 import { Table } from './table.js';
 import { Line } from './line.js';
-import { INVITE_DAYS, makeToken, readToken, inviteLink, newSeat, cleanInvite, peek, makeClaim, readClaim, hostMark, hostSure, seatMark, inviteEvent, newCode, putCode, hexOf } from './invite.js';
+import { INVITE_DAYS, makeToken, readToken, inviteLink, newSeat, cleanInvite, peek, makeClaim, readClaim, hostMark, hostSure, seatMark, readSeat, inviteEvent, newCode, putCode, hexOf } from './invite.js';
 
 export const NS = 'play';
 export const MOST_OPEN = 20;
@@ -112,18 +112,13 @@ export class Hub extends Events {
     const l = {};
     if (inv.al) l.to = { [inv.h.s]: inv.al };
     if (inv.al && !inv.op) l.hello = inv.h.s;
-    if (inv.t === 'seat') {
-      k.start = inv.start;
-      k.me = [inv.z];
-      k.now = inv.now.map((x, i) => (i === inv.z ? { s: seat.pub.s, e: seat.pub.e } : x));
-      l.blank = true;
-    } else if (inv.size === 2) {
+    if (inv.t === 'new' && inv.size === 2) {
       const mine = 1 - inv.a.by;
       k.start = cleanStart({ ...inv.a, s: [0, 1].map((i) => (i === mine ? { n, g: 1, ...seat.pub } : { n: inv.n, g: 0, ...inv.h })) });
       k.me = [mine];
       if (inv.op) l.op = inv.op;
     } else {
-      k.lobby = { a: inv.a, n: inv.n, h: inv.h, size: inv.size };
+      k.lobby = { a: inv.a, n: inv.n, h: inv.h, size: inv.size, seat: inv.t === 'seat' };
       k.me = [];
     }
     this.keep(k, l);
@@ -502,7 +497,7 @@ export class PlayTable extends Events {
     const pub = this.seat.pub;
     const body = { v: 1, until: inv.until, n: k.n || '', h: pub };
     if (k.con && k.con.S && !k.re) body.ch = hostMark(k.con.S, pub.s);
-    if (k.re) return { ...body, t: 'seat', a: {}, start: k.start, z: k.re.z, now: this.core.top.seats.map((x) => (x.s ? { s: x.s, e: x.e } : null)) };
+    if (k.re) { const { id, g, v, m, w, o, f, by, s } = k.start; return { ...body, t: 'seat', open: 1, size: s.length, a: { id, g, v, m, w, o, f, by } }; }
     body.t = 'new';
     body.a = k.a;
     body.size = k.plan.length;
@@ -581,7 +576,7 @@ export class PlayTable extends Events {
     this.hub.channel.unfollow(`${this.id}|c`);
     this.hub.channel.unfollow(`${this.id}|i`);
     if (this.posting) await this.posting;
-    return this.post(keys, boxes ? { v: 1, done, boxes } : { v: 1, done }, until);
+    return this.post(keys, boxes ? { v: 1, done, boxes } : { v: 1, done }, Math.max(until, this.hub.channel.secs() + INVITE_DAYS * DAY));
   }
 
   async start() {
@@ -621,21 +616,15 @@ export class PlayTable extends Events {
       if (!body.done) { if (body.op && this.core && !this.l.op) this.takeOpening(body.op); this.askedFor = true; return; }
       this.askedFor = false;
       if (!body.done.some(([d, m]) => d === this.k.claim.d && m === seatMark(this.seat.keys.s))) { this.lose(body.done.length ? 'seat-taken' : 'gone'); return; }
-      if (this.k.now && body.boxes) {
-        const x = await openTo(this.seat.keys.ek, this.seat.keys.e, `go|${L.invite.topic}`, body.boxes[this.k.claim.d]);
-        if (!x || !bytesOf(x.k, 32) || !Number.isInteger(x.at)) return;
-        this.k = { ...this.k, key: x.k, keys: { [x.at]: x.k }, sat: true };
-        this.saveKeys();
-        this.line.listen();
-      } else if (this.k.lobby && body.boxes) {
-        const x = await openTo(this.seat.keys.ek, this.seat.keys.e, `go|${L.invite.topic}`, body.boxes[this.k.claim.d]);
-        const start = x && cleanStart(x.start);
-        const a = this.k.lobby.a;
-        if (!start || !bytesOf(x.k, 32) || !start.s[x.z] || start.s[x.z].s !== this.seat.keys.s || start.s[x.z].c !== this.seat.pub.c || start.s[a.by].s !== this.k.lobby.h.s || canonical([start.id, start.g, start.v, start.m, start.w, start.o, start.f, start.by]) !== canonical([a.id, a.g, a.v, a.m, a.w, a.o, a.f, a.by])) return;
-        this.k = { ...this.k, start, key: x.k, me: [x.z], sat: true };
+      if (this.k.lobby && !this.core) {
+        const x = readSeat(body.boxes && await openTo(this.seat.keys.ek, this.seat.keys.e, `go|${L.invite.topic}`, body.boxes[this.k.claim.d]), this.k.lobby, this.seat.pub);
+        if (!x || this.closed) return;
+        this.k = { ...this.k, start: x.start, me: [x.z], sat: true, now: x.now, ...(x.key ? { key: x.key } : {}), ...(x.now && x.key ? { keys: { [x.at]: x.key } } : {}) };
+        if (x.now) this.l = { ...this.l, blank: true };
+        this.save();
         this.saveKeys();
         this.build();
-        this.tell('sync', { state: this.state, log: this.log, from: 0, why: 'joined' });
+        this.tell('sync', { state: this.state, log: this.log, from: 0, why: x.now ? 'caught-up' : 'joined' });
       } else { this.k.sat = true; this.saveKeys(); }
       channel.unfollow(`${this.id}|f`);
       this.tell('seats', { seats: this.seats });
@@ -718,7 +707,8 @@ export class PlayTable extends Events {
     this.saveKeys();
     await this.line.listen();
     this.tell('seats', { seats: this.seats });
-    await this.shut(link, [c], until, key ? { [c.d]: await sealTo(who.e, `go|${link.invite.topic}`, { k: b64u(key), at }) } : undefined);
+    const now = this.core.top.seats.map((x) => (x.s ? { s: x.s, e: x.e } : null));
+    await this.shut(link, [c], until, { [c.d]: await sealTo(who.e, `go|${link.invite.topic}`, { start: this.k.start, z, now, ...(key ? { k: b64u(key), at } : {}) }) });
   }
 
   async code() {

@@ -280,6 +280,18 @@
    <g stroke="#9a6a08" stroke-width="2.2" stroke-linecap="round" opacity=".55"><path d="M14 20h12M14 26h9"></path></g>
    <g transform="rotate(40 30 30)"><rect x="27.5" y="20" width="5" height="17" rx="1" fill="url(#puquicknotes)"></rect><rect x="27.5" y="20" width="5" height="4" fill="url(#pkquicknotes)"></rect><path d="M27.5 37h5l-2.5 4Z" fill="url(#amquicknotes)"></path><path d="M29 38.5h2l-1 1.6Z" fill="#3a2a08"></path></g>
  </g></symbol>
+<symbol id="tool-character-counter" viewBox="0 0 48 48"><defs>
+<linearGradient id="cycharcount" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67E8F9"></stop><stop offset="1" stop-color="#1FBFDB"></stop></linearGradient>
+<linearGradient id="pucharcount" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C4B5FD"></stop><stop offset="1" stop-color="#9B7DF7"></stop></linearGradient>
+<linearGradient id="amcharcount" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCD661"></stop><stop offset="1" stop-color="#F7B015"></stop></linearGradient>
+<filter id="shcharcount" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.3" flood-color="#000" flood-opacity="0.32"></feDropShadow></filter>
+</defs><g filter="url(#shcharcount)">
+   <rect x="7" y="7" width="34" height="34" rx="3" fill="url(#cycharcount)"></rect>
+   <path d="M7 10a3 3 0 0 1 3-3h28a3 3 0 0 1 3 3v1H7Z" fill="#fff" opacity=".3"></path>
+   <rect x="11" y="12" width="7" height="7" rx="1" fill="#0b6f84" opacity=".34"></rect><rect x="20.5" y="12" width="7" height="7" rx="1" fill="#0b6f84" opacity=".34"></rect><rect x="30" y="12" width="7" height="7" rx="1" fill="url(#pucharcount)"></rect>
+   <rect x="11" y="21.5" width="7" height="7" rx="1" fill="#0b6f84" opacity=".34"></rect><rect x="20.5" y="21.5" width="7" height="7" rx="1" fill="url(#pucharcount)"></rect><rect x="30" y="21.5" width="7" height="7" rx="1" fill="url(#pucharcount)"></rect>
+   <rect x="11" y="31" width="7" height="7" rx="1" fill="#0b6f84" opacity=".34"></rect><rect x="20.5" y="31" width="7" height="7" rx="1" fill="url(#amcharcount)"></rect><rect x="30" y="31" width="7" height="7" rx="1" fill="url(#pucharcount)"></rect>
+ </g></symbol>
 <symbol id="tool-base64-codec" viewBox="0 0 48 48"><defs>
 <linearGradient id="cybase64codec" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67E8F9"></stop><stop offset="1" stop-color="#1FBFDB"></stop></linearGradient>
 <linearGradient id="pubase64codec" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C4B5FD"></stop><stop offset="1" stop-color="#9B7DF7"></stop></linearGradient>

@@ -302,7 +302,7 @@
     left = null;
     paint();
     buzz();
-    $('dw-live').textContent = say('live', { name: winner().n });
+    $(presenting ? 'dw-show-live' : 'dw-live').textContent = say('live', { name: winner().n });
     if (!presenting && (from === document.body || !from || $('dw-act').contains(from))) $('dw-next').focus({ preventScroll: true });
     done();
     arm();
@@ -330,7 +330,7 @@
     const from = S.rot;
     S = M.drawn(M.keep(S), i, M.mod(plan.to));
     save();
-    $('dw-live').textContent = '';
+    ['dw-live', 'dw-show-live'].forEach((id) => { $(id).textContent = ''; });
     paintBox();
     return new Promise((done) => {
       turn = { plan, n, rot: plan.from, at: -1, t0: 0, last: 0, done: () => done(true), guard: 0 };

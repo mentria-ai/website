@@ -23,7 +23,7 @@
   const filming = KIND === 'klondike' && params.get('replay') === 'finish';
 
   const S = {
-    play: null, spent: 0, from: 0, ticking: false, begun: false, awake: false, over: false, auto: true, plan: null, turn: 0, next: null, still: false, left: [],
+    play: null, spent: 0, from: 0, ticking: false, begun: false, awake: false, over: false, auto: true, plan: null, turn: 0, next: null, still: false, held: null, left: [],
     route: null, searched: null, nudge: 0, method: '', cursor: null, picked: null, result: null, wonAt: 0
   };
   let asking = false;
@@ -122,6 +122,7 @@
     drop: (from, i, to) => act(from, i, to, 'drop'),
     miss: (from, i, over) => tell(reason(from, i, over)),
     stuck,
+    after: carryOn,
     rest: () => { if (!S.over) settle(); }
   });
 
@@ -163,6 +164,7 @@
 
   function commit() {
     S.turn++;
+    S.held = null;
     if (solver.job) dropSolver();
     S.nudge = 0;
     S.plan = null;
@@ -180,7 +182,7 @@
     const { g } = S.play;
     const card0 = cardAt(from, i);
     const out = Model.turn(S.play, Model.token(g, from, i, to));
-    if (!out) { table.sync('back'); return false; }
+    if (!out) { table.sync('back'); carryOn(); return false; }
     commit();
     announce(cap(fill(T.a11y_to, { card: nameOf(card0), place: placeName(to) })));
     follow(table.sync(how, out), from[0] === 'f');
@@ -206,6 +208,7 @@
         if (left) tell(fill(T.run_done, { suit: T[`suit_${S.play.g.cards[out.ids[0]].s}`], n: left }));
         follow(table.run(out), still);
       } else follow(Math.min(170, table.sync('auto', out)), still);
+      if (S.cursor && table.host.contains(document.activeElement)) aimAgain();
     };
     Fx.after(ms, () => { if (S.next && turn === S.turn) S.next(); }, table);
   }
@@ -221,8 +224,26 @@
     if (!S.next) return;
     S.next = null;
     S.turn++;
+    S.held = { still: S.still };
     if (complete(false)) table.sync('move');
     if (Model.won(S.play.g)) { record(S.play.turns.length); celebrate(); }
+  }
+
+  function carryOn() {
+    if (!S.held || S.next || S.over || S.picked || table.drag) return;
+    const { still } = S.held;
+    S.held = null;
+    follow(60, still);
+  }
+
+  function hurry() {
+    if (!S.next && !S.held) return;
+    const still = S.next ? S.still : S.held.still;
+    S.next = null;
+    S.held = null;
+    S.turn++;
+    if (complete(S.auto && !still)) table.sync('move');
+    if (Model.won(S.play.g)) { record(S.play.turns.length); celebrate(); } else settle();
   }
 
   function settle() {
@@ -235,10 +256,12 @@
 
   function catchUp() {
     if (S.over) { skip(); return; }
-    if (S.next) {
+    if (S.next || S.held) {
+      const still = S.next ? S.still : S.held.still;
       S.next = null;
+      S.held = null;
       S.turn++;
-      complete(S.auto && !S.still);
+      complete(S.auto && !still);
     }
     table.finish();
     if (Model.won(S.play.g)) { record(S.play.turns.length); skip(); } else settle();
@@ -265,9 +288,10 @@
     if (why === 'gaps') {
       g.cols.filter((t) => !g.piles[t].length).forEach((t) => table.refuse(t, -1));
       tell(T.no_gaps);
+      carryOn();
       return false;
     }
-    if (why) { table.refuse('stock', -1); tell(T.no_stock); return false; }
+    if (why) { table.refuse('stock', -1); tell(T.no_stock); carryOn(); return false; }
     const out = Model.turn(S.play, 's');
     commit();
     if (out.kind === 'draw') announce(cap(nameOf(g.cards[last(out.ids)])));
@@ -278,11 +302,12 @@
   function undo() {
     if (S.over || !S.play.turns.length) return;
     if (table.dealing) table.finish();
+    S.picked = null;
     S.next = null;
+    S.held = null;
     S.turn++;
     if (solver.job) dropSolver();
     S.nudge = 0;
-    unpick();
     Model.undo(S.play);
     table.sync('undo');
     S.plan = Model.plan(S.play.g);
@@ -347,7 +372,7 @@
     wake();
     unpick();
     if (table.dealing) table.finish();
-    flush();
+    hurry();
     if (S.over) return;
     if (S.plan) { tell(T.hint_finish); return; }
     const { turn } = S;
@@ -375,6 +400,7 @@
     S.over = true;
     beat();
     S.next = null;
+    S.held = null;
     S.plan = null;
     S.wonAt = performance.now();
     unpick();
@@ -393,7 +419,7 @@
     if (!S.plan || S.over) return;
     wake();
     if (table.dealing) table.finish();
-    flush();
+    hurry();
     if (S.over) return;
     S.left = Model.plan(S.play.g) || [];
     if (!S.left.length) { settle(); return; }
@@ -451,7 +477,7 @@
     card.hidden = true;
     table.stop();
     if (solver.job) dropSolver();
-    Object.assign(S, { play: kept ? kept.play : Model.begin({ kind: KIND, option, deal }), spent: kept ? kept.ms : 0, ticking: false, over: false, plan: null, next: null, left: [], route: null, searched: null, nudge: 0, cursor: null, picked: null, result: null });
+    Object.assign(S, { play: kept ? kept.play : Model.begin({ kind: KIND, option, deal }), spent: kept ? kept.ms : 0, ticking: false, over: false, plan: null, next: null, held: null, left: [], route: null, searched: null, nudge: 0, cursor: null, picked: null, result: null });
     S.begun = !!kept && (S.spent > 0 || S.play.turns.length > 0);
     S.awake = !kept;
     S.turn++;
@@ -601,13 +627,12 @@
     if (!S.picked) return;
     S.picked = null;
     table.unpoint();
+    carryOn();
   }
 
   function step(way) {
     if (S.over) return;
-    if (table.dealing) table.finish();
-    flush();
-    if (S.over) return;
+    if (table.dealing) { table.finish(); settle(); }
     const list = stopsNow().map((s) => {
       const box = table.boxOf(s.pile, s.i);
       return { ...s, x: box.x / table.w, y: box.y / table.w, zone: table.at[s.pile].zone };
@@ -625,7 +650,7 @@
     if (S.over) return;
     wake();
     const { g } = S.play;
-    if (!stopsNow().some((s) => sameStop(s, S.cursor))) { aim(S.picked ? S.picked.goals[0] : firstStop()); return; }
+    if (!stopsNow().some((s) => sameStop(s, S.cursor))) { aim(S.picked ? S.picked.goals[0] : firstStop()); carryOn(); return; }
     if (S.picked) {
       const { pile: from, i } = S.picked;
       const to = S.cursor.pile;
@@ -637,9 +662,9 @@
     }
     const { pile, i } = S.cursor;
     if (pile === 'stock') { draw(); aimAgain(); return; }
-    if (!Model.lift(g, pile, i)) { stuck(pile, i); return; }
+    if (!Model.lift(g, pile, i)) { stuck(pile, i); carryOn(); return; }
     const goals = Model.goals(g, pile, i);
-    if (!goals.length) { table.refuse(pile, i); tell(cap(fill(T.no_place, { card: nameOf(cardAt(pile, i)) }))); return; }
+    if (!goals.length) { table.refuse(pile, i); tell(cap(fill(T.no_place, { card: nameOf(cardAt(pile, i)) }))); carryOn(); return; }
     const top = Model.targets(g, pile, i)[0];
     S.picked = { pile, i, goals };
     aim(goals.find((s) => s.pile === top) || goals[0]);

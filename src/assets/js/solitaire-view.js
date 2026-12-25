@@ -821,10 +821,7 @@
         if (this.grab(press.at.pile, press.at.i, press.x, press.y, press.touch)) this.carry(p.x, p.y);
         else opt.stuck(press.at.pile, press.at.i);
       });
-      const up = (e) => {
-        if (!press || e.pointerId !== press.id) return;
-        const was = press;
-        press = null;
+      const release = (e, was) => {
         if (this.roll) { this.roll = null; return; }
         if (this.drag) {
           const p = spot(e);
@@ -848,6 +845,13 @@
           else opt.tap(was.at.pile, was.at.i);
         }
       };
+      const up = (e) => {
+        if (!press || e.pointerId !== press.id) return;
+        const was = press;
+        press = null;
+        release(e, was);
+        opt.after();
+      };
       host.addEventListener('pointerup', up);
       host.addEventListener('pointercancel', up);
       host.addEventListener('click', (e) => {
@@ -858,6 +862,7 @@
         const id = Number(el.dataset.id);
         const pile = el.dataset.pile || Object.keys(this.g.piles).find((p) => this.g.piles[p].includes(id));
         opt.tap(pile, el.dataset.pile ? -1 : this.g.piles[pile].indexOf(id));
+        opt.after();
       });
       host.addEventListener('wheel', (e) => {
         if (e.ctrlKey || !this.g || !this.strips || this.drag) return;

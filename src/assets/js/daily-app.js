@@ -114,11 +114,9 @@
     const acts = make('div', 'dy-p__acts');
     if (preview) acts.append(link('dy-btn', id, W.say('open_normal', { game: NAMES[id] })));
     else if (r) acts.append(button('dy-btn dy-btn--main', { share: id }, W.say('share')), button('dy-link', { open: id }, W.say('result')));
-    else {
-      acts.append(button('dy-btn dy-btn--main', { open: id }, W.say(state === 'open' ? 'resume' : 'play')));
-      const old = daily.waiting(id);
-      if (old) acts.append(button('dy-link', { open: id, date: old }, W.say('finish_old', { n: D.numberOf(old) })));
-    }
+    else acts.append(button('dy-btn dy-btn--main', { open: id }, W.say(state === 'open' ? 'resume' : 'play')));
+    const old = preview ? null : daily.waiting(id);
+    if (old) acts.append(button('dy-link', { open: id, date: old }, W.say('finish_old', { n: D.numberOf(old) })));
     box.append(pic, text, acts);
     picture(art, id, date, r);
     return box;
@@ -170,6 +168,7 @@
 
   function freshDay() {
     playing = daily.date();
+    remember();
     toast(W.say('new_day'));
     setView(view);
   }
@@ -281,10 +280,16 @@
   const artOf = (id) => $(`.dy-p[data-game="${id}"] .dy-p__art > *`);
   const named = (el, name) => { if (el) el.style.viewTransitionName = name; };
 
+  function dayFor(id, date) {
+    const now = daily.date();
+    if (!date || daily.over(date) || D.numberOf(date) >= daily.today()) return now;
+    return daily.play(id, date) || daily.result(id, date) ? date : now;
+  }
+
   function show(id, date, quick) {
     const was = view;
     if (id !== 'hub') {
-      const want = date && !daily.over(date) && D.numberOf(date) <= daily.today() ? date : daily.date();
+      const want = dayFor(id, date);
       if (id === was && want === playing) return;
       playing = want;
     } else if (was === 'hub') return;
@@ -313,12 +318,14 @@
   }
 
   const address = (id) => `${location.pathname}${location.search}${id === 'hub' ? '' : `#${id}`}`;
+  const remember = () => history.replaceState({ ...history.state, date: playing }, '', address(view));
   function go(id, date) {
     if (id === 'hub') { leave(); return; }
     if (daily.today() < 1 || (view === 'hub' && location.hash === `#${id}`)) return;
-    if (view === 'hub') history.pushState({ daily: true }, '', address(id));
-    else history.replaceState(history.state, '', address(id));
-    show(id, date);
+    const state = { date: dayFor(id, date) };
+    if (view === 'hub') history.pushState({ ...state, daily: true }, '', address(id));
+    else history.replaceState({ ...history.state, ...state }, '', address(id));
+    show(id, state.date);
   }
   function leave() {
     if (view === 'hub' || leaving) return;
@@ -426,9 +433,9 @@
     covered = !!(e.detail && e.detail.open);
     if (covered) hide();
   });
-  window.addEventListener('popstate', () => {
+  window.addEventListener('popstate', (e) => {
     leaving = false;
-    show(fromHash());
+    show(fromHash(), e.state && e.state.date);
   });
   phone.addEventListener('change', shell);
 
@@ -466,7 +473,10 @@
     if (filming) { film(); return; }
     const id = fromHash();
     if (id === 'hub') drawHub();
-    else show(id, '', true);
+    else {
+      show(id, history.state && history.state.date, true);
+      remember();
+    }
     setInterval(tick, 1000);
   }
   boot();

@@ -3153,7 +3153,7 @@
         "band_3_t": "A lot of drift. Things may move by themselves.",
         "means_note": "There is no official limit. Where these lines sit is our judgement.",
         "circle_h": "What the circle shows",
-        "circle_t": "A perfect stick reads 100% in every direction and draws a round line. The circularity error is the average distance from that line, and a few per cent is normal. A side that stops short matters more, because you can't reach full speed that way.",
+        "circle_t": "A perfect stick reads 100% in every direction and draws a round line. The circularity error is the average distance from that line, and many healthy controllers read up to about 10%. A side that stops short matters more, because you can't reach full speed that way.",
         "try_h": "What to try first",
         "try_1": "Press the stick in, roll it round a few times and measure again. Dust can hold it off centre.",
         "try_2": "Turn the controller off and on without touching the sticks. Many controllers find their centre when they start.",

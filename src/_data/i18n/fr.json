@@ -3153,7 +3153,7 @@
         "band_3_t": "Beaucoup de drift. Des choses peuvent bouger toutes seules.",
         "means_note": "Il n’existe pas de limite officielle. Ces seuils sont notre choix.",
         "circle_h": "Ce que montre le cercle",
-        "circle_t": "Un stick parfait indique 100 % dans toutes les directions et trace une ligne ronde. L’erreur de circularité est la distance moyenne à cette ligne, et quelques pour cent sont normaux. Un côté trop court compte davantage, car il empêche d’atteindre la vitesse maximale.",
+        "circle_t": "Un stick parfait indique 100 % dans toutes les directions et trace une ligne ronde. L’erreur de circularité est la distance moyenne à cette ligne, et beaucoup de manettes en bon état vont jusqu’à 10 % environ. Un côté trop court compte davantage, car il empêche d’atteindre la vitesse maximale.",
         "try_h": "Que faire d’abord",
         "try_1": "Enfoncez le stick, faites-le tourner plusieurs fois et mesurez à nouveau. La poussière peut le retenir à côté du centre.",
         "try_2": "Éteignez puis rallumez la manette sans toucher aux sticks. Beaucoup de manettes cherchent leur centre au démarrage.",

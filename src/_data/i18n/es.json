@@ -3153,7 +3153,7 @@
         "band_3_t": "Mucho drift. Las cosas pueden moverse solas.",
         "means_note": "No existe un límite oficial. Estos límites son criterio nuestro.",
         "circle_h": "Qué muestra el círculo",
-        "circle_t": "Un stick perfecto marca el 100 % en todas las direcciones y dibuja una línea redonda. El error de circularidad es la distancia media a esa línea, y unos pocos puntos son normales. Importa más un lado que se queda corto, porque así no alcanzas la velocidad máxima.",
+        "circle_t": "Un stick perfecto marca el 100 % en todas las direcciones y dibuja una línea redonda. El error de circularidad es la distancia media a esa línea, y muchos mandos en buen estado llegan a un 10 %. Importa más un lado que se queda corto, porque así no alcanzas la velocidad máxima.",
         "try_h": "Qué probar primero",
         "try_1": "Pulsa el stick hacia dentro, gíralo unas vueltas y mide otra vez. El polvo puede dejarlo fuera del centro.",
         "try_2": "Apaga y enciende el mando sin tocar los sticks. Muchos mandos buscan su centro al arrancar.",

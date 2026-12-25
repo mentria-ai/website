@@ -3153,7 +3153,7 @@
         "band_3_t": "Muito drift. As coisas podem se mover sozinhas.",
         "means_note": "Não existe limite oficial. Onde ficam estas faixas é uma escolha nossa.",
         "circle_h": "O que o círculo mostra",
-        "circle_t": "Um analógico perfeito marca 100% em todas as direções e desenha uma linha redonda. O erro de circularidade é a distância média até essa linha, e uns poucos por cento são normais. Um lado que fica curto importa mais, porque assim você não chega à velocidade máxima.",
+        "circle_t": "Um analógico perfeito marca 100% em todas as direções e desenha uma linha redonda. O erro de circularidade é a distância média até essa linha, e muitos controles em bom estado chegam a uns 10%. Um lado que fica curto importa mais, porque assim você não chega à velocidade máxima.",
         "try_h": "O que tentar primeiro",
         "try_1": "Aperte o analógico para dentro, gire algumas vezes e meça de novo. Poeira pode deixá-lo fora do centro.",
         "try_2": "Desligue e ligue o controle sem tocar nos analógicos. Muitos controles acham o centro ao ligar.",

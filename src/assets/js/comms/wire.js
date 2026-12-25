@@ -103,6 +103,8 @@ export const decryptText = async (key, payload) => {
 
 const B64U = /^[A-Za-z0-9_-]+$/;
 const B64 = /^[A-Za-z0-9+/]+={0,2}$/;
+export const GAMES = ['chess'];
+const TOKEN = /^[A-Za-z0-9_-]{64}$/;
 const MAX_PARTS = 40;
 const MAX_ITEMS = 40;
 const isB64u = (v, bytes) => typeof v === 'string' && B64U.test(v) && v.length === Math.ceil(bytes * 4 / 3);
@@ -140,8 +142,11 @@ const cleanPart = (p) => {
     const items = p.items.slice(0, MAX_ITEMS).map((x) => (x && (x.type === 'image' || x.type === 'video') ? cleanMedia(x, x.type) : null)).filter(Boolean);
     return items.length ? { type: 'album', aid: p.aid, n: p.n, items } : null;
   }
+  if (p.type === 'game' && p.m === 'table' && GAMES.includes(p.g) && typeof p.tk === 'string' && TOKEN.test(p.tk)) return { type: 'game', m: 'table', g: p.g, tk: p.tk };
   return { type: 'unknown' };
 };
+
+export const gameIn = (parts) => (parts || []).find((p) => p && p.type === 'game') || null;
 
 export const cleanParts = (p) => {
   if (!Array.isArray(p)) return null;

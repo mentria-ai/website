@@ -357,7 +357,7 @@
   {
     "slug": "chess",
     "title": "Chess",
-    "summary": "Full-rules chess with a local alpha-beta engine (four strengths), hot-seat, and encrypted online play via share-code. Eval bar, hints, move history. Plays offline.",
+    "summary": "Full-rules chess against the computer (four strengths), a friend on the same device, or a friend by link, live or over a few days. Evaluation bar, hints, move history.",
     "category": "Game",
     "group": "Games"
   },

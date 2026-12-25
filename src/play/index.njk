@@ -1,0 +1,36 @@
+---
+layout: base.njk
+pagination:
+  data: locales
+  size: 1
+  alias: locale
+permalink: "{{ locale.pathPrefix }}/play/index.html"
+eleventyExcludeFromCollections: true
+eleventyExcludeFromSitemap: true
+robots: noindex, follow
+localeReload: true
+clearView: true
+eleventyComputed:
+  lang: "{{ locale.code }}"
+  title: "{{ 'play.title' | t }}"
+  description: "{{ 'play.lede' | t }}"
+---
+<link rel="stylesheet" href="/assets/css/play.css?v={{ buildHash }}">
+<section class="pp pt" id="play-home">
+  <h1>{{ 'play.title' | t }}</h1>
+  <p class="pp-sub">{{ 'play.lede' | t }}</p>
+  <p class="pt-status" id="pp-status" role="status" hidden></p>
+  <ul class="pt-list" id="pp-games"></ul>
+  <p class="pt-note" id="pp-none" hidden>{{ 'play.list.empty' | t }}</p>
+  <div class="pp-sec">
+    <h2>{{ 'play.code.title' | t }}</h2>
+    <form class="pt-field" id="pp-code"><label for="pp-code-in">{{ 'play.code.label' | t }}</label><div class="pt-line"><input class="pt-input pt-input--code" id="pp-code-in" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" lang="en" enterkeyhint="go" placeholder="ABCDE 23456"><button type="submit" class="pt-btn pt-btn--on"><span>{{ 'play.code.open' | t }}</span></button></div></form>
+  </div>
+  <div class="pp-sec" id="pp-bring"><button type="button" class="pt-btn" id="pp-bring-go"><span>{{ 'play.move.bring' | t }}</span></button><div id="pp-bring-code" hidden><p class="pt-code" lang="en"></p><p class="pt-note">{{ 'play.move.bring_note' | t }}</p></div></div>
+  <p class="pp-foot">{{ 'play.privacy' | t }}</p>
+</section>
+<script src="/assets/js/mentria-play.js?v={{ buildHash }}"></script>
+<script type="module">
+import { showGames } from '/assets/js/play/visit.js';
+showGames({ strings: {{ "play" | tsub | dump | safe }}, names: { {%- for g in playGames.slugs %}{% set k = 'tools.' + g + '.title' %}{{ g | dump | safe }}: {{ (k | traw) | dump | safe }}{% if not loop.last %}, {% endif %}{% endfor -%} }, prefix: {{ locale.pathPrefix | dump | safe }} });
+</script>

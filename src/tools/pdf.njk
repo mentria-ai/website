@@ -330,23 +330,29 @@ $('pdf-pass').addEventListener('submit', (e) => {
   e.preventDefault();
   if (passCb) passCb($('pdf-pass-input').value);
 });
-$('pdf-pass-cancel').addEventListener('click', () => {
+function dropPending() {
   $('pdf-pass').hidden = true;
   passCb = null;
   if (passTask) passTask.destroy().catch(() => {});
+  passTask = null;
+}
+$('pdf-pass-cancel').addEventListener('click', () => {
+  turn++;
+  dropPending();
+  say('');
   if (!st.doc) $('pdf-start').hidden = false;
 });
 
-async function loadDoc(bytes) {
+let turn = 0;
+async function loadDoc(bytes, fresh) {
   const L = await lib();
   const task = L.core.getDocument(docArgs(bytes));
-  passTask = task;
+  if (fresh) { dropPending(); passTask = task; }
   let locked = false;
   task.onPassword = (update, reason) => { locked = true; askPassword(update, reason); };
   const doc = await settle(task);
   openDocs.add(doc);
-  $('pdf-pass').hidden = true;
-  passCb = null;
+  if (passTask === task) { passTask = null; dropPending(); }
   return { doc, locked };
 }
 
@@ -384,9 +390,11 @@ async function openFiles(files, toPages) {
   const list = Array.from(files || []).filter(isPdf);
   if (!list.length) { if (files && files.length) toast(C.not_pdf); return; }
   if (!(await mayReplace())) return;
+  const mine = ++turn;
   const first = list[0];
-  const ok = await openBytes(new Uint8Array(await first.arrayBuffer()), first.name || 'document.pdf', { fresh: true });
-  if (!ok) return;
+  const bytes = new Uint8Array(await first.arrayBuffer());
+  if (mine !== turn) return;
+  if (!(await openBytes(bytes, first.name || 'document.pdf', { fresh: true }))) return;
   if (list.length > 1 || toPages) {
     const { gen } = st;
     await setMode('pages');
@@ -397,20 +405,22 @@ async function openFiles(files, toPages) {
 async function openBytes(bytes, name, opts) {
   const o = opts || {};
   const { gen } = st;
+  const mine = turn;
+  const late = () => (o.fresh ? mine !== turn : gen !== st.gen);
   say(st.core ? C.opening : C.loading);
   let doc;
   let locked;
   try {
-    ({ doc, locked } = await loadDoc(bytes));
+    ({ doc, locked } = await loadDoc(bytes, o.fresh));
   } catch (e) {
-    if (!o.fresh && gen !== st.gen) return false;
-    $('pdf-pass').hidden = true;
+    if (late()) return false;
+    if (o.fresh) dropPending();
     if (!st.doc) { $('pdf-start').hidden = false; $('pdf-app').hidden = true; }
     if (!st.core) say(navigator.onLine === false ? C.offline_first : C.load_failed);
     else say(e && e.name === 'PasswordException' ? '' : C.bad_pdf);
     return false;
   }
-  if (!o.fresh && gen !== st.gen) { freeDocs(); return false; }
+  if (late()) { freeDocs(); return false; }
   st.doc = doc;
   st.bytes = bytes;
   st.locked = locked;

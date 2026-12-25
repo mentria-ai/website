@@ -1253,7 +1253,7 @@
     });
     if (!stage.film) b.forEach((v, i) => { if (v !== s.b[i]) wrong.push(`${i}: ${v} not ${s.b[i]}`); });
     const saved = storeGet('games', SAVE);
-    if (saved && saved.log.join() !== S.match.log.join()) wrong.push('the save is behind');
+    if (S.match.log.length && (!saved || String(saved.log) !== String(S.match.log))) wrong.push('the save is behind');
     return { ok: !wrong.length, wrong, busy: !!stage.film, log: S.match.log.slice(), side: live().side, b: s.b, end: live().end, over: over(), mode: S.mode, level: S.level, human: S.human, selected: S.selected, hop: S.hop && S.hop.path, cursor: S.cursor, held: S.held, card: !card.hidden, can: canMove(), moves: legal().map(Rules.write), stops: stops(), focus: S.focus, method: S.method, flip: S.flip, jobs: brain.jobs.size, plain: brain.out };
   }
 

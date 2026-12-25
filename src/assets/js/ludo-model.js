@@ -28,6 +28,7 @@
   const spot = (p, pos) => (STARTS[p] + pos) % 52;
   const point = (p, pos) => (pos <= LAST ? TRACK[spot(p, pos)] : pos < HOME ? LANE[p][pos - LAST - 1] : REST[p][0]);
   function facing(k) {
+    k = ((Math.trunc(k) || 0) % 4 + 4) % 4;
     const turn = (list) => list.map((_, p) => list[(p + k) % 4]);
     return {
       TRACK: TRACK.map((_, i) => TRACK[(i + 13 * k) % 52]),

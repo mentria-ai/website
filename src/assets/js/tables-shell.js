@@ -24,6 +24,34 @@
     } catch (e) { return; }
   }
 
+  function saves(key, reopen) {
+    const tab = Math.random().toString(36).slice(2, 8);
+    let count = 0;
+    let held = '';
+    const read = () => get('games', key);
+    const stamp = (raw) => (raw && typeof raw === 'object' ? String(raw.w) : '');
+    const moved = () => { const now = stamp(read()); return now !== '' && now !== held; };
+    function take() {
+      const raw = read();
+      held = stamp(raw);
+      return raw;
+    }
+    function check() { if (!S.filming && moved()) reopen(take()); }
+    function put(data) {
+      if (S.filming) return;
+      if (moved()) {
+        setTimeout(check, 0);
+        return;
+      }
+      set('games', key, { ...data, w: `${tab}.${++count}` });
+      held = stamp(read());
+    }
+    window.addEventListener('storage', (e) => { if (!e.key || e.key.endsWith(key)) check(); });
+    window.addEventListener('pageshow', check);
+    document.addEventListener('visibilitychange', check);
+    return { take, put };
+  }
+
   function say(text) {
     $('tb-live').textContent = '';
     $('tb-live').textContent = text;
@@ -560,7 +588,7 @@
   };
 
   window.TablesShell = {
-    S, T, $, all, params, app, board, phone, fill, get, set, say, engine, note, quiet, pills, hits, card, dismiss, cardOpen: () => !!open,
+    S, T, $, all, params, app, board, phone, fill, get, set, saves, say, engine, note, quiet, pills, hits, card, dismiss, cardOpen: () => !!open,
     settingsOpen: () => !$('settings').hidden, openSettings, openSheet, sure, hold, press, wire, boot, step, stops, drag, spot, blocked
   };
 })();

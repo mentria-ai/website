@@ -25,7 +25,8 @@
   const champion = () => M.champion(S.m);
   const begun = () => champion() < 0 && (S.m.rounds.length > 0 || S.m.log.length > 0);
 
-  const save = () => Shell.set('games', 'dominoes', M.encode(S.m, { mode: S.mode }));
+  const saves = Shell.saves('dominoes', reopen);
+  const save = () => saves.put(M.encode(S.m, { mode: S.mode }));
   const keepSettings = () => Shell.set('tools', 'dominoes_set', { mode: S.mode, level: S.level, players: S.players, rules: S.rules, to: S.to, hue: S.hue, single: S.single });
 
   function act(text) {
@@ -611,15 +612,31 @@
     wait(700).then(() => S.m.log.length === from && next());
   }
 
+  function adopt(raw) {
+    const kept = M.decode(raw);
+    if (!kept) return false;
+    const { match, mode } = kept;
+    Object.assign(S, { m: match, mode, players: match.players, rules: match.rules, to: match.target });
+    return true;
+  }
+  function reopen(raw) {
+    halt();
+    if (!adopt(raw)) {
+      newMatch();
+      return;
+    }
+    Shell.hold(!g().over && S.mode === 'computer');
+    start();
+  }
+
   function boot() {
-    const kept = M.decode(Shell.get('games', 'dominoes'));
     const set0 = Shell.get('tools', 'dominoes_set') || {};
     const pick = (value, list, other) => (list.includes(value) ? value : other);
-    S.mode = kept ? kept.mode : pick(set0.mode, ['computer', 'pair'], 'computer');
+    S.mode = pick(set0.mode, ['computer', 'pair'], 'computer');
     S.level = pick(set0.level, [0, 1, 2], 1);
-    S.players = kept ? kept.match.players : pick(set0.players, [2, 3, 4], 2);
-    S.rules = kept ? kept.match.rules : pick(set0.rules, ['draw', 'block'], 'draw');
-    S.to = kept ? kept.match.target : pick(set0.to, [50, 100, 150], 100);
+    S.players = pick(set0.players, [2, 3, 4], 2);
+    S.rules = pick(set0.rules, ['draw', 'block'], 'draw');
+    S.to = pick(set0.to, [50, 100, 150], 100);
     S.hue = set0.hue !== false;
     S.single = set0.single !== false;
     table.hue = S.hue;
@@ -639,8 +656,7 @@
     host.addEventListener('pointerup', onUp);
     host.addEventListener('pointercancel', onUp);
     document.addEventListener('visibilitychange', () => { if (document.hidden) hide(); });
-    if (!kept) { newMatch(); return; }
-    S.m = kept.match;
+    if (!adopt(saves.take())) { newMatch(); return; }
     if (begun() && !g().over && S.mode === 'computer') Shell.hold(true);
     start();
   }

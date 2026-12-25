@@ -39,7 +39,8 @@
   const live = (id) => id === S.run;
   const points = (n) => (n === 1 ? T.point_one : fill(T.point_other, { n }));
 
-  const save = () => Shell.set('games', 'backgammon', Match.encode(S.m, { mode: S.mode }));
+  const saves = Shell.saves('backgammon', reopen);
+  const save = () => saves.put(Match.encode(S.m, { mode: S.mode }));
   const keepSettings = () => Shell.set('tools', 'backgammon_set', { mode: S.mode, level: S.level, to: S.to, cube: S.cube, mirror: S.mirror, labels: S.labels, single: S.single, auto: S.auto });
 
   function place(el, seat, far) {
@@ -820,13 +821,27 @@
     wait(700).then(() => next() === from && botRoll());
   }
 
+  function adopt(raw) {
+    const m = raw && Match.decode(raw);
+    if (!m) return false;
+    Object.assign(S, m.options, { m, mode: raw.mode === 'pair' ? 'pair' : 'computer' });
+    return true;
+  }
+  function reopen(raw) {
+    halt();
+    if (!adopt(raw)) {
+      newMatch();
+      return;
+    }
+    Shell.hold(!over() && state().phase !== 'open');
+    start();
+  }
+
   function boot() {
-    const kept = Shell.get('games', 'backgammon');
     const set0 = Shell.get('tools', 'backgammon_set') || {};
-    const m = kept && Match.decode(kept);
+    const clean = Rules.options({ to: set0.to === undefined ? 3 : set0.to, cube: set0.cube === true }) || Rules.options();
     S.level = [0, 1, 2].includes(set0.level) ? set0.level : 1;
-    S.mode = m ? (kept.mode === 'pair' ? 'pair' : 'computer') : set0.mode === 'pair' ? 'pair' : 'computer';
-    const clean = Rules.options(m ? m.options : { to: set0.to === undefined ? 3 : set0.to, cube: set0.cube === true }) || Rules.options();
+    S.mode = set0.mode === 'pair' ? 'pair' : 'computer';
     Object.assign(S, clean, { mirror: set0.mirror === true, labels: set0.labels !== false, single: set0.single !== false, auto: set0.auto === true });
     board.mirror = S.mirror;
     board.labels = S.labels;
@@ -854,8 +869,7 @@
     host.addEventListener('pointermove', onMove);
     host.addEventListener('pointerup', onUp);
     host.addEventListener('pointercancel', onUp);
-    if (!m) { newMatch(); return; }
-    S.m = m;
+    if (!adopt(saves.take())) { newMatch(); return; }
     if (begun() && state().phase !== 'open') Shell.hold(true);
     start();
   }

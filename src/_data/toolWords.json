@@ -307,6 +307,13 @@
     "fr": "free cell, cellule libre, patience, jeu de cartes, donnes numérotées",
     "ja": "フリーセル, トランプ, カードゲーム, 番号付き, 一人遊び"
   },
+  "mahjong": {
+    "en": "mah jong, mahjongg, tile matching, matching tiles, pairs, turtle, patience, one player",
+    "es": "mah jong, majong, solitario mahjong, emparejar fichas, juego de fichas, parejas, tortuga",
+    "pt-BR": "paciência mahjong, mahjong solitário, mah jong, combinar peças, jogo de peças, pares, tartaruga",
+    "fr": "mah-jong, majong, patience, associer les tuiles, jeu de tuiles, paires, tortue",
+    "ja": "麻雀, マージャン, 牌, 絵合わせ, パズル, 一人遊び"
+  },
   "phosphor": {
     "en": "shooter, fps, speedrun, parkour, action, first person",
     "es": "shooter, disparos, tiros, fps, contrarreloj, acción, primera persona",

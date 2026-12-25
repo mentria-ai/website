@@ -3,6 +3,7 @@ import { signer as realSigner, words } from './seal.js';
 import { canonical } from './hash.js';
 
 export const TIMES = { values: 20000, step: 20000, slack: 5000, here: 25000, gone: 60000, again: 4000, tick: 1000, end: 7 * 86400000 };
+const TOLD = ['resign', 'draw', 'again', 'end', 'no'];
 const POOL = 8;
 const MAX_LOG = 4096;
 const CHAT = 200;
@@ -82,6 +83,7 @@ export class Table {
     this.lostAt = Number(saved.seen) || at;
     this.stop = ['split', 'unfinished'].includes(saved.stop) ? saved.stop : null;
     if (saved.unsent || saved.due) this.version = 1;
+    this.sentStep = isInt(saved.step, 0, got.log.length - 1) ? saved.step : saved.unsent ? 0 : got.log.length - 1;
     this.takeWishes(p.w, p.l);
     if (!this.version) for (const x of this.wishes.values()) x.told = true;
     for (const x of list(saved.wants, 8)) if (Array.isArray(x)) this.wants.set(String(x[0]), Number(x[1]) || 0);
@@ -108,7 +110,12 @@ export class Table {
   get mine() { return this.top.seats.map((x, i) => i).filter((i) => this.keys.has(this.top.seats[i].s)); }
   get over() { return !!this.top.end || !!this.stop || !!this.led.fault; }
   get link() { return this.linkState; }
-  get unsent() { return this.version > this.sentVersion && this.log_.length - 1 > this.sentStep; }
+  get unsent() {
+    if (this.version <= this.sentVersion) return false;
+    for (let i = this.log_.length - 1; i > this.sentStep; i--) { const w = this.log_[i]; if (w.by >= 0 && !w.auto && this.keys.has(w.up.seats[w.by].s)) return true; }
+    return false;
+  }
+  get held() { return this.unsent || (this.version > this.sentVersion && [...this.wishes.entries()].some(([id, x]) => x.own && !x.told && TOLD.includes(x.kind) && this.current(id, x))); }
   get fault() { return this.led.fault; }
 
   get result() {
@@ -217,8 +224,8 @@ export class Table {
     this.owed = this.waitingOn();
     return this.keep({
       v: 1, p: this.has ? this.record(false) : undefined, at: this.times[this.times.length - 1], moved: this.movedAt, copy: this.copyAt, seen: this.current_(), stop: this.stop || undefined,
-      unsent: this.unsent || undefined, due: this.version > this.sentVersion || undefined, wants: this.wants.size ? [...this.wants] : undefined, ...more
-    }, { over: this.over || !!this.result, result: this.result, steps: this.log_.length - 1, turn: this.has ? this.turn : -1, mine: this.mine, given: (this.has && !this.mine.length) || undefined, owed: this.owed || undefined });
+      unsent: this.unsent || undefined, step: this.sentStep || undefined, due: this.version > this.sentVersion || undefined, wants: this.wants.size ? [...this.wants] : undefined, ...more
+    }, { over: this.over || !!this.result, result: this.result, steps: this.log_.length - 1, turn: this.has ? this.turn : -1, mine: this.mine, given: (this.has && !this.mine.length) || undefined, owed: this.owed || undefined, held: this.held || undefined, again: (!!this.top.end && this.offered('again') >= 0) || undefined });
   }
 
   current_() { return this.linkState === 'on' && this.ready ? this.env.now() : this.lostAt; }
@@ -263,6 +270,7 @@ export class Table {
     if (x.kind === 'back') return !this.top.here[x.seat];
     if (x.kind === 'leave') return this.top.here[x.seat];
     if (x.kind === 'resign') return !this.top.end && !this.led.movedSince(this.tip, x.seat, x.n);
+    if (x.kind === 'no') return x.extra.startsWith('again|') ? !!this.top.end : x.n === this.log_.length - 1;
     if (x.kind === 'end') return x.n === this.log_.length - 1 && !this.top.end;
     return true;
   }
@@ -276,23 +284,37 @@ export class Table {
     let missed = false;
     const keys = this.led.keysIn(entries);
     for (const x of list(raw, 16)) {
-      if (!Array.isArray(x) || !['resign', 'draw', 'back', 'leave', 'again', 'end'].includes(x[0]) || !isInt(x[1], 0, keys.length - 1) || !Number.isInteger(x[2])) continue;
+      if (!Array.isArray(x) || !['resign', 'draw', 'back', 'leave', 'again', 'end', 'no'].includes(x[0]) || !isInt(x[1], 0, keys.length - 1) || !Number.isInteger(x[2])) continue;
       const k = keys[x[1]];
       const extra = x[4] === undefined ? '' : x[4];
       if (typeof extra !== 'string' || extra.length > 600) continue;
       const id = `${x[0]}|${k.seat}`;
       const old = this.wishes.get(id);
-      if (old && old.s === k.s && old.n >= x[2]) continue;
+      if (old && old.s === k.s && (old.n > x[2] || (old.n === x[2] && (x[0] !== 'no' || old.sig === x[3])))) continue;
       if (this.tip.seats[k.seat].s !== k.s || !this.wishOk(x[0], k.seat, x[2], x[3], extra)) { missed = missed || x[2] >= this.log_.length - 1; continue; }
       if (x[0] === 'resign' && this.led.movedSince(this.tip, k.seat, x[2])) continue;
       const own = this.keys.has(k.s);
       this.wishes.set(id, { kind: x[0], seat: k.seat, s: k.s, n: x[2], sig: x[3], extra, own });
+      if (this.declined(x[0], x[3], own)) { this.wishes.delete(id); continue; }
       if (own && x[0] === 'resign') this.wants.set(id, x[2]);
+      if (!own && x[0] === 'no') this.refusedBy(extra);
+      if (!own && x[0] === 'again') this.unkept = true;
       if (x[0] === 'draw' && !own && x[2] === this.log_.length - 1) this.tell('offer', { kind: 'draw', seat: k.seat, on: true });
       if (x[0] === 'again' && !own) this.tell('offer', { kind: 'again', seat: k.seat, on: true });
       if (x[0] === 'end' && !own) this.endedBy(k.seat, x[2]);
     }
     if (from !== undefined) { if (missed) this.later.set(from, [raw, entries]); else this.later.delete(from); }
+  }
+
+  declined(kind, sig, own) { return [...this.wishes.values()].some((x) => x.own !== own && x.kind === 'no' && x.extra === `${kind}|${sig}`); }
+
+  refusedBy(extra) {
+    const [kind, sig] = extra.split('|');
+    const id = this.mine.map((i) => `${kind}|${i}`).find((x) => this.wishes.has(x) && this.wishes.get(x).sig === sig);
+    if (!id || !['draw', 'again'].includes(kind)) return;
+    this.wishes.delete(id);
+    this.changed();
+    this.tell('offer', { kind, seat: this.wishSeat(id), on: false, declined: true });
   }
 
   endedBy(seat, n) {
@@ -664,7 +686,7 @@ export class Table {
       const was = this.unsent;
       this.sentVersion = Math.max(this.sentVersion, version);
       if (step > this.sentStep) { this.sentStep = step; this.tell('sent', { n: step }); }
-      for (const x of this.wishes.values()) if (x.own && !x.told && (x.since || 0) <= version && ['resign', 'draw', 'again'].includes(x.kind)) { x.told = true; this.tell('sent', { n: step, wish: x.kind }); }
+      for (const x of this.wishes.values()) if (x.own && !x.told && (x.since || 0) <= version) { x.told = true; if (['resign', 'draw', 'again'].includes(x.kind)) this.tell('sent', { n: step, wish: x.kind }); }
       this.store();
       if (was !== this.unsent) this.tell('link', { link: this.linkState, unsent: this.unsent });
     });
@@ -923,9 +945,12 @@ export class Table {
     return this.during(() => {
       const seat = this.offered(kind);
       if (seat < 0) return false;
+      const { sig } = this.wishes.get(`${kind}|${seat}`);
       this.wishes.delete(`${kind}|${seat}`);
+      this.wish('no', this.mine[0], `${kind}|${sig}`);
       this.port.live({ t: 'n', k: kind });
       this.tell('offer', { kind, seat, on: false });
+      this.settleUp();
       return true;
     });
   }

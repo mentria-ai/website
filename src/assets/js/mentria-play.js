@@ -8,23 +8,26 @@
   const describe = (id, k, l, now, contact) => {
     const kept = l || {};
     const m = kept.m || {};
-    const hint = kept.hint && (kept.hint.joined ? !k.start : kept.hint.n > (m.steps || 0)) ? kept.hint : null;
+    const hint = kept.hint && (kept.hint.joined ? !k.start : kept.hint.n > (m.steps || 0) || (kept.hint.again && !k.then)) ? kept.hint : null;
     const mine = k.me || [];
     const seats = k.start ? k.start.s : [];
     const names = seats.filter((x, i) => !mine.includes(i) && x.g >= 0).map((x) => x.n);
-    const over = !!m.over || !!m.given || !!(hint && (hint.t === -1 || hint.given));
+    const lifted = !!hint && !hint.again && !!m.result && m.result.reason === 'unfinished';
+    const over = (!!m.over && !lifted) || !!m.given || !!(hint && (hint.t === -1 || hint.given));
+    const again = over && !k.then && !!(m.again || (hint && hint.again));
     const turn = hint ? hint.t : m.turn;
     const at = Math.max((kept.t && kept.t.moved) || 0, k.at || 0, (hint && hint.at) || 0);
     const con = k.con && (k.con.sure || !k.start) && contact ? contact(k.con.fp) : null;
     return {
       id, game: k.g, name: (con && con.name) || names[0] || (k.lobby && k.lobby.n) || '', names, over, at, mine,
       status: !k.start ? 'invited' : over ? 'over' : mine.includes(turn) ? 'your-turn' : 'their-turn',
-      steps: hint ? hint.n : m.steps || 0, result: m.result || null, news: !!hint, unsent: !!(kept.t && (kept.t.unsent || kept.t.due)),
+      steps: hint ? hint.n : m.steps || 0, result: m.result || null, news: !!hint, again, held: !!(m.held || kept.opDue), unsent: !!(kept.t && (kept.t.unsent || kept.t.due)),
+      recent: now - at < 8 * DAY,
       stale: !over && now - at > 30 * DAY, contact: k.con ? k.con.fp : null
     };
   };
 
-  const rank = (t) => (t.over ? 3 : t.stale ? 2.5 : t.status === 'your-turn' || t.news ? 0 : t.status === 'invited' ? 1 : 2);
+  const rank = (t) => (t.again ? 0 : t.over ? 3 : t.stale ? 2.5 : t.status === 'your-turn' || t.news ? 0 : t.status === 'invited' ? 1 : 2);
   const order = (list) => list.sort((a, b) => rank(a) - rank(b) || b.at - a.at);
 
   const contactOf = (fp) => {
@@ -90,21 +93,20 @@
     }
   });
 
-  const flush = async (g, current) => {
-    for (const t of g.tables().filter((x) => x.unsent && x.id !== current())) {
-      try {
-        const h = await hub();
-        const table = await h.load(g.rules, t.id, { quiet: true });
-        const done = () => { if (table.quiet) table.close(); };
-        table.on('link', () => { if (!table.due) setTimeout(done, 1000); });
-        setTimeout(done, 60000);
-      } catch (_) { continue; }
-    }
+  const flush = (g, current = () => '') => {
+    const go = async () => {
+      if (!g.tables().some((t) => (t.unsent || t.held) && t.id !== current())) return;
+      try { await (await hub()).catchUp(g.rules, current()); } catch (_) { page = null; }
+    };
+    root.addEventListener('online', go);
+    root.addEventListener('pageshow', (e) => { if (e.persisted) go(); });
+    root.document.addEventListener('visibilitychange', () => { if (root.document.visibilityState === 'visible') go(); });
+    return go();
   };
 
   root.MentriaPlay = {
     game, tables, flush, describe, order, arrival, contactOf, load, hub,
-    waiting: (id) => tables(id).filter((t) => !t.over && !t.stale && (t.status === 'your-turn' || t.news)).length,
+    waiting: (id) => tables(id).filter((t) => t.again || (!t.over && !t.stale && (t.status === 'your-turn' || t.news))).length,
     takeOver: async () => { const m = await load(); return m.takeOver(await m.hub()); }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

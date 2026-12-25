@@ -69,7 +69,8 @@
     if (!kept) return -1;
     const { log } = kept.match;
     const ended = kept.end || now(kept.match).end;
-    return ended && mine && log.every((text, i) => text === mine.log[i]) ? Infinity : log.length;
+    const near = mine && mine.log.length - log.length <= 2 && log.every((text, i) => text === mine.log[i]);
+    return ended && near ? Infinity : log.length;
   }
 
   function step(points, from, direction) {

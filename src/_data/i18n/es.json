@@ -607,7 +607,9 @@
       "descMid": "Un paso más: respuestas más claras y menos errores, con una descarga más larga.",
       "descLarge": "Fuerte con preguntas largas y difíciles. Mejor en un ordenador reciente.",
       "descTop": "El más capaz. Necesita un ordenador con buena tarjeta gráfica y 16 GB de memoria o más.",
-      "visionPart": "La parte que lee imágenes llega al final: {size} más."
+      "visionPart": "La parte que lee imágenes llega al final: {size} más.",
+      "damagedTitle": "El modelo guardado está incompleto",
+      "damagedHint": "Faltaba una parte del modelo {name} en este dispositivo, así que se eliminó. Tu dispositivo está bien; vuelve a descargarlo para usarlo."
     },
     "quote": {
       "title": "Cita motivadora",

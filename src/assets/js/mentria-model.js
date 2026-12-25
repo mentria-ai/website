@@ -74,6 +74,8 @@ const DEFAULT_COPY = {
   offlineHint: 'The {name} model needs a connection to download. Try again when you’re back online.',
   interruptedTitle: 'Download interrupted',
   interruptedHint: 'The connection dropped while the {name} model was downloading. Your device is fine.',
+  damagedTitle: 'The saved model is incomplete',
+  damagedHint: 'Part of the {name} model on this device was missing, so it was removed. Your device is fine; download it again to use it.',
   tryAgain: 'Try again',
   upgradeText: 'A better {name} model is ready · {size}',
   upgradeGo: 'Download'
@@ -137,11 +139,18 @@ export class NoWebGpuError extends Error {
 
 function offline() { return typeof navigator !== 'undefined' && navigator.onLine === false; }
 
-function plainNetworkError(e) {
-  if (!Tiers.isNetworkError(e) || e.name === 'ModelNetworkError') return e;
-  const err = new Error(say(offline() ? 'offlineTitle' : 'interruptedTitle'));
-  err.name = 'ModelNetworkError';
-  err.network = true;
+function troubleKey(e) {
+  if (Tiers.isStorageError(e)) return 'damaged';
+  if (Tiers.isNetworkError(e)) return offline() ? 'offline' : 'interrupted';
+  return '';
+}
+
+function plainTrouble(e) {
+  const key = troubleKey(e);
+  if (!key || e.name === 'ModelDownloadError') return e;
+  const err = new Error(say(key + 'Title'));
+  err.name = 'ModelDownloadError';
+  err[key === 'damaged' ? 'storage' : 'network'] = true;
   err.cause = e;
   return err;
 }
@@ -476,7 +485,7 @@ export async function ensureModel(engineFactory, opts) {
   try {
     return await loadModelFor(engineFactory, opts);
   } catch (e) {
-    throw plainNetworkError(e);
+    throw plainTrouble(e);
   } finally {
     markLoading(false);
   }
@@ -628,10 +637,11 @@ async function loadModelFor(engineFactory, opts) {
     if (stopped) throw new Error('stopped');
     await Promise.race([
       P2P.prefetchTier(Tiers, candidate, { vision, onStatus: (st) => { if (gateStrip) gateStrip.onProgress({ stage: 'download', progress: st.progress || 0, downSpeed: st.downSpeed }); } }),
-      new Promise((r) => setTimeout(r, 480000)),
+      new Promise((r) => setTimeout(r, P2P.PREFETCH_MS)),
       stopSignal
     ]);
   } catch (_) {}
+  if (peers) await Promise.race([peers.stopPrefetch(), stopSignal.catch(() => {})]);
   try {
     if (stopped) throw new Error('stopped');
     if (offline() && !cached) throw Object.assign(new Error('offline'), { network: true });
@@ -668,12 +678,14 @@ async function loadModelFor(engineFactory, opts) {
     const el = document.getElementById('mm-gate');
     if (el) el.hidden = false;
     const wasStopped = stopped || (e && e.message === 'stopped');
-    if (!wasStopped && Tiers.isNetworkError(e)) {
-      const off = offline();
-      const again = await offerChoice([candidate], await sizesOf([candidate], vision), t(off ? 'offlineTitle' : 'interruptedTitle'), [
-        span('mm-gate__pitch', t(off ? 'offlineHint' : 'interruptedHint', { name: tierName(candidate) }))
+    const trouble = wasStopped ? '' : troubleKey(e);
+    if (trouble) {
+      const at = candidate;
+      const again = await offerChoice([at], await sizesOf([at], vision), t(trouble + 'Title'), [
+        span('mm-gate__pitch', t(trouble + 'Hint', { name: tierName(at) }))
       ], () => t('tryAgain'));
       hide();
+      if (again !== 'postpone') Tiers.setUserTier(again);
       if (again !== 'postpone') return ensureModel(engineFactory, Object.assign({}, opts, { choose: false, auto: false }));
       Tiers.holdDownloads();
       throw new Error('download-postponed');

@@ -607,7 +607,9 @@
       "descMid": "Um passo acima: respostas mais claras e menos erros, com um download mais longo.",
       "descLarge": "Forte em perguntas longas e difíceis. Melhor em um computador recente.",
       "descTop": "O mais capaz. Precisa de um computador com boa placa de vídeo e 16 GB de memória ou mais.",
-      "visionPart": "A parte que lê imagens vem por último: mais {size}."
+      "visionPart": "A parte que lê imagens vem por último: mais {size}.",
+      "damagedTitle": "O modelo salvo está incompleto",
+      "damagedHint": "Faltava uma parte do modelo {name} neste aparelho, então ele foi removido. Seu aparelho está bem; baixe de novo para usar."
     },
     "quote": {
       "title": "Frase motivacional",

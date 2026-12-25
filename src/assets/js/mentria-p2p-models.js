@@ -12,6 +12,7 @@ export function setPeersEnabled(on) {
   try { localStorage.setItem(PEERS_KEY, on ? 'on' : 'off'); } catch (_) {}
 }
 const STALL_MS = 45000;
+export const PREFETCH_MS = 480000;
 
 let client = null;
 let manifestPromise = null;
@@ -24,6 +25,7 @@ export function stopPrefetch() {
   const torrent = fetching;
   fetching = null;
   if (torrent) { try { torrent.destroy(); } catch (_) {} }
+  return Promise.allSettled(Array.from(active.values()));
 }
 
 function loadManifest() {
@@ -93,14 +95,14 @@ function memoryAllows(bytes) {
   return bytes <= Math.min(2 * 1024 * 1024 * 1024, (navigator.deviceMemory || 4) * 0.30 * 1e9);
 }
 
-async function saveDownload(torrent, entry, url) {
+async function saveDownload(torrent, entry, url, cancelled) {
   const file = torrent.files[0];
   if (entry.sha256 && memoryAllows(file.length)) {
     if ((await sha256Hex(await file.arrayBuffer())) !== entry.sha256) {
       throw Object.assign(new Error('p2p integrity check failed: sha256 mismatch'), { mismatch: true });
     }
   }
-  await savePieces(url, file.length, (from, to) => file.arrayBuffer({ start: from, end: to - 1 }));
+  await savePieces(url, file.length, (from, to) => file.arrayBuffer({ start: from, end: to - 1 }), { cancelled });
 }
 
 function drop(torrent, destroyStore) {
@@ -174,13 +176,14 @@ export function ensureShardViaP2P(url, onStatus) {
     }
     const bytes = torrent.files[0].length;
     try {
-      await saveDownload(torrent, entry, url);
+      await saveDownload(torrent, entry, url, () => halted);
     } catch (err) {
       await drop(torrent, true);
       throw err;
     }
     if (onStatus) onStatus({ progress: 1, peers: torrent.numPeers, upBytes: torrent.uploaded, done: true });
     await drop(torrent, true);
+    if (halted) return { p2p: true, bytes, seeding: false };
     const seeding = await shareSaved(await getClient(), entry, url).then(() => true, () => false);
     return { p2p: true, bytes, seeding };
   })();
@@ -313,7 +316,7 @@ export async function seedShard(name, onStatus) {
     const release = holdAwake();
     try {
       const url = await homeFor(name, man);
-      await saveDownload(torrent, entry, url);
+      await saveDownload(torrent, entry, url, () => stopped);
       saved = true;
       if (stopped) return;
       const first = torrent;
@@ -322,6 +325,7 @@ export async function seedShard(name, onStatus) {
       if (stopped) drop(again, false);
       else torrent = again;
     } catch (err) {
+      if (err && err.cancelled) return;
       console.warn('[mentria-p2p] could not keep ' + name, err);
       if (!saved) failed = err && err.mismatch ? 'mismatch' : 'unsaved';
       if (err && err.mismatch) { await drop(torrent, true); }

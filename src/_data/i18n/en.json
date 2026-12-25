@@ -607,7 +607,9 @@
       "descMid": "A step up: clearer answers and fewer mistakes, for a longer download.",
       "descLarge": "Strong at longer and harder questions. Best on a recent computer.",
       "descTop": "The most capable one. Needs a computer with a strong graphics chip and 16 GB of memory or more.",
-      "visionPart": "The part that reads pictures comes last: {size} more."
+      "visionPart": "The part that reads pictures comes last: {size} more.",
+      "damagedTitle": "The saved model is incomplete",
+      "damagedHint": "Part of the {name} model on this device was missing, so it was removed. Your device is fine; download it again to use it."
     },
     "quote": {
       "title": "Motivational Quote",

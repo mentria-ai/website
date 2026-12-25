@@ -648,6 +648,27 @@ export function isNetworkError(err) {
   return NETWORK_ERRORS.some((re) => re.test(msg));
 }
 
+const STORAGE_ERRORS = [/^streamsafetensors: (eof|implausible)/i, /segmented cache: missing/i, /safetensors file too small/i];
+
+export function isStorageError(err) {
+  return !!err && (!!err.storage || STORAGE_ERRORS.some((re) => re.test(String(err.message || err))));
+}
+
+async function dropBroken(id, vision) {
+  const t = TIERS[id];
+  const manifest = await modelManifest();
+  const { dropIfBroken } = await import('./mentria-model-cache.js');
+  let n = 0;
+  for (const base of [cdnBaseFor(t), t.base]) {
+    if (!base) continue;
+    for (const file of t.shards.concat(vision ? t.visionShards || [] : [])) {
+      if (await dropIfBroken(base + file, manifest[file] && manifest[file].bytes)) n++;
+    }
+  }
+  if (n) console.warn('[mentria-tiers] removed ' + n + ' incomplete saved file(s) of ' + id);
+  return n;
+}
+
 async function wasNetwork(err, id, vision) {
   if (isNetworkError(err)) return true;
   return typeof navigator !== 'undefined' && navigator.onLine === false && !(await isTierCached(id, { vision }));
@@ -694,7 +715,11 @@ async function loadChain(createEngine, startTier, { vision = true, onFallback = 
       if (aborted && aborted()) throw err;
       if (await wasNetwork(err, id, vision)) {
         console.warn('[mentria-tiers] the connection failed while loading ' + id, err);
-        throw Object.assign(new Error(String((err && err.message) || err)), { network: true, cause: err });
+        throw Object.assign(new Error(String((err && err.message) || err)), { network: true, tier: id, cause: err });
+      }
+      if (isStorageError(err)) {
+        const removed = await dropBroken(id, vision);
+        throw Object.assign(new Error(removed ? 'saved copy incomplete' : 'download ended early'), { [removed ? 'storage' : 'network']: true, tier: id, cause: err });
       }
       const next = chain[i + 1];
       const lower = TIERS[id].legacy ? null : TIER_CHAIN[TIER_CHAIN.indexOf(id) + 1];

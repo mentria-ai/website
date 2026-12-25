@@ -314,13 +314,16 @@ html.is-fullscreen-tool .ld-app { flex: 1; height: auto; min-height: 0; }
   .ld-say { flex-basis: 52%; gap: 0; }
   .ld-say b { font-size: 0.95rem; }
   .ld-say span { font-size: 0.76rem; }
+  .ld-stage { position: static; }
+  .ld-card { bottom: 0.35rem; }
   .ld-saved { gap: 0.25rem; padding: 0.3rem 0.6rem; }
   .ld-saved p { font-size: 0.8rem; line-height: 1.3; }
   .ld-saved .ld-btn { min-height: 40px; }
 }
 @media (max-height: 500px) and (pointer: coarse) and (min-width: 560px) {
   .ld-grid { display: grid; grid-template: "stage top" auto "stage side" minmax(0, 1fr) / auto minmax(0, 1fr); gap: 0.25rem 0.9rem; padding: 0.25rem 0.6rem 0.3rem; }
-  .ld-stage { width: calc(100cqh - 0.55rem); aspect-ratio: 1; }
+  .ld-stage { position: static; width: calc(100cqh - 0.55rem); aspect-ratio: 1; }
+  .ld-card { left: calc(100cqh + 0.95rem); right: 0.6rem; top: 6rem; bottom: 0.3rem; display: flex; flex-direction: column; justify-content: center; width: auto; margin: 0; }
   .ld-top { padding: 0; }
   .ld-tabs button { min-height: 38px; padding: 0 0.7rem; }
   .ld-count__label { display: none; }

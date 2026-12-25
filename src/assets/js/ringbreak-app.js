@@ -53,7 +53,7 @@
     best: !filming && Number.isFinite(kept) && kept > 0 ? Math.floor(kept) : 0, fresh: false,
     method: read('tools', 'ringbreak_last_method') || (coarse.matches ? 'touch' : 'mouse'),
     touch: chosen('touch'), landing: chosen('landing'), sound: read('tools', 'ringbreak_sound') !== false,
-    frame: 0, last: 0, held: false, pad: false, clicked: false, saved: null
+    frame: 0, last: 0, held: false, pad: false, clicked: false, saved: null, origin: { level: 1, score: 0 }
   };
 
   const painter = new Painter($('arena'), { level: (n) => fill(T.level_n, n), number: num });
@@ -69,6 +69,7 @@
     pack: () => pack(world, State.fresh),
     idle: ['fresh', 'a', 'arc', 'balls', 'wide'],
     progress,
+    same: (raw) => raw.level >= State.origin.level && raw.score >= State.origin.score,
     ready: () => !State.asking,
     show: reopen
   });
@@ -162,6 +163,7 @@
     world.arc.owe = 0;
     if (from) world.resume(from); else world.begin(1);
     State.saved = from ? mark(pack(world, false)) : null;
+    State.origin = from ? { level: from.level, score: from.score } : { level: 1, score: 0 };
     pause(world.phase === 'play', true);
     hint();
     wake();

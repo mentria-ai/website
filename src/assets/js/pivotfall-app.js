@@ -54,6 +54,7 @@
   let covered = false;
   let manual = false;
   let newer = false;
+  let origin = { pieces: 0, score: 0 };
   const waiting = [];
   const keys = { left: new Set(), right: new Set(), down: new Set(), way: 0, t: 0, stale: false };
 
@@ -90,6 +91,7 @@
     pack: () => encode(game),
     idle: ['piece'],
     progress,
+    same: (raw) => raw.pieces >= origin.pieces && raw.score >= origin.score,
     ready: () => !asking,
     show: adopt
   });
@@ -372,6 +374,7 @@
   function reset(next) {
     run++;
     game = next;
+    origin = { pieces: next.pieces, score: next.score };
     paused = false;
     turning = false;
     stalled = false;

@@ -81,6 +81,12 @@
     playing: () => !filming && State.g.won < 0,
     pack: () => Model.encodeSave(State.g, State),
     progress,
+    same(raw) {
+      const { base, log } = State.g;
+      const theirs = String(raw.log || '');
+      const n = Math.min(12, log.length, theirs.length);
+      return JSON.stringify(raw.base) === JSON.stringify(base) && (!!base || (n > 0 && theirs.slice(0, n) === log.slice(0, n)));
+    },
     ready: () => !asking,
     show: reopen
   });

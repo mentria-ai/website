@@ -214,8 +214,7 @@
     host.classList.remove('is-down');
     const grid = Card.fill(host, {
       solved: !!r.s,
-      name: NAMES[id],
-      n: D.numberOf(date),
+      name: filming ? NAMES[id] : `${NAMES[id]} #${D.numberOf(date)}`,
       line: lineFor(id, date, r),
       rows: r.r.split('/'),
       notes,
@@ -323,8 +322,7 @@
     if (history.state && history.state.daily) {
       leaving = true;
       history.back();
-    }
-    else {
+    } else {
       history.replaceState(null, '', address('hub'));
       show('hub');
     }

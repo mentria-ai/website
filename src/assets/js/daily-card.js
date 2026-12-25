@@ -49,7 +49,7 @@
 
   function fill(host, o) {
     const head = make('div', 'dy-card__head');
-    head.append(make('h3', '', W.say(o.solved ? 'solved' : 'not_solved')), make('p', '', `${o.name} #${o.n}`));
+    head.append(make('h3', '', W.say(o.solved ? 'solved' : 'not_solved')), make('p', '', o.name));
     const box = make('div', 'dy-card__map');
     const grid = map(o.rows, o.notes);
     box.append(grid);

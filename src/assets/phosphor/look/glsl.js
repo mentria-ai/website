@@ -194,7 +194,11 @@ vec3 shade(vec3 wp, vec3 n, vec3 ng, vec3 albedo, float rough, float metal, vec3
   vec3 env = mix(local, envAt(r, rough), see) * hz * hz * mix(1.0, cav, 0.7);
   L += env * (f0 * ab.x + ab.y);
 #endif
-  L += uSunE * sunSpec(n, v, f0, rough) * sun;
+  vec3 glint = uSunE * sunSpec(n, v, f0, rough) * sun;
+#ifdef GLINT
+  glint /= 1.0 + lum(glint) / GLINT;
+#endif
+  L += glint;
   if (uFlash.w > 0.001) { vec3 d = uFlash.xyz - wp; float r2 = dot(d, d); L += dif / PI * vec3(1.0, 0.62, 0.3) * uFlash.w * sat(dot(n, d) / sqrt(r2)) / (r2 + 0.25); }
   return L;
 }

@@ -73,7 +73,7 @@ export function createGun(shared, camera, data) {
   root.add(gun);
   camera.add(root);
   const U = { uGunProj: { value: new THREE.Matrix4() }, uGunDepth: { value: 0.02 } };
-  const mat = surface(shared, KIND.gun, { uniforms: U, bump: 0.55, defines: { SHINY: '', NOFOG: '' } });
+  const mat = surface(shared, KIND.gun, { uniforms: U, bump: 0.55, defines: { SHINY: '', NOFOG: '', GLINT: '0.42' } });
   const add = (g) => { const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = -20; gun.add(m); return m; };
   const [body, magazine, carrier] = readGun(data);
   add(body);

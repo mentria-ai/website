@@ -136,7 +136,7 @@ export function createReal(canvas, tier) {
     floor = add(B.floor, surface(shared, KIND.floor, { a: fl.a, n: fl.n, texA: F.texA, a2: dirty.a, n2: dirty.n, texB: F.texB, mat: F.mat, bump: F.bump, defines: Object.assign({}, LM, WET) }), false);
     add(B.wall, surface(shared, KIND.wall, { a: wallT.a, n: wallT.n, texA: [1 / 2.2, 1.42, 0, 0], a2: two ? oldT.a : null, n2: oldT.n, texB: [1 / 2.2, 1.12, 0.52, 0.75], tintA: wl.tintA, tintB: wl.tintB, mat: [wl.lift, 0, 0, 0], bump: 1, defines: Object.assign({}, LM) }), true);
     add(B.block, surface(shared, KIND.block, { a: oldT.a, n: oldT.n, texA: [1 / 1.9, 1.2, 0, 0], a2: two ? wallT.a : null, n2: wallT.n, texB: [1 / 1.7, 1.45, 0.48, 0.85], tintA: bl.tintA, tintB: bl.tintB, mat: [0, 0, 0, 1], bump: 1, defines: Object.assign({}, LM) }), true);
-    add(B.paint, surface(shared, KIND.paint, { a: paintT.a, n: paintT.n, texA: [1 / 1.3, 1, 0, 0], a2: rustA, texB: [1 / 1.1, 1, 0, 0], mat: [look.paint[0], look.paint[1], look.paint[2], 0], bump: 0.7, defines: Object.assign({ SHINY: '' }, LM, WET) }), true);
+    add(B.paint, surface(shared, KIND.paint, { a: paintT.a, n: paintT.n, texA: [1 / 1.3, 1, 0, 0], a2: rustA, texB: [1 / 1.1, 1, 0, 0], mat: [look.paint[0], look.paint[1], look.paint[2], 0], bump: 0.7, defines: Object.assign({ SHINY: '', GLINT: '2.5' }, LM, WET) }), true);
     add(B.tread, surface(shared, KIND.tread, { a: treadT.a, n: treadT.n, texA: [1 / 0.62, 1, 0, 0], mat: [1, 0, 0, 0], bump: 1, defines: Object.assign({ SHINY: '' }, LM, WET) }), true);
     add(B.sheet, surface(shared, KIND.sheet, { a: sheetT.a, n: sheetT.n, texA: [1 / 2.7, 1, 0, 0], bump: 1, defines: Object.assign({}, LM) }), true);
     add(B.dark, surface(shared, KIND.steel, { bump: 0 }), true);

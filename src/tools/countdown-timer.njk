@@ -158,6 +158,7 @@ localeReload: true
   const MAX_SECONDS = 99 * 3600;
   const DAY_SECONDS = 86400;
   const LATE_MS = 60000;
+  const AWAKE_MS = 600000;
   const LANG = document.documentElement.lang || undefined;
   const grid = document.getElementById('ct-grid');
   const addBtn = document.getElementById('ct-add-btn');
@@ -431,20 +432,29 @@ localeReload: true
   }
 
   let wakeLock = null;
-  function anyRunning() {
-    for (const [, s2] of widgets) { if (s2.countdown && s2.endAt - Date.now() < DAY_SECONDS * 1000) return true; }
+  let wakePending = false;
+  function anyEndingSoon() {
+    for (const [, s2] of widgets) { if (s2.countdown && s2.endAt - Date.now() <= AWAKE_MS) return true; }
     return false;
+  }
+  function dropWakeLock() {
+    if (!wakeLock) return;
+    const lock = wakeLock;
+    wakeLock = null;
+    Promise.resolve(lock.release()).catch(() => {});
   }
   async function syncWakeLock() {
     if (!('wakeLock' in navigator)) return;
-    if (anyRunning()) {
-      if (wakeLock) return;
-      try { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
-      catch (_) { wakeLock = null; }
-    } else if (wakeLock) {
-      try { wakeLock.release(); } catch (_) {}
-      wakeLock = null;
-    }
+    if (!anyEndingSoon()) { dropWakeLock(); return; }
+    if (wakeLock || wakePending || document.visibilityState !== 'visible') return;
+    wakePending = true;
+    try {
+      const lock = await navigator.wakeLock.request('screen');
+      wakeLock = lock;
+      lock.addEventListener('release', () => { if (wakeLock === lock) wakeLock = null; });
+    } catch (_) { wakeLock = null; }
+    wakePending = false;
+    if (!anyEndingSoon()) dropWakeLock();
   }
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
@@ -637,6 +647,7 @@ localeReload: true
       state.totalSeconds = Math.max(0, Math.round((state.endAt - Date.now()) / 1000));
       if (state.totalSeconds > 0) {
         updateDisplay();
+        syncWakeLock();
       } else {
         clock.stop(state.countdown);
         state.countdown = null;

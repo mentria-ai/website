@@ -25,6 +25,7 @@
   var POS_KEY = 'mini_pos';
   var MAX_AGE = 12 * 3600000;
   var RING_FRESH = 60000;
+  var AWAKE_MS = 600000;
   var RING_EVERY = 1200;
   var UNLOCK_EVENTS = ['pointerup', 'touchend', 'click', 'keydown'];
   var SENS = { low: 1.7, med: 1.1, high: 0.7 };
@@ -228,7 +229,7 @@
 
   function wakeWanted() {
     if (listening) return true;
-    return !!readAll().timer && timerLive();
+    return !!readAll().timer && timerSoon();
   }
   function holdWake() {
     if (wakeLock || wakePending || !navigator.wakeLock || document.visibilityState !== 'visible') return;
@@ -267,6 +268,10 @@
   function timerLive() {
     var now = Date.now();
     return runEntries(timerList()).some(function (e) { return e.endAt > now; });
+  }
+  function timerSoon() {
+    var now = Date.now();
+    return runEntries(timerList()).some(function (e) { return e.endAt > now && e.endAt - now <= AWAKE_MS; });
   }
   function timerView() {
     var list = timerList();
@@ -547,7 +552,7 @@
     }
     if (ses.hidden) removePill('timer');
     else fill(pills.timer || build('timer'), 'timer', view);
-    if (timerLive()) holdWake();
+    if (timerSoon()) holdWake();
     else if (!wakeWanted()) releaseWake();
     if (fresh) alarm(fresh);
   }

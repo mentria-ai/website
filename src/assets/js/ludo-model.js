@@ -27,6 +27,15 @@
 
   const spot = (p, pos) => (STARTS[p] + pos) % 52;
   const point = (p, pos) => (pos <= LAST ? TRACK[spot(p, pos)] : pos < HOME ? LANE[p][pos - LAST - 1] : REST[p][0]);
+  function facing(k) {
+    const turn = (list) => list.map((_, p) => list[(p + k) % 4]);
+    return {
+      TRACK: TRACK.map((_, i) => TRACK[(i + 13 * k) % 52]),
+      LANE: turn(LANE), SLOTS: turn(SLOTS), YARD: turn(YARD), REST: turn(REST), WEDGE: turn(WEDGE),
+      point: (p, pos) => point((p + k) % 4, pos)
+    };
+  }
+  const LOCAL = facing(0);
   const isSafe = (p, pos) => pos >= 0 && pos <= LAST && SAFE.includes(spot(p, pos));
 
   const current = (g) => g.seats[g.at];
@@ -152,14 +161,14 @@
     return best;
   }
 
-  const standing = (m) => (m.from < 0 ? SLOTS[m.p][m.t] : point(m.p, m.from));
+  const standing = (m, geo = LOCAL) => (m.from < 0 ? geo.SLOTS[m.p][m.t] : geo.point(m.p, m.from));
   const WAYS = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
 
-  function step(list, from, direction) {
+  function step(list, from, direction, geo) {
     const [dx, dy] = WAYS[direction];
-    const [x, y] = standing(list[from]);
+    const [x, y] = standing(list[from], geo);
     const far = list.map((m, i) => {
-      const [a, b] = standing(m);
+      const [a, b] = standing(m, geo);
       const along = (a - x) * dx + (b - y) * dy;
       return { i, along, cost: along + 2 * Math.abs((a - x) * dy + (b - y) * dx) };
     }).filter((o) => o.i !== from);
@@ -217,5 +226,5 @@
     steps: [{ roll: 6, t: 1 }, { roll: 5, t: 0 }, { roll: 3, t: 2 }]
   };
 
-  window.LudoModel = { TRACK, LANE, SLOTS, YARD, REST, WEDGE, SAFE, STARTS, SEATS, HOME, LAST, spot, point, isSafe, create, seated, current, goal, homeCount, begun, moves, choices, apply, history, rebase, pick, standing, step, encodeSave, decodeSave, REPLAY };
+  window.LudoModel = { TRACK, LANE, SLOTS, YARD, REST, WEDGE, SAFE, STARTS, SEATS, HOME, LAST, spot, point, facing, isSafe, create, seated, current, goal, homeCount, begun, moves, choices, apply, history, rebase, pick, standing, step, encodeSave, decodeSave, REPLAY };
 })();

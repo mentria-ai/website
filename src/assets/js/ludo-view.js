@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const { clamp, lerp, span, ease, CURVE, random, calm, Track } = window.LudoFx;
-  const { TRACK, LANE, SLOTS, YARD, REST, SAFE, HOME, spot, point, choices } = window.LudoModel;
+  const { TRACK, LANE, SAFE, HOME, spot, facing, choices } = window.LudoModel;
   const { TONE, FORM, PAWN, token, board, lit, litStar, star, wedge, strokes } = window.LudoArt;
   const TAU = Math.PI * 2;
   const HEAD = 0.49;
@@ -10,11 +10,13 @@
   const IN = 0.5;
   const PODIUM = 2.15;
   const AROUND = 0.75;
+  const LOCAL = facing(0);
   const CELLS = TRACK.concat(...LANE).map((at) => ({ at, far: Math.hypot(at[0] - 7.5, at[1] - 7.5) }));
   const arc = (q) => 4 * q * (1 - q);
   const nameOf = (m) => `${m.p}-${m.t}`;
 
-  function rests({ seats, pos, order, top, lead, won }) {
+  function rests({ seats, pos, order, top, lead, won, geo = LOCAL }) {
+    const { SLOTS, REST, point } = geo;
     const pawns = new Map();
     const crowds = new Map();
     const cells = new Map();
@@ -59,7 +61,7 @@
     return { pawns, crowds };
   }
 
-  const landing = (m, order) => (m.to === HOME ? REST[m.p][order[m.p].length] : point(m.p, m.to));
+  const landing = (m, order, geo) => (m.to === HOME ? geo.REST[m.p][order[m.p].length] : geo.point(m.p, m.to));
 
   function touch(x, y, s) {
     const head = s.y - HEAD * s.k;
@@ -67,11 +69,11 @@
     return Math.hypot(x - s.x, dy);
   }
 
-  function pickAt(x, y, moves, pawns, order, px) {
+  function pickAt(x, y, moves, pawns, order, px, geo = LOCAL) {
     if (!moves.length) return null;
     const finger = 20 / px;
     const lands = moves.map((m) => {
-      const at = landing(m, order);
+      const at = landing(m, order, geo);
       return { m, cell: at.join(), far: Math.hypot(x - at[0], y - at[1]) };
     }).sort((a, b) => a.far - b.far);
     const onCell = (cell) => moves.find((m) => pawns.get(nameOf(m)).cell === cell);
@@ -219,22 +221,44 @@
       this.stops = [];
       this.seed = 5;
       this.px = 24;
+      this.k = 0;
+      this.geo = LOCAL;
       host.innerHTML = '<div class="lb-art"></div><div class="lb-turns"></div><canvas class="lb-under" aria-hidden="true"></canvas><div class="lb-lit"></div><div class="lb-stars"></div><div class="lb-marks"></div><div class="lb-pawns"><div class="lb-veil"></div><div class="lb-podium"></div></div><canvas class="lb-over" aria-hidden="true"></canvas>';
       const $ = (s) => host.querySelector(s);
       this.el = { art: $('.lb-art'), turns: $('.lb-turns'), under: $('.lb-under'), lit: $('.lb-lit'), stars: $('.lb-stars'), pawns: $('.lb-pawns'), veil: $('.lb-veil'), podium: $('.lb-podium'), marks: $('.lb-marks'), over: $('.lb-over') };
       host.style.setProperty('--a', FORM.size);
       host.style.setProperty('--al', 0.5 - FORM.size * FORM.gx / 100);
       host.style.setProperty('--at', 0.5 + FORM.drop - FORM.size * FORM.gy / 100);
-      this.el.lit.innerHTML = lit();
+      this.place();
+    }
+
+    place() {
+      const { YARD, TRACK: way } = this.geo;
+      this.el.lit.innerHTML = lit(this.geo);
       this.wedges = [...this.el.lit.querySelectorAll('.lb-wedge')];
       this.el.turns.innerHTML = [0, 1, 2, 3].map((p) => `<i class="lb-turn" style="--cx:${YARD[p][0]};--cy:${YARD[p][1]};--tone:${TONE[p].glow};--soft:${TONE[p].core}"></i>`).join('');
-      this.el.stars.innerHTML = SAFE.map((i) => `<i class="lb-star" data-i="${i}" style="--cx:${TRACK[i][0]};--cy:${TRACK[i][1]}">${litStar()}</i>`).join('');
+      this.el.stars.innerHTML = SAFE.map((i) => `<i class="lb-star" data-i="${i}" style="--cx:${way[i][0]};--cy:${way[i][1]}">${litStar()}</i>`).join('');
       this.stars = new Map([...this.el.stars.children].map((s) => [Number(s.dataset.i), s]));
+    }
+
+    face(k) {
+      if (k === this.k) return;
+      this.finish();
+      this.k = k;
+      this.geo = facing(k);
+      this.place();
+      this.turnTo(this.turn);
+      if (!this.pawns.size) return;
+      this.el.art.innerHTML = board(this.seats, this.geo);
+      const held = [...this.pawns.values()].find((pawn) => pawn.el.classList.contains('is-cursor'));
+      this.choose(this.moves);
+      if (held) this.cursor(held);
+      this.sync();
     }
 
     dress(seats) {
       this.seats = seats.slice();
-      this.el.art.innerHTML = board(seats);
+      this.el.art.innerHTML = board(seats, this.geo);
       this.pawns.forEach((pawn) => pawn.el.remove());
       this.pawns.clear();
       for (const p of seats) {
@@ -382,7 +406,7 @@
         } else ['tabindex', 'role', 'aria-label'].forEach((name) => pawn.el.removeAttribute(name));
       }
       this.el.marks.innerHTML = this.stops.map((m) => {
-        const [x, y] = landing(m, this.order);
+        const [x, y] = landing(m, this.order, this.geo);
         return `<i class="lb-mark${m.hits.length ? ' is-hit' : ''}${m.to === HOME ? ' is-home' : ''}" data-pawn="${nameOf(m)}" style="--cx:${x};--cy:${y};--tone:${TONE[m.p].glow};--soft:${TONE[m.p].core}"></i>`;
       }).join('');
     }
@@ -396,7 +420,7 @@
 
     find(clientX, clientY) {
       const r = this.host.getBoundingClientRect();
-      return pickAt((clientX - r.left) / this.px, (clientY - r.top) / this.px, this.moves, this.rests().pawns, this.order, this.px);
+      return pickAt((clientX - r.left) / this.px, (clientY - r.top) / this.px, this.moves, this.rests().pawns, this.order, this.px, this.geo);
     }
 
     finish() {
@@ -458,7 +482,7 @@
         track.move(el, [{ opacity: was ? 1 : 0, transform: 'translate(-50%, -50%) rotate(-72deg) scale(0.45)' }, { opacity: 1, transform: 'translate(-50%, -50%) rotate(0deg) scale(1)' }], when, 520, CURVE.out);
         const tone = TONE[Number([...now].find((p) => !was.includes(p)) ?? now[0])];
         const shape = path2d('star', () => star(0, 0, 0.5, 0.5));
-        const at = TRACK[i];
+        const at = this.geo.TRACK[i];
         track.draw(when + 760, (u, o, t) => {
           for (const lag of [0, 130]) {
             const q = span(t, when + 60 + lag, when + 630 + lag);
@@ -487,6 +511,7 @@
     }
 
     legs(m, first, last) {
+      const { point } = this.geo;
       if (m.from < 0) return [{ t0: 0, t1: 520, a: first, b: last, h: 1.5, lean: 9, at: point(m.p, 0) }];
       const out = [];
       const n = m.to - m.from;
@@ -627,7 +652,7 @@
       const to = this.wedgeLevel(p);
       const was = w.style.opacity;
       const tone = TONE[p];
-      const shape = wedgePath(p);
+      const shape = wedgePath((p + this.k) % 4);
       w.style.opacity = to;
       track.move(w, [{ opacity: was }, { opacity: to }], land, 700, CURVE.inOut);
       track.draw(land + 900, (u, o, ms) => {

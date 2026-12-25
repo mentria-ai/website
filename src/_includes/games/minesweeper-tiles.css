@@ -1,0 +1,45 @@
+.ms-field { --s: 32px; --round: calc(var(--s) * 0.13 + 2px); position: absolute; left: 0; top: 0; width: calc(var(--s) * var(--c, 1)); height: calc(var(--s) * var(--r, 1)); border-radius: var(--round); background: linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px) -0.5px 0 / var(--s) var(--s), linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 -0.5px / var(--s) var(--s), #060708; }
+.ms-field::before { content: ""; position: absolute; inset: -1px; border-radius: calc(var(--round) + 1px); box-shadow: 0 0 0 1px var(--term-border-strong); pointer-events: none; }
+.ms-app[data-paused="1"] .ms-field { visibility: hidden; }
+.ms-board { position: absolute; inset: 0; display: grid; grid-template: repeat(var(--r, 1), var(--s)) / repeat(var(--c, 1), var(--s)); contain: strict; }
+.ms-line { display: contents; }
+.ms-fx { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; display: none; }
+.ms-ring { position: absolute; z-index: 4; width: calc(var(--s) * 3); height: calc(var(--s) * 3); border: 2px solid var(--syn-cyan-soft); border-radius: calc(var(--s) * 0.22); opacity: 0; pointer-events: none; }
+
+.ms-board .tile { position: relative; display: block; contain: layout style; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--term-fg-strong); font-size: calc(var(--s) * 0.56); line-height: var(--s); text-align: center; touch-action: none; cursor: pointer; -webkit-appearance: none; appearance: none; -webkit-user-drag: none; }
+.ms-board .tile.is-open { cursor: default; }
+.ms-board .tile:focus { outline: none; }
+.tile .num { position: absolute; inset: 0; font-weight: 600; text-shadow: 0 0 calc(var(--s) * 0.28) color-mix(in srgb, currentColor 55%, transparent); }
+.tile .lid { position: absolute; inset: 1px; border: 1px solid rgba(34, 211, 238, 0.27); border-radius: calc(var(--s) * 0.13); background: #0e171b; }
+.tile .lid::after { position: absolute; inset: -1px; border: 1px solid rgba(103, 232, 249, 0.8); border-radius: inherit; background: rgba(34, 211, 238, 0.07); box-shadow: 0 0 calc(var(--s) * 0.2) rgba(34, 211, 238, 0.3); opacity: 0; }
+.tile.is-open > .lid { opacity: 0; }
+.tile.is-dim > .lid::after { content: ""; }
+.tile.is-edge > .lid::after, .tile.is-press > .lid::after { content: ""; opacity: 1; }
+.tile.is-press > .lid::after { background: rgba(34, 211, 238, 0.22); }
+.tile.is-flagged > .lid { border-color: rgba(244, 114, 182, 0.34); background: #170f15; }
+.tile.is-hit { background: rgba(244, 114, 182, 0.13); border-radius: calc(var(--s) * 0.13); box-shadow: inset 0 0 0 1px rgba(244, 114, 182, 0.6); }
+@media (hover: hover) {
+  .ms-app:not([data-over="1"]) .tile:not(.is-open):hover > .lid::after { content: ""; opacity: 1; }
+  .ms-app:not([data-over="1"]) .tile.is-edge:not(.is-open):hover > .lid::after { background: rgba(34, 211, 238, 0.17); }
+}
+.ms-app[data-over="1"] .tile { cursor: default; }
+.ms-board .tile:focus-visible::before, .ms-app:is([data-method="keyboard"], [data-method="gamepad"]) .tile.is-cursor::before { content: ""; position: absolute; inset: 0; z-index: 3; border: 2px solid var(--syn-cyan); border-radius: calc(var(--s) * 0.14); }
+.tile .need { position: absolute; inset: 1px; border: 1.5px solid var(--syn-amber); border-radius: calc(var(--s) * 0.13); opacity: 0; }
+
+.ms-box { position: absolute; inset: 0; pointer-events: none; }
+.ms-box.is-gone { opacity: 0; }
+.ms-box.is-scar { opacity: 0.34; }
+.ms-box.is-lit::before { content: ""; position: absolute; inset: 1px; border: 1px solid rgba(110, 243, 197, 0.55); border-radius: calc(var(--s) * 0.13); background: #0c1815; }
+.ms-art { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.ms-flag { --ms-ink: #fbb6d9; --ms-glow: var(--syn-pink); --ms-body: var(--syn-pink); }
+.ms-mine { --ms-ink: #fbb6d9; --ms-glow: var(--syn-pink); --ms-body: #1b0b14; }
+.ms-q { --ms-ink: #fde6ac; --ms-glow: var(--syn-amber); }
+.ms-cross { --ms-ink: var(--syn-amber); --ms-glow: var(--term-bg); }
+.is-wrong .ms-flag { --ms-ink: #b3bfcd; --ms-glow: transparent; --ms-body: var(--term-subtle); }
+.is-lit .ms-flag { --ms-ink: #c4fbe8; --ms-glow: var(--accent); --ms-body: var(--accent); }
+.ms-pole, .ms-cloth, .ms-hook, .ms-dot, .ms-strike { transform-box: view-box; }
+.ms-pole { transform-origin: 34% 83%; }
+.ms-cloth { transform-origin: 34% 35%; }
+.ms-hook { transform-origin: 51.5% 64%; }
+.ms-dot { transform-origin: 51.5% 79.5%; }
+.ms-strike { transform-origin: 50% 50%; }

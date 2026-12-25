@@ -25,6 +25,7 @@ localeReload: true
 
 {% set terminalTitle = "chess.js" %}
 {% set terminalHelpId = "chess-help" %}
+{% set terminalDaily = "chess" %}
 {% include "terminal-frame-open.njk" %}
 
 <div id="chess-help" popover class="game-help chess-help">
@@ -189,6 +190,7 @@ localeReload: true
 <style>
   .game-page--wide .terminal-frame { max-width: 1180px; }
   .terminal-frame .terminal-frame__help { display: inline-flex; }
+{% include "games/daily-link.css" %}
 
   .chess-help { inset: 0; margin: auto; max-width: min(700px, calc(100vw - 1.5rem)); max-height: min(80vh, 720px); overflow-y: auto; padding: 1rem 1.1rem 1.2rem; }
   .chess-help--fallback { display: none; position: fixed; z-index: 300; }
@@ -208,9 +210,7 @@ localeReload: true
   .chess-help__keys { flex-shrink: 0; white-space: nowrap; }
   .chess-help .kbd { font-size: 0.7rem; }
 
-  .cp { display: block; width: 100%; height: 100%; overflow: visible; }
-  .cp--w { --cp-stroke: #e9fdff; --cp-glow: var(--syn-cyan); --cp-fill: #12303a; --cp-light: var(--syn-cyan-soft); --cp-deep: #13606f; }
-  .cp--b { --cp-stroke: #f9a8d4; --cp-glow: var(--syn-pink); --cp-fill: #160a11; --cp-light: var(--syn-pink); --cp-deep: #7a2450; }
+  {% include "games/chess-pieces.css" %}
 
   .chess-app { container-type: inline-size; font-family: var(--font-mono); font-size: 0.8rem; }
   .chess-app [hidden] { display: none; }
@@ -245,41 +245,7 @@ localeReload: true
   #board, .cb-squares, .cb-marks, .cb-pieces, #fx-layer { position: absolute; inset: 0; }
   .cb-marks, .cb-pieces, #fx-layer { pointer-events: none; }
   #fx-layer { z-index: 25; }
-  .cb-squares { display: grid; grid-template: repeat(8, 1fr) / repeat(8, 1fr); border-radius: 7px; overflow: hidden; }
-  .cb-row { display: contents; }
-  .cb-sq { position: relative; touch-action: pan-y; }
-  .cb-sq.light { background: #252c32; }
-  .cb-sq.dark { background: #14191d; }
-  .cb-sq.mine { cursor: grab; touch-action: none; }
-  .cb-sq:focus { outline: none; }
-  .cb-sq:focus-visible { box-shadow: inset 0 0 0 3px var(--syn-cyan); }
-  .is-dragging .cb-sq { cursor: grabbing; }
-  .cb-sq[data-rank]::before, .cb-sq[data-file]::after { position: absolute; font: 500 clamp(8px, 1.1vw, 10px)/1 var(--font-mono); color: #8a98a8; opacity: 0.75; }
-  .cb-sq[data-rank]::before { content: attr(data-rank); left: 3px; top: 3px; }
-  .cb-sq[data-file]::after { content: attr(data-file); right: 3px; bottom: 3px; }
-  .no-coords .cb-sq::before, .no-coords .cb-sq::after { display: none; }
-
-  .mk { position: absolute; width: 12.5%; height: 12.5%; animation: ch-in 140ms var(--ease-in-out) both; }
-  .mk.still { animation: none; }
-  @keyframes ch-in { from { opacity: 0; } }
-  .mk svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .mk path { fill: none; stroke: currentColor; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-  .mk-from { background: rgba(110, 243, 197, 0.07); }
-  .mk-to { background: rgba(110, 243, 197, 0.09); color: rgba(110, 243, 197, 0.75); }
-  .mk-sel { background: var(--cyan-15); color: var(--syn-cyan); }
-  .mk-take { color: var(--syn-pink); background: rgba(244, 114, 182, 0.07); }
-  .mk-over { background: var(--cyan-15); }
-  .mk-check { background: rgba(244, 114, 182, 0.24); }
-  .mk-dot b { position: absolute; inset: 41%; border-radius: 50%; background: var(--syn-cyan); opacity: 0.75; }
-  .mk-cur { outline: 2px dashed var(--syn-cyan); outline-offset: -4px; border-radius: 5px; }
-
-  .pc { position: absolute; width: 12.5%; height: 12.5%; z-index: 10; }
-  .pc-body { position: absolute; inset: 0; transform-origin: 50% 87%; }
-  .pc-shadow { position: absolute; left: 17%; top: 77%; width: 66%; height: 20%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.5) 55%, rgba(0, 0, 0, 0)); }
-  .pc.is-in { animation: ch-in 200ms var(--ease-in-out); }
-  .pc.is-out { opacity: 0; transition: opacity 200ms var(--ease-in-out); }
-  .pc.is-ghost { z-index: 12; opacity: 0.42; }
-  .cb-fx { position: absolute; }
+  {% include "games/chess-board.css" %}
 
   #hint-arrow { position: absolute; inset: 0; z-index: 40; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 180ms var(--ease-in-out); }
   #hint-arrow.is-on { opacity: 0.85; }

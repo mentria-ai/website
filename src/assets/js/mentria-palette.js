@@ -25,7 +25,7 @@
   }
 
   function norm(v) {
-    return String(v == null ? '' : v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return String(v == null ? '' : v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u2019/g, "'");
   }
 
   function clip(s, n, more) {

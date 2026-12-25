@@ -210,12 +210,23 @@
     "added": "2026-10-29"
   },
   {
+    "slug": "daily",
+    "title": "Daily Puzzles",
+    "summary": "A Minesweeper board, a chess problem and a Sudoku every day, the same for everyone. Keep a streak and share the result without giving it away. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "url": "/daily/",
+    "added": "2026-12-25",
+    "related": ["minesweeper", "chess", "sudoku", "ludo"]
+  },
+  {
     "slug": "pivotfall",
     "was": ["tetris"],
     "title": "Pivotfall",
     "summary": "Falling-block puzzle in a square well that turns on its side every few lines, dropping the loose blocks to a new floor. Touch, keyboard, mouse and controller. Plays offline.",
     "category": "Game",
-    "group": "Games"
+    "group": "Games",
+    "added": "2026-12-25"
   },
   {
     "slug": "ringbreak",
@@ -357,7 +368,7 @@
   {
     "slug": "phosphor",
     "title": "PHOSPHOR",
-    "summary": "Combat time trials in the browser — sprint, slide, mantle and a full-auto carbine across five dusk-lit courses. Medals, ghost racing, offline play.",
+    "summary": "Combat time trials in the browser — sprint, slide, mantle and a full-auto carbine across five courses, each with its own light and weather. Medals, ghost racing, offline play.",
     "category": "Game",
     "group": "Games",
     "added": "2026-07-31"

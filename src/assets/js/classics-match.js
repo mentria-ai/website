@@ -2,8 +2,10 @@
   'use strict';
   const Rules = window.ClassicsRules;
   const LONGEST = 2000;
+  const HOME_RULES = { 'pt-BR': 'international' };
 
   const now = (m) => m.states[m.states.length - 1];
+  const rulesFor = (lang, picked) => (picked === 'classic' || picked === 'international' ? picked : HOME_RULES[lang] || 'classic');
 
   function create(id, { options, first = 0, v = Rules[id].v } = {}) {
     const rules = Rules[id];
@@ -85,5 +87,5 @@
     'four-in-a-row': { name: 'win', from: 14, log: '3 4 6 3 3 3 4 4 5 2 4 5 4 1 2 5 5 4 5' }
   };
 
-  window.ClassicsMatch = { create, add, back, now, rows, encode, decode, step, CLIPS };
+  window.ClassicsMatch = { rulesFor, create, add, back, now, rows, encode, decode, step, CLIPS };
 })();

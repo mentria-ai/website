@@ -230,6 +230,13 @@
     "fr": "avion en papier, jeu de vol, un seul bouton, sans fin, arcade",
     "ja": "紙飛行機, 飛ぶゲーム, ワンタップ, エンドレス, アーケード"
   },
+  "daily": {
+    "en": "daily puzzle, puzzle of the day, streak, brain game, checkmate problem",
+    "es": "reto del día, puzle diario, racha, juego mental, problema de ajedrez",
+    "pt-BR": "desafio do dia, quebra-cabeça diário, sequência, jogo mental, problema de xadrez",
+    "fr": "énigme du jour, casse-tête quotidien, série, jeu de réflexion, problème d’échecs",
+    "ja": "今日のパズル, 毎日, 日替わり, 連続記録, 脳トレ, 詰めチェス"
+  },
   "minesweeper": {
     "en": "mines, bombs, logic puzzle, puzzle",
     "es": "minas, bombas, puzle de lógica, rompecabezas",
@@ -295,14 +302,21 @@
   },
   "freecell": {
     "en": "free cell, patience, card game, numbered deals",
-    "es": "free cell, celda libre, solitario, juego de cartas, partidas numeradas",
+    "es": "free cell, carta blanca, celda libre, solitario, juego de cartas, juegos numerados",
     "pt-BR": "free cell, célula livre, paciência, jogo de cartas, jogos numerados",
     "fr": "free cell, cellule libre, patience, jeu de cartes, donnes numérotées",
     "ja": "フリーセル, トランプ, カードゲーム, 番号付き, 一人遊び"
   },
+  "mahjong": {
+    "en": "mah jong, mahjongg, tile matching, matching tiles, pairs, turtle, patience, one player",
+    "es": "mah jong, majong, solitario mahjong, emparejar fichas, juego de fichas, parejas, tortuga",
+    "pt-BR": "paciência mahjong, mahjong solitário, mah jong, combinar peças, jogo de peças, pares, tartaruga",
+    "fr": "mah-jong, majong, patience, associer les tuiles, jeu de tuiles, paires, tortue",
+    "ja": "麻雀, マージャン, 牌, 絵合わせ, パズル, 一人遊び"
+  },
   "phosphor": {
     "en": "shooter, fps, speedrun, parkour, action, first person",
-    "es": "shooter, disparos, tiros, fps, carrera contra el tiempo, acción, primera persona",
+    "es": "shooter, disparos, tiros, fps, contrarreloj, acción, primera persona",
     "pt-BR": "tiro, fps, corrida contra o tempo, ação, primeira pessoa, atirar",
     "fr": "tir, fps, course contre la montre, action, première personne",
     "ja": "シューティング, FPS, タイムアタック, アクション, 一人称"

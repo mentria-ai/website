@@ -680,7 +680,7 @@ async function loadModelFor(engineFactory, opts) {
     const wasStopped = stopped || (e && e.message === 'stopped');
     const trouble = wasStopped ? '' : troubleKey(e);
     if (trouble) {
-      const at = candidate;
+      const at = Tiers.TIERS[e.tier] ? e.tier : candidate;
       const again = await offerChoice([at], await sizesOf([at], vision), t(trouble + 'Title'), [
         span('mm-gate__pitch', t(trouble + 'Hint', { name: tierName(at) }))
       ], () => t('tryAgain'));

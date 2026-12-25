@@ -262,8 +262,8 @@ html.is-fullscreen-tool .mj-stage { height: auto; }
   html.is-fullscreen-tool body .game-page .terminal-frame--fullscreen .terminal-frame__body { padding: 0; overflow: hidden; }
   html:not(.is-fullscreen-tool) .mj-app { height: calc(100svh - 46px - var(--app-bar-h, 0px)); }
   .mj-app .mj-stage { height: auto; margin-top: 0; }
-  .mj-act { flex-direction: column; gap: 2px; min-width: 0; padding: 0; font-size: 0.68rem; line-height: 1.2; }
-  .mj-act span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .mj-act { flex-direction: column; justify-content: flex-start; gap: 2px; min-width: 0; padding: 5px 1px 0; font-size: 0.68rem; line-height: 1.2; white-space: normal; }
+  .mj-act span { max-width: 100%; text-align: center; }
 }
 @media (max-width: 760px) {
   .game-page .hero { margin-bottom: 18px; }
@@ -314,7 +314,7 @@ html.is-fullscreen-tool .mj-stage { height: auto; }
   .mj-app:not(.is-saying) .mj-hint { display: none; }
   .mj-hint { grid-area: stats; display: grid; align-content: center; height: 38px; min-height: 0; margin: 0; padding: 0 0.25rem 0 1rem; text-align: left; font-size: 0.64rem; line-height: 1.2; color: var(--term-fg); }
   .is-saying .mj-stats { visibility: hidden; }
-  .mj-acts { min-height: 66px; align-items: center; }
+  .mj-acts { min-height: 66px; align-content: center; }
   .mj-stuck { gap: 0.2rem; }
   .mj-stuck p { font-size: 0.76rem; line-height: 1.3; }
   .mj-stuck .mj-btn { min-height: 40px; }

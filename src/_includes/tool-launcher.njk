@@ -14,7 +14,7 @@
      {%- if tool.requires %} data-requires="{{ tool.requires }}"{% endif %}
      {%- if hasShort %} data-name="{{ titleKey | t }}" data-i18na="data-name={{ titleKey }}"{% endif %}
      data-search="{{ tool.summary }} {{ tool.category }} {{ tool.group }} {{ tool.slug }}{% if groupLabel and groupLabel != tool.group %} {{ groupLabel }}{% endif %}{% if catLabel != tool.category and catLabel != groupLabel %} {{ catLabel }}{% endif %}{% if lang != 'en' and (ledeKey | hasKey) %} {{ ledeKey | traw }}{% endif %}"
-     data-words="{{ ledeKey }}"
+     data-words="{{ ledeKey }}" data-kw="{{ toolWords[tool.slug] | searchWords(lang) }}"
      style="view-transition-name: tool-{{ tool.slug }}; --i: {{ i or 0 }}"
      href="{% if tool.url %}{{ tool.url | localeUrl(lang) }}{% else %}{{ ('/tools/' + tool.slug + '/') | localeUrl(lang) }}{% endif %}">
     <span class="launch-tile__icon" aria-hidden="true">
@@ -56,7 +56,7 @@
         {%- set isGame = e.schemaCategory == "GameApplication" %}
         <a class="launch-tile" data-slug="ext-{{ e.id }}" data-store="{{ e.id }}" data-group="Extensions"
            data-search="{{ e.name }} {{ e.id }} {{ e.manifest.description }} {{ ('tool.ext_gallery.desc.' + e.id) | traw }} Extension{% if kindLabel != 'Extension' %} {{ kindLabel }}{% endif %}{% if isGame %} Game Games{% if gamesLabel != 'Games' %} {{ gamesLabel }}{% endif %}{% if gameLabel != 'Game' and gameLabel != gamesLabel %} {{ gameLabel }}{% endif %}{% endif %}"
-           data-words="tool.ext_gallery.desc.{{ e.id }};store.kind{% if isGame %};home.launcher.games;category.Game{% endif %}"
+           data-kw="{{ toolWords["ext:" + e.id] | searchWords(lang) }}" data-words="tool.ext_gallery.desc.{{ e.id }};store.kind{% if isGame %};home.launcher.games;category.Game{% endif %}"
            href="{{ ('/extensions/' + e.id + '/') | localeUrl(lang) }}">
           <span class="launch-tile__icon launch-tile__icon--ext" aria-hidden="true">{% if e.iconIsImage %}<img src="{{ e.icon }}" alt="">{% else %}{{ e.icon }}{% endif %}</span>
           <span class="launch-tile__label">{{ e.name }}</span>
@@ -68,7 +68,12 @@
       {%- endif %}
     </section>
   </div>
-  <p class="launcher__nomatch" id="launcher-nomatch" hidden data-label="{{ 'tools_page.no_match' | t }}"></p>
+  <p class="launcher__nomatch" id="launcher-nomatch" role="status" hidden data-label="{{ 'tools_page.no_match' | t }}"></p>
+  <div class="launcher__near" id="launcher-near" hidden data-label-phone="{{ 'tools_page.on_phone' | t }}" data-label-search="{{ 'palette.search_site' | t }}">
+    <div class="launcher__head"><h2 class="launcher__label">{{ "tools_page.closest" | t }}</h2></div>
+    <div class="launcher__grid" id="launcher-near-row"></div>
+    <p class="launcher__all"><a id="launcher-near-search" href="{{ '/tools/search/' | localeUrl(lang) }}"></a></p>
+  </div>
   <div class="launcher__manage" id="launcher-manage" hidden
        data-label-manage="{{ 'home.launcher.manage' | t }}"
        data-label-done="{{ 'home.launcher.manage_done' | t }}"
@@ -215,6 +220,9 @@
         var keys = (tiles[j].getAttribute('data-words') || '').split(';');
         for (var k = 0; k < keys.length; k++) if (keys[k]) words.push(tr(keys[k]));
         addWords(tiles[j], words);
+        var store = tiles[j].getAttribute('data-store');
+        var more = tr('tool_words.' + (store ? 'ext:' + store : tiles[j].getAttribute('data-slug')));
+        if (more) tiles[j].setAttribute('data-kw', (tiles[j].getAttribute('data-kw') || '') + ', ' + more);
       }
     }
   });

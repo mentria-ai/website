@@ -28,7 +28,7 @@
     "ja": "ルーレット, 抽選, くじ引き, ランダム, 選ぶ, 名前ルーレット, 決める"
   },
   "countdown-timer": {
-    "en": "stopwatch, timer, alarm, kitchen timer, egg timer, chronometer, countdown, minutes, seconds",
+    "en": "stopwatch, stop watch, timer, alarm, kitchen timer, egg timer, chronometer, countdown, count down, minutes, seconds",
     "es": "cronómetro, temporizador, cuenta atrás, cuenta regresiva, alarma, minutos, segundos, reloj",
     "pt-BR": "cronômetro, temporizador, contagem regressiva, alarme, minutos, segundos, relógio",
     "fr": "chronomètre, chrono, minuteur, compte à rebours, alarme, minutes, secondes",
@@ -42,14 +42,14 @@
     "ja": "コイントス, 表か裏, コイン, ランダム, 運だめし"
   },
   "calculator": {
-    "en": "calc, math, maths, sum, percent, percentage, add, subtract, multiply, divide, scientific",
-    "es": "calcular, cuentas, matemáticas, sumar, restar, multiplicar, dividir, porcentaje, científica",
-    "pt-BR": "calcular, conta, matemática, somar, subtrair, multiplicar, dividir, porcentagem, científica",
-    "fr": "calculette, calculer, maths, addition, soustraction, multiplier, diviser, pourcentage, scientifique",
-    "ja": "計算機, 電卓, 計算, 足し算, 引き算, 掛け算, 割り算, パーセント, 関数電卓"
+    "en": "calc, math, maths, sum, percent, percentage, add, subtract, multiply, divide, scientific, split a bill, tip",
+    "es": "calcular, cuentas, matemáticas, sumar, restar, multiplicar, dividir, porcentaje, científica, dividir la cuenta, propina",
+    "pt-BR": "calcular, conta, matemática, somar, subtrair, multiplicar, dividir, porcentagem, científica, dividir a conta, gorjeta",
+    "fr": "calculette, calculer, maths, addition, soustraction, multiplier, diviser, pourcentage, scientifique, partager l'addition, pourboire",
+    "ja": "計算機, 電卓, 計算, 足し算, 引き算, 掛け算, 割り算, パーセント, 関数電卓, 割り勘, チップ"
   },
   "unit-converter": {
-    "en": "convert, conversion, metric, imperial, cm to inches, kg to lbs, miles to km, celsius to fahrenheit, length, weight, temperature",
+    "en": "convert, conversion, units, metric, imperial, cm to inches, kg to lbs, miles to km, celsius to fahrenheit, length, weight, temperature",
     "es": "convertir, conversión, unidades, medidas, cm a pulgadas, kg a libras, millas a km, longitud, peso, temperatura",
     "pt-BR": "converter, conversão, unidades, medidas, cm para polegadas, kg para libras, milhas para km, comprimento, peso, temperatura",
     "fr": "convertir, conversion, unités, mesures, cm en pouces, kg en livres, miles en km, longueur, poids, température",
@@ -119,11 +119,11 @@
     "ja": "画像圧縮, 写真 圧縮, サイズ変更, リサイズ, 容量を減らす, PNG JPG 変換, 画像変換, 縮小"
   },
   "annotate-image": {
-    "en": "describe image, alt text, caption, image to text, ocr, read text from photo, photo description",
-    "es": "describir imagen, texto alternativo, imagen a texto, ocr, leer texto de una foto, descripción de foto",
-    "pt-BR": "descrever imagem, texto alternativo, imagem para texto, ocr, ler texto de foto, descrição de foto",
-    "fr": "décrire une image, texte alternatif, image en texte, ocr, lire le texte d'une photo, légende",
-    "ja": "画像の説明, 代替テキスト, 文字起こし, OCR, 画像からテキスト, キャプション"
+    "en": "describe image, alt text, caption, image to text, ocr, read text from photo, photo description, picture, read text",
+    "es": "describir imagen, texto alternativo, imagen a texto, ocr, leer texto de una foto, descripción de foto, foto, leer texto",
+    "pt-BR": "descrever imagem, texto alternativo, imagem para texto, ocr, ler texto de foto, descrição de foto, foto, ler texto",
+    "fr": "décrire une image, texte alternatif, image en texte, ocr, lire le texte d'une photo, légende, photo, lire du texte",
+    "ja": "画像の説明, 代替テキスト, 文字起こし, OCR, 画像からテキスト, キャプション, 写真, 文字を読む"
   },
   "ai-chat": {
     "en": "chatbot, assistant, ask ai, talk to ai, local ai, offline ai, llm, questions",
@@ -258,6 +258,27 @@
     "fr": "jeu de société, échec et mat, stratégie, deux joueurs, contre l'ordinateur",
     "ja": "チェス, ボードゲーム, 二人用, 対戦, コンピュータ対戦"
   },
+  "solitaire": {
+    "en": "klondike, patience, card game, cards",
+    "es": "klondike, solitario, juego de cartas, cartas, baraja",
+    "pt-BR": "klondike, paciência, jogo de cartas, cartas, baralho",
+    "fr": "klondike, patience, réussite, jeu de cartes, cartes",
+    "ja": "ソリティア, クロンダイク, トランプ, カードゲーム, 一人遊び"
+  },
+  "spider-solitaire": {
+    "en": "spider, patience, card game, two decks",
+    "es": "araña, solitario spider, juego de cartas, dos barajas",
+    "pt-BR": "spider, paciência spider, jogo de cartas, dois baralhos",
+    "fr": "araignée, patience, réussite, jeu de cartes, deux jeux",
+    "ja": "スパイダー, トランプ, カードゲーム, 2組, 一人遊び"
+  },
+  "freecell": {
+    "en": "free cell, patience, card game, numbered deals",
+    "es": "free cell, celda libre, solitario, juego de cartas, partidas numeradas",
+    "pt-BR": "free cell, célula livre, paciência, jogo de cartas, jogos numerados",
+    "fr": "free cell, cellule libre, patience, jeu de cartes, donnes numérotées",
+    "ja": "フリーセル, トランプ, カードゲーム, 番号付き, 一人遊び"
+  },
   "phosphor": {
     "en": "shooter, fps, speedrun, parkour, action, first person",
     "es": "shooter, disparos, tiros, fps, carrera contra el tiempo, acción, primera persona",
@@ -301,11 +322,11 @@
     "ja": "水準器, 水平器, 傾き, 角度, 水平, まっすぐ"
   },
   "decibel-meter": {
-    "en": "sound level meter, sound meter, noise meter, noise, loudness, db, how loud",
-    "es": "sonómetro, medidor de ruido, medidor de sonido, ruido, volumen, db, decibelios",
-    "pt-BR": "sonômetro, decibelímetro, medidor de ruído, medidor de som, ruído, barulho, volume, db",
-    "fr": "sonomètre, mesure du bruit, bruit, volume, niveau sonore, db, décibels",
-    "ja": "騒音計, 騒音測定, 音量, デシベル, うるさい, 音の大きさ, dB"
+    "en": "sound level meter, sound meter, noise meter, noise, loudness, db, how loud, measure noise",
+    "es": "sonómetro, medidor de ruido, medidor de sonido, ruido, volumen, db, decibelios, medir ruido",
+    "pt-BR": "sonômetro, decibelímetro, medidor de ruído, medidor de som, ruído, barulho, volume, db, medir barulho",
+    "fr": "sonomètre, mesure du bruit, bruit, volume, niveau sonore, db, décibels, mesurer le bruit",
+    "ja": "騒音計, 騒音測定, 音量, デシベル, うるさい, 音の大きさ, dB, 騒音を測る"
   },
   "compass": {
     "en": "north, direction, heading, bearing, navigation, azimuth",

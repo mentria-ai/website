@@ -1,0 +1,60 @@
+  <div class="sdk__code">
+    <div class="sdk__code-bar">
+      <span class="sdk__code-name" id="sdk-code-name">starter.html</span>
+      <span class="sdk__code-actions">
+        <button type="button" class="m-btn m-btn--ghost sdk__btn" id="sdk-copy">{{ "tool.extensions-sdk.copy" | t }}</button>
+        <button type="button" class="m-btn m-btn--primary sdk__btn" id="sdk-download">{{ "tool.extensions-sdk.download" | t }}</button>
+      </span>
+    </div>
+    <pre class="sdk__pre" tabindex="0" role="region" aria-labelledby="sdk-code-name"><code id="sdk-starter-code">{% raw %}&lt;script type="application/json" id="mentria-ext"&gt;
+{
+  "id": "starter",
+  "name": "Starter",
+  "version": "1.0.0",
+  "icon": "✨",
+  "author": "you",
+  "description": "A minimal Mentria extension: theme tokens, a storage roundtrip, and a toast.",
+  "permissions": ["storage"],
+  "mounts": {
+    "tool": {},
+    "commands": [
+      { "name": "starter", "usage": "starter [text]", "description": "open the starter extension" }
+    ]
+  }
+}
+&lt;/script&gt;
+&lt;style&gt;
+  body { margin: 0; padding: 2rem; font-family: var(--ext-font, monospace);
+         background: var(--ext-bg, #0b0e11); color: var(--ext-fg, #e6edf3); }
+  input, button { font: inherit; padding: .5rem .8rem; border-radius: 6px; }
+  input  { width: 100%; box-sizing: border-box; margin-bottom: .6rem;
+           background: transparent; color: inherit; border: 1px solid var(--ext-muted, #7d8590); }
+  button { background: transparent; cursor: pointer;
+           color: var(--ext-accent, #6ef3c5); border: 1px solid var(--ext-accent, #6ef3c5); }
+&lt;/style&gt;
+&lt;h1&gt;My note&lt;/h1&gt;
+&lt;input id="note" placeholder="type something, then Save…"&gt;
+&lt;button id="save"&gt;Save&lt;/button&gt;
+&lt;script&gt;
+  // window.mentria is injected by the run host before this script runs.
+  const { storage, theme, notify, args } = window.mentria;
+
+  // Paint the host theme onto our CSS variables.
+  const s = document.documentElement.style;
+  s.setProperty('--ext-bg', theme.bg);
+  s.setProperty('--ext-fg', theme.fg);
+  s.setProperty('--ext-accent', theme.accent);
+  s.setProperty('--ext-muted', theme.muted);
+  s.setProperty('--ext-font', theme.fontMono);
+
+  const box = document.getElementById('note');
+
+  // Storage roundtrip: last saved note, or text passed in a run link (#cmd=starter&amp;args=…).
+  box.value = storage.get('note') || (args &amp;&amp; args.args) || '';
+
+  document.getElementById('save').addEventListener('click', () =&gt; {
+    storage.set('note', box.value);   // persisted under extdata.starter
+    notify('saved');                  // host toast, bottom-center
+  });
+&lt;/script&gt;{% endraw %}</code></pre>
+  </div>

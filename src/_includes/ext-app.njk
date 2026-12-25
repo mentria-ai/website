@@ -2,8 +2,11 @@
 {% set siteLocale = (lang or "en") | findLocale %}{% set siteCode = (siteLocale.code | lower) if siteLocale else "en" %}<html lang="{{ lang or 'en' }}" class="ext-app" data-release="{{ releaseTag }}" data-site-code="{{ siteCode }}"{% if unlockTool %} data-unlock-tool{% endif %}>
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0{% if zoom === false %}, maximum-scale=1.0, user-scalable=no{% endif %}, viewport-fit=cover">
     {% include "site/csp.njk" %}
+    {%- if zoom !== false %}
+    <script>if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.querySelector('meta[name="viewport"]').content += ', maximum-scale=1';</script>
+    {%- endif %}
     {%- if usesThree %}
     {% include "site/importmap.njk" %}
     {%- endif %}
@@ -40,7 +43,7 @@
       html.ext-app body::before, html.ext-app body::after { content: none; display: none; }
     </style>
 </head>
-<body>
+<body{% if zoom === false %} class="is-game"{% endif %}>
 {{ content | safe }}
 </body>
 </html>

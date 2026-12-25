@@ -1163,6 +1163,8 @@
       "tbl_total": "Total",
       "row_remove": "Supprimer la ligne",
       "row_add": "Ajouter une ligne",
+      "sign_qty": "Passer la quantité de plus à moins, ou l'inverse",
+      "sign_price": "Passer le prix de plus à moins, ou l'inverse",
       "footer_total": "Total",
       "declaration": "Je déclare solennellement que les informations fournies ci-dessus sont exactes et complètes au mieux de ma connaissance. Je reconnais être seul responsable du respect de toutes les lois fiscales applicables, y compris le dépôt des déclarations et le paiement des impôts auprès du département de l'impôt sur le revenu de l'Inde.",
       "alert_invalid_json": "Fichier JSON invalide.",

@@ -133,10 +133,10 @@ localeReload: true
             <textarea id="desc1Inp" placeholder="{{ 'tool.invoice.ph_line_desc' | t }}" rows="1"></textarea>
           </td>
           <td data-label="{{ 'tool.invoice.tbl_sac' | t }}"><input id="sac1Inp" type="text" value="998314" placeholder="______"></td>
-          <td data-label="{{ 'tool.invoice.tbl_quantity' | t }}"><input id="qty1Inp" class="input-qty-cell" type="text" value="1" placeholder="{{ 'tool.invoice.ph_qty' | t }}" inputmode="decimal"></td>
+          <td data-label="{{ 'tool.invoice.tbl_quantity' | t }}"><span class="iv__cell-num"><button type="button" class="iv__sign no-print" title="{{ 'tool.invoice.sign_qty' | t }}" aria-label="{{ 'tool.invoice.sign_qty' | t }}" aria-pressed="false">±</button><input id="qty1Inp" class="input-qty-cell" type="text" value="1" placeholder="{{ 'tool.invoice.ph_qty' | t }}" inputmode="decimal"></span></td>
           <td data-label="{{ 'tool.invoice.tbl_unit_price' | t }}">
-            <span class="iv__cell-price">
-              <input id="price1Inp" class="input-price-cell" type="text" value="0" placeholder="{{ 'tool.invoice.ph_price' | t }}" inputmode="decimal"><span class="currency">₹</span>
+            <span class="iv__cell-num iv__cell-price">
+              <button type="button" class="iv__sign no-print" title="{{ 'tool.invoice.sign_price' | t }}" aria-label="{{ 'tool.invoice.sign_price' | t }}" aria-pressed="false">±</button><input id="price1Inp" class="input-price-cell" type="text" value="0" placeholder="{{ 'tool.invoice.ph_price' | t }}" inputmode="decimal"><span class="currency">₹</span>
             </span>
           </td>
           <td data-label="{{ 'tool.invoice.tbl_total' | t }}"><span class="line-total">0</span></td>
@@ -189,6 +189,8 @@ localeReload: true
     rowRemoved:       {{ ("tool.invoice.row_removed"       | t) | dump | safe }},
     phLineDesc:       {{ ("tool.invoice.ph_line_desc"      | t) | dump | safe }},
     phQty:            {{ ("tool.invoice.ph_qty"            | t) | dump | safe }},
+    signPrice:        {{ ("tool.invoice.sign_price"        | t) | dump | safe }},
+    signQty:          {{ ("tool.invoice.sign_qty"          | t) | dump | safe }},
     phPrice:          {{ ("tool.invoice.ph_price"          | t) | dump | safe }},
     alertInvalidJson: {{ ("tool.invoice.alert_invalid_json" | t) | dump | safe }},
     alertUnknownFmt:  {{ ("tool.invoice.alert_unknown_format" | t) | dump | safe }},
@@ -303,8 +305,9 @@ localeReload: true
   const parseTyped = (value) => {
     const typed = String(value == null ? '' : value).replace(/[\s\u00a0\u202f']/g, '').replace(/[\u2212\u2010-\u2015\uff0d]/g, '-');
     if (!/\d/.test(typed)) return '';
-    const minus = /^\D*-|-\D*$|^\D*\(.*\)\D*$/.test(typed);
-    const s = typed.replace(/[-()]/g, '');
+    const rest = typed.replace(/^[^1-9]*-/, '');
+    const minus = rest !== typed || /-\D*$|^\D*\(.*\)\D*$/.test(typed);
+    const s = rest.replace(/[-()]/g, '');
     const lastComma = s.lastIndexOf(','), lastDot = s.lastIndexOf('.');
     let dec = '';
     if (lastComma !== -1 && lastDot !== -1) dec = lastComma > lastDot ? ',' : '.';
@@ -364,7 +367,15 @@ localeReload: true
     maximumFractionDigits: 2
   }).format(roundToTwo(n));
 
+  const markSigns = (row) => {
+    row.querySelectorAll('.iv__sign').forEach((b) => {
+      const el = b.parentElement.querySelector('input');
+      b.setAttribute('aria-pressed', String(amountNum(amountOf(el)) < 0 || el.value.trim() === '-'));
+    });
+  };
+
   const calculateLineTotal = (row) => {
+    markSigns(row);
     const qty   = amountNum(amountOf(row.querySelector('.input-qty-cell')));
     const price = amountNum(amountOf(row.querySelector('.input-price-cell')));
     const total = (!isNaN(qty) && !isNaN(price)) ? qty * price : 0;
@@ -420,10 +431,10 @@ localeReload: true
         <textarea id="desc${rowIndex}Inp" placeholder="${esc(COPY.phLineDesc)}" rows="1">${esc(data.Description)}</textarea>
       </td>
       <td data-label="${esc(labels[1] || '')}"><input id="sac${rowIndex}Inp" type="text" value="${esc(data['SAC code'] ?? '')}" placeholder="______"></td>
-      <td data-label="${esc(labels[2] || '')}"><input id="qty${rowIndex}Inp" class="input-qty-cell" type="text" value="${esc(amountText(qtyCanon))}" placeholder="${esc(COPY.phQty)}" inputmode="decimal"></td>
+      <td data-label="${esc(labels[2] || '')}"><span class="iv__cell-num"><button type="button" class="iv__sign no-print" title="${esc(COPY.signQty)}" aria-label="${esc(COPY.signQty)}" aria-pressed="false">±</button><input id="qty${rowIndex}Inp" class="input-qty-cell" type="text" value="${esc(amountText(qtyCanon))}" placeholder="${esc(COPY.phQty)}" inputmode="decimal"></span></td>
       <td data-label="${esc(labels[3] || '')}">
-        <span class="iv__cell-price">
-          <input id="price${rowIndex}Inp" class="input-price-cell" type="text" value="${esc(amountText(priceCanon))}" placeholder="${esc(COPY.phPrice)}" inputmode="decimal"><span class="currency">₹</span>
+        <span class="iv__cell-num iv__cell-price">
+          <button type="button" class="iv__sign no-print" title="${esc(COPY.signPrice)}" aria-label="${esc(COPY.signPrice)}" aria-pressed="false">±</button><input id="price${rowIndex}Inp" class="input-price-cell" type="text" value="${esc(amountText(priceCanon))}" placeholder="${esc(COPY.phPrice)}" inputmode="decimal"><span class="currency">₹</span>
         </span>
       </td>
       <td data-label="${esc(labels[4] || '')}"><span class="line-total">0</span></td>
@@ -838,6 +849,33 @@ localeReload: true
   /* ── Event wiring ──────────────────────────────────── */
   table.addEventListener('click', removeRow);
 
+  const flipSign = (el) => {
+    const canon = parseTyped(el.value);
+    if (!(amountNum(canon) || 0)) {
+      el.value = el.value.trim() === '-' ? '0' : '-';
+      el.focus();
+      el.setSelectionRange(1, 1);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      return;
+    }
+    setAmount(el, canon.startsWith('-') ? canon.slice(1) : '-' + canon);
+    persist(el);
+    calculateLineTotal(el.closest('tr'));
+    calculateGrandTotal();
+    scheduleSync();
+  };
+  let pressed = null;
+  table.addEventListener('pointerdown', (e) => { pressed = isAmountField(e.target) && document.activeElement !== e.target ? e.target : null; });
+  table.addEventListener('mousedown', (e) => { if (e.target.closest('.iv__sign')) e.preventDefault(); });
+  table.addEventListener('focusin', (e) => { if (isAmountField(e.target)) e.target.select(); });
+  table.addEventListener('click', (e) => {
+    const sign = e.target.closest('.iv__sign');
+    if (sign) { flipSign(sign.parentElement.querySelector('input')); return; }
+    const el = e.target;
+    if (el === pressed && el.selectionStart === el.selectionEnd) el.setSelectionRange(0, el.value.length);
+    pressed = null;
+  });
+
   table.addEventListener('input', (e) => {
     const t = e.target;
     if (t.tagName === 'INPUT') {
@@ -1152,10 +1190,10 @@ localeReload: true
   table-layout: fixed;
 }
 .iv__table-wrap { overflow-x: auto; }
-.iv__col-desc  { width: 42%; }
-.iv__col-sac   { width: 14%; }
-.iv__col-qty   { width: 11%; }
-.iv__col-price { width: 17%; }
+.iv__col-desc  { width: 36%; }
+.iv__col-sac   { width: 13%; }
+.iv__col-qty   { width: 14%; }
+.iv__col-price { width: 21%; }
 .iv__col-total { width: 16%; text-align: right; }
 
 .iv__table th {
@@ -1207,17 +1245,35 @@ localeReload: true
 .line-total, .grand-total { font-variant-numeric: tabular-nums; }
 
 /* Price cell — keep input + currency symbol inline */
-.iv__cell-price {
+.iv__cell-num {
   display: flex;
   align-items: center;
   gap: 0.15rem;
   width: 100%;
 }
-.iv__table .input-price-cell {
+.iv__table .iv__cell-num input {
   width: auto;
   flex: 1 1 auto;
   min-width: 0;
 }
+
+.iv__sign {
+  flex: 0 0 auto;
+  width: 1.6rem;
+  height: 1.9rem;
+  padding: 0;
+  border: 1px solid var(--term-border-strong);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--term-muted);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.iv__sign:hover { color: var(--term-fg); }
+.iv__sign[aria-pressed="true"] { border-color: var(--syn-cyan); color: var(--syn-cyan); background: var(--cyan-8); }
+.iv__sign:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Add / remove row buttons */
 .remove-row {
@@ -1292,7 +1348,9 @@ td.total .currency {
   .iv__parties, .iv__meta { grid-template-columns: 1fr; }
   .iv__meta-right { text-align: left; }
   .iv__title { font-size: var(--text-lg); }
-  .iv__table { font-size: 0.72rem; table-layout: auto; min-width: 32rem; }
+  .iv__table { font-size: 0.72rem; table-layout: auto; min-width: 38rem; }
+  .iv__sign { width: 2.5rem; height: 2.5rem; font-size: 1rem; }
+  .iv__table .iv__cell-num input { min-width: 4.5rem; }
   .iv__table th, .iv__table td { padding: 0.4rem 0.35rem; }
   .iv__col-desc, .iv__col-sac, .iv__col-qty, .iv__col-price, .iv__col-total { width: auto; }
   .iv__meta-label { min-width: 5.5rem; }

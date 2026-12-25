@@ -1163,6 +1163,8 @@
       "tbl_total": "Total",
       "row_remove": "Remove row",
       "row_add": "Add row",
+      "sign_qty": "Switch the quantity between plus and minus",
+      "sign_price": "Switch the price between plus and minus",
       "footer_total": "Total",
       "declaration": "I hereby solemnly affirm and declare that the information furnished above is accurate and complete to the best of my knowledge and belief. I acknowledge that I am solely responsible for compliance with all applicable tax laws, including the filing of returns and payment of taxes to the Income Tax Department of India.",
       "alert_invalid_json": "Invalid JSON file.",

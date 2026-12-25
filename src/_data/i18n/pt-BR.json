@@ -1163,6 +1163,8 @@
       "tbl_total": "Total",
       "row_remove": "Remover linha",
       "row_add": "Adicionar linha",
+      "sign_qty": "Alternar a quantidade entre mais e menos",
+      "sign_price": "Alternar o preço entre mais e menos",
       "footer_total": "Total",
       "declaration": "Declaro solenemente que as informações fornecidas acima são exatas e completas até onde sei. Reconheço que sou o único responsável pelo cumprimento de todas as leis tributárias aplicáveis, incluindo a apresentação de declarações e o pagamento de impostos ao Departamento de Imposto de Renda da Índia.",
       "alert_invalid_json": "Arquivo JSON inválido.",

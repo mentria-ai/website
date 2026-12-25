@@ -210,9 +210,9 @@ export class Hub extends Events {
       }
       const secret = Hub.tableSecret(k, this.seatKeysOf(k), l);
       if (!secret) continue;
-      const { record } = await tableKeys(secret.key);
+      const { record, author } = await tableKeys(secret.key);
       const steps = (l.m && l.m.steps) || 0;
-      want.push({ id, topic: record.topic, authors: secret.others, take: async (ev, s) => { const p = await openFrom(record, s, ev.content); return p && p.v === 1 && Array.isArray(p.l) && p.l.length <= 4096 && p.l.length > steps ? { n: p.l.length, t: Number.isInteger(p.t) ? p.t : null, given: lostSeat(p.l, k.me) || undefined } : null; } });
+      want.push({ id, topic: record.topic, authors: secret.others.map(author), take: async (ev, s) => { const p = await openFrom(record, s, ev.content); return p && p.v === 1 && Array.isArray(p.l) && p.l.length <= 4096 && p.l.length > steps ? { n: p.l.length, t: Number.isInteger(p.t) ? p.t : null, given: lostSeat(p.l, k.me) || undefined } : null; } });
     }
     return want;
   }

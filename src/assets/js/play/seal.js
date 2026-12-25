@@ -65,9 +65,24 @@ const boundTo = (kind, topic, who) => utf8(`${SALT}|${kind}|${topic}|${who}`);
 
 export const channelKey = async (secret, name, kind) => ({ kind, topic: b64u(derive(secret, `topic|${name}`, 32)), key: await aes(derive(secret, `key|${name}`, 32)) });
 
+const { Point, etc: maths } = secp;
+const ORDER = Point.CURVE().n;
+const numberOf = (bytes) => BigInt(`0x${hex(bytes)}`);
+const step = (secret, s) => maths.secretKeyToScalar(scalar(secret, `author|${s}`));
+
+export const authorFor = (secret, s) => b64u(Point.fromBytes(concat(new Uint8Array([2]), bytesOf(s, 32))).add(Point.BASE.multiply(step(secret, s))).toBytes(true).subarray(1));
+
+export const authorKey = (secret, sk, s) => {
+  const d = numberOf(sk);
+  const even = secp.getPublicKey(sk, true)[0] === 2 ? d : ORDER - d;
+  return maths.numberToBytesBE((even + step(secret, s)) % ORDER);
+};
+
 export const tableKeys = async (secret) => {
   const [record, live] = await Promise.all([channelKey(secret, 'record', RECORD_KIND), channelKey(secret, 'live', LIVE_KIND)]);
-  return { record, live };
+  const known = new Map();
+  const once = (id, make) => { if (!known.has(id)) known.set(id, make()); return known.get(id); };
+  return { record, live, author: (s) => once(s, () => authorFor(secret, s)), signer: ({ sk, s }) => once(`${s}|sk`, () => ({ sk: authorKey(secret, sk, s), s: authorFor(secret, s) })) };
 };
 
 export const sealBytes = async (key, ad, value) => {

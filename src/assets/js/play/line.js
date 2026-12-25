@@ -54,11 +54,14 @@ export class Line {
     if (this.chans && this.name !== secret.name) this.old = [this.chans].concat(this.old).slice(0, 1);
     this.name = secret.name;
     this.chans = chans;
-    const former = this.former || new Set();
-    this.former = new Set([...former, ...authors]);
-    this.channel.follow(`${this.id}|r`, { kind: RECORD_KIND, topic: chans.record.topic, authors, onEvent: (ev, s) => this.record(ev, s, chans.record), onCaught: () => this.caught() });
-    this.channel.follow(`${this.id}|l`, { kind: LIVE_KIND, topic: chans.live.topic, authors, onEvent: (ev, s, info) => this.live(ev, s, info, chans.live) });
-    if (this.old[0]) this.channel.follow(`${this.id}|o`, { kind: RECORD_KIND, topic: this.old[0].record.topic, authors: [...this.former], onEvent: (ev, s) => this.record(ev, s, this.old[0].record) });
+    this.former = new Set([...(this.former || []), ...authors]);
+    const names = (c, list) => new Map(list.map((s) => [c.author(s), s]));
+    const now = names(chans, authors);
+    this.channel.follow(`${this.id}|r`, { kind: RECORD_KIND, topic: chans.record.topic, authors: [...now.keys()], onEvent: (ev, a) => this.record(ev, now.get(a), a, chans.record), onCaught: () => this.caught() });
+    this.channel.follow(`${this.id}|l`, { kind: LIVE_KIND, topic: chans.live.topic, authors: [...now.keys()], onEvent: (ev, a, info) => this.live(ev, now.get(a), a, info, chans.live) });
+    const [old] = this.old;
+    const then = old && names(old, [...this.former]);
+    if (old) this.channel.follow(`${this.id}|o`, { kind: RECORD_KIND, topic: old.record.topic, authors: [...then.keys()], onEvent: (ev, a) => this.record(ev, then.get(a), a, old.record) });
   }
 
   after(fn) { this.working = this.working.then(fn, fn).catch((e) => { setTimeout(() => { throw e; }); }); return this.working; }
@@ -78,7 +81,7 @@ export class Line {
 
   get done_() { return this.table.finished && !this.table.waitingOn() && this.others().every((x) => this.know.has(x.s)); }
 
-  record(ev, s, chan) {
+  record(ev, s, author, chan) {
     const seat = this.seatOf(s);
     const own = this.table.keys.has(s);
     if (own) { this.mineThere = true; this.ownAt.set(chan.topic, Math.max(this.ownAt.get(chan.topic) || 0, ev.created_at)); }
@@ -87,7 +90,7 @@ export class Line {
     this.newest.set(`${s}|${chan.topic}`, { at: ev.created_at, id: ev.id });
     if (own && this.sentIds && this.sentIds.has(ev.id)) return;
     this.after(async () => {
-      const p = await openFrom(chan, s, ev.content);
+      const p = await openFrom(chan, author, ev.content);
       if (!p || this.closed) return;
       if (p.v === 0) { this.know.add(s); this.clear(); return; }
       if (p.x && !own && this.onExtra) this.onExtra(s, p.x);
@@ -98,13 +101,13 @@ export class Line {
     });
   }
 
-  live(ev, s, info, chan) {
+  live(ev, s, author, info, chan) {
     const own = this.table.keys.has(s);
     if (own && this.sentIds && this.sentIds.has(ev.id)) return;
     const seat = this.seatOf(s);
     if (seat < 0) return;
     this.after(async () => {
-      const m = await openFrom(chan, s, ev.content);
+      const m = await openFrom(chan, author, ev.content);
       if (!m || this.closed || (info.stored && m.t !== 'v')) return;
       this.table.fromLive(seat, m, own);
     });
@@ -120,10 +123,11 @@ export class Line {
     const me = this.me;
     if (!me || this.stale || this.channel.state !== 'on' || this.closed) return false;
     const chan = this.chans.live;
-    const content = await sealFor(chan, me.keys.s, m);
+    const as = this.chans.signer(me.keys);
+    const content = await sealFor(chan, as.s, m);
     if (!content || this.closed) return false;
     const at = this.channel.secs();
-    const ev = eventFor(me.keys.sk, me.keys.s, chan, { at, until: at + LIVE_KEEP, content });
+    const ev = eventFor(as.sk, as.s, chan, { at, until: at + LIVE_KEEP, content });
     this.remember(ev.id);
     return (await this.channel.publish(ev)).ok;
   }
@@ -149,21 +153,21 @@ export class Line {
     const payload = blank ? { v: 0 } : t.payload();
     const extra = blank || !this.extra ? null : await this.extra();
     if (extra) payload.x = extra;
-    const { record } = this.chans;
+    const { chans } = this;
     const told = await this.sayGoodbye(me);
     if (!told.ok) return told;
-    const r = await this.put(record, me, payload, blank ? BLANK_KEEP : 0);
+    const r = await this.put(chans, me, payload, blank ? BLANK_KEEP : 0);
     if (r.ok) this.mineThere = !blank;
     return { ...r, version, step, blank };
   }
 
-  async put(chan, me, payload, keep) {
-    const s = me.keys.s;
-    const content = await sealFor(chan, s, payload);
+  async put({ record: chan, signer }, me, payload, keep) {
+    const as = signer(me.keys);
+    const content = await sealFor(chan, as.s, payload);
     if (!content) return { ok: false, reason: 'large', quiet: true };
     const at = Math.max(this.channel.secs(), (this.ownAt.get(chan.topic) || 0) + 1);
     const until = keep ? at + keep : Math.max(at + 3600, Math.floor((this.table.copyAt + this.channel.offset) / 1000) + KEEP);
-    const ev = eventFor(me.keys.sk, s, chan, { at, until, content });
+    const ev = eventFor(as.sk, as.s, chan, { at, until, content });
     this.remember(ev.id);
     const r = await this.channel.publish(ev);
     if (r.ok) this.ownAt.set(chan.topic, at);
@@ -173,7 +177,7 @@ export class Line {
 
   async sayGoodbye(me) {
     for (const f of this.farewells()) {
-      const r = await this.put((await tableKeys(f.key)).record, me, this.table.upTo(f.n), 0);
+      const r = await this.put(await tableKeys(f.key), me, this.table.upTo(f.n), 0);
       if (!r.ok) return r;
       f.done();
     }

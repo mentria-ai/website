@@ -2531,7 +2531,11 @@
       "diagonal_label": "Diagonale (pouces)",
       "diagonal_result": "≈{ppi} PPI · {ppm} px/mm",
       "btn_calibrate_card": "Calibrer avec une carte",
-      "card_lead": "Commencez avec une carte bancaire : ajustez le contour une fois et la règle passe à taille réelle, en cm, mm et pouces, sur cet écran."
+      "card_lead": "Commencez avec une carte bancaire : ajustez le contour une fois et la règle passe à taille réelle, en cm, mm et pouces, sur cet écran.",
+      "state_zoomed": "Zoom actif : tailles faussées",
+      "zoom_pinch": "La page est agrandie, les tailles sont donc fausses. Rapprochez deux doigts pour revenir à 100 %.",
+      "zoom_menu": "Le zoom de la page est actif, les tailles sont donc fausses. Revenez à 100 % dans le menu du navigateur.",
+      "zoom_first": "Annulez d'abord le zoom, puis calibrez."
     },
     "pivotfall": {
       "h1": "Pivotfall : le jeu de blocs qui tombent où le puits tourne",

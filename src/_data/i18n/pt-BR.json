@@ -2531,7 +2531,11 @@
       "diagonal_label": "Diagonal (polegadas)",
       "diagonal_result": "≈{ppi} PPI · {ppm} px/mm",
       "btn_calibrate_card": "Calibrar com um cartão",
-      "card_lead": "Comece com um cartão de banco: ajuste o contorno uma vez e a régua fica em tamanho real, em cm, mm e polegadas, nesta tela."
+      "card_lead": "Comece com um cartão de banco: ajuste o contorno uma vez e a régua fica em tamanho real, em cm, mm e polegadas, nesta tela.",
+      "state_zoomed": "Com zoom: os tamanhos estão errados",
+      "zoom_pinch": "A tela está ampliada e os tamanhos estão errados. Junte os dedos até voltar a 100%.",
+      "zoom_menu": "O zoom da página está ligado e os tamanhos estão errados. Volte para 100% no menu do navegador.",
+      "zoom_first": "Tire o zoom primeiro e depois calibre."
     },
     "pivotfall": {
       "h1": "Pivotfall: o jogo de blocos que caem em que o poço gira",

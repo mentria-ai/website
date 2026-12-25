@@ -2531,7 +2531,11 @@
       "diagonal_label": "Diagonal (inches)",
       "diagonal_result": "≈{ppi} PPI · {ppm} px/mm",
       "btn_calibrate_card": "Calibrate with a bank card",
-      "card_lead": "Start with a bank card: match the outline to it once, and the ruler is actual size on this screen, in cm, mm and inches."
+      "card_lead": "Start with a bank card: match the outline to it once, and the ruler is actual size on this screen, in cm, mm and inches.",
+      "state_zoomed": "Zoomed in — sizes are off",
+      "zoom_pinch": "You're zoomed in, so sizes are off. Pinch out to 100%.",
+      "zoom_menu": "Page zoom is on, so sizes are off. Set it back to 100% in your browser's menu.",
+      "zoom_first": "Zoom out first, then calibrate."
     },
     "pivotfall": {
       "h1": "Pivotfall: the falling-block puzzle where the well turns",

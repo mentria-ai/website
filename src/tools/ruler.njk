@@ -173,6 +173,7 @@ relatedInFrame: true
     <p class="m-status rl-ov__err" id="rl-err" data-tone="err" hidden></p>
 
     <div class="rl-ov__cal-actions">
+      <p class="rl-ov__todo" id="rl-todo" role="status" aria-live="polite" hidden></p>
       <button class="m-btn m-btn--primary m-btn--pill" id="rl-apply" type="button">{{ "tool.ruler.btn_apply" | t }}</button>
       <button class="m-btn m-btn--ghost m-btn--pill" id="rl-cancel" type="button">{{ "tool.ruler.btn_cancel" | t }}</button>
     </div>
@@ -215,7 +216,8 @@ relatedInFrame: true
   color: var(--accent);
   background: var(--green-8);
 }
-.rl__chip[data-state="stale"] {
+.rl__chip[data-state="stale"],
+.rl__chip[data-state="zoom"] {
   border-color: var(--syn-amber);
   color: var(--syn-amber);
   background: var(--amber-8);
@@ -330,9 +332,11 @@ relatedInFrame: true
   overflow: hidden;
   font-family: var(--font-mono);
   overscroll-behavior: none;
+  touch-action: pan-x pan-y;
   -webkit-tap-highlight-color: transparent;
 }
 .rl-ov[hidden] { display: none; }
+.rl-ov.is-zoomed { touch-action: auto; }
 
 .rl-ov__canvas {
   position: absolute;
@@ -350,6 +354,7 @@ relatedInFrame: true
   -webkit-user-select: none;
   cursor: ns-resize;
 }
+.rl-ov.is-zoomed .rl-ov__surface { touch-action: auto; }
 
 .rl-ov__line {
   position: absolute;
@@ -729,6 +734,14 @@ relatedInFrame: true
   gap: var(--space-2);
 }
 .rl-ov__cal-actions .m-btn { min-height: 44px; }
+.rl-ov__todo {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--syn-amber);
+}
+.rl-ov__todo[hidden] { display: none; }
 .rl-ov__cal.is-full .rl-ov__cal-actions {
   position: sticky;
   bottom: calc(-1 * (env(safe-area-inset-bottom, 0px) + var(--space-4)));
@@ -764,6 +777,11 @@ html.rl-ov-on .app-bar { display: none !important; }
     btnCalCard:    {{ ("tool.ruler.btn_calibrate_card" | t) | dump | safe }},
     stateUncal:    {{ ("tool.ruler.state_uncalibrated" | t) | dump | safe }},
     stateCal:      {{ ("tool.ruler.state_calibrated"   | t) | dump | safe }},
+    stateZoomed:   {{ ("tool.ruler.state_zoomed"       | t) | dump | safe }},
+    zoomWarn:      {{ ("tool.ruler.zoom_warn"          | t) | dump | safe }},
+    zoomPinch:     {{ ("tool.ruler.zoom_pinch"         | t) | dump | safe }},
+    zoomMenu:      {{ ("tool.ruler.zoom_menu"          | t) | dump | safe }},
+    zoomFirst:     {{ ("tool.ruler.zoom_first"         | t) | dump | safe }},
     stateStale:    {{ ("tool.ruler.state_stale"        | t) | dump | safe }},
     stateDetected: {{ ("tool.ruler.state_detected"     | t) | dump | safe }},
     stateDiagonal: {{ ("tool.ruler.state_diagonal"     | t) | dump | safe }},
@@ -851,6 +869,7 @@ html.rl-ov-on .app-bar { display: none !important; }
   var gapEl = $('rl-gap');
   var knownInput = $('rl-known');
   var errEl = $('rl-err');
+  var todoEl = $('rl-todo');
   var applyBtn = $('rl-apply');
   var cancelBtn = $('rl-cancel');
 
@@ -878,7 +897,7 @@ html.rl-ov-on .app-bar { display: none !important; }
     source: 'estimate',
     label: '',
     stale: false,
-    zoomed: false,
+    zoom: '',
     units: 'metric',
     abMode: false,
     dpr: window.devicePixelRatio || 1
@@ -1118,18 +1137,37 @@ html.rl-ov-on .app-bar { display: none !important; }
     applyAndroidModel(SK.modelFromUA(ua));
   }
 
-  function zoomActive() {
+  function hasTouch() {
+    return (navigator.maxTouchPoints || 0) > 0;
+  }
+
+  function isPhone() {
+    var scr = window.screen || {};
+    return hasTouch() && Math.min(scr.width || 0, scr.height || 0) <= 500;
+  }
+
+  function zoomKind() {
     try {
       var vv = window.visualViewport;
-      if (vv && typeof vv.scale === 'number' && (vv.scale < 0.99 || vv.scale > 1.01)) return true;
+      if (vv && typeof vv.scale === 'number' && (vv.scale < 0.99 || vv.scale > 1.01)) return 'pinch';
     } catch (e) {}
     try {
       if (window.outerWidth > 0 && window.innerWidth > 0) {
         var pct = Math.round(window.outerWidth / window.innerWidth * 100);
-        if (pct < 98 || pct > 102) return true;
+        if (pct < 98 || pct > 102) return 'page';
       }
     } catch (e) {}
-    return false;
+    return '';
+  }
+
+  function zoomBlocks() {
+    return state.zoom === 'pinch' || (state.zoom === 'page' && isPhone());
+  }
+
+  function zoomText() {
+    if (state.zoom === 'pinch' && hasTouch()) return COPY.zoomPinch;
+    if (state.zoom === 'page' && isPhone()) return COPY.zoomMenu;
+    return COPY.zoomWarn;
   }
 
   function diagonalPpm(inches) {
@@ -1171,14 +1209,14 @@ html.rl-ov-on .app-bar { display: none !important; }
 
   function resolve() {
     state.dpr = window.devicePixelRatio || 1;
-    state.zoomed = zoomActive();
+    state.zoom = zoomKind();
     var srcDpr = null;
     if (stored && (stored.source === 'card' || stored.source === 'known')) {
       state.ppm = stored.ppm;
       state.source = 'calibrated';
       state.label = '';
       srcDpr = stored.dpr;
-    } else if (detected && !state.zoomed) {
+    } else if (detected) {
       state.ppm = detected.ppm;
       state.source = 'detected';
       state.label = detected.label;
@@ -1337,6 +1375,7 @@ html.rl-ov-on .app-bar { display: none !important; }
     else if (state.source === 'detected') { label = COPY.stateDetected.replace('{device}', state.label); tone = 'detected'; srcName = COPY.srcDetected; }
     else if (state.source === 'diagonal') { label = COPY.stateDiagonal; tone = 'diagonal'; srcName = COPY.srcDiagonal; }
     if (state.stale) { label = COPY.stateStale; tone = 'stale'; }
+    if (zoomBlocks()) { label = COPY.stateZoomed; tone = 'zoom'; }
     chipEl.textContent = label;
     chipEl.dataset.state = tone;
     nerdEl.textContent = COPY.nerdLine
@@ -1346,13 +1385,20 @@ html.rl-ov-on .app-bar { display: none !important; }
       .replace('{dpr}', num(state.dpr, 2));
     staleEl.hidden = !state.stale;
     clearBtn.hidden = !stored;
-    var isDetected = state.source === 'detected' && !state.stale;
-    warnEl.hidden = state.source !== 'estimate';
-    renderLead(state.source === 'estimate' || state.stale);
+    var isDetected = state.source === 'detected' && !state.stale && !zoomBlocks();
+    warnEl.hidden = state.source !== 'estimate' || !!state.zoom;
+    renderLead((state.source === 'estimate' || state.stale) && !state.zoom);
     pageDetectedEl.hidden = !isDetected;
     ovDetectedEl.hidden = !isDetected;
-    pageZoomEl.hidden = !state.zoomed;
-    ovZoomEl.hidden = !state.zoomed;
+    var zoomNote = state.zoom ? zoomText() : '';
+    pageZoomEl.hidden = !zoomNote;
+    ovZoomEl.hidden = !zoomNote;
+    if (zoomNote) {
+      pageZoomEl.textContent = zoomNote;
+      ovZoomEl.textContent = zoomNote;
+    }
+    ov.classList.toggle('is-zoomed', state.zoom === 'pinch');
+    renderApply();
     modeDiagBtn.hidden = !!detected;
     modeDiagBtn.disabled = !!detected;
   }
@@ -1432,6 +1478,13 @@ html.rl-ov-on .app-bar { display: none !important; }
 
   function renderKnown() {
     gapEl.textContent = COPY.knownGap.replace('{n}', String(Math.round(measuredPx())));
+  }
+
+  function renderApply() {
+    var blocked = zoomBlocks();
+    applyBtn.disabled = blocked;
+    todoEl.textContent = blocked ? COPY.zoomFirst + ' ' + zoomText() : '';
+    todoEl.hidden = !blocked;
   }
 
   function showError(show) {
@@ -1728,6 +1781,9 @@ html.rl-ov-on .app-bar { display: none !important; }
   });
 
   applyBtn.addEventListener('click', function () {
+    resolve();
+    renderApply();
+    if (applyBtn.disabled) return;
     var ppm;
     var value = null;
     if (calMode === 'known') {

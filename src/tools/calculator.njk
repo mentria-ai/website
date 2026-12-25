@@ -1543,7 +1543,7 @@ eleventyComputed:
 @supports (height: 1svh) {
   .calc {
     --calc-key-h: clamp(2.75rem, 7.2svh, 4.1rem);
-    --calc-sci-h: clamp(2.1rem, 5.2svh, 2.9rem);
+    --calc-sci-h: clamp(2.4rem, 5.2svh, 2.9rem);
   }
 }
 .calc [hidden] { display: none !important; }
@@ -1924,6 +1924,20 @@ eleventyComputed:
     overflow-y: auto;
     padding-right: 0.15rem;
   }
+}
+
+@media (max-width: 480px) and (max-height: 700px) {
+  .calc { --calc-key-h: clamp(2.45rem, 15svh - 2.85rem, 2.95rem); }
+  .calc__display {
+    gap: 0;
+    margin-bottom: 0.45rem;
+    padding: 0.4rem 0.7rem;
+  }
+  .calc__expr { font-size: 1.4rem; line-height: 1.2; }
+  .calc__result { min-height: 1.75rem; }
+  .calc__pad { gap: 0.4rem; }
+  .calc__sci { gap: 0.3rem; }
+  .calc__basic { gap: 0.3rem; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -302,14 +302,14 @@
   },
   "freecell": {
     "en": "free cell, patience, card game, numbered deals",
-    "es": "free cell, celda libre, solitario, juego de cartas, partidas numeradas",
+    "es": "free cell, carta blanca, celda libre, solitario, juego de cartas, juegos numerados",
     "pt-BR": "free cell, célula livre, paciência, jogo de cartas, jogos numerados",
     "fr": "free cell, cellule libre, patience, jeu de cartes, donnes numérotées",
     "ja": "フリーセル, トランプ, カードゲーム, 番号付き, 一人遊び"
   },
   "phosphor": {
     "en": "shooter, fps, speedrun, parkour, action, first person",
-    "es": "shooter, disparos, tiros, fps, carrera contra el tiempo, acción, primera persona",
+    "es": "shooter, disparos, tiros, fps, contrarreloj, acción, primera persona",
     "pt-BR": "tiro, fps, corrida contra o tempo, ação, primeira pessoa, atirar",
     "fr": "tir, fps, course contre la montre, action, première personne",
     "ja": "シューティング, FPS, タイムアタック, アクション, 一人称"

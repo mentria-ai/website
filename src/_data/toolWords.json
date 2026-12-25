@@ -168,11 +168,11 @@
     "ja": "音楽, BGM, 作業用BGM, 集中, 勉強用, 環境音"
   },
   "invoice": {
-    "en": "bill, billing, receipt, invoice maker, estimate, freelance, tax invoice",
-    "es": "factura, facturación, recibo, hacer factura, presupuesto, autónomo, cobro",
-    "pt-BR": "fatura, nota, recibo, fazer fatura, orçamento, autônomo, cobrança, cobrar",
-    "fr": "facture, facturation, reçu, faire une facture, devis, indépendant, freelance",
-    "ja": "請求書, 領収書, 見積書, 請求書作成, フリーランス"
+    "en": "bill, billing, receipt, invoice maker, estimate, freelance, tax invoice, vat invoice, gst invoice, invoice template",
+    "es": "factura, facturación, recibo, hacer factura, presupuesto, autónomo, cobro, factura con iva, plantilla de factura",
+    "pt-BR": "fatura, nota, recibo, fazer fatura, orçamento, autônomo, cobrança, cobrar, modelo de fatura, invoice",
+    "fr": "facture, facturation, reçu, faire une facture, devis, indépendant, freelance, facture tva, modèle de facture",
+    "ja": "請求書, 領収書, 見積書, 請求書作成, フリーランス, 消費税, 請求書テンプレート"
   },
   "markdown-pdf": {
     "en": "md to pdf, markdown editor, convert markdown, document, export pdf, text to pdf",

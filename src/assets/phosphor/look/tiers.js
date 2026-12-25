@@ -1,5 +1,5 @@
 export const TIER_CONFIG = [
-  { name: 'Low', dpr: 1.25, msaa: 0, post: false, ao: false, levels: 0, bloom: 0, sharp: 0, threshold: 2.4, shadow: 2048, block: 0, aniso: 2, mirror: 0.45 },
+  { name: 'Low', dpr: 1.25, msaa: 0, post: false, ao: false, levels: 0, bloom: 0, sharp: 0, threshold: 2.4, shadow: 2048, block: 0, aniso: 2, mirror: 0.5 },
   { name: 'Medium', dpr: 1.25, msaa: 4, post: true, ao: false, levels: 4, bloom: 0.5, sharp: 0.25, threshold: 2.4, shadow: 3072, block: 1024, aniso: 8, mirror: 0.4 },
   { name: 'High', dpr: 1.5, msaa: 4, post: true, ao: true, levels: 5, bloom: 0.5, sharp: 0.3, threshold: 2.4, shadow: 4096, block: 1536, aniso: 16, mirror: 0.5 }
 ];

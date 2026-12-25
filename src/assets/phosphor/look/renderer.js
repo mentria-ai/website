@@ -75,7 +75,7 @@ export function createReal(canvas, tier) {
     tEnv: { value: null }, tNoise: { value: assets.noise() }, uFog: V4(), tShadow: { value: null }, tBlock: { value: black }, uShadowMat: { value: new THREE.Matrix4() },
     uShadowInfo: V4(), uShadowB: V4(), uTargets: { value: Array.from({ length: 12 }, () => new THREE.Vector4()) }, uTargetN: { value: 0 },
     tProbe: { value: null }, uProbeA: V4(), uProbeB: V4(), uProbeY: V4(), uProbeScale: { value: 6 }, uGunSun: { value: 1 }, uAmbSat: { value: 0.72 }, uFlash: V4(), uView: { value: new THREE.Vector2(1, 1) },
-    tLight: { value: white }, uLightScale: { value: 1 }, uWet: { value: 0 }, tMirror: { value: black }, uMirror: V4()
+    tLight: { value: white }, uLightScale: { value: 1 }, uWet: { value: 0 }, tMirror: { value: black }, uMirror: V4(), uSoft: { value: new THREE.Vector2() }
   }, tone);
   const shared = { tier, uniforms, tone, white, flat };
   const post = cfg.post ? createPost(renderer, shared, cfg) : null;
@@ -142,8 +142,7 @@ export function createReal(canvas, tier) {
     add(B.dark, surface(shared, KIND.steel, { bump: 0 }), true);
     add(dress.steel, surface(shared, KIND.steel, { bump: 0, defines: tier > 0 ? { SHINY: '' } : {} }), true);
     const airy = (extra) => surface(shared, KIND.steel, { bump: 0, transparent: true, depthWrite: true, defines: Object.assign({ AIR: '' }, extra) });
-    add(dress.air, airy(tier > 0 ? { SHINY: '' } : {}), true);
-    add(dress.wire, airy({}), false);
+    const thin = [add(dress.air, airy(tier > 0 ? { SHINY: '' } : {}), true), add(dress.wire, airy({}), false)];
     const solid = new Builder();
     for (const p of W.prims) {
       if (p.type === 'ramp' || p.role === 'floor') continue;
@@ -162,7 +161,7 @@ export function createReal(canvas, tier) {
     const FAR = { FARSIDE: '' }, near = new Set(group.children);
     add(out.sheet, surface(shared, KIND.sheet, { a: sheetT.a, n: sheetT.n, texA: [1 / 2.7, 1, 0, 0], bump: 1.4, side: THREE.DoubleSide, defines: Object.assign({ DOUBLE_SIDED: '' }, FAR) }), false);
     add(out.steel, surface(shared, KIND.steel, { bump: 0, defines: FAR }), false);
-    add(out.air, airy(FAR), false);
+    thin.push(add(out.air, airy(FAR), false));
     if (!out.towers.empty) { const m = new THREE.Mesh(out.towers.geometry(), towerMaterial(shared)); m.frustumCulled = false; group.add(m); }
     if (out.red.p.length) group.add(new THREE.Mesh(out.red.geometry(), Object.assign(glowMaterial(shared, new THREE.Color(1, 1, 1), 4), { side: THREE.DoubleSide })));
     if (look.around === 'port') {
@@ -177,7 +176,7 @@ export function createReal(canvas, tier) {
     if (!actors) actors = createActors(shared, scene);
     actors.setTargets(def.targets, W); actors.clear();
     if (!gun) { gun = createGun(shared, camera, gunB); gun.setHands(readHands(handsB)); gun.setAspect(camera.aspect); }
-    hideInMirror = [floor, mk, led].filter(Boolean);
+    hideInMirror = [floor, mk, led, sign, ...thin].filter(Boolean);
     fitShadow();
     shadowDirty = true;
     cw = 0;
@@ -243,7 +242,7 @@ export function createReal(canvas, tier) {
   mirrorCam.matrixAutoUpdate = false; mirrorCam.matrixWorldAutoUpdate = false;
   function renderMirror(w, h) {
     const mw = Math.max(2, Math.round(w * cfg.mirror)), mh = Math.max(2, Math.round(h * cfg.mirror));
-    if (!mirrorRT) mirrorRT = new THREE.WebGLRenderTarget(mw, mh, { type: cfg.post ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer: true, samples: cfg.msaa, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+    if (!mirrorRT) mirrorRT = new THREE.WebGLRenderTarget(mw, mh, { type: cfg.post ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer: true, samples: 4, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
     else if (mirrorRT.width !== mw || mirrorRT.height !== mh) mirrorRT.setSize(mw, mh);
     mirrorCam.matrixWorld.multiplyMatrices(flipY, camera.matrixWorld);
     mirrorCam.matrixWorldInverse.multiplyMatrices(camera.matrixWorldInverse, flipY);
@@ -260,6 +259,7 @@ export function createReal(canvas, tier) {
     tone.uRaw.value = 0;
     uniforms.tMirror.value = mirrorRT.texture;
     uniforms.uMirror.value.set(1 / w, 1 / h, 1, 0);
+    uniforms.uSoft.value.set(0.75 / mw, 0.75 / mh);
   }
 
   function resize() {

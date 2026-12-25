@@ -101,6 +101,7 @@ uniform float uLightScale;
 uniform float uWet;
 uniform sampler2D tMirror;
 uniform vec4 uMirror;
+uniform vec2 uSoft;
 uniform sampler2D tMark;
 uniform vec4 uMat;
 uniform float uGloss;
@@ -413,7 +414,8 @@ void main() {
   vec3 sky = envAt(vec3(rr.x, max(rr.y, 0.01), rr.z), 0.08);
   if (uMirror.z > 0.5) {
     vec2 mu = vec2(gl_FragCoord.x * uMirror.x, 1.0 - gl_FragCoord.y * uMirror.y) + n.xz * 0.06;
-    sky = texture2D(tMirror, mu).rgb;
+    vec2 so = vec2(uSoft.x, -uSoft.y);
+    sky = (texture2D(tMirror, mu + uSoft).rgb + texture2D(tMirror, mu - uSoft).rgb + texture2D(tMirror, mu + so).rgb + texture2D(tMirror, mu - so).rgb) * 0.25;
 #ifdef DIRECT
     sky = min(sky * sky, vec3(0.97));
     sky = sky / (1.0 - sky);

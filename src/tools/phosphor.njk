@@ -271,6 +271,8 @@ clearView: true
 .ph-ov--complete .ph-ov__row--act:hover .ph-btn--primary:not(:hover) { color: #eaf3f0; }
 .ph-ov--complete .ph-ov__row--act:hover .ph-btn--primary:not(:hover)::before { background: linear-gradient(90deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02)); border-color: rgba(255, 255, 255, 0.1); box-shadow: none; }
 .ph-ov--complete .ph-ov__row + .ph-ov__row { margin-top: clamp(6px, 1.8cqh, 12px); }
+.ph-look-note { align-self: center; color: var(--accent); font-size: var(--text-xs); }
+.ph-look-note[hidden] { display: none; }
 .ph-ov--complete .ph-medal--lg:not(.ph-medal--none) {
   position: absolute; right: clamp(24px, 13cqw, 190px); top: clamp(30px, 17cqh, 150px); z-index: 1; margin: 0;
   width: clamp(96px, 30cqh, 230px); height: clamp(96px, 30cqh, 230px); padding: 0; border: 0; border-radius: 50%;
@@ -602,6 +604,7 @@ clearView: true
         <button type="button" class="ph-btn ph-btn--sm" id="ph-race" aria-pressed="true">{{ "tool.phosphor.ghost_race_on" | t }}</button>
         <button type="button" class="ph-btn ph-btn--sm" id="ph-share">{{ "tool.phosphor.ghost_share" | t }}</button>
         <button type="button" class="ph-btn ph-btn--sm" id="ph-import">{{ "tool.phosphor.ghost_import" | t }}</button>
+        <p class="ph-ov__note ph-look-note" id="ph-look-note-done" role="status" hidden></p>
       </div>
       <input type="file" id="ph-ghost-file" accept=".pghost" hidden>
       <p class="ph-ov__cta" id="ph-ghost-msg" hidden></p>

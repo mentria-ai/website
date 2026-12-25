@@ -150,6 +150,7 @@ let qualityCap = 1;
 let qualityLowSince = 0;
 let qualityHighSince = 0;
 let gfxState = { mode: 'classic', phase: 'idle', busy: false, progress: 0, choice: 'auto', tier: '', weak: false };
+let runWaiting = false;
 let qaDrive = null;
 let qaView = null;
 
@@ -234,6 +235,7 @@ function grabDom() {
   dom.detail = $('ph-detail');
   dom.detailPause = $('ph-detail-pause');
   dom.lookNote = $('ph-look-note');
+  dom.lookNoteDone = $('ph-look-note-done');
   dom.readyClickText = dom.readyClick ? dom.readyClick.textContent : '';
   dom.readyStartText = dom.readyStart ? dom.readyStart.textContent : '';
   dom.pauseNoteDefault = dom.pauseNote ? dom.pauseNote.textContent : '';
@@ -856,12 +858,14 @@ function onLook(next) {
     dom.readyStart.textContent = busy ? text : dom.readyStartText;
     dom.readyStart.disabled = busy;
   }
-  if (dom.lookNote) {
-    dom.lookNote.textContent = text;
-    dom.lookNote.hidden = !busy;
-  }
+  [dom.lookNote, dom.lookNoteDone].forEach((n) => {
+    if (!n) return;
+    n.textContent = text;
+    n.hidden = !busy;
+  });
   if (dom.resume) dom.resume.disabled = busy;
   if (dom.pauseRestart) dom.pauseRestart.disabled = busy;
+  if (runWaiting && !busy) resetRun();
 }
 
 function markSel() {
@@ -1104,7 +1108,9 @@ function sleepAudioSoon() {
 }
 
 function resetRun() {
-  if (!worldReady || lookBusy()) return;
+  if (!worldReady) return;
+  runWaiting = lookBusy() && (state === 'complete' || state === 'paused');
+  if (lookBusy()) return;
   resetRunCore();
   if (state !== 'playing') {
     setState('playing');
@@ -1116,6 +1122,7 @@ function resetRun() {
 
 function backToSelect() {
   if (state !== 'paused' && state !== 'complete') return;
+  runWaiting = false;
   call(audio, 'stopAmbient');
   sleepAudioSoon();
   if (touchUiOn) {
@@ -1412,6 +1419,7 @@ function loadCourseById(id, remember) {
 
 function pickCourse(id) {
   if (!id) return;
+  runWaiting = false;
   if (loading) {
     pendingId = id;
     return;

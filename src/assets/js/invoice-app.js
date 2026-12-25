@@ -537,6 +537,7 @@
     b.dataset.id = id;
     return b;
   };
+  const nameButtons = (acts, of) => acts.querySelectorAll('button').forEach((b) => b.setAttribute('aria-label', b.textContent + ': ' + of));
   const empty = (list, text) => list.replaceChildren(el('li', 'iv__list-empty', text));
   const showSaved = () => {
     const list = $('iv-saved-list');
@@ -553,6 +554,7 @@
       if (d.id === cur) acts.append(el('span', 'iv__list-badge', COPY.saved_editing));
       else acts.append(small(COPY.saved_open, 'open', d.id));
       acts.append(small(COPY.saved_duplicate, 'duplicate', d.id), small(COPY.saved_delete, 'delete', d.id, 'm-btn--danger'));
+      nameButtons(acts, [p.meta.invnoInp || '—', p.billTo.companyNameInp.trim() || COPY.saved_no_client].join(', '));
       li.append(info, acts);
       return li;
     }));
@@ -568,7 +570,7 @@
       info.append(el('span', 'iv__list-name', title), ...rest.filter(Boolean).map((r) => el('span', 'iv__list-dim', r)));
       const acts = el('div', 'iv__list-acts');
       acts.append(small(COPY.use, 'use', x.id), small(COPY.saved_delete, 'delete', x.id, 'm-btn--danger'));
-      acts.querySelectorAll('button').forEach((b) => b.setAttribute('aria-label', b.textContent + ': ' + title));
+      nameButtons(acts, title);
       li.append(info, acts);
       return li;
     }));

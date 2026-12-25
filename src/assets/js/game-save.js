@@ -64,8 +64,8 @@
       }
       const mine = textOf(data);
       if (textOf(theirs) !== mine) {
-        const meta = !moved && window.MentriaStore ? window.MentriaStore.getMeta('games', key) : null;
-        set(data, meta ? { mtime: meta.mtime + 1 } : undefined);
+        const meta = window.MentriaStore ? window.MentriaStore.getMeta('games', key) : null;
+        set(data, meta ? { mtime: Math.max(moved ? Date.now() : 0, meta.mtime + 1) } : undefined);
         if (textOf(get()) !== mine) return;
       }
       note(data);

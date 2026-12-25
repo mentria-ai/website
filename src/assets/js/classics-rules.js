@@ -95,8 +95,7 @@
       }
     }
 
-    function draughts(cells, side, intl) {
-      const b = Array.from(cells);
+    function draughts(b, side, intl) {
       let out = [];
       for (let i = 0; i < 32; i++) if (b[i] * side > 0) takes(b, side, i, intl, out);
       if (out.length) {
@@ -114,7 +113,8 @@
       cols: 8,
       rows: 8,
       list: draughts,
-      moves: (s) => (s.end ? [] : draughts(s.b, s.side, s.intl)),
+      key: (b, side) => placeKey(b, side),
+      moves: (s) => (s.end ? [] : draughts(s.b.slice(), s.side, s.intl)),
       cell: (i) => ({ x: colOf(i), y: rowOf(i) }),
       index: (x, y) => ((x + y) % 2 ? dark(y, x) : -1),
       number: (i) => 32 - i,

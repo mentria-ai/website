@@ -2870,7 +2870,6 @@
       "practice_of": "Práctica {n} de {total}",
       "question_of": "Pregunta {n} de unas {total}",
       "box": "Caja {n}",
-      "box_playing": "Caja {n}, sonando",
       "listen": "Escucha las tres cajas.",
       "ask": "¿Qué caja ha sonado?",
       "practice_hint": "En las tres se oye un soplido muy leve. El tono es el sonido fino y agudo que aparece encima.",

@@ -2870,7 +2870,6 @@
       "practice_of": "Essai {n} sur {total}",
       "question_of": "Question {n} sur {total} environ",
       "box": "Case {n}",
-      "box_playing": "Case {n}, en cours",
       "listen": "Écoutez les trois cases.",
       "ask": "Quelle case a sonné ?",
       "practice_hint": "Un très léger souffle passe dans les trois. Le son à trouver est fin et aigu, par-dessus.",

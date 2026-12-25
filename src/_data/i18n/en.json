@@ -2870,7 +2870,6 @@
       "practice_of": "Practice {n} of {total}",
       "question_of": "Question {n} of about {total}",
       "box": "Box {n}",
-      "box_playing": "Box {n}, playing",
       "listen": "Listen to all three boxes.",
       "ask": "Which box had the sound?",
       "practice_hint": "A faint hiss runs through all three. The tone is the thin, high sound on top of it.",

@@ -2870,7 +2870,6 @@
       "practice_of": "Treino {n} de {total}",
       "question_of": "Pergunta {n} de cerca de {total}",
       "box": "Caixa {n}",
-      "box_playing": "Caixa {n}, tocando",
       "listen": "Ouça as três caixas.",
       "ask": "Qual caixa tocou?",
       "practice_hint": "Um chiado bem leve passa pelas três. O tom é o som fino e agudo por cima dele.",

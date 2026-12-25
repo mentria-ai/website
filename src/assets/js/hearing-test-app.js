@@ -150,11 +150,10 @@
     S.phase = phase;
     test.dataset.phase = phase;
     const choosing = phase === 'choose';
-    boxes.forEach((b, k) => {
+    boxes.forEach((b) => {
       off(b, !choosing);
       b.classList.remove('is-on');
       if (phase === 'play' || choosing) b.classList.remove('is-picked', 'is-right');
-      b.setAttribute('aria-label', put(T.box, { n: k + 1 }));
     });
     off($('ht-none'), !choosing);
     off($('ht-again'), !choosing || S.replayed);
@@ -163,7 +162,7 @@
     show($('ht-acts-paused'), phase === 'paused');
     if (phase === 'told-wrong') test.dataset.phase = 'told';
     const held = document.activeElement;
-    if (test.contains(held) && !held.offsetParent && !test.hidden) boxes[0].focus({ preventScroll: true });
+    if (test.contains(held) && !held.offsetParent && !test.hidden) $('ht-progress').focus({ preventScroll: true });
   }
 
   function words(text, tip) {
@@ -213,10 +212,7 @@
       const ms = sound.elapsed();
       const k = at.findIndex((t) => ms >= t && ms < t + M.BOX_MS);
       if (k !== now) {
-        boxes.forEach((b, i) => {
-          b.classList.toggle('is-on', i === k);
-          b.setAttribute('aria-label', put(i === k ? T.box_playing : T.box, { n: i + 1 }));
-        });
+        boxes.forEach((b, i) => b.classList.toggle('is-on', i === k));
         now = k;
       }
       requestAnimationFrame(frame);
@@ -240,10 +236,10 @@
     S.t = M.answer(S.t, k);
     setPhase(q.practice && !right ? 'told-wrong' : 'told');
     if (k >= 0) boxes[k].classList.add('is-picked');
-    if (inside) boxes[0].focus({ preventScroll: true });
     if (!q.practice) {
       S.warmed = true;
       ask(NEXT_MS);
+      if (inside && S.screen === 'test') $('ht-progress').focus({ preventScroll: true });
       if (S.phase === 'ready' && k >= 0) boxes[k].classList.add('is-picked');
       return;
     }
@@ -251,6 +247,7 @@
     const told = put(right ? T.right : T.wrong, { n: q.slot + 1 });
     words(told, right ? '' : T.wrong_hint);
     say(told);
+    if (inside) $('ht-progress').focus({ preventScroll: true });
     if (right) later(RIGHT_MS, () => ask(NEXT_MS));
     else $('ht-next').focus({ preventScroll: true });
   }
@@ -557,7 +554,10 @@
   click('ht-tone', tune);
   click('ht-vol-ok', volumeSet);
   click('ht-vol-back', back);
-  boxes.forEach((b, k) => b.addEventListener('click', () => pick(k)));
+  boxes.forEach((b, k) => {
+    b.setAttribute('aria-label', put(T.box, { n: k + 1 }));
+    b.addEventListener('click', () => pick(k));
+  });
   click('ht-none', () => pick(-1));
   click('ht-again', replay);
   click('ht-stop', () => { if (S.phase !== 'paused') pause(T.paused); });

@@ -225,7 +225,7 @@ const st = {
   core: null, view: null, doc: null, bytes: null, name: '', size: 0, locked: false,
   viewer: null, bus: null, link: null, find: null, words: null,
   mode: 'read', tool: null, dirty: false, unsaved: false, changed: false, edits: 0, mark: '', hl: HL_COLORS[0], pen: PEN_COLORS[0],
-  sources: [], pages: [], sel: new Set(), pagesDirty: false, nextId: 1, pageCount: 0
+  sources: [], pages: [], sel: new Set(), pagesDirty: false, nextId: 1, pageCount: 0, gen: 0
 };
 
 let libP = null;
@@ -363,8 +363,9 @@ async function openFiles(files, toPages) {
   const ok = await openBytes(new Uint8Array(await first.arrayBuffer()), first.name || 'document.pdf', { fresh: true });
   if (!ok) return;
   if (list.length > 1 || toPages) {
+    const { gen } = st;
     await setMode('pages');
-    for (const f of list.slice(1)) await addSource(f);
+    if (gen === st.gen && st.mode === 'pages') await addFiles(list.slice(1));
   }
 }
 
@@ -389,6 +390,7 @@ async function openBytes(bytes, name, opts) {
   st.dirty = false;
   st.mark = '';
   if (o.fresh) {
+    st.gen++;
     st.mode = 'read';
     st.changed = false;
     st.name = name;
@@ -934,9 +936,16 @@ function startPages() {
   freeDocs();
 }
 const TAGS = 'BCDEFGHIJKLMNOPQRSTUVWXYZ';
-async function addSource(file) {
-  if (!isPdf(file)) { toast(C.not_pdf); return; }
+async function addFiles(files) {
   const sources = st.sources;
+  if (!sources.length) return;
+  for (const f of files) {
+    if (st.sources !== sources) return;
+    await addSource(f, sources);
+  }
+}
+async function addSource(file, sources) {
+  if (!isPdf(file)) { toast(C.not_pdf); return; }
   const bytes = new Uint8Array(await file.arrayBuffer());
   let doc;
   try { doc = await settle((await lib()).core.getDocument(docArgs(bytes))); }
@@ -1182,7 +1191,7 @@ $('pdf-files').addEventListener('change', async (e) => {
   const f = Array.from(e.target.files || []);
   e.target.value = '';
   if (!f.length) return;
-  if (e.target.dataset.purpose === 'add' && st.doc) { for (const x of f) await addSource(x); return; }
+  if (e.target.dataset.purpose === 'add' && st.doc) { addFiles(f); return; }
   openFiles(f, true);
 });
 
@@ -1195,7 +1204,7 @@ root.addEventListener('drop', async (e) => {
   e.preventDefault();
   root.classList.remove('is-drop');
   const files = Array.from(e.dataTransfer.files);
-  if (st.doc && st.mode === 'pages') { for (const f of files) await addSource(f); return; }
+  if (st.doc && st.mode === 'pages') { addFiles(files); return; }
   openFiles(files, files.length > 1);
 });
 

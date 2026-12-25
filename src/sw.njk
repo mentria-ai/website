@@ -732,7 +732,7 @@ async function showPlay(tag) {
   let words = null;
   if (known) { try { words = await self.MentriaPushDB.kvGet('play-' + tag); } catch (_) {} }
   const S = await notifStrings();
-  const url = words && typeof words.url === 'string' && /^\/(?!\/)/.test(words.url) ? words.url : '/play/';
+  const url = words && typeof words.url === 'string' && /^\/(?![\/\\])/.test(words.url) ? words.url : '/play/';
   await self.registration.showNotification((words && words.title) || 'Mentria', {
     body: (words && words.body) || S.games,
     tag: 'play-' + (known ? tag : 'news'),

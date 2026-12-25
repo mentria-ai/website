@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const { clamp, lerp, ease, calm, Track } = window.LudoFx;
+  const { clamp, lerp, ease, calm, random, Track } = window.LudoFx;
   const { TONE } = window.LudoArt;
   const STEP = 1 / 240;
   const EDGE = 0.13;
@@ -409,14 +409,15 @@
   }
 
   class Dice {
-    constructor(host, { tone = 0, value = 6, rand = null } = {}) {
+    constructor(host, { tone = 0, value = 6, seed = 0 } = {}) {
       this.host = host;
       this.tone = tone;
       this.from = tone;
       this.blend = 1;
       this.lit = 1;
-      this.rand = rand || Math.random;
-      this.patient = !!rand;
+      this.seed = seed;
+      this.rand = Math.random;
+      this.pool = {};
       this.tracks = new Set();
       this.fallbacks = 0;
       this.tries = 0;
@@ -453,9 +454,8 @@
         this.canvas.style.left = `${-this.side}px`;
       }
       this.room = Math.min(1.7, w / this.px / 2 - 0.82);
-      this.found = null;
       this.paint();
-      if (this.wanted) this.expect(this.wanted);
+      if (this.job) this.prepare(true);
     }
 
     paint() {
@@ -511,7 +511,7 @@
 
     find(value, ms, loose) {
       const wall = this.room + (loose ? 0.6 : 0.35);
-      const keep = (t) => t.value === value && this.good(t, loose);
+      const keep = (t) => (!value || t.value === value) && !this.pool[t.value] && this.good(t, loose);
       const until = performance.now() + ms;
       do {
         const way = this.now.x > 0.25 ? -1 : this.now.x < -0.25 ? 1 : (this.tries++ % 2 ? 1 : -1);
@@ -521,18 +521,28 @@
       return null;
     }
 
-    expect(value) {
-      this.wanted = value;
-      this.found = null;
+    prepare(again) {
+      this.pool = {};
+      this.tries = 0;
+      if (this.seed) this.rand = random(again ? this.seed : ++this.seed);
       const job = {};
       this.job = job;
       if (calm()) return;
       const look = () => {
         if (this.job !== job) return;
-        this.found = this.find(value, 4, false);
-        if (!this.found) setTimeout(look, 20);
+        const until = performance.now() + 4;
+        while (performance.now() < until && Object.keys(this.pool).length < 6) this.gather(this.find(0, 1));
+        if (Object.keys(this.pool).length < 6) setTimeout(look, 20);
       };
       setTimeout(look, 30);
+    }
+
+    gather(t) { if (t) this.pool[t.value] = t; }
+
+    ready(value) {
+      const until = performance.now() + (this.seed ? 3000 : 24);
+      while (!this.pool[value] && performance.now() < until) this.gather(this.find(0, 1));
+      return this.pool[value] || this.find(value, 24, true) || this.lost(value);
     }
 
     roll(value, { pace = 1 } = {}) {
@@ -548,9 +558,7 @@
         t.after(() => this.paint());
         return t.play();
       }
-      const thrown = (this.found && this.found.value === value && this.found) || this.find(value, this.patient ? 2000 : 24) || this.find(value, 24, true) || this.lost(value);
-      this.found = null;
-      this.wanted = 0;
+      const thrown = this.ready(value);
       this.job = null;
       this.lit = 1;
       const { film } = thrown;
@@ -580,7 +588,7 @@
       this.finish();
       this.now = this.lying(value);
       this.value = value;
-      this.found = null;
+      this.pool = {};
       this.paint();
     }
 

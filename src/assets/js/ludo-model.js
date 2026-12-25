@@ -29,21 +29,18 @@
   const point = (p, pos) => (pos <= LAST ? TRACK[spot(p, pos)] : pos < HOME ? LANE[p][pos - LAST - 1] : REST[p][0]);
   const isSafe = (p, pos) => pos >= 0 && pos <= LAST && SAFE.includes(spot(p, pos));
 
-  const KINDS = ['local', 'bot'];
   const current = (g) => g.seats[g.at];
-  const isHuman = (g, p) => g.who[p] === 'local';
   const goal = (g) => (g.quick ? 2 : 4);
   const homeCount = (g, p) => g.pos[p].filter((v) => v === HOME).length;
   const begun = (g) => g.pos.some((list) => list.some((v) => v >= 0));
   const seated = (mode) => [0, 1, 2, 3].map((p) => (mode === 'hotseat' || p === 0 ? 'local' : 'bot'));
 
-  function create({ mode = 'ai', count = 4, quick = false, who } = {}) {
+  function create({ count = 4, quick = false } = {}) {
     return {
-      mode, count, quick: !!quick,
-      who: who ? who.slice() : seated(mode),
+      count, quick: !!quick,
       seats: SEATS[count].slice(),
       pos: [0, 1, 2, 3].map(() => [-1, -1, -1, -1]),
-      at: 0, sixes: 0, rolled: false, die: 0, why: '', rolls: 0, takes: 0, won: -1,
+      at: 0, sixes: 0, rolled: false, die: 0, why: '', rolls: 0, takes: [0, 0, 0, 0], won: -1,
       base: null, log: ''
     };
   }
@@ -98,7 +95,7 @@
     const out = { ...g, pos: g.pos.map((list) => list.slice()), rolled: false, die: 0, log: g.log + 'abcd'[m.t] };
     m.hits.forEach((h) => { out.pos[h.p][h.t] = -1; });
     out.pos[m.p][m.t] = m.to;
-    if (isHuman(g, m.p)) out.takes += m.hits.length;
+    out.takes = g.takes.map((n, p) => (p === m.p ? n + m.hits.length : n));
     out.why = m.to === HOME ? 'home' : m.hits.length ? 'capture' : g.die === 6 ? 'six' : '';
     if (homeCount(out, m.p) >= goal(out)) out.won = m.p;
     else if (!out.why) next(out);
@@ -120,7 +117,7 @@
   }
 
   const rebase = (g) => ({ ...g, base: snapshot(g), log: '' });
-  const start = (g) => (g.base ? decodeSave(g.base) : create(g));
+  const start = (g) => (g.base ? place(g.base) : create(g));
 
   function walk(g, seen) {
     let at = start(g);
@@ -174,21 +171,18 @@
 
   function snapshot(g) {
     return {
-      mode: g.mode, numPlayers: g.count, active: g.seats.slice(), tokens: g.pos.map((list) => list.slice()),
+      numPlayers: g.count, active: g.seats.slice(), tokens: g.pos.map((list) => list.slice()),
       turnIdx: g.at, sixStreak: g.sixes, finishers: [], rolled: g.rolled, dice: g.rolled ? g.die : 0,
-      quick: g.quick, rolls: g.rolls, takes: g.takes, who: g.who.slice(), why: g.why
+      quick: g.quick, rolls: g.rolls, takes: g.takes.slice(), why: g.why
     };
   }
 
-  const encodeSave = (g) => ({ ...snapshot(g), base: g.base, log: g.log });
-
-  function decodeSave(raw) {
+  function place(raw) {
     if (!raw || typeof raw !== 'object' || !Array.isArray(raw.active) || !Array.isArray(raw.tokens) || raw.tokens.length !== 4) return null;
     const count = raw.active.length;
     if (!SEATS[count] || SEATS[count].some((p, i) => raw.active[i] !== p)) return null;
     if (!raw.tokens.every((list) => Array.isArray(list) && list.length === 4 && list.every((v) => whole(v, -1, HOME)))) return null;
-    const who = Array.isArray(raw.who) && raw.who.length === 4 && raw.who.every((kind) => KINDS.includes(kind)) ? raw.who : undefined;
-    const g = create({ mode: raw.mode === 'hotseat' ? 'hotseat' : 'ai', count, quick: raw.quick === true, who });
+    const g = create({ count, quick: raw.quick === true });
     g.seats.forEach((p) => { g.pos[p] = raw.tokens[p].slice(); });
     if (g.seats.some((p) => homeCount(g, p) >= goal(g))) return null;
     g.at = whole(raw.turnIdx, 0, count - 1) ? raw.turnIdx : 0;
@@ -197,14 +191,25 @@
     g.sixes = whole(raw.sixStreak, 0, 3) ? raw.sixStreak : 0;
     g.why = ['six', 'capture', 'home'].includes(raw.why) ? raw.why : '';
     g.rolls = whole(raw.rolls, 0, 1e6) ? raw.rolls : 0;
-    g.takes = whole(raw.takes, 0, 1e6) ? raw.takes : 0;
-    if (typeof raw.log === 'string' && (raw.base === null || typeof raw.base === 'object')) {
-      const { log: skip, ...base } = raw.base || {};
-      const told = { ...g, base: raw.base ? base : null, log: raw.log };
-      const end = walk(told);
-      if (end && JSON.stringify(snapshot(end)) === JSON.stringify(snapshot(g))) return told;
-    }
-    return rebase(g);
+    if (Array.isArray(raw.takes) && raw.takes.length === 4 && raw.takes.every((n) => whole(n, 0, 1e6))) g.takes = raw.takes.slice();
+    return g;
+  }
+
+  function told(raw, g) {
+    if (typeof raw.log !== 'string' || (raw.base !== null && typeof raw.base !== 'object')) return rebase(g);
+    const out = { ...g, base: raw.base, log: raw.log };
+    const end = walk(out);
+    return end && JSON.stringify(snapshot(end)) === JSON.stringify(snapshot(g)) ? out : rebase(g);
+  }
+
+  const encodeSave = (g, { mode, who }) => ({ mode, who: who.slice(), ...snapshot(g), base: g.base, log: g.log });
+
+  function decodeSave(raw) {
+    const g = place(raw);
+    if (!g) return null;
+    const mode = raw.mode === 'hotseat' ? 'hotseat' : 'ai';
+    const known = Array.isArray(raw.who) && raw.who.length === 4 && raw.who.every((kind) => typeof kind === 'string' && kind && kind.length < 25);
+    return { game: told(raw, g), mode, who: known ? raw.who.slice() : seated(mode) };
   }
 
   const REPLAY = {
@@ -212,5 +217,5 @@
     steps: [{ roll: 6, t: 1 }, { roll: 5, t: 0 }, { roll: 3, t: 2 }]
   };
 
-  window.LudoModel = { TRACK, LANE, SLOTS, YARD, REST, WEDGE, SAFE, STARTS, SEATS, HOME, spot, point, isSafe, create, current, isHuman, goal, homeCount, begun, moves, choices, apply, history, rebase, pick, standing, step, encodeSave, decodeSave, REPLAY };
+  window.LudoModel = { TRACK, LANE, SLOTS, YARD, REST, WEDGE, SAFE, STARTS, SEATS, HOME, spot, point, isSafe, create, seated, current, goal, homeCount, begun, moves, choices, apply, history, rebase, pick, standing, step, encodeSave, decodeSave, REPLAY };
 })();

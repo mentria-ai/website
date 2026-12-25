@@ -23,8 +23,8 @@
   const OLD_KEY = 'mentria_ludo_v1';
 
   const State = {
-    g: Model.create(), run: 0, auto: true, method: '', press: null, pick: null, stop: -1,
-    held: false, drawn: 0, queue: []
+    g: Model.create(), mode: 'ai', who: Model.seated('ai'), run: 0, auto: true, method: '', press: null, pick: null, stop: -1,
+    held: false, queue: []
   };
   const script = Model.REPLAY.steps.slice();
   const Luck = {
@@ -38,8 +38,8 @@
   let spoken = '';
 
   const fill = (text, values) => Object.entries(values).reduce((s, [k, v]) => s.split(`{${k}}`).join(v), text);
-  const human = (p) => Model.isHuman(State.g, p);
-  const you = (p) => State.g.mode === 'ai' && p === 0;
+  const human = (p) => State.who[p] === 'local';
+  const you = (p) => State.mode === 'ai' && p === 0;
   const nameOf = (p) => (you(p) ? T.you : NAMES[p]);
 
   function storeGet(ns, key, old) {
@@ -59,7 +59,7 @@
   const prefGet = (key) => storeGet('tools', key, `mentria_${key}`);
   const prefSet = (key, value) => storeSet('tools', key, value, `mentria_${key}`);
 
-  const save = () => storeSet('games', GAME, Model.encodeSave(State.g), OLD_KEY);
+  const save = () => storeSet('games', GAME, Model.encodeSave(State.g, State), OLD_KEY);
   function forget() {
     if (filming) return;
     try {
@@ -68,7 +68,8 @@
     } catch (e) { return; }
   }
   function rememberSetup() {
-    const { mode, count, quick } = State.g;
+    const { mode } = State;
+    const { count, quick } = State.g;
     const was = prefGet('ludo_setup');
     if (was && was.mode === mode && was.players === count && !!was.quick === quick) return;
     prefSet('ludo_setup', { mode, players: count, quick });
@@ -104,7 +105,7 @@
   }
 
   const board = new Board($('board'), { label });
-  const dice = new Dice($('tray'), { value: 6, rand: filming ? Fx.random(20) : null });
+  const dice = new Dice($('tray'), { value: 6, seed: filming ? 20 : 0 });
 
   function roster() {
     const { g } = State;
@@ -126,11 +127,6 @@
   function ready(on) {
     rollBtn.classList.toggle('is-ready', on);
     rollBtn.setAttribute('aria-disabled', String(!on));
-  }
-
-  function draw() {
-    State.drawn = Luck.die();
-    dice.expect(State.drawn);
   }
 
   const pressed = () => new Promise((go) => {
@@ -198,7 +194,7 @@
       async roll(p) {
         invite(p);
         await pressed();
-        return State.drawn;
+        return Luck.die();
       },
       async move(p, moves, rolled) {
         if (!State.auto || Model.choices(moves).length > 1) {
@@ -219,7 +215,7 @@
         say(p, NAMES[p], why || T.rolling, hits.some((h) => you(h.p)));
         await Fx.wait(why ? 420 : 300);
         await clear();
-        return State.drawn;
+        return Luck.die();
       },
       async move(p, moves, rolled) {
         say(p, rolled, T.moving);
@@ -232,7 +228,7 @@
       async roll(p) {
         invite(p);
         await Fx.wait(700);
-        return script.length ? State.drawn : 0;
+        return script.length ? script[0].roll : 0;
       },
       async move(p, moves, rolled) {
         const { t } = script.shift();
@@ -246,12 +242,14 @@
       }
     }
   };
-  if (filming) Luck.die = () => (script[State.g.rolled ? 1 : 0] || { roll: 1 }).roll;
-  const seatOf = (p) => (filming ? Seats.film : Seats[State.g.who[p]]);
+  const seatOf = (p) => (filming ? Seats.film : Seats[State.who[p]] || Seats.bot);
 
   function act(action) {
-    State.g = Model.apply(State.g, action);
-    if (State.g.won >= 0) forget(); else save();
+    const next = Model.apply(State.g, action);
+    if (!next) return false;
+    State.g = next;
+    if (next.won >= 0) forget(); else save();
+    return true;
   }
 
   function face(p) {
@@ -266,7 +264,7 @@
     let hits = [];
     let last = -1;
     ready(false);
-    draw();
+    dice.prepare();
     while (State.g.won < 0) {
       const p = Model.current(State.g);
       const seat = seatOf(p);
@@ -281,11 +279,11 @@
         if (off()) return;
         if (!thrown) { app.dataset.replay = 'done'; return; }
         const value = State.queue.shift() || thrown;
+        if (!act({ kind: 'roll', value })) continue;
         hits = [];
-        act({ kind: 'roll', value });
         await dice.roll(value, { pace: seat.pace }).done;
         if (off()) return;
-        draw();
+        dice.prepare();
       }
       const { die, sixes } = State.g;
       const moves = Model.moves(State.g);
@@ -302,8 +300,8 @@
       board.raise(p);
       const m = await seat.move(p, moves, rolled);
       if (off()) return;
+      if (!m || !act({ kind: 'move', p: m.p, t: m.t, from: m.from, to: m.to })) continue;
       hits = m.hits;
-      act({ kind: 'move', p: m.p, t: m.t, from: m.from, to: m.to });
       await board.go(m).ready;
       if (off()) return;
       roster();
@@ -321,8 +319,8 @@
     if (run !== State.run) return;
     write('card-title', winText(p));
     write('card-rolls', String(g.rolls));
-    write('card-takes', String(g.takes));
-    write('card-takes-name', g.mode === 'ai' ? T.captures_you : T.captures);
+    write('card-takes', String(State.mode === 'ai' ? g.takes[0] : g.takes.reduce((sum, n) => sum + n, 0)));
+    write('card-takes-name', State.mode === 'ai' ? T.captures_you : T.captures);
     card.hidden = false;
     if (!blocked() && !helpOpen()) $('btn-card-new').focus({ preventScroll: true });
   }
@@ -355,8 +353,10 @@
 
   function fresh(setup = {}) {
     const inside = [card, saved, board.host].some((el) => el.contains(document.activeElement));
-    const { mode, count, quick } = { ...State.g, ...setup };
-    State.g = Model.create({ mode, count, quick });
+    const { count, quick, mode } = { ...State.g, mode: State.mode, ...setup };
+    State.g = Model.create({ count, quick });
+    State.mode = mode;
+    State.who = Model.seated(mode);
     hold(false);
     lay();
     save();
@@ -399,7 +399,7 @@
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-pressed', on);
     });
-    mark('mode-tabs', 'mode', g.mode);
+    mark('mode-tabs', 'mode', State.mode);
     mark('count-tabs', 'count', g.count);
     $('btn-quick').setAttribute('aria-checked', g.quick);
     $('btn-auto').setAttribute('aria-checked', State.auto);
@@ -455,7 +455,7 @@
       const pawn = e.detail === 0 && e.target.closest('.tk.is-live');
       const m = pawn ? board.moves.find((o) => `${o.p}-${o.t}` === pawn.dataset.pawn) : board.find(x, y);
       if (m) State.pick(m);
-    } else if (b.dataset.mode) { if (b.dataset.mode !== State.g.mode) change({ mode: b.dataset.mode }); }
+    } else if (b.dataset.mode) { if (b.dataset.mode !== State.mode) change({ mode: b.dataset.mode }); }
     else if (b.dataset.count) { if (Number(b.dataset.count) !== State.g.count) change({ count: Number(b.dataset.count) }); }
     else if (b === rollBtn) press();
     else if (b.id === 'btn-new' || b.id === 'btn-saved-new') change({});
@@ -572,7 +572,7 @@
   function facts() {
     const { base, log, ...g } = State.g;
     return {
-      ...g, turns: log.length, now: Model.current(g), moves: Model.moves(State.g), stops: board.stops, stop: State.stop, auto: State.auto, method: State.method,
+      ...g, mode: State.mode, turns: log.length, now: Model.current(g), moves: Model.moves(State.g), stops: board.stops, stop: State.stop, auto: State.auto, method: State.method,
       ready: !!State.press, choosing: !!State.pick, held: State.held, card: !card.hidden, busy: Fx.Clock.live.size,
       px: board.px, dice: dice.value, fallbacks: dice.fallbacks, who: $('say-who').textContent, what: $('say-what').textContent
     };
@@ -612,7 +612,9 @@
     const setup = prefGet('ludo_setup') || {};
     State.auto = prefGet('ludo_auto_move') !== false;
     State.method = prefGet('ludo_last_input') || '';
-    State.g = kept || Model.create({ mode: setup.mode === 'hotseat' ? 'hotseat' : 'ai', count: [2, 3, 4].includes(setup.players) ? setup.players : 4, quick: setup.quick === true });
+    State.mode = kept ? kept.mode : setup.mode === 'hotseat' ? 'hotseat' : 'ai';
+    State.who = kept ? kept.who : Model.seated(State.mode);
+    State.g = kept ? kept.game : Model.create({ count: [2, 3, 4].includes(setup.players) ? setup.players : 4, quick: setup.quick === true });
     lay();
     fit();
     new ResizeObserver(fit).observe(stage);
@@ -629,7 +631,7 @@
     }
     const p = Model.current(State.g);
     face(p);
-    if (kept && Model.begun(kept)) {
+    if (kept && Model.begun(State.g)) {
       say(p, T.turn_you, T.roll, false);
       hold(true);
       return;

@@ -188,7 +188,7 @@
   }
 
   function shellRoutes(prefix) {
-    var routes = [prefix + '/', prefix + '/tools/', prefix + '/tools/extensions/run/', prefix + '/learn/', prefix + '/about/', prefix + '/offline/'];
+    var routes = [prefix + '/', prefix + '/tools/', prefix + '/tools/extensions/run/', prefix + '/learn/', prefix + '/about/', prefix + '/offline/', prefix + '/play/', prefix + '/play/chess/'];
     var data = window.MENTRIA_PALETTE_DATA;
     var tools = (data && data.tools) || [];
     for (var i = 0; i < tools.length; i++) {

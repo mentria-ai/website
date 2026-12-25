@@ -970,14 +970,18 @@
     else if (key === 'f') { e.preventDefault(); present(); }
   }
 
+  function deleted(key) {
+    try { return `${NS}.${key}` in JSON.parse(localStorage.getItem('mentria-sync-tombstones') || '{}'); } catch (_) { return false; }
+  }
   function boot() {
     const raw = get('wheel_session');
     moved = !!(raw && raw.moved);
     S = M.read(raw);
     const old = moved ? null : M.oldOptions(get('decision_wheel_options'));
     if (old) {
-      if (get(`${LIST}old`) === null) put(`${LIST}old`, { v: 1, name: T.my_options, items: old, at: Date.now() });
-      if (!S) S = M.fresh(old, { name: T.my_options, list: 'old' });
+      const gone = deleted(`${LIST}old`);
+      if (!gone && get(`${LIST}old`) === null) put(`${LIST}old`, { v: 1, name: T.my_options, items: old, at: Date.now() });
+      if (!S) S = M.fresh(old, { name: T.my_options, list: gone ? null : 'old' });
       moved = true;
     }
     if (!S || (S.kind === 'sample' && !S.won.length)) S = sample();

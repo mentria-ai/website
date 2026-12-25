@@ -1184,10 +1184,16 @@
 
     lay(why) {
       const list = this.entries();
-      const t = this.table;
-      const known = State.history.length && why !== 'opened' && list.length >= State.history.length && State.history.every((h, i) => Rules.write(h.move) === list[i].text);
-      this.pickColor();
-      if (known && list.length === State.history.length) { render(); this.over(); return; }
+      const turned = this.pickColor();
+      const known = !turned && why !== 'opened' && list.length === State.history.length && State.history.every((h, i) => Rules.write(h.move) === list[i].text);
+      if (known) {
+        drawBars();
+        drawCells();
+        drawChrome();
+        this.over();
+        if (why === 'joined') this.greet();
+        return;
+      }
       const last = why === 'opened' || !list.length ? null : list[list.length - 1];
       stopEngine();
       clearHint();
@@ -1209,7 +1215,12 @@
       if (last) play(last.move, { remote: true });
       this.over();
       if (why === 'moved-elsewhere') tell(P.ask.elsewhere, 5000);
-      if (why === 'joined') { const text = say(P.ask.joined, { name: this.friendName() }); tell(text, 3500); if (phone.matches && t.myTurn) openSheet(false); }
+      if (why === 'joined') this.greet();
+    },
+
+    greet() {
+      tell(say(P.ask.joined, { name: this.friendName() }), 3500);
+      if (phone.matches && this.table.myTurn) openSheet(false);
     },
 
     take({ entry }) {

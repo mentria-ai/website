@@ -6,6 +6,8 @@
   const HANGS = new Set('、。，．」』）］｝〕】〉》”’｡､｣,.)]}');
   const OPENS = new Set('「『（〔［｛〈《【“‘｢([{');
   const CLOSES = new Set('」』');
+  const SHOUTS = new Set('！？‼⁇⁈⁉');
+  const FOLLOWS = new Set([...HANGS, ...SHOUTS, ...'!?…‥―—ー～〜・']);
   const MARKS = new Set('ﾞﾟ');
   const IS_CAPITAL = /\p{Lu}/u;
   const IS_DIGIT = /\p{Nd}/u;
@@ -34,9 +36,10 @@
     const pair = !opts || opts.pair !== false;
     const Model = root.CounterModel;
     const n = text.length;
-    const starts = new Int32Array(n + 1);
-    const ends = new Int32Array(n + 1);
-    const hangs = new Int32Array(n + 1);
+    const most = n + (n >> 1) + 2;
+    const starts = new Int32Array(most);
+    const ends = new Int32Array(most);
+    const hangs = new Int32Array(most);
     const from = new Int32Array(n + 2);
     const heads = new Int32Array(n + 2);
     const tails = new Int32Array(n + 2);
@@ -48,8 +51,9 @@
     let half = ALONE;
     let stop = false;
     let run = 0;
+    let shout = false;
 
-    const open = (at) => { line++; from[line] = cells; heads[line] = at; used = 0; half = ALONE; stop = false; run = 0; };
+    const open = (at) => { line++; from[line] = cells; heads[line] = at; used = 0; half = ALONE; stop = false; run = 0; shout = false; };
     const put = (start, end, kind, isStop) => {
       if (used === COLS) { tails[line] = start; open(start); }
       starts[cells] = start;
@@ -70,6 +74,8 @@
       if (pair && stop && CLOSES.has(char)) { ends[cells - 1] = end; stop = false; half = ALONE; return; }
       const kind = t.full ? ALONE : halfKind(char, code);
       const opens = OPENS.has(char);
+      if (shout && used < COLS && !t.space && !FOLLOWS.has(char)) { put(start, start, ALONE, false); run = 0; }
+      shout = false;
       if (used && !opens && ((kind === KANA && half === KANA && MARKS.has(char)) || together(half, kind))) { ends[cells - 1] = end; half = ALONE; run = 0; return; }
       if (used === COLS && HANGS.has(char)) {
         if (hangs[cells - 1] < 0) hangs[cells - 1] = start;
@@ -89,6 +95,7 @@
       }
       put(start, end, t.space ? ALONE : kind, char === '。');
       run = opens ? run + 1 : 0;
+      shout = SHOUTS.has(char);
     });
     tails[line] = n;
     from[written] = cells;

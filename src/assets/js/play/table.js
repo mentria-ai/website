@@ -532,7 +532,7 @@ export class Table {
     }
   }
 
-  fromRecord(seat, p, own) {
+  fromRecord(seat, p, own, present = true) {
     return this.during(() => {
       if (!p || p.v !== 1 || this.closed) return;
       if (!this.learn(p)) return;
@@ -548,7 +548,7 @@ export class Table {
       this.review();
       if ([...this.led.stamps.values()].some((x) => x.size > 40)) this.led.forget([this.log_].concat(this.versions()));
       this.takeWishes(p.w, p.l, seat);
-      if (!own) this.saw(seat, null);
+      if (!own && present) this.saw(seat, null);
       this.think();
       if (this.log_ !== before && this.visible && this.acting) this.port.live({ t: 'r', n: this.log_.length - 1 });
       this.settleUp();

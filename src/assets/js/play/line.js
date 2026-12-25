@@ -100,7 +100,7 @@ export class Line {
       if (!p || this.closed) return;
       if (p.v === 0) { this.know.add(s); this.clear(); return; }
       if (p.x && !own && this.onExtra) this.onExtra(s, p.x);
-      this.table.fromRecord(seat < 0 ? this.table.start.s.findIndex((x) => x.s === s) : seat, p, own);
+      this.table.fromRecord(seat < 0 ? this.table.start.s.findIndex((x) => x.s === s) : seat, p, own, seat >= 0);
       const steps = this.table.log_.length - 1;
       if (!own && this.table.finished && Array.isArray(p.l) && p.l.length === steps && new Set(p.e.filter((e) => e[1] === steps).map((e) => e[0])).size >= this.others().length + 1) { this.know.add(s); this.clear(); }
       await this.listen();

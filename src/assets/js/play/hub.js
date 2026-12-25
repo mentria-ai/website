@@ -482,7 +482,7 @@ export class PlayTable extends Events {
       const [a, b] = w.up.seats;
       const before = i ? k.keys && k.keys[all[i - 1].at] : k.key;
       const key = w.up.seats.length > 2 ? before && bytesOf(before, 32) : shared(this.seat.keys.ek, w.up.seats[g.seat].e, infoFor(core.led.root.h, a, b));
-      if (key) out.push({ key, n: g.at, done: () => { this.l = { ...this.l, told: (this.l.told || []).concat(w.h).slice(-8) }; this.save(); } });
+      if (key) out.push({ key, n: g.at, done: () => { const now = core.top.given.map((x) => core.log_[x.at] && core.log_[x.at].h); this.l = { ...this.l, told: (this.l.told || []).filter((h) => now.includes(h)).concat(w.h) }; this.save(); } });
     });
     return out;
   }
@@ -661,7 +661,7 @@ export class PlayTable extends Events {
       if (c.no) { this.tell('problem', { code: 'declined', n: 0 }); continue; }
       if (c.seats.some((x) => x.s === this.seat.keys.s)) continue;
       if (re) { await this.replace(c); break; }
-      if (this.guests.some((g) => g.d === c.d) || this.guests.length >= open) continue;
+      if (this.guests.some((g) => g.d === c.d || g.seats[0].s === c.seats[0].s) || this.guests.length >= open) continue;
       this.guests.push(c);
       if (this.k.plan.length === 2) { await this.seatTwo(c); break; }
       this.tell('seats', { seats: this.seats });

@@ -238,11 +238,13 @@
     "was": ["breakout", "pong"]
   },
   {
-    "slug": "flappy",
-    "title": "Flappy",
-    "summary": "Paper plane flapping through stacks of command prompts. Tap, click, or SPACE. Plays offline.",
+    "slug": "windthread",
+    "title": "Windthread",
+    "summary": "Kite fights over the rooftops on one button, with real wind, line and cutting technique. Pick your roof, pull or let it run, and cut the rival's line. Eight lessons, ten kites, touch, mouse, keyboard and controller. Plays offline.",
     "category": "Game",
-    "group": "Games"
+    "group": "Games",
+    "added": "2026-12-25",
+    "was": ["flappy"]
   },
   {
     "slug": "minesweeper",

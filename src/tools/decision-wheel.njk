@@ -30,7 +30,7 @@ clearView: true
   <button type="button" class="dw-btn" id="dw-offer-keep">{{ "tool.decision-wheel.offer_keep" | t }}</button>
 </div>
 <section class="dw" id="dw" aria-label="{{ 'tools.decision-wheel.title' | t }}">
-  <div class="dw-top">
+  <div class="dw-top" id="dw-top">
     <button type="button" class="dw-pick" id="dw-lists-btn" aria-haspopup="dialog" data-idle><span id="dw-name"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
     <button type="button" class="dw-icon dw-icon--sound" id="dw-sound" aria-pressed="true" aria-label="{{ 'tool.decision-wheel.sound' | t }}" title="{{ 'tool.decision-wheel.sound' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.7v4.6h3.2l4.3 3.5V6.2L7.7 9.7z"/><path class="dw-on" d="M15.2 9.3a4 4 0 0 1 0 5.4M17.8 6.9a7.4 7.4 0 0 1 0 10.2"/><path class="dw-off" d="m15.4 9.9 4.2 4.2M19.6 9.9l-4.2 4.2"/></svg></button>
     <button type="button" class="dw-icon" id="dw-present" aria-label="{{ 'tool.decision-wheel.present' | t }}" title="{{ 'tool.decision-wheel.present' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/></svg></button>
@@ -175,7 +175,7 @@ clearView: true
     <p class="dw-show__left" id="dw-show-left"></p>
     <ol class="dw-show__won" id="dw-show-won"></ol>
   </div>
-  <div class="dw-show__bar">
+  <div class="dw-show__bar" id="dw-show-bar">
     <button type="button" class="dw-go" id="dw-show-spin">{{ "tool.decision-wheel.btn_spin" | t }}</button>
     <button type="button" class="dw-btn" id="dw-show-remove">{{ "tool.decision-wheel.remove" | t }}</button>
     <button type="button" class="dw-btn" id="dw-show-sound" aria-pressed="true">{{ "tool.decision-wheel.sound" | t }}</button>
@@ -195,7 +195,7 @@ clearView: true
 <script src="/assets/js/wheel-app.js?v={{ buildHash }}" data-qr="/assets/js/qrcode.js?v={{ buildHash }}"></script>
 
 <style>
-.dw { --dw: clamp(230px, min(calc(100vw - 46px), calc(100svh - 304px)), 380px); display: grid; grid-template: "top" auto "stage" auto "act" auto "panel" auto / minmax(0, 1fr); gap: 0.3rem; width: 100%; max-width: 1120px; margin: 0 auto; font-family: var(--font-mono); color: var(--term-fg); }
+.dw { --dw: clamp(230px, min(calc(100vw - 46px), calc(100svh - 356px)), 380px); display: grid; grid-template: "top" auto "stage" auto "act" auto "panel" auto / minmax(0, 1fr); gap: 0.3rem; width: 100%; max-width: 1120px; margin: 0 auto; font-family: var(--font-mono); color: var(--term-fg); }
 .dw [hidden], .dw-offer[hidden], .dw-modal[hidden], .dw-card [hidden], .dw-show[hidden] { display: none; }
 .dw button, .dw-offer button, .dw-card button, .dw-show button { font-family: var(--font-mono); -webkit-tap-highlight-color: transparent; }
 .dw :is(p, h2, h3, ol, ul), .dw-card :is(p, h2, h3, ul), .dw-show :is(p, ol) { margin: 0; padding: 0; }

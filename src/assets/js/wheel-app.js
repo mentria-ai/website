@@ -39,6 +39,7 @@
   let autoTimer = 0;
   let told = false;
   let tip = null;
+  let left = null;
   let frame = 0;
   let drawn = { f: 0, short: 0 };
   const later = [];
@@ -128,6 +129,7 @@
     $('dw-won-clear').disabled = busy() || !S.won.length;
     $('dw-won-copy').disabled = !S.won.length;
     paintShow(w);
+    seat();
   }
   function paintWon() {
     const list = $('dw-won-list');
@@ -181,6 +183,37 @@
     if (tip) tip.dismiss();
     tip = null;
   }
+  const notice = () => document.querySelector('.m-toast--undo:not(.m-toast--hide)');
+  function seat() {
+    const el = notice();
+    if (!el || Object.keys(panels).some((id) => id !== 'dw-show' && !$(id).hidden)) return;
+    const box = (id) => $(id).getBoundingClientRect();
+    const { innerWidth: wide, innerHeight: tall } = window;
+    const keep = (presenting ? ['dw-show-n', 'dw-show-name', 'dw-show-bar'] : ['dw-ready', 'dw-result', 'dw-wheel']).map(box).filter((r) => r.width);
+    const put = ({ x, top, most } = {}) => {
+      el.style.maxWidth = most ? `${most}px` : '';
+      el.style.left = x ? `${x}px` : '';
+      el.style.top = '';
+      el.style.bottom = '';
+      if (top) { el.style.top = `${top(el.offsetHeight)}px`; el.style.bottom = 'auto'; }
+      const css = getComputedStyle(el);
+      const at = parseFloat(css.left) - el.offsetWidth / 2;
+      const y = parseFloat(css.top);
+      return at >= 0 && at + el.offsetWidth <= wide && y >= 4 && y + el.offsetHeight <= tall - 4 && keep.every((r) => at + el.offsetWidth <= r.left || at >= r.right || y + el.offsetHeight <= r.top || y >= r.bottom);
+    };
+    const side = box(presenting ? 'dw-show-side' : 'dw-top');
+    const x = side.left + side.width / 2;
+    const act = box('dw-act');
+    const spots = presenting
+      ? [undefined, { x, most: side.width, top: (h) => box('dw-show-bar').top - h - 6 }, { x, most: side.width, top: () => 8 }, { top: () => 8 }]
+      : [undefined, { x: act.left + act.width / 2, most: act.width, top: () => act.bottom + 4 }, { x, most: side.width, top: () => Math.max(4, side.top) }];
+    if (!spots.some(put) && !presenting) put(spots[2]);
+  }
+  function offer(message, fn) {
+    const mark = ui.undoToast(message, fn);
+    seat();
+    return mark;
+  }
   function arm(ms = 1100) {
     clearTimeout(autoTimer);
     autoTimer = prefs.auto && S.hit && !busy() ? setTimeout(() => remove(), ms) : 0;
@@ -202,14 +235,13 @@
     S = M.take(S);
     farewell(name, k);
   }
-  const farewell = (name, k) => ui.undoToast(count('removed', S.items.length, { name }), () => when(() => giveBack(k)));
+  const farewell = (name, k) => { left = offer(count('removed', S.items.length, { name }), () => when(() => giveBack(k))); };
   function when(fn) {
     if (busy()) later.push(fn);
     else fn();
   }
   function undoable(message, before) {
-    const mark = ui.undoToast(message, () => when(() => change(before)));
-    tip = mark;
+    tip = offer(message, () => when(() => change(before)));
   }
   function swap(next, message) {
     const before = S;
@@ -266,6 +298,8 @@
     tilt(S.rot);
     lean(0);
     sound.play('done');
+    if (left) left.dismiss();
+    left = null;
     paint();
     buzz();
     $('dw-live').textContent = say('live', { name: winner().n });
@@ -855,7 +889,7 @@
         if (was) { S = { ...S, list: null }; save(); }
         paintLists();
         stale();
-        tip = ui.undoToast(say('deleted', { name: l.name || T.untitled }), () => { put(LIST + id, { v: 1, ...rest }); if (was && !S.list) { S = { ...S, list: id }; save(); } paintLists(); });
+        tip = offer(say('deleted', { name: l.name || T.untitled }), () => { put(LIST + id, { v: 1, ...rest }); if (was && !S.list) { S = { ...S, list: id }; save(); } paintLists(); });
       }
     });
     $('dw-starters').addEventListener('click', (e) => {
@@ -912,7 +946,8 @@
     ['pointerdown', 'pointerup', 'touchend', 'keydown', 'click'].forEach((k) => window.addEventListener(k, () => sound.unlock(), { capture: true, passive: true }));
     document.addEventListener('visibilitychange', () => { sound.rest(document.hidden); if (document.hidden) flush(); });
     window.addEventListener('pagehide', flush);
-    new ResizeObserver(() => { paintWheel(); fitName(); }).observe(wheel);
+    new ResizeObserver(() => { paintWheel(); fitName(); seat(); }).observe(wheel);
+    window.addEventListener('resize', seat);
     if (document.fonts && document.fonts.load) {
       document.fonts.load(`600 16px ${Art.FONT}`).then(() => paintWheel(), () => {});
       if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => paintWheel());

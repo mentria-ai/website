@@ -436,10 +436,10 @@
   }
 
   async function next(id) {
-    if (id !== run || filming || S.held || over() || S.cursor >= 0) return;
+    if (id !== run || filming || over() || S.cursor >= 0) return;
     const state = live();
-    if (!theirTurn()) {
-      const col = mouseCol >= 0 ? mouseCol : S.method === 'pointer' ? -1 : S.focus;
+    if (S.held || !theirTurn()) {
+      const col = S.held ? -1 : mouseCol >= 0 ? mouseCol : S.method === 'pointer' ? -1 : S.focus;
       if (FOUR && col >= 0 && canMove()) stage.hover(col, state.side);
       const d = await ask(state, Engine.analysis);
       if (id === run) report(d, state);

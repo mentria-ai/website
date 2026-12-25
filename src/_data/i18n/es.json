@@ -965,6 +965,7 @@
       "spin_again": "Volver a girar",
       "off_wheel": "Ya no está en la ruleta",
       "live": "Ganador: {name}.",
+      "tabs": "Nombres y ganadores",
       "tab_names": "Nombres",
       "tab_won": "Ganadores",
       "box_label": "Nombres, uno por línea",

@@ -965,6 +965,7 @@
       "spin_again": "Girar de novo",
       "off_wheel": "Retirado da roleta",
       "live": "Ganhador: {name}.",
+      "tabs": "Nomes e ganhadores",
       "tab_names": "Nomes",
       "tab_won": "Ganhadores",
       "box_label": "Nomes, um por linha",

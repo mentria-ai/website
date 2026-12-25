@@ -965,6 +965,7 @@
       "spin_again": "Spin again",
       "off_wheel": "Removed from the wheel",
       "live": "Winner: {name}.",
+      "tabs": "Names and winners",
       "tab_names": "Names",
       "tab_won": "Winners",
       "box_label": "Names, one per line",

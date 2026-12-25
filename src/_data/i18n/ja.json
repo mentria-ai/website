@@ -965,6 +965,7 @@
       "spin_again": "もう一度回す",
       "off_wheel": "ルーレットから外しました",
       "live": "当選：{name}。",
+      "tabs": "名前と当選者",
       "tab_names": "名前",
       "tab_won": "当選者",
       "box_label": "名前（1行に1件）",

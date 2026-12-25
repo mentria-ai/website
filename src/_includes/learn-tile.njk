@@ -1,5 +1,5 @@
 <li class="learn-tile{% if tileExtra %} is-extra{% endif %}" data-pack-id="{{ pack.id }}" data-cards="{{ pack.cards.length }}">
-    <a class="learn-tile__link" href="{{ locale.pathPrefix }}/learn/{{ pack.id }}/">
+    <a class="learn-tile__link" href="{{ locale.pathPrefix }}/feed/{{ pack.collection }}/{{ pack.id.slice(pack.collection.length + 1) }}/">
         {% if pack.cover %}<img class="learn-tile__cover" src="{{ pack.cover | coverThumb }}" data-full="{{ pack.cover }}" alt="{{ pack.title | tloc(locale.code) }}" aria-hidden="true" loading="lazy" decoding="async" onerror="if(this.dataset.full&&this.getAttribute('src')!==this.dataset.full){this.src=this.dataset.full}else{this.classList.add('is-broken')}">{% else %}<span class="learn-tile__cover learn-tile__cover--blank"></span>{% endif %}
         <span class="learn-tile__body">
             <span class="learn-tile__title">{{ pack.title | tloc(locale.code) }}</span>

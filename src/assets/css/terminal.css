@@ -14,6 +14,8 @@
   z-index: 9999;
 }
 
+.scanlines.clear-view::after { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .scanlines::after { display: none; }
 }
@@ -247,6 +249,7 @@ html.is-fullscreen-tool body {
   height: 100vh;
   height: 100dvh;
 }
+body.is-game { touch-action: pan-x pan-y; }
 html.is-fullscreen-tool body .site-header,
 html.is-fullscreen-tool body .skip-link,
 html.is-fullscreen-tool body .pwa-install-banner,

@@ -91,6 +91,7 @@ eleventyComputed:
         {% endfor %}
       </div>
       {% endif %}
+      {% if loop.last %}{% include "deck-next.njk" %}{% endif %}
     </div>
   </article>
   {% endfor %}

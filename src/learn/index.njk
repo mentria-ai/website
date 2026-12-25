@@ -132,6 +132,7 @@ localeReload: true
     <ul class="learn-grid learn-grid--native" data-collection="{{ g.key }}">
         {% for pack in shelfPacks %}{% set tileExtra = rowMode and loop.index0 >= 12 %}{% include "learn-tile.njk" %}{% endfor %}
     </ul>
+    <script>document.querySelectorAll('[data-collection="{{ g.key }}"] > [data-pack-id] > a').forEach(function (a) { a.setAttribute('href', {{ (locale.pathPrefix + "/learn/") | dump | safe }} + a.parentNode.getAttribute('data-pack-id') + '/'); });</script>
 </section>
 {% endfor %}
 

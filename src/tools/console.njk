@@ -86,7 +86,7 @@ eleventyComputed:
     appHome:       {{ ("tool.console.app_home"       | t) | dump | safe }}
   };
   const PREFIX = {{ locale.pathPrefix | dump | safe }};
-  const APPS = [{% for t in tools %}{% if t.slug != 'console' %}{ slug: {{ t.slug | dump | safe }}, title: {{ t.title | dump | safe }}, summary: {{ t.summary | dump | safe }} },{% endif %}{% endfor %}];
+  const APPS = [{% for t in tools %}{% if t.slug != 'console' %}{ slug: {{ t.slug | dump | safe }}, url: {{ (t.url or '/tools/' + t.slug + '/') | dump | safe }}, title: {{ t.title | dump | safe }}, summary: {{ t.summary | dump | safe }} },{% endif %}{% endfor %}];
   const PERSONAS = [
     'a curious newcomer who has never used this site and taps around to see what things do',
     'a busy person who wants to get one small task done fast and gets annoyed by friction',
@@ -125,8 +125,8 @@ eleventyComputed:
 
   const home = { slug: '', title: COPY.appHome };
   [home].concat(APPS).forEach((a) => { const o = document.createElement('option'); o.value = a.slug; o.textContent = a.title; appSel.appendChild(o); });
-  function routeFor(slug) { return PREFIX + (slug ? '/tools/' + slug + '/' : '/'); }
-  function currentSlug() { try { const m = frame.contentWindow.location.pathname.match(/\/tools\/([^/]+)\//); return m ? m[1] : ''; } catch (_) { return ''; } }
+  function routeFor(slug) { const app = APPS.find((a) => a.slug === slug); return PREFIX + (app ? app.url : '/'); }
+  function currentSlug() { try { const path = frame.contentWindow.location.pathname; const app = APPS.find((a) => path.includes(a.url)); return app ? app.slug : ''; } catch (_) { return ''; } }
   appSel.addEventListener('change', () => { frame.src = routeFor(appSel.value); });
   $('cs-back').addEventListener('click', () => { try { frame.contentWindow.history.back(); } catch (_) {} });
   $('cs-reload').addEventListener('click', () => { try { frame.contentWindow.location.reload(); } catch (_) {} });
@@ -804,7 +804,7 @@ eleventyComputed:
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'm-btn m-btn--ghost m-btn--pill cs__file'; btn.textContent = COPY.btnFile + ': ' + String(b.title || '').slice(0, 40);
       btn.addEventListener('click', () => {
         const title = String(b.title || 'Issue in ' + app.title).slice(0, 100);
-        const bodyText = '## Problem\n' + (b.actual || '') + '\n\n## Steps\n' + (b.steps || steps.join('\n')) + '\n\n## Expected\n' + (b.expected || '') + '\n\n## Actual\n' + (b.actual || '') + '\n\n## Impact\n' + (v.summary || '') + '\n\n_Found on `/tools/' + app.slug + '/` at ' + new Date().toISOString().slice(0, 10) + '_';
+        const bodyText = '## Problem\n' + (b.actual || '') + '\n\n## Steps\n' + (b.steps || steps.join('\n')) + '\n\n## Expected\n' + (b.expected || '') + '\n\n## Actual\n' + (b.actual || '') + '\n\n## Impact\n' + (v.summary || '') + '\n\n_Found on `' + (app.url || '/') + '` at ' + new Date().toISOString().slice(0, 10) + '_';
         const sev = ['critical', 'major', 'minor'].includes(b.severity) ? b.severity : 'minor';
         window.open('https://github.com/mentria-ai/website/issues/new?labels=' + encodeURIComponent('bug,auto-generated,severity:' + sev) + '&title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(bodyText.slice(0, 5000)), '_blank', 'noopener');
       });

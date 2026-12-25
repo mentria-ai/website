@@ -496,13 +496,16 @@ async function loadModelFor(engineFactory, opts) {
   const onProgress = opts.onProgress || null;
   const onDeviceLost = opts.onDeviceLost || null;
   const onTier = typeof opts.onTier === 'function' ? opts.onTier : null;
-  const tellTier = (id, cached) => { if (onTier) { try { onTier(Object.assign(tierInfo(Tiers.TIERS[id], id), { cached: !!cached }), id); } catch (_) {} } };
+  const labels = {};
+  const infoFor = (id, cached) => Object.assign(tierInfo(Tiers.TIERS[id], id), { cached: !!cached }, labels[id] ? { sizeLabel: labels[id] } : {});
+  const tellTier = (id, cached) => { if (onTier) { try { onTier(infoFor(id, cached), id); } catch (_) {} } };
   const offerUpgrade = !!opts.offerUpgrade;
   const choose = !!opts.choose;
   const cachedOnly = !!opts.cachedOnly;
 
   if (typeof navigator === 'undefined' || !navigator.gpu) throw new NoWebGpuError();
   await i18nReady(2500);
+  await Promise.all(Tiers.TIER_CHAIN.map(async (id) => { labels[id] = await Tiers.downloadLabel(id, { vision }); }));
 
   let stopped = false;
   let lastEngine = null;

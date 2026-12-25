@@ -1917,7 +1917,7 @@ function runApp(MentriaEngine, Tiers) {
       currentTier = res.tier;
       loraFused = !!(res.decodeRoute && res.decodeRoute.loraFuse === 'epilogue');
       contextTokens = res.maxSeq || 2048;
-      strip.setTier(Activity.tierInfo(Tiers.TIERS[currentTier], currentTier));
+      strip.setTier(Object.assign(Activity.tierInfo(Tiers.TIERS[currentTier], currentTier), sizes[currentTier] ? { sizeLabel: sizes[currentTier] } : {}));
       prefixCache = null;
       if (currentTier === '27b' && typeof engine.createPrefixCache === 'function') {
         try {

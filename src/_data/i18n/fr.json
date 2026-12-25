@@ -1341,7 +1341,7 @@
       "err_no_quote": "Impossible de générer une citation. Réessayez.",
       "err_generation": "Erreur lors de la génération. Réessayez.",
       "btn_ai": "En écrire une avec l’IA",
-      "status_ready_made": "Citations déjà prêtes"
+      "ready_tag": "Citation déjà prête"
     },
     "radio": {
       "float_doc_title": "Radio infinie",

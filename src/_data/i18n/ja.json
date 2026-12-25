@@ -1341,7 +1341,7 @@
       "err_no_quote": "名言を生成できませんでした。再試行してください。",
       "err_generation": "生成中にエラー。再試行してください。",
       "btn_ai": "AIに書いてもらう",
-      "status_ready_made": "用意された言葉"
+      "ready_tag": "用意された言葉"
     },
     "radio": {
       "float_doc_title": "インフィニットラジオ",

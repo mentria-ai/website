@@ -1341,7 +1341,7 @@
       "err_no_quote": "Couldn't generate a quote. Try again.",
       "err_generation": "Error generating quote. Try again.",
       "btn_ai": "Write one with AI",
-      "status_ready_made": "Ready-made quotes"
+      "ready_tag": "Ready-made quote"
     },
     "radio": {
       "float_doc_title": "Infinite Radio",

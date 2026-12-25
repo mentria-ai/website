@@ -1341,7 +1341,7 @@
       "err_no_quote": "Não foi possível gerar uma frase. Tente novamente.",
       "err_generation": "Erro ao gerar a frase. Tente novamente.",
       "btn_ai": "Escrever uma com IA",
-      "status_ready_made": "Frases já prontas"
+      "ready_tag": "Frase já pronta"
     },
     "radio": {
       "float_doc_title": "Rádio infinita",

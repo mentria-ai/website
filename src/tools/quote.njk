@@ -31,6 +31,7 @@ eleventyComputed:
 
   <div class="mq__quote-area">
     <div class="mq__quote" id="mq-quote"></div>
+    <p class="mq__tag" id="mq-tag" hidden>{{ "tool.quote.ready_tag" | t }}</p>
   </div>
 
   <div class="mq__actions">
@@ -66,7 +67,7 @@ const COPY = {
   errLoadPrefix:      {{ ("tool.quote.err_load_prefix"      | t) | dump | safe }},
   errNoQuote:         {{ ("tool.quote.err_no_quote"         | t) | dump | safe }},
   errGeneration:      {{ ("tool.quote.err_generation"       | t) | dump | safe }},
-  statusReadyMade:    {{ ("tool.quote.status_ready_made"    | t) | dump | safe }}
+  downloadPostponed:  {{ ("common.download_postponed"       | t) | dump | safe }}
 };
 const COPY_KEYS = {
   statusLoadingModel: 'tool.quote.status_loading_model',
@@ -86,7 +87,7 @@ const COPY_KEYS = {
   errLoadPrefix: 'tool.quote.err_load_prefix',
   errNoQuote: 'tool.quote.err_no_quote',
   errGeneration: 'tool.quote.err_generation',
-  statusReadyMade: 'tool.quote.status_ready_made'
+  downloadPostponed: 'common.download_postponed'
 };
 
 const MENTRIA_DIST_BASE  = '/assets/mentria/dist/';
@@ -99,6 +100,12 @@ const statusDot  = document.getElementById('mq-status-dot');
 const statusText = document.getElementById('mq-status-text');
 const noteEl     = document.getElementById('mq-quote');
 const copyEl     = document.getElementById('mq-copy');
+const tagEl      = document.getElementById('mq-tag');
+function markReadyMade(on) {
+  if (on) noteEl.dataset.ready = '1';
+  else delete noteEl.dataset.ready;
+  tagEl.hidden = !on;
+}
 let shownStatus = null;
 let shownNote = null;
 function setStatus(state, name, extra) {
@@ -131,7 +138,7 @@ document.addEventListener('mentria:localechange', () => {
 function showUnsupportedError(reason, note) {
   setStatus('error', reason);
   showNote(note || 'errUnsupportedBody');
-  delete noteEl.dataset.ready;
+  markReadyMade(false);
   copyEl.style.display = 'none';
   document.getElementById('mq-share').style.display = 'none';
   document.getElementById('mq-new').disabled = true;
@@ -182,7 +189,7 @@ function runApp(MentriaEngine) {
     readyAt = readyAt < 0 ? Math.floor(Math.random() * lines.length) : (readyAt + step) % lines.length;
     shownNote = null;
     quoteEl.textContent = lines[readyAt];
-    quoteEl.dataset.ready = '1';
+    markReadyMade(true);
     copyBtn.style.display = '';
     if (navigator.share) shareBtn.style.display = '';
   }
@@ -243,7 +250,7 @@ function runApp(MentriaEngine) {
     } catch (err) {
       if (strip) strip.hide();
       console.error('Model load error:', err);
-      if (err && err.message === 'download-postponed') { readyMade = true; aiBtn.hidden = false; setStatus('idle', 'statusReadyMade'); }
+      if (err && err.message === 'download-postponed') { readyMade = true; aiBtn.hidden = false; setStatus('idle', 'downloadPostponed'); }
       else if (err && (err.message === 'no-webgpu' || err.name === 'NoWebGpuError' || err.name === 'WebGPUUnsupportedError')) { blocked = true; showUnsupportedError('errNoWebGpu'); }
       else {
         const offline = navigator.onLine === false;
@@ -271,7 +278,7 @@ function runApp(MentriaEngine) {
     copyBtn.style.display = 'none';
     shareBtn.style.display = 'none';
     shownNote = null;
-    delete quoteEl.dataset.ready;
+    markReadyMade(false);
     quoteEl.textContent = '';
     quoteEl.classList.add('mq__quote--typing');
     setStatus('generating', 'statusGenerating');
@@ -434,9 +441,17 @@ function runApp(MentriaEngine) {
 /* Progress bar */
 
 /* Quote area */
+.mq__tag {
+  margin: 0.9rem 0 0;
+  font-size: 0.72rem;
+  color: var(--term-muted);
+}
+.mq__tag[hidden] { display: none; }
+
 .mq__quote-area {
   flex: 1;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 2.5rem 2rem;

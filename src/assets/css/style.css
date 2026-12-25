@@ -185,6 +185,7 @@ html:lang(ja) :is(h1, h2, h3, h4, .hero p, [class*="__title"], [class*="__name"]
 
 *, *::before, *::after { box-sizing: border-box; }
 button, input, select, textarea { font-family: inherit; }
+:where(a, button, input, select, textarea, label, summary, [role="button"], [role="tab"], [role="option"]) { touch-action: manipulation; }
 code, kbd, samp, pre { font-family: var(--font-mono); }
 
 html {
@@ -661,6 +662,8 @@ html.is-standalone .app-bar ~ .m-mini-dock { --mini-base: calc(var(--app-bar-h, 
   }
 }
 .launcher__cat[hidden], .launcher__recents[hidden] { display: none; }
+.launch-tile__note { margin-top: -0.3rem; font-size: 0.65rem; line-height: 1.25; text-align: center; color: var(--syn-cyan); }
+.launcher__near[hidden], .launcher__near .launcher__head[hidden] { display: none; }
 .launcher__nomatch { text-align: center; color: var(--term-muted); font-family: var(--font-mono); font-size: 0.85rem; padding: 1.2rem 0; margin: 0; }
 .launch-tile__icon { position: relative; display: grid; place-items: center; width: 84px; height: 84px; border: 1px solid var(--term-border-strong); border-radius: 22px; background: var(--term-bg-raised); transition: border-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out); }
 @media (hover: hover) and (pointer: fine) {

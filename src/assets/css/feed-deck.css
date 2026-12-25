@@ -11,9 +11,10 @@ html.feed-layout body { overflow: hidden; min-height: 0; padding-bottom: 0; }
   font-family: var(--font-mono, 'JetBrains Mono', monospace);
   overflow: hidden;
   -webkit-tap-highlight-color: transparent;
-  touch-action: none;
+  touch-action: pinch-zoom;
   isolation: isolate;
 }
+.deck.is-zoomed, .deck.is-zoomed .deck__eq { touch-action: auto; }
 
 .deck__slide::before {
   content: "";
@@ -265,6 +266,8 @@ html.feed-layout body { overflow: hidden; min-height: 0; padding-bottom: 0; }
   text-decoration: none;
 }
 .deck__action:hover { background: rgba(0, 0, 0, 0.7); }
+.deck__action--deck { flex-wrap: wrap; gap: 2px 8px; font-family: var(--font-body, 'Inter', sans-serif); font-size: 0.85rem; letter-spacing: 0; line-height: 1.35; }
+.deck__action-kicker { color: var(--syn-cyan, #22d3ee); }
 .deck__action:active { transform: scale(0.97); }
 
 .deck__action--next {
@@ -301,7 +304,6 @@ html.feed-layout body { overflow: hidden; min-height: 0; padding-bottom: 0; }
 /* ── Story-type tinted gradients (subtle character per slide type) ── */
 .deck__slide[data-story-type="cover"] .deck__slide-overlay { background-image: linear-gradient(to top, rgba(34,211,238,0.15) 0%, rgba(0,0,0,0.85) 30%, rgba(0,0,0,0) 100%); }
 .deck__slide[data-story-type="punchline"] .deck__slide-overlay { background-image: linear-gradient(to top, rgba(244,114,182,0.12) 0%, rgba(0,0,0,0.85) 30%, rgba(0,0,0,0) 100%); }
-.deck__slide[data-story-type="aside"] .deck__caption::before { content: "// "; color: var(--syn-cyan, #22d3ee); font-family: var(--font-mono, monospace); }
 .deck__slide[data-story-type="recap"] .deck__chapter-num { color: var(--syn-amber, #fbbf24); }
 
 @media (min-aspect-ratio: 832 / 1472) {

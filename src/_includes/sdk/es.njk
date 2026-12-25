@@ -1,0 +1,106 @@
+  <p class="sdk__lead">Una extensión de Mentria es un solo archivo <code>.html</code>: marcado, estilos y script en un único documento. No hay compilación ni empaquetador: importas el archivo al almacenamiento de este navegador y funciona en el sitio en cuanto lo instalas.</p>
+
+  <div class="sdk__callout" role="note">
+    <p class="sdk__callout-title">Modelo de confianza: léelo una vez</p>
+    <p>Tu extensión se ejecuta dentro de un <code>&lt;iframe&gt;</code> (su propio documento), pero ese marco comparte <strong>el mismo origen</strong> que la página anfitriona. Es un aislamiento estructural, no un entorno de seguridad: una extensión instalada puede llegar a la página anfitriona. Las protecciones reales son humanas: la instalas tú, después de un aviso que dice su nombre, y el tamaño del archivo está limitado. Instala solo extensiones que ejecutarías como si fueran tu propio código.</p>
+  </div>
+
+  <h2 class="sdk__h2">{{ "tool.extensions-sdk.heading_start" | t }}</h2>
+  <p>Copia el archivo de abajo, suéltalo en el gestor y ábrelo. Toma los colores del tema del sitio, guarda una nota en su almacenamiento privado y muestra un aviso: las tres cosas que necesita casi cualquier extensión.</p>
+
+  {% include "sdk/starter.njk" %}
+  <p class="sdk__note">Para instalarla, abre el <a href="{{ locale.pathPrefix }}/tools/extensions/">gestor</a>, despliega <em>o pega el código de la extensión</em>, pega el archivo y confirma el aviso de confianza. Como declara <code>mounts.tool</code>, también obtiene un mosaico en el lanzador, y su comando <code>starter</code> aparece en la paleta de comandos (⌘K).</p>
+
+  <h2 class="sdk__h2">{{ "tool.extensions-sdk.heading_reference" | t }}</h2>
+
+  <h3 class="sdk__h3" id="sdk-manifest">Manifiesto</h3>
+  <p>El manifiesto es un bloque JSON con <code>id="mentria-ext"</code>. Es la única pieza de estructura obligatoria; todo lo demás es HTML corriente.</p>
+  <div class="sdk__tablewrap" tabindex="0" role="region" aria-labelledby="sdk-manifest">
+    <table class="sdk__table">
+      <thead><tr><th>Campo</th><th>Tipo</th><th>Oblig.</th><th>Reglas</th></tr></thead>
+      <tbody>
+        <tr><td><code>id</code></td><td>string</td><td>sí</td><td>kebab-case (<code>[a-z0-9-]</code>), de 3 a 48 caracteres, único. Reservados: <code>extensions run tools feed search about comms</code>.</td></tr>
+        <tr><td><code>name</code></td><td>string</td><td>sí</td><td>De 1 a 40 caracteres. Se muestra en el gestor, en el mosaico del lanzador y en la barra de ejecución.</td></tr>
+        <tr><td><code>version</code></td><td>string</td><td>sí</td><td><code>major.minor.patch</code> (p. ej. <code>1.0.0</code>). Reinstalar una versión superior muestra un aviso de actualización.</td></tr>
+        <tr><td><code>icon</code></td><td>string</td><td>no</td><td>Un emoji (≤8 caracteres) <em>o</em> una URI <code>data:image/…</code> de hasta 8 KB.</td></tr>
+        <tr><td><code>author</code></td><td>string</td><td>no</td><td>≤200 caracteres.</td></tr>
+        <tr><td><code>description</code></td><td>string</td><td>no</td><td>≤200 caracteres.</td></tr>
+        <tr><td><code>permissions</code></td><td>string[]</td><td>no</td><td>Hasta 16 etiquetas (≤32 caracteres cada una). Vocabulario: <code>storage ai bluetooth usb serial network notifications share camera</code>. Solo son informativas: aparecen en el aviso de confianza y en la fila del gestor, pero ningún entorno aislado las impone. El acceso a la red lo limita aparte la política de seguridad de contenido del sitio (ver <a href="#sdk-network">Red</a>).</td></tr>
+        <tr><td><code>mounts</code></td><td>object</td><td>no</td><td>Dónde aparece la extensión (abajo).</td></tr>
+        <tr><td><code>mounts.tool</code></td><td>object</td><td>no</td><td>Si está presente (normalmente <code>{}</code>), hay un mosaico en el lanzador y el botón <em>abrir</em> en el gestor.</td></tr>
+        <tr><td><code>mounts.commands</code></td><td>object[]</td><td>no</td><td>Cada <code>{ name, description, usage? }</code> añade una entrada a la paleta de comandos (⌘K) que abre la extensión con <code>args</code> igual a <code>{ cmd: name, args: '' }</code>. <code>name</code>: kebab-case, de 2 a 16 caracteres; <code>description</code>: obligatoria, se muestra junto a la entrada; <code>usage</code>: una pista opcional que la paleta no muestra.</td></tr>
+        <tr><td><code>mounts.widget</code></td><td>object</td><td>no</td><td><code>{ key, label }</code> → un mosaico de estado en vivo en el lanzador de inicio (ver <em>Widgets</em>). <code>key</code> (1–64 caracteres) es la clave de almacenamiento que vigila el mosaico; <code>label</code> (1–48 caracteres) le da nombre.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sdk__h3" id="sdk-host">El objeto anfitrión: <code>window.mentria</code></h3>
+  <p>La página anfitriona inyecta un <code>window.mentria</code> congelado antes de que se ejecute tu script. Todo lo que puede hacer una extensión pasa por él.</p>
+  <div class="sdk__tablewrap" tabindex="0" role="region" aria-labelledby="sdk-host">
+    <table class="sdk__table">
+      <thead><tr><th>Miembro</th><th>Forma</th><th>Qué hace</th></tr></thead>
+      <tbody>
+        <tr><td><code>manifest</code></td><td>object</td><td>Una copia congelada de tu manifiesto ya interpretado.</td></tr>
+        <tr><td><code>storage.get</code></td><td><code>(key) → value</code></td><td>Lee de tu espacio <code>extdata.&lt;id&gt;</code>. <code>storage.get('note')</code></td></tr>
+        <tr><td><code>storage.set</code></td><td><code>(key, value) → bool</code></td><td>Escribe cualquier valor JSON. Devuelve <code>false</code> cuando el almacenamiento está lleno. <code>storage.set('note', text)</code></td></tr>
+        <tr><td><code>storage.remove</code></td><td><code>(key) → bool</code></td><td>Borra una clave. <code>storage.remove('note')</code></td></tr>
+        <tr><td><code>storage.list</code></td><td><code>() → string[]</code></td><td>Lista tus claves. <code>storage.list()</code></td></tr>
+        <tr><td><code>db.get</code></td><td><code>(key) → Promise&lt;value | null&gt;</code></td><td>Lee de tu base de datos, que solo existe en este dispositivo. <code>await db.get('log')</code></td></tr>
+        <tr><td><code>db.set</code></td><td><code>(key, value) → Promise&lt;bool&gt;</code></td><td>Guarda objetos, arrays, fechas o Blobs. Resuelve a <code>false</code> si el navegador se niega. <code>await db.set('log', entries)</code></td></tr>
+        <tr><td><code>db.remove</code></td><td><code>(key) → Promise&lt;bool&gt;</code></td><td>Borra una clave. <code>await db.remove('log')</code></td></tr>
+        <tr><td><code>db.keys</code></td><td><code>() → Promise&lt;string[]&gt;</code></td><td>Lista tus claves. <code>await db.keys()</code></td></tr>
+        <tr><td><code>db.clear</code></td><td><code>() → Promise&lt;bool&gt;</code></td><td>Borra todo lo que hay en tu base de datos. <code>await db.clear()</code></td></tr>
+        <tr><td><code>locale</code></td><td>string</td><td>El código del idioma actual de la página, como <code>en</code>, <code>es</code>, <code>fr</code>, <code>ja</code> o <code>pt-BR</code>. Léelo al dibujar.</td></tr>
+        <tr><td><code>onLocaleChange</code></td><td><code>(fn) → void</code></td><td>Llama a <code>fn(code)</code> cuando el visitante cambia de idioma sin recargar. <code>onLocaleChange(render)</code></td></tr>
+        <tr><td><code>theme</code></td><td><code>{ accent, bg, fg, muted, fontMono }</code></td><td>Los valores actuales de los tokens CSS del sitio. <code>root.style.setProperty('--x', theme.accent)</code></td></tr>
+        <tr><td><code>args</code></td><td><code>null | { cmd, args }</code></td><td>Tiene valor cuando se abre desde un comando de la paleta (entonces <code>args</code> es <code>''</code>) o desde un enlace a la página de ejecución, <code>/tools/extensions/run/?id=…</code>, terminado en <code>#cmd=starter&amp;args=hello</code>; si no, es <code>null</code>. <code>if (args &amp;&amp; args.args) run(args.args)</code></td></tr>
+        <tr><td><code>notify</code></td><td><code>(msg) → void</code></td><td>Un aviso de la página anfitriona, abajo en el centro, con los primeros 120 caracteres. <code>notify('saved')</code></td></tr>
+        <tr><td><code>fullscreen</code></td><td><code>(on) → void</code></td><td>Le da a tu marco la pantalla completa, por ejemplo mientras hay una vista de cámara abierta. Llama a <code>fullscreen(false)</code> al salir de esa vista. <code>fullscreen(true)</code></td></tr>
+        <tr><td><code>close</code></td><td><code>() → void</code></td><td>Sale de la extensión y vuelve al lanzador de inicio. <code>close()</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="sdk__note">El marco de ejecución recibe la política de funciones <code>bluetooth; usb; serial; camera; microphone; fullscreen; gamepad; accelerometer; gyroscope; autoplay</code>, así que esas API web funcionan dentro de una extensión cuando el navegador y el usuario lo permiten.</p>
+
+  <h3 class="sdk__h3">Almacenamiento</h3>
+  <p>Cada extensión tiene un espacio privado, <code>extdata.&lt;id&gt;</code>, al que solo se llega por <code>window.mentria.storage</code>. Se apoya en el <code>localStorage</code> del navegador (a través de MentriaStore), así que las lecturas y escrituras son síncronas y todos los valores deben poder convertirse a JSON.</p>
+  <ul class="sdk__list">
+    <li>La cuota es real y compartida: <code>localStorage</code> tiene unos 5 MB para todo el origen, repartidos entre todas las herramientas. Mantén pequeños los datos de la extensión; <code>storage.set</code> devuelve <code>false</code> si la escritura no cabe.</li>
+    <li>Tus datos entran en la copia de seguridad local cifrada del sitio y aparecen en la herramienta <a href="{{ locale.pathPrefix }}/tools/files/">Archivos</a> agrupados como <em>extension: &lt;id&gt;</em>.</li>
+    <li>Quitar la extensión conserva sus claves <code>extdata.&lt;id&gt;</code>, así que al añadirla de nuevo las encuentra. Solo se borran si la persona elige además eliminar sus datos guardados.</li>
+    <li>También se guarda el <code>.html</code> completo: por encima de 512 KB avisa al instalar y por encima de 1536 KB se rechaza.</li>
+  </ul>
+
+  <h3 class="sdk__h3">Datos que solo viven en el dispositivo</h3>
+  <p><code>window.mentria.db</code> es un segundo almacén para los datos que deben quedarse en este dispositivo: registros de salud, diarios privados, cualquier cosa grande. Vive en IndexedDB, así que admite valores estructurados (objetos, arrays, fechas, Blobs) mucho más allá de los límites de <code>localStorage</code>, y cada llamada devuelve una promesa.</p>
+  <ul class="sdk__list">
+    <li>Nunca entra en la copia de seguridad cifrada ni en la sincronización entre dispositivos. Ofrece tu propia exportación si la gente necesita una copia.</li>
+    <li>Los valores vuelven como copias hechas por la página anfitriona, así que compruébalos con <code>Array.isArray</code> o por sus campos, no con <code>instanceof</code>.</li>
+    <li>Quitar la extensión los conserva; solo se eliminan si la persona elige además borrar sus datos guardados.</li>
+    <li>Los navegadores pueden desalojar el almacenamiento de un sitio cuando falta espacio, salvo que tenga almacenamiento persistente; trátalo como local, no como garantizado para siempre.</li>
+  </ul>
+
+  <h3 class="sdk__h3" id="sdk-widgets">Widgets</h3>
+  <p>Declara <code>mounts.widget</code> y el lanzador de inicio mostrará un mosaico de estado en vivo para tu extensión, con el nombre de <code>label</code> y un enlace a tu página de ejecución. El mosaico dibuja el objeto guardado en <code>key</code> dentro de tu propio almacenamiento, por ejemplo <code>storage.set('note', { text: 'bought milk', progress: 0.4 })</code>, y se actualiza con cada escritura.</p>
+  <div class="sdk__tablewrap" tabindex="0" role="region" aria-labelledby="sdk-widgets">
+    <table class="sdk__table">
+      <thead><tr><th>Campo</th><th>Tipo</th><th>Oblig.</th><th>Reglas</th></tr></thead>
+      <tbody>
+        <tr><td><code>text</code></td><td>string</td><td>sí</td><td>La línea principal del mosaico. Se recortan los espacios y se limita a 80 caracteres; no puede estar vacía.</td></tr>
+        <tr><td><code>detail</code></td><td>string</td><td>no</td><td>Una segunda línea debajo del valor. Se recortan los espacios y se limita a 120 caracteres.</td></tr>
+        <tr><td><code>progress</code></td><td>number</td><td>no</td><td>Se dibuja como barra de progreso; se ajusta entre 0 y 1.</td></tr>
+        <tr><td><code>locales</code></td><td>object</td><td>no</td><td>Los mismos <code>text</code> y <code>detail</code> por idioma del sitio, con el código de idioma como clave (<code>en</code>, <code>es</code>, <code>fr</code>, <code>ja</code>, <code>pt-BR</code>), p. ej. <code>{ es: { text: 'compré leche' } }</code>. El mosaico muestra la entrada del idioma actual, así que sigue el cambio de idioma aunque tu extensión no esté en marcha; si no hay una entrada para ese idioma, muestra <code>text</code> y <code>detail</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="sdk__note">Cualquier otra cosa en esa clave (una cadena suelta, un array, un <code>text</code> vacío) se ignora sin avisar: el mosaico sigue oculto hasta que la clave contenga un objeto válido.</p>
+
+  <h3 class="sdk__h3" id="sdk-network">Red</h3>
+  <p class="sdk__note">Las extensiones se ejecutan dentro de la política de seguridad de contenido de este sitio, la misma que mantiene Mentria libre de peticiones a terceros. Las peticiones <code>fetch</code>, WebSocket, de imágenes y de medios de una extensión pueden llegar a este sitio, <code>cdn.mentria.ai</code>, <code>relay.mentria.ai</code> (https y wss), <code>mentria-ai.github.io</code> y Hugging Face (<code>huggingface.co</code>, <code>*.hf.co</code>). El navegador rechaza cualquier otro servidor, y la página de ejecución muestra un aviso con el nombre del servidor bloqueado, así que el fallo nunca es silencioso. Declara <code>network</code> en <code>permissions</code> cuando una extensión use estos servidores.</p>
+
+  <h3 class="sdk__h3">Instalar y compartir</h3>
+  <ul class="sdk__list">
+    <li><strong>Gestor</strong> (<a href="{{ locale.pathPrefix }}/tools/extensions/">/tools/extensions/</a>): suelta un archivo <code>.html</code>, elige un archivo o pega el código. Cada instalación muestra un aviso de confianza con el nombre de la extensión, su versión y los permisos que declara; las actualizaciones señalan los permisos que la nueva versión añade o quita, instalar una versión anterior se presenta como un reemplazo, no como una actualización, e instalar otra vez la misma versión, como una reinstalación.</li>
+    <li><strong>Compartir por Comms</strong>: en la fila de una extensión instalada, <em>compartir</em> pasa el archivo a una sesión abierta de <a href="{{ locale.pathPrefix }}/comms/">Comms</a>; la otra persona ve el mismo aviso de confianza, atribuido a ti, antes de que se instale nada. Si Comms está cerrado, te lleva hasta allí.</li>
+    <li><strong>Exportar</strong>: <em>exportar</em> descarga el código guardado como <code>&lt;id&gt;.html</code>, así que una extensión siempre es portátil.</li>
+  </ul>

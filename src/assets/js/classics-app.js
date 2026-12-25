@@ -823,6 +823,7 @@
     const inside = x >= 0 && y >= 0 && x < wide && y < wide;
     return { x, y, col: Math.max(0, Math.min(6, cx)), k: inside ? (FOUR ? cx : cy * 8 + cx) : -1 };
   }
+  const within = (p) => Math.min(p.x, p.y) > -1 && Math.max(p.x, p.y) < wide + 1;
   const squareUnder = (e) => { const { k } = locate(e); return k < 0 ? -1 : squareAt(k); };
   const carried = (e) => { const p = locate(e); return { x: p.x - 0.5, y: p.y - 0.5 - (e.pointerType === 'touch' ? 0.45 : 0.05), h: 0.2 }; };
 
@@ -874,7 +875,8 @@
     if (drag.id !== e.pointerId) return;
     if (FOUR) {
       if (e.pointerType === 'mouse') mouseCol = p.col;
-      if (p.col !== drag.col) { drag.col = p.col; stage.hover(p.col, live().side); }
+      drag.col = p.col;
+      if (!within(p)) stage.hover(-1); else if (!stage.held || !stage.held.on || stage.held.to !== p.col) stage.hover(p.col, live().side);
       return;
     }
     if (REVERSI || drag.tap) return;
@@ -897,8 +899,7 @@
     app.classList.remove('is-dragging');
     const ok = e.type === 'pointerup' && canMove();
     if (FOUR) {
-      const { x, y } = locate(e);
-      const near = Math.min(x, y) > -1 && Math.max(x, y) < wide + 1;
+      const near = within(locate(e));
       const move = ok && near ? legal().find((m) => m.col === d.col) : null;
       if (!move) { if (mouseCol < 0 || !near) stage.hover(-1); if (ok && near) note(T.note_full, 1600); return; }
       dropIn(move);

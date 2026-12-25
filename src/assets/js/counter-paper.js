@@ -76,7 +76,7 @@
         stop = false;
         return;
       }
-      put(start, end, kind, char === '。');
+      put(start, end, t.space ? ALONE : kind, char === '。');
     });
     tails[line] = n;
     from[written] = cells;

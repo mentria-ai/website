@@ -284,7 +284,7 @@
     }
     if (rest && s.axes.filter((a) => a.lo <= -M.OUT && a.hi >= M.OUT).length >= 2) return ['do_let_go'];
     if (todo.buttons.length) return ['do_buttons', { n: todo.buttons.length }];
-    return [rest ? 'do_axes' : 'do_done'];
+    return [rest || todo.axes.length ? 'do_axes' : 'do_done'];
   }
 
   function rules(now) {

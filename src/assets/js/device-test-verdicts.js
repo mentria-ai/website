@@ -59,11 +59,13 @@
 
     const again = [];
     if (s.rest && s.rest.moved) again.push('rest_moving');
-    const fine = rested && !off && s.axes.length ? CENTRE : [];
+    const fine = rested && !off && !todo.axes.length && s.axes.length ? CENTRE : [];
     const rest = todo.rest && !(s.rest && s.rest.moved);
     const almost = !rest && !again.length && todo.buttons.length <= SILENT_MAX && todo.sticks.length <= 1;
     const open = [];
+    const loose = todo.axes.map((i) => ({ part: 'axis', i }));
     if (almost) {
+      if (loose.length) open.push(['open', { list: loose }]);
       if (todo.sticks.length) {
         const stick = s.sticks.find((k) => k.id === todo.sticks[0]);
         open.push(stick.moved ? ['open', { list: [{ part: `${stick.id}_edge` }] }] : ['silent_stick', { name: stickName(stick.id) }]);
@@ -76,6 +78,7 @@
       if (todo.buttons.length) list.push({ part: 'buttons', n: todo.buttons.length });
       for (const id of todo.sticks) list.push({ part: `${id}_edge` });
       if (rest) list.push({ part: 'rest' });
+      list.push(...loose);
       if (list.length) open.push(['open', { list }]);
     }
 

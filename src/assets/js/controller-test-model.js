@@ -9,6 +9,9 @@
   const CALM = 0.03;
   const TOUCH = 0.12;
   const OUT = 0.5;
+  const AWAY = 0.3;
+  const SHIFT = 0.05;
+  const UNSURE = 0.035;
   const NEAR = 0.3;
   const NEAR_READS = 12;
   const HIDDEN = 0.05;
@@ -179,13 +182,25 @@
     return true;
   }
 
+  function strayed(s, axes, by) {
+    if (!s.standard) return s.rest.axes.some((a) => Math.abs(axes[a.i] - a.v) > by);
+    return s.sticks.some((k, i) => {
+      const far = Math.hypot(k.x - s.rest.sticks[i].x, k.y - s.rest.sticks[i].y);
+      return far > by || (Math.hypot(k.x, k.y) >= OUT && far > TOUCH);
+    });
+  }
+
   function ready(s, axes, now) {
     if (!s.still.at || axes.some((v, i) => Math.abs(v - s.still.at[i]) > CALM)) {
       s.still.at = axes;
       s.still.since = now;
       return false;
     }
-    if (s.rest || s.run || now - s.still.since < STILL_MS) return false;
+    if (s.run || now - s.still.since < STILL_MS) return false;
+    if (s.rest && !s.rest.moved) {
+      if (!strayed(s, axes, SHIFT)) return false;
+      s.rest = null;
+    }
     if (s.standard) return s.sticks.length > 0 && s.sticks.every((k) => edge(k).done && Math.hypot(k.x, k.y) < OUT);
     return s.axes.filter((a) => a.lo <= -OUT && a.hi >= OUT && Math.abs(a.v) < OUT).length >= 2;
   }
@@ -216,8 +231,14 @@
     }
     const axes = watched(s, s.axes.map((a) => a.v));
     const rested = s.run ? measure(s, axes, changes.some((c) => c.down), now) : false;
+    if (!rested && s.rest && !s.rest.moved && strayed(s, axes, AWAY)) s.rest = null;
     if (!rested && ready(s, axes, now)) rest(s, now, true);
     return { changes, rested };
+  }
+
+  function unsure(s) {
+    if (s.standard || !s.rest || s.rest.moved) return [];
+    return s.rest.axes.filter((a) => !a.stick && Math.abs(a.v) >= UNSURE && Math.abs(a.v) <= OUT).map((a) => a.i);
   }
 
   function left(s) {
@@ -227,6 +248,7 @@
       buttons,
       sticks: s.sticks.filter((k) => !edge(k).done).map((k) => k.id),
       rest: s.axes.length > 0 && !(s.rest && !s.rest.moved),
+      axes: unsure(s),
       triggers: s.standard ? TRIGGERS.filter((i) => i < s.count && s.analog[i] && s.seen[i] && s.value[i] < 0.05 && s.max[i] < TRIGGER_FULL) : []
     };
   }

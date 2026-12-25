@@ -4,6 +4,7 @@
   const FIRST = '2026-12-28';
   const GAMES = ['minesweeper', 'chess', 'sudoku'];
   const LINK = 'mentria.ai/daily';
+  const RECENT = 60;
   const SQUARES = { g: '\u{1F7E9}', y: '\u{1F7E8}', o: '\u{1F7E7}', r: '\u{1F7E5}', k: '\u2B1B' };
   const startOf = (date) => Date.parse(`${date}T00:00:00Z`);
   const BASE = startOf(FIRST) / DAY;
@@ -75,9 +76,20 @@
       held.set(spot(game, d), stamp(slot(game, d)));
     }
 
+    const rank = (d, r) => 2 * startOf(d) - r.at;
     function write(key, d, r) {
       known.set(key, r);
-      store.set(key, r, { mtime: 2 * startOf(d) - r.at });
+      store.set(key, r, { mtime: rank(d, r) });
+    }
+    function restamp() {
+      if (!store.time) return;
+      const end = today();
+      for (let n = Math.max(1, end - RECENT); n <= end; n++) for (const game of GAMES) {
+        const d = dateOf(n);
+        const key = resultKey(game, d);
+        const r = read(key);
+        if (r && store.time(key) !== rank(d, r)) write(key, d, r);
+      }
     }
 
     function result(game, d) {
@@ -187,7 +199,7 @@
       return { ...runs(days, list.filter((r) => r.n === end).length === GAMES.length), days, week: Array.from({ length: 7 }, (_, i) => monday + i) };
     }
 
-    return { now, today, date, left, over, result, finish, settle, play, take, moved, keep, waiting, stateOf, stats, streak };
+    return { now, today, date, left, over, result, finish, settle, restamp, play, take, moved, keep, waiting, stateOf, stats, streak };
   }
 
   const shareText = ({ name, n, line, rows }) => [`${name} #${n}`, line, ...rows.map((row) => [...row].map((c) => SQUARES[c]).join('')), '', LINK].join('\n');

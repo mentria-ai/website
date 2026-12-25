@@ -17,7 +17,7 @@
   const memory = new Map();
   const S = window.MentriaStore;
   const store = S && S.status() !== 'blocked'
-    ? { get: (k) => S.get('games', k), set: (k, v, o) => S.set('games', k, v, o), list: () => S.list('games') }
+    ? { get: (k) => S.get('games', k), set: (k, v, o) => S.set('games', k, v, o), list: () => S.list('games'), time: (k) => (S.getMeta('games', k) || {}).mtime }
     : { get: (k) => memory.get(k) || null, set: (k, v) => memory.set(k, v), list: () => [...memory.keys()] };
 
   const live = /^(www\.)?mentria\.ai$/.test(location.hostname);
@@ -471,6 +471,7 @@
     wirePad();
     if (params.get('qa') === '1') window.__daily = { check, daily, games, go, leave, tick, Puzzles, D };
     if (filming) { film(); return; }
+    daily.restamp();
     const id = fromHash();
     if (id === 'hub') {
       if (location.hash) history.replaceState(null, '', address('hub'));

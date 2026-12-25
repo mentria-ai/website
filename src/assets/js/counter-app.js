@@ -145,6 +145,7 @@
     return unit === 'words' ? ['chars', 'solid'] : unit === 'solid' ? ['chars', 'words'] : ['words', 'solid'];
   }
 
+  const lostLine = (lost) => fill(T.lost, { list: lost.slice(0, 12).map((x) => x[0]).join(' ') + (lost.length > 12 ? ' …' : '') });
   function remark(made) {
     const l = prefs.limit;
     if (!l) return '';
@@ -155,6 +156,7 @@
       if (s.messages > s.instead) return fill(s.instead === 1 ? T.sms_odd : T.sms_odd_more, { c, n: num(s.messages), m: num(s.instead) });
       return s.messages === 1 ? fill(T.sms_odd_same, { c }) : '';
     }
+    if (l.unit === 'sjis' && made.counts.lost.length) return lostLine(made.counts.lost);
     if (!l.min) return '';
     const have = l.unit === 'sheets' ? made.paper.sheets : made.value;
     return have < l.min ? fill(T.need, { min: num(l.min), n: num(l.min - have) }) : '';
@@ -212,7 +214,7 @@
     show('cc-hidden', n.hidden > 0);
     if (n.hidden) put('cc-hidden', fill(T.hidden, { n: num(n.hidden) }));
     show('cc-lost', n.lost.length > 0);
-    if (n.lost.length) put('cc-lost', fill(T.lost, { list: n.lost.slice(0, 12).map((x) => x[0]).join(' ') + (n.lost.length > 12 ? ' …' : '') }));
+    if (n.lost.length) put('cc-lost', lostLine(n.lost));
     const finds = n.half > 0 && (JA || n.spaceless > 0);
     show('cc-half-btn', finds);
     if (!finds) closeHalf();

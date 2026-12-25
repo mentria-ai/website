@@ -27,8 +27,7 @@ export function filesFor(id, tier) {
   return out;
 }
 
-const CODE = ['renderer', 'layout', 'world', 'mesh', 'dressing', 'around', 'surface', 'glsl', 'assets', 'files', 'post', 'sky', 'actors', 'gun', 'tiers', 'looks'].map((n) => '/assets/phosphor/look/' + n + '.js')
-  .concat('/assets/vendor/three-0.186.0/build/three.module.min.js', '/assets/vendor/three-0.186.0/build/three.core.min.js');
+const CODE = ['/assets/vendor/three-0.186.0/build/three.module.min.js', '/assets/vendor/three-0.186.0/build/three.core.min.js'];
 const kept = new Set();
 
 export async function keepOffline(id, tier) {

@@ -59,6 +59,7 @@
     playing: () => S.started && !S.over,
     pack: () => Model.encodeSave({ layout: S.layout.key, seed: S.seed, faces: S.faces, past: S.past, way: S.way, ms: S.ms, hints: S.hints, shuffles: S.shuffles, again: S.again }),
     idle: ['ms', 'way', 'ways'],
+    clock(raw) { S.ms = Math.max(S.ms, Number(raw.ms) || 0); },
     progress: Model.progress,
     same: (raw) => !!S.layout && raw.layout === S.layout.key && raw.seed === S.seed,
     ready: () => !asking,

@@ -68,6 +68,11 @@
     playing: () => !!S.play && !S.over,
     pack: () => Model.encode(S.play, elapsed()),
     idle: ['ms'],
+    clock(raw) {
+      S.spent = Math.max(elapsed(), Number(raw.ms) || 0);
+      S.from = performance.now();
+      paintTime();
+    },
     progress: (raw) => Model.progress(KIND, raw),
     same: (raw) => raw.deal === S.play.g.deal && raw.option === S.play.g.option,
     ready: () => !asking,

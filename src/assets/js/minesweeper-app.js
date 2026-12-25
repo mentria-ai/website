@@ -68,6 +68,11 @@
     playing: running,
     pack: () => Model.encodeSave(State.game, elapsed(), State.paused),
     idle: ['elapsed', 'paused'],
+    clock(raw) {
+      State.kept = Math.max(elapsed(), Number(raw.elapsed) || 0);
+      State.from = performance.now() - State.kept;
+      paintTime();
+    },
     progress: Model.progress,
     same: (raw) => Model.sameBoard(State.game, raw),
     ready: () => !asking,

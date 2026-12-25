@@ -2,7 +2,7 @@
   'use strict';
   const textOf = (data) => (data === null || data === undefined ? '' : JSON.stringify(data));
 
-  function open({ key, get, set, remove, playing, pack, show, progress, same = () => false, idle = [], ready = () => true }) {
+  function open({ key, get, set, remove, playing, pack, show, progress, same = () => false, idle = [], clock = () => {}, ready = () => true }) {
     let known = '';
     let seen = '';
     let base = null;
@@ -13,7 +13,13 @@
     const core = (data) => (textOf(data) === '' ? '' : textOf(Object.fromEntries(Object.entries(data).filter(([name]) => !idle.includes(name)))));
     const ahead = (data, theirs) => textOf(theirs) === '' || progress(data) >= progress(theirs, data);
 
-    const strange = (theirs) => textOf(theirs) !== known && core(theirs) !== seen;
+    function strange(theirs) {
+      if (textOf(theirs) === known) return false;
+      if (core(theirs) !== seen) return true;
+      note(theirs);
+      clock(theirs);
+      return false;
+    }
     function note(data) {
       known = textOf(data);
       seen = core(data);
@@ -37,8 +43,7 @@
       timer = 0;
       if (!live || document.hidden || !ready()) return;
       const theirs = get();
-      const text = textOf(theirs);
-      if (text === known || (text && progress(theirs) < 0)) return;
+      if (!strange(theirs) || (textOf(theirs) !== '' && progress(theirs) < 0)) return;
       if (playing()) {
         const data = pack();
         if (core(data) !== base && ahead(data, theirs)) return;
@@ -49,10 +54,11 @@
     function keep() {
       if (!live) { wanted = true; return; }
       if (!playing()) return;
-      const data = pack();
       const theirs = get();
+      const news = strange(theirs);
+      const data = pack();
       const moved = core(data) !== base;
-      if (strange(theirs) && !(moved && ahead(data, theirs))) {
+      if (news && !(moved && ahead(data, theirs))) {
         if (!timer) timer = setTimeout(check, 0);
         return;
       }

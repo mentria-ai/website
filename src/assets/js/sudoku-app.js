@@ -75,6 +75,11 @@
     playing: () => !S.waiting && S.over !== 'won',
     pack: () => Model.encodeSave({ g: board.state, level: S.level, show: S.show, lost: S.lost, hints: S.hints, seconds: elapsed(), mode: S.mode, paused: S.paused, free: S.free }),
     idle: ['elapsed', 'paused', 'notesMode', 'errMode'],
+    clock(raw) {
+      S.spent = Math.max(elapsed(), Number(raw.elapsed) || 0);
+      S.from = performance.now();
+      paintTime();
+    },
     progress: Model.progress,
     same: (raw) => String(raw.solution) === String(board.state.sol),
     ready: () => !asking,

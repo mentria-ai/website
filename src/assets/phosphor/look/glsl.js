@@ -123,13 +123,12 @@ float sunShadow(vec3 wp, vec3 ng) {
   float bz = 0.0, bn = 0.0;
   float sr = uShadowInfo.w;
   for (int i = 0; i < BLOCK_TAPS; i++) {
-    vec2 o = vogel(i, float(BLOCK_TAPS), rot) * sr;
+    vec2 o = vogel(i, float(BLOCK_TAPS), 0.0) * sr;
     float d = textureLod(tBlock, c.xy + o * uShadowInfo.xy, 0.0).r;
     if (d < c.z - uShadowB.w) { bz += d; bn += 1.0; }
   }
-  if (bn < 0.5) s = 1.0;
-  else {
-    float pen = clamp((c.z - bz / bn) * uShadowB.x, uShadowB.y * 1.3, sr);
+  {
+    float pen = bn < 0.5 ? uShadowB.y * 1.6 : clamp((c.z - bz / bn) * uShadowB.x, uShadowB.y * 1.3, sr * 0.6);
     for (int i = 0; i < PCF_TAPS; i++) {
       vec2 o = vogel(i, float(PCF_TAPS), rot) * pen;
       s += texture(tShadow, vec3(c.xy + o * uShadowInfo.xy, c.z));

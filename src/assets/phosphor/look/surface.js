@@ -442,7 +442,7 @@ void main() {
   gl_FragColor = vec4(col, alpha);
 }`;
 
-const BLOCK_TAPS = [0, 6, 10], PCF_TAPS = [4, 11, 20];
+const BLOCK_TAPS = [0, 6, 10], PCF_TAPS = [4, 14, 20];
 
 export function surface(shared, kind, opts) {
   const o = opts || {};

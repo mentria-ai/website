@@ -81,6 +81,7 @@
     "stack_6": "jeux 3d avec three.js ; objets du car kit de kenney (cc0)",
     "stack_7": "modèles locaux : ternary bonsai 2 et bonsai 27b de prismml, basés sur qwen (apache-2.0)",
     "stack_8": "outil pdf avec pdf.js (apache-2.0) et pdf-lib (mit)",
+    "stack_9": "parties entre amis signées avec noble-secp256k1 (mit)",
     "principles_label": "principes",
     "principles_h": "Trois règles",
     "principle_1": "l'ia tourne sur votre appareil",

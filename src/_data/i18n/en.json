@@ -81,6 +81,7 @@
     "stack_6": "3d games on three.js; props from kenney's car kit (cc0)",
     "stack_7": "on-device models: ternary bonsai 2 and bonsai 27b by prismml, built on qwen (apache-2.0)",
     "stack_8": "pdf tool on pdf.js (apache-2.0) and pdf-lib (mit)",
+    "stack_9": "friend games signed with noble-secp256k1 (mit)",
     "principles_label": "principles",
     "principles_h": "Three rules",
     "principle_1": "ai runs on your device",

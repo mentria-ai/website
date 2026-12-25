@@ -81,6 +81,7 @@
     "stack_6": "three.js による 3d ゲーム、小物は kenney の car kit（cc0）",
     "stack_7": "オンデバイスモデル：prismml の ternary bonsai 2 と bonsai 27b（qwen ベース、apache-2.0）",
     "stack_8": "pdf ツールは pdf.js（apache-2.0）と pdf-lib（mit）",
+    "stack_9": "友だち対戦の署名は noble-secp256k1（mit）",
     "principles_label": "原則",
     "principles_h": "3つのルール",
     "principle_1": "AIはあなたの端末で動く",

@@ -173,6 +173,7 @@
         s.rest = { at: now, moved: true, held: [], sticks: [], axes: [] };
         return true;
       }
+      if (!moved) run.began = now;
       run.since = now;
       run.samples = [];
       run.sum = null;

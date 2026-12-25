@@ -167,5 +167,14 @@
     return m;
   }
 
-  window.BackgammonMatch = { create, throwDice, legal, reach, step, back, close, add, rows, notation, encode, decode };
+  const parse = (text) => (text === '.' ? [] : text.split(',').map((part) => part.split('/').map((v) => (v === 'bar' ? Board.BAR : v === 'off' ? 0 : Number(v)))));
+
+  const CLIP = {
+    opening: [6, 1],
+    from: 40,
+    log: '13/7,8/7 13/9,9/8 13/8,13/8,8/3,8/3 13/7,7/2 24/23,24/18 bar/24,8/7,6/5,6/5 bar/23,23/18 bar/23,24/23 18/14,14/11 13/8,6/5 23/21,21/16 8/3,5/2 16/13,13/7 8/6,6/3 6/4,7/4 24/23,24/23,8/7,8/7 6/1,11/7 13/8,13/11 13/7,13/7,7/1,7/1 11/10,10/9,9/8,2/1 6/5,5/1 8/3,3/1 7/1,4/1 23/21,21/15 bar/21,8/7 15/13,13/8 21/15,8/6 23/17,8/6 7/5,7/5,7/5,5/3 17/14,14/8 15/13,13/9 8/3,6/2 9/3,6/1 8/4,7/4 6/5,6/off 7/4,4/2 1/off,3/1 23/21,21/18 5/1,5/1,5/1,3/off 18/12,12/10 3/2,3/2,1/off,1/off bar/22,6/5 2/off,2/off,1/off,1/off 22/20,20/17 1/off,1/off 17/16,10/5 1/off,1/off,1/off,1/off'.split(' '),
+    rolls: '61 41 55 65 16 11 25 21 43 51 25 53 36 23 23 11 54 52 66 11 14 52 63 62 14 25 62 62 22 36 24 54 65 43 16 32 12 32 44 62 11 13 22 23 43 15 11'.split(' ')
+  };
+
+  window.BackgammonMatch = { CLIP, parse, create, throwDice, legal, reach, step, back, close, add, rows, notation, encode, decode };
 })();

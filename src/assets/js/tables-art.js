@@ -242,7 +242,7 @@
   function checkerSvg(side) {
     const t = TONE[side];
     const mark = side
-      ? `<path d="${STAR}" transform="translate(50 50) scale(27)" fill="none" stroke="${t.core}" stroke-width="4.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" class="is-star"/>`
+      ? `<path d="${STAR}" transform="translate(50 50) scale(27)" fill="none" stroke="${t.core}" stroke-width=".17" stroke-linejoin="round"/>`
       : `<circle cx="50" cy="50" r="25" fill="none" stroke="${t.core}" stroke-opacity=".75" stroke-width="4.5"/>`;
     return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="${t.glow}" stroke-opacity=".22" stroke-width="13"/><circle cx="50" cy="50" r="42" fill="${t.fill}" stroke="${t.core}" stroke-width="6"/>${mark}</svg>`;
   }

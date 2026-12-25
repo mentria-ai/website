@@ -39,7 +39,7 @@
   function geometry(w, h, mirror) {
     const a = shape(w, h, true, mirror);
     const b = shape(w, h, false, mirror);
-    return a.u >= b.u * 0.98 ? a : b;
+    return a.u >= b.u ? a : b;
   }
 
   function column(g, point) {
@@ -203,7 +203,7 @@
         this.canvas.style.width = `${w}px`;
         this.canvas.style.height = `${h}px`;
       }
-      this.room = { x: FIELD / 2 / DIE - 0.02, z: Math.min(1.85, this.g.gap / 2 / DIE / Dice.SIN + 0.12) };
+      this.room = { x: FIELD / 2 / DIE - 0.02, z: Math.min(1.85, (this.g.gap / 2 - 0.7) / DIE / Dice.SIN + 0.6) };
       this.films = [];
       this.under = null;
       this.settle();

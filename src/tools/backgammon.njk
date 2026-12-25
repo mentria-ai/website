@@ -1,0 +1,16 @@
+---
+layout: base.njk
+pagination:
+  data: locales
+  size: 1
+  alias: locale
+permalink: "{{ locale.pathPrefix }}/tools/backgammon/index.html"
+eleventyComputed:
+  lang: "{{ locale.code }}"
+  title: "{{ 'tools.backgammon.title' | t }}"
+  description: "{{ 'tools.backgammon.lede' | t }}"
+  seoDescription: "{{ 'tools.backgammon.seo_description' | t }}"
+  seoTitle: "{{ 'tools.backgammon.seo_title' | t }}"
+localeReload: true
+---
+{% include "tables.njk" %}

@@ -338,8 +338,16 @@
     return best;
   }
 
+  const CLIP = {
+    set: { players: 2, rules: 'draw', target: 100 },
+    order: [23, 1, 25, 0, 26, 20, 11, 4, 14, 10, 6, 3, 13, 12, 2, 18, 16, 8, 22, 7, 9, 24, 17, 19, 21, 5, 15, 27],
+    leader: -1,
+    from: 23,
+    log: '5-5> + + + 0-5< 0-0< 0-6< 5-6< + + + + + + + + + 2-5< 3-5> 3-6> + + 0-2< 6-6> 0-1< 4-6> 4-5> 1-1< 1-5<'.split(' ')
+  };
+
   window.DominoesModel = {
-    ...kit, replay, create, act, champion, nextRound, canUndo, undo, encode, decode, snake, widthFor, wrap,
+    ...kit, CLIP, replay, create, act, champion, nextRound, canUndo, undo, encode, decode, snake, widthFor, wrap,
     source: () => `Object.assign(jobs, (${rounds})());`
   };
 })();

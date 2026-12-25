@@ -78,7 +78,7 @@
     "stack_3": "webgpu inference (custom engine)",
     "stack_4": "5 locales, hand-rolled i18n",
     "stack_5": "pwa, offline-capable, hosted on github pages",
-    "stack_6": "3d games on three.js; props from kenney's car kit (cc0)",
+    "stack_6": "3d games on three.js; props from kenney's car kit, surfaces and skies from poly haven (cc0)",
     "stack_7": "on-device models: ternary bonsai 2 and bonsai 27b by prismml, built on qwen (apache-2.0)",
     "stack_8": "pdf tool on pdf.js (apache-2.0) and pdf-lib (mit)",
     "principles_label": "principles",
@@ -810,10 +810,10 @@
     },
     "phosphor": {
       "title": "PHOSPHOR",
-      "lede": "Combat time trials in the browser — sprint, slide, mantle and a full-auto carbine across five dusk-lit courses. Medals, ghost racing, offline play.",
+      "lede": "Combat time trials in the browser — sprint, slide, mantle and a full-auto carbine across five courses, each with its own light and weather. Medals, ghost racing, offline play.",
       "tldr": "Browser FPS time trials with medals and ghost racing.",
       "seo_title": "PHOSPHOR: Free FPS Time Trial Game in Your Browser",
-      "seo_description": "A first-person time trial game in your browser: sprint, slide, mantle and fire across dusk-lit courses. Earn medals, race your own ghost and play offline too."
+      "seo_description": "A first-person time trial game in your browser: sprint, slide, mantle and fire on sunlit and rain-soaked courses. Earn medals, race your ghost, play offline."
     },
     "wingline": {
       "title": "Wingline",
@@ -3196,8 +3196,8 @@
       "a11y_chord_blocked": "The number of flags does not match"
     },
     "phosphor": {
-      "lede": "A military training battlespace at dusk. Sprint, slide, mantle and a full-auto carbine — running in the browser, no download.",
-      "boot_status": "Booting renderer…",
+      "lede": "Combat time trials on five training courses, from dry golden hour to rain-soaked last light. Sprint, slide, mantle and a full-auto carbine, all in the browser with no download.",
+      "boot_status": "Starting the game…",
       "ready_click": "Click to play",
       "ready_touch_start": "Start",
       "ready_note": "Sound and aiming switch on with your first tap or click.",
@@ -3262,9 +3262,16 @@
       "course_error": "That course didn't load.",
       "course_error_hint": "Pick another course, or reload the page.",
       "gfx_label": "Graphics",
-      "gfx_enhanced": "Enhanced",
+      "gfx_realistic": "Realistic",
       "gfx_classic": "Classic",
-      "gfx_hint": "Enhanced adds glow, particles, detailed surfaces and a living sky. Classic is the original look and runs lighter."
+      "gfx_hint": "Realistic has real surfaces, sunlight and weather. Classic is the original look and runs lighter.",
+      "detail_label": "Detail",
+      "detail_auto": "Auto",
+      "detail_low": "Low",
+      "detail_medium": "Medium",
+      "detail_high": "High",
+      "detail_hint": "Auto picks the detail that suits this device and adjusts it between runs.",
+      "look_loading": "Loading the scene: {n}%"
     },
     "wingline": {
       "play": "Play Wingline",

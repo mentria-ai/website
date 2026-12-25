@@ -529,7 +529,7 @@
 
   const WAYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
   function onKey(e) {
-    if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey || blocked() || helpOpen()) return;
+    if (filming || e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey || blocked() || helpOpen()) return;
     if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
     const k = e.key;
     const key = k.toLowerCase();
@@ -571,7 +571,7 @@
     window.mentriaPadCapture = true;
     window.addEventListener('mentria:gamepad:direction', (e) => {
       const way = e.detail && e.detail.direction;
-      if (!way || blocked()) return;
+      if (filming || !way || blocked()) return;
       setMethod('controller');
       if (helpOpen() || S.paused) return;
       if (S.over) { if (!card.hidden || !$('after').hidden) cycle(way === 'left' || way === 'up' ? -1 : 1); return; }
@@ -579,7 +579,7 @@
       else step(way);
     });
     window.addEventListener('mentria:gamepad:button', (e) => {
-      if (!e.detail || !e.detail.pressed || blocked()) return;
+      if (filming || !e.detail || !e.detail.pressed || blocked()) return;
       setMethod('controller');
       const n = e.detail.name;
       const yes = n === 'a' || n === 'b' || n === 'start';

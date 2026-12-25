@@ -123,7 +123,7 @@
 
   let read = null;
 
-  function copyAllowed(from, to, doc) {
+  function copyAllowed(from, to, doc, pictures) {
     for (const node of Array.from(read.childNodes(from))) {
       const type = read.nodeType(node);
       if (type === 3) { to.appendChild(doc.createTextNode(node.data)); continue; }
@@ -131,9 +131,10 @@
       const tag = read.tagName(node);
       const allow = SANITIZE_ALLOWED[tag];
       if (!allow) {
-        if (!DROP_WITH_CONTENT[tag]) copyAllowed(node, to, doc);
+        if (!DROP_WITH_CONTENT[tag]) copyAllowed(node, to, doc, pictures);
         continue;
       }
+      if (tag === 'IMG' && !pictures) continue;
       if (tag === 'INPUT' && !((read.getAttribute(node, 'type') || '').toLowerCase() === 'checkbox' && read.getAttribute(node, 'disabled') !== null)) continue;
       const copy = doc.createElement(tag);
       for (const name of allow) {
@@ -144,7 +145,7 @@
         if (name === 'class' && !CODE_CLASS.test(value)) continue;
         copy.setAttribute(name, value);
       }
-      copyAllowed(node, copy, doc);
+      copyAllowed(node, copy, doc, pictures);
       to.appendChild(copy);
     }
   }
@@ -164,7 +165,7 @@
     });
   }
 
-  function sanitizeHtml(html) {
+  function sanitizeHtml(html, pictures) {
     if (!html) return '';
     if (typeof document === 'undefined') return String(html).replace(/<[^>]*>/g, '');
     if (!read) read = {
@@ -177,7 +178,7 @@
     tpl.innerHTML = String(html);
     const doc = tpl.content.ownerDocument;
     const clean = doc.createElement('div');
-    copyAllowed(tpl.content, clean, doc);
+    copyAllowed(tpl.content, clean, doc, pictures);
     labelTasks(clean);
     return clean.innerHTML;
   }
@@ -188,7 +189,7 @@
     const on = (name) => !!opts && opts[name] === true;
     const mode = { html: on('html'), basicTags: on('basicTags'), lineBreaks: on('lineBreaks') };
     try {
-      return sanitizeHtml(render(src, mode));
+      return sanitizeHtml(render(src, mode), !mode.lineBreaks);
     } catch (_) {
       return '<p>' + escapeHtml(src).replace(/\n/g, '<br>') + '</p>';
     }

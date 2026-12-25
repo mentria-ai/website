@@ -150,7 +150,7 @@ function scheduleRender() {
 function render() {
   const scroll = previewEl.scrollTop;
   const tpl = document.createElement('template');
-  tpl.innerHTML = window.renderMarkdown ? window.renderMarkdown(inputEl.value || '') : '';
+  tpl.innerHTML = window.renderMarkdown ? window.renderMarkdown(inputEl.value || '', { html: true }) : '';
   tpl.content.querySelectorAll('img').forEach((img) => {
     const src = img.getAttribute('src') || '';
     let resolved;

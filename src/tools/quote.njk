@@ -295,7 +295,7 @@ function runApp(MentriaEngine) {
       if (!open) return;
       const display = tidyQuote(stripThink(fullText.replace(/<think>[\s\S]*?<\/think>/g, '')), lang);
       // Markdown-rendered output (escapes html first → safe). Falls back to text.
-      if (window.renderMarkdown) quoteEl.innerHTML = renderMarkdown(display) || '<p>…</p>';
+      if (window.renderMarkdown) quoteEl.innerHTML = renderMarkdown(display, { lineBreaks: true }) || '<p>…</p>';
       else quoteEl.textContent = display || '…';
     }
     const close = () => { open = false; if (frame) { cancelAnimationFrame(frame); frame = 0; } };
@@ -337,7 +337,7 @@ function runApp(MentriaEngine) {
         showReadyMade(1);
         display = quoteEl.textContent;
       }
-      const html = display && window.renderMarkdown ? renderMarkdown(display) : '';
+      const html = display && window.renderMarkdown ? renderMarkdown(display, { lineBreaks: true }) : '';
       if (!display || (window.renderMarkdown && !html)) showNote('errNoQuote');
       else if (window.renderMarkdown) quoteEl.innerHTML = html;
       else quoteEl.textContent = display;

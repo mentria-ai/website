@@ -24,6 +24,7 @@
   let model = M.create();
   let info = null;
   let chosen = '';
+  let works = '';
   let raf = 0;
   let recorder = null;
   let recordedAt = 0;
@@ -53,7 +54,7 @@
   const noteEl = $('mt-note');
   const mode = () => (callEl.checked ? 'call' : 'plain');
   const setText = (el, text) => { if (el.textContent !== text) el.textContent = text; };
-  const note = (key) => { noteEl.hidden = !key; noteEl.textContent = key ? T[key] : ''; };
+  const note = (key, vars) => { noteEl.hidden = !key; noteEl.textContent = key ? say(key, vars) : ''; };
 
   function fresh() {
     model = M.create();
@@ -69,28 +70,35 @@
     note('');
     cancelAnimationFrame(raf);
     const waiting = setTimeout(() => { if (mine === turn) shell.show('asking'); }, ASK_MS);
-    const ask = (deviceId) => audio.mic.open({ processing: callEl.checked, deviceId });
-    try {
+    const asked = chosen;
+    const name = nameOf(asked);
+    let failed = null;
+    for (const id of asked ? new Set([asked, works, '']) : ['']) {
       try {
-        await ask(chosen || undefined);
+        await audio.mic.open({ processing: callEl.checked, deviceId: id || undefined });
+        failed = null;
+        chosen = id;
+        break;
       } catch (e) {
-        if (e.code !== 'none' || !chosen || mine !== turn) throw e;
-        chosen = '';
-        await ask();
+        failed = e;
+        if (mine !== turn || !['busy', 'none'].includes(e.code)) break;
       }
-    } catch (e) {
-      clearTimeout(waiting);
-      if (mine !== turn || e.code === 'closed') return false;
-      shell.awake(false);
-      shell.verdict(null);
-      shell.show(PANELS[e.code] || 'busy');
-      return false;
     }
     clearTimeout(waiting);
     if (mine !== turn) return false;
+    if (failed) {
+      if (failed.code === 'closed') return false;
+      shell.awake(false);
+      shell.verdict(null);
+      shell.show(PANELS[failed.code] || 'busy');
+      devices(asked);
+      return false;
+    }
     const track = audio.mic.stream.getAudioTracks()[0];
     info = { label: track.label, ...audio.mic.settings() };
     muted = track.muted;
+    works = info.deviceId || '';
+    if (chosen !== asked) note('fell_back', { a: name, b: info.label });
     fresh();
     shell.show('live');
     shell.awake(true);
@@ -101,7 +109,9 @@
     return true;
   }
 
-  async function devices() {
+  const nameOf = (id) => (Array.from(deviceEl.options).find((o) => o.value === id) || {}).textContent || '';
+
+  async function devices(want) {
     if (!navigator.mediaDevices.enumerateDevices) return;
     const all = (await navigator.mediaDevices.enumerateDevices().catch(() => [])).filter((d) => d.kind === 'audioinput' && d.deviceId);
     const own = all.filter((d) => d.deviceId !== 'default' && d.deviceId !== 'communications');
@@ -114,7 +124,8 @@
       o.textContent = d.label || say('device_n', { n: i + 1 });
       return o;
     }));
-    if (now) deviceEl.value = now.deviceId;
+    if (want && list.some((d) => d.deviceId === want)) deviceEl.value = want;
+    else if (now) deviceEl.value = now.deviceId;
   }
 
   function controls() {
@@ -367,6 +378,7 @@
     note('');
     callEl.checked = false;
     chosen = '';
+    works = '';
     info = null;
     fresh();
     shell.forget();
@@ -403,7 +415,7 @@
   recordEl.addEventListener('click', record);
   deviceEl.addEventListener('change', () => {
     chosen = deviceEl.value;
-    if (audio.mic.live) open(false);
+    if (audio.mic.live || shell.state === 'busy') open(false);
   });
   callEl.addEventListener('change', () => {
     if (audio.mic.live) open(false);

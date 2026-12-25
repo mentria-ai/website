@@ -44,7 +44,7 @@
   <button type="button" class="dt-btn dt-btn--main" data-start>{{ "tool.mic-test.go_on" | t }}</button>
 </div>
 
-<div class="mt" data-on="live result" hidden>
+<div class="mt" data-on="live result busy" hidden>
   <div class="mt-live" data-on="live" hidden>
     <p class="mt-do" id="mt-do">{{ "tool.mic-test.speak" | t }}</p>
     <p class="mt-do mt-do--stop" id="mt-muted" role="status" hidden>{{ "tool.mic-test.muted" | t }}</p>
@@ -54,11 +54,11 @@
       <div class="mt-zones" aria-hidden="true"><span>{{ "tool.mic-test.zone_low" | t }}</span><span>{{ "tool.mic-test.zone_good" | t }}</span><span>{{ "tool.mic-test.zone_high" | t }}</span></div>
     </div>
   </div>
-  <div class="mt-set" data-on="live result" hidden>
+  <div class="mt-set" data-on="live result busy" hidden>
     <label class="mt-pick" id="mt-pick" hidden><span>{{ "tool.mic-test.pick" | t }}</span><select id="mt-device"></select></label>
     <label class="mt-call"><input type="checkbox" id="mt-call" role="switch"><i aria-hidden="true"></i><span><b>{{ "tool.mic-test.call" | t }}</b><small>{{ "tool.mic-test.call_hint" | t }}</small></span></label>
   </div>
-  <div class="mt-acts">
+  <div class="mt-acts" data-on="live result" hidden>
     <button type="button" class="dt-btn dt-btn--main" id="mt-record"></button>
     <button type="button" class="dt-btn dt-btn--quiet" id="mt-stop" data-on="live" hidden>{{ "tool.mic-test.stop" | t }}</button>
     <button type="button" class="dt-btn dt-btn--quiet" id="mt-listen" data-on="result" hidden>{{ "tool.mic-test.listen" | t }}</button>
@@ -72,6 +72,8 @@
 
 <style>
 .mt, .mt-live { display: grid; gap: var(--space-3); }
+.dt[data-state="busy"] .mt { margin-top: var(--space-3); }
+.dt[data-state="busy"] .mt-takes { display: none; }
 .mt-do { margin: 0; text-align: center; font-size: 1rem; line-height: 1.4; color: var(--term-fg-strong); text-wrap: balance; }
 .mt-do--stop { color: var(--syn-amber); }
 .mt-wave { display: block; width: 100%; height: 132px; border: 1px solid var(--term-border); border-radius: var(--radius-lg); background: rgba(255, 255, 255, 0.015); }

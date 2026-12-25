@@ -3215,6 +3215,7 @@
         "stop_play": "Parar",
         "play_failed": "Este navegador no ha podido reproducir la grabación.",
         "record_failed": "Este navegador no ha podido grabar.",
+        "fell_back": "{a} no se ha abierto. Este es {b}.",
         "level_now": "Nivel {db}",
         "device_n": "Micrófono {n}",
         "r_voice": "Tu voz",

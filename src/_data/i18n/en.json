@@ -3215,6 +3215,7 @@
         "stop_play": "Stop",
         "play_failed": "This browser couldn't play the recording.",
         "record_failed": "This browser couldn't record.",
+        "fell_back": "{a} didn't open. This is {b}.",
         "level_now": "Level {db}",
         "device_n": "Microphone {n}",
         "r_voice": "Your voice",

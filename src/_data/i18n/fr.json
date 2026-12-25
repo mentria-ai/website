@@ -3215,6 +3215,7 @@
         "stop_play": "Arrêter",
         "play_failed": "Ce navigateur n’a pas pu lire l’enregistrement.",
         "record_failed": "Ce navigateur n’a pas pu enregistrer.",
+        "fell_back": "{a} ne s’est pas ouvert. Voici {b}.",
         "level_now": "Niveau {db}",
         "device_n": "Micro {n}",
         "r_voice": "Votre voix",

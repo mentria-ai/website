@@ -485,17 +485,32 @@
     else if (!b.classList.contains('tb-hit')) S.hooks.set(b.dataset);
   }
 
+  const finger = { on: null, down: false, at: -Infinity };
+  const alone = (e) => e.detail === 0 || (!finger.down && e.timeStamp - finger.at > 700);
+
+  function wirePress() {
+    document.addEventListener('pointerdown', (e) => {
+      setMethod('pointer');
+      Object.assign(finger, { on: e.target.closest('button'), down: true, at: e.timeStamp });
+    }, true);
+    for (const name of ['pointerup', 'pointercancel']) document.addEventListener(name, (e) => Object.assign(finger, { down: false, at: e.timeStamp }), true);
+    app.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b || b === finger.on || alone(e)) return;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+  }
+
   function wire(hooks) {
     S.hooks = hooks;
     board.tabIndex = -1;
+    wirePress();
     app.addEventListener('click', onClick);
-    let touched = 0;
-    board.addEventListener('pointerup', () => { touched = performance.now(); });
     $('hits').addEventListener('click', (e) => {
       const b = e.target.closest('.tb-hit');
-      if (b && (e.detail === 0 || performance.now() - touched > 700)) hooks.hit(b.dataset.key);
+      if (b && alone(e)) hooks.hit(b.dataset.key);
     });
-    document.addEventListener('pointerdown', () => setMethod('pointer'), true);
     document.addEventListener('keydown', onKey);
     document.addEventListener('mentria:overlay', (e) => { covered = !!(e.detail && e.detail.open); });
     all('.tb-top, .tb-under, .tb-side').forEach((zone) => {

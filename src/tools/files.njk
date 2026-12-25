@@ -744,11 +744,11 @@ localeReload: true
         if (!isModelCache(nm)) continue;
         const c = await caches.open(nm);
         const reqs = await c.keys();
-        if (reqs.length > 400) continue;
+        if (reqs.length > 4000) continue;
         for (const req of reqs) {
           const res = await c.match(req);
           if (!res) continue;
-          const cl = parseInt(res.headers.get('content-length') || '', 10);
+          const cl = parseInt(res.headers.get('content-length') || res.headers.get('x-mentria-bytes') || '', 10);
           total += Number.isFinite(cl) && cl > 0 ? cl : (await res.blob()).size;
         }
       }
@@ -806,7 +806,7 @@ localeReload: true
       try {
         const res = await c.match(reqs[i]);
         if (res) {
-          const cl = parseInt(res.headers.get('content-length') || '', 10);
+          const cl = parseInt(res.headers.get('content-length') || res.headers.get('x-mentria-bytes') || '', 10);
           size = Number.isFinite(cl) && cl > 0 ? cl : (await res.blob()).size;
         }
       } catch (_) {}

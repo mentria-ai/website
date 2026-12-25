@@ -2535,7 +2535,9 @@
       "state_zoomed": "Zoomed in — sizes are off",
       "zoom_pinch": "You're zoomed in, so sizes are off. Pinch out to 100%.",
       "zoom_menu": "Page zoom is on, so sizes are off. Set it back to 100% in your browser's menu.",
-      "zoom_first": "Zoom out first, then calibrate."
+      "zoom_first": "Zoom out first, then calibrate.",
+      "card_wide": "If your card is wider than this screen, use one of these instead.",
+      "card_sideways": "Turn your phone upright so a card fits, or use one of these instead."
     },
     "pivotfall": {
       "h1": "Pivotfall: the falling-block puzzle where the well turns",

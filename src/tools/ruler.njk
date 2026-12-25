@@ -135,6 +135,11 @@ relatedInFrame: true
 
     <div class="rl-ov__pane" id="rl-pane-card">
       <p class="rl-ov__note">{{ "tool.ruler.card_intro" | t }}</p>
+      <div class="rl-ov__wide" id="rl-wide" role="status" hidden>
+        <p class="rl-ov__wide-text" id="rl-wide-text"></p>
+        <button class="m-btn m-btn--ghost m-btn--pill" type="button" data-way="known">{{ "tool.ruler.mode_known" | t }}</button>
+        <button class="m-btn m-btn--ghost m-btn--pill" type="button" data-way="diagonal">{{ "tool.ruler.mode_diagonal" | t }}</button>
+      </div>
       <div class="rl-ov__card-wrap">
         <div class="rl-ov__card" id="rl-card">
           <span class="rl-ov__card-chip" aria-hidden="true"></span>
@@ -611,6 +616,25 @@ relatedInFrame: true
   max-width: 62ch;
 }
 
+.rl-ov__wide {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--amber-30);
+  border-radius: var(--radius-md);
+  background: var(--amber-8);
+}
+.rl-ov__wide[hidden],
+.rl-ov__wide [hidden] { display: none; }
+.rl-ov__wide-text {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--syn-amber);
+}
+
 .rl-ov__card-wrap {
   overflow: auto;
   margin-left: calc(-1 * (env(safe-area-inset-left, 0px) + var(--space-4)));
@@ -795,6 +819,8 @@ html.rl-ov-on .app-bar { display: none !important; }
     cleared:       {{ ("tool.ruler.cleared"            | t) | dump | safe }},
     applied:       {{ ("tool.ruler.applied"            | t) | dump | safe }},
     errRange:      {{ ("tool.ruler.err_range"          | t) | dump | safe }},
+    cardWide:      {{ ("tool.ruler.card_wide"          | t) | dump | safe }},
+    cardSideways:  {{ ("tool.ruler.card_sideways"      | t) | dump | safe }},
     cardSize:      {{ ("tool.ruler.card_size"          | t) | dump | safe }},
     cardWider:     {{ ("tool.ruler.card_wider"         | t) | dump | safe }},
     cardNarrower:  {{ ("tool.ruler.card_narrower"      | t) | dump | safe }},
@@ -814,6 +840,7 @@ html.rl-ov-on .app-bar { display: none !important; }
   var MAX_PPM = 40;
   var CARD_MIN_PX = 200;
   var CARD_CAP_PX = 1400;
+  var CARD_GAP_PX = 12;
   var PLATE_W = 116;
   var CM_NUM_X = 30;
   var IN_TICK_X = 62;
@@ -866,6 +893,8 @@ html.rl-ov-on .app-bar { display: none !important; }
   var cardEl = $('rl-card');
   var cardGrip = $('rl-card-grip');
   var cardSizeEl = $('rl-card-size');
+  var wideEl = $('rl-wide');
+  var wideText = $('rl-wide-text');
   var gapEl = $('rl-gap');
   var knownInput = $('rl-known');
   var errEl = $('rl-err');
@@ -1098,6 +1127,7 @@ html.rl-ov-on .app-bar { display: none !important; }
   }
 
   var DIAGONALS = [11.6, 13.3, 14, 15.6, 16, 21.5, 24, 27, 32];
+  var PHONE_DIAGONALS = [4, 4.7, 5, 5.4, 5.8, 6.1, 6.5, 6.7];
 
   function isAppleMobile() {
     var ua = navigator.userAgent || '';
@@ -1414,13 +1444,14 @@ html.rl-ov-on .app-bar { display: none !important; }
 
   function buildDiagChips() {
     if (diagChips.firstChild) return;
-    for (var i = 0; i < DIAGONALS.length; i++) {
+    var sizes = isPhone() ? PHONE_DIAGONALS : DIAGONALS;
+    for (var i = 0; i < sizes.length; i++) {
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'rl-ov__chip-btn';
-      b.setAttribute('data-diag', String(DIAGONALS[i]));
+      b.setAttribute('data-diag', String(sizes[i]));
       b.setAttribute('aria-pressed', 'false');
-      b.textContent = numFlex(DIAGONALS[i]);
+      b.textContent = numFlex(sizes[i]);
       diagChips.appendChild(b);
     }
     diagChips.addEventListener('click', function (e) {
@@ -1452,10 +1483,18 @@ html.rl-ov-on .app-bar { display: none !important; }
   }
 
   function cardMaxLong() {
-    var w = Math.max(CARD_MIN_PX, (ov.clientWidth || 360) - 24);
-    var h = (ov.clientHeight || 640) - 110;
-    var byWidth = w * (CARD_LONG_MM / CARD_SHORT_MM);
-    return Math.max(CARD_MIN_PX + 40, Math.min(CARD_CAP_PX, Math.min(byWidth, h)));
+    var w = Math.max(CARD_MIN_PX, (ov.clientWidth || 360) - CARD_GAP_PX);
+    return Math.max(CARD_MIN_PX + 40, Math.min(CARD_CAP_PX, Math.floor(w * (CARD_LONG_MM / CARD_SHORT_MM))));
+  }
+
+  function renderWide() {
+    var sideways = isPhone() && ov.clientWidth > ov.clientHeight;
+    var full = cardLong >= cardMaxLong() && cardMaxLong() < CARD_CAP_PX;
+    wideEl.hidden = !sideways && !full;
+    if (wideEl.hidden) return;
+    var text = sideways ? COPY.cardSideways : COPY.cardWide;
+    if (wideText.textContent !== text) wideText.textContent = text;
+    wideEl.querySelector('[data-way="diagonal"]').hidden = modeDiagBtn.hidden;
   }
 
   function setCardLong(px) {
@@ -1469,6 +1508,7 @@ html.rl-ov-on .app-bar { display: none !important; }
     cardEl.style.height = Math.round(cardLong) + 'px';
     cardGrip.setAttribute('aria-valuenow', String(Math.round(cardLong)));
     cardGrip.setAttribute('aria-valuemax', String(Math.round(cardMaxLong())));
+    renderWide();
     var previewPpm = cardLong / CARD_LONG_MM;
     cardSizeEl.textContent = COPY.cardSize
       .replace('{w}', String(shortPx))
@@ -1709,6 +1749,14 @@ html.rl-ov-on .app-bar { display: none !important; }
   var modesCtl = window.MentriaUI && window.MentriaUI.segmented
     ? window.MentriaUI.segmented(modesSeg, setCalMode)
     : null;
+
+  wideEl.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('[data-way]') : null;
+    if (!btn) return;
+    var way = btn.getAttribute('data-way');
+    setCalMode(way);
+    if (modesCtl) modesCtl.set(way);
+  });
 
   function openCal(open) {
     calPanel.hidden = !open;

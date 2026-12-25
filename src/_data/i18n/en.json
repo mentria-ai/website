@@ -3088,6 +3088,7 @@
         "do_right": "Roll the right stick once round its edge.",
         "do_axes": "Move every stick all the way round.",
         "do_let_go": "Let go of the sticks and put the controller down.",
+        "do_settle": "Not settling? Put the controller down and press “Measure at rest”.",
         "do_hold": "Hands off. Reading the sticks…",
         "do_done": "Everything is tested. Press or move anything to see it again.",
         "do_lost": "The controller is disconnected. Its results stay here. Connect it again and press a button to go on.",

@@ -8,12 +8,14 @@
   const SETTLE_MS = 800;
   const POLL_MS = 300;
   const RULES_MS = 120;
+  const LONG_MS = 4000;
   const SHOWN = 0.7;
   const pads = [];
   let current = null;
   let raf = 0;
   let lastRules = 0;
   let step = '';
+  let waiting = 0;
 
   const shell = window.DeviceTest.create({
     id: 'controller-test',
@@ -300,13 +302,16 @@
       if (v.tone !== 'open' && window.MentriaUI && window.MentriaUI.success) window.MentriaUI.success('controller-test');
     }
     shell.rows(rows(p));
-    const [key, vars] = guide(p);
+    let [key, vars] = guide(p);
+    if (key === 'do_let_go' && waiting && now - waiting > LONG_MS) key = 'do_settle';
     const text = say(key, vars);
     setText(doEl, text);
     if (key !== step) {
       if (step) lastEl.textContent = text;
       step = key;
     }
+    if (key !== 'do_let_go' && key !== 'do_settle') waiting = 0;
+    else if (!waiting) waiting = now;
     measureEl.disabled = !!p.s.run;
     setText(measureEl, p.s.rest ? T.measure_again : T.measure);
   }

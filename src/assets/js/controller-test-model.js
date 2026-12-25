@@ -37,6 +37,7 @@
       need: standard ? Math.min(16, count) : count,
       down: new Array(count).fill(false),
       seen: new Array(count).fill(false),
+      free: new Array(count).fill(false),
       value: new Array(count).fill(0),
       max: new Array(count).fill(0),
       analog: new Array(count).fill(false),
@@ -196,7 +197,7 @@
       s.still.since = now;
       return false;
     }
-    if (s.run || now - s.still.since < STILL_MS) return false;
+    if (s.run || now - s.still.since < STILL_MS || s.down.some((on, i) => on && s.free[i])) return false;
     if (s.rest && !s.rest.moved) {
       if (!strayed(s, axes, SHIFT)) return false;
       s.rest = null;
@@ -213,11 +214,13 @@
       if (c.down) s.seen[c.i] = true;
     }
     for (let i = 0; i < s.count; i++) {
+      if (!s.down[i]) s.free[i] = true;
       const v = valueOf(pad.buttons && pad.buttons[i]);
       s.value[i] = v;
       if (v > s.max[i]) s.max[i] = v;
       if (v > 0 && v < 1) s.analog[i] = true;
     }
+    if (s.rest) s.rest.held = s.rest.held.filter((i) => s.down[i]);
     const all = axesOf(pad);
     s.axes.forEach((a, i) => {
       a.v = num(all[i]);

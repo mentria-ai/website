@@ -3088,6 +3088,7 @@
         "do_right": "Gira el stick derecho una vuelta por el borde.",
         "do_axes": "Mueve cada stick en círculo hasta el tope.",
         "do_let_go": "Suelta los sticks y deja el mando quieto.",
+        "do_settle": "¿No se queda quieto? Deja el mando en la mesa y pulsa «Medir en reposo».",
         "do_hold": "Sin tocar. Leyendo los sticks…",
         "do_done": "Todo está probado. Pulsa o mueve algo para verlo otra vez.",
         "do_lost": "El mando está desconectado. Sus resultados siguen aquí. Conéctalo de nuevo y pulsa un botón para seguir.",

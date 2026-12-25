@@ -3088,6 +3088,7 @@
         "do_right": "Faites faire un tour au stick droit le long du bord.",
         "do_axes": "Faites tourner chaque stick à fond.",
         "do_let_go": "Lâchez les sticks et posez la manette.",
+        "do_settle": "Rien ne se stabilise ? Posez la manette et touchez « Mesurer au repos ».",
         "do_hold": "Ne touchez à rien. Lecture des sticks…",
         "do_done": "Tout est testé. Appuyez ou bougez pour revoir une partie.",
         "do_lost": "La manette est déconnectée. Ses résultats restent ici. Reconnectez-la et appuyez sur un bouton pour continuer.",

@@ -163,6 +163,7 @@
 
   function commit() {
     S.turn++;
+    if (solver.job) dropSolver();
     S.nudge = 0;
     S.plan = null;
     S.begun = true;
@@ -279,6 +280,7 @@
     if (table.dealing) table.finish();
     S.next = null;
     S.turn++;
+    if (solver.job) dropSolver();
     S.nudge = 0;
     unpick();
     Model.undo(S.play);
@@ -292,26 +294,32 @@
     aimAgain();
   }
 
-  const solver = { worker: null, jobs: new Map(), id: 0 };
+  const solver = { worker: null, job: null, id: 0 };
+  function endSearch(answer = { steps: null }) {
+    const { job } = solver;
+    solver.job = null;
+    if (!job) return;
+    clearTimeout(job.late);
+    job.done(answer);
+  }
   function dropSolver() {
     if (solver.worker) solver.worker.terminate();
     solver.worker = null;
-    solver.jobs.forEach((done) => done({ steps: null }));
-    solver.jobs.clear();
+    endSearch();
   }
   function ask(ms) {
+    if (solver.job) dropSolver();
     return new Promise((done) => {
       if (!solver.worker) {
         try { solver.worker = new Worker(`/assets/js/solitaire-solver.js${version}`); } catch (e) { done({ steps: null }); return; }
-        solver.worker.onmessage = (e) => { const go = solver.jobs.get(e.data.id); solver.jobs.delete(e.data.id); if (go) go(e.data); };
+        solver.worker.onmessage = (e) => { if (solver.job && e.data.id === solver.job.id) endSearch(e.data); };
         solver.worker.onerror = dropSolver;
       }
-      const id = ++solver.id;
-      const late = setTimeout(dropSolver, ms * 4 + 4000);
-      solver.jobs.set(id, (r) => { clearTimeout(late); done(r); });
-      solver.worker.postMessage({ id, kind: KIND, ms, save: Model.encode(S.play, 0) });
+      solver.job = { id: ++solver.id, turn: S.turn, done, late: setTimeout(dropSolver, ms * 3 + 4000) };
+      solver.worker.postMessage({ id: solver.id, kind: KIND, ms, save: Model.encode(S.play, 0) });
     });
   }
+  const searching = () => !!solver.job && solver.job.turn === S.turn;
 
   function point(h, verdict = '') {
     const { g } = S.play;
@@ -335,7 +343,7 @@
   }
 
   async function hint() {
-    if (S.over) return;
+    if (S.over || searching()) return;
     wake();
     unpick();
     if (table.dealing) table.finish();
@@ -356,7 +364,7 @@
     }
     if (step) { point(step); return; }
     const undoable = S.play.turns.length ? T.hint_undo : '';
-    if (KIND === 'klondike' && S.searched.whole) { tell([T.hint_lost, undoable].filter(Boolean).join(' ')); return; }
+    if (KIND === 'klondike' && S.searched && S.searched.whole) { tell([T.hint_lost, undoable].filter(Boolean).join(' ')); return; }
     const list = Model.hints(S.play.g, Model.seen(S.play));
     if (!list.length) { tell(T.hint_none); return; }
     point(list[S.nudge++ % list.length], KIND === 'spider' ? '' : [T.hint_unsure, undoable].filter(Boolean).join(' '));
@@ -442,6 +450,7 @@
     const inside = [table.host, card, $('btn-finish')].some((el) => el.contains(document.activeElement));
     card.hidden = true;
     table.stop();
+    if (solver.job) dropSolver();
     Object.assign(S, { play: kept ? kept.play : Model.begin({ kind: KIND, option, deal }), spent: kept ? kept.ms : 0, ticking: false, over: false, plan: null, next: null, left: [], route: null, searched: null, nudge: 0, cursor: null, picked: null, result: null });
     S.begun = !!kept && (S.spent > 0 || S.play.turns.length > 0);
     S.awake = !kept;

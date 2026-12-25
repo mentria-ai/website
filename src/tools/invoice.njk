@@ -353,6 +353,7 @@ clearView: true
 .iv__label { display: block; margin-top: 0.3rem; font-size: 0.74rem; color: var(--term-muted); }
 .iv__input { width: 100%; min-width: 0; min-height: 2.35rem; padding: 0.45rem 0.6rem; font-size: 0.82rem; }
 .iv__input::placeholder, .iv__notes-input::placeholder, .iv__table ::placeholder { color: var(--term-subtle); opacity: 0.85; }
+select.iv__input { appearance: none; padding-right: 2rem; text-overflow: ellipsis; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238896a8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.55rem center; background-size: 1rem; }
 .iv__input--heavy { font-weight: 700; font-size: 0.95rem; }
 .iv__pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.4rem 0.6rem; }
 .iv__pair .iv__label { margin-bottom: 0.4rem; }
@@ -433,7 +434,7 @@ clearView: true
 .iv__pay-row .iv__x { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
 .iv__notes-input { width: 100%; min-height: 4.6rem; padding: 0.55rem 0.7rem; font-size: 0.82rem; line-height: 1.5; resize: vertical; field-sizing: content; }
 
-.iv__side { min-width: 0; }
+.iv__side { min-width: 0; scrollbar-width: thin; }
 .iv__side-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin-bottom: 0.7rem; }
 .iv__side-bar .iv__label { margin: 0; }
 .iv__paper { display: flex; flex-direction: column; align-items: center; gap: 1rem; }

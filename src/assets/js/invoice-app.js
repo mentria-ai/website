@@ -1063,11 +1063,19 @@
     clearTimeout(drawing);
     drawing = setTimeout(draw, 120);
   }
+  const side = paperBox.parentElement;
   const fit = () => {
-    const w = paperBox.clientWidth;
-    if (w) root.style.setProperty('--ivk', String(Math.min(1, w / M.PAPERS[paper].width)));
+    const w = paperBox.clientWidth, size = M.PAPERS[paper];
+    if (!w) return;
+    let k = Math.min(1, w / size.width);
+    const whole = (parseFloat(getComputedStyle(side).maxHeight) - (paperBox.getBoundingClientRect().top - side.getBoundingClientRect().top + side.scrollTop) - 2) / size.height;
+    if (whole >= 0.48) k = Math.min(k, whole);
+    root.style.setProperty('--ivk', k.toFixed(4));
   };
-  new ResizeObserver(fit).observe(paperBox);
+  let fitting = 0;
+  const fitSoon = () => { if (!fitting) fitting = requestAnimationFrame(() => { fitting = 0; fit(); }); };
+  new ResizeObserver(fitSoon).observe(paperBox);
+  window.addEventListener('resize', fitSoon);
   $('iv-paper-size').addEventListener('click', fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawSoon);
 

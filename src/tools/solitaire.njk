@@ -1,0 +1,18 @@
+---
+layout: base.njk
+pagination:
+  data: locales
+  size: 1
+  alias: locale
+permalink: "{{ locale.pathPrefix }}/tools/solitaire/index.html"
+eleventyComputed:
+  lang: "{{ locale.code }}"
+  title: "{{ 'tools.solitaire.title' | t }}"
+  description: "{{ 'tools.solitaire.lede' | t }}"
+  seoDescription: "{{ 'tools.solitaire.seo_description' | t }}"
+  seoTitle: "{{ 'tools.solitaire.seo_title' | t }}"
+localeReload: true
+clearView: true
+cardGame: klondike
+---
+{% include "solitaire.njk" %}

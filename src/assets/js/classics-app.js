@@ -540,13 +540,25 @@
     const from = S.selected;
     let list = routes().filter((m) => startOf(m) === from && m.path.indexOf(to, k) >= 0);
     if (!list.length) return false;
-    const ends = list.filter((m) => lastOf(m) === to).sort((a, b) => b.caps.length - a.caps.length);
+    const next = list.filter((m) => m.path[k] === to);
+    if (next.length) list = next;
+    const until = (m) => m.path.indexOf(to, k) + 1;
+    const taken = (m) => m.caps.slice(k, until(m)).sort((a, b) => a - b).join();
+    const same = (n) => list.every((m) => m.path[n] !== undefined && m.path[n] === list[0].path[n]);
+    if (list.some((m) => taken(m) !== taken(list[0]))) {
+      let n = k;
+      while (same(n)) n++;
+      if (n > k) partial(list[0], n, drop);
+      note(T.note_two_ways, 3200);
+      return n > k;
+    }
+    list.sort((a, b) => until(a) - until(b));
+    const ends = list.filter((m) => lastOf(m) === to);
     if (ends.length) return commit(ends[0], { from: drop });
-    list.sort((a, b) => a.path.indexOf(to, k) - b.path.indexOf(to, k));
-    const way = list[0].path.slice(0, list[0].path.indexOf(to, k) + 1);
+    const way = list[0].path.slice(0, until(list[0]));
     list = list.filter((m) => way.every((p, q) => m.path[q] === p));
     let n = way.length;
-    while (list.every((m) => m.path[n] !== undefined && m.path[n] === list[0].path[n])) n++;
+    while (same(n)) n++;
     if (list.length === 1) return commit(list[0], { from: drop });
     partial(list[0], n, drop);
     return true;

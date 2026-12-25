@@ -2141,6 +2141,7 @@
       "note_must": "La prise est obligatoire. Les pièces marquées peuvent prendre.",
       "note_must_most": "Il faut prendre le maximum. Les pièces marquées le peuvent.",
       "note_blocked": "Cette pièce ne peut pas bouger.",
+      "note_two_ways": "Plusieurs chemins y mènent. Touchez la case suivante du saut.",
       "note_chain": "La prise n'est pas finie. Continuez avec la même pièce.",
       "hint_say": "Indice : {move}",
       "hint_column": "Indice : colonne {n}",

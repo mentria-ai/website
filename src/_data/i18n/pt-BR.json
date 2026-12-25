@@ -2141,6 +2141,7 @@
       "note_must": "Se dá para capturar, é obrigatório. As peças marcadas podem.",
       "note_must_most": "É preciso capturar o máximo. As peças marcadas podem.",
       "note_blocked": "Essa peça não pode se mover.",
+      "note_two_ways": "Há mais de um caminho até ali. Toque na próxima casa do salto.",
       "note_chain": "A captura não terminou. Continue com a mesma peça.",
       "hint_say": "Dica: {move}",
       "hint_column": "Dica: coluna {n}",

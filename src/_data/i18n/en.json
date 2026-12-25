@@ -2141,6 +2141,7 @@
       "note_must": "You must jump when you can. The marked pieces can.",
       "note_must_most": "You must take the most you can. The marked pieces can.",
       "note_blocked": "That piece can't move.",
+      "note_two_ways": "More than one way leads there. Tap the next square of the jump.",
       "note_chain": "The jump isn't finished. Keep going with the same piece.",
       "hint_say": "Hint: {move}",
       "hint_column": "Hint: column {n}",

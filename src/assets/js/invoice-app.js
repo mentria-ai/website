@@ -16,7 +16,9 @@
   const words = { account: COPY.pay_account, holder: COPY.pay_holder, bank: COPY.pay_bank };
   const fill = (text, vars) => String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
   const toast = (text) => { if (window.MentriaUI && MentriaUI.toast) MentriaUI.toast(text); };
-  const undo = (text, back) => { if (window.MentriaUI && MentriaUI.undoToast) MentriaUI.undoToast(text, back); };
+  let formUndo = null;
+  const undo = (text, back) => (window.MentriaUI && MentriaUI.undoToast ? MentriaUI.undoToast(text, back) : null);
+  const undoInForm = (text, back) => { formUndo = undo(text, back); };
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -319,6 +321,8 @@
   };
 
   const apply = (p) => {
+    if (formUndo) formUndo.dismiss();
+    formUndo = null;
     [...M.FROM, ...M.BILL].forEach((id) => { $(id).value = (id in p.from ? p.from : p.billTo)[id]; });
     ['docTitleInp', 'taxNameInp', 'invnoInp', 'invoiceDate', 'dueDate'].forEach((id) => { $(id).value = p.meta[{ docTitleInp: 'docTitle', taxNameInp: 'taxName' }[id] || id]; });
     setCurrency(p.meta.currencyInp);
@@ -524,7 +528,7 @@
     const put = (v) => { M.BILL.forEach((id) => { $(id).value = v[id] || ''; }); touch(); };
     put(c);
     $('iv-clients').open = false;
-    if (Object.values(was).some((v) => v.trim()) && M.BILL.some((id) => was[id] !== (c[id] || ''))) undo(COPY.client_used, () => put(was));
+    if (Object.values(was).some((v) => v.trim()) && M.BILL.some((id) => was[id] !== (c[id] || ''))) undoInForm(COPY.client_used, () => put(was));
   });
   $('iv-items-save').addEventListener('click', () => {
     const lines = rows().map(readRow).filter((l) => l.Description.trim());
@@ -644,7 +648,7 @@
     touch();
     const next = rowsBody.children[at] || rowsBody.lastElementChild;
     (next ? next.querySelector('.remove-row') : table.parentElement.querySelector('.add-row')).focus();
-    undo(COPY.row_removed, () => {
+    undoInForm(COPY.row_removed, () => {
       const back = addRow(line, at);
       touch();
       part(back, 'desc').focus();
@@ -721,7 +725,7 @@
     touch();
     const near = payBox.children[at] || payBox.lastElementChild;
     (near ? near.querySelector('.iv__x') : $('iv-pay-add').lastElementChild).focus();
-    if (entry.value.trim()) undo(COPY.row_removed, () => { payBox.insertBefore(makePay(entry), payBox.children[at] || null); touch(); });
+    if (entry.value.trim()) undoInForm(COPY.row_removed, () => { payBox.insertBefore(makePay(entry), payBox.children[at] || null); touch(); });
   });
 
   let logo = '';

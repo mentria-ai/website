@@ -310,8 +310,10 @@ function freeDocs() {
     letGo(doc);
   }
 }
+const stillReading = new WeakSet();
 async function letGo(doc) {
-  try { await Promise.allSettled([doc.getPage(1), doc.getMetadata(), doc.getOptionalContentConfig({ intent: 'display' })]); } catch (_) {}
+  const pages = stillReading.has(doc) ? doc.numPages : 1;
+  try { await Promise.allSettled([doc.getMetadata(), doc.getOptionalContentConfig({ intent: 'display' }), ...Array.from({ length: pages }, (_, i) => doc.getPage(i + 1))]); } catch (_) {}
   doc.loadingTask.destroy().catch(() => {});
 }
 
@@ -548,8 +550,11 @@ function mountViewer(page) {
     $('pdf-redo').disabled = !d.hasSomethingToRedo;
     $('pdf-del').disabled = !d.hasSelectedEditor;
   });
-  viewer.setDocument(st.doc);
-  link.setDocument(st.doc, null);
+  const { doc } = st;
+  stillReading.add(doc);
+  bus.on('pagesloaded', () => stillReading.delete(doc));
+  viewer.setDocument(doc);
+  link.setDocument(doc, null);
   updateMeta();
 }
 

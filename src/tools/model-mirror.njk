@@ -164,6 +164,7 @@ eleventyComputed:
 
   async function build() {
     const P2P = await import('/assets/js/mentria-p2p-models.js');
+    await P2P.clearLeftovers();
     const man = await (await fetch('/assets/models-manifest.json')).json();
     listEl.textContent = '';
     listEl.setAttribute('aria-busy', 'false');

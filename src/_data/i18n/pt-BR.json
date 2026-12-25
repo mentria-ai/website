@@ -2889,7 +2889,7 @@
       "peer_boost_ip": "Enquanto estiver ligado, os pares podem ver seu endereço IP.",
       "on_device": "neste dispositivo",
       "seed_title": "compartilhar {name} com outros visitantes",
-      "unsaved": "Compartilhado só a partir desta aba: o navegador não conseguiu salvar o arquivo, então ele some quando você fechá-la.",
+      "unsaved": "O navegador não conseguiu salvar o arquivo para as ferramentas de IA, então só esta aba pode compartilhá-lo. Uma cópia temporária fica neste aparelho até você abrir o Espelho de modelos de novo ou excluir os modelos.",
       "mismatch": "O arquivo não bateu com a soma de verificação e foi descartado. Tente de novo."
     },
     "console": {

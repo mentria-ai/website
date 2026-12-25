@@ -2889,7 +2889,7 @@
       "peer_boost_ip": "While this is on, peers can see your IP address.",
       "on_device": "on this device",
       "seed_title": "share {name} with other visitors",
-      "unsaved": "Shared from this tab only: this browser couldn’t save the file, so it goes away when you close the tab.",
+      "unsaved": "This browser couldn’t save the file for the AI tools, so only this tab can share it. A temporary copy stays on this device until you open Model Mirror again or delete the models.",
       "mismatch": "The file didn’t match its checksum, so it was thrown away. Try again."
     },
     "console": {

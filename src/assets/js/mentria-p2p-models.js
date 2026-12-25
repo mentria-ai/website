@@ -1,5 +1,5 @@
 import { holdAwake } from './mentria-wake.js';
-import { savePieces } from './mentria-model-cache.js';
+import { savePieces, clearMirrorStore } from './mentria-model-cache.js';
 
 const CACHE = 'mentria-models';
 const TRACKER = 'wss://relay.mentria.ai/tracker';
@@ -17,6 +17,22 @@ export const PREFETCH_MS = 480000;
 let client = null;
 let manifestPromise = null;
 const active = new Map();
+const BUSY_LOCK = 'mentria-mirror-busy';
+
+function markBusy() {
+  let free = () => {};
+  if (!navigator.locks) return Promise.resolve(free);
+  const until = new Promise((resolve) => { free = resolve; });
+  return new Promise((resolve) => {
+    navigator.locks.request(BUSY_LOCK, { mode: 'shared' }, () => { resolve(free); return until; }).catch(() => resolve(() => {}));
+  });
+}
+
+export async function clearLeftovers() {
+  if (!navigator.locks) return;
+  try { await navigator.locks.request(BUSY_LOCK, { ifAvailable: true }, (lock) => (lock ? clearMirrorStore() : null)); } catch (_) {}
+}
+
 let fetching = null;
 let halted = false;
 
@@ -24,7 +40,7 @@ export function stopPrefetch() {
   halted = true;
   const torrent = fetching;
   fetching = null;
-  if (torrent) { try { torrent.destroy(); } catch (_) {} }
+  if (torrent) { try { torrent.destroy({ destroyStore: true }); } catch (_) {} }
   return Promise.allSettled(Array.from(active.values()));
 }
 
@@ -150,46 +166,51 @@ export function ensureShardViaP2P(url, onStatus) {
     if (!peersEnabled()) return { skipped: 'private-mode' };
     if (!canTorrent(entry.bytes)) return { skipped: 'gated' };
     if (await shardCached(url)) return { skipped: 'cached' };
-    const torrent = await addTorrent(entry.torrent, peersEnabled());
-    if (halted) { try { torrent.destroy(); } catch (_) {} return { skipped: 'stopped' }; }
-    fetching = torrent;
-    let lastBytes = 0;
-    let lastMove = Date.now();
-    const finished = new Promise((resolve, reject) => {
-      if (torrent.done) resolve();
-      torrent.on('done', resolve);
-      torrent.on('error', reject);
-      torrent.on('close', () => reject(new Error('closed')));
-      const iv = setInterval(() => {
-        if (torrent.downloaded > lastBytes) { lastBytes = torrent.downloaded; lastMove = Date.now(); }
-        else if (Date.now() - lastMove > STALL_MS) { clearInterval(iv); reject(new Error('stalled')); return; }
-        if (onStatus) onStatus({ progress: torrent.progress, peers: torrent.numPeers, downSpeed: torrent.downloadSpeed, upBytes: torrent.uploaded, done: torrent.done });
-        if (torrent.done) clearInterval(iv);
-      }, 1000);
-    });
-    try { await finished; }
-    catch (err) {
-      try { torrent.destroy(); } catch (_) {}
-      return { skipped: 'stalled' };
-    } finally {
-      if (fetching === torrent) fetching = null;
-    }
-    const bytes = torrent.files[0].length;
-    try {
-      await saveDownload(torrent, entry, url, () => halted);
-    } catch (err) {
-      await drop(torrent, true);
-      throw err;
-    }
-    if (onStatus) onStatus({ progress: 1, peers: torrent.numPeers, upBytes: torrent.uploaded, done: true });
-    await drop(torrent, true);
-    if (halted) return { p2p: true, bytes, seeding: false };
-    const seeding = await shareSaved(await getClient(), entry, url).then(() => true, () => false);
-    return { p2p: true, bytes, seeding };
+    const free = await markBusy();
+    try { return await fetchShard(url, entry, onStatus); } finally { free(); }
   })();
   active.set(url, run);
   run.catch(() => {}).finally(() => { if (active.get(url) === run) active.delete(url); });
   return run;
+}
+
+async function fetchShard(url, entry, onStatus) {
+  const torrent = await addTorrent(entry.torrent, peersEnabled());
+  if (halted) { try { torrent.destroy(); } catch (_) {} return { skipped: 'stopped' }; }
+  fetching = torrent;
+  let lastBytes = 0;
+  let lastMove = Date.now();
+  const finished = new Promise((resolve, reject) => {
+    if (torrent.done) resolve();
+    torrent.on('done', resolve);
+    torrent.on('error', reject);
+    torrent.on('close', () => reject(new Error('closed')));
+    const iv = setInterval(() => {
+      if (torrent.downloaded > lastBytes) { lastBytes = torrent.downloaded; lastMove = Date.now(); }
+      else if (Date.now() - lastMove > STALL_MS) { clearInterval(iv); reject(new Error('stalled')); return; }
+      if (onStatus) onStatus({ progress: torrent.progress, peers: torrent.numPeers, downSpeed: torrent.downloadSpeed, upBytes: torrent.uploaded, done: torrent.done });
+      if (torrent.done) clearInterval(iv);
+    }, 1000);
+  });
+  try { await finished; }
+  catch (err) {
+    await drop(torrent, true);
+    return { skipped: 'stalled' };
+  } finally {
+    if (fetching === torrent) fetching = null;
+  }
+  const bytes = torrent.files[0].length;
+  try {
+    await saveDownload(torrent, entry, url, () => halted);
+  } catch (err) {
+    await drop(torrent, true);
+    throw err;
+  }
+  if (onStatus) onStatus({ progress: 1, peers: torrent.numPeers, upBytes: torrent.uploaded, done: true });
+  await drop(torrent, true);
+  if (halted) return { p2p: true, bytes, seeding: false };
+  const seeding = await shareSaved(await getClient(), entry, url).then(() => true, () => false);
+  return { p2p: true, bytes, seeding };
 }
 
 export async function prefetchTier(Tiers, tierId, opts) {
@@ -300,12 +321,16 @@ export async function seedShard(name, onStatus) {
   let saved = !!(torrent && torrent.mentriaFromCache);
   let failed = null;
   let stopped = false;
+  let free = () => {};
   if (!torrent) {
     const cachedUrl = await findCachedUrl(name);
     if (cachedUrl) {
       torrent = await shareSaved(cl, entry, cachedUrl);
       saved = true;
-    } else torrent = await addTorrent(entry.torrent, true);
+    } else {
+      free = await markBusy();
+      try { torrent = await addTorrent(entry.torrent, true); } catch (err) { free(); throw err; }
+    }
   }
   const report = () => {
     if (!onStatus || stopped) return;
@@ -321,6 +346,7 @@ export async function seedShard(name, onStatus) {
       if (stopped) return;
       const first = torrent;
       await drop(first, true);
+      free();
       const again = await shareSaved(cl, entry, url);
       if (stopped) drop(again, false);
       else torrent = again;
@@ -339,7 +365,7 @@ export async function seedShard(name, onStatus) {
     else torrent.on('done', keep);
   }
   const iv = setInterval(report, 1000);
-  return { stop: () => { stopped = true; clearInterval(iv); try { torrent.destroy(); } catch (_) {} } };
+  return { stop: () => { stopped = true; clearInterval(iv); drop(torrent, failed === 'unsaved').then(free); } };
 }
 
 if (typeof window !== 'undefined') window.MentriaP2PModels = { ensureShardViaP2P, prefetchTier, seedShard, shardCached, entryFor, canTorrent, peersEnabled, setPeersEnabled };

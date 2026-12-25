@@ -2889,7 +2889,7 @@
       "peer_boost_ip": "Tant que c'est activé, les pairs peuvent voir votre adresse IP.",
       "on_device": "sur cet appareil",
       "seed_title": "partager {name} avec les autres visiteurs",
-      "unsaved": "Partagé depuis cet onglet seulement : le navigateur n’a pas pu enregistrer le fichier, il disparaît donc à la fermeture.",
+      "unsaved": "Le navigateur n’a pas pu enregistrer le fichier pour les outils d’IA : seul cet onglet peut le partager. Une copie temporaire reste sur cet appareil jusqu’à la prochaine ouverture de Miroir de modèles ou la suppression des modèles.",
       "mismatch": "Le fichier ne correspondait pas à son empreinte et a été écarté. Réessayez."
     },
     "console": {

@@ -5,6 +5,7 @@ import { cleanStart, cleanName, chainLength, termsOf, MOVE } from './log.js';
 
 export const INVITE_DAYS = 7;
 export const CODE_MINUTES = 15;
+export const CLOCK_SLACK = 900;
 export const TOKEN = /^[A-Za-z0-9_-]{64}$/;
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const plainObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -130,10 +131,9 @@ export const inviteEvent = async (keys, me, body, at, until) => {
 
 export const putCode = async (channel, code, token) => {
   const K = await codeKeys(code);
-  const at = channel.secs();
-  const until = at + CODE_MINUTES * 60;
-  const ev = eventFor(K.sk, K.s, K.ask, { at, until, content: await sealFor(K.ask, K.s, { v: 1, u: token, until }) });
-  return { ...(await channel.deliver(ev)), until };
+  let until = 0;
+  const r = await channel.insist(async (at) => { until = at + CODE_MINUTES * 60; return eventFor(K.sk, K.s, K.ask, { at, until, content: await sealFor(K.ask, K.s, { v: 1, u: token, until }) }); });
+  return { ...r, until };
 };
 
 export const readAt = async (channel, K, chan) => {
@@ -150,7 +150,7 @@ export const readCode = async (channel, raw) => {
   const K = await codeKeys(code);
   const got = await readAt(channel, K, K.ask);
   if (got.status !== 'found') return got;
-  return TOKEN.test(got.body.u) && got.body.until > channel.secs() ? { status: 'found', token: got.body.u } : { status: 'gone' };
+  return TOKEN.test(got.body.u) && got.body.until + CLOCK_SLACK > channel.secs() ? { status: 'found', token: got.body.u } : { status: 'gone' };
 };
 
 export { newId };

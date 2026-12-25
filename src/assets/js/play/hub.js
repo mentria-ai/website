@@ -107,8 +107,8 @@ export class Hub extends Events {
     const n = cleanName(name === undefined ? this.myName() : name);
     const d = newId();
     const S = contact ? await contact.secret(got.keys) : null;
-    const at = this.channel.secs();
-    const ev = await makeClaim(got.keys, inv, { d, seats: [{ seat, name: n }], at, contact: S });
+    const sign = (at) => makeClaim(got.keys, inv, { d, seats: [{ seat, name: n }], at, contact: S });
+    const ev = await sign(this.channel.secs());
     const k = { v: 1, g: inv.a.g, id: inv.a.id, at: this.env.now(), role: 'guest', sec: b64u(secret), n, claim: { u: token, d, ev: ev.id, until: inv.until } };
     const old = this.get('k', k.id);
     if (old && !this.gone(old)) return { id: old.id, game: old.g, own: true };
@@ -127,7 +127,8 @@ export class Hub extends Events {
       k.me = [];
     }
     this.keep(k, l);
-    const sent = await this.channel.deliver(ev);
+    let sent = await this.channel.deliver(ev);
+    if (sent.reason === 'clock') sent = await this.channel.insist(async (at) => { const next = await sign(at); k.claim = { ...k.claim, ev: next.id }; this.set('k', k.id, k); return next; });
     if (sent.tried) throw fault('offline');
     if (!sent.ok) { this.drop('k', k.id); this.drop('l', k.id); throw fault('offline'); }
     return { id: k.id, game: k.g };
@@ -146,8 +147,8 @@ export class Hub extends Events {
     const got = await this.peek(token);
     if (got.status !== 'found') return false;
     const S = await contact.secret(got.keys);
-    const ev = await makeClaim(got.keys, got.invite, { d: newId(), seats: [], at: this.channel.secs(), contact: S, no: true });
-    return (await this.channel.deliver(ev)).ok;
+    const d = newId();
+    return (await this.channel.insist((at) => makeClaim(got.keys, got.invite, { d, seats: [], at, contact: S, no: true }))).ok;
   }
 
   seatKeysOf(k) { const kept = this.keyCache || (this.keyCache = new Map()); if (!kept.has(k.sec)) kept.set(k.sec, this.keysFrom(bytesOf(k.sec, 32))); return kept.get(k.sec); }
@@ -175,19 +176,14 @@ export class Hub extends Events {
     const { channel } = this;
     if (k.claim && !k.sat && !k.lost) {
       const L = await linkKeys(readToken(k.claim.u).link);
-      const at = channel.secs() + 1;
-      await channel.deliver(eventFor(L.sk, L.s, L.claim, { at, until: at + 60, d: k.claim.d, content: 'x' }));
+      await channel.insist((now) => eventFor(L.sk, L.s, L.claim, { at: now + 1, until: now + 61, d: k.claim.d, content: 'x' }));
     }
     const secret = k.start && !k.lost && !(l && l.m && (l.m.owed || l.m.given)) ? Hub.tableSecret(k, me, l) : null;
     if (secret) await blankCopy(channel, await tableKeys(secret.key), me);
     const inv = k.re || (k.role === 'host' && !k.start ? k.inv : null);
     if (!inv) return false;
     const keys = await linkKeys(bytesOf(inv.k, 16));
-    for (let at = this.channel.secs() + 1, i = 0; i < 3; at += 60, i++) {
-      const r = await this.channel.deliver(await inviteEvent(keys, me, { v: 1, done: [] }, at, Math.max(inv.until, at + 60)));
-      if (r.reason !== 'newer') return r.ok;
-    }
-    return false;
+    return (await channel.insist((now) => inviteEvent(keys, me, { v: 1, done: [] }, now + 1, Math.max(inv.until, now + 61)))).ok;
   }
 
   async remove(id) {
@@ -590,14 +586,15 @@ export class PlayTable extends Events {
     return body;
   }
 
-  async post(keys, body, until) {
+  async post(keys, body, until, tries = 24) {
     const { channel } = this.hub;
     const at = Math.max(channel.secs(), (this.invAt || 0) + 1);
     const ev = await inviteEvent(keys, this.seat.keys, body, at, Math.max(until, at + 60));
     if (!ev) return false;
     this.invAt = at;
     const r = await channel.deliver(ev);
-    if (r.reason === 'newer') { this.invAt = at + 60; return this.post(keys, body, until); }
+    if (r.reason === 'newer' && tries) { this.invAt = at + 60; return this.post(keys, body, until, tries - 1); }
+    if (r.reason === 'clock' && tries) { this.invAt = 0; return this.post(keys, body, until, tries - 1); }
     return r.ok;
   }
 

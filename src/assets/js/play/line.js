@@ -6,12 +6,7 @@ const BLANK_KEEP = 60;
 export const blankCopy = async (channel, chans, keys) => {
   const as = chans.signer(keys);
   const content = await sealFor(chans.record, as.s, { v: 0 });
-  let r = { ok: false };
-  for (let i = 0, at = channel.secs() + 1; i < 3; i++, at += 60) {
-    r = await channel.deliver(eventFor(as.sk, as.s, chans.record, { at, until: at + BLANK_KEEP, content }));
-    if (r.reason !== 'newer') break;
-  }
-  return r.ok;
+  return (await channel.insist((now) => eventFor(as.sk, as.s, chans.record, { at: now + 1, until: now + 1 + BLANK_KEEP, content }))).ok;
 };
 
 export class Line {

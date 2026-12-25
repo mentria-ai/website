@@ -43,6 +43,8 @@ export class Channel {
     this.tries = 0;
     this.serial = 0;
     this.offset = 0;
+    this.low = this.high = null;
+    this.stride = 1;
     this.closed = false;
     this.ws = null;
     this.stats = { refused: 0, held: 0 };
@@ -254,12 +256,32 @@ export class Channel {
 
   async deliver(ev, wait) { return (await this.ready(wait)) ? this.publish(ev) : { ok: false, reason: 'offline' }; }
 
+  setClock(way) {
+    if (way === 0) return;
+    if (!way) { this.low = this.high = null; this.stride = 1; return; }
+    if (way > 0) this.low = this.offset; else this.high = this.offset;
+    if (this.low !== null && this.high !== null && this.high - this.low > 60000) { this.offset = Math.round((this.low + this.high) / 2); return; }
+    if (this.low !== null && this.high !== null) { this.low = this.high = null; this.stride = 1; }
+    this.offset += (way > 0 ? AHEAD : -BEHIND) * this.stride;
+    this.stride *= 2;
+  }
+
+  async insist(make, tries = 24) {
+    let r = { ok: false, reason: 'offline' };
+    for (let i = 0, after = 0; i < tries; i++) {
+      r = await this.deliver(await make(this.secs() + after));
+      if (r.reason === 'newer') after += 60;
+      else if (r.reason !== 'clock') break;
+    }
+    return r;
+  }
+
   answered(m) {
     const why = String(m[3] || '');
     const w = this.waiting.get(m[1]);
-    if (m[2] !== true && w && w.offset === this.offset) this.offset += /too early|ephemeral event expired/.test(why) ? AHEAD : /too late/.test(why) ? -BEHIND : 0;
+    if (w && w.offset === this.offset) this.setClock(m[2] !== true && (/too early|event expired/.test(why) ? 1 : /too late/.test(why) ? -1 : 0));
     if (m[2] === true || /^duplicate/.test(why)) this.answer(m[1], { ok: true });
-    else this.answer(m[1], { ok: false, reason: /have newer event/.test(why) ? 'newer' : /too late|too early|ephemeral event expired/.test(why) ? 'clock' : 'refused', message: why.slice(0, 200) });
+    else this.answer(m[1], { ok: false, reason: /have newer event/.test(why) ? 'newer' : /too late|too early|event expired/.test(why) ? 'clock' : 'refused', message: why.slice(0, 200) });
   }
 
   answer(id, result) {

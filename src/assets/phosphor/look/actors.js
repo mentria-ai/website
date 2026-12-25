@@ -71,10 +71,9 @@ export function createActors(shared, scene) {
     const T = shared.uniforms.uTargets.value;
     list.forEach((t, i) => {
       const is = !!(down && down[t.id]), p = t.root.position;
-      if (is && !t.down) fall(t, cam);
+      if (is && !t.down) { t.v = 1.4; fall(t, cam); }
       t.down = is;
-      const goal = is ? 1 : 0;
-      if (is) { t.v += (goal - t.k) * 420 * dt; t.v *= Math.exp(-dt * 11); t.k = Math.min(1.06, t.k + t.v * dt); if (t.k > 1) { t.k = 1; t.v *= -0.22; } }
+      if (is) { const h = Math.min(dt, 0.05); t.k = Math.min(1, t.k + (t.v + 22 * h) * h); t.v = t.k < 1 ? t.v + 44 * h : 0; }
       else { t.k += (0 - t.k) * (1 - Math.exp(-dt * 9)); t.v = 0; }
       if (!is) t.yaw = Math.atan2(cam.position.x - p.x, cam.position.z - p.z);
       t.root.rotation.y = t.yaw;

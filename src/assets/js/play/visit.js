@@ -86,9 +86,7 @@ export const showGames = ({ strings: P, names, prefix }) => {
   };
   list();
   h.on('tables', list);
-  const news = () => { if (play.tables().some((t) => !t.over)) { h.channel.open(); h.news().then(list, () => {}); } };
-  news();
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') news(); });
+  if (play.tables().some((t) => !t.over)) { h.channel.open(); h.watch(); }
   window.addEventListener('storage', (e) => { if (e.key && e.key.startsWith('mentria.store.play.')) list(); });
 
   $('pp-code').addEventListener('submit', async (e) => {

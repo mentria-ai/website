@@ -383,6 +383,12 @@ export const renderParts = (el, parts, opts = {}) => {
     el.replaceChildren(body);
     return el;
   }
+  const invite = known.find((p) => p.type === 'game');
+  if (invite) {
+    if (opts.game) opts.game(el, invite);
+    else renderBody(el, opts.t || '', { from: opts.me ? 'self' : 'person', T: opts.T });
+    return el;
+  }
   const root = node(doc, 'div', 'comms__parts');
   const items = [];
   const albums = known.filter((p) => p.type === 'album');

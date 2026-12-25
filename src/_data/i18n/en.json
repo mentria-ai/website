@@ -7590,6 +7590,8 @@
       "mine": "You sent an invite",
       "open": "Open",
       "not_now_done": "You said not now",
+      "won": "You won",
+      "lost": "{name} won",
       "closed": "This invite is closed",
       "attach": "Add to the chat",
       "file": "Photo or file",

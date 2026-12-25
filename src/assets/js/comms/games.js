@@ -1,0 +1,147 @@
+import { hub as pageHub } from '../play/page.js';
+import { fill, h, button, gameRow, loadScript, why, ask } from '../play/ui.js';
+import { inviteLink } from '../play/invite.js';
+import { bond } from '../play/contacts.js';
+import { GAMES } from './wire.js';
+
+const RULES = { chess: { files: ['/assets/js/chess-engine.js', '/assets/js/chess-model.js'], get: () => window.ChessRules } };
+const NO = 'no';
+const WEEK = 7 * 86400000;
+
+export const borrowSocket = (ensure) => () => {
+  const on = {};
+  const fire = (type, e = {}) => { for (const f of [...(on[type] || [])]) f(e); };
+  let real = null;
+  let state = 0;
+  const heard = (e) => fire('message', e);
+  const gone = () => { if (state === 3) return; state = 3; if (real) { real.removeEventListener('message', heard); real.removeEventListener('close', gone); } setTimeout(() => fire('close')); };
+  Promise.resolve(ensure()).then((ws) => {
+    if (state === 3) return;
+    if (!ws || ws.readyState !== 1) { gone(); return; }
+    real = ws;
+    state = 1;
+    ws.addEventListener('message', heard);
+    ws.addEventListener('close', gone);
+    fire('open');
+  }, gone);
+  return {
+    get readyState() { return state; },
+    addEventListener: (type, f) => { (on[type] = on[type] || []).push(f); },
+    removeEventListener: (type, f) => { on[type] = (on[type] || []).filter((x) => x !== f); },
+    send: (text) => { if (state !== 1) throw new Error('closed'); real.send(text); },
+    close: () => { const ws = real; gone(); if (ws) { try { ws.close(); } catch (_) { return; } } }
+  };
+};
+
+export const createGames = ({ strings: P, names, prefix, socket, onList }) => {
+  const play = window.MentriaPlay;
+  const store = window.MentriaStore;
+  play.socket = borrowSocket(socket);
+  let hub = null;
+  const cards = new Set();
+  const start = () => {
+    if (hub) return hub;
+    hub = pageHub();
+    hub.channel.open();
+    hub.on('tables', () => { onList(); for (const c of cards) c.paint(); });
+    return hub;
+  };
+  const board = (g, id) => `${prefix}/tools/${g}/#t=${id}`;
+  const open = (g, id) => { if (hub) hub.close(); location.href = board(g, id); };
+  const list = () => play.tables().filter((t) => names[t.game]);
+  const running = () => list().filter((t) => !t.over && !t.stale);
+
+  const mine = (tk) => {
+    for (const key of store.list('play')) {
+      if (!key.startsWith('k_')) continue;
+      const k = store.get('play', key);
+      if (!k) continue;
+      if (k.claim && k.claim.u === tk) return { k, role: 'guest' };
+      if (k.role === 'host' && k.inv && k.tk === tk) return { k, role: 'host' };
+    }
+    return null;
+  };
+
+  const rulesFor = async (g) => { for (const f of RULES[g].files) await loadScript(f); return RULES[g].get(); };
+
+  const make = async (g, { fp, name }) => {
+    const rules = await rulesFor(g);
+    const b = fp ? bond(fp) : null;
+    const table = await start().host(rules, { first: 0, name, contact: b || undefined });
+    try { await table.invite(); } catch (e) { await table.forget(); throw e; }
+    const { id, token } = table;
+    table.close();
+    onList();
+    return { id, part: { type: 'game', m: 'table', g, tk: token }, text: `${fill(name ? P.card.text : P.card.text_plain, { game: names[g], name })}\n${inviteLink(location.origin, g, token)}` };
+  };
+
+  const refused = () => { const v = store.get('play', NO); return Array.isArray(v) ? v : []; };
+
+  const render = (el, part, { me, who, fp, ts }) => {
+    const box = h('div', { className: 'comms__game', 'data-token': part.tk.slice(0, 8) });
+    const art = h('span', { className: 'comms__game-art', 'aria-hidden': 'true' });
+    art.innerHTML = `<svg viewBox="0 0 48 48" focusable="false"><use href="#tool-${part.g}"></use></svg>`;
+    if (!document.getElementById(`tool-${part.g}`) && window.MentriaToolsPopup) window.MentriaToolsPopup.load();
+    const line = h('span', { className: 'comms__game-line', role: 'status' });
+    const acts = h('div', { className: 'comms__game-acts' });
+    box.append(art, h('div', { className: 'comms__game-mid' }, h('span', { className: 'comms__game-name', text: names[part.g] }), line), acts);
+    el.replaceChildren(box);
+    let state = '';
+    const act = (label, fn, main) => h('button', { type: 'button', className: `m-btn ${main ? 'm-btn--primary' : 'm-btn--ghost'}`, text: label, on: { click: fn } });
+    const set = (text, ...buttons) => { const sig = text + buttons.map((b) => b.textContent).join(); if (sig === state) return; state = sig; line.textContent = text; acts.replaceChildren(...buttons); };
+    const isOver = (t) => (t.over && t.result ? (t.result.winner === null ? P.list.over : fill(t.mine.includes(t.result.winner) ? P.card.won : P.card.lost, { name: t.name || who })) : '');
+    const look = async () => {
+      set(P.page.checking);
+      const got = await start().peek(part.tk);
+      if (mine(part.tk)) { paint(); return; }
+      if (got.status === 'offline') { set(P.why.offline, act(P.page.retry, look)); return; }
+      if (got.status !== 'found') { set(P.card.closed); return; }
+      invite();
+    };
+    const invite = (again) => set(again ? P.card.not_now_done : fill(P.card.invites, { name: who }), act(P.page.play, join, true), again ? '' : act(P.page.not_now, notNow));
+    const join = async () => {
+      set(P.panel.opening);
+      try { const got = await start().claim(part.tk, { contact: fp ? bond(fp) || undefined : undefined }); open(got.game, got.id); } catch (e) { set(why(P, e), e.code === 'offline' ? act(P.page.retry, join, true) : ''); }
+    };
+    const notNow = async () => {
+      store.set('play', NO, refused().concat(part.tk.slice(0, 22)).slice(-50));
+      invite(true);
+      if (fp && bond(fp)) await start().refuse(part.tk, bond(fp));
+    };
+    const paint = () => {
+      const own = mine(part.tk);
+      if (own) {
+        if (own.k.lost) { set(P.why['seat-taken']); return; }
+        const t = play.tables().find((x) => x.id === own.k.id);
+        const text = t && (isOver(t) || (t.status === 'invited' && !t.news ? P.card.mine : { 'your-turn': P.list.your_turn, 'their-turn': P.list.their_turn, invited: P.list.joined, over: P.list.over }[t.status]));
+        set(text || P.card.closed, act(P.card.open, () => open(part.g, own.k.id), t && (t.status === 'your-turn' || t.news) && !t.over));
+        return;
+      }
+      if (me || Date.now() - ts > WEEK) { set(P.card.closed); return; }
+      if (refused().includes(part.tk.slice(0, 22))) { invite(true); return; }
+      look();
+    };
+    const card = { paint: () => { if (!box.isConnected) { cards.delete(card); return; } if (mine(part.tk)) paint(); } };
+    cards.add(card);
+    paint();
+    return box;
+  };
+
+  const group = () => {
+    news();
+    const open_ = running();
+    if (!open_.length) return null;
+    return h('div', { className: 'comms__games', id: 'comms-games' }, h('span', { className: 'comms__lbl', text: P.panel.your_games }), h('ul', { className: 'pt-list' }, open_.slice(0, 6).map((t) => gameRow(P, t, { gameName: names[t.game], onOpen: () => open(t.game, t.id) }))));
+  };
+
+  let seen = '';
+  const news = () => {
+    const now = running().map((t) => t.id).join();
+    if (now === seen) return;
+    seen = now;
+    if (now || hub) start().watch().catch(() => { seen = ''; });
+  };
+  const forget = async (id) => { const t = await start().load(await rulesFor(store.get('play', `k_${id}`).g), id); await t.forget(); };
+
+  return { games: GAMES.filter((g) => names[g]), make, render, group, news, forget, fresh: () => list().filter((t) => t.news && !t.over).length, ask, button };
+};

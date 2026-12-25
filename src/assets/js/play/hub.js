@@ -76,7 +76,7 @@ export class Hub extends Events {
     const id = newId();
     const link = random(16);
     const now = this.env.now();
-    const k = { v: 1, g: rules.id, id, at: now, role: 'host', sec: b64u(secret), me: [by], n: cleanName(name === undefined ? this.myName() : name), a: { id, g: rules.id, v: rules.v, m: rules.max, w: wait, o, f: first === 'random' ? -1 : first, by }, plan: seats.map((x) => ({ kind: x.kind, name: x.name ? cleanName(x.name) : '' })), inv: { k: b64u(link), until: Math.floor(now / 1000) + INVITE_DAYS * DAY } };
+    const k = { v: 1, g: rules.id, id, at: now, role: 'host', sec: b64u(secret), me: [by], n: cleanName(name === undefined ? this.myName() : name), a: { id, g: rules.id, v: rules.v, m: rules.max, w: wait, o, f: first === 'random' ? -1 : first, by }, plan: seats.map((x) => ({ kind: x.kind, name: x.name ? cleanName(x.name) : '' })), inv: { k: b64u(link), until: Math.floor(now / 1000) + INVITE_DAYS * DAY }, tk: makeToken(link, me.pub.s) };
     if (contact) k.con = { fp: contact.fp, S: await contact.secret(await linkKeys(link)), sure: false };
     this.keep(k, {});
     const t = new PlayTable(this, rules, k, me);
@@ -90,7 +90,7 @@ export class Hub extends Events {
   async claim(token, { name, contact } = {}) {
     const again = this.ids().map((id) => this.get('k', id)).find((k) => k && k.claim && k.claim.u === token && !k.lost);
     if (again) return { id: again.id, game: again.g };
-    const own = this.ids().map((id) => this.get('k', id)).find((k) => k && k.role === 'host' && k.inv && makeToken(bytesOf(k.inv.k, 16), readToken(token).s) === token && k.n !== undefined && this.isMine(k, readToken(token).s));
+    const own = this.ids().map((id) => this.get('k', id)).find((k) => k && k.role === 'host' && k.tk === token);
     if (own) return { id: own.id, game: own.g, own: true };
     this.room();
     const got = await this.peek(token);
@@ -136,7 +136,6 @@ export class Hub extends Events {
     return (await this.channel.deliver(ev)).ok;
   }
 
-  isMine(k, s) { try { return this.seatKeysOf(k).s === s; } catch (_) { return false; } }
   seatKeysOf(k) { const kept = this.keyCache || (this.keyCache = new Map()); if (!kept.has(k.sec)) kept.set(k.sec, this.keysFrom(bytesOf(k.sec, 32))); return kept.get(k.sec); }
   keysFrom(secret) { return seatKeys(secret); }
 
@@ -159,9 +158,10 @@ export class Hub extends Events {
 
   show(on) { this.visible = on; for (const t of this.open.values()) if (t.core && !t.quiet) t.core.show_(on); if (on) this.channel.wake(); }
 
-  async news(ids = this.list().filter((t) => !t.over).map((t) => t.id)) {
+  async targets() {
     const want = [];
-    for (const id of ids) {
+    for (const { id, over } of this.list()) {
+      if (over) continue;
       if (this.open.has(id)) continue;
       const k = this.get('k', id);
       const l = this.get('l', id) || {};
@@ -169,7 +169,7 @@ export class Hub extends Events {
       if (!k.start) {
         if (k.role !== 'host') continue;
         const L = await linkKeys(bytesOf(k.inv.k, 16));
-        want.push({ id, topic: L.claim.topic, authors: [L.s], take: () => ({ n: 0, t: null, joined: true }) });
+        want.push({ id, topic: L.claim.topic, authors: [L.s], take: async () => ({ n: 0, t: null, joined: true }) });
         continue;
       }
       const secret = Hub.tableSecret(k, this.seatKeysOf(k), l);
@@ -178,20 +178,36 @@ export class Hub extends Events {
       const steps = (l.m && l.m.steps) || 0;
       want.push({ id, topic: record.topic, authors: secret.others, take: async (ev, s) => { const p = await openFrom(record, s, ev.content); return p && p.v === 1 && Array.isArray(p.l) && p.l.length <= 4096 && p.l.length > steps ? { n: p.l.length, t: Number.isInteger(p.t) ? p.t : null } : null; } });
     }
+    return want;
+  }
+
+  take(w, ev, hint) {
+    const l = this.get('l', w.id);
+    if (!hint || !l || (l.hint && (hint.joined ? l.hint.joined : l.hint.n >= hint.n)) || this.open.has(w.id)) return false;
+    return this.set('l', w.id, { ...l, hint: { ...hint, at: ev.created_at * 1000 } });
+  }
+
+  async watch() {
+    const turn = this.watching = (this.watching || 0) + 1;
+    const want = await this.targets();
+    if (turn !== this.watching) return;
+    for (const id of this.watched || []) this.channel.unfollow(id);
+    this.watched = want.map((w) => `${w.id}|w`);
+    for (const w of want) this.channel.follow(`${w.id}|w`, { kind: RECORD_KIND, topic: w.topic, authors: w.authors, onEvent: async (ev, s) => { if (this.take(w, ev, await w.take(ev, s))) this.tell('tables', { id: w.id }); } });
+  }
+
+  async news() {
+    const want = await this.targets();
     if (!want.length) return true;
     const got = await this.channel.ask([{ kinds: [RECORD_KIND], '#x': want.map((w) => w.topic), authors: [...new Set(want.flatMap((w) => w.authors))].map(hexOf) }]);
     if (!got) return false;
     let any = false;
     for (const w of want) {
-      let best = null;
       for (const ev of got) {
         if (tagOf(ev, 'x') !== w.topic) continue;
-        const s = w.authors.find((a) => hexOf(a) === ev.pubkey);
-        const hint = s && await w.take(ev, s);
-        if (hint && (!best || hint.n > best.n)) best = { ...hint, at: ev.created_at * 1000 };
+        const from = w.authors.find((x) => hexOf(x) === ev.pubkey);
+        if (from && this.take(w, ev, await w.take(ev, from))) any = true;
       }
-      const l = this.get('l', w.id);
-      if (best && l && (!l.hint || l.hint.n < best.n || (best.joined && !l.hint))) { any = this.set('l', w.id, { ...l, hint: best }) || any; }
     }
     if (any) this.tell('tables', {});
     return true;

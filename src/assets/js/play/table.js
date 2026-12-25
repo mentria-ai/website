@@ -495,7 +495,7 @@ export class Table {
         const old = this.presence.get(seat);
         const known = !!old && old.here && this.env.now() - old.at < this.T.gone;
         this.saw(seat, true);
-        if (!known && this.visible && this.acting && this.env.now() - this.lastHere > 2000) this.sayHere();
+        if (!known && this.visible && this.acting) { if (this.env.now() - this.lastHere > 2000) this.sayHere(); else this.lastHere = this.env.now() - this.T.here + 1500; }
         if (isInt(m.n, 0, MAX_LOG) && m.n < this.log_.length - 1 && this.env.now() - this.lastHelp > 30000) { this.lastHelp = this.env.now(); this.changed(); this.settleUp(); }
       } else if (m.t === 'g' && !own) this.saw(seat, false);
       else if (m.t === 'r' && !own && isInt(m.n, 0, MAX_LOG)) { this.saw(seat, true); this.tell('got', { seat, n: m.n }); }

@@ -71,7 +71,7 @@ export const hub = () => {
   const env = pageEnv();
   const { MentriaStore: store, MentriaPlay: play } = window;
   const calls = pushCalls();
-  const channel = new Channel({ env, time: ALERTS_ON ? calls.time : null });
+  const channel = new Channel({ env, time: ALERTS_ON ? calls.time : null, ...(play.socket ? { connect: play.socket } : {}) });
   const name = () => {
     const mine = store.get(NS, 'me');
     if (typeof mine === 'string' && mine) return mine;

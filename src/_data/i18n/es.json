@@ -7590,6 +7590,8 @@
       "mine": "Enviaste una invitación",
       "open": "Abrir",
       "not_now_done": "Dijiste que ahora no",
+      "won": "Ganaste",
+      "lost": "Ganó {name}",
       "closed": "Esta invitación está cerrada",
       "attach": "Añadir al chat",
       "file": "Foto o archivo",

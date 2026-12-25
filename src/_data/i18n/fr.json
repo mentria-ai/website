@@ -7590,6 +7590,8 @@
       "mine": "Vous avez envoyé une invitation",
       "open": "Ouvrir",
       "not_now_done": "Vous avez dit pas maintenant",
+      "won": "Vous avez gagné",
+      "lost": "{name} a gagné",
       "closed": "Cette invitation est fermée",
       "attach": "Ajouter à la discussion",
       "file": "Photo ou fichier",

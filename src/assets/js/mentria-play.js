@@ -15,7 +15,7 @@
     const over = !!m.over || !!(hint && hint.t === -1);
     const turn = hint ? hint.t : m.turn;
     const at = Math.max((kept.t && kept.t.moved) || 0, k.at || 0, (hint && hint.at) || 0);
-    const con = k.con && k.con.sure && contact ? contact(k.con.fp) : null;
+    const con = k.con && (k.con.sure || !k.start) && contact ? contact(k.con.fp) : null;
     return {
       id, game: k.g, name: (con && con.name) || names[0] || '', names, over, at, mine,
       status: !k.start ? 'invited' : over ? 'over' : mine.includes(turn) ? 'your-turn' : 'their-turn',

@@ -7590,6 +7590,8 @@
       "mine": "Você enviou um convite",
       "open": "Abrir",
       "not_now_done": "Você disse agora não",
+      "won": "Você venceu",
+      "lost": "{name} venceu",
       "closed": "Este convite está encerrado",
       "attach": "Adicionar à conversa",
       "file": "Foto ou arquivo",

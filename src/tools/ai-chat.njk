@@ -241,7 +241,6 @@ const IMG_MAX = IS_IOS ? 256 : 448;
 const PREVIEW_MAX = 1024;
 const IOS_IMAGES = 1;
 const MAX_TOKENS = 512;
-const CONTINUE_ASK = 'Continue your last answer from exactly where it stopped. Do not repeat anything and do not start over.';
 
 /* ── Status helpers ────────────────────────────────────────────────────── */
 const statusDot  = document.getElementById('ac-status-dot');
@@ -733,7 +732,7 @@ function runApp(MentriaEngine, Tiers) {
         }
         if (t.lengthCut) {
           lengthCutReplies.add(msg);
-          addCutNote(bodyEl, i === turns.length - 1);
+          addCutNote(bodyEl, i === turns.length - 1 && !turns.some((x) => x.img));
         }
         addAssistantActions(bodyEl, () => t.text);
       }
@@ -2314,7 +2313,7 @@ function runApp(MentriaEngine, Tiers) {
       const untouched = !!resume && fullText === resume.text;
       if (display && !loopCut && (untouched ? mode !== 'done' : lengthCut)) {
         lengthCutReplies.add(msg);
-        addCutNote(bodyEl, true);
+        addCutNote(bodyEl, !imagesForRequest);
       }
       persistConversation();
       addAssistantActions(bodyEl, () => display);
@@ -2452,8 +2451,7 @@ function runApp(MentriaEngine, Tiers) {
         lastParams = Object.assign({}, params);
         TUNE_KEEP.forEach((k) => { delete lastParams[k]; });
         if (imagesForRequest) params.images = imagesForRequest;
-        if (resume && imagesForRequest) params.messages.push({ role: 'user', content: CONTINUE_ASK });
-        else if (resume) params.continueLast = true;
+        if (resume) params.continueLast = true;
 
         let promptIds = null;
         if (prefixCache && !imagesForRequest) {
@@ -2462,7 +2460,6 @@ function runApp(MentriaEngine, Tiers) {
         const replyIds = [];
         let committedTokens = 0;
         lengthCut = false;
-        let joined = !resume || !imagesForRequest;
         await engine.generate(params, (event) => {
           if (loopCut) return;
           if (typeof event.tokenId === 'number' && event.tokenId >= 0) replyIds.push(event.tokenId);
@@ -2473,10 +2470,6 @@ function runApp(MentriaEngine, Tiers) {
             if (/^<\|[^|]*\|>$/.test(event.token)) return;
             counterTick();
             if (strip) strip.token(counterN, { ctxUsed: estPromptTokens + counterN, ctxWindow: contextTokens });
-            if (!joined) {
-              joined = true;
-              if (/[\p{L}\p{N}.,;:!?]$/u.test(fullText) && /^[\p{Script=Latin}\p{N}]/u.test(event.token)) fullText += ' ';
-            }
             fullText += event.token;
             const cut = trimRepeatTail(fullText);
             if (cut !== null) {

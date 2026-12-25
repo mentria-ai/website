@@ -1,0 +1,332 @@
+---
+layout: base.njk
+pagination:
+  data: locales
+  size: 1
+  alias: locale
+permalink: "{{ locale.pathPrefix }}/tools/character-counter/index.html"
+eleventyComputed:
+  lang: "{{ locale.code }}"
+  title: "{{ 'tools.character-counter.title' | t }}"
+  seoTitle: "{{ 'tools.character-counter.seo_title' | t }}"
+  description: "{{ 'tools.character-counter.lede' | t }}"
+  seoDescription: "{{ 'tools.character-counter.seo_description' | t }}"
+localeReload: true
+relatedInFrame: true
+clearView: true
+---
+{% set c = "tool.character-counter." %}
+{% set ja = lang == "ja" %}
+<section class="hero" style="padding-top:1rem;">
+  <p class="eyebrow eyebrow--crumbs"><a class="eyebrow__link" href="{{ locale.pathPrefix }}/" aria-label="{{ 'nav.home' | t }}">~</a><span class="eyebrow__sep">/</span><a class="eyebrow__link" href="{{ locale.pathPrefix }}/tools/">tools</a><span class="eyebrow__sep">/</span><span class="eyebrow__current">character-counter</span></p>
+  <h1>{{ "tools.character-counter.h1" | t }}</h1>
+  <p>{{ "tools.character-counter.lede" | t }}</p>
+  {% include "tldr.njk" %}
+</section>
+
+{% include "terminal-frame-open.njk" %}
+<section class="cc" id="cc">
+  <div class="cc__head" id="cc-head">
+    <div class="cc__top">
+      <div class="cc__count">
+        <span class="cc__label" id="cc-label">{{ "tool.character-counter.unit_chars" | t }}</span>
+        <span class="cc__big" id="cc-big">0</span>
+        <span class="cc__picked" id="cc-picked" hidden></span>
+      </div>
+      <div class="cc__room" id="cc-room" hidden>
+        <span class="cc__left" id="cc-left"></span>
+        <span class="cc__of" id="cc-of"></span>
+      </div>
+    </div>
+    <div class="cc__bar" id="cc-bar" aria-hidden="true" hidden><span class="cc__fill" id="cc-fill"></span><span class="cc__mark" id="cc-mark-a"></span><span class="cc__mark" id="cc-mark-b"></span></div>
+    <div class="cc__under">
+      <span class="cc__also"><span id="cc-also-a-name"></span> <b id="cc-also-a">0</b></span>
+      <span class="cc__also"><span id="cc-also-b-name"></span> <b id="cc-also-b">0</b></span>
+      <button type="button" class="cc__where" id="cc-where" hidden>{{ "tool.character-counter.show_where" | t }}</button>
+    </div>
+    <p class="cc__say" id="cc-say" hidden></p>
+  </div>
+
+  <div class="cc__write">
+    <label class="cc__name" for="cc-text">{{ "tool.character-counter.text_label" | t }}</label>
+    <textarea class="cc__text" id="cc-text" placeholder="{{ 'tool.character-counter.placeholder' | t }}" autocomplete="off" autocapitalize="sentences" spellcheck="true" rows="8" aria-describedby="cc-kept"></textarea>
+    <script>
+      (function () {
+        var was = window.MentriaStore && MentriaStore.get('tools', 'counter_draft');
+        if (typeof was === 'string') document.getElementById('cc-text').value = was;
+      })();
+    </script>
+    <div class="cc__foot">
+      <span class="cc__kept" id="cc-kept">{{ "tool.character-counter.kept_empty" | t }}</span>
+      <button type="button" class="cc__clear" id="cc-clear" hidden>{{ "tool.character-counter.btn_clear" | t }}</button>
+    </div>
+    <div class="cc__acts">
+      <button type="button" class="m-btn m-btn--ghost cc__btn cc__btn--limit" id="cc-limit" popovertarget="cc-limits" aria-haspopup="dialog"><span id="cc-limit-name">{{ "tool.character-counter.limit_none" | t }}</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m6 9.5 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="m-btn m-btn--ghost cc__btn" id="cc-paper-btn" aria-expanded="false" aria-controls="cc-paper">{{ "tool.character-counter.btn_paper" | t }}</button>
+      <button type="button" class="m-btn m-btn--ghost cc__btn" id="cc-paste" hidden>{{ "tool.character-counter.btn_paste" | t }}</button>
+      <button type="button" class="m-btn m-btn--ghost cc__btn" id="cc-copy" disabled>{{ "tool.character-counter.btn_copy" | t }}</button>
+      <button type="button" class="m-btn m-btn--ghost cc__btn" id="cc-send" disabled>{{ "common.send_to" | t }}</button>
+    </div>
+  </div>
+
+  <section class="cc__all" aria-labelledby="cc-all-title">
+    <h2 class="cc__h" id="cc-all-title">{{ "tool.character-counter.all_title" | t }}</h2>
+    {% set rows = ["chars", "solid", "words", "lines", "paragraphs", "breaks", "utf8", "sjis", "wide", "full", "half", "paper"] %}
+    {% if ja %}{% set rows = ["chars", "solid", "breaks", "wide", "full", "half", "lines", "paragraphs", "words", "utf8", "sjis", "paper"] %}{% endif %}
+    <dl class="cc__rows">
+      {% for r in rows %}<div class="cc__row"><dt>{{ (c + "row_" + r) | t }}</dt><dd id="cc-row-{{ r }}">0</dd></div>
+      {% endfor %}
+    </dl>
+    <p class="cc__small" id="cc-words-note" hidden>{{ "tool.character-counter.words_note" | t }}</p>
+    <p class="cc__small" id="cc-hidden" hidden></p>
+    <p class="cc__small" id="cc-lost" hidden></p>
+    <label class="cc__check"><input type="checkbox" id="cc-crlf"><span>{{ "tool.character-counter.crlf" | t }}</span></label>
+    <button type="button" class="m-btn m-btn--ghost cc__btn cc__btn--half" id="cc-half-btn" aria-expanded="false" aria-controls="cc-half" hidden>{{ "tool.character-counter.half_show" | t }}</button>
+    <div class="cc__half" id="cc-half" hidden>
+      <p class="cc__small">{{ "tool.character-counter.half_hint" | t }}</p>
+      <div class="cc__chips" id="cc-half-list"></div>
+    </div>
+  </section>
+
+  <section class="cc__paper" id="cc-paper" aria-labelledby="cc-paper-title" tabindex="-1" hidden>
+    <div class="cc__phead">
+      <h2 class="cc__h" id="cc-paper-title">{{ "tool.character-counter.paper_title" | t }}</h2>
+      <p class="cc__psum"><b id="cc-sheets"></b> <span id="cc-grid"></span></p>
+      <p class="cc__small" id="cc-simple"></p>
+    </div>
+    <div class="cc__pset">
+      <div class="m-seg cc__seg" id="cc-dir" role="radiogroup" aria-label="{{ 'tool.character-counter.dir_label' | t }}">
+        <button type="button" data-value="v">{{ "tool.character-counter.dir_v" | t }}</button>
+        <button type="button" data-value="h">{{ "tool.character-counter.dir_h" | t }}</button>
+      </div>
+      <div class="m-seg cc__seg" id="cc-size" role="radiogroup" aria-label="{{ 'tool.character-counter.size_label' | t }}">
+        <button type="button" data-value="400">{{ "tool.character-counter.size_400" | t }}</button>
+        <button type="button" data-value="200">{{ "tool.character-counter.size_200" | t }}</button>
+      </div>
+      <label class="cc__check"><input type="checkbox" id="cc-pair"><span>{{ "tool.character-counter.pair" | t }}</span></label>
+    </div>
+    <p class="cc__small cc__pempty" id="cc-paper-empty">{{ "tool.character-counter.paper_empty" | t }}</p>
+    <div class="cc__strip" id="cc-strip" aria-hidden="true" tabindex="-1" lang="ja"><div class="cc__reel" id="cc-reel"></div></div>
+    <div class="cc__turn" id="cc-turn">
+      <button type="button" class="cc__step" id="cc-prev" aria-label="{{ 'tool.character-counter.sheet_prev' | t }}" title="{{ 'tool.character-counter.sheet_prev' | t }}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <span class="cc__at" id="cc-at"></span>
+      <button type="button" class="cc__step cc__step--next" id="cc-next" aria-label="{{ 'tool.character-counter.sheet_next' | t }}" title="{{ 'tool.character-counter.sheet_next' | t }}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <p class="cc__small">{{ "tool.character-counter.paper_note" | t }}</p>
+  </section>
+
+  <section class="cc__about" aria-labelledby="cc-about-title">
+    <h2 class="cc__h" id="cc-about-title">{{ "tool.character-counter.about_title" | t }}</h2>
+    {% for n in [1, 2, 3, 4, 5, 6, 7, 8] %}<h3>{{ (c + "q" + n) | t }}</h3>
+    <p>{{ (c + "a" + n) | t }}</p>
+    {% endfor %}
+  </section>
+
+  <div class="cc__sr" id="cc-live" role="status" aria-live="polite"></div>
+
+  <div class="cc__limits" id="cc-limits" popover role="dialog" aria-labelledby="cc-limits-title">
+    <div class="cc__lhead">
+      <h2 class="cc__h" id="cc-limits-title">{{ "tool.character-counter.limit_title" | t }}</h2>
+      <button type="button" class="cc__x" popovertarget="cc-limits" popovertargetaction="hide" aria-label="{{ 'common.close' | t }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <form class="cc__own" id="cc-own" novalidate>
+      <h3 class="cc__g">{{ "tool.character-counter.g_own" | t }}</h3>
+      <div class="cc__fields">
+        <div class="cc__field"><label for="cc-own-max">{{ "tool.character-counter.own_max" | t }}</label><input class="m-input" id="cc-own-max" type="text" inputmode="numeric" autocomplete="off" maxlength="12"></div>
+        <div class="cc__field"><label for="cc-own-min">{{ "tool.character-counter.own_min" | t }}</label><input class="m-input" id="cc-own-min" type="text" inputmode="numeric" autocomplete="off" maxlength="12"></div>
+        <div class="cc__field cc__field--wide"><label for="cc-own-unit">{{ "tool.character-counter.own_unit" | t }}</label><select class="m-input" id="cc-own-unit">{% for u in ["chars", "solid", "wide", "words", "utf8", "sjis", "sheets"] %}<option value="{{ u }}">{{ (c + "pick_" + u) | t }}</option>{% endfor %}</select></div>
+        <button type="submit" class="m-btn m-btn--primary cc__btn">{{ "tool.character-counter.own_set" | t }}</button>
+      </div>
+      <p class="cc__bad" id="cc-own-bad" role="alert" hidden>{{ "tool.character-counter.own_bad" | t }}</p>
+    </form>
+    {% set jp %}
+    <h3 class="cc__g">{{ "tool.character-counter.g_jp" | t }}</h3>
+    <div class="cc__chips">{% for n in [200, 400, 800, 1200, 2000, 4000] %}<button type="button" class="cc__chip" data-limit="chars-{{ n }}-jp"></button>{% endfor %}</div>
+    <p class="cc__small">{{ "tool.character-counter.marks_note" | t }}</p>
+    {% endset %}
+    {% set essay %}
+    <h3 class="cc__g">{{ "tool.character-counter.g_essay" | t }}</h3>
+    <div class="cc__chips">{% for n in [250, 500, 650] %}<button type="button" class="cc__chip" data-limit="words-{{ n }}"></button>{% endfor %}</div>
+    {% endset %}
+    {% set online %}
+    <h3 class="cc__g">{{ "tool.character-counter.g_post" | t }}</h3>
+    <div class="cc__chips"><button type="button" class="cc__chip" data-limit="post-280"><span>{{ "tool.character-counter.p_post" | t }}</span></button><button type="button" class="cc__chip" data-limit="chars-2200"><span>{{ "tool.character-counter.p_caption" | t }}</span></button></div>
+    <p class="cc__small">{{ "tool.character-counter.p_post_note" | t }}</p>
+    <h3 class="cc__g">{{ "tool.character-counter.g_web" | t }}</h3>
+    <div class="cc__chips"><button type="button" class="cc__chip" data-limit="chars-60"><span>{{ "tool.character-counter.p_title" | t }}</span></button><button type="button" class="cc__chip" data-limit="chars-155"><span>{{ "tool.character-counter.p_desc" | t }}</span></button></div>
+    <h3 class="cc__g">{{ "tool.character-counter.g_sms" | t }}</h3>
+    <div class="cc__chips"><button type="button" class="cc__chip" data-limit="sms-0"><span>{{ "tool.character-counter.p_sms" | t }}</span></button></div>
+    <p class="cc__small">{{ "tool.character-counter.p_sms_note" | t }}</p>
+    {% endset %}
+    <div class="cc__chips cc__chips--none"><button type="button" class="cc__chip" data-limit="none">{{ "tool.character-counter.limit_none" | t }}</button></div>
+    {% if ja %}{{ jp | safe }}{{ online | safe }}{{ essay | safe }}{% else %}{{ essay | safe }}{{ online | safe }}{{ jp | safe }}{% endif %}
+    <p class="cc__small cc__small--end">{{ "tool.character-counter.limits_change" | t }}</p>
+  </div>
+</section>
+{% include "terminal-frame-close.njk" %}
+{% include "tool-schema.njk" %}
+
+{% set words = ["unit_chars", "unit_solid", "unit_wide", "unit_words", "unit_utf8", "unit_sjis", "unit_sheets", "unit_post", "unit_sms", "left", "over", "selected", "of", "need", "also_solid", "also_wide", "also_words", "also_chars", "limit_none", "limit_is", "x_chars", "x_solid", "x_wide", "x_words", "x_utf8", "x_sjis", "p_post", "g_sms", "sms_count", "sms_left", "sms_empty", "sms_odd", "sms_odd_more", "sms_odd_same", "kept", "kept_empty", "too_long", "not_kept", "cleared", "replaced", "copied", "copy_failed", "paste_failed", "name_space", "name_tab", "hidden", "lost", "grid_400", "grid_200", "simple", "sheets_one", "sheets_other", "lines_one", "lines_other", "join", "sheet_of"] %}
+<script>
+  window.COUNTER_WORDS = {
+    {% for w in words %}{{ w }}: {{ ((c + w) | t) | dump | safe }}{% if not loop.last %},{% endif %}
+    {% endfor %}
+  };
+</script>
+<script src="/assets/js/counter-model.js?v={{ buildHash }}"></script>
+<script src="/assets/js/counter-paper.js?v={{ buildHash }}"></script>
+<script src="/assets/js/counter-worker.js?v={{ buildHash }}"></script>
+<script src="/assets/js/counter-app.js?v={{ buildHash }}"></script>
+
+<style>
+.cc { display: grid; gap: 1rem 1.5rem; grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 1180px; margin: 0 auto; }
+.cc [hidden] { display: none !important; }
+.cc .m-btn, .cc .m-btn:active { transform: none; }
+.cc .m-btn--primary:active, .cc .m-btn--primary:hover { box-shadow: none; }
+.cc__head, .cc__write, .cc__all, .cc__paper, .cc__about { min-width: 0; }
+
+.cc__head { position: relative; }
+.cc__top { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.75rem; }
+.cc__count { flex: 1 1 0; min-width: 6.5rem; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.75rem; }
+.cc__label { flex: 1 0 100%; color: var(--term-muted); font-size: 0.8rem; line-height: 1.4; }
+.cc__big { font-size: clamp(2.2rem, 10vw, 3.4rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--term-fg-strong); overflow-wrap: anywhere; }
+.cc__big.is-words { font-size: clamp(1.4rem, 6.4vw, 2.2rem); letter-spacing: 0; line-height: 1.35; }
+.cc__picked { color: var(--syn-cyan); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.cc__room { flex: 0 1 auto; max-width: 62%; display: flex; flex-direction: column; align-items: flex-end; text-align: right; gap: 0.1rem; padding-bottom: 0.3rem; font-variant-numeric: tabular-nums; }
+.cc__left { font-size: 1.05rem; font-weight: 600; color: var(--accent); }
+.cc__of { font-size: 0.8rem; color: var(--term-muted); }
+.cc__bar { position: relative; height: 6px; margin-top: 0.45rem; border-radius: 3px; background: var(--term-surface-3); overflow: hidden; }
+.cc__fill { position: absolute; inset: 0; border-radius: inherit; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; }
+.cc__mark { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--term-bg); }
+.is-over .cc__left { color: var(--syn-pink); }
+.is-over .cc__big { color: var(--syn-pink); }
+.is-over .cc__fill { background: var(--syn-pink); }
+.is-late .cc__big, .is-late .cc__room, .is-late .cc__rows { opacity: 0.5; }
+.cc__under { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 1rem; min-height: 1.75rem; margin-top: 0.35rem; color: var(--term-muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.cc__under b { color: var(--term-fg); font-weight: 600; }
+.cc__where { position: relative; margin-inline-start: auto; padding: 0.15rem 0.7rem; min-height: 1.75rem; border: 1px solid var(--syn-pink); border-radius: 999px; background: transparent; color: var(--syn-pink); font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+.cc__where::after { content: ''; position: absolute; inset: -9px -4px; }
+.cc__where:hover { background: var(--pink-10); }
+.cc__say { margin: 0.1rem 0 0; color: var(--syn-amber); font-size: 0.82rem; line-height: 1.45; overflow-wrap: anywhere; }
+
+.cc__write { position: relative; display: flex; flex-direction: column; }
+.cc__name, .cc__sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cc__text { display: block; width: 100%; box-sizing: border-box; min-height: 9rem; height: clamp(12rem, 42svh, 30rem); padding: 0.85rem 0.95rem; border: 1px solid var(--field-border); border-radius: var(--radius-md); background: var(--term-bg-raised); color: var(--term-fg); font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.75; tab-size: 4; resize: none; overflow-wrap: anywhere; }
+.cc__text::placeholder { color: var(--term-muted); opacity: 1; }
+.cc__text:focus { outline: 2px solid var(--syn-cyan); outline-offset: -1px; border-color: transparent; }
+.cc__text::selection { background: rgba(244, 114, 182, 0.42); }
+.cc__mirror { position: absolute; visibility: hidden; pointer-events: none; top: 0; left: 0; box-sizing: border-box; height: 0; overflow: hidden; white-space: pre-wrap; }
+.cc__foot { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 2.75rem; }
+.cc__kept { min-width: 0; color: var(--term-muted); font-size: 0.85rem; line-height: 1.4; }
+.cc__kept.is-bad { color: var(--syn-amber); }
+.cc__clear { flex: 0 0 auto; min-height: 2.75rem; padding: 0 0.6rem; margin-inline-end: -0.6rem; border: 0; background: transparent; color: var(--syn-cyan); font-size: 0.9rem; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.cc__acts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.cc__btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 2.75rem; padding: 0.4rem 0.9rem; font-family: var(--font-body); font-size: 0.9rem; color: var(--term-fg); border-color: var(--term-border-strong); }
+.cc__btn--limit { border-color: var(--cyan-30); color: var(--syn-cyan); }
+.cc__btn.is-on { background: var(--cyan-15); border-color: var(--cyan-30); color: var(--syn-cyan); }
+.cc__btn.m-btn--primary { color: #041016; border-color: transparent; }
+
+.cc__h { margin: 0; font-family: var(--font-body); font-size: 1rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--term-fg-strong); }
+.cc__small { margin: 0.5rem 0 0; color: var(--term-muted); font-size: 0.82rem; line-height: 1.55; overflow-wrap: anywhere; }
+.cc__rows { margin: 0.35rem 0 0; }
+.cc__row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.42rem 0; border-bottom: 1px solid var(--term-border); font-size: 0.9rem; }
+.cc__row dt { min-width: 0; color: var(--term-muted); }
+.cc__row dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--term-fg); }
+.cc__check { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; color: var(--term-muted); font-size: 0.85rem; line-height: 1.4; cursor: pointer; }
+.cc__check input { flex: 0 0 auto; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--syn-cyan); }
+.cc__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.cc__chip { min-height: 2.75rem; min-width: 2.75rem; padding: 0.35rem 0.85rem; border: 1px solid var(--term-border-strong); border-radius: 999px; background: transparent; color: var(--term-fg); font-size: 0.9rem; line-height: 1.3; font-variant-numeric: tabular-nums; cursor: pointer; }
+.cc__chip:hover { border-color: var(--cyan-30); background: var(--cyan-8); }
+.cc__chip[aria-pressed="true"] { border-color: var(--syn-cyan); background: var(--cyan-15); color: var(--syn-cyan); }
+.cc__chip b { font-weight: 600; }
+.cc__chip--char span { color: var(--term-muted); font-size: 0.8rem; }
+
+.cc__paper { scroll-margin: 0.5rem; }
+.cc__paper:focus { outline: none; }
+.cc__psum { margin: 0.3rem 0 0; font-size: 0.95rem; color: var(--term-muted); }
+.cc__psum b { font-size: 1.3rem; font-weight: 600; color: var(--term-fg-strong); }
+.cc__pset { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin: 0.6rem 0; }
+.cc__seg > button { min-height: 2.75rem; padding: 0 0.9rem; font-family: var(--font-body); font-size: 0.88rem; }
+.cc__pempty { margin: 0 0 0.6rem; }
+.cc__strip { position: relative; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity; }
+.cc__strip::-webkit-scrollbar { display: none; }
+.cc__strip[data-dir="v"] { direction: rtl; }
+.cc__reel { position: relative; min-width: 100%; }
+.cc__sheet { position: absolute; overflow: hidden; top: 0; direction: ltr; box-sizing: border-box; padding: var(--p); border-radius: 4px; background: #14181a; border: 1px solid var(--term-border-strong); scroll-snap-align: start; }
+.cc__line { display: flex; box-sizing: border-box; block-size: calc(var(--c) + 1px); margin-block-start: calc(var(--g) - 1px); border: solid rgba(110, 243, 197, 0.34); border-width: 1px 0; border-block-width: 1px; border-inline-width: 0; cursor: text; }
+.cc__line:last-child { margin-block-end: var(--g); }
+.cc__line i { position: relative; flex: 0 0 var(--c); box-sizing: border-box; inline-size: var(--c); border: 0 solid rgba(110, 243, 197, 0.2); border-inline-end-width: 1px; overflow: visible; font-style: normal; font-family: var(--font-body), "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: calc(var(--c) * 0.74); line-height: calc(var(--c) - 1px); text-align: center; white-space: nowrap; color: var(--term-fg); }
+.cc__line i:first-child { border-inline-start-width: 1px; border-inline-start-color: rgba(110, 243, 197, 0.34); }
+.cc__line i:last-child { border-inline-end-color: rgba(110, 243, 197, 0.34); }
+.cc__line i:hover { background: var(--cyan-15); }
+.cc__strip[data-dir="v"] .cc__sheet { writing-mode: vertical-rl; }
+.cc__strip[data-dir="v"] .cc__line i { text-orientation: upright; }
+.cc__line i.o { background: var(--pink-15); color: #fbcfe8; }
+.cc__line i.p { font-size: calc(var(--c) * 0.58); letter-spacing: -0.02em; }
+.cc__strip[data-dir="v"] .cc__line i.p { text-combine-upright: all; -webkit-text-combine: horizontal; }
+.cc__line i b { position: absolute; font-weight: inherit; font-size: calc(var(--c) * 0.58); line-height: 1; inset-inline-end: -0.12em; inset-block-end: 0; }
+.cc__strip[data-dir="v"] .cc__line i b { inset-block-end: auto; inset-block-start: 0; }
+.cc__line i.d b { font-size: calc(var(--c) * 0.74); inset-inline-end: -0.28em; }
+.cc__line i.h { font-size: calc(var(--c) * 0.6); text-align: start; }
+.cc__line i.h b { font-size: calc(var(--c) * 0.6); letter-spacing: -0.42em; inset-inline-end: 0.06em; }
+.cc__strip[data-dir="v"] .cc__line i.h b { inset-inline-end: 0; }
+.cc__turn { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 0.35rem; }
+.cc__strip[data-dir="v"] + .cc__turn { flex-direction: row-reverse; }
+.cc__at { min-width: 9.5rem; text-align: center; font-size: 0.88rem; color: var(--term-muted); font-variant-numeric: tabular-nums; }
+.cc__step { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--term-border-strong); border-radius: 999px; background: transparent; color: var(--term-fg); cursor: pointer; }
+.cc__step:disabled { opacity: 0.35; cursor: default; }
+.cc__step--next svg { transform: scaleX(-1); }
+.cc__strip[data-dir="v"] + .cc__turn .cc__step svg { transform: scaleX(-1); }
+.cc__strip[data-dir="v"] + .cc__turn .cc__step--next svg { transform: none; }
+
+.cc__about { padding-top: 1.25rem; border-top: 1px solid var(--term-border); max-width: 46rem; }
+.cc__about h3 { margin: 1.3rem 0 0.3rem; font-family: var(--font-body); font-size: 0.98rem; font-weight: 600; line-height: 1.5; color: var(--term-fg-strong); }
+.cc__about p { margin: 0; color: var(--term-muted); font-size: 0.93rem; line-height: 1.75; }
+
+.cc__limits { position: fixed; inset: auto 0 0 0; width: 100%; max-width: none; max-height: min(82dvh, 44rem); box-sizing: border-box; margin: 0; padding: 0.5rem 1.1rem calc(1.25rem + env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--term-border-strong); border-width: 1px 0 0; border-radius: 16px 16px 0 0; background: var(--term-bg-raised); color: var(--term-fg); font-family: var(--font-body); }
+.cc__limits:not(:popover-open) { display: none; }
+.cc__limits::backdrop { background: rgba(0, 0, 0, 0.55); }
+.cc__lhead { position: sticky; top: -0.5rem; z-index: 1; display: flex; align-items: center; justify-content: space-between; margin: 0 -0.35rem; padding: 0.35rem 0.35rem; background: var(--term-bg-raised); }
+.cc__x { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; margin-inline-end: -0.6rem; border: 0; background: transparent; color: var(--term-muted); cursor: pointer; }
+.cc__g { margin: 1.1rem 0 0; font-family: var(--font-body); font-size: 0.85rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--term-muted); }
+.cc__own .cc__g { margin-top: 0.4rem; }
+.cc__fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.5rem; align-items: end; }
+.cc__field--wide, .cc__fields .m-btn { grid-column: 1 / -1; }
+.cc__field { min-width: 0; display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.82rem; color: var(--term-muted); }
+.cc__field .m-input { width: 100%; box-sizing: border-box; min-height: 2.75rem; font-family: var(--font-body); font-size: 1rem; }
+.cc__field .m-input[aria-invalid="true"] { border-color: var(--syn-pink); }
+.cc__bad { margin: 0.5rem 0 0; color: var(--syn-pink); font-size: 0.85rem; line-height: 1.5; }
+.cc__chips--none { margin-top: 1rem; }
+.cc__small--end { margin-top: 1.1rem; padding-top: 0.8rem; border-top: 1px solid var(--term-border); }
+
+@media (max-width: 899px) and (min-height: 481px) {
+  .cc__write, .cc__all, .cc__paper, .cc__about { scroll-margin-top: 9.5rem; }
+  .cc button, .cc input, .cc select { scroll-margin: 9.5rem 0 1rem; }
+  .cc__limits button, .cc__limits input, .cc__limits select { scroll-margin: 4rem 0 1rem; }
+  html.is-fullscreen-tool .cc__head { position: sticky; top: -0.75rem; z-index: 5; margin: -0.75rem -0.75rem 0; background: var(--term-bg); padding: 0.6rem 0.75rem 0.35rem; border-bottom: 1px solid var(--term-border); }
+}
+@media (max-width: 899px) {
+  .cc { gap: 0.9rem; }
+}
+@media (min-width: 641px) and (max-width: 899px) and (min-height: 481px) {
+  html.is-fullscreen-tool .cc__head { top: -1.5rem; margin: -1.5rem -1.5rem 0; padding-inline: 1.5rem; }
+}
+@media (min-width: 640px) {
+  .cc__limits { inset: 0; margin: auto; width: min(34rem, calc(100vw - 2rem)); height: fit-content; border-width: 1px; border-radius: 14px; }
+}
+@media (min-width: 900px) {
+  .cc { grid-template-columns: minmax(0, 1fr) 20rem; grid-template-rows: auto minmax(0, 1fr) auto auto; }
+  .cc__head { grid-column: 1; grid-row: 1; }
+  .cc__write { grid-column: 1; grid-row: 2; }
+  .cc__all { grid-column: 2; grid-row: 1 / span 2; padding-inline-start: 1.5rem; border-inline-start: 1px solid var(--term-border); }
+  .cc__paper, .cc__about { grid-column: 1 / -1; }
+  .cc__paper { padding-top: 1.25rem; border-top: 1px solid var(--term-border); }
+  .cc__text { height: clamp(20rem, 54svh, 40rem); resize: vertical; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cc__fill { transition: transform 160ms var(--ease-out); }
+}
+@media print {
+  .cc__acts, .cc__foot, .cc__pset, .cc__turn, .cc__limits { display: none !important; }
+}
+</style>

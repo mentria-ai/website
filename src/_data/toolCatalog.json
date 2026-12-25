@@ -79,6 +79,15 @@
     "group": "Create"
   },
   {
+    "slug": "character-counter",
+    "title": "Character Counter",
+    "summary": "Count characters, words, lines and bytes as you type, with or without spaces. Set a limit and see what's left, or see the text on Japanese manuscript paper.",
+    "category": "Productivity",
+    "group": "Create",
+    "added": "2026-12-25",
+    "held": true
+  },
+  {
     "slug": "base64-codec",
     "title": "Base64 Codec",
     "summary": "Encode and decode text or files (including images) to and from Base64. All processing stays in your browser.",

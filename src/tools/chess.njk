@@ -442,7 +442,7 @@ localeReload: true
     .chess-help__methods { grid-template-columns: 1fr; }
     html.is-fullscreen-tool body .game-page .terminal-frame--fullscreen .terminal-frame__body { padding: 0; overflow: hidden; }
     .terminal-frame .terminal-frame__help { width: 32px; height: 32px; margin-right: 0.4rem; }
-    .chess-app { container-type: size; height: calc(100svh - 46px); }
+    .chess-app { container-type: size; height: calc(100svh - 46px - var(--app-bar-h, 0px)); }
     html.is-fullscreen-tool .chess-app { flex: 1; min-height: 0; height: auto; margin: 0; }
     .ch-grid, html.is-fullscreen-tool .ch-grid { --b: min(100cqw, 100cqh - 234px); --open: min(100cqh - 86px, 470px); display: flex; flex-direction: column; align-items: stretch; height: 100%; padding: 0; overflow: hidden; }
     .ch-top { flex: none; min-height: 42px; gap: 0; padding: 0 0.35rem 0 0.45rem; }
@@ -503,6 +503,10 @@ localeReload: true
     .ch-x { width: 42px; height: 42px; }
   }
   @keyframes ch-up { from { transform: translateY(100%); } }
+  @media (max-width: 640px) and (min-height: 740px) {
+    html.has-dock:not(.is-fullscreen-tool) .chess-app { height: calc(100svh - 46px - var(--app-bar-h) - 4.6rem); }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .ch-sheet, .ch-quiet, .ch-eval-white, .ch-caret, .ch-switch i { transition: none; }
     .ch-set { animation: none; }

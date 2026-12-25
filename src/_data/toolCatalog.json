@@ -210,18 +210,21 @@
     "added": "2026-10-29"
   },
   {
-    "slug": "tetris",
-    "title": "Tetris",
-    "summary": "Browser-native Tetris in the Mentria synthwave palette. Touch, keyboard, and mouse supported. Plays offline.",
+    "slug": "pivotfall",
+    "was": ["tetris"],
+    "title": "Pivotfall",
+    "summary": "Falling-block puzzle in a square well that turns on its side every few lines, dropping the loose blocks to a new floor. Touch, keyboard, mouse and controller. Plays offline.",
     "category": "Game",
     "group": "Games"
   },
   {
-    "slug": "breakout",
-    "title": "Breakout",
-    "summary": "Brick-buster paddle game with synthwave powerups, lives, and a high-score table. Plays offline.",
+    "slug": "ringbreak",
+    "title": "Ringbreak",
+    "summary": "Brick breaker in a circle: turn an arc around the ring, keep the ball in and clear the turning rings. Touch, mouse, keyboard and controller. Plays offline.",
     "category": "Game",
-    "group": "Games"
+    "group": "Games",
+    "added": "2026-12-25",
+    "was": ["breakout", "pong"]
   },
   {
     "slug": "flappy",

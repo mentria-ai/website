@@ -472,8 +472,10 @@
     if (params.get('qa') === '1') window.__daily = { check, daily, games, go, leave, tick, Puzzles, D };
     if (filming) { film(); return; }
     const id = fromHash();
-    if (id === 'hub') drawHub();
-    else {
+    if (id === 'hub') {
+      if (location.hash) history.replaceState(null, '', address('hub'));
+      drawHub();
+    } else {
       show(id, history.state && history.state.date, true);
       remember();
     }

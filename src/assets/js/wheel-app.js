@@ -84,6 +84,7 @@
     paintRead();
   }
   function paintRead(name) {
+    if (turn && name === undefined) return;
     const el = $('dw-read');
     const at = name !== undefined ? name : !S.hit && !shown && S.items.length && !drawn.f ? S.items[M.under(S.rot, S.items.length)] : '';
     if (at) el.textContent = at;
@@ -879,7 +880,10 @@
     document.addEventListener('visibilitychange', () => { sound.rest(document.hidden); if (document.hidden) flush(); });
     window.addEventListener('pagehide', flush);
     new ResizeObserver(() => { paintWheel(); fitName(); }).observe(wheel);
-    if (document.fonts && document.fonts.load) document.fonts.load(`600 16px ${Art.FONT}`).then(() => paintWheel(), () => {});
+    if (document.fonts && document.fonts.load) {
+      document.fonts.load(`600 16px ${Art.FONT}`).then(() => paintWheel(), () => {});
+      if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => paintWheel());
+    }
   }
 
   function onKey(e) {

@@ -280,9 +280,12 @@ function docArgs(bytes) {
 
 let job = null;
 function paintJob() {
+  const moving = !!job && job.kind === 'mode';
   for (const b of document.querySelectorAll('#pdf-save, #pdf-share, #pdf-modes [data-mode], [data-act]')) {
-    if (job) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+    if (job && !(moving && b.dataset.mode)) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
   }
+  $('pdf-view').inert = moving;
+  $('pdf-pages').inert = moving;
 }
 async function work(kind, run) {
   const mine = { kind };
@@ -304,8 +307,12 @@ function freeDocs() {
   for (const doc of openDocs) {
     if (doc === st.doc || st.sources.some((s) => s.doc === doc) || inUse.some((docs) => docs.includes(doc))) continue;
     openDocs.delete(doc);
-    doc.loadingTask.destroy().catch(() => {});
+    letGo(doc);
   }
+}
+function letGo(doc) {
+  const asked = [doc.getPage(1), doc.getMetadata(), doc.getOptionalContentConfig({ intent: 'display' })];
+  Promise.allSettled(asked).then(() => doc.loadingTask.destroy()).catch(() => {});
 }
 
 let passCb = null;
@@ -389,27 +396,32 @@ async function openFiles(files, toPages) {
 
 async function openBytes(bytes, name, opts) {
   const o = opts || {};
+  const { gen } = st;
   say(st.core ? C.opening : C.loading);
   let doc;
   let locked;
   try {
     ({ doc, locked } = await loadDoc(bytes));
   } catch (e) {
+    if (!o.fresh && gen !== st.gen) return false;
     $('pdf-pass').hidden = true;
     if (!st.doc) { $('pdf-start').hidden = false; $('pdf-app').hidden = true; }
     if (!st.core) say(navigator.onLine === false ? C.offline_first : C.load_failed);
     else say(e && e.name === 'PasswordException' ? '' : C.bad_pdf);
     return false;
   }
+  if (!o.fresh && gen !== st.gen) { freeDocs(); return false; }
   st.doc = doc;
   st.bytes = bytes;
   st.locked = locked;
   st.pageCount = doc.numPages;
   st.dirty = false;
   st.mark = '';
+  if (o.mode) st.mode = o.mode;
   if (o.fresh) {
     st.gen++;
     waiting.length = 0;
+    wanted = null;
     job = null;
     paintJob();
     st.mode = 'read';
@@ -900,17 +912,32 @@ if (window.MentriaUI && window.MentriaUI.canShareFile && window.MentriaUI.canSha
 
 async function bake() {
   if (!st.dirty) return true;
-  const bytes = await st.doc.saveDocument();
-  const page = st.viewer ? st.viewer.currentPageNumber : 1;
-  return openBytes(bytes, st.name, { page });
+  const { gen } = st;
+  const bytes = await currentBytes();
+  if (gen !== st.gen) return false;
+  return openBytes(bytes, st.name, { page: st.viewer ? st.viewer.currentPageNumber : 1 });
 }
-const setMode = (mode) => (!st.doc || job ? null : work('mode', () => switchMode(mode)));
+let wanted = null;
+async function setMode(mode) {
+  if (!st.doc || (job && job.kind !== 'mode')) return;
+  wanted = mode;
+  if (job) return;
+  const { gen } = st;
+  await work('mode', async () => {
+    while (wanted && gen === st.gen) {
+      const next = wanted;
+      wanted = null;
+      try { await switchMode(next); } catch (e) { if (gen === st.gen) say(reason(e)); }
+    }
+  });
+}
 async function switchMode(mode) {
   if (mode === st.mode) { applyMode(); return; }
+  const { gen } = st;
   if (mode === 'pages') {
     if (st.locked) { toast(C.p_locked); return; }
     if (st.tool) setTool(null);
-    try { if (!(await bake())) return; } catch (e) { say(reason(e)); return; }
+    if (!(await bake()) || gen !== st.gen) return;
     startPages();
     st.mode = 'pages';
     applyMode();
@@ -919,14 +946,16 @@ async function switchMode(mode) {
   }
   if (st.mode === 'pages' && st.pagesDirty) {
     say(C.p_working);
-    try {
-      const bytes = await compose(st.pages);
-      if (!bytes) { say(''); return; }
-      st.mode = mode;
-      const ok = await openBytes(bytes, st.name, {});
-      if (ok) { st.pages = []; st.sources = []; st.sel.clear(); st.pagesDirty = false; st.pageCount = st.doc.numPages; freeDocs(); }
-    } catch (e) { say(reason(e)); return; }
-    say('');
+    const bytes = await compose(st.pages);
+    if (gen !== st.gen) return;
+    if (!bytes) { say(''); return; }
+    if (!(await openBytes(bytes, st.name, { mode })) || gen !== st.gen) return;
+    st.pages = [];
+    st.sources = [];
+    st.sel.clear();
+    st.pagesDirty = false;
+    freeDocs();
+    updateMeta();
   }
   st.mode = mode;
   applyMode();

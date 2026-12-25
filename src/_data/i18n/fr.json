@@ -75,7 +75,7 @@
     "stack_3": "inférence webgpu (moteur maison)",
     "stack_4": "5 langues, i18n fait main",
     "stack_5": "pwa, hors ligne, hébergé sur github pages",
-    "stack_6": "jeux 3d avec three.js ; objets du car kit de kenney (cc0)",
+    "stack_6": "jeux 3d avec three.js ; objets du car kit de kenney, surfaces et ciels de poly haven (cc0)",
     "stack_7": "modèles locaux : ternary bonsai 2 et bonsai 27b de prismml, basés sur qwen (apache-2.0)",
     "stack_8": "outil pdf avec pdf.js (apache-2.0) et pdf-lib (mit)",
     "principles_label": "principes",
@@ -746,10 +746,10 @@
     },
     "phosphor": {
       "title": "PHOSPHOR",
-      "lede": "Contre-la-montre de combat dans le navigateur : sprint, glissade, escalade et carabine automatique sur cinq parcours au crépuscule. Médailles, course aux fantômes, jeu hors ligne.",
+      "lede": "Contre-la-montre de combat dans le navigateur : sprint, glissade, escalade et carabine automatique sur cinq parcours, chacun avec sa lumière et sa météo. Médailles, course aux fantômes, jeu hors ligne.",
       "tldr": "FPS contre-la-montre dans le navigateur, médailles et fantômes.",
       "seo_title": "PHOSPHOR : FPS contre-la-montre gratuit en ligne",
-      "seo_description": "Contre-la-montre en vue subjective dans le navigateur : sprint, glissade, escalade et tir au crépuscule. Médailles, course contre votre fantôme, jeu hors ligne."
+      "seo_description": "Contre-la-montre en vue subjective dans le navigateur : sprint, glissade, escalade et tir, au soleil ou après la pluie. Médailles, fantôme, jeu hors ligne."
     },
     "wingline": {
       "title": "Wingline",
@@ -2710,8 +2710,8 @@
       "a11y_chord_blocked": "Le nombre de drapeaux ne correspond pas"
     },
     "phosphor": {
-      "lede": "Un terrain d'entraînement militaire au crépuscule. Sprint, glissade, escalade et une carabine automatique, directement dans le navigateur, sans téléchargement.",
-      "boot_status": "Démarrage du moteur graphique…",
+      "lede": "Contre-la-montre de combat sur cinq parcours d'entraînement, de l'heure dorée aux dernières lueurs après la pluie. Sprint, glissade, escalade et carabine automatique, directement dans le navigateur, sans téléchargement.",
+      "boot_status": "Démarrage du jeu…",
       "ready_click": "Cliquez pour jouer",
       "ready_touch_start": "Démarrer",
       "ready_note": "Le son et la visée s'activent dès votre premier appui ou clic.",
@@ -2776,9 +2776,16 @@
       "course_error": "Ce parcours n'a pas pu être chargé.",
       "course_error_hint": "Choisissez un autre parcours ou rechargez la page.",
       "gfx_label": "Graphismes",
-      "gfx_enhanced": "Améliorés",
+      "gfx_realistic": "Réalistes",
       "gfx_classic": "Classiques",
-      "gfx_hint": "Améliorés ajoute des lueurs, des particules, des surfaces détaillées et un ciel vivant. Classiques garde le rendu d'origine, plus léger."
+      "gfx_hint": "Réalistes montre de vraies surfaces, la lumière du soleil et la météo. Classiques garde le rendu d'origine, plus léger.",
+      "detail_label": "Détail",
+      "detail_auto": "Auto",
+      "detail_low": "Faible",
+      "detail_medium": "Moyen",
+      "detail_high": "Élevé",
+      "detail_hint": "Auto choisit le niveau de détail adapté à cet appareil et l'ajuste entre les courses.",
+      "look_loading": "Chargement de la scène : {n} %"
     },
     "wingline": {
       "play": "Jouer à Wingline",

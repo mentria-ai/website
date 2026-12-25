@@ -75,7 +75,7 @@
     "stack_3": "inferencia webgpu (motor propio)",
     "stack_4": "5 idiomas, i18n hecho a mano",
     "stack_5": "pwa, lista sin conexión, alojada en github pages",
-    "stack_6": "juegos 3d con three.js; objetos del car kit de kenney (cc0)",
+    "stack_6": "juegos 3d con three.js; objetos del car kit de kenney, superficies y cielos de poly haven (cc0)",
     "stack_7": "modelos locales: ternary bonsai 2 y bonsai 27b de prismml, basados en qwen (apache-2.0)",
     "stack_8": "herramienta pdf con pdf.js (apache-2.0) y pdf-lib (mit)",
     "principles_label": "principios",
@@ -746,10 +746,10 @@
     },
     "phosphor": {
       "title": "PHOSPHOR",
-      "lede": "Contrarreloj de combate en el navegador: esprinta, deslízate, escala y dispara una carabina automática en cinco recorridos al atardecer. Medallas, fantasmas rivales y juego sin conexión.",
+      "lede": "Contrarreloj de combate en el navegador: esprinta, deslízate, escala y dispara una carabina automática en cinco recorridos, cada uno con su luz y su clima. Medallas, fantasmas rivales y juego sin conexión.",
       "tldr": "FPS de contrarreloj en el navegador con medallas y fantasmas.",
       "seo_title": "PHOSPHOR: juego FPS contrarreloj gratis online",
-      "seo_description": "Contrarreloj FPS en el navegador: esprinta, deslízate, escala y dispara en circuitos al atardecer. Gana medallas, reta a tu fantasma y juega sin conexión."
+      "seo_description": "Contrarreloj FPS en el navegador: esprinta, deslízate, escala y dispara al sol o tras la lluvia. Gana medallas, reta a tu fantasma y juega sin conexión."
     },
     "wingline": {
       "title": "Wingline",
@@ -2710,8 +2710,8 @@
       "a11y_chord_blocked": "El número de banderas no coincide"
     },
     "phosphor": {
-      "lede": "Un campo de entrenamiento militar al atardecer. Esprinta, deslízate, escala y dispara una carabina automática, todo en el navegador y sin descargas.",
-      "boot_status": "Arrancando el motor gráfico…",
+      "lede": "Contrarreloj de combate en cinco recorridos de entrenamiento, de la hora dorada a la última luz tras la lluvia. Esprinta, deslízate, escala y dispara una carabina automática, todo en el navegador y sin descargas.",
+      "boot_status": "Iniciando el juego…",
       "ready_click": "Haz clic para jugar",
       "ready_touch_start": "Empezar",
       "ready_note": "El sonido y la puntería se activan con tu primer toque o clic.",
@@ -2776,9 +2776,16 @@
       "course_error": "Ese recorrido no se pudo cargar.",
       "course_error_hint": "Elige otro recorrido o recarga la página.",
       "gfx_label": "Gráficos",
-      "gfx_enhanced": "Mejorados",
+      "gfx_realistic": "Realistas",
       "gfx_classic": "Clásicos",
-      "gfx_hint": "Mejorados añade brillo, partículas, superficies detalladas y un cielo vivo. Clásicos es el aspecto original y es más ligero."
+      "gfx_hint": "Realistas muestra superficies, luz del sol y clima de verdad. Clásicos es el aspecto original y es más ligero.",
+      "detail_label": "Detalle",
+      "detail_auto": "Automático",
+      "detail_low": "Bajo",
+      "detail_medium": "Medio",
+      "detail_high": "Alto",
+      "detail_hint": "Automático elige el detalle adecuado para este dispositivo y lo ajusta entre carreras.",
+      "look_loading": "Cargando la escena: {n} %"
     },
     "wingline": {
       "play": "Jugar a Wingline",

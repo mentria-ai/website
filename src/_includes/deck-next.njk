@@ -1,0 +1,6 @@
+{%- set nextDeck = (nextDecks.english if pair.locale.isDefault else nextDecks.all)[page.url.slice(pair.locale.pathPrefix.length)] -%}
+{%- if nextDeck %}
+      <div class="deck__actions">
+        <a class="deck__action deck__action--deck" href="{{ pair.locale.pathPrefix }}{{ nextDeck.path }}"><span class="deck__action-kicker">{{ "learn.next_pack" | t }}</span> {{ nextDeck.title | tloc(pair.locale.code) | striptags }} →</a>
+      </div>
+{%- endif %}

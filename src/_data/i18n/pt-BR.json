@@ -38,8 +38,11 @@
     "s1_label": "o que é isto",
     "s1_p1": "A Mentria é um estúdio de uma pessoa só que faz software do jeito artesanal: feito à mão, publicado quando está pronto e sem dever satisfação a ninguém além de quem o usa. O site que você está lendo é um progressive web app. As ferramentas integradas, os jogos e a IA rodam no dispositivo à sua frente. Não há um backend enviando seus prompts para um data center. Não há rastreadores medindo quanto tempo você encarou a página inicial.",
     "s1_p2": "Faço <strong>ferramentas que respeitam você</strong>: notas, timers, um leitor de QR, um autenticador, um gerador de faturas, uma prateleira de jogos, chat de IA que roda inteiramente no seu navegador, uma rádio infinita e um feed diário de explicações visuais. Sem contas, sem captura de e-mail, sem aviso de cookies. Se algo aqui é útil para você, continua útil quando o wifi cai, e continua útil daqui a cinco anos, quando a startup em que você se cadastrou tiver pivotado, expirado ou desaparecido.",
+    "since": "Desde 2025",
     "maker_label": "quem faz",
     "maker_h": "Uma pessoa por trás de tudo",
+    "maker_q1": "Quem faz isto?",
+    "maker_q2": "Por quê?",
     "maker_role": "dev independente",
     "maker_name_hidden": "nome reservado",
     "maker_p1": "A Mentria é feita por uma única pessoa, que prefere continuar anônima. Não há investidores nem equipe, e também não há um rosto por trás. O trabalho deve falar por si, e manter minha identidade privada vem da mesma convicção de manter a sua privada.",
@@ -83,7 +86,7 @@
     "principle_1": "a ia roda no seu dispositivo",
     "principle_2": "sem contas, sem analytics",
     "principle_3": "código no github",
-    "contact": "contato",
+    "contact": "Contato",
     "update_check": "Verificar atualizações",
     "update_checking": "Verificando…",
     "update_updating": "Atualizando…",
@@ -285,8 +288,8 @@
     "gamepad_connected": "🎮 controle conectado",
     "gamepad_disconnected": "🎮 controle desconectado",
     "offline_title": "Off-line",
-    "offline_msg": "Você está off-line e esta página ainda não está em cache.",
-    "offline_home": "Ir para a página inicial em cache",
+    "offline_msg": "Você está off-line, e esta página ainda não está salva no seu dispositivo.",
+    "offline_home": "Ir para a página inicial",
     "offline_retry": "Tentar de novo",
     "offline_strip": "Offline · mostrando o que este aparelho tem salvo",
     "offline_works": "Isto ainda funciona offline",
@@ -364,13 +367,14 @@
       "name": "nome",
       "summary": "resumo"
     },
-    "empty_cmd": "$ ls -la tools/",
-    "empty_msg": "> nenhuma ferramenta encontrada.",
+    "empty_msg": "Ainda não há ferramentas.",
     "related_heading": "Mais ferramentas",
     "related_all": "Todas as ferramentas",
     "search_label": "Buscar ferramentas",
     "search_placeholder": "Buscar ferramentas",
     "no_match": "Nenhuma ferramenta corresponde a “{q}”.",
+    "closest": "Ferramentas parecidas",
+    "on_phone": "Funciona no celular",
     "schema": {
       "requires_js": "Requer JavaScript",
       "requires_webgpu": "Requer WebGPU. Chrome 113+, Edge 113+, Firefox 141+, Safari 26+",
@@ -386,17 +390,14 @@
   },
   "feed_page": {
     "title": "Feed",
-    "lede": "Transmissões visuais do estúdio Mentria.",
-    "empty_cmd": "$ feed --list",
-    "empty_msg": "> sem transmissões por enquanto. volte em breve.",
     "chapter_badge": "CAPÍTULO · APRENDA",
     "mute_toggle": "Alternar som",
     "video_progress": "Progresso do vídeo"
   },
   "errors": {
-    "not_found_cmd_prefix": "$ navigate",
-    "not_found_msg": "página não encontrada",
-    "try_these": "> tente uma destas:"
+    "not_found_msg": "Não encontramos esta página.",
+    "not_found_hint": "O link pode ser antigo, ou o endereço pode ter um erro de digitação.",
+    "try_these": "Você pode continuar por aqui:"
   },
   "pwa": {
     "banner_title": "Instalar Mentria",
@@ -512,15 +513,15 @@
     },
     "minesweeper": {
       "title": "Campo Minado",
-      "lede": "Quebra-cabeça lógico clássico em traje de terminal. Clique para escavar, clique-direito (ou modo F) para marcar bandeira. Os números contam minas adjacentes. Não toque nas rosas.",
-      "tldr": "Campo Minado clássico reconstruído com estética synthwave/terminal. Presets de dificuldade (fácil, médio, difícil, extremo), controles por teclado e toque, melhores tempos persistentes via localStorage. Sem instalação, sem cadastro, sem analítica; lógica do jogo e cronômetro rodam localmente no navegador. Funciona offline depois que a página carrega.",
+      "lede": "O clássico jogo de encontrar minas. Cave uma casa e o número mostra quantas minas encostam nela. Marque as minas com o botão direito ou com um toque longo, e abra todo o resto.",
+      "tldr": "O Campo Minado é um jogo de lógica em uma grade. Algumas casas escondem minas, e cada número que você abre conta as minas que encostam nele. Descubra onde elas estão, marque-as e abra todas as casas seguras. A primeira casa que você cava é sempre segura. Escolha um tabuleiro, do fácil ao extremo, e jogue com mouse, toque, teclado ou controle. Nos tabuleiros grandes, use a pinça para aproximar. Seus melhores tempos e o jogo em andamento ficam salvos neste dispositivo. Não há nada para instalar nem conta para criar, e funciona offline depois que a página carrega.",
       "seo_title": "Campo Minado online: do fácil ao extremo",
       "seo_description": "Campo Minado clássico no navegador, do fácil ao extremo. Clique para cavar, botão direito ou modo F para marcar, com mouse, toque e teclado. Salva os recordes."
     },
     "quick-notes": {
       "title": "Notas rápidas",
       "lede": "Um bloco de notas mínimo que vive no seu navegador. Crie várias notas, salvas automaticamente a cada tecla pressionada.",
-      "tldr": "Um bloco de notas focado em teclado que salva automaticamente cada tecla no localStorage do navegador. Várias notas, estética synthwave escura. As notas ficam salvas neste navegador, sem precisar de conta. Use como rascunho para tarefas, trechos de código ou ideias que você vai retomar em uma aba.",
+      "tldr": "Um bloco de notas focado em teclado que salva automaticamente cada tecla no localStorage do navegador. Várias notas ao mesmo tempo, em um tema escuro e tranquilo. As notas ficam salvas neste navegador, sem precisar de conta. Use como rascunho para tarefas, trechos de código ou ideias que você vai retomar em uma aba.",
       "seo_title": "Bloco de notas online que salva enquanto digita",
       "seo_description": "Um bloco de notas online minimalista no seu navegador. Crie várias notas, cada uma salva a cada tecla, sem conta nem cadastro. Suas notas continuam privadas."
     },
@@ -2261,7 +2262,11 @@
     "extensions-sdk": {
       "heading_start": "Início rápido",
       "heading_reference": "Referência",
-      "english_only": "O guia abaixo só está disponível em inglês."
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "copy_failed": "Não foi possível copiar",
+      "download": "Baixar",
+      "downloaded": "starter.html baixado"
     },
     "ext_gallery": {
       "title": "Galeria de extensões",
@@ -5978,7 +5983,7 @@
         "filter_people": "Pessoas",
         "filter_ai": "IA",
         "at_none": "Nenhum resultado",
-        "prompt": "mande uma mensagem ou pergunte à IA",
+        "prompt": "Mande uma mensagem ou pergunte à IA",
         "placeholder": "Mande mensagem para qualquer pessoa ou pergunte à IA",
         "placeholder_desk": "Mande mensagem para qualquer pessoa ou pergunte à IA. Digite @ para escolher quem.",
         "hint": "Sem @, um novo chat com a IA começa neste aparelho.",
@@ -6494,8 +6499,8 @@
     "share": "Compartilhar",
     "shared_hint": "Arquivo do pacote pronto para compartilhar. Contatos importam na página Aprender, ou envie pelo Comms.",
     "format_link": "Formato do pacote",
-    "format_english_only": "Esta página só está disponível em inglês.",
     "format_desc": "Como escrever um pacote de aprendizado para o mentria.ai. Um único arquivo JSON, nove tipos de cartão, e qualquer ferramenta que escreva JSON pode criar um.",
+    "format_intro": "Um pacote é um único arquivo JSON. A Mentria o reproduz como cartões que você lê, responde e revisa. Qualquer coisa que escreva JSON pode criar um, inclusive um assistente de IA trabalhando com um livro ou com suas anotações.",
     "course": "Curso",
     "course_packs_n": "{done} de {total} pacotes concluídos",
     "course_packs_n_one": "{done} de {total} pacote concluído",
@@ -6599,10 +6604,27 @@
     "perm_camera_desc": "Pode usar a câmera depois que você permitir.",
     "seo_title": "Extensões Mentria: pequenos apps para adicionar",
     "seo_description": "Pequenos apps para a Mentria: jogos, timer de foco, planejador de refeições e mais. Teste na página, instale num toque para uso offline e remova quando quiser.",
+    "seo_name": {
+      "pomodoro-timer": "Timer pomodoro online para estudar e trabalhar",
+      "dice-roller": "Rolar dados online: d6, d20 e notação 2d6+1",
+      "image-gen": "Gerador de imagens com IA grátis a partir de texto",
+      "story-studio": "Criar histórias com imagens e legendas para deslizar",
+      "meal-planner": "Planejador de refeições semanal com lista de compras",
+      "scanner": "Digitalizar documentos em PDF com a câmera, online",
+      "fpv-drone": "SKYRUSH FPV: jogo grátis de corrida de drones",
+      "nitro-racer": "NITRO RACER: jogo grátis de corrida arcade",
+      "finance": "Controle de gastos e orçamento pessoal com privacidade"
+    },
     "seo_desc": {
       "dice-roller": "Role dados online com notação padrão como 2d6+1 ou sorteie uma opção da sua própria lista. Um rolador de dados grátis que você instala na Mentria e usa offline.",
       "pomodoro-timer": "Um timer pomodoro de foco com fases de trabalho e pausa. A contagem regressiva continua mesmo se você recarregar a página. Instale na Mentria e use offline.",
-      "image-gen": "Gere imagens a partir de um texto no nó de render compartilhado da Mentria. Grátis e sem configuração: descreva a cena, aguarde sua vez e salve a imagem gerada."
+      "image-gen": "Descreva uma cena em palavras e receba uma imagem. Um gerador de imagens com IA grátis e sem configuração: escreva, aguarde sua vez e salve o resultado.",
+      "story-studio": "Crie sua própria história para deslizar: gere imagens a partir de texto ou use as suas, escreva as legendas e ordene os slides. Grátis no seu navegador.",
+      "meal-planner": "Planeje as refeições da semana, receba a lista de compras separada por seção e aproveite a despensa. Inclui receitas para começar e estimativas nutricionais.",
+      "scanner": "Digitalize páginas com a câmera do celular ou do notebook. As bordas são detectadas, as páginas ficam retas e limpas, e você salva um PDF ou imagens com privacidade.",
+      "fpv-drone": "Pilote um drone de corrida por portais luminosos sobre colinas, contêineres e um cânion. Medalhas, fantasmas e voo livre, com toque, controle ou teclado.",
+      "nitro-racer": "Corra contra cinco rivais numa cidade neon, numa rodovia litorânea e num cânion. Faça drift para encher o nitro e ganhe medalhas, com toque, controle ou teclado.",
+      "finance": "Acompanhe gastos, orçamentos, contas, investimentos e impostos, e veja o que vem pela frente. Criptografado no seu aparelho e sincronizado só entre os seus."
     }
   },
   "image_use": {

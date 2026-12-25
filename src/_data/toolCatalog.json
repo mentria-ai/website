@@ -210,6 +210,16 @@
     "added": "2026-10-29"
   },
   {
+    "slug": "daily",
+    "title": "Daily Puzzles",
+    "summary": "A Minesweeper board, a chess problem and a Sudoku every day, the same for everyone. Keep a streak and share the result without giving it away. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "url": "/daily/",
+    "added": "2026-12-25",
+    "related": ["minesweeper", "chess", "sudoku", "ludo"]
+  },
+  {
     "slug": "pivotfall",
     "was": ["tetris"],
     "title": "Pivotfall",

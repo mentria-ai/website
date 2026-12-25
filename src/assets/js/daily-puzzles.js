@@ -21,6 +21,8 @@
     sudoku: (date) => Maker.newPuzzle(sudokuAsk(date))
   };
 
+  const facts = (date) => ({ mate: weekend(date) ? 3 : 2, level: sudokuAsk(date).level });
+
   const made = new Map();
   const key = ({ game, date }) => `${game} ${date}`;
   function keep(ask, puzzle) {
@@ -44,5 +46,5 @@
     return Math.floor(random(text)() * 4294967296).toString(36);
   }
 
-  window.DailyPuzzles = { now, of, code };
+  window.DailyPuzzles = { now, of, facts, code };
 })();

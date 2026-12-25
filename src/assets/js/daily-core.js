@@ -167,5 +167,24 @@
     return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map((v) => String(v).padStart(2, '0')).join(':');
   }
 
-  window.MentriaDaily = { DAY, FIRST, GAMES, numberOf, dateOf, weekday, random, create, shareText, clock };
+  function wording(dict, lang) {
+    const rules = new Intl.PluralRules(lang || 'en');
+    const put = (text, values) => Object.entries(values || {}).reduce((s, [k, v]) => s.split(`{${k}}`).join(v), text);
+    return {
+      say: (key, values) => put(dict[key], values),
+      count: (key, n, values) => put(n && rules.select(n) === 'one' ? dict[`${key}_one`] : dict[key], { n, ...values })
+    };
+  }
+
+  const timeText = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+
+  function lineOf(w, game, r, more = {}) {
+    const hints = r.x ? [w.count('hints_n', r.x)] : [];
+    const tally = (key) => [...(r.m ? [w.count(key, r.m)] : []), ...hints].join(w.say('sep')) || w.say('clean');
+    if (game === 'minesweeper') return r.s ? [timeText(r.t), tally('hits_n')].join(w.say('sep')) : w.say('line_out', { time: timeText(r.t), hits: tally('hits_n') });
+    if (game === 'chess') return r.s ? w.say('line_mate', { n: more.mate, rest: tally('misses_n') }) : w.say('line_mate_out', { n: more.mate });
+    return [more.level, timeText(r.t), tally('mistakes_n')].join(w.say('sep'));
+  }
+
+  window.MentriaDaily = { DAY, FIRST, GAMES, numberOf, dateOf, weekday, random, create, shareText, clock, wording, timeText, lineOf };
 })();

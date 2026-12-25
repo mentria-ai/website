@@ -260,7 +260,7 @@ html.is-fullscreen-tool .mj-stage { height: auto; }
 @media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
   .terminal-frame .terminal-frame__help { width: 32px; height: 32px; margin-right: 0.4rem; }
   html.is-fullscreen-tool body .game-page .terminal-frame--fullscreen .terminal-frame__body { padding: 0; overflow: hidden; }
-  html:not(.is-fullscreen-tool) .mj-app { height: calc(100svh - 46px - var(--sab, 0px)); }
+  html:not(.is-fullscreen-tool) .mj-app { height: calc(100svh - 46px - var(--app-bar-h, 0px)); }
   .mj-app .mj-stage { height: auto; margin-top: 0; }
   .mj-act { flex-direction: column; gap: 2px; min-width: 0; padding: 0; font-size: 0.68rem; line-height: 1.2; }
   .mj-act span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
@@ -293,6 +293,9 @@ html.is-fullscreen-tool .mj-stage { height: auto; }
   .mj-stuck__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mj-stuck .mj-btn { min-height: 44px; padding-inline: 0.3rem; }
 }
+@media (max-width: 760px) and (min-height: 740px) {
+  html.has-dock:not(.is-fullscreen-tool) .mj-app { height: calc(100svh - 46px - var(--app-bar-h) - 4.6rem); }
+}
 @media (max-width: 760px) and (max-height: 740px) {
   .mj-tabs small { display: none; }
   .mj-tabs button { min-height: 40px; }
@@ -315,6 +318,7 @@ html.is-fullscreen-tool .mj-stage { height: auto; }
   .mj-stuck .mj-btn { min-height: 40px; }
 }
 @media (max-height: 500px) and (pointer: coarse) and (min-width: 560px) {
+  html:not(.is-fullscreen-tool) .mj-app { height: calc(100svh - 53px - var(--app-bar-h, 0px)); }
   .mj-app { grid-template: "tabs stats tools" auto "stage stage acts" minmax(0, 1fr) / auto minmax(0, 1fr) 88px; column-gap: 0.5rem; padding: 0.1rem 0.5rem 0.3rem; }
   .mj-tabs { padding: 0; }
   .mj-tabs button { flex: none; min-width: 3rem; min-height: 38px; padding: 0 0.6rem; font-size: 0.78rem; }

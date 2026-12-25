@@ -2227,6 +2227,7 @@
       "no_place": "{card}: ainda não tem para onde ir.",
       "no_runs_stay": "As sequências completas ficam aqui.",
       "no_from_top": "Arraste uma carta daqui se precisar dela de volta.",
+      "no_full": "Essa base já está completa.",
       "no_up_stays": "As cartas de uma base ficam lá.",
       "no_gaps": "Coloque antes uma carta em cada coluna vazia, depois vire uma nova fileira.",
       "no_stock": "O monte está vazio.",

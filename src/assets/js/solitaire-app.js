@@ -141,7 +141,7 @@
       if (KIND === 'spider') return T.no_runs;
       if (ids.length > 1) return T.no_one_up;
       const s = Number(over[1]);
-      return p.length > 12 ? T.no_from_top : fill(T.no_next, { card: nameOf({ s, r: p.length + 1 }) });
+      return p.length > 12 ? T.no_full : fill(T.no_next, { card: nameOf({ s, r: p.length + 1 }) });
     }
     if (over[0] === 'c') return ids.length > 1 ? T.no_cell_one : T.no_cell_taken;
     if (!p.length) return KIND === 'klondike' ? T.no_king_only : roomText(over);

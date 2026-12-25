@@ -2227,6 +2227,7 @@
       "no_place": "The {card} has nowhere to go yet.",
       "no_runs_stay": "Finished runs stay here.",
       "no_from_top": "Drag a card down from here if you need it back.",
+      "no_full": "That foundation is finished.",
       "no_up_stays": "Cards on a foundation stay there.",
       "no_gaps": "Put a card on every empty column first, then deal a new row.",
       "no_stock": "The stock is empty.",

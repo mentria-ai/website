@@ -435,9 +435,8 @@
   },
   {
     "slug": "hearing-test",
-    "held": true,
     "title": "Hearing Age Test",
-    "summary": "How high can you hear? Three boxes light up and only one has a tone, so guessing doesn't get you far. See the highest pitch you pick out in hertz, with a wide age group from published studies as a rough guide. For fun, not a medical test. No microphone needed.",
+    "summary": "How high can you hear? Three boxes light up and only one has a tone, so guessing doesn't get you far. See the highest pitch you pick out in hertz, with a wide age group, our own reading of published studies, as a rough guide. For fun, not a medical test. No microphone needed.",
     "category": "Utility",
     "group": "Everyday",
     "added": "2026-12-25",

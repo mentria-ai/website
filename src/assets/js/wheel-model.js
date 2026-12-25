@@ -3,6 +3,7 @@
   const MOST = 500;
   const LONG = 60;
   const HUES = 6;
+  const ALIKE = [3, 5];
   const CAP = 432;
   const SAFE = { data: 300000, bytes: 131072 };
   const TURNS = {
@@ -73,8 +74,9 @@
       const taken = beside(hues, i);
       const last = hues[(i - 1 + n) % n];
       const first = n > 1 && i > 0 && last !== null ? last + 1 : 0;
-      for (let k = 0; k < HUES; k++) if (!taken.includes((first + k) % HUES)) return (first + k) % HUES;
-      return first % HUES;
+      const free = Array.from({ length: HUES }, (_, k) => (first + k) % HUES).filter((h) => !taken.includes(h));
+      const next = [last, hues[(i + 1) % n]];
+      return free.find((h) => !next.some((x) => ALIKE.includes(h) && ALIKE.includes(x) && x !== h)) ?? free[0] ?? first % HUES;
     };
     for (let i = 0; i < n; i++) if (hues[i] === null) hues[i] = pick(i);
     for (let i = n - 1; i >= 0; i--) if (n > 1 && beside(hues, i).includes(hues[i])) hues[i] = pick(i);

@@ -103,6 +103,7 @@ const HISTORY_LIMIT = 200;
 export const createAiView = ({ els, T, getStore, client, device, renderLine, sys, renderBody, onChange, onBusy, prefix = '' } = {}) => {
   const A = (T && T.ai) || {};
   const D = (T && T.devices) || {};
+  const C = (T && T.chat) || {};
   let thread = null;
   let live = null;
   let paint = 0;
@@ -140,7 +141,7 @@ export const createAiView = ({ els, T, getStore, client, device, renderLine, sys
     if (index != null) r.line.dataset.index = String(index);
     const who = r.line.querySelector('.comms__who');
     if (who) who.classList.add('comms__ai-label');
-    renderBody(r.what, text, { from: 'model' });
+    renderBody(r.what, text, { from: 'model', T: C, hold: true });
     const actions = document.createElement('div');
     actions.className = 'comms__ai-actions';
     const btn = (act, label) => {
@@ -241,7 +242,7 @@ export const createAiView = ({ els, T, getStore, client, device, renderLine, sys
     syncRetry();
     const draw = () => {
       paint = 0;
-      renderBody(ml.what, me.text, { from: 'model' });
+      renderBody(ml.what, me.text, { from: 'model', T: C, hold: true });
       ml.line.dataset.text = me.text;
       if (els.log) els.log.scrollTop = els.log.scrollHeight;
     };

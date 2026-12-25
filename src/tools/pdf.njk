@@ -110,6 +110,7 @@ eleventyComputed:
     </div>
 
     <div class="pdf__pages" id="pdf-pages" hidden>
+      <p class="pdf__hint pdf__notes" id="pdf-pages-notes" hidden></p>
       <div class="pdf__grid" id="pdf-grid" role="listbox" aria-multiselectable="true" aria-label="{{ 'tool.pdf.mode_pages' | t }}"></div>
       <div class="pdf__tray">
         <span class="pdf__hint" id="pdf-pages-hint"></span>
@@ -162,12 +163,18 @@ eleventyComputed:
 
 {% include "tool-schema.njk" %}
 
-{% set pdfKeys = ["pages_count", "pages_one", "selected", "edited", "saved", "find_count", "find_none", "no_outline", "hint_highlight", "hint_text", "hint_draw", "hint_image", "hint_sign", "hint_none", "p_hint", "p_hint_touch", "p_from", "p_need_sel", "p_split_need", "p_deleted", "p_deleted_one", "p_undo", "p_keep_one", "p_locked", "p_working", "p_extracted", "p_split_done", "p_images_done", "page_label", "pass_need", "pass_wrong", "loading", "opening", "not_pdf", "bad_pdf", "offline_first", "load_failed", "save_failed", "sig_empty", "part", "color", "pages_name", "extract_name"] %}
+{% set pdfKeys = ["pages_count", "pages_one", "selected", "edited", "saved", "replace_ask", "replace_ok", "find_count", "find_none", "no_outline", "hint_highlight", "hint_text", "hint_draw", "hint_image", "hint_sign", "hint_none", "p_hint", "p_hint_touch", "p_from", "p_need_sel", "p_split_need", "p_deleted", "p_deleted_one", "p_undo", "p_keep_one", "p_locked", "p_cant", "p_fields_lost", "p_fields_ok", "p_layers", "p_layers_ok", "p_same_fields", "p_unrestricted", "p_needs_password", "p_working", "p_extracted", "p_split_done", "p_images_done", "page_label", "pass_need", "pass_wrong", "loading", "opening", "not_pdf", "bad_pdf", "unreadable", "offline_first", "load_failed", "save_failed", "sig_empty", "part", "color", "pages_name", "extract_name"] %}
+{% set pdfEditorKeys = ["page", "color", "colors", "green", "yellow", "pink", "blue", "text_color", "draw_color", "item_text", "item_highlight", "item_draw", "item_image", "typing", "added_text", "added_highlight", "added_draw", "added_image", "remove_text", "remove_highlight", "remove_draw", "remove_image", "top_left", "top_middle", "top_right", "middle_right", "bottom_right", "bottom_middle", "bottom_left", "middle_left"] %}
 <script>
 window.MENTRIA_PDF_COPY = {
 {%- for k in pdfKeys %}
   {{ k }}: {{ ("tool.pdf." + k) | t | dump | safe }},
 {%- endfor %}
+  editor: {
+{%- for k in pdfEditorKeys %}
+    {{ k }}: {{ ("tool.pdf.editor." + k) | t | dump | safe }},
+{%- endfor %}
+  }
 };
 </script>
 <script type="module">
@@ -182,12 +189,44 @@ const toast = (m) => { if (window.MentriaUI && window.MentriaUI.toast) window.Me
 const say = (m) => { $('pdf-status').textContent = m || ''; };
 const HL_COLORS = ['#6ef3c5', '#fbbf24', '#f472b6', '#67e8f9'];
 const PEN_COLORS = ['#111827', '#1d4ed8', '#dc2626', '#15803d'];
+const HL_NAMES = ['green', 'yellow', 'pink', 'blue'];
+const EDITOR_WORDS = {
+  'page-landmark': { 'aria-label': 'page' },
+  'free-text2': { 'aria-label': 'item_text', 'default-content': 'typing' },
+  'editor-colorpicker-button': { title: 'color' },
+  'editor-colorpicker-dropdown': { 'aria-label': 'colors' },
+  'editor-colorpicker-green': { title: 'green' },
+  'editor-colorpicker-yellow': { title: 'yellow' },
+  'editor-colorpicker-pink': { title: 'pink' },
+  'editor-colorpicker-blue': { title: 'blue' },
+  'editor-color-picker-free-text-input': { title: 'text_color' },
+  'editor-color-picker-ink-input': { title: 'draw_color' },
+  'editor-highlight-editor': { 'aria-label': 'item_highlight' },
+  'editor-ink-editor': { 'aria-label': 'item_draw' },
+  'editor-stamp-editor': { 'aria-label': 'item_image' },
+  'editor-freetext-added-alert': 'added_text',
+  'editor-highlight-added-alert': 'added_highlight',
+  'editor-ink-added-alert': 'added_draw',
+  'editor-stamp-added-alert': 'added_image',
+  'editor-remove-freetext-button': { title: 'remove_text' },
+  'editor-remove-highlight-button': { title: 'remove_highlight' },
+  'editor-remove-ink-button': { title: 'remove_draw' },
+  'editor-remove-stamp-button': { title: 'remove_image' },
+  'editor-resizer-top-left': { 'aria-label': 'top_left' },
+  'editor-resizer-top-middle': { 'aria-label': 'top_middle' },
+  'editor-resizer-top-right': { 'aria-label': 'top_right' },
+  'editor-resizer-middle-right': { 'aria-label': 'middle_right' },
+  'editor-resizer-bottom-right': { 'aria-label': 'bottom_right' },
+  'editor-resizer-bottom-middle': { 'aria-label': 'bottom_middle' },
+  'editor-resizer-bottom-left': { 'aria-label': 'bottom_left' },
+  'editor-resizer-middle-left': { 'aria-label': 'middle_left' }
+};
 
 const st = {
   core: null, view: null, doc: null, bytes: null, name: '', size: 0, locked: false,
-  viewer: null, bus: null, link: null, find: null,
-  mode: 'read', tool: null, dirty: false, hl: HL_COLORS[0], pen: PEN_COLORS[0],
-  sources: [], pages: [], sel: new Set(), pagesDirty: false, nextId: 1, pageCount: 0
+  viewer: null, bus: null, link: null, find: null, words: null,
+  mode: 'read', tool: null, dirty: false, unsaved: false, changed: false, edits: 0, mark: '', hl: HL_COLORS[0], pen: PEN_COLORS[0],
+  sources: [], pages: [], sel: new Set(), pagesDirty: false, nextId: 1, pageCount: 0, gen: 0, shown: null, ui: null
 };
 
 let libP = null;
@@ -212,12 +251,27 @@ function lib() {
   }
   return libP;
 }
+function editorWords(view) {
+  const lang = (document.documentElement.lang || 'en').split('-')[0] + '-x-mentria';
+  if (!document.getElementById('pdf-words')) {
+    const say = (k) => C.editor[k].replace('{n}', '{ $page }');
+    const lines = Object.entries(EDITOR_WORDS).map(([id, to]) => 'pdfjs-' + id + ' =' + (typeof to === 'string' ? ' ' + say(to) : Object.entries(to).map(([at, k]) => '\n    .' + at + ' = ' + say(k)).join('')));
+    const blob = (text, type) => URL.createObjectURL(new Blob([text], { type }));
+    const l = document.createElement('link');
+    l.id = 'pdf-words';
+    l.type = 'application/l10n';
+    l.href = blob(JSON.stringify({ [lang]: blob(lines.join('\n') + '\n', 'text/plain') }), 'application/json');
+    document.head.appendChild(l);
+  }
+  return new view.GenericL10n(lang);
+}
 let plP = null;
 function pdfLib() {
   if (!plP) plP = import(PL).catch((e) => { plP = null; throw e; });
   return plP;
 }
 
+function reason(e) { return e && e.code === 'cant' ? C.p_cant : fill(C.save_failed, { reason: (e && e.message) || e }); }
 function baseName() { return (st.name || 'document.pdf').replace(/\.pdf$/i, ''); }
 function isPdf(f) { return !!f && (/pdf$/i.test(f.type || '') || /\.pdf$/i.test(f.name || '')); }
 
@@ -225,10 +279,52 @@ function docArgs(bytes) {
   return { data: bytes.slice(), cMapUrl: V + 'cmaps/', cMapPacked: true, standardFontDataUrl: V + 'standard_fonts/', wasmUrl: V + 'wasm/', iccUrl: V + 'iccs/', isEvalSupported: false, enableXfa: false };
 }
 
+let job = null;
+function paintJob() {
+  const moving = !!job && job.kind === 'mode';
+  for (const b of document.querySelectorAll('#pdf-save, #pdf-share, #pdf-modes [data-mode], [data-act]')) {
+    if (job && !(moving && b.dataset.mode)) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+  }
+  $('pdf-view').inert = moving;
+  $('pdf-pages').inert = moving;
+}
+async function work(kind, run) {
+  const mine = { kind };
+  job = mine;
+  paintJob();
+  try { return await run(mine); } finally { if (job === mine) { job = null; paintJob(); } }
+}
+
+const openDocs = new Set();
+async function settle(task) {
+  try { return await task.promise; } catch (e) { task.destroy().catch(() => {}); throw e; }
+}
+const inUse = [];
+async function holding(docs, run) {
+  inUse.push(docs);
+  try { return await run(); } finally { inUse.splice(inUse.indexOf(docs), 1); freeDocs(); }
+}
+function freeDocs() {
+  for (const doc of openDocs) {
+    if (doc === st.doc || st.sources.some((s) => s.doc === doc) || inUse.some((docs) => docs.includes(doc))) continue;
+    openDocs.delete(doc);
+    letGo(doc);
+  }
+}
+const stillReading = new WeakSet();
+const endings = new Map();
+async function letGo(doc) {
+  const pages = stillReading.has(doc) ? doc.numPages : 1;
+  try { await Promise.allSettled([doc.getMetadata(), doc.getOptionalContentConfig({ intent: 'display' }), ...Array.from({ length: pages }, (_, i) => doc.getPage(i + 1))]); } catch (_) {}
+  await new Promise((r) => setTimeout(r, 0));
+  if (endings.has(doc)) endings.get(doc)();
+  endings.delete(doc);
+  doc.loadingTask.destroy().catch(() => {});
+}
+
 let passCb = null;
 function askPassword(update, reason) {
   const P = st.core.PasswordResponses;
-  st.locked = true;
   passCb = update;
   $('pdf-pass-msg').textContent = reason === P.INCORRECT_PASSWORD ? C.pass_wrong : C.pass_need;
   $('pdf-pass').hidden = false;
@@ -241,69 +337,164 @@ $('pdf-pass').addEventListener('submit', (e) => {
   e.preventDefault();
   if (passCb) passCb($('pdf-pass-input').value);
 });
-$('pdf-pass-cancel').addEventListener('click', () => {
+function dropPending() {
   $('pdf-pass').hidden = true;
   passCb = null;
-  if (passTask) { try { passTask.destroy(); } catch (_) {} }
+  if (passTask) passTask.destroy().catch(() => {});
+  passTask = null;
+}
+$('pdf-pass-cancel').addEventListener('click', () => {
+  turn++;
+  dropPending();
+  say('');
   if (!st.doc) $('pdf-start').hidden = false;
 });
 
-async function loadDoc(bytes) {
+let turn = 0;
+async function loadDoc(bytes, fresh) {
   const L = await lib();
   const task = L.core.getDocument(docArgs(bytes));
-  passTask = task;
-  st.locked = false;
-  task.onPassword = (update, reason) => askPassword(update, reason);
-  const doc = await task.promise;
-  $('pdf-pass').hidden = true;
-  passCb = null;
-  return doc;
+  if (fresh) { dropPending(); passTask = task; }
+  let locked = false;
+  task.onPassword = (update, reason) => { locked = true; askPassword(update, reason); };
+  const doc = await settle(task);
+  openDocs.add(doc);
+  if (passTask === task) { passTask = null; dropPending(); }
+  return { doc, locked };
+}
+
+function editsMark() {
+  const parts = [];
+  const seen = Object.create(null);
+  for (const [id, item] of st.doc ? st.doc.annotationStorage : []) {
+    if (typeof item.serialize !== 'function') continue;
+    const made = item.serialize(false, seen);
+    if (made) parts.push(id + JSON.stringify(made));
+    if (made && made.bitmap && made.bitmap.close) made.bitmap.close();
+  }
+  return parts.join();
+}
+function edited() {
+  st.dirty = true;
+  setUnsaved(true);
+}
+function finishItems() {
+  if (!st.ui || !st.doc) return;
+  st.ui.commitOrRemove();
+  for (let i = 0; i < st.doc.numPages; i++) {
+    const layer = st.ui.getLayer(i);
+    if (layer) layer.commitOrRemove();
+  }
+}
+function noticeEdits() {
+  if (st.doc && !st.unsaved && st.mode !== 'pages' && editsMark() !== st.mark) edited();
+}
+let noticeTimer = 0;
+const noticeSoon = () => { clearTimeout(noticeTimer); noticeTimer = setTimeout(noticeEdits, 80); };
+
+let asking = false;
+async function mayReplace() {
+  finishItems();
+  noticeEdits();
+  if (!st.unsaved) return true;
+  if (asking || typeof window.mentriaConfirm !== 'function') return false;
+  asking = true;
+  try { return !!(await window.mentriaConfirm(C.replace_ask, { ok: C.replace_ok, danger: true })); } finally { asking = false; }
+}
+const holdPage = (e) => { e.preventDefault(); e.returnValue = ''; };
+function setUnsaved(v) {
+  if (v) { st.edits++; st.changed = true; }
+  if (st.unsaved !== v) (v ? window.addEventListener : window.removeEventListener).call(window, 'beforeunload', holdPage);
+  st.unsaved = v;
+  updateMeta();
 }
 
 async function openFiles(files, toPages) {
   const list = Array.from(files || []).filter(isPdf);
   if (!list.length) { if (files && files.length) toast(C.not_pdf); return; }
-  const first = list[0];
-  const ok = await openBytes(new Uint8Array(await first.arrayBuffer()), first.name || 'document.pdf', { fresh: true });
-  if (!ok) return;
-  if (list.length > 1 || toPages) {
-    await setMode('pages');
-    for (const f of list.slice(1)) await addSource(f);
+  if (!(await mayReplace())) return;
+  const mine = ++turn;
+  const several = list.length > 1 || toPages;
+  const problems = [];
+  let opened = false;
+  while (list.length && !opened) {
+    const file = list.shift();
+    const name = file.name || 'document.pdf';
+    const bytes = await bytesOf(file);
+    if (mine !== turn) return;
+    const o = { fresh: true };
+    opened = !!bytes && await openBytes(bytes, name, o);
+    if (mine !== turn) return;
+    if (!opened) problems.push(o.problem || fill(C.unreadable, { name }));
+    if (bytes && !st.core) break;
   }
+  if (!opened) {
+    if (!st.doc) $('pdf-start').hidden = false;
+    say([...new Set(problems)].join(' '));
+    return;
+  }
+  if (!several) return;
+  const { gen } = st;
+  await setMode('pages');
+  if (gen === st.gen && st.mode === 'pages') await addFiles(list, problems);
+}
+async function bytesOf(file) {
+  try { return new Uint8Array(await file.arrayBuffer()); } catch (_) { return null; }
 }
 
 async function openBytes(bytes, name, opts) {
   const o = opts || {};
+  const { gen } = st;
+  const mine = turn;
+  const late = () => (o.fresh ? mine !== turn : gen !== st.gen);
   say(st.core ? C.opening : C.loading);
   let doc;
+  let locked;
   try {
-    doc = await loadDoc(bytes);
+    ({ doc, locked } = await loadDoc(bytes, o.fresh));
   } catch (e) {
-    $('pdf-pass').hidden = true;
+    if (late()) return false;
+    if (o.fresh) dropPending();
     if (!st.doc) { $('pdf-start').hidden = false; $('pdf-app').hidden = true; }
-    if (!st.core) say(navigator.onLine === false ? C.offline_first : C.load_failed);
-    else say(e && e.name === 'PasswordException' ? '' : C.bad_pdf);
+    o.problem = st.core ? fill(C.bad_pdf, { name }) : navigator.onLine === false ? C.offline_first : C.load_failed;
+    say(o.problem);
     return false;
   }
-  if (st.doc && st.doc !== doc) { try { await st.doc.destroy(); } catch (_) {} }
+  if (late()) { freeDocs(); return false; }
   st.doc = doc;
   st.bytes = bytes;
+  st.locked = locked;
   st.pageCount = doc.numPages;
+  st.dirty = false;
+  st.mark = '';
+  if (o.mode) st.mode = o.mode;
   if (o.fresh) {
+    st.gen++;
+    dropUndo();
+    wanted = null;
+    job = null;
+    paintJob();
+    st.mode = 'read';
+    st.changed = false;
     st.name = name;
     st.size = bytes.byteLength;
     st.sources = [];
     st.pages = [];
     st.sel.clear();
     st.pagesDirty = false;
+    setUnsaved(false);
   }
-  setDirty(false);
-  doc.annotationStorage.onSetModified = () => setDirty(true);
+  const items = doc.annotationStorage;
+  items.onSetModified = () => {
+    if ([...items].some(([, item]) => typeof item.serialize === 'function')) edited();
+    else items.resetModified();
+  };
   say('');
   $('pdf-start').hidden = true;
   $('pdf-app').hidden = false;
   mountViewer(o.page || null);
   loadRail();
+  freeDocs();
   return true;
 }
 
@@ -340,10 +531,17 @@ function rememberPage(n) {
 
 function mountViewer(page) {
   const { core, view } = st;
-  if (st.viewer) { try { st.viewer.setDocument(null); st.link.setDocument(null); } catch (_) {} }
+  if (st.viewer) {
+    const old = { viewer: st.viewer, link: st.link };
+    const end = () => { try { old.viewer.setDocument(null); old.link.setDocument(null); } catch (_) {} };
+    if (stillReading.has(st.shown)) endings.set(st.shown, end); else end();
+  }
   const { box, inner } = freshScroll();
   const bus = new view.EventBus();
   const link = new view.PDFLinkService({ eventBus: bus });
+  if (st.words) st.words.destroy();
+  st.words = editorWords(view);
+  st.words.translate(box);
   const find = new view.PDFFindController({ eventBus: bus, linkService: link });
   const viewer = new view.PDFViewer({
     container: box,
@@ -351,10 +549,11 @@ function mountViewer(page) {
     eventBus: bus,
     linkService: link,
     findController: find,
+    l10n: st.words,
     textLayerMode: 1,
     annotationMode: core.AnnotationMode.ENABLE_FORMS,
     annotationEditorMode: core.AnnotationEditorType.NONE,
-    annotationEditorHighlightColors: HL_COLORS.map((c, i) => 'c' + i + '=' + c).join(','),
+    annotationEditorHighlightColors: HL_COLORS.map((c, i) => HL_NAMES[i] + '=' + c).join(','),
     enableHighlightFloatingButton: false,
     maxCanvasPixels: IS_IOS ? 4194304 : 16777216,
     removePageBorders: false
@@ -364,28 +563,37 @@ function mountViewer(page) {
   st.bus = bus;
   st.link = link;
   st.find = find;
-  bus.on('pagesinit', () => {
+  st.ui = null;
+  const on = (name, run) => bus.on(name, (e) => { if (st.bus === bus) run(e); });
+  on('pagesinit', () => {
     st.pending = page || remembered() || 1;
     if (!$('pdf-view').hidden) settleView();
     showPage(viewer.currentPageNumber);
     applyMode();
   });
-  bus.on('pagechanging', (e) => { showPage(e.pageNumber); rememberPage(e.pageNumber); });
-  bus.on('scalechanging', (e) => { $('pdf-zoom').textContent = Math.round(e.scale * 100) + '%'; });
+  on('annotationeditoruimanager', (e) => { st.ui = e.uiManager; });
+  on('pagechanging', (e) => { showPage(e.pageNumber); rememberPage(e.pageNumber); });
+  on('scalechanging', (e) => { $('pdf-zoom').textContent = Math.round(e.scale * 100) + '%'; });
   const counted = (mc) => {
     const q = $('pdf-find').value.trim();
     $('pdf-find-count').textContent = !q ? '' : (mc && mc.total ? fill(C.find_count, { c: mc.current, t: mc.total }) : C.find_none);
   };
-  bus.on('updatefindmatchescount', (e) => counted(e.matchesCount));
-  bus.on('updatefindcontrolstate', (e) => counted(e.matchesCount));
-  bus.on('annotationeditorstateschanged', (e) => {
+  on('updatefindmatchescount', (e) => counted(e.matchesCount));
+  on('updatefindcontrolstate', (e) => counted(e.matchesCount));
+  for (const id of ['pdf-undo', 'pdf-redo', 'pdf-del']) $(id).disabled = true;
+  on('editingstateschanged', (e) => {
+    noticeSoon();
     const d = e.details || {};
     $('pdf-undo').disabled = !d.hasSomethingToUndo;
     $('pdf-redo').disabled = !d.hasSomethingToRedo;
     $('pdf-del').disabled = !d.hasSelectedEditor;
   });
-  viewer.setDocument(st.doc);
-  link.setDocument(st.doc, null);
+  const { doc } = st;
+  st.shown = doc;
+  stillReading.add(doc);
+  bus.on('pagesloaded', () => stillReading.delete(doc));
+  viewer.setDocument(doc);
+  link.setDocument(doc, null);
   updateMeta();
 }
 
@@ -408,14 +616,9 @@ function updateMeta() {
   const n = st.mode === 'pages' && st.pages.length ? st.pages.length : st.pageCount;
   const parts = [n === 1 ? C.pages_one : fill(C.pages_count, { n })];
   if (st.mode === 'pages' && st.sel.size) parts.push(fill(C.selected, { n: st.sel.size }));
-  else if (st.dirty || st.pagesDirty) parts.push(C.edited);
+  else if (st.unsaved) parts.push(C.edited);
   $('pdf-meta').textContent = parts.join(' · ');
-  $('pdf-name').classList.toggle('is-dirty', !!(st.dirty || st.pagesDirty));
-}
-
-function setDirty(v) {
-  st.dirty = !!v;
-  updateMeta();
+  $('pdf-name').classList.toggle('is-dirty', st.unsaved);
 }
 
 const thumbIO = 'IntersectionObserver' in window ? new IntersectionObserver((ents) => {
@@ -735,23 +938,40 @@ $('pdf-sig-saved').addEventListener('click', () => { const s = savedSig(); if (s
 
 async function currentBytes() {
   if (st.mode === 'pages' && st.pagesDirty) return compose(st.pages);
-  if (st.dirty) return st.doc.saveDocument();
+  const { doc } = st;
+  if (st.dirty) return holding([doc], () => doc.saveDocument());
   return st.bytes;
 }
 function outName(suffix) { return baseName() + (suffix ? '-' + suffix : '') + '.pdf'; }
+async function handOver(name, bytes, share) {
+  const file = new File([bytes], name, { type: 'application/pdf' });
+  if (share) {
+    try { await navigator.share({ files: [file] }); return true; } catch (e) { if (e && e.name === 'AbortError') return false; }
+  }
+  window.MentriaUI.downloadFile(name, file);
+  return true;
+}
 async function savePdf(share) {
-  if (!st.doc) return;
+  if (!st.doc || job) return;
+  const made = await work('save', makePdf);
+  if (!made || !(await handOver(made.name, made.bytes, share))) return;
+  if (made.gen === st.gen && made.edits === st.edits) { setUnsaved(false); noticeEdits(); }
+  toast(C.saved);
+}
+async function makePdf() {
+  finishItems();
+  noticeEdits();
+  const { gen, edits } = st;
+  const name = outName(st.changed ? C.pages_name : '');
   say(C.p_working);
   try {
+    st.mark = editsMark();
     const bytes = await currentBytes();
-    const blob = new Blob([bytes], { type: 'application/pdf' });
-    const name = outName(st.dirty || st.pagesDirty ? C.pages_name : '');
-    if (share && window.MentriaUI) await window.MentriaUI.shareFile(name, blob);
-    else if (window.MentriaUI) window.MentriaUI.downloadFile(name, blob);
-    say('');
-    toast(C.saved);
+    if (gen === st.gen) say('');
+    return bytes && { name, bytes, gen, edits };
   } catch (e) {
-    say(fill(C.save_failed, { reason: (e && e.message) || e }));
+    if (gen === st.gen) say(reason(e)); else toast(reason(e));
+    return null;
   }
 }
 $('pdf-save').addEventListener('click', () => savePdf(false));
@@ -762,19 +982,41 @@ if (window.MentriaUI && window.MentriaUI.canShareFile && window.MentriaUI.canSha
 
 async function bake() {
   if (!st.dirty) return true;
-  const bytes = await st.doc.saveDocument();
-  const page = st.viewer ? st.viewer.currentPageNumber : 1;
-  const ok = await openBytes(bytes, st.name, { page });
-  if (ok) setDirty(false);
-  return ok;
+  const { gen } = st;
+  const bytes = await currentBytes();
+  if (gen !== st.gen) return false;
+  return openBytes(bytes, st.name, { page: st.viewer ? st.viewer.currentPageNumber : 1 });
 }
+let wanted = null;
 async function setMode(mode) {
-  if (!st.doc || mode === st.mode) { if (mode === st.mode) applyMode(); return; }
+  if (!st.doc || (job && job.kind !== 'mode')) return;
+  wanted = mode;
+  if (job) return;
+  finishItems();
+  noticeEdits();
+  const { gen } = st;
+  await work('mode', async () => {
+    while (wanted && gen === st.gen) {
+      const next = wanted;
+      wanted = null;
+      try { await switchMode(next); } catch (e) { if (gen === st.gen) say(reason(e)); }
+    }
+  });
+}
+let undoNote = null;
+function dropUndo() {
+  if (undoNote) undoNote.dismiss();
+  undoNote = null;
+}
+async function switchMode(mode) {
+  if (mode === st.mode) { applyMode(); return; }
+  dropUndo();
+  const { gen } = st;
   if (mode === 'pages') {
     if (st.locked) { toast(C.p_locked); return; }
     if (st.tool) setTool(null);
-    await bake();
-    if (!st.pages.length || !st.sources.length) startPages();
+    if (!(await bake()) || gen !== st.gen) return;
+    startPages();
     st.mode = 'pages';
     applyMode();
     renderGrid();
@@ -782,13 +1024,16 @@ async function setMode(mode) {
   }
   if (st.mode === 'pages' && st.pagesDirty) {
     say(C.p_working);
-    try {
-      const bytes = await compose(st.pages);
-      st.mode = mode;
-      const ok = await openBytes(bytes, st.name, {});
-      if (ok) { st.pages = []; st.sources = []; st.sel.clear(); st.pagesDirty = false; st.pageCount = st.doc.numPages; }
-    } catch (e) { say(fill(C.save_failed, { reason: (e && e.message) || e })); return; }
-    say('');
+    const bytes = await compose(st.pages);
+    if (gen !== st.gen) return;
+    if (!bytes) { say(''); return; }
+    if (!(await openBytes(bytes, st.name, { mode })) || gen !== st.gen) return;
+    st.pages = [];
+    st.sources = [];
+    st.sel.clear();
+    st.pagesDirty = false;
+    freeDocs();
+    updateMeta();
   }
   st.mode = mode;
   applyMode();
@@ -818,21 +1063,68 @@ function startPages() {
   for (let i = 0; i < st.doc.numPages; i++) st.pages.push({ id: st.nextId++, s: 0, i, rot: 0 });
   st.sel.clear();
   st.pagesDirty = false;
+  freeDocs();
 }
 const TAGS = 'BCDEFGHIJKLMNOPQRSTUVWXYZ';
-async function addSource(file) {
-  if (!isPdf(file)) { toast(C.not_pdf); return; }
-  const bytes = new Uint8Array(await file.arrayBuffer());
+async function addFiles(files, problems = []) {
+  const { sources } = st;
+  if (!sources.length) return;
+  if (job) {
+    if (job.kind === 'add') job.queue.push(...files); else toast(C.p_working);
+    return;
+  }
+  await work('add', async (mine) => {
+    const said = new Set(problems);
+    mine.queue = [...files];
+    say(C.p_working);
+    try {
+      while (mine.queue.length && st.sources === sources) {
+        const file = mine.queue.shift();
+        const problem = await addSource(file, sources).catch(() => fill(C.bad_pdf, { name: file.name }));
+        if (problem && st.sources === sources) { toast(problem); said.add(problem); }
+      }
+    } finally { if (st.sources === sources) say([...said].join(' ')); }
+  });
+}
+async function factsOf(doc) {
+  const { fieldNames } = await pagesLib();
+  const facts = { fields: new Set(), restricted: false };
+  try {
+    facts.restricted = !!(await doc.getMetadata()).info.EncryptFilterName;
+    facts.fields = await fieldNames(doc);
+  } catch (_) {}
+  return facts;
+}
+async function addSource(file, sources) {
+  if (!isPdf(file)) return C.not_pdf;
+  const bytes = await bytesOf(file);
+  if (!bytes) return fill(C.unreadable, { name: file.name });
   let doc;
-  try { doc = await (await lib()).core.getDocument(docArgs(bytes)).promise; }
-  catch (_) { toast(C.bad_pdf); return; }
-  const s = st.sources.length;
-  st.sources.push({ bytes, name: file.name || 'document.pdf', doc, tag: TAGS[(s - 1) % TAGS.length] });
+  try { doc = await settle((await lib()).core.getDocument(docArgs(bytes))); }
+  catch (e) { return e && e.name === 'PasswordException' ? fill(C.p_needs_password, { name: file.name }) : fill(C.bad_pdf, { name: file.name }); }
+  if (!sources[0].facts) sources[0].facts = await factsOf(sources[0].doc);
+  const facts = await factsOf(doc);
+  if (st.sources !== sources) { doc.loadingTask.destroy().catch(() => {}); return ''; }
+  openDocs.add(doc);
+  const s = sources.length;
+  sources.push({ bytes, name: file.name || 'document.pdf', doc, facts, tag: TAGS[(s - 1) % TAGS.length] });
   for (let i = 0; i < doc.numPages; i++) st.pages.push({ id: st.nextId++, s, i, rot: 0 });
+  pagesChanged();
+  return '';
+}
+function pagesChanged() {
   st.pagesDirty = true;
+  setUnsaved(true);
   renderGrid();
 }
 
+function combineNotes() {
+  const facts = [...new Set(st.pages.map((p) => p.s))].map((s) => st.sources[s].facts).filter(Boolean);
+  if (facts.length < 2) return [];
+  const seen = new Set();
+  const twice = facts.some(({ fields }) => { const again = [...fields].some((n) => seen.has(n)); fields.forEach((n) => seen.add(n)); return again; });
+  return [twice && C.p_same_fields, facts.some((f) => f.restricted) && C.p_unrestricted];
+}
 function renderGrid() {
   const grid = $('pdf-grid');
   grid.textContent = '';
@@ -859,6 +1151,9 @@ function renderGrid() {
   });
   const extra = st.sources.slice(1).map((s) => fill(C.p_from, { tag: s.tag, name: s.name })).join(' · ');
   $('pdf-pages-hint').textContent = [COARSE ? C.p_hint_touch : C.p_hint, extra].filter(Boolean).join(' · ');
+  const notes = combineNotes().filter(Boolean);
+  $('pdf-pages-notes').textContent = notes.join('\n');
+  $('pdf-pages-notes').hidden = !notes.length;
   updateMeta();
 }
 function toggleSel(id) {
@@ -873,8 +1168,7 @@ function movePage(id, toIndex) {
   if (from < 0) return;
   const [p] = st.pages.splice(from, 1);
   st.pages.splice(Math.max(0, Math.min(st.pages.length, toIndex > from ? toIndex - 1 : toIndex)), 0, p);
-  st.pagesDirty = true;
-  renderGrid();
+  pagesChanged();
 }
 
 let drag = null;
@@ -949,115 +1243,128 @@ grid.addEventListener('keydown', (e) => {
   }
 });
 
-async function compose(entries) {
-  const { PDFDocument, degrees } = await pdfLib();
-  const out = await PDFDocument.create();
-  const loaded = new Map();
-  const bySource = new Map();
-  for (const e of entries) { if (!bySource.has(e.s)) bySource.set(e.s, new Set()); bySource.get(e.s).add(e.i); }
-  const copied = new Map();
-  for (const [s, set] of bySource) {
-    let src = loaded.get(s);
-    if (!src) { src = await PDFDocument.load(st.sources[s].bytes, { ignoreEncryption: true, updateMetadata: false }); loaded.set(s, src); }
-    const idx = Array.from(set);
-    const pages = await out.copyPages(src, idx);
-    idx.forEach((i, k) => copied.set(s + ':' + i, pages[k]));
-  }
-  for (const e of entries) {
-    const p = copied.get(e.s + ':' + e.i);
-    if (e.rot) p.setRotation(degrees(((p.getRotation().angle || 0) + e.rot) % 360));
-    out.addPage(p);
-  }
-  return out.save();
+const pagesLib = () => import('/assets/js/pdf-pages.js');
+const agreed = new WeakSet();
+async function mayShowLayers(pagesOf, hidesLayers) {
+  const hiding = [];
+  for (const [doc, pages] of pagesOf) if (!agreed.has(doc) && await hidesLayers(doc, pages, st.core.OPS.beginMarkedContentProps)) hiding.push(doc);
+  if (!hiding.length) return true;
+  if (!(await window.mentriaConfirm(C.p_layers, { ok: C.p_layers_ok, danger: true }))) return false;
+  hiding.forEach((doc) => agreed.add(doc));
+  return true;
+}
+async function compose(entries, sources = st.sources.slice()) {
+  const list = entries.map((e) => ({ ...e }));
+  return holding(sources.map((s) => s.doc), async () => {
+    const { composePages, hidesLayers } = await pagesLib();
+    const pagesOf = new Map();
+    for (const e of list) pagesOf.set(sources[e.s].doc, [...(pagesOf.get(sources[e.s].doc) || []), e.i]);
+    if (!(await mayShowLayers(pagesOf, hidesLayers))) return null;
+    const made = await composePages({
+      open: (bytes) => settle(st.core.getDocument(docArgs(bytes))),
+      lib: pdfLib,
+      sources,
+      entries: list
+    });
+    if (made.lost && !(await window.mentriaConfirm(C.p_fields_lost, { ok: C.p_fields_ok }))) return null;
+    return made.bytes;
+  });
 }
 async function deliver(files) {
   const share = COARSE && navigator.canShare && navigator.canShare({ files });
   if (share) {
-    try { await navigator.share({ files }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.share({ files }); return true; } catch (e) { if (e && e.name === 'AbortError') return false; }
   }
   for (const f of files) window.MentriaUI.downloadFile(f.name, f);
+  return true;
 }
 async function pageAction(act) {
-  const sel = selected();
+  if (job) return;
   if (act === 'add') { $('pdf-files').dataset.purpose = 'add'; $('pdf-files').click(); return; }
+  const made = await work(act, () => changePages(act));
+  if (made && await deliver(made.files)) toast(made.done);
+}
+async function changePages(act) {
+  const sel = selected();
   if (act === 'rotate') {
     const list = sel.length ? sel : st.pages;
     for (const p of list) p.rot = (p.rot + 90) % 360;
-    st.pagesDirty = true;
-    renderGrid();
-    return;
+    pagesChanged();
+    return null;
   }
   if (act === 'delete') {
-    if (!sel.length) { toast(C.p_need_sel); return; }
-    if (sel.length >= st.pages.length) { toast(C.p_keep_one); return; }
-    const before = st.pages.slice();
-    const wasDirty = st.pagesDirty;
+    if (!sel.length) { toast(C.p_need_sel); return null; }
+    if (sel.length >= st.pages.length) { toast(C.p_keep_one); return null; }
+    const gone = st.pages.flatMap((p, k) => (st.sel.has(p.id) ? [{ p, k }] : []));
+    const was = { sources: st.sources, dirty: st.pagesDirty, unsaved: st.unsaved, changed: st.changed, edits: st.edits + 1 };
     st.pages = st.pages.filter((p) => !st.sel.has(p.id));
     st.sel.clear();
-    st.pagesDirty = true;
-    renderGrid();
+    pagesChanged();
     const msg = sel.length === 1 ? C.p_deleted_one : fill(C.p_deleted, { n: sel.length });
-    if (window.MentriaUI && window.MentriaUI.undoToast) window.MentriaUI.undoToast(msg, () => { st.pages = before; st.pagesDirty = wasDirty; renderGrid(); }, { label: C.p_undo });
+    if (window.MentriaUI && window.MentriaUI.undoToast) undoNote = window.MentriaUI.undoToast(msg, () => {
+      if (st.sources !== was.sources) return;
+      for (const { p, k } of gone) st.pages.splice(Math.min(k, st.pages.length), 0, p);
+      if (st.edits !== was.edits) { pagesChanged(); return; }
+      st.pagesDirty = was.dirty;
+      setUnsaved(was.unsaved);
+      st.changed = was.changed;
+      renderGrid();
+    }, { label: C.p_undo });
     else toast(msg);
-    return;
+    return null;
   }
-  if (act === 'extract') {
-    if (!sel.length) { toast(C.p_need_sel); return; }
-    say(C.p_working);
-    try {
-      const bytes = await compose(sel);
-      await deliver([new File([bytes], outName(C.extract_name), { type: 'application/pdf' })]);
-      toast(fill(C.p_extracted, { n: sel.length }));
-    } catch (e) { toast(fill(C.save_failed, { reason: (e && e.message) || e })); }
-    say('');
-    return;
-  }
-  if (act === 'split') {
-    const at = st.pages.findIndex((p) => st.sel.has(p.id));
-    if (at <= 0) { toast(C.p_split_need); return; }
-    say(C.p_working);
-    try {
-      const a = await compose(st.pages.slice(0, at));
-      const b = await compose(st.pages.slice(at));
-      await deliver([new File([a], outName(C.part + '-1'), { type: 'application/pdf' }), new File([b], outName(C.part + '-2'), { type: 'application/pdf' })]);
-      toast(C.p_split_done);
-    } catch (e) { toast(fill(C.save_failed, { reason: (e && e.message) || e })); }
-    say('');
-    return;
-  }
-  if (act === 'images') {
-    const list = sel.length ? sel : st.pages;
-    say(C.p_working);
-    try {
+  const at = st.pages.findIndex((p) => st.sel.has(p.id));
+  if (act === 'extract' && !sel.length) { toast(C.p_need_sel); return null; }
+  if (act === 'split' && at <= 0) { toast(C.p_split_need); return null; }
+  const sources = st.sources.slice();
+  return holding(sources.map((s) => s.doc), () => exportPages(act, sources, { all: st.pages.map((p) => ({ ...p })), picked: new Set(sel.map((p) => p.id)), at }));
+}
+async function exportPages(act, sources, { all, picked, at }) {
+  const { gen } = st;
+  const base = baseName();
+  const list = picked.size ? all.filter((p) => picked.has(p.id)) : all;
+  const pdf = (bytes, tail) => new File([bytes], `${base}-${tail}.pdf`, { type: 'application/pdf' });
+  let made = null;
+  say(C.p_working);
+  try {
+    if (act === 'extract') {
+      const bytes = await compose(list, sources);
+      if (bytes) made = { files: [pdf(bytes, C.extract_name)], done: fill(C.p_extracted, { n: list.length }) };
+    } else if (act === 'split') {
+      const first = await compose(all.slice(0, at), sources);
+      const second = first && await compose(all.slice(at), sources);
+      if (second) made = { files: [pdf(first, C.part + '-1'), pdf(second, C.part + '-2')], done: C.p_split_done };
+    } else if (act === 'images') {
       const files = [];
       for (const p of list) {
         const cv = document.createElement('canvas');
-        await drawThumb(cv, st.sources[p.s].doc, p.i, p.rot, 1240);
-        const blob = await toBlob(cv);
-        files.push(new File([blob], baseName() + '-' + (st.pages.indexOf(p) + 1) + '.png', { type: 'image/png' }));
+        await drawThumb(cv, sources[p.s].doc, p.i, p.rot, 1240);
+        files.push(new File([await toBlob(cv)], `${base}-${all.indexOf(p) + 1}.png`, { type: 'image/png' }));
       }
-      await deliver(files);
-      toast(fill(C.p_images_done, { n: files.length }));
-    } catch (e) { toast(fill(C.save_failed, { reason: (e && e.message) || e })); }
-    say('');
-  }
+      made = { files, done: fill(C.p_images_done, { n: files.length }) };
+    }
+  } catch (e) { toast(reason(e)); }
+  if (gen === st.gen) say('');
+  return made;
 }
 document.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => pageAction(b.dataset.act)));
 
 $('pdf-open').addEventListener('click', () => $('pdf-file').click());
 $('pdf-another').addEventListener('click', () => $('pdf-file').click());
 $('pdf-combine').addEventListener('click', () => { $('pdf-files').dataset.purpose = 'combine'; $('pdf-files').click(); });
-$('pdf-file').addEventListener('change', (e) => { const f = Array.from(e.target.files || []); e.target.value = ''; if (f.length) { st.mode = 'read'; openFiles(f, false); } });
+$('pdf-file').addEventListener('change', (e) => { const f = Array.from(e.target.files || []); e.target.value = ''; if (f.length) openFiles(f, false); });
 $('pdf-files').addEventListener('change', async (e) => {
   const f = Array.from(e.target.files || []);
   e.target.value = '';
   if (!f.length) return;
-  if (e.target.dataset.purpose === 'add' && st.doc) { for (const x of f) await addSource(x); return; }
-  st.mode = 'read';
+  if (e.target.dataset.purpose === 'add' && st.doc) { addFiles(f); return; }
   openFiles(f, true);
 });
 
 const root = $('pdf');
+for (const name of ['pointerup', 'keyup', 'click']) root.addEventListener(name, noticeSoon, true);
+for (const name of ['input', 'change', 'resetform']) root.addEventListener(name, (e) => { if (e.target.closest('.annotationLayer, .annotationEditorLayer')) edited(); }, true);
+root.addEventListener('pointerup', (e) => { if (st.tool === 'draw' && e.target.closest('.annotationEditorLayer')) edited(); }, true);
 root.addEventListener('dragover', (e) => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) { e.preventDefault(); root.classList.add('is-drop'); } });
 root.addEventListener('dragleave', (e) => { if (e.target === root || !root.contains(e.relatedTarget)) root.classList.remove('is-drop'); });
 root.addEventListener('drop', async (e) => {
@@ -1065,8 +1372,7 @@ root.addEventListener('drop', async (e) => {
   e.preventDefault();
   root.classList.remove('is-drop');
   const files = Array.from(e.dataTransfer.files);
-  if (st.doc && st.mode === 'pages') { for (const f of files) await addSource(f); return; }
-  st.mode = 'read';
+  if (st.doc && st.mode === 'pages') { addFiles(files); return; }
   openFiles(files, files.length > 1);
 });
 
@@ -1074,12 +1380,11 @@ if ('launchQueue' in window && window.launchQueue && typeof window.launchQueue.s
   window.launchQueue.setConsumer(async (params) => {
     if (!params || !params.files || !params.files.length) return;
     const files = await Promise.all(params.files.map((h) => h.getFile()));
-    st.mode = 'read';
     openFiles(files, files.length > 1);
   });
 }
 if (window.MentriaUI && window.MentriaUI.consumeShared) {
-  window.MentriaUI.consumeShared((file) => { st.mode = 'read'; openFiles([file], false); });
+  window.MentriaUI.consumeShared((file) => { openFiles([file], false); });
 }
 
 window.__mentriaPdf = { st, openBytes, setMode, compose, pageAction, setTool };
@@ -1097,6 +1402,7 @@ window.__mentriaPdf = { st, openBytes, setMode, compose, pageAction, setTool };
 .pdf__drop-title { margin: 0; color: var(--term-fg-strong); font-family: var(--font-mono); font-size: var(--text-md); }
 .pdf__drop-acts { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: center; }
 .pdf__hint { color: var(--term-muted); font-family: var(--font-mono); font-size: var(--text-xs); }
+.pdf__notes { margin: 0; white-space: pre-line; line-height: 1.5; }
 .pdf__drop .pdf__hint { max-width: 46ch; margin: 0; }
 .pdf__can { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem; }
 .pdf__can div { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.75rem; border: 1px solid var(--term-border); border-radius: var(--radius-md); background: var(--term-bg-raised); }
@@ -1114,6 +1420,7 @@ window.__mentriaPdf = { st, openBytes, setMode, compose, pageAction, setTool };
 .pdf__modes > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; }
 .pdf__modes svg { width: 15px; height: 15px; }
 .pdf__acts { display: flex; align-items: center; gap: 0.35rem; }
+.pdf [aria-disabled="true"] { opacity: 0.45; cursor: default; transition: opacity 0.15s 0.2s; }
 .pdf__save { display: inline-flex; align-items: center; gap: 6px; }
 .pdf__save svg { width: 16px; height: 16px; }
 .pdf__ib { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--term-muted); cursor: pointer; flex: 0 0 auto; }
@@ -1165,6 +1472,7 @@ window.__mentriaPdf = { st, openBytes, setMode, compose, pageAction, setTool };
 .pdf__scroll .pdfViewer .page { box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55); border: 0; margin: 0.75rem auto; }
 .pdf__stage.is-dark .pdfViewer .page .canvasWrapper { filter: invert(0.88) hue-rotate(180deg); }
 .pdf__stage.is-dark .pdfViewer .page { background: #1b1d22; }
+.pdf__scroll .editToolbar .altText, .pdf__scroll .editToolbar .altText + .divider { display: none !important; }
 .pdf__float { position: absolute; left: 50%; bottom: 0.8rem; transform: translateX(-50%); padding: 0.3rem 0.8rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-pill); background: rgba(10, 10, 10, 0.88); font-family: var(--font-mono); font-size: var(--text-sm); color: var(--term-fg); pointer-events: none; }
 .pdf__narrow { display: none !important; }
 .pdf__pages { display: flex; flex-direction: column; gap: 0.6rem; }

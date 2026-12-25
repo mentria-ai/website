@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  const LATE = 1500;
   const textOf = (data) => (data === null || data === undefined ? '' : JSON.stringify(data));
 
   function open({ key, get, set, remove, playing, pack, show, progress, same = () => false, idle = [], clock = () => {}, ready = () => true }) {
@@ -9,6 +10,8 @@
     let live = false;
     let wanted = false;
     let timer = 0;
+    let left = '';
+    let since = 0;
 
     const core = (data) => (textOf(data) === '' ? '' : textOf(Object.fromEntries(Object.entries(data).filter(([name]) => !idle.includes(name)))));
     const ahead = (data, theirs) => textOf(theirs) === '' || progress(data) >= progress(theirs, data);
@@ -25,9 +28,18 @@
       seen = core(data);
     }
 
+    const recent = () => left !== '' && Date.now() - since < LATE;
+    const late = (theirs) => recent() && core(theirs) === left;
+    function leave() {
+      if (recent()) return;
+      left = seen;
+      since = Date.now();
+    }
+
     function take() {
       live = false;
       wanted = false;
+      left = '';
       const raw = get();
       note(raw);
       return raw;
@@ -44,6 +56,14 @@
       if (!live || document.hidden || !ready()) return;
       const theirs = get();
       if (!strange(theirs) || (textOf(theirs) !== '' && progress(theirs) < 0)) return;
+      if (late(theirs)) {
+        if (playing()) keep();
+        else {
+          remove();
+          note(null);
+        }
+        return;
+      }
       if (playing()) {
         const data = pack();
         if (core(data) !== base && ahead(data, theirs)) return;
@@ -65,7 +85,7 @@
       if (!live) { wanted = true; return; }
       if (!playing()) return;
       const theirs = get();
-      const news = strange(theirs);
+      const news = strange(theirs) && !late(theirs);
       const data = pack();
       const moved = core(data) !== base;
       if (news && !(moved && ahead(data, theirs))) {
@@ -78,6 +98,7 @@
         set(data, meta ? { mtime: Math.max(moved ? Date.now() : 0, meta.mtime + 1) } : undefined);
         if (textOf(get()) !== mine) return;
       }
+      if (moved) leave();
       note(data);
       base = seen;
     }
@@ -90,6 +111,7 @@
         if (strange(theirs) && !(same(theirs) && (won || reached >= progress(theirs)))) return;
         remove();
       }
+      leave();
       note(null);
     }
 

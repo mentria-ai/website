@@ -2226,6 +2226,13 @@ function runApp(MentriaEngine, Tiers) {
       }
     }
 
+    function plainAnswer() {
+      if (!resume || !fullText.startsWith(resume.text)) return Tiers.stripThink(fullText.replace(/<think>[\s\S]*?<\/think>/g, ''));
+      return resume.text + fullText.slice(resume.text.length)
+        .replace(/<think>[\s\S]*?<\/think>/g, '')
+        .replace(/\s*<\/?think>\s*/g, ' ');
+    }
+
     function paintToken() {
       pendingPaint = false;
       if (!generating || epoch !== genEpoch) return;
@@ -2236,7 +2243,7 @@ function runApp(MentriaEngine, Tiers) {
         paintThink(parts);
         display = parts.answer.trim();
       } else {
-        display = Tiers.stripThink(fullText.replace(/<think>[\s\S]*?<\/think>/g, '')).trim();
+        display = plainAnswer().trim();
       }
       // window.renderMarkdown escapes html before applying markdown patterns,
       // so model-emitted <script> tags are inert. Falls back to textContent if
@@ -2261,8 +2268,7 @@ function runApp(MentriaEngine, Tiers) {
         display = parts.answer.replace(/<\|[^|]*\|>/g, '').replace(/<tool_call>[\s\S]*?(<\/tool_call>|$)/g, '').trim();
         thinkTruncated = mode === 'done' && !parts.closed;
       } else {
-        display = Tiers.stripThink(fullText
-          .replace(/<think>[\s\S]*?<\/think>/g, ''))
+        display = plainAnswer()
           .replace(/<tool_call>[\s\S]*?(<\/tool_call>|$)/g, '')
           .replace(/<\|[^|]*\|>/g, '')   // belt-and-suspenders strip if a multi-piece special leaks through
           .trim();

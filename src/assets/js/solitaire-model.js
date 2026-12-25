@@ -264,8 +264,7 @@
     const tries = [i];
     if (name[0] === 't') {
       const h = headOf(g, name);
-      if (i < h - 1) return null;
-      if (i < h) tries[0] = h;
+      if (i < h) return null;
       if (!tries.includes(h)) tries.push(h);
       if (g.kind !== 'spider') for (let k = Math.max(h, i) + 1; k < p.length; k++) if (!tries.includes(k)) tries.push(k);
     }

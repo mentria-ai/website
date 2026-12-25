@@ -276,8 +276,9 @@
     const go = Model.tap(g, pile, i);
     if (go) { act(go.from, go.i, go.to, 'move'); return; }
     if (pile[0] === 'f') { tell(STAYS); return; }
+    if (!Model.lift(g, pile, i)) { stuck(pile, i); return; }
     table.refuse(pile, i);
-    tell(g.up[g.piles[pile][i]] ? cap(fill(T.no_place, { card: nameOf(cardAt(pile, i)) })) : T.no_face_down);
+    tell(cap(fill(T.no_place, { card: nameOf(cardAt(pile, i)) })));
   }
 
   function draw() {

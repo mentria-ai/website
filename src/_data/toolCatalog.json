@@ -427,6 +427,7 @@
     "group": "Everyday",
     "added": "2026-07-28",
     "related": [
+      "mic-test",
       "bubble-level",
       "ruler",
       "step-counter"

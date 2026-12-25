@@ -1,6 +1,6 @@
 ## ファイル
 
-`something.mentria.json` のような名前で保存し、[学ぶページ]({{ locale.pathPrefix }}/learn/)で取り込むか、ページにドロップします。パックは取り込んだデバイスに残り、どこにもアップロードされません。
+`something.mentria.json` のような名前で保存し、[学ぶページ]({{ locale.pathPrefix }}/learn/)で取り込むか、ページにドロップします。パックは取り込んだデバイスに残り、アップロードはされません。
 
 パックはリンクからも取り込めます。学ぶページに貼り付けるか、`https://mentria.ai/learn/?pack=<url>` の形で開きます。ただし、リンク先が mentria.ai、`cdn.mentria.ai`、`mentria-ai.github.io`、または Hugging Face（`huggingface.co`、`*.hf.co`）で、HTTPS の場合に限ります。サイトのコンテンツセキュリティポリシーがそれ以外のホストをすべてブロックするため、学ぶページはそうしたリンクを読み込まず、その旨を表示します。ほかの場所にあるパックはファイルとして受け渡しします。ダウンロードしてから、デバイスから取り込んでください。
 

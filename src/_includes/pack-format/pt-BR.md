@@ -1,6 +1,6 @@
 ## O arquivo
 
-Salve como `algo.mentria.json` e importe na [página Aprender]({{ locale.pathPrefix }}/learn/), ou solte o arquivo lá. Os pacotes ficam no dispositivo que os importou e não são enviados a lugar nenhum.
+Salve como `algo.mentria.json` e importe na [página Aprender]({{ locale.pathPrefix }}/learn/), ou solte o arquivo lá. Os pacotes ficam no dispositivo que os importou, sem upload.
 
 Um pacote também pode vir de um link, colado na página Aprender ou aberto como `https://mentria.ai/learn/?pack=<url>`, mas só quando o link aponta para mentria.ai, `cdn.mentria.ai`, `mentria-ai.github.io` ou Hugging Face (`huggingface.co`, `*.hf.co`) por HTTPS. A política de segurança de conteúdo do site bloqueia qualquer outro servidor, então a página Aprender recusa esses links e avisa você em vez de baixá-los. Um pacote guardado em outro lugar viaja como arquivo: baixe e depois importe do seu dispositivo.
 

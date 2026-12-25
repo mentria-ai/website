@@ -1,6 +1,6 @@
 ## El archivo
 
-Guárdalo como `algo.mentria.json` e impórtalo en la [página Aprender]({{ locale.pathPrefix }}/learn/), o suéltalo ahí. Los paquetes se quedan en el dispositivo que los importó y no se suben a ningún sitio.
+Guárdalo como `algo.mentria.json` e impórtalo en la [página Aprender]({{ locale.pathPrefix }}/learn/), o suéltalo ahí. Los paquetes se quedan en el dispositivo que los importó y no se suben.
 
 Un paquete también puede venir de un enlace, pegado en la página Aprender o abierto como `https://mentria.ai/learn/?pack=<url>`, pero solo si el enlace apunta a mentria.ai, `cdn.mentria.ai`, `mentria-ai.github.io` o Hugging Face (`huggingface.co`, `*.hf.co`) por HTTPS. La política de seguridad de contenido del sitio bloquea cualquier otro servidor, así que la página Aprender rechaza esos enlaces y te lo dice en lugar de descargarlos. Un paquete guardado en otro lugar viaja como archivo: descárgalo y luego impórtalo desde tu dispositivo.
 

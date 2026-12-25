@@ -6461,7 +6461,7 @@
     "shared_hint": "Pack file ready to share. Contacts import it on their Learn page, or you can send it in Comms.",
     "format_link": "Pack format",
     "format_desc": "How to write a learning pack for mentria.ai. One JSON file, nine card types, any tool that writes JSON can make one.",
-    "format_intro": "A pack is one JSON file. mentria plays it as cards you read, answer and come back to. Anything that writes JSON can make one, including an AI assistant working from a book or your notes.",
+    "format_intro": "A pack is one JSON file. Mentria plays it as cards you read, answer and come back to. Anything that writes JSON can make one, including an AI assistant working from a book or your notes.",
     "course": "Course",
     "course_packs_n": "{done} of {total} packs done",
     "course_packs_n_one": "{done} of {total} pack done",

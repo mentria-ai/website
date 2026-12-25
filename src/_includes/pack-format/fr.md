@@ -1,6 +1,6 @@
 ## Le fichier
 
-Enregistrez-le sous `quelquechose.mentria.json` et importez-le sur la [page Apprendre]({{ locale.pathPrefix }}/learn/), ou déposez-le dessus. Les packs restent sur l’appareil qui les a importés et ne sont envoyés nulle part.
+Enregistrez-le sous `quelquechose.mentria.json` et importez-le sur la [page Apprendre]({{ locale.pathPrefix }}/learn/), ou déposez-le dessus. Les packs restent sur l’appareil qui les a importés et ne sont pas mis en ligne.
 
 Un pack peut aussi venir d’un lien, collé sur la page Apprendre ou ouvert sous la forme `https://mentria.ai/learn/?pack=<url>`, mais seulement si ce lien pointe vers mentria.ai, `cdn.mentria.ai`, `mentria-ai.github.io` ou Hugging Face (`huggingface.co`, `*.hf.co`) en HTTPS. La politique de sécurité du contenu du site bloque tous les autres serveurs : la page Apprendre refuse donc ces liens et vous le dit, au lieu de les télécharger. Un pack conservé ailleurs voyage comme un fichier : téléchargez-le, puis importez-le depuis votre appareil.
 

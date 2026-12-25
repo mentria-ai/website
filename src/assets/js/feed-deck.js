@@ -182,25 +182,49 @@
     return path.slice(prefixOf(path).length) || '/';
   }
 
-  function canGoBack() {
+  const EXIT_KEY = 'mentria.deckExit';
+  let exitSteps = 0;
+
+  function previousPage() {
     const nav = window.navigation;
     let prev = null;
     if (nav && typeof nav.entries === 'function') {
       const cur = nav.currentEntry;
       const entry = cur && cur.index > 0 ? nav.entries()[cur.index - 1] : null;
-      if (!entry || entry.sameDocument) return false;
-      try { prev = new URL(entry.url); } catch (_) { return false; }
+      if (!entry || entry.sameDocument) return null;
+      try { prev = new URL(entry.url); } catch (_) { return null; }
     } else {
       try { prev = window.MentriaNav ? window.MentriaNav.from() : (document.referrer ? new URL(document.referrer) : null); } catch (_) {}
-      if (!prev || prev.origin !== location.origin || history.length < 2 || prefixOf(prev.pathname) !== localePrefix) return false;
+      if (!prev || prev.origin !== location.origin || history.length < 2 || prefixOf(prev.pathname) !== localePrefix) return null;
     }
-    return basePath(prev.pathname) !== basePath(location.pathname);
+    return basePath(prev.pathname) !== basePath(location.pathname) ? prev : null;
+  }
+
+  function initExit() {
+    const st = history.state;
+    if (st && typeof st.deckExit === 'number') { exitSteps = st.deckExit; return; }
+    const prev = previousPage();
+    let hand = null;
+    try { hand = JSON.parse(sessionStorage.getItem(EXIT_KEY) || 'null'); sessionStorage.removeItem(EXIT_KEY); } catch (_) {}
+    const chained = hand && prev && hand.from === prev.pathname && hand.to === location.pathname;
+    exitSteps = chained ? (hand.steps > 0 ? hand.steps + 1 : 0) : (prev ? 1 : 0);
+    try { history.replaceState(Object.assign({}, st, { deckExit: exitSteps }), ''); } catch (_) {}
+  }
+
+  function handOff(href) {
+    try { sessionStorage.setItem(EXIT_KEY, JSON.stringify({ from: location.pathname, to: new URL(href, location.href).pathname, steps: exitSteps })); } catch (_) {}
   }
 
   function exit() {
-    if (canGoBack()) history.back();
+    if (exitSteps > 0 && history.length > exitSteps) history.go(-exitSteps);
     else location.href = localePrefix + '/learn/';
   }
+
+  initExit();
+  root.addEventListener('click', (e) => {
+    const link = e.target.closest('a.deck__action[href*="/feed/"]:not([target])');
+    if (link && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) handOff(link.href);
+  });
 
   /* ── Tap zones ─────────────────────────────────────────── */
   root.querySelector('.deck__tap--prev').addEventListener('click', (e) => { e.currentTarget.blur(); prev(); });

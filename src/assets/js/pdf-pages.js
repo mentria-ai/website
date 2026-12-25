@@ -190,6 +190,10 @@ export async function fieldNames(doc) {
   const all = await doc.getFieldObjects();
   return new Set(!all ? [] : all instanceof Map ? all.keys() : Object.keys(all));
 }
+export async function hidesLayers(doc) {
+  const layers = await doc.getOptionalContentConfig({ intent: 'display' });
+  return [...layers].some(([, layer]) => !layer.visible);
+}
 async function countFields(doc, pages) {
   const all = await doc.getFieldObjects();
   if (!all) return 0;

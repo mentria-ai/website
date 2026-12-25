@@ -1278,6 +1278,8 @@
       "p_cant": "Não dá para reescrever estas páginas por causa da proteção deste PDF. Nada foi salvo, e seu arquivo original continua igual.",
       "p_fields_lost": "Os campos de formulário destas páginas não podem ser mantidos ao alterá-las. Continuar sem eles?",
       "p_fields_ok": "Continuar sem eles",
+      "p_layers": "Este PDF tem camadas ocultas. Ao alterar as páginas, elas ficam visíveis no novo arquivo. Continuar?",
+      "p_layers_ok": "Continuar",
       "p_same_fields": "Alguns campos de formulário têm o mesmo nome nos dois PDFs, então preencher um pode preencher o outro também.",
       "p_working": "Processando…",
       "p_extracted": "{n} páginas salvas em um novo PDF",

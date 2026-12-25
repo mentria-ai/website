@@ -162,7 +162,7 @@ eleventyComputed:
 
 {% include "tool-schema.njk" %}
 
-{% set pdfKeys = ["pages_count", "pages_one", "selected", "edited", "saved", "replace_ask", "replace_ok", "find_count", "find_none", "no_outline", "hint_highlight", "hint_text", "hint_draw", "hint_image", "hint_sign", "hint_none", "p_hint", "p_hint_touch", "p_from", "p_need_sel", "p_split_need", "p_deleted", "p_deleted_one", "p_undo", "p_keep_one", "p_locked", "p_cant", "p_fields_lost", "p_fields_ok", "p_same_fields", "p_working", "p_extracted", "p_split_done", "p_images_done", "page_label", "pass_need", "pass_wrong", "loading", "opening", "not_pdf", "bad_pdf", "offline_first", "load_failed", "save_failed", "sig_empty", "part", "color", "pages_name", "extract_name"] %}
+{% set pdfKeys = ["pages_count", "pages_one", "selected", "edited", "saved", "replace_ask", "replace_ok", "find_count", "find_none", "no_outline", "hint_highlight", "hint_text", "hint_draw", "hint_image", "hint_sign", "hint_none", "p_hint", "p_hint_touch", "p_from", "p_need_sel", "p_split_need", "p_deleted", "p_deleted_one", "p_undo", "p_keep_one", "p_locked", "p_cant", "p_fields_lost", "p_fields_ok", "p_layers", "p_layers_ok", "p_same_fields", "p_working", "p_extracted", "p_split_done", "p_images_done", "page_label", "pass_need", "pass_wrong", "loading", "opening", "not_pdf", "bad_pdf", "offline_first", "load_failed", "save_failed", "sig_empty", "part", "color", "pages_name", "extract_name"] %}
 {% set pdfEditorKeys = ["page", "color", "colors", "green", "yellow", "pink", "blue", "text_color", "draw_color", "item_text", "item_highlight", "item_draw", "item_image", "typing", "added_text", "added_highlight", "added_draw", "added_image", "remove_text", "remove_highlight", "remove_draw", "remove_image", "top_left", "top_middle", "top_right", "middle_right", "bottom_right", "bottom_middle", "bottom_left", "middle_left"] %}
 <script>
 window.MENTRIA_PDF_COPY = {
@@ -1160,11 +1160,21 @@ grid.addEventListener('keydown', (e) => {
 });
 
 const pagesLib = () => import('/assets/js/pdf-pages.js');
+const agreed = new WeakSet();
+async function mayShowLayers(docs, hidesLayers) {
+  const hiding = [];
+  for (const doc of docs) if (!agreed.has(doc) && await hidesLayers(doc)) hiding.push(doc);
+  if (!hiding.length) return true;
+  if (!(await window.mentriaConfirm(C.p_layers, { ok: C.p_layers_ok, danger: true }))) return false;
+  hiding.forEach((doc) => agreed.add(doc));
+  return true;
+}
 async function compose(entries) {
   const sources = st.sources.slice();
   const list = entries.map((e) => ({ ...e }));
   return holding(sources.map((s) => s.doc), async () => {
-    const { composePages } = await pagesLib();
+    const { composePages, hidesLayers } = await pagesLib();
+    if (!(await mayShowLayers(new Set(list.map((e) => sources[e.s].doc)), hidesLayers))) return null;
     const made = await composePages({
       open: (bytes) => settle(st.core.getDocument(docArgs(bytes))),
       lib: pdfLib,

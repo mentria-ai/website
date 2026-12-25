@@ -1278,6 +1278,8 @@
       "p_cant": "Ces pages ne peuvent pas être réécrites à cause de la protection de ce PDF. Rien n'a été enregistré et votre fichier d'origine est inchangé.",
       "p_fields_lost": "Les champs de formulaire de ces pages ne peuvent pas être conservés quand on modifie les pages. Continuer sans eux ?",
       "p_fields_ok": "Continuer sans eux",
+      "p_layers": "Ce PDF contient des calques masqués. Si vous modifiez ses pages, ils seront visibles dans le nouveau fichier. Continuer ?",
+      "p_layers_ok": "Continuer",
       "p_same_fields": "Certains champs de formulaire portent le même nom dans les deux PDF : en remplir un peut aussi remplir l'autre.",
       "p_working": "Traitement…",
       "p_extracted": "{n} pages enregistrées dans un nouveau PDF",

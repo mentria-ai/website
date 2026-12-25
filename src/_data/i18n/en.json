@@ -1278,6 +1278,8 @@
       "p_cant": "These pages can't be rewritten because of how this PDF is protected. Nothing was saved, and your original file is unchanged.",
       "p_fields_lost": "The form fields on these pages can't be kept when the pages are changed. Continue without them?",
       "p_fields_ok": "Continue without them",
+      "p_layers": "This PDF has hidden layers. Changing its pages makes them visible in the new file. Continue?",
+      "p_layers_ok": "Continue",
       "p_same_fields": "Some form fields have the same name in both PDFs, so filling in one can fill in the other too.",
       "p_working": "Working…",
       "p_extracted": "Saved {n} pages as a new PDF",

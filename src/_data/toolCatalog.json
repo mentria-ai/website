@@ -255,6 +255,15 @@
     "group": "Games"
   },
   {
+    "slug": "mahjong",
+    "title": "Mahjong Solitaire",
+    "summary": "Match pairs of open tiles and clear the stack. Four layouts, every deal can be cleared, two tile styles, hints, undo and best times. Touch, mouse, keyboard and controller. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "related": ["sudoku", "minesweeper", "chess", "ludo"],
+    "added": "2026-12-25"
+  },
+  {
     "slug": "chess",
     "title": "Chess",
     "summary": "Full-rules chess with a local alpha-beta engine (four strengths), hot-seat, and encrypted online play via share-code. Eval bar, hints, move history. Plays offline.",

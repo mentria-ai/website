@@ -163,7 +163,7 @@ eleventyComputed:
 
 {% include "tool-schema.njk" %}
 
-{% set pdfKeys = ["pages_count", "pages_one", "selected", "edited", "saved", "replace_ask", "replace_ok", "find_count", "find_none", "no_outline", "hint_highlight", "hint_text", "hint_draw", "hint_image", "hint_sign", "hint_none", "p_hint", "p_hint_touch", "p_from", "p_need_sel", "p_split_need", "p_deleted", "p_deleted_one", "p_undo", "p_keep_one", "p_locked", "p_cant", "p_fields_lost", "p_fields_ok", "p_layers", "p_layers_ok", "p_same_fields", "p_unrestricted", "p_needs_password", "p_working", "p_extracted", "p_split_done", "p_images_done", "page_label", "pass_need", "pass_wrong", "loading", "opening", "not_pdf", "bad_pdf", "offline_first", "load_failed", "save_failed", "sig_empty", "part", "color", "pages_name", "extract_name"] %}
+{% set pdfKeys = ["pages_count", "pages_one", "selected", "edited", "saved", "replace_ask", "replace_ok", "find_count", "find_none", "no_outline", "hint_highlight", "hint_text", "hint_draw", "hint_image", "hint_sign", "hint_none", "p_hint", "p_hint_touch", "p_from", "p_need_sel", "p_split_need", "p_deleted", "p_deleted_one", "p_undo", "p_keep_one", "p_locked", "p_cant", "p_fields_lost", "p_fields_ok", "p_layers", "p_layers_ok", "p_same_fields", "p_unrestricted", "p_needs_password", "p_working", "p_extracted", "p_split_done", "p_images_done", "page_label", "pass_need", "pass_wrong", "loading", "opening", "not_pdf", "bad_pdf", "unreadable", "offline_first", "load_failed", "save_failed", "sig_empty", "part", "color", "pages_name", "extract_name"] %}
 {% set pdfEditorKeys = ["page", "color", "colors", "green", "yellow", "pink", "blue", "text_color", "draw_color", "item_text", "item_highlight", "item_draw", "item_image", "typing", "added_text", "added_highlight", "added_draw", "added_image", "remove_text", "remove_highlight", "remove_draw", "remove_image", "top_left", "top_middle", "top_right", "middle_right", "bottom_right", "bottom_middle", "bottom_left", "middle_left"] %}
 <script>
 window.MENTRIA_PDF_COPY = {
@@ -292,7 +292,7 @@ async function work(kind, run) {
   const mine = { kind };
   job = mine;
   paintJob();
-  try { return await run(); } finally { if (job === mine) { job = null; paintJob(); } }
+  try { return await run(mine); } finally { if (job === mine) { job = null; paintJob(); } }
 }
 
 const openDocs = new Set();
@@ -414,15 +414,32 @@ async function openFiles(files, toPages) {
   if (!list.length) { if (files && files.length) toast(C.not_pdf); return; }
   if (!(await mayReplace())) return;
   const mine = ++turn;
-  const first = list[0];
-  const bytes = new Uint8Array(await first.arrayBuffer());
-  if (mine !== turn) return;
-  if (!(await openBytes(bytes, first.name || 'document.pdf', { fresh: true }))) return;
-  if (list.length > 1 || toPages) {
-    const { gen } = st;
-    await setMode('pages');
-    if (gen === st.gen && st.mode === 'pages') await addFiles(list.slice(1));
+  const several = list.length > 1 || toPages;
+  const problems = [];
+  let opened = false;
+  while (list.length && !opened) {
+    const file = list.shift();
+    const name = file.name || 'document.pdf';
+    const bytes = await bytesOf(file);
+    if (mine !== turn) return;
+    const o = { fresh: true };
+    opened = !!bytes && await openBytes(bytes, name, o);
+    if (mine !== turn) return;
+    if (!opened) problems.push(o.problem || fill(C.unreadable, { name }));
+    if (bytes && !st.core) break;
   }
+  if (!opened) {
+    if (!st.doc) $('pdf-start').hidden = false;
+    say([...new Set(problems)].join(' '));
+    return;
+  }
+  if (!several) return;
+  const { gen } = st;
+  await setMode('pages');
+  if (gen === st.gen && st.mode === 'pages') await addFiles(list, problems);
+}
+async function bytesOf(file) {
+  try { return new Uint8Array(await file.arrayBuffer()); } catch (_) { return null; }
 }
 
 async function openBytes(bytes, name, opts) {
@@ -439,8 +456,8 @@ async function openBytes(bytes, name, opts) {
     if (late()) return false;
     if (o.fresh) dropPending();
     if (!st.doc) { $('pdf-start').hidden = false; $('pdf-app').hidden = true; }
-    if (!st.core) say(navigator.onLine === false ? C.offline_first : C.load_failed);
-    else say(e && e.name === 'PasswordException' ? '' : C.bad_pdf);
+    o.problem = st.core ? fill(C.bad_pdf, { name }) : navigator.onLine === false ? C.offline_first : C.load_failed;
+    say(o.problem);
     return false;
   }
   if (late()) { freeDocs(); return false; }
@@ -453,7 +470,6 @@ async function openBytes(bytes, name, opts) {
   if (o.mode) st.mode = o.mode;
   if (o.fresh) {
     st.gen++;
-    waiting.length = 0;
     wanted = null;
     job = null;
     paintJob();
@@ -1040,22 +1056,24 @@ function startPages() {
   freeDocs();
 }
 const TAGS = 'BCDEFGHIJKLMNOPQRSTUVWXYZ';
-const waiting = [];
-async function addFiles(files) {
+async function addFiles(files, problems = []) {
   const { sources } = st;
   if (!sources.length) return;
-  if (job && job.kind !== 'add') { toast(C.p_working); return; }
-  for (const file of files) waiting.push({ file, sources });
-  if (job) return;
-  await work('add', async () => {
-    const problems = new Set();
+  if (job) {
+    if (job.kind === 'add') job.queue.push(...files); else toast(C.p_working);
+    return;
+  }
+  await work('add', async (mine) => {
+    const said = new Set(problems);
+    mine.queue = [...files];
     say(C.p_working);
-    while (waiting.length && st.sources === sources) {
-      const next = waiting.shift();
-      const problem = next.sources === sources && await addSource(next.file, sources);
-      if (problem && st.sources === sources) { toast(problem); problems.add(problem); }
-    }
-    if (st.sources === sources) say([...problems].join(' '));
+    try {
+      while (mine.queue.length && st.sources === sources) {
+        const file = mine.queue.shift();
+        const problem = await addSource(file, sources).catch(() => fill(C.bad_pdf, { name: file.name }));
+        if (problem && st.sources === sources) { toast(problem); said.add(problem); }
+      }
+    } finally { if (st.sources === sources) say([...said].join(' ')); }
   });
 }
 async function factsOf(doc) {
@@ -1069,10 +1087,11 @@ async function factsOf(doc) {
 }
 async function addSource(file, sources) {
   if (!isPdf(file)) return C.not_pdf;
-  const bytes = new Uint8Array(await file.arrayBuffer());
+  const bytes = await bytesOf(file);
+  if (!bytes) return fill(C.unreadable, { name: file.name });
   let doc;
   try { doc = await settle((await lib()).core.getDocument(docArgs(bytes))); }
-  catch (e) { return e && e.name === 'PasswordException' ? fill(C.p_needs_password, { name: file.name }) : C.bad_pdf; }
+  catch (e) { return e && e.name === 'PasswordException' ? fill(C.p_needs_password, { name: file.name }) : fill(C.bad_pdf, { name: file.name }); }
   if (!sources[0].facts) sources[0].facts = await factsOf(sources[0].doc);
   const facts = await factsOf(doc);
   if (st.sources !== sources) { doc.loadingTask.destroy().catch(() => {}); return ''; }

@@ -23,6 +23,7 @@ localeReload: true
 
 {% set terminalTitle = "chess.js" %}
 {% set terminalHelpId = "chess-help" %}
+{% set terminalDaily = "chess" %}
 {% include "terminal-frame-open.njk" %}
 
 <div id="chess-help" popover class="game-help chess-help">
@@ -198,6 +199,7 @@ localeReload: true
 <style>
   .game-page--wide .terminal-frame { max-width: 1180px; }
   .terminal-frame .terminal-frame__help { display: inline-flex; }
+{% include "games/daily-link.css" %}
 
   .chess-help { inset: 0; margin: auto; max-width: min(700px, calc(100vw - 1.5rem)); max-height: min(80vh, 720px); overflow-y: auto; padding: 1rem 1.1rem 1.2rem; }
   .chess-help--fallback { display: none; position: fixed; z-index: 300; }

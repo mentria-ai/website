@@ -24,6 +24,7 @@ localeReload: true
 
 {% set terminalTitle = "minesweeper.js" %}
 {% set terminalHelpId = "msw-help" %}
+{% set terminalDaily = "minesweeper" %}
 {% include "terminal-frame-open.njk" %}
 
 <div id="msw-help" popover class="game-help ms-help">
@@ -145,6 +146,7 @@ main { max-width: 1100px; }
 .game-page .hero p { font-family: var(--font-mono); color: var(--term-muted); font-size: var(--text-sm); margin: 0 auto; max-width: 56ch; line-height: 1.6; }
 
 .terminal-frame .terminal-frame__help { display: inline-flex; }
+{% include "games/daily-link.css" %}
 
 .ms-help { max-width: min(760px, calc(100vw - 1.5rem)); padding: 1rem 1.1rem 1.1rem; }
 .ms-help__bar { display: flex; align-items: center; gap: 10px; margin-bottom: 0.7rem; }

@@ -24,6 +24,9 @@
         {% elif terminalTitle %}
         <span class="terminal-frame__filename">{{ terminalTitle }}</span>
         {% endif %}
+        {% if terminalDaily %}
+        <a class="terminal-frame__daily" href="{{ '/daily/' | localeUrl(lang) }}#{{ terminalDaily }}" title="{{ 'tool.daily.link_label' | t }}">{{ "tool.daily.link" | t }}</a>
+        {% endif %}
         {% if terminalHelpId %}
         <button type="button" class="terminal-frame__help" popovertarget="{{ terminalHelpId }}" aria-label="{{ 'tool.common.controls' | t }}" title="{{ 'tool.common.controls' | t }}">?</button>
         {% endif %}

@@ -302,12 +302,7 @@ localeReload: true
   const FIELD_SEP = DECIMAL_SEP === ',' ? ',' : '.';
   const sanitizeDecimalInput = (value) => String(value).replace(/[^0-9.,()\-\u2212\u2010-\u2015\uff0d\s\u00a0\u202f]/g, '');
   const tidyAmount = (int, frac, minus) => (minus && /[1-9]/.test(int + frac) ? '-' : '') + (int.replace(/^0+(?=\d)/, '') || '0') + (frac ? '.' + frac : '');
-  const parseTyped = (value) => {
-    const typed = String(value == null ? '' : value).replace(/[\s\u00a0\u202f']/g, '').replace(/[\u2212\u2010-\u2015\uff0d]/g, '-');
-    if (!/\d/.test(typed)) return '';
-    const rest = typed.replace(/^[^1-9]*-/, '');
-    const minus = rest !== typed || /-\D*$|^\D*\(.*\)\D*$/.test(typed);
-    const s = rest.replace(/[-()]/g, '');
+  const plainAmount = (s) => {
     const lastComma = s.lastIndexOf(','), lastDot = s.lastIndexOf('.');
     let dec = '';
     if (lastComma !== -1 && lastDot !== -1) dec = lastComma > lastDot ? ',' : '.';
@@ -318,7 +313,18 @@ localeReload: true
       if (!grouping) dec = sep;
     }
     const at = dec ? s.lastIndexOf(dec) : s.length;
-    return tidyAmount(s.slice(0, at).replace(/\D/g, ''), s.slice(at + 1).replace(/\D/g, ''), minus);
+    return tidyAmount(s.slice(0, at).replace(/\D/g, ''), s.slice(at + 1).replace(/\D/g, ''));
+  };
+  const parseTyped = (value) => {
+    const typed = String(value == null ? '' : value).replace(/[\s\u00a0\u202f']/g, '').replace(/[\u2212\u2010-\u2015\uff0d]/g, '-');
+    if (!/\d/.test(typed)) return '';
+    const rest = typed.replace(/^[^1-9]*-/, '');
+    const terms = rest.replace(/[()]/g, '').split('-').filter((t) => /\d/.test(t)).map(plainAmount);
+    const minus = rest !== typed || /^\D*\(.*\)\D*$/.test(typed) || (terms.length < 2 && /-\D*$/.test(typed));
+    if (terms.length < 2) return minus && /[1-9]/.test(terms[0] || '') ? '-' + terms[0] : terms[0] || '0';
+    const places = Math.max(...terms.map((t) => (t.split('.')[1] || '').length));
+    const sum = terms.slice(1).reduce((n, t) => n - Number(t), Number(terms[0]) * (minus ? -1 : 1)).toFixed(places);
+    return Number(sum) ? sum : '0';
   };
   const fromStored = (value) => {
     const s = typeof value === 'number'

@@ -9,6 +9,8 @@ const AHEAD = 600000;
 const BEHIND = 900000;
 const PER_SECOND = { [RECORD_KIND]: 4, [LIVE_KIND]: 12 };
 const NOTE_AGE = 1200;
+const NOTES_HELD = 60;
+const UNSURE = 10000;
 const KINDS = [RECORD_KIND, LIVE_KIND];
 const NAMES = { [RECORD_KIND]: 'r', [LIVE_KIND]: 'l' };
 
@@ -45,6 +47,8 @@ export class Channel {
     this.offset = 0;
     this.low = this.high = null;
     this.stride = 1;
+    this.sure = false;
+    this.early = [];
     this.closed = false;
     this.ws = null;
     this.stats = { refused: 0, held: 0 };
@@ -207,15 +211,38 @@ export class Channel {
   event(ev, sub) {
     if (!ev || typeof ev !== 'object' || ev.kind !== sub.kind || !eventShape(ev)) { this.stats.refused++; return; }
     const s = authorOf(ev);
-    const topic = tagOf(ev, 'x');
-    const feeds = [...this.feeds.values()].filter((f) => f.kind === ev.kind && f.topic === topic && f.authors.has(s) && (ev.kind === LIVE_KIND || f.tags || tagOf(ev, 'd') === topic));
-    if (!feeds.length || (ev.kind === LIVE_KIND && Math.abs(ev.created_at - this.secs()) > NOTE_AGE)) { this.stats.refused++; return; }
-    const fresh = feeds.filter((f) => !f.seen.has(ev.id) && !(f.most && f.seen.size >= f.most));
-    if (!fresh.length) return;
+    const feeds = this.wanting(ev, s);
+    if (!feeds.length) { this.stats.refused++; return; }
+    if (!feeds.some((f) => this.fresh(f, ev))) return;
     if (!sub.stored && !this.allowed(ev, s, sub)) return;
     if (!eventSigned(ev)) { this.stats.refused++; return; }
+    if (ev.kind === LIVE_KIND && !this.sure) {
+      if (this.early.length < NOTES_HELD && !this.early.some((x) => x.ev.id === ev.id)) this.early.push({ ev, s, stored: sub.stored });
+      if (!this.waitingClock) this.waitingClock = this.env.later(UNSURE, () => this.settled());
+      return;
+    }
+    this.hand(ev, s, sub.stored);
+  }
+
+  wanting(ev, s) {
+    const topic = tagOf(ev, 'x');
+    return [...this.feeds.values()].filter((f) => f.kind === ev.kind && f.topic === topic && f.authors.has(s) && (ev.kind === LIVE_KIND || f.tags || tagOf(ev, 'd') === topic));
+  }
+
+  fresh(f, ev) { return !f.seen.has(ev.id) && !(f.most && f.seen.size >= f.most); }
+
+  settled() {
+    this.sure = true;
+    this.env.cancel(this.waitingClock);
+    this.waitingClock = null;
+    if (!this.closed) for (const x of this.early.splice(0)) this.hand(x.ev, x.s, x.stored);
+  }
+
+  hand(ev, s, stored) {
+    if (ev.kind === LIVE_KIND && Math.abs(ev.created_at - this.secs()) > NOTE_AGE) { this.stats.refused++; return; }
+    const fresh = this.wanting(ev, s).filter((f) => this.fresh(f, ev));
     for (const f of fresh) { f.seen.add(ev.id); if (f.seen.size > 1000) f.seen = new Set([...f.seen].slice(-500)); }
-    for (const f of fresh) f.onEvent(ev, s, { stored: sub.stored && ev.kind === LIVE_KIND });
+    for (const f of fresh) f.onEvent(ev, s, { stored: stored && ev.kind === LIVE_KIND });
   }
 
   allowed(ev, s, sub) {
@@ -280,6 +307,7 @@ export class Channel {
     const why = String(m[3] || '');
     const w = this.waiting.get(m[1]);
     if (w && w.offset === this.offset) this.setClock(m[2] !== true && (/too early|event expired/.test(why) ? 1 : /too late/.test(why) ? -1 : 0));
+    if (m[2] === true && w && !this.sure) this.settled();
     if (m[2] === true || /^duplicate/.test(why)) this.answer(m[1], { ok: true });
     else this.answer(m[1], { ok: false, reason: /have newer event/.test(why) ? 'newer' : /too late|too early|event expired/.test(why) ? 'clock' : 'refused', message: why.slice(0, 200) });
   }

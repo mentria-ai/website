@@ -125,18 +125,16 @@ export class Line {
     if (this.sentIds.size > 200) this.sentIds.delete(this.sentIds.values().next().value);
   }
 
-  async say(m, again = true) {
+  async say(m) {
     const me = this.me;
     if (!me || this.stale || this.channel.state !== 'on' || this.closed) return false;
     const chan = this.chans.live;
     const as = this.chans.signer(me.keys);
     const content = await sealFor(chan, as.s, m);
     if (!content || this.closed) return false;
-    const at = this.channel.secs();
-    const ev = eventFor(as.sk, as.s, chan, { at, until: at + LIVE_KEEP, content });
-    this.remember(ev.id);
-    const r = await this.channel.publish(ev);
-    return r.reason === 'clock' && again ? this.say(m, false) : r.ok;
+    const sign = (at) => { const ev = eventFor(as.sk, as.s, chan, { at, until: at + LIVE_KEEP, content }); this.remember(ev.id); return ev; };
+    const r = await this.channel.publish(sign(this.channel.secs()));
+    return r.reason === 'clock' ? (await this.channel.insist(sign)).ok : r.ok;
   }
 
   publish() {

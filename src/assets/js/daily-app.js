@@ -14,15 +14,22 @@
   const $ = (sel, el = app) => el.querySelector(sel);
   const $$ = (sel, el = app) => [...el.querySelectorAll(sel)];
 
+  const tryDay = params.get('day');
+  const trying = ['beta.mentria.ai', 'localhost', '127.0.0.1', '[::1]'].includes(location.hostname) && D.isDate(tryDay);
+  const TRY = 'mentria.daily-try.';
   const memory = new Map();
   const S = window.MentriaStore;
-  const store = S && S.status() !== 'blocked'
+  const real = S && S.status() !== 'blocked'
     ? { get: (k) => S.get('games', k), set: (k, v, o) => S.set('games', k, v, o), list: () => S.list('games'), time: (k) => (S.getMeta('games', k) || {}).mtime }
     : { get: (k) => memory.get(k) || null, set: (k, v) => memory.set(k, v), list: () => [...memory.keys()] };
 
-  const live = /^(www\.)?mentria\.ai$/.test(location.hostname);
-  const asked = !live && /^\d{4}-\d\d-\d\d$/.test(params.get('day') || '') ? params.get('day') : '';
-  const shift = asked ? (D.numberOf(asked) - D.create({ store }).today()) * DAY : 0;
+  const trial = {
+    get: (k) => JSON.parse(sessionStorage.getItem(TRY + k)),
+    set: (k, v) => sessionStorage.setItem(TRY + k, JSON.stringify(v)),
+    list: () => Object.keys(sessionStorage).filter((k) => k.startsWith(TRY)).map((k) => k.slice(TRY.length))
+  };
+  const store = trying ? trial : real;
+  const shift = trying ? (D.numberOf(tryDay) - D.create({ store }).today()) * DAY : 0;
   const daily = D.create({ store, now: () => Date.now() + shift });
   const filming = params.get('replay') === 'minesweeper';
 
@@ -440,7 +447,7 @@
   phone.addEventListener('change', shell);
 
   function outside(key) {
-    if (!key.startsWith('daily_') || filming) return;
+    if (!key.startsWith('daily_') || filming || trying) return;
     daily.settle(key);
     if (view === 'hub') { drawHub(); return; }
     if (daily.result(view, playing) && !games[view].over()) setView(view);

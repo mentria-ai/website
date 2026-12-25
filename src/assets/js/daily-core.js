@@ -11,6 +11,7 @@
 
   const numberOf = (date) => startOf(date) / DAY - BASE + 1;
   const dateOf = (n) => new Date((BASE + n - 1) * DAY).toISOString().slice(0, 10);
+  const isDate = (text) => /^\d{4}-\d\d-\d\d$/.test(text) && Number.isFinite(startOf(text)) && dateOf(numberOf(text)) === text;
   const weekday = (date) => (new Date(startOf(date)).getUTCDay() + 6) % 7;
 
   function hash(text) {
@@ -228,5 +229,5 @@
     return [more.level, timeText(r.t), tally('mistakes_n')].join(w.say('sep'));
   }
 
-  window.MentriaDaily = { DAY, FIRST, GAMES, numberOf, dateOf, weekday, random, create, shareText, clock, wording, timeText, lineOf };
+  window.MentriaDaily = { DAY, FIRST, GAMES, numberOf, dateOf, isDate, weekday, random, create, shareText, clock, wording, timeText, lineOf };
 })();

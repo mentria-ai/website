@@ -310,9 +310,9 @@ function freeDocs() {
     letGo(doc);
   }
 }
-function letGo(doc) {
-  const asked = [doc.getPage(1), doc.getMetadata(), doc.getOptionalContentConfig({ intent: 'display' })];
-  Promise.allSettled(asked).then(() => doc.loadingTask.destroy()).catch(() => {});
+async function letGo(doc) {
+  try { await Promise.allSettled([doc.getPage(1), doc.getMetadata(), doc.getOptionalContentConfig({ intent: 'display' })]); } catch (_) {}
+  doc.loadingTask.destroy().catch(() => {});
 }
 
 let passCb = null;
@@ -1029,8 +1029,12 @@ async function addFiles(files) {
 }
 async function factsOf(doc) {
   const { fieldNames } = await pagesLib();
-  const [fields, meta] = await Promise.all([fieldNames(doc).catch(() => new Set()), doc.getMetadata().catch(() => null)]);
-  return { fields, restricted: !!(meta && meta.info.EncryptFilterName) };
+  const facts = { fields: new Set(), restricted: false };
+  try {
+    facts.restricted = !!(await doc.getMetadata()).info.EncryptFilterName;
+    facts.fields = await fieldNames(doc);
+  } catch (_) {}
+  return facts;
 }
 async function addSource(file, sources) {
   if (!isPdf(file)) return C.not_pdf;
@@ -1186,8 +1190,7 @@ async function mayShowLayers(docs, hidesLayers) {
   hiding.forEach((doc) => agreed.add(doc));
   return true;
 }
-async function compose(entries) {
-  const sources = st.sources.slice();
+async function compose(entries, sources = st.sources.slice()) {
   const list = entries.map((e) => ({ ...e }));
   return holding(sources.map((s) => s.doc), async () => {
     const { composePages, hidesLayers } = await pagesLib();
@@ -1243,48 +1246,38 @@ async function changePages(act) {
     else toast(msg);
     return;
   }
-  if (act === 'extract') {
-    if (!sel.length) { toast(C.p_need_sel); return; }
-    say(C.p_working);
-    try {
-      const bytes = await compose(sel);
-      if (!bytes) { say(''); return; }
-      await deliver([new File([bytes], outName(C.extract_name), { type: 'application/pdf' })]);
-      toast(fill(C.p_extracted, { n: sel.length }));
-    } catch (e) { toast(reason(e)); }
-    say('');
-    return;
-  }
-  if (act === 'split') {
-    const at = st.pages.findIndex((p) => st.sel.has(p.id));
-    if (at <= 0) { toast(C.p_split_need); return; }
-    say(C.p_working);
-    try {
-      const a = await compose(st.pages.slice(0, at));
-      const b = a && await compose(st.pages.slice(at));
-      if (!b) { say(''); return; }
-      await deliver([new File([a], outName(C.part + '-1'), { type: 'application/pdf' }), new File([b], outName(C.part + '-2'), { type: 'application/pdf' })]);
-      toast(C.p_split_done);
-    } catch (e) { toast(reason(e)); }
-    say('');
-    return;
-  }
-  if (act === 'images') {
-    const list = sel.length ? sel : st.pages;
-    say(C.p_working);
-    try {
+  const at = st.pages.findIndex((p) => st.sel.has(p.id));
+  if (act === 'extract' && !sel.length) { toast(C.p_need_sel); return; }
+  if (act === 'split' && at <= 0) { toast(C.p_split_need); return; }
+  const sources = st.sources.slice();
+  await holding(sources.map((s) => s.doc), () => exportPages(act, sources, { all: st.pages.map((p) => ({ ...p })), picked: new Set(sel.map((p) => p.id)), at }));
+}
+async function exportPages(act, sources, { all, picked, at }) {
+  const { gen } = st;
+  const base = baseName();
+  const list = picked.size ? all.filter((p) => picked.has(p.id)) : all;
+  const pdf = (bytes, tail) => new File([bytes], `${base}-${tail}.pdf`, { type: 'application/pdf' });
+  say(C.p_working);
+  try {
+    if (act === 'extract') {
+      const bytes = await compose(list, sources);
+      if (bytes) { await deliver([pdf(bytes, C.extract_name)]); toast(fill(C.p_extracted, { n: list.length })); }
+    } else if (act === 'split') {
+      const first = await compose(all.slice(0, at), sources);
+      const second = first && await compose(all.slice(at), sources);
+      if (second) { await deliver([pdf(first, C.part + '-1'), pdf(second, C.part + '-2')]); toast(C.p_split_done); }
+    } else if (act === 'images') {
       const files = [];
       for (const p of list) {
         const cv = document.createElement('canvas');
-        await drawThumb(cv, st.sources[p.s].doc, p.i, p.rot, 1240);
-        const blob = await toBlob(cv);
-        files.push(new File([blob], baseName() + '-' + (st.pages.indexOf(p) + 1) + '.png', { type: 'image/png' }));
+        await drawThumb(cv, sources[p.s].doc, p.i, p.rot, 1240);
+        files.push(new File([await toBlob(cv)], `${base}-${all.indexOf(p) + 1}.png`, { type: 'image/png' }));
       }
       await deliver(files);
       toast(fill(C.p_images_done, { n: files.length }));
-    } catch (e) { toast(reason(e)); }
-    say('');
-  }
+    }
+  } catch (e) { toast(reason(e)); }
+  if (gen === st.gen) say('');
 }
 document.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => pageAction(b.dataset.act)));
 

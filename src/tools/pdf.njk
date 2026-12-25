@@ -278,6 +278,19 @@ function docArgs(bytes) {
   return { data: bytes.slice(), cMapUrl: V + 'cmaps/', cMapPacked: true, standardFontDataUrl: V + 'standard_fonts/', wasmUrl: V + 'wasm/', iccUrl: V + 'iccs/', isEvalSupported: false, enableXfa: false };
 }
 
+let job = null;
+function paintJob() {
+  for (const b of document.querySelectorAll('#pdf-save, #pdf-share, #pdf-modes [data-mode], [data-act]')) {
+    if (job) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+  }
+}
+async function work(kind, run) {
+  const mine = { kind };
+  job = mine;
+  paintJob();
+  try { return await run(); } finally { if (job === mine) { job = null; paintJob(); } }
+}
+
 const openDocs = new Set();
 async function settle(task) {
   try { return await task.promise; } catch (e) { task.destroy().catch(() => {}); throw e; }
@@ -391,6 +404,9 @@ async function openBytes(bytes, name, opts) {
   st.mark = '';
   if (o.fresh) {
     st.gen++;
+    waiting.length = 0;
+    job = null;
+    paintJob();
     st.mode = 'read';
     st.changed = false;
     st.name = name;
@@ -852,8 +868,8 @@ async function handOver(name, bytes, share) {
   window.MentriaUI.downloadFile(name, file);
   return true;
 }
-async function savePdf(share) {
-  if (!st.doc) return;
+const savePdf = (share) => (!st.doc || job ? null : work('save', () => writePdf(share)));
+async function writePdf(share) {
   say(C.p_working);
   try {
     const edits = st.edits;
@@ -882,8 +898,9 @@ async function bake() {
   const page = st.viewer ? st.viewer.currentPageNumber : 1;
   return openBytes(bytes, st.name, { page });
 }
-async function setMode(mode) {
-  if (!st.doc || mode === st.mode) { if (mode === st.mode) applyMode(); return; }
+const setMode = (mode) => (!st.doc || job ? null : work('mode', () => switchMode(mode)));
+async function switchMode(mode) {
+  if (mode === st.mode) { applyMode(); return; }
   if (mode === 'pages') {
     if (st.locked) { toast(C.p_locked); return; }
     if (st.tool) setTool(null);
@@ -936,13 +953,21 @@ function startPages() {
   freeDocs();
 }
 const TAGS = 'BCDEFGHIJKLMNOPQRSTUVWXYZ';
+const waiting = [];
 async function addFiles(files) {
-  const sources = st.sources;
+  const { sources } = st;
   if (!sources.length) return;
-  for (const f of files) {
-    if (st.sources !== sources) return;
-    await addSource(f, sources);
-  }
+  if (job && job.kind !== 'add') { toast(C.p_working); return; }
+  for (const file of files) waiting.push({ file, sources });
+  if (job) return;
+  await work('add', async () => {
+    say(C.p_working);
+    while (waiting.length && st.sources === sources) {
+      const next = waiting.shift();
+      if (next.sources === sources) await addSource(next.file, sources);
+    }
+    if (st.sources === sources) say('');
+  });
 }
 async function addSource(file, sources) {
   if (!isPdf(file)) { toast(C.not_pdf); return; }
@@ -1108,9 +1133,13 @@ async function deliver(files) {
   }
   for (const f of files) window.MentriaUI.downloadFile(f.name, f);
 }
-async function pageAction(act) {
+const pageAction = (act) => {
+  if (job) return null;
+  if (act === 'add') { $('pdf-files').dataset.purpose = 'add'; $('pdf-files').click(); return null; }
+  return work(act, () => changePages(act));
+};
+async function changePages(act) {
   const sel = selected();
-  if (act === 'add') { $('pdf-files').dataset.purpose = 'add'; $('pdf-files').click(); return; }
   if (act === 'rotate') {
     const list = sel.length ? sel : st.pages;
     for (const p of list) p.rot = (p.rot + 90) % 360;
@@ -1251,6 +1280,7 @@ window.__mentriaPdf = { st, openBytes, setMode, compose, pageAction, setTool };
 .pdf__modes > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; }
 .pdf__modes svg { width: 15px; height: 15px; }
 .pdf__acts { display: flex; align-items: center; gap: 0.35rem; }
+.pdf [aria-disabled="true"] { opacity: 0.45; cursor: default; transition: opacity 0.15s 0.2s; }
 .pdf__save { display: inline-flex; align-items: center; gap: 6px; }
 .pdf__save svg { width: 16px; height: 16px; }
 .pdf__ib { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--term-muted); cursor: pointer; flex: 0 0 auto; }

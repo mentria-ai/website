@@ -497,7 +497,7 @@
       "title": "Générateur de factures",
       "lede": "Créez une facture professionnelle dans votre navigateur, dans la devise de votre choix, avec taxes, remises et votre logo. Imprimez-la ou enregistrez-la en PDF.",
       "tldr": "Un générateur de factures gratuit pour les indépendants et les petites entreprises de tous les pays. Ajoutez vos lignes, choisissez la devise et définissez la TVA ou toute autre taxe, pour toute la facture ou ligne par ligne, ajoutée aux prix ou déjà comprise. Ajoutez une remise, la livraison, une date d’échéance, des notes, des conditions, vos informations de paiement et votre logo. La page s’adapte au format A4 ou Lettre, prête à imprimer ou à enregistrer en PDF. Les numéros de facture avancent tout seuls, et vous pouvez garder clients et articles pour la prochaine fois. Sans compte ; vos factures sont enregistrées dans ce navigateur et vous pouvez les exporter dans un fichier.",
-      "seo_title": "Générateur de factures gratuit : TVA, devises et PDF",
+      "seo_title": "Générateur de factures gratuit : TVA, devises, PDF",
       "seo_description": "Générateur de factures gratuit pour tous les pays et devises. TVA ou autre taxe, remises, échéance et logo ; imprimez ou enregistrez en PDF. Sans inscription."
     },
     "markdown-pdf": {
@@ -740,7 +740,7 @@
       "h1": "Backgammon contre l’ordinateur ou un ami",
       "lede": "Lancez les dés, ramenez vos quinze pions chez vous et sortez-les le premier. Jouez contre l’ordinateur à trois niveaux, ou partagez un appareil avec un ami.",
       "tldr": "Le backgammon est une course à deux. Chaque camp déplace quinze pions sur les vingt-quatre flèches du plateau, les ramène chez lui puis les sort, et le premier qui vide le plateau gagne. Deux dés décident de la distance, et vous décidez avec quels pions. Un pion seul peut être frappé et doit rentrer depuis la barre, alors chaque lancer est un choix entre courir, se protéger et attaquer. Affrontez l’ordinateur à l’un des trois niveaux, ou partagez l’écran avec un second joueur. Un match se joue en 1, 3, 5 ou 7 points, un gammon compte double, et le videau est là si vous le voulez. Vous pouvez annuler jusqu’à la fin de votre tour, demander un indice et reprendre plus tard une partie enregistrée. Il fonctionne au doigt, à la souris, au clavier ou à la manette, et aussi sans connexion une fois la page chargée.",
-      "seo_title": "Backgammon en ligne : contre l’ordinateur ou à deux",
+      "seo_title": "Backgammon en ligne : ordinateur ou à deux",
       "seo_description": "Jouez gratuitement au backgammon dans votre navigateur : trois niveaux ou deux joueurs sur un appareil, matchs avec gammon et videau, partie enregistrée."
     },
     "dominoes": {
@@ -748,14 +748,15 @@
       "h1": "Dominos contre l’ordinateur ou entre amis",
       "lede": "Accordez les chiffres, posez tous vos dominos le premier et marquez ce qui reste aux autres. Avec pioche ou blocage, de deux à quatre joueurs, contre l’ordinateur ou sur un seul appareil.",
       "tldr": "Les dominos se jouent avec vingt-huit pièces, du double blanc au double six. À tour de rôle, on pose un domino dont un chiffre correspond à l’un des bouts de la ligne. Le premier qui n’a plus de dominos marque tous les points restés dans les autres mains, et si plus personne ne peut jouer, la main la plus faible gagne la manche. Avec la pioche, vous tirez des dominos jusqu’à ce que l’un convienne. En blocage, il n’y a pas de pioche, alors chaque domino compte. On joue à deux, trois ou quatre, contre l’ordinateur à l’un des trois niveaux ou en se passant un appareil, avec un écran de passage entre les tours pour que personne ne voie vos dominos. Le premier à 50, 100 ou 150 points gagne. Les indices, l’annulation contre l’ordinateur et la partie enregistrée sont inclus, et tout fonctionne aussi sans connexion une fois la page chargée.",
-      "seo_title": "Dominos en ligne : pioche ou blocage, de 2 à 4 joueurs",
+      "seo_title": "Dominos en ligne : pioche, blocage, 2 à 4 joueurs",
       "seo_description": "Jouez gratuitement aux dominos dans votre navigateur. Pioche ou blocage, deux à quatre joueurs, contre l’ordinateur à trois niveaux ou sur un appareil."
     },
     "chess": {
       "title": "Échecs",
       "lede": "Jouez aux échecs contre l’ordinateur à quatre niveaux, à deux sur le même appareil, ou avec un ami par lien, tout de suite ou sur quelques jours. Règles complètes, barre d’évaluation et indices.",
       "tldr": "Un jeu d’échecs complet qui tourne entièrement dans votre navigateur. Toutes les règles y sont : roque, prise en passant, promotion, échec, mat et pat, et les parties nulles (règle des 50 coups, matériel insuffisant, triple répétition), avec les coups écrits en notation SAN. Jouez à deux sur un appareil, ou contre l’ordinateur à quatre niveaux, de Débutant à Brutal, avec une barre d’évaluation en direct, ses meilleures suites de coups et des indices. Vous pouvez aussi jouer contre un ami par lien, en direct ou sur quelques jours. Touchez une pièce ou faites-la glisser, parcourez les coups, retournez l’échiquier, annulez ou abandonnez. Sans compte, sans scripts d’analyse, et le jeu fonctionne hors ligne.",
-      "seo_title": "Échecs en ligne : contre l’ordinateur ou un ami"
+      "seo_title": "Échecs en ligne : contre l’ordinateur ou un ami",
+      "seo_description": "Jouez aux échecs gratuitement contre l’ordinateur, à quatre niveaux, ou avec un ami, sur le même appareil ou par lien. Règles complètes, indices et évaluation."
     },
     "solitaire": {
       "title": "Solitaire",
@@ -8853,8 +8854,8 @@
       "confirm_remove": "Retirer cette partie de cet appareil ?"
     },
     "page": {
-      "invites": "{name} vous invite à jouer à {game}",
-      "invites_plain": "Vous êtes invité à jouer à {game}",
+      "invites": "{game} : {name} vous invite à jouer",
+      "invites_plain": "{game} : vous êtes invité à jouer",
       "takes_seat": "Vous prenez une place dans une partie déjà commencée.",
       "has_moved": "{name} a joué. À vous ensuite.",
       "play": "Jouer",
@@ -8866,7 +8867,7 @@
       "update": "Mettre à jour et jouer",
       "updating": "Mise à jour…",
       "home_tip": "Mentria est sur votre écran d’accueil ? Copiez ce lien et ouvrez-le là-bas pour garder la partie dans l’app.",
-      "meta": "Ouvrez une invitation et jouez à {game} avec un ami, tout de suite ou sur quelques jours. Sans inscription.",
+      "meta": "{game} : ouvrez une invitation et jouez avec un ami, tout de suite ou sur quelques jours. Sans inscription.",
       "see_all": "Voir toutes vos parties"
     },
     "code": {

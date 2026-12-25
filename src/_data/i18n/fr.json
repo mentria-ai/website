@@ -228,10 +228,10 @@
     },
     "share": "Partager",
     "heavy_download": "Cela télécharge un grand modèle d'IA (520 Mo ou plus selon le modèle) et vous semblez être sur une connexion lente ou en économie de données. Continuer ?",
-    "download_postponed": "Téléchargement en pause — rechargez la page pour démarrer.",
+    "download_postponed": "Pas encore de modèle d’IA. Vous pourrez en choisir un quand vous voudrez.",
     "ai_engine_offline": "Vous êtes hors ligne et le moteur d'IA n'est pas encore enregistré sur cet appareil. Connectez-vous une fois pour l'installer ; ensuite, il fonctionne hors ligne.",
     "ai_engine_failed": "Impossible de charger le moteur d'IA. Vérifiez votre connexion ou votre bloqueur de publicités, puis rechargez la page.",
-    "ai_model_offline": "Vous êtes hors ligne. Le modèle se téléchargera dès que vous serez de nouveau en ligne.",
+    "ai_model_offline": "Vous êtes hors ligne. Le modèle pourra se télécharger une fois de nouveau en ligne.",
     "data_areas": {
       "invoice": "factures",
       "totp": "comptes 2FA",
@@ -598,21 +598,33 @@
       "failedHintLater": "Vous pouvez passer pour l’instant et réessayer plus tard.",
       "still": "Toujours en cours : le premier lancement compile les shaders et peut prendre une à deux minutes sur téléphone.",
       "upgradeText": "Un meilleur modèle {name} est disponible · {size}",
-      "upgradeGo": "Télécharger"
+      "upgradeGo": "Télécharger",
+      "offlineTitle": "Vous êtes hors ligne",
+      "offlineHint": "Le modèle {name} a besoin d’une connexion pour se télécharger. Réessayez une fois de nouveau en ligne.",
+      "interruptedTitle": "Téléchargement interrompu",
+      "interruptedHint": "La connexion a été coupée pendant le téléchargement du modèle {name}. Votre appareil n’est pas en cause.",
+      "tryAgain": "Réessayer",
+      "descSmall": "Le plus petit et le plus rapide à démarrer. Bien pour les questions courtes, les brouillons et les images simples.",
+      "descMid": "Un cran au-dessus : des réponses plus claires et moins d’erreurs, pour un téléchargement plus long.",
+      "descLarge": "À l’aise avec les questions longues et difficiles. Idéal sur un ordinateur récent.",
+      "descTop": "Le plus capable. Demande un ordinateur avec une bonne puce graphique et au moins 16 Go de mémoire.",
+      "visionPart": "La partie qui lit les images arrive en dernier : {size} de plus.",
+      "damagedTitle": "Le modèle enregistré est incomplet",
+      "damagedHint": "Une partie du modèle {name} manquait sur cet appareil, il a donc été supprimé. Votre appareil n’est pas en cause ; téléchargez-le à nouveau pour l’utiliser."
     },
     "quote": {
       "title": "Citation motivante",
       "lede": "Citations originales générées par IA, fonctionnant localement dans votre navigateur.",
-      "tldr": "Citation motivante génère des aphorismes originaux avec le même modèle local qu'AI Chat, fonctionnant entièrement dans votre navigateur via WebGPU. Pas de serveur, pas de clé API, pas de compte. Le modèle se charge à la première visite et reste en cache localement pour une réutilisation instantanée.",
+      "tldr": "Citation motivante affiche tout de suite des phrases déjà prêtes et peut en écrire d’originales avec le même modèle local qu’AI Chat, dans votre navigateur via WebGPU. Pas de clé API, pas de compte. Le modèle ne se télécharge que si vous le choisissez, puis il reste sur cet appareil.",
       "seo_title": "Générateur de citations motivantes par IA",
       "seo_description": "Des citations motivantes originales, écrites par une IA qui tourne en local dans votre navigateur. Générez-en une quand vous voulez et partagez vos préférées."
     },
     "radio": {
       "title": "Radio infinie",
-      "lede": "Musique cinématographique épique générée par IA, en streaming infini. Apprend vos goûts sur votre appareil, et votre écoute reste privée.",
-      "tldr": "Musique cinématographique infinie générée par IA, en streaming direct dans votre navigateur. Les pistes proviennent d'un catalogue public et sont lues via l'élément audio HTML5 natif du navigateur (avec un fondu enchaîné entre deux lecteurs) ; votre historique d'écoute et vos « j'aime » restent sur l'appareil dans IndexedDB pour apprendre vos goûts localement avec le temps. Pas de compte, et pas de personnalisation côté serveur.",
-      "seo_title": "Radio infinie : musique IA qui ne s’arrête jamais",
-      "seo_description": "Musique cinématographique générée par IA, diffusée sans fin ni coupure. La radio apprend vos goûts sur votre appareil, et votre historique d’écoute reste privé."
+      "lede": "De la musique gratuite d’artistes indépendants, en continu et sans fin, avec quelques titres de Mentria créés avec l’IA. La radio apprend vos goûts sur votre appareil, et votre écoute reste privée.",
+      "tldr": "De la musique gratuite sans fin dans votre navigateur : chiptune, électronique, downtempo, techno, house et plus encore. La plupart des titres viennent d’artistes indépendants qui les partagent sous licences ouvertes Creative Commons, et quelques-uns sont créés par Mentria avec l’IA. Chaque titre affiche son auteur et sa licence, et ceux des artistes renvoient à l’original. La musique vient d’un catalogue public, convertie pour le streaming, et vos titres aimés comme votre historique restent dans ce navigateur, où la radio s’en sert pour apprendre vos goûts. Aucun compte nécessaire.",
+      "seo_title": "Radio infinie : musique gratuite d’artistes indépendants",
+      "seo_description": "Radio en ligne gratuite et sans fin : chiptune, électronique, downtempo et house d’artistes indépendants sous licences ouvertes. Sans compte, elle apprend vos goûts."
     },
     "pivotfall": {
       "title": "Pivotfall",
@@ -688,9 +700,10 @@
     },
     "annotate-image": {
       "title": "Annoter une image",
-      "lede": "Importez une image et obtenez instantanément une description IA, un texte alternatif, une transcription ou des étiquettes — avec des prompts testés en un toucher. S'exécute localement dans votre navigateur, et l'image reste sur votre appareil.",
-      "tldr": "Un compagnon ciblé doté de vision pour AI Chat : déposez une image et un prompt testé s'exécute automatiquement — pas besoin d'en écrire un. Basculez entre Décrire, Lire le texte (OCR), Texte alternatif et Objets/étiquettes en un toucher. Il exécute le même modèle local qu'AI Chat, avec sa partie vision (cache partagé — si vous avez déjà montré une image à AI Chat, aucun téléchargement supplémentaire), entièrement dans votre navigateur via WebGPU. L'image est traitée sur votre appareil, et vos données restent privées. Glisser-déposer, coller, choisir un fichier, ou « ouvrir avec » depuis votre gestionnaire de fichiers une fois installé. Copiez ou téléchargez le résultat. WebGPU requis (Chrome/Edge récent, ou Safari 26+).",
-      "seo_title": "Annotation d’images par IA : texte alternatif et OCR"
+      "lede": "Importez une image et obtenez en un toucher une description IA, un texte alternatif, le texte qu’elle contient ou des étiquettes. S’exécute localement dans votre navigateur, et l’image reste sur votre appareil.",
+      "tldr": "Un compagnon ciblé doté de vision pour AI Chat : déposez une image et un prompt testé s'exécute automatiquement — pas besoin d'en écrire un. Basculez entre Décrire, Lire le texte (OCR), Texte alternatif et Objets/étiquettes en un toucher. Il exécute le même modèle local qu'AI Chat, avec sa partie vision (cache partagé — si vous avez déjà montré une image à AI Chat, aucun téléchargement supplémentaire), entièrement dans votre navigateur via WebGPU. L'image est traitée sur votre appareil, et vos données restent privées. Glisser-déposer, coller, choisir un fichier, ou « ouvrir avec » depuis votre gestionnaire de fichiers une fois installé. Copiez ou téléchargez le résultat. WebGPU requis (Chrome/Edge récent, ou Safari 26+). La lecture de texte marche mieux avec de grands caractères nets : vérifiez les chiffres et les petits caractères.",
+      "seo_title": "Annotation d’images par IA : texte alternatif et OCR",
+      "seo_description": "Décrivez une image, rédigez son texte alternatif, lisez le texte qu’elle contient ou listez ses éléments avec une IA dans votre navigateur. Elle reste chez vous."
     },
     "files": {
       "title": "Fichiers",
@@ -1334,7 +1347,9 @@
       "err_device_lost": "GPU perdu — recharge pour récupérer",
       "err_load_prefix": "Échec du chargement : ",
       "err_no_quote": "Impossible de générer une citation. Réessayez.",
-      "err_generation": "Erreur lors de la génération. Réessayez."
+      "err_generation": "Erreur lors de la génération. Réessayez.",
+      "btn_ai": "En écrire une avec l’IA",
+      "ready_tag": "Citation déjà prête"
     },
     "radio": {
       "float_doc_title": "Radio infinie",
@@ -1368,7 +1383,9 @@
       "untitled": "Sans titre",
       "progress_aria": "Position de lecture",
       "retry": "Réessayer",
-      "err_format": "Ce navigateur ne peut pas lire le format audio de la radio. Sur iPhone et iPad, il faut iOS 18.4 ou plus récent."
+      "err_format": "Ce navigateur ne peut pas lire le format audio de la radio. Sur iPhone et iPad, il faut iOS 18.4 ou plus récent.",
+      "source": "Piste originale",
+      "made_with_ai": "créée avec l’IA"
     },
     "ai-chat": {
       "tldr_heading": "Qu'est-ce que AI Chat ?",
@@ -1377,7 +1394,7 @@
       "status_generating": "Génération…",
       "counter": "{n} jetons · {tps} jetons/s",
       "status_ready": "Prêt",
-      "status_model_deleted": "Modèle supprimé. Rechargez pour le retélécharger.",
+      "status_model_deleted": "Modèle supprimé.",
       "status_no_model": "Aucun modèle chargé",
       "tier_label": "Qualité du modèle",
       "tier_fast": "rapide",
@@ -1478,7 +1495,9 @@
       "photo_chat": "Discussion photo",
       "host_answering": "Réponse en cours pour votre {device}",
       "host_loading": "Chargement de {model} pour votre {device}…",
-      "host_stop": "Arrêter"
+      "host_stop": "Arrêter",
+      "length_cut": "Coupée : cette réponse a atteint sa longueur maximale.",
+      "btn_continue": "Continuer"
     },
     "extensions": {
       "install_heading": "Installer une extension",
@@ -1550,7 +1569,9 @@
       "type_chapter": "Chapitres",
       "label_tool": "Outil",
       "label_post": "Publication",
-      "label_chapter": "Chapitre"
+      "label_chapter": "Chapitre",
+      "no_close_match": "Rien ne s’en approche. Essayez un ou deux mots, comme « minuteur » ou « PDF ».",
+      "closest_match": "Pas de résultat exact. Voici ce qui s’en rapproche le plus."
     },
     "common": {
       "controls": "Commandes"
@@ -2170,7 +2191,8 @@
       "save_setup_btn": "Configurer",
       "save_unlock": "Déverrouillez pour garder cette discussion",
       "save_unlock_btn": "Déverrouiller",
-      "save_lost": "Les messages non enregistrés sont perdus quand vous quittez cette page."
+      "save_lost": "Les messages non enregistrés sont perdus quand vous quittez cette page.",
+      "check_text": "Les petits caractères et les chiffres peuvent être mal lus. Vérifiez-les avant de vous y fier."
     },
     "files": {
       "db_group": "Bases de données",
@@ -2184,7 +2206,7 @@
       "db_identity": "Clé d’appareil Comms",
       "db_ext": "Données d’extension : {id}",
       "delete_models": "Supprimer les modèles téléchargés",
-      "confirm_delete_models": "Supprimer les modèles d’IA téléchargés ? Les outils d’IA les téléchargeront à nouveau la prochaine fois que vous les utiliserez.",
+      "confirm_delete_models": "Supprimer les modèles d’IA téléchargés ? Les outils d’IA demanderont avant d’en télécharger un à nouveau.",
       "clear_cache": "Vider",
       "confirm_clear_cache": "Vider « {name} » ? Il se remplira à nouveau au fil de votre utilisation du site.",
       "delete_db": "Supprimer la base",
@@ -2975,13 +2997,15 @@
       "state_seeding": "partage en cours — gardez cet onglet ouvert",
       "peers": "pairs",
       "uploaded": "partagé",
-      "note": "Le modèle se télécharge une fois — depuis des pairs si disponibles, sinon depuis la source officielle — puis cet onglet le sert aux autres visiteurs. Fermez l'onglet pour arrêter. Les pairs voient les adresses IP des autres, comme dans tout réseau P2P ; chaque bloc est vérifié par empreinte avant usage.",
+      "note": "Le modèle se télécharge une fois — depuis des pairs si disponibles, sinon depuis la source officielle — puis cet onglet le sert aux autres visiteurs. Fermez l'onglet pour arrêter. Les pairs voient les adresses IP des autres, comme dans tout réseau P2P ; chaque bloc est vérifié par empreinte avant usage. Les fichiers partagés sont aussi prêts pour les outils d’IA de cet appareil, et Supprimer le modèle les efface.",
       "err_prefix": "erreur : ",
       "peer_boost": "Boost par les pairs",
       "peer_boost_desc": "Désactivé : les téléchargements viennent uniquement des miroirs officiels. Activé : les autres visiteurs aident aussi — souvent plus rapide.",
       "peer_boost_ip": "Tant que c'est activé, les pairs peuvent voir votre adresse IP.",
       "on_device": "sur cet appareil",
-      "seed_title": "partager {name} avec les autres visiteurs"
+      "seed_title": "partager {name} avec les autres visiteurs",
+      "unsaved": "Le navigateur n’a pas pu enregistrer le fichier pour les outils d’IA : seul cet onglet peut le partager. Une copie temporaire reste sur cet appareil jusqu’à la prochaine ouverture de Miroir de modèles ou la suppression des modèles.",
+      "mismatch": "Le fichier ne correspondait pas à son empreinte et a été écarté. Réessayez."
     },
     "console": {
       "status_idle": "modèle inactif",
@@ -2990,7 +3014,7 @@
       "status_working": "en cours…",
       "not_supported": "la Console nécessite le modèle 27B local — non pris en charge sur cet appareil",
       "offer_27b": "La Console fonctionne avec le modèle 27B sur l'appareil — environ 3,8 Go, téléchargé une fois et conservé sur cet appareil (testé sur Apple Silicon avec 16 Go+ de mémoire et GPU NVIDIA avec 6 Go+). Le télécharger maintenant ?",
-      "postponed_27b": "le téléchargement du 27B a été reporté — rechargez la Console quand vous voulez réessayer.",
+      "postponed_27b": "La Console a besoin du modèle 27B, qui n’est pas encore sur cet appareil. Envoyez une tâche ou lancez une session de test quand vous voudrez le télécharger.",
       "no_webgpu": "WebGPU n'est pas disponible dans ce navigateur",
       "you": "vous",
       "model": "mentria",

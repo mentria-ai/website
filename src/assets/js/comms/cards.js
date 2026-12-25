@@ -111,6 +111,13 @@ const holdImages = (root, T) => {
   }
 };
 
+const fitNumbers = (root) => {
+  for (const ol of root.querySelectorAll('ol')) {
+    const digits = String(ol.start + ol.children.length - 1).length;
+    if (digits > 2) ol.style.paddingLeft = (digits * 0.65 + 0.7).toFixed(2) + 'em';
+  }
+};
+
 export const renderBody = (el, text, opts = {}) => {
   const src = String(text == null ? '' : text);
   const tpl = document.createElement('template');
@@ -120,6 +127,7 @@ export const renderBody = (el, text, opts = {}) => {
   const root = tpl.content;
   linkText(root);
   fixLinks(root);
+  fitNumbers(root);
   if (opts.from === 'person' || opts.hold) holdImages(root, opts.T);
   el.replaceChildren(root);
 };

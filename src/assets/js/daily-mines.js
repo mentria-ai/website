@@ -499,6 +499,7 @@
     }
 
     ['contextmenu', 'selectstart', 'dragstart'].forEach((type) => stage.addEventListener(type, (e) => e.preventDefault(), true));
+    ['pointerdown', 'mousedown'].forEach((type) => veil.addEventListener(type, (e) => e.stopPropagation()));
     board.addEventListener('focusin', (e) => {
       const el = e.target.closest('.tile');
       if (el && Number(el.dataset.idx) !== State.spot) reach(Number(el.dataset.idx));

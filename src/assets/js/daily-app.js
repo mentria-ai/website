@@ -397,7 +397,7 @@
       if (view !== 'hub' && games[view].pad(name, '')) return;
       const list = stops();
       if (name === 'a' && list.length) (list.includes(document.activeElement) ? document.activeElement : list[0]).click();
-      else if (name === 'b') leave();
+      else if (name === 'b' && view !== 'hub' && !cardOf(view).hidden) leave();
       else if (name === 'start' && view !== 'hub') helpOf(view).showPopover();
     });
   }

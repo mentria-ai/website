@@ -1281,6 +1281,7 @@
       "p_layers": "Este PDF tem camadas ocultas. Ao alterar as páginas, elas ficam visíveis no novo arquivo. Continuar?",
       "p_layers_ok": "Continuar",
       "p_same_fields": "Alguns campos de formulário têm o mesmo nome nos dois PDFs, então preencher um pode preencher o outro também.",
+      "p_unrestricted": "Um destes PDFs tem restrições; o arquivo combinado não terá.",
       "p_working": "Processando…",
       "p_extracted": "{n} páginas salvas em um novo PDF",
       "p_split_done": "Dividido em dois PDFs",

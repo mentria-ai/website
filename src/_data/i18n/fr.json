@@ -1281,6 +1281,7 @@
       "p_layers": "Ce PDF contient des calques masqués. Si vous modifiez ses pages, ils seront visibles dans le nouveau fichier. Continuer ?",
       "p_layers_ok": "Continuer",
       "p_same_fields": "Certains champs de formulaire portent le même nom dans les deux PDF : en remplir un peut aussi remplir l'autre.",
+      "p_unrestricted": "L'un de ces PDF a des restrictions ; le fichier combiné ne les aura pas.",
       "p_working": "Traitement…",
       "p_extracted": "{n} pages enregistrées dans un nouveau PDF",
       "p_split_done": "Découpé en deux PDF",

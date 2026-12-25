@@ -2,7 +2,7 @@
   'use strict';
 
   function brain({ board: B }) {
-    const { ROLLS, BAR, OFF, count, pips, home, plays, expand, textOf } = B;
+    const { ROLLS, START, BAR, OFF, count, pips, home, plays, expand, textOf } = B;
     const WORTH = { off: 1, gammon: 2, backgammon: 3 };
     const W = {
       pip: 1, risk: 1.37, sent: 1.18, board: 1.8,
@@ -16,6 +16,12 @@
       { near: 2.5, slip: 0.05, deep: 0 },
       { near: 0, slip: 0, deep: 7 }
     ];
+    const OPENINGS = {
+      21: [[13, 11], [6, 5]], 31: [[8, 5], [6, 5]], 32: [[24, 21], [13, 11]], 41: [[24, 23], [13, 9]], 42: [[8, 4], [6, 4]],
+      43: [[13, 9], [13, 10]], 51: [[13, 8], [24, 23]], 52: [[13, 8], [13, 11]], 53: [[8, 3], [6, 3]], 54: [[24, 20], [13, 8]],
+      61: [[13, 7], [8, 7]], 62: [[24, 18], [13, 11]], 63: [[24, 18], [13, 10]], 64: [[8, 2], [6, 2]], 65: [[24, 18], [18, 13]]
+    };
+    const opening = (at, left) => (left.length === 2 && at.join() === START.join() ? OPENINGS[Math.max(left[0], left[1]) * 10 + Math.min(left[0], left[1])] : null);
 
     function deepest(at, seat) {
       for (let r = BAR; r > 0; r--) if (count(at, seat, r) > 0) return r;
@@ -134,6 +140,8 @@
     }
 
     function finish(at, seat, left, level, rnd = Math.random) {
+      const known = LEVELS[level].deep ? opening(at, left) : null;
+      if (known) return known.map((step) => step.slice());
       const list = plays(at, seat, left).map((p) => ({ ...p, v: worth(p.at, seat) })).sort((a, b) => b.v - a.v);
       const { near, slip, deep } = LEVELS[level];
       if (list.length < 2) return list[0].steps;

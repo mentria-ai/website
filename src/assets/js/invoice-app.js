@@ -114,8 +114,8 @@
     } catch (_) {}
     const kept = store.list(NS).filter(M.isOldField);
     kept.forEach((k) => { fields[k] = store.get(NS, k); });
-    const form = M.fromFields(fields);
     const oldId = load('current_id');
+    const form = M.fromFields(fields, (getDocs().find((d) => d.id === oldId) || {}).data);
     if (!form && oldId == null) return;
     let ok = true;
     if (form) {

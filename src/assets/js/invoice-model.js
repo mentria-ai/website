@@ -235,18 +235,24 @@
 
   const ROW_FIELD = /^(desc|sac|qty|price)(\d+)Inp$/;
   const isOldField = (id) => ROW_FIELD.test(id) || id === 'notesInp' || FROM.includes(id) || BILL.includes(id) || OLD_META.includes(id) || OLD_BANK.includes(id);
-  const fromFields = (f) => {
+  const over = (ids, f, base) => ids.reduce((o, id) => { o[id] = str(f[id] == null ? bag(base)[id] : f[id]); return o; }, {});
+  const fromFields = (f, saved) => {
     const ids = Object.keys(f).filter(isOldField);
     if (!ids.length) return null;
+    const base = bag(saved);
+    const lines = (Array.isArray(base.lines) ? base.lines : []).map((l) => Object.assign({}, bag(l)));
     const count = ids.reduce((n, id) => { const m = ROW_FIELD.exec(id); return m ? Math.max(n, Number(m[2])) : n; }, 1);
-    const lines = [];
     for (let i = 1; i <= Math.min(count, 5000); i++) {
       const at = (k) => f[k + i + 'Inp'];
-      if (i > 1 && ['desc', 'sac', 'qty', 'price'].every((k) => at(k) == null)) continue;
-      lines.push({ Description: str(at('desc')), 'SAC code': str(at('sac')), Quantity: at('qty') == null ? '1' : at('qty'), 'Unit Price': at('price') == null ? '0' : at('price') });
+      const have = ['desc', 'sac', 'qty', 'price'].some((k) => at(k) != null);
+      if (!lines[i - 1]) {
+        if (i > 1 && !have) break;
+        lines[i - 1] = { Description: '', 'SAC code': '', Quantity: '1', 'Unit Price': '0' };
+      }
+      [['desc', 'Description'], ['sac', 'SAC code'], ['qty', 'Quantity'], ['price', 'Unit Price']].forEach(([k, name]) => { if (at(k) != null) lines[i - 1][name] = at(k); });
     }
-    const out = { version: 1, from: pick(FROM, f), billTo: pick(BILL, f), meta: pick(OLD_META, f), lines, notes: str(f.notesInp), bank: pick(OLD_BANK, f) };
-    if (!out.meta.currencyInp && hasContent(out)) out.meta.currencyInp = '\u20b9';
+    const out = { version: 1, from: over(FROM, f, base.from), billTo: over(BILL, f, base.billTo), meta: over(OLD_META, f, base.meta), lines, notes: str(f.notesInp == null ? base.notes : f.notesInp), bank: over(OLD_BANK, f, base.bank) };
+    if (f.currencyInp == null && bag(base.meta).currencyInp == null && hasContent(out)) out.meta.currencyInp = '\u20b9';
     return out;
   };
 

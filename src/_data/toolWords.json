@@ -28,7 +28,7 @@
     "ja": "ルーレット, 抽選, くじ引き, ランダム, 選ぶ, 名前ルーレット, 決める"
   },
   "countdown-timer": {
-    "en": "stopwatch, timer, alarm, kitchen timer, egg timer, chronometer, countdown, minutes, seconds",
+    "en": "stopwatch, stop watch, timer, alarm, kitchen timer, egg timer, chronometer, countdown, count down, minutes, seconds",
     "es": "cronómetro, temporizador, cuenta atrás, cuenta regresiva, alarma, minutos, segundos, reloj",
     "pt-BR": "cronômetro, temporizador, contagem regressiva, alarme, minutos, segundos, relógio",
     "fr": "chronomètre, chrono, minuteur, compte à rebours, alarme, minutes, secondes",
@@ -49,7 +49,7 @@
     "ja": "計算機, 電卓, 計算, 足し算, 引き算, 掛け算, 割り算, パーセント, 関数電卓, 割り勘, チップ"
   },
   "unit-converter": {
-    "en": "convert, conversion, metric, imperial, cm to inches, kg to lbs, miles to km, celsius to fahrenheit, length, weight, temperature",
+    "en": "convert, conversion, units, metric, imperial, cm to inches, kg to lbs, miles to km, celsius to fahrenheit, length, weight, temperature",
     "es": "convertir, conversión, unidades, medidas, cm a pulgadas, kg a libras, millas a km, longitud, peso, temperatura",
     "pt-BR": "converter, conversão, unidades, medidas, cm para polegadas, kg para libras, milhas para km, comprimento, peso, temperatura",
     "fr": "convertir, conversion, unités, mesures, cm en pouces, kg en livres, miles en km, longueur, poids, température",

@@ -249,7 +249,7 @@ function runApp(MentriaEngine) {
       newBtn.disabled = false;
     } catch (err) {
       if (strip) strip.hide();
-      console.error('Model load error:', err);
+      if (!err || err.message !== 'download-postponed') console.error('Model load error:', err);
       if (err && err.message === 'download-postponed') { readyMade = true; aiBtn.hidden = false; setStatus('idle', 'downloadPostponed'); }
       else if (err && (err.message === 'no-webgpu' || err.name === 'NoWebGpuError' || err.name === 'WebGPUUnsupportedError')) { blocked = true; showUnsupportedError('errNoWebGpu'); }
       else {

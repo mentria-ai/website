@@ -692,6 +692,7 @@
 
   function setMode(mode) {
     if (mode === S.mode) return;
+    if (over()) { S.mode = mode; newGame(); return; }
     halt();
     hold(false);
     Object.assign(S, { mode, cursor: -1, selected: -1, hop: null });

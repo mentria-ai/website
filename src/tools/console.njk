@@ -86,7 +86,7 @@ eleventyComputed:
     appHome:       {{ ("tool.console.app_home"       | t) | dump | safe }}
   };
   const PREFIX = {{ locale.pathPrefix | dump | safe }};
-  const APPS = {{ tools | dump | safe }}.filter((t) => t.slug !== 'console').map((t) => ({ slug: t.slug, title: t.title, summary: t.summary }));
+  const APPS = [{% for t in tools %}{% if t.slug != 'console' %}{ slug: {{ t.slug | dump | safe }}, title: {{ t.title | dump | safe }}, summary: {{ t.summary | dump | safe }} },{% endif %}{% endfor %}];
   const PERSONAS = [
     'a curious newcomer who has never used this site and taps around to see what things do',
     'a busy person who wants to get one small task done fast and gets annoyed by friction',

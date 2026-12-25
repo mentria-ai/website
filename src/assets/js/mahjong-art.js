@@ -363,7 +363,7 @@
     c.strokeStyle = glow;
     if (key !== 'cursor' && key !== 'over') for (const [w, a] of [[9, 0.1], [4.6, 0.24]]) { c.globalAlpha = look === 'line' ? a : a * 1.6; c.lineWidth = hair * w; c.stroke(p); }
     c.globalAlpha = 1;
-    c.lineWidth = hair * (key === 'over' ? 1 : look === 'line' ? 1.5 : 2.4);
+    c.lineWidth = hair * (key === 'over' ? 1 : look === 'line' && key !== 'cursor' ? 1.5 : 2.4);
     c.strokeStyle = look === 'ivory' && key !== 'over' ? { select: '#0891b2', hint: '#0c9a72', amber: '#d98806', cursor: '#22d3ee' }[key] : ink;
     c.stroke(p);
   }

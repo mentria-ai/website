@@ -180,9 +180,9 @@
           this.stamp('select', px, py, a * tile.select);
           this.stamp(keyOf(tile), px, py, a * tile.ink * lerp(ink, 1, Math.max(tile.select, tile.hint, tile.amber)));
           this.stamp('dim', px, py, a * tile.body * tile.dim);
-          this.stamp('cursor', px, py, a * tile.cursor);
         }
       });
+      for (const tile of this.tiles) if (tile.cursor && tile.at) this.stamp('cursor', tile.at.x, tile.at.y, tile.alpha);
       for (const f of this.fx) f.draw(g, f.t);
       g.globalAlpha = 1;
     }

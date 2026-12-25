@@ -945,18 +945,22 @@
 
   function searchClosest(query, items, most) {
     var terms = searchTerms(searchFold(query).trim());
+    var long = terms.filter(function (term) { return term.length > 2 || SEARCH_CJK.test(term); });
+    if (!long.length) return [];
     return items.map(function (it, i) {
       if (!it) return { i: i, like: 0 };
       var name = searchTokens(searchFold(it[0])), words = searchTokens(searchFold(it[2]));
       var guess = searchGuess(terms, name, words);
       if (guess) return { i: i, like: guess };
-      var tokens = name.concat(words);
+      var tokens = name.concat(words).filter(function (token) { return token.length > 2 || SEARCH_CJK.test(token); });
       var sum = 0;
-      terms.forEach(function (term) {
-        sum += tokens.reduce(function (best, token) { return Math.max(best, likeness(term, token)); }, 0);
+      long.forEach(function (term) {
+        sum += tokens.reduce(function (best, token) {
+          return SEARCH_CJK.test(term) || token.charAt(0) === term.charAt(0) ? Math.max(best, likeness(term, token)) : best;
+        }, 0);
       });
-      return { i: i, like: sum / terms.length };
-    }).filter(function (x) { return x.like >= 0.3; })
+      return { i: i, like: sum / long.length };
+    }).filter(function (x) { return x.like >= 0.5; })
       .sort(function (a, b) { return b.like - a.like || a.i - b.i; })
       .slice(0, most).map(function (x) { return x.i; });
   }

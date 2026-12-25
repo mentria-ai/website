@@ -298,14 +298,18 @@
     if (held && Date.now() - held.t < 120000 && typeof held.text === 'string') { text.value = held.text; app.dirty = true; }
   } catch (_) {}
 
-  window.addEventListener('storage', (e) => {
-    if (e.key !== 'mentria.store.tools.counter_draft' || app.dirty || app.composing || (document.hasFocus() && document.activeElement === text)) return;
+  function catchUp() {
+    if (!Store || app.dirty || app.composing) return;
     const now = Store.get('tools', 'counter_draft');
     const next = typeof now === 'string' ? now : '';
     if (next === text.value) return;
     text.value = next;
     look();
+  }
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'mentria.store.tools.counter_draft' && !(document.hasFocus() && document.activeElement === text)) catchUp();
   });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) catchUp(); });
 
   function replaceText(next, message) {
     const before = text.value;

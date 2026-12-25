@@ -127,9 +127,12 @@
     const lines = p.lines.map((l) => lineTotal(l, digits));
     const subtotal = lines.reduce((a, b) => a + b, 0n);
     const off = dec(m.discount);
-    const discount = !off ? 0n
+    const size = abs(subtotal);
+    const cut = !off ? 0n
       : m.discountKind === 'amount' ? minor({ n: abs(off.n), s: off.s }, digits)
-        : div(subtotal * abs(off.n), 100n * ten(off.s));
+        : div(size * abs(off.n), 100n * ten(off.s));
+    const least = cut > size ? size : cut;
+    const discount = subtotal < 0n ? -least : least;
     const ship = dec(m.shipping);
     const shipping = ship ? minor(ship, digits) : 0n;
     const groups = new Map();
@@ -137,19 +140,16 @@
     if (m.taxMode === 'line') p.lines.forEach((l, i) => { if (!isBlank(l)) put(rateKey(l.Tax), lines[i]); });
     else put(m.taxMode === 'one' ? rateKey(m.taxRate) : '', subtotal);
     if (discount) {
-      if (!subtotal) put('', -discount);
-      else {
-        const all = [...groups.entries()];
-        const big = all.reduce((a, b) => (abs(b[1]) > abs(a[1]) ? b : a));
-        let left = discount;
-        all.forEach(([rate, base]) => {
-          if (rate === big[0]) return;
-          const part = div(discount * base * (subtotal < 0n ? -1n : 1n), abs(subtotal));
-          left -= part;
-          put(rate, -part);
-        });
-        put(big[0], -left);
-      }
+      const all = [...groups.entries()];
+      const big = all.reduce((a, b) => (abs(b[1]) > abs(a[1]) ? b : a));
+      let left = discount;
+      all.forEach(([rate, base]) => {
+        if (rate === big[0]) return;
+        const part = div(least * base, size);
+        left -= part;
+        put(rate, -part);
+      });
+      put(big[0], -left);
     }
     if (shipping && m.taxMode === 'one' && m.shippingTax) put(rateKey(m.taxRate), shipping);
     const taxes = [...groups.entries()].filter(([rate]) => rate !== '').map(([rate, base]) => {

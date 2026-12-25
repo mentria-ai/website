@@ -24,7 +24,7 @@
   const S = {
     screen: 'start', goal: 'test', from: 'start',
     on: null, set: false, why: '', left: 0, warmed: false, tuning: false,
-    t: null, q: null, phase: 'idle', replayed: false, run: 0, timer: 0,
+    t: null, q: null, phase: 'idle', heard: false, replayed: false, run: 0, timer: 0,
     got: null, pitch: 0
   };
 
@@ -176,6 +176,7 @@
     const q = M.next(S.t);
     if (!q) { finish(); return; }
     S.q = q;
+    S.heard = false;
     S.replayed = false;
     $('ht-progress').textContent = q.practice
       ? put(T.practice_of, { n: q.n, total: M.PRACTICE })
@@ -196,6 +197,7 @@
       await audio.unlock();
       if (run !== S.run) return;
       const sound = audio.play(M.question({ rate: audio.rate, hz: S.q.hz, slot: S.q.slot }));
+      S.heard = true;
       light(sound, run);
       const whole = await sound.ended;
       if (run === S.run && whole) choose();
@@ -269,8 +271,14 @@
 
   function resume() {
     const q = M.next(S.t);
-    if (q && q.n === S.q.n && q.practice === S.q.practice) listen();
-    else ask(0);
+    if (!q || q.n !== S.q.n || q.practice !== S.q.practice) { ask(0); return; }
+    if (S.heard && S.replayed) {
+      S.t = M.redraw(S.t);
+      ask(0);
+      return;
+    }
+    S.replayed = S.heard;
+    listen();
   }
 
   function finish() {

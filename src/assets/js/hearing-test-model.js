@@ -95,10 +95,11 @@
   const pitchesFor = (rate) => PITCHES.filter((hz) => hz <= rate / 2 - HEADROOM);
 
   function create({ seed, pitches = PITCHES, practice = true }) {
-    return { seed: seed >>> 0, pitches: Array.from(pitches), warmed: practice ? 0 : PRACTICE, answers: [] };
+    return { seed: seed >>> 0, pitches: Array.from(pitches), warmed: practice ? 0 : PRACTICE, draws: 0, answers: [] };
   }
 
-  const slotOf = (seed, n) => Math.floor(noise(seed ^ Math.imul(n + 1, 0x9e3779b1))() * 3);
+  const slotOf = (t, n) => Math.floor(noise(t.seed ^ Math.imul(n + 1, 0x9e3779b1) ^ Math.imul(t.draws, 0x85ebca6b))() * 3);
+  const redraw = (t) => ({ ...t, draws: t.draws + 1 });
 
   function weigh(t) {
     const n = t.pitches.length;
@@ -129,10 +130,10 @@
 
   function next(t) {
     if (!t.pitches.length) return null;
-    if (t.warmed < PRACTICE) return { practice: true, n: t.warmed + 1, hz: t.pitches[0], slot: slotOf(t.seed, t.warmed) };
+    if (t.warmed < PRACTICE) return { practice: true, n: t.warmed + 1, hz: t.pitches[0], slot: slotOf(t, t.warmed) };
     const i = pick(t);
     if (i < 0) return null;
-    return { practice: false, n: t.answers.length + 1, hz: t.pitches[i], slot: slotOf(t.seed, PRACTICE + t.answers.length) };
+    return { practice: false, n: t.answers.length + 1, hz: t.pitches[i], slot: slotOf(t, PRACTICE + t.answers.length) };
   }
 
   function answer(t, choice) {
@@ -153,5 +154,5 @@
   const about = (n) => (n <= 10 ? 12 : n <= 14 ? 16 : MOST);
   const group = (hz) => (Object.prototype.hasOwnProperty.call(GROUPS, hz) ? GROUPS[hz] : null);
 
-  global.HearingModel = { PITCHES, TEST_DB, VOLUME_DB, LEAD_MS, BOX_MS, GAP_MS, PRACTICE, starts, pitchesFor, create, next, answer, result, about, group, question, volumeTone, roomTone };
+  global.HearingModel = { PITCHES, TEST_DB, VOLUME_DB, LEAD_MS, BOX_MS, GAP_MS, PRACTICE, starts, pitchesFor, create, next, answer, redraw, result, about, group, question, volumeTone, roomTone };
 })(window);

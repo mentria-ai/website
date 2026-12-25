@@ -391,7 +391,7 @@
     }
     if (step) { point(step); return; }
     const undoable = S.play.turns.length ? T.hint_undo : '';
-    if (KIND === 'klondike' && S.searched && S.searched.whole) { tell([T.hint_lost, undoable].filter(Boolean).join(' ')); return; }
+    if (KIND === 'klondike' && S.searched && S.searched.turn === turn && S.searched.whole) { tell([T.hint_lost, undoable].filter(Boolean).join(' ')); return; }
     const list = Model.hints(S.play.g, Model.seen(S.play));
     if (!list.length) { tell(T.hint_none); return; }
     point(list[S.nudge++ % list.length], KIND === 'spider' ? '' : [T.hint_unsure, undoable].filter(Boolean).join(' '));

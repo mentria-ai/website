@@ -4,8 +4,8 @@ const LIVE_KEEP = 300;
 const BLANK_KEEP = 60;
 
 export class Line {
-  constructor({ table, channel, env, secretFor, onGone }) {
-    Object.assign(this, { table, channel, env, secretFor, onGone: onGone || (() => {}) });
+  constructor({ table, channel, env, secretFor, onGone, extra, onExtra }) {
+    Object.assign(this, { table, channel, env, secretFor, extra, onExtra, onGone: onGone || (() => {}) });
     this.id = `${table.id}|${Math.floor(env.random() * 1e9)}`;
     this.ownAt = new Map();
     this.newest = new Map();
@@ -33,7 +33,8 @@ export class Line {
 
   async listen() {
     const secret = this.secretFor(this.table);
-    const mark = `${secret ? secret.name : ''}|${this.table.top.seats.map((x) => x.s || '').join()}`;
+    const authors = secret && secret.authors ? secret.authors : this.table.top.seats.filter((x) => x.s).map((x) => x.s);
+    const mark = `${secret ? secret.name : ''}|${authors.join()}`;
     if (!secret || mark === this.mark || this.closed) return;
     this.mark = mark;
     const chans = await tableKeys(secret.key);
@@ -41,7 +42,6 @@ export class Line {
     if (this.chans && this.name !== secret.name) this.old = [this.chans].concat(this.old).slice(0, 1);
     this.name = secret.name;
     this.chans = chans;
-    const authors = this.table.top.seats.filter((x) => x.s).map((x) => x.s);
     const former = this.former || new Set();
     this.former = new Set([...former, ...authors]);
     this.channel.follow(`${this.id}|r`, { kind: RECORD_KIND, topic: chans.record.topic, authors, onEvent: (ev, s) => this.record(ev, s, chans.record), onCaught: () => this.caught() });
@@ -79,6 +79,7 @@ export class Line {
       const p = await openFrom(chan, s, ev.content);
       if (!p || this.closed) return;
       if (p.v === 0) { this.know.add(s); this.clear(); return; }
+      if (p.x && !own && this.onExtra) this.onExtra(s, p.x);
       this.table.fromRecord(seat < 0 ? this.table.start.s.findIndex((x) => x.s === s) : seat, p, own);
       const steps = this.table.log_.length - 1;
       if (!own && this.table.finished && Array.isArray(p.l) && p.l.length === steps && new Set(p.e.filter((e) => e[1] === steps).map((e) => e[0])).size >= this.others().length + 1) { this.know.add(s); this.clear(); }
@@ -133,6 +134,8 @@ export class Line {
     const blank = this.done_;
     if (blank && !this.mineThere) return { ok: true, version, step, blank };
     const payload = blank ? { v: 0 } : t.payload();
+    const extra = blank || !this.extra ? null : await this.extra();
+    if (extra) payload.x = extra;
     const now = this.channel.secs();
     const s = me.keys.s;
     const results = [];

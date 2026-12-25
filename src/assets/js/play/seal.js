@@ -144,3 +144,19 @@ export const eventFor = (sk, s, chan, { at, until, d, content }) => makeEvent(sk
   kind: chan.kind, at, content,
   tags: (chan.kind === RECORD_KIND ? [['d', d || chan.topic]] : []).concat([['x', chan.topic], ['expiration', String(until)]])
 });
+
+export const linkKeys = async (raw) => {
+  const sk = scalar(raw, 'claims');
+  const [invite, claim] = await Promise.all([channelKey(raw, 'invite', RECORD_KIND), channelKey(raw, 'claim', RECORD_KIND)]);
+  return { invite, claim, sk, s: b64u(secp.schnorr.getPublicKey(sk)) };
+};
+
+export const codeKeys = async (code) => {
+  const base = await crypto.subtle.importKey('raw', utf8(code), 'PBKDF2', false, ['deriveBits']);
+  const raw = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: utf8('mentria-play-code-v1'), iterations: 300000 }, base, 256));
+  const sk = scalar(raw, 'code');
+  const [ask, reply, ack] = await Promise.all([channelKey(raw, 'code-ask', RECORD_KIND), channelKey(raw, 'code-reply', RECORD_KIND), channelKey(raw, 'code-ack', RECORD_KIND)]);
+  return { ask, reply, ack, sk, s: b64u(secp.schnorr.getPublicKey(sk)), mark: b64u(derive(raw, 'mark', 16)) };
+};
+
+export const mark = (secret, said) => b64u(hmac(secret, utf8(said)));

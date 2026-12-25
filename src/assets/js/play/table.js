@@ -469,7 +469,7 @@ export class Table {
       const before = this.log_;
       if (!this.has) {
         const got = this.led.read(p.l, null);
-        if (got && got.log && got.bad === undefined && got.wait === undefined && this.led.signed(got.log, 0) && (got.log.length > 1 || own)) { this.has = true; this.problem('found', 0); }
+        if (got && got.log && got.bad === undefined && got.wait === undefined && this.led.signed(got.log, 0) && (got.log.length > 1 || own)) { this.has = true; this.problem('found', 0); if (got.log.length > 1) this.adopt(got.log, 0, 'longer'); }
       }
       this.hold(p.l);
       if (own) this.consider(p.l, 'own');
@@ -584,6 +584,7 @@ export class Table {
   caughtUp({ mineThere = false } = {}) {
     this.during(() => {
       this.ready = true;
+      if (this.has && !this.top.end) for (const i of this.mine) if (this.tip.by === i && !this.led.signs(this.log_).some((x) => x.key === this.tip.seats[i].s && x.n === this.tip.n)) this.stamp(i, 0);
       this.claimUntil = Math.min(this.claimUntil, this.env.now() + 1500);
       if (!mineThere && this.waitingOn()) { this.movedAt = this.env.now(); this.changed(); }
       if (this.visible && this.acting) this.sayHere();

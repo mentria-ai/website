@@ -115,7 +115,7 @@ export class Channel {
   }
 
   follow(id, feed) {
-    this.feeds.set(id, { ...feed, authors: new Set(feed.authors), caught: false });
+    this.feeds.set(id, { ...feed, authors: new Set(feed.authors), caught: false, seen: new Set() });
     this.later();
     this.open();
   }
@@ -144,11 +144,11 @@ export class Channel {
       const filters = this.filters(kind);
       const wire = JSON.stringify(filters);
       const old = [...this.subs].find(([, s]) => s.kind === kind && s.standing);
-      if (old && old[1].wire === wire) continue;
+      if (old && old[1].wire === wire && ![...this.feeds.values()].some((f) => f.kind === kind && !f.asked)) continue;
       if (filters.length) {
         const sub = `${NAMES[kind]}${++this.serial}`;
         const feeds = [...this.feeds].filter(([, f]) => f.kind === kind);
-        for (const [, f] of feeds) f.caught = false;
+        for (const [, f] of feeds) { f.caught = false; f.asked = true; }
         this.subs.set(sub, { kind, wire, standing: true, stored: true, done: () => { for (const [id, f] of feeds) if (this.feeds.get(id) === f && !f.caught) { f.caught = true; if (f.onCaught) f.onCaught(); } } });
         this.send(['REQ', sub, ...filters]);
       }
@@ -198,12 +198,16 @@ export class Channel {
     const topic = tagOf(ev, 'x');
     const feeds = [...this.feeds.values()].filter((f) => f.kind === ev.kind && f.topic === topic && f.authors.has(s));
     if (!feeds.length) { this.stats.refused++; return; }
-    if (this.seen.has(ev.id)) return;
+    const fresh = feeds.filter((f) => !f.seen.has(ev.id));
+    if (!fresh.length) return;
     if (!sub.stored && !this.allowed(ev, s, sub)) return;
-    if (!eventSigned(ev)) { this.stats.refused++; return; }
-    this.seen.add(ev.id);
-    if (this.seen.size > 4000) this.seen = new Set([...this.seen].slice(-2000));
-    for (const f of feeds) f.onEvent(ev, s, { stored: sub.stored && ev.kind === LIVE_KIND });
+    if (!this.seen.has(ev.id)) {
+      if (!eventSigned(ev)) { this.stats.refused++; return; }
+      this.seen.add(ev.id);
+      if (this.seen.size > 4000) this.seen = new Set([...this.seen].slice(-2000));
+    }
+    for (const f of fresh) { f.seen.add(ev.id); if (f.seen.size > 1000) f.seen = new Set([...f.seen].slice(-500)); }
+    for (const f of fresh) f.onEvent(ev, s, { stored: sub.stored && ev.kind === LIVE_KIND });
   }
 
   allowed(ev, s, sub) {

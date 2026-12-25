@@ -52,10 +52,11 @@
     const back = pads.find((p) => !p.live && p.pad.id === pad.id && p.pad.buttons.length === pad.buttons.length);
     if (back) {
       back.live = true;
+      back.ask = true;
       back.pad = pad;
       return back;
     }
-    const p = { n: pads.length ? Math.max(...pads.map((x) => x.n)) + 1 : 1, pad, live: true, s: M.create(pad), felt: {}, asked: '', note: '', verdict: null, sign: '', full: '', fullAt: 0 };
+    const p = { n: pads.length ? Math.max(...pads.map((x) => x.n)) + 1 : 1, pad, live: true, ask: false, s: M.create(pad), felt: {}, asked: '', note: '', verdict: null, sign: '', full: '', fullAt: 0 };
     pads.push(p);
     return p;
   }
@@ -79,7 +80,7 @@
       changed = true;
     }
     for (const p of pads) {
-      if (!p.live) continue;
+      if (!p.live || p.ask) continue;
       const r = M.read(p.s, p.pad, now);
       if (r.changes.length) pressed(p, r.changes);
       if (r.rested) lastRules = 0;
@@ -108,7 +109,7 @@
   const tabOf = (p) => $('ct-tabs').querySelector(`[data-pad="${p.n}"]`);
 
   function place() {
-    shell.show(!current ? 'start' : (current.live ? 'live' : 'lost'));
+    shell.show(!current ? 'start' : (!current.live ? 'lost' : (current.ask ? 'same' : 'live')));
     shell.awake(!!(current && current.live));
     const box = $('ct-tabs');
     box.hidden = pads.length < 2;
@@ -126,7 +127,7 @@
       }));
       if (had) box.querySelector(`[data-pad="${had}"]`)?.focus();
     }
-    if (!current) { shell.forget(); return; }
+    if (!current || (current.live && current.ask)) { shell.forget(); return; }
     const s = current.s;
     known.hidden = !s.standard;
     unknown.hidden = s.standard;
@@ -418,6 +419,17 @@
     lastRules = 0;
   });
 
+  function answer(same) {
+    if (!current || !current.ask) return;
+    current.ask = false;
+    if (!same) { again(); return; }
+    place();
+    measureEl.focus({ preventScroll: true });
+  }
+
+  $('ct-goon').addEventListener('click', () => answer(true));
+  $('ct-fresh').addEventListener('click', () => answer(false));
+
   function again() {
     if (!current) return;
     if (current.live) {
@@ -448,7 +460,7 @@
     raf = 0;
     const now = performance.now();
     sync(found(), now);
-    if (current) render(now, now - lastRules > RULES_MS);
+    if (current && !(current.live && current.ask)) render(now, now - lastRules > RULES_MS);
     if (pads.some((p) => p.live)) raf = requestAnimationFrame(frame);
   }
 

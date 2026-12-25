@@ -3,13 +3,18 @@
   <p>{{ "tool.controller-test.unsupported_body" | t }}</p>
 </div>
 
-<div class="ct" data-on="start live lost">
+<div class="ct" data-on="start live lost same">
   <div class="ct-tabs" id="ct-tabs" role="group" aria-label="{{ 'tool.controller-test.pick' | t }}" hidden></div>
 
   <div class="ct-say">
     <div class="ct-ask" data-on="start">
       <h2>{{ "tool.controller-test.start_title" | t }}</h2>
       <p>{{ "tool.controller-test.start_body" | t }}</p>
+    </div>
+    <div class="ct-ask" id="ct-same" data-on="same" role="status" hidden>
+      <h2>{{ "tool.controller-test.same_title" | t }}</h2>
+      <p>{{ "tool.controller-test.same_body" | t }}</p>
+      <div class="dt-acts"><button type="button" class="dt-btn dt-btn--main" id="ct-goon">{{ "tool.controller-test.same_go" | t }}</button><button type="button" class="dt-btn dt-btn--quiet" id="ct-fresh">{{ "tool.device-test.again" | t }}</button></div>
     </div>
     <p class="ct-do" id="ct-do" data-on="live lost" hidden></p>
     <span class="ct-count" id="ct-count" aria-hidden="true" hidden></span>
@@ -73,6 +78,8 @@
 .ct-tab.is-lost { opacity: 0.6; }
 .ct-say { display: flex; align-items: center; justify-content: center; gap: 0.8rem; min-height: 46px; text-align: center; }
 .ct-ask h2 { margin: 0 0 0.3rem; font-size: 1.1rem; color: var(--term-fg-strong); }
+.ct-ask .dt-acts { justify-content: center; margin-top: var(--space-3); }
+.dt[data-state="same"] #ct-known, .dt[data-state="same"] #ct-unknown { display: none; }
 .ct-ask p { margin: 0 auto; max-width: 46ch; font-family: var(--font-body); font-size: 0.92rem; line-height: 1.55; color: var(--term-muted); text-wrap: pretty; }
 .ct-do { margin: 0; font-size: 0.95rem; line-height: 1.4; color: var(--term-fg-strong); text-wrap: balance; }
 .dt[data-state="lost"] .ct-do { color: var(--syn-amber); }

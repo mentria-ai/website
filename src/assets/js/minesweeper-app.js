@@ -40,8 +40,8 @@
     if (window.MentriaStore) return window.MentriaStore.get(ns, key);
     try { return JSON.parse(localStorage.getItem(`mentria_${ns}_${key}`)); } catch (e) { return null; }
   }
-  function storeSet(ns, key, value) {
-    if (window.MentriaStore) { window.MentriaStore.set(ns, key, value); return; }
+  function storeSet(ns, key, value, opts) {
+    if (window.MentriaStore) { window.MentriaStore.set(ns, key, value, opts); return; }
     try { localStorage.setItem(`mentria_${ns}_${key}`, JSON.stringify(value)); } catch (e) { return; }
   }
   function storeRemove(ns, key) {
@@ -60,12 +60,21 @@
     try { localStorage.setItem(`mentria_msw_best_${diff}`, String(sec)); } catch (e) { return; }
   }
 
-  function save() {
-    if (running()) storeSet('games', GAME, Model.encodeSave(State.game, elapsed(), State.paused));
-  }
-  function forget() {
-    if (storeGet('games', GAME) != null) storeRemove('games', GAME);
-  }
+  const saved = window.GameSave.open({
+    key: GAME,
+    get: () => storeGet('games', GAME),
+    set: (data, opts) => storeSet('games', GAME, data, opts),
+    remove: () => storeRemove('games', GAME),
+    playing: running,
+    pack: () => Model.encodeSave(State.game, elapsed(), State.paused),
+    idle: ['elapsed', 'paused'],
+    progress: Model.progress,
+    same: (raw) => Model.sameBoard(State.game, raw),
+    ready: () => !asking,
+    show: (raw) => open(raw, true)
+  });
+  const save = saved.keep;
+  const forget = saved.drop;
 
   const elapsed = () => (State.timer ? performance.now() - State.from : State.kept);
   const seconds = () => Math.floor(elapsed() / 1000);
@@ -674,21 +683,29 @@
     return { ok: !wrong.length, wrong, off, ...facts() };
   }
 
-  function boot() {
-    const kept = Model.decodeSave(storeGet('games', GAME));
+  function open(raw, away) {
+    const kept = Model.decodeSave(raw);
     const diff = storeGet('games', 'msw_diff');
+    Fx.cancelAll();
+    State.run++;
+    stopClock();
+    hideCard();
     if (kept) State.diff = kept.game.diff;
     else if (typeof diff === 'string' && Object.keys(Model.SIZES).includes(diff)) State.diff = diff;
+    State.game = kept ? kept.game : Model.create(State.diff);
+    State.kept = kept ? kept.elapsed : 0;
+    State.paused = !!kept && (away || kept.paused || document.hidden);
+    if (!kept) forget();
+    else if (!State.paused) startClock(kept.elapsed);
+    build();
+    return !!kept;
+  }
+
+  function boot() {
     State.method = storeGet('tools', METHOD) || '';
     Fx.mount({ layer, ring: $('ring'), grid: view.size, spot: view.spot });
-    State.game = kept ? kept.game : Model.create(State.diff);
-    if (kept) {
-      State.kept = kept.elapsed;
-      State.paused = kept.paused || document.hidden;
-      if (!State.paused) startClock(kept.elapsed);
-    } else forget();
     useMode('dig');
-    build();
+    saved.begin(open(saved.take()));
     paintMethod();
     wire();
     if (new URLSearchParams(location.search).get('qa') === '1') window.__mswCheck = check;

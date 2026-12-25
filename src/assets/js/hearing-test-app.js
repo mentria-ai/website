@@ -22,7 +22,7 @@
 
   const S = {
     screen: 'start', goal: 'test', from: 'start',
-    on: null, set: false, moved: false, warmed: false, tuning: false,
+    on: null, set: false, why: '', warmed: false, tuning: false,
     t: null, q: null, phase: 'idle', replayed: false, run: 0, timer: 0,
     got: null, pitch: 0
   };
@@ -82,11 +82,16 @@
     });
   }
 
+  const joined = (list) => list.filter(Boolean).join(LANG === 'ja' ? '' : ' ');
+
   function toVolume(goal, from) {
+    const lost = goal === 'test' && S.t && S.t.answers.length > 0;
     S.goal = goal;
     S.from = from;
+    S.t = null;
+    S.set = false;
     $('ht-vol-ok').disabled = true;
-    note($('ht-vol-note'), S.moved ? T.vol_changed : '');
+    note($('ht-vol-note'), joined([S.why && T[`vol_${S.why}`], lost ? T.vol_over : '']));
     go('volume');
   }
 
@@ -122,7 +127,7 @@
   function volumeSet() {
     if ($('ht-vol-ok').disabled) return;
     S.set = true;
-    S.moved = false;
+    S.why = '';
     if (S.goal === 'room') go('room');
     else begin();
   }
@@ -259,7 +264,7 @@
     halt();
     boxes.forEach((b) => b.classList.remove('is-picked', 'is-right'));
     setPhase('paused');
-    words(text, '');
+    words(text, T.plug_hint);
     say(text);
     $('ht-resume').focus({ preventScroll: true });
   }
@@ -272,6 +277,7 @@
 
   function finish() {
     const r = M.result(S.t);
+    S.t = null;
     S.got = { hz: r.hz, top: r.top, cut: r.cut, on: S.on };
     keep();
     paintResult(true);
@@ -317,11 +323,11 @@
     $('ht-bar').setAttribute('aria-label', put(T.bar_aria, { hz: hertz(r.hz), low, high }));
     $('ht-bar').style.setProperty('--at', fresh ? 0 : place(r.hz));
     $('ht-age').textContent = T[`age_${M.group(r.hz)}`];
-    $('ht-extra').textContent = [
+    $('ht-extra').textContent = joined([
       r.on ? T[`used_${r.on}`] : '',
       r.cut ? T.top_cut : r.top ? T.top_all : '',
       T.compare
-    ].filter(Boolean).join(LANG === 'ja' ? '' : ' ');
+    ]);
   }
 
   function grow() {
@@ -457,12 +463,11 @@
   }
 
   function cut({ reason }) {
-    if (reason === 'output') {
+    if (reason === 'output' || reason === 'system') {
       const had = S.set || S.screen === 'volume' || S.screen === 'test';
       S.set = false;
       if (!had) return;
-      S.moved = true;
-      S.t = null;
+      S.why = reason === 'output' ? 'changed' : 'system';
       if (S.screen === 'test') toVolume('test', 'start');
       else if (S.screen === 'room') toVolume('room', S.from);
       else if (S.screen === 'volume') toVolume(S.goal, S.from);
@@ -470,7 +475,7 @@
     }
     if (S.screen === 'volume') { S.run++; S.tuning = false; paintVolume(); }
     if (S.screen === 'room') { S.run++; S.pitch = 0; paintRoom(); say(''); }
-    if (S.screen === 'test' && S.phase !== 'paused' && S.phase !== 'told-wrong') pause(reason === 'hidden' ? T.paused_hidden : T.paused_system);
+    if (S.screen === 'test' && S.phase !== 'paused' && S.phase !== 'told-wrong') pause(T.paused_hidden);
   }
 
   const seen = (n) => (typeof n.checkVisibility === 'function'
@@ -539,7 +544,8 @@
   click('ht-next', () => ask(NEXT_MS));
   click('ht-revolume', () => toVolume('test', 'start'));
   click('ht-resume', () => { audio.unlock().catch(() => {}); resume(); });
-  click('ht-over', () => go('start'));
+  click('ht-pause-volume', () => toVolume('test', 'start'));
+  click('ht-over', () => { S.t = null; go('start'); });
   click('ht-share', share);
   click('ht-retry', () => { if (S.set) begin(); else toVolume('test', 'result'); });
   click('ht-res-room', () => toRoom('result'));

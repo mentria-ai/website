@@ -48,7 +48,7 @@ clearView: true
       <li>{{ "tool.hearing-test.vol_2" | t }}</li>
       <li>{{ "tool.hearing-test.vol_3" | t }}</li>
     </ol>
-    <p class="ht__hint">{{ "tool.hearing-test.vol_louder" | t }}</p>
+    <p class="ht__hint">{{ "tool.hearing-test.vol_louder" | t }}{% if lang != "ja" %} {% endif %}{{ "tool.hearing-test.plug_hint" | t }}</p>
     <button type="button" class="m-btn m-btn--primary m-btn--pill ht__main" id="ht-tone" aria-pressed="false"><span id="ht-tone-label">{{ "tool.hearing-test.btn_play" | t }}</span></button>
     <button type="button" class="m-btn m-btn--ghost m-btn--pill ht__main" id="ht-vol-ok" disabled>{{ "tool.hearing-test.btn_vol_ok" | t }}</button>
     <button type="button" class="ht__link" id="ht-vol-back">{{ "tool.hearing-test.btn_back" | t }}</button>
@@ -78,6 +78,7 @@ clearView: true
     </div>
     <div class="ht__acts" id="ht-acts-paused" hidden>
       <button type="button" class="m-btn m-btn--primary m-btn--pill" id="ht-resume">{{ "tool.hearing-test.btn_next" | t }}</button>
+      <button type="button" class="m-btn m-btn--ghost m-btn--pill" id="ht-pause-volume">{{ "tool.hearing-test.btn_volume" | t }}</button>
       <button type="button" class="m-btn m-btn--ghost m-btn--pill" id="ht-over">{{ "tool.hearing-test.btn_over" | t }}</button>
     </div>
   </div>
@@ -168,7 +169,7 @@ clearView: true
 
 <script>
 window.HEARING_I18N = {
-  {%- for key in ["btn_play", "btn_quiet", "vol_changed", "err_suspended", "err_unsupported", "err_low", "practice_of", "question_of", "box", "box_playing", "listen", "ask", "practice_hint", "silent_hint", "right", "wrong", "wrong_hint", "paused", "paused_hidden", "paused_system", "hz", "age_any", "age_50", "age_40", "age_30", "used_headphones", "used_speaker", "top_all", "top_cut", "compare", "bar_aria", "share_saved", "share_error", "card_caption", "card_subtitle", "card_tag", "share_text", "room_playing"] %}
+  {%- for key in ["btn_play", "btn_quiet", "vol_changed", "vol_system", "vol_over", "plug_hint", "err_suspended", "err_unsupported", "err_low", "practice_of", "question_of", "box", "box_playing", "listen", "ask", "practice_hint", "silent_hint", "right", "wrong", "wrong_hint", "paused", "paused_hidden", "hz", "age_any", "age_50", "age_40", "age_30", "used_headphones", "used_speaker", "top_all", "top_cut", "compare", "bar_aria", "share_saved", "share_error", "card_caption", "card_subtitle", "card_tag", "share_text", "room_playing"] %}
   {{ key }}: {{ (("tool.hearing-test." + key) | t) | dump | safe }}{% if not loop.last %},{% endif %}
   {%- endfor %}
 };

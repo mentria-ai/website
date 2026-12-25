@@ -313,7 +313,7 @@
         if (h > 0) go(i, h, gap);
         if (n.s.length && h < p.length - 1) go(i, p.length - 1, gap);
       }
-      if (n.s.length && gap < 0) {
+      if (n.s.length && (gap < 0 || n.t.reduce((sum, p) => sum + p.length, 0) < 10)) {
         const m = spider.copy(n);
         m.s = n.s.slice(0, -10);
         for (let i = 0; i < 10; i++) m.t[i] = m.t[i].concat(n.s[n.s.length - 1 - i]);

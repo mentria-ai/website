@@ -23,7 +23,7 @@
   const filming = KIND === 'klondike' && params.get('replay') === 'finish';
 
   const S = {
-    play: null, spent: 0, from: 0, ticking: false, begun: false, awake: false, over: false, auto: true, plan: null, turn: 0, next: null, left: [],
+    play: null, spent: 0, from: 0, ticking: false, begun: false, awake: false, over: false, auto: true, plan: null, turn: 0, next: null, still: false, left: [],
     route: null, nudge: 0, method: '', cursor: null, picked: null, result: null, wonAt: 0
   };
   let asking = false;
@@ -85,7 +85,7 @@
     write('note', text);
     if (text && aloud) announce(text);
   }
-  const idle = () => (S.method === 'keyboard' ? T.idle_keys : S.method === 'gamepad' ? T.idle_pad : T[`idle_${KIND}`]);
+  const idle = () => (S.method === 'keyboard' ? (KIND === 'freecell' ? T.idle_keys_cells : T.idle_keys) : S.method === 'gamepad' ? (KIND === 'freecell' ? T.idle_pad_cells : T.idle_pad) : T[`idle_${KIND}`]);
 
   const paintTime = () => write('s-time', Model.fmtTime(elapsed() / 1000));
   function paint() {
@@ -193,6 +193,7 @@
       return;
     }
     const { turn } = S;
+    S.still = still;
     S.next = () => {
       S.next = null;
       const t = Model.due(S.play.g, S.auto && !still);
@@ -236,7 +237,7 @@
     if (S.next) {
       S.next = null;
       S.turn++;
-      complete(S.auto);
+      complete(S.auto && !S.still);
     }
     table.finish();
     if (Model.won(S.play.g)) { record(S.play.turns.length); skip(); } else settle();

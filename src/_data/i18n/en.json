@@ -2165,6 +2165,8 @@
       "idle_freecell": "Four cells hold one card each. Tap a card to send it to its best place, or drag it.",
       "idle_keys": "Arrows move, Enter picks up and puts down, Esc cancels. D turns the stock, U undoes, H hints.",
       "idle_pad": "The stick or D-pad moves, A picks up and puts down, B cancels. X undoes, Y hints, RB turns the stock.",
+      "idle_keys_cells": "Arrows move, Enter picks up and puts down, Esc cancels. U undoes, H hints.",
+      "idle_pad_cells": "The stick or D-pad moves, A picks up and puts down, B cancels. X undoes, Y hints.",
       "no_runs": "A finished run, king to ace, goes there by itself.",
       "no_one_up": "Only one card at a time goes up to a foundation.",
       "no_next": "Next on that pile: {card}.",

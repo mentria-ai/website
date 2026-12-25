@@ -2165,6 +2165,8 @@
       "idle_freecell": "Cada celda guarda una carta. Toca una carta y va a su mejor sitio, o arrástrala.",
       "idle_keys": "Flechas para moverte, Intro toma y deja, Esc cancela. D saca del mazo, U deshace, H da una pista.",
       "idle_pad": "El stick o la cruceta mueve, A toma y deja, B cancela. X deshace, Y da una pista, RB saca del mazo.",
+      "idle_keys_cells": "Flechas para moverte, Intro toma y deja, Esc cancela. U deshace, H da una pista.",
+      "idle_pad_cells": "El stick o la cruceta mueve, A toma y deja, B cancela. X deshace, Y da una pista.",
       "no_runs": "Las escaleras completas, del rey al as, van ahí solas.",
       "no_one_up": "A las bases solo sube una carta cada vez.",
       "no_next": "La siguiente en ese montón: {card}.",

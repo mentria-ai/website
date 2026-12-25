@@ -792,6 +792,7 @@
     listen() {
       const { host, opt } = this;
       let press = null;
+    let before = { at: -1e9, x: 0, y: 0 };
       const spot = (e) => {
         const b = host.getBoundingClientRect();
         return { x: e.clientX - b.left - host.clientLeft, y: e.clientY - b.top - host.clientTop };
@@ -838,6 +839,10 @@
         } else if (e.type === 'pointerup' && !was.moved) {
           opt.before();
           if (was.at.pile !== 'stock' && !this.keep(was)) return;
+          const now = performance.now();
+          const twice = now - before.at < 260 && Math.hypot(was.x - before.x, was.y - before.y) < 10;
+          before = { at: twice ? -1e9 : now, x: was.x, y: was.y };
+          if (twice && was.at.pile !== 'stock') return;
           const f = this.strips[was.at.pile];
           if (f && f.tight[was.at.i]) this.reveal(was.at.pile, was.at.i);
           else opt.tap(was.at.pile, was.at.i);

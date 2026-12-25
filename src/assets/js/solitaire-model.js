@@ -159,7 +159,8 @@
     if (!stock) return 'none';
     if (g.kind === 'klondike') return stock.length || waste.length ? '' : 'empty';
     if (!stock.length) return 'empty';
-    return g.cols.some((t) => !g.piles[t].length) ? 'gaps' : '';
+    const lying = g.cols.reduce((n, t) => n + g.piles[t].length, 0);
+    return lying >= g.cols.length && g.cols.some((t) => !g.piles[t].length) ? 'gaps' : '';
   }
 
   function turnStock(g) {

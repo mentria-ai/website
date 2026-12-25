@@ -2165,6 +2165,8 @@
       "idle_freecell": "Une carte par cellule. Touchez une carte, elle trouve sa place, ou glissez-la.",
       "idle_keys": "Flèches pour se déplacer, Entrée prend et pose, Échap annule. D tire, U revient en arrière, H donne un indice.",
       "idle_pad": "Le stick ou la croix déplace, A prend et pose, B annule. X revient en arrière, Y donne un indice, RB tire.",
+      "idle_keys_cells": "Flèches pour se déplacer, Entrée prend et pose, Échap annule. U revient en arrière, H donne un indice.",
+      "idle_pad_cells": "Le stick ou la croix déplace, A prend et pose, B annule. X revient en arrière, Y donne un indice.",
       "no_runs": "Une suite complète, du roi à l'as, y va toute seule.",
       "no_one_up": "Une seule carte à la fois monte sur une fondation.",
       "no_next": "La prochaine sur cette pile : {card}.",

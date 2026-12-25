@@ -2165,6 +2165,8 @@
       "idle_freecell": "Cada célula guarda uma carta. Toque numa carta e ela vai para o melhor lugar, ou arraste.",
       "idle_keys": "Setas para andar, Enter pega e solta, Esc cancela. D vira o monte, U desfaz, H dá uma dica.",
       "idle_pad": "O analógico ou o direcional anda, A pega e solta, B cancela. X desfaz, Y dá uma dica, RB vira o monte.",
+      "idle_keys_cells": "Setas para andar, Enter pega e solta, Esc cancela. U desfaz, H dá uma dica.",
+      "idle_pad_cells": "O analógico ou o direcional anda, A pega e solta, B cancela. X desfaz, Y dá uma dica.",
       "no_runs": "Uma sequência completa, do rei ao ás, vai para lá sozinha.",
       "no_one_up": "Só uma carta por vez sobe para a base.",
       "no_next": "A próxima nessa pilha: {card}.",

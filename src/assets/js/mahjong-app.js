@@ -69,12 +69,14 @@
   function rest() {
     clearTimeout(quiet);
     quiet = 0;
+    app.classList.remove('is-saying');
     const idle = S.method === 'gamepad' ? T.idle_pad : coarse.matches ? T.idle_touch : S.method === 'keyboard' ? T.idle_keys : T.idle_mouse;
     write('hint', S.over || filming ? '' : idle);
   }
   function say(text, ms = 2800) {
     clearTimeout(quiet);
     write('hint', text);
+    app.classList.add('is-saying');
     tell(text);
     quiet = setTimeout(rest, ms);
   }

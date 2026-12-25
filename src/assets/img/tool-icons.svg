@@ -430,6 +430,45 @@
    <circle cx="24" cy="16.2" r="4" fill="url(#amchess)"></circle>
    <rect x="6" y="6" width="36" height="17" rx="7" fill="url(#glosschess)" opacity=".4"></rect>
  </g></symbol>
+<symbol id="tool-solitaire" viewBox="0 0 48 48"><defs>
+<linearGradient id="cysolitaire" gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="44"><stop offset="0" stop-color="#67E8F9"></stop><stop offset="1" stop-color="#1FBFDB"></stop></linearGradient>
+<linearGradient id="pksolitaire" gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="44"><stop offset="0" stop-color="#FBA6D2"></stop><stop offset="1" stop-color="#F25FA8"></stop></linearGradient>
+<radialGradient id="dksolitaire" cx="36%" cy="24%" r="90%"><stop offset="0" stop-color="#3a3550"></stop><stop offset="1" stop-color="#171522"></stop></radialGradient>
+<filter id="shsolitaire" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.3" flood-color="#000" flood-opacity="0.32"></feDropShadow></filter>
+<linearGradient id="cyosolitaire" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67E8F9"></stop><stop offset="1" stop-color="#1FBFDB"></stop></linearGradient>
+<linearGradient id="pkosolitaire" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBA6D2"></stop><stop offset="1" stop-color="#F25FA8"></stop></linearGradient>
+</defs><g filter="url(#shsolitaire)">
+<g transform="rotate(-11 16 26)"><rect x="6.500" y="9.500" width="21" height="29" rx="4" fill="url(#dksolitaire)" stroke="url(#pksolitaire)" stroke-width="2.300"></rect>
+<path d="M50 92C22 69 7 52 7 34C7 19 18 9 31 9C40 9 46 14 50 22C54 14 60 9 69 9C82 9 93 19 93 34C93 52 78 69 50 92Z" transform="translate(9.40 13.60) scale(0.072)" fill="url(#pkosolitaire)"></path></g>
+<g transform="rotate(9 31 26)"><rect x="19.500" y="9" width="21.500" height="30" rx="4" fill="url(#dksolitaire)" stroke="url(#cysolitaire)" stroke-width="2.300"></rect>
+<path d="M50 6C68 26 93 41 93 61C93 73 84 80 74 80C66 80 59 76 55 70C56 80 60 88 67 94H33C40 88 44 80 45 70C41 76 34 80 26 80C16 80 7 73 7 61C7 41 32 26 50 6Z" transform="translate(23.10 17.40) scale(0.142)" fill="url(#cyosolitaire)"></path></g>
+</g></symbol>
+<symbol id="tool-spider-solitaire" viewBox="0 0 48 48"><defs>
+<linearGradient id="cyspidersolitaire" gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="44"><stop offset="0" stop-color="#67E8F9"></stop><stop offset="1" stop-color="#1FBFDB"></stop></linearGradient>
+<linearGradient id="puspidersolitaire" gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="44"><stop offset="0" stop-color="#C4B5FD"></stop><stop offset="1" stop-color="#9B7DF7"></stop></linearGradient>
+<radialGradient id="dkspidersolitaire" cx="36%" cy="24%" r="90%"><stop offset="0" stop-color="#3a3550"></stop><stop offset="1" stop-color="#171522"></stop></radialGradient>
+<filter id="shspidersolitaire" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.3" flood-color="#000" flood-opacity="0.32"></feDropShadow></filter>
+<linearGradient id="cyospidersolitaire" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67E8F9"></stop><stop offset="1" stop-color="#1FBFDB"></stop></linearGradient>
+</defs><g filter="url(#shspidersolitaire)">
+<g fill="none" stroke="url(#puspidersolitaire)" stroke-width="2.300" stroke-linecap="round"><path d="M17.500 25.500C13 22.500 11.500 18.500 11.500 13.500M16.200 29.200C11 28 8 25 6.500 20.500M16.800 32.500C11.500 33 8.500 35 6.500 39M19.500 34.500C15.500 36.500 13.500 39.500 13 43"></path><path d="M17.500 25.500C13 22.500 11.500 18.500 11.500 13.500M16.200 29.200C11 28 8 25 6.500 20.500M16.800 32.500C11.500 33 8.500 35 6.500 39M19.500 34.500C15.500 36.500 13.500 39.500 13 43" transform="matrix(-1 0 0 1 48 0)"></path></g>
+<path d="M50 6C68 26 93 41 93 61C93 73 84 80 74 80C66 80 59 76 55 70C56 80 60 88 67 94H33C40 88 44 80 45 70C41 76 34 80 26 80C16 80 7 73 7 61C7 41 32 26 50 6Z" transform="translate(9.00 9.00) scale(0.3)" fill="url(#cyospidersolitaire)"></path>
+<ellipse cx="20" cy="21" rx="1.800" ry="3.200" transform="rotate(28 20 21)" fill="#fff" opacity=".4"></ellipse>
+<circle cx="20.800" cy="28.500" r="1.500" fill="#171522"></circle><circle cx="27.200" cy="28.500" r="1.500" fill="#171522"></circle>
+</g></symbol>
+<symbol id="tool-freecell" viewBox="0 0 48 48"><defs>
+<linearGradient id="cyfreecell" gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="44"><stop offset="0" stop-color="#67E8F9"></stop><stop offset="1" stop-color="#1FBFDB"></stop></linearGradient>
+<linearGradient id="pkfreecell" gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="44"><stop offset="0" stop-color="#FBA6D2"></stop><stop offset="1" stop-color="#F25FA8"></stop></linearGradient>
+<radialGradient id="dkfreecell" cx="36%" cy="24%" r="90%"><stop offset="0" stop-color="#3a3550"></stop><stop offset="1" stop-color="#171522"></stop></radialGradient>
+<filter id="shfreecell" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.3" flood-color="#000" flood-opacity="0.32"></feDropShadow></filter>
+<linearGradient id="cyofreecell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67E8F9"></stop><stop offset="1" stop-color="#1FBFDB"></stop></linearGradient>
+<linearGradient id="pkofreecell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBA6D2"></stop><stop offset="1" stop-color="#F25FA8"></stop></linearGradient>
+<linearGradient id="amofreecell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCD661"></stop><stop offset="1" stop-color="#F7B015"></stop></linearGradient>
+</defs><g filter="url(#shfreecell)">
+<rect x="5.5" y="7" width="8.200" height="11" rx="2.200" fill="url(#amofreecell)" stroke="none" stroke-width="1.700"></rect><rect x="15.1" y="7" width="8.200" height="11" rx="2.200" fill="url(#dkfreecell)" stroke="url(#cyfreecell)" stroke-width="1.700"></rect><rect x="24.7" y="7" width="8.200" height="11" rx="2.200" fill="url(#pkofreecell)" stroke="none" stroke-width="1.700"></rect><rect x="34.3" y="7" width="8.200" height="11" rx="2.200" fill="url(#dkfreecell)" stroke="url(#cyfreecell)" stroke-width="1.700"></rect>
+<rect x="7" y="22.500" width="15.500" height="19.500" rx="3.200" fill="url(#dkfreecell)" stroke="url(#cyfreecell)" stroke-width="2.200"></rect>
+<rect x="25.500" y="22.500" width="15.500" height="19.500" rx="3.200" fill="url(#dkfreecell)" stroke="url(#pkfreecell)" stroke-width="2.200"></rect>
+<path d="M50 6C68 26 93 41 93 61C93 73 84 80 74 80C66 80 59 76 55 70C56 80 60 88 67 94H33C40 88 44 80 45 70C41 76 34 80 26 80C16 80 7 73 7 61C7 41 32 26 50 6Z" transform="translate(10.10 27.65) scale(0.093)" fill="url(#cyofreecell)"></path><path d="M50 4C58 21 70 37 86 50C70 63 58 79 50 96C42 79 30 63 14 50C30 37 42 21 50 4Z" transform="translate(28.35 27.40) scale(0.098)" fill="url(#pkofreecell)"></path>
+</g></symbol>
 <symbol id="tool-ludo" viewBox="0 0 48 48"><defs>
 <linearGradient id="cyludo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67E8F9"></stop><stop offset="1" stop-color="#1FBFDB"></stop></linearGradient>
 <linearGradient id="amludo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCD661"></stop><stop offset="1" stop-color="#F7B015"></stop></linearGradient>

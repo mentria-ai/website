@@ -1,0 +1,78 @@
+(() => {
+  'use strict';
+  const textOf = (data) => (data === null || data === undefined ? '' : JSON.stringify(data));
+
+  function open({ key, get, set, remove, playing, pack, show, progress, same = () => false, idle = [], ready = () => true }) {
+    let known = '';
+    let base = null;
+    let live = false;
+    let wanted = false;
+    let timer = 0;
+
+    const core = (data) => textOf(Object.fromEntries(Object.entries(data).filter(([name]) => !idle.includes(name))));
+    const ahead = (data, theirs) => textOf(theirs) === '' || progress(data) >= progress(theirs, data);
+
+    function take() {
+      live = false;
+      wanted = false;
+      const raw = get();
+      known = textOf(raw);
+      return raw;
+    }
+    function begin(shown) {
+      base = shown ? core(pack()) : null;
+      live = true;
+      if (wanted) keep();
+    }
+
+    function check() {
+      clearTimeout(timer);
+      timer = 0;
+      if (!live || document.hidden || !ready()) return;
+      const theirs = get();
+      const text = textOf(theirs);
+      if (text === known || (text && progress(theirs) < 0)) return;
+      if (playing()) {
+        const data = pack();
+        if (core(data) !== base && ahead(data, theirs)) return;
+      }
+      begin(show(take()));
+    }
+
+    function keep() {
+      if (!live) { wanted = true; return; }
+      if (!playing()) return;
+      const data = pack();
+      const theirs = get();
+      const text = textOf(theirs);
+      const moved = core(data) !== base;
+      if (text !== known && !(moved && ahead(data, theirs))) {
+        if (!timer) timer = setTimeout(check, 0);
+        return;
+      }
+      const mine = textOf(data);
+      if (text !== mine) {
+        const meta = !moved && window.MentriaStore ? window.MentriaStore.getMeta('games', key) : null;
+        set(data, meta ? { mtime: meta.mtime + 1 } : undefined);
+        if (textOf(get()) !== mine) return;
+      }
+      known = mine;
+      base = core(data);
+    }
+
+    function drop() {
+      const theirs = get();
+      const text = textOf(theirs);
+      base = null;
+      if (text && text !== known && !same(theirs)) return;
+      if (text) remove();
+      known = '';
+    }
+
+    window.addEventListener('pageshow', check);
+    document.addEventListener('visibilitychange', check);
+    return { take, begin, keep, drop };
+  }
+
+  window.GameSave = { open };
+})();

@@ -198,7 +198,7 @@ export class Channel {
     const topic = tagOf(ev, 'x');
     const feeds = [...this.feeds.values()].filter((f) => f.kind === ev.kind && f.topic === topic && f.authors.has(s));
     if (!feeds.length) { this.stats.refused++; return; }
-    const fresh = feeds.filter((f) => !f.seen.has(ev.id));
+    const fresh = feeds.filter((f) => !f.seen.has(ev.id) && !(f.most && f.seen.size >= f.most));
     if (!fresh.length) return;
     if (!sub.stored && !this.allowed(ev, s, sub)) return;
     if (!this.seen.has(ev.id)) {

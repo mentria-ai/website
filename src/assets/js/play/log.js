@@ -324,7 +324,10 @@ export class Ledger {
       if (!plainObject(e) || e.k !== 'seat' || !isInt(e.z, 0, this.start.s.length - 1)) continue;
       const q = cleanSeat(e.q);
       if (!q || q.g < 0) continue;
-      if (!this.opened.has(q.c)) this.opened.set(q.c, new Opened(q.c, chainLength(this.start.m)));
+      if (!this.opened.has(q.c)) {
+        if (this.opened.size > 400) break;
+        this.opened.set(q.c, new Opened(q.c, chainLength(this.start.m)));
+      }
       out.push({ seat: e.z, s: q.s, c: q.c, g: q.g });
       if (out.length > 60) break;
     }

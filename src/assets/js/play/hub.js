@@ -9,6 +9,7 @@ import { INVITE_DAYS, makeToken, readToken, inviteLink, newSeat, cleanInvite, pe
 export const NS = 'play';
 export const MOST_OPEN = 20;
 export const MOST_DONE = 20;
+const MOST_CLAIMS = 80;
 const root = () => globalThis.MentriaPlay;
 const CORE_EVENTS = ['sync', 'move', 'roll', 'seats', 'link', 'offer', 'say', 'problem'];
 const fault = (code) => Object.assign(new Error(code), { code });
@@ -283,7 +284,7 @@ export class PlayTable extends Events {
     if (!saved && this.l.op) saved = { v: 1, p: { l: [this.l.op.x], o: this.l.op, e: [], r: [], w: [] }, at: this.k.at, moved: this.k.at, unsent: this.k.role === 'host' };
     if (!saved && this.l.blank) saved = { v: 1 };
     const core = new Table({
-      start: this.k.start, rules: this.rules, mine: [{ keys: this.seat.keys, chain: this.seat.chain }], saved, env: hub.env, device: hub.device, times: hub.times,
+      start: this.k.start, rules: this.rules, mine: [{ keys: this.seat.keys, chain: this.seat.chain }], saved, env: hub.env, device: b64u(sha256(`${hub.device}|${this.id}`)).slice(0, 12), times: hub.times,
       save: (t, meta) => {
         const now = this.core && this.core.top.given.length ? this.core.top.seats.map((x) => ({ s: x.s, e: x.e })) : this.l.now;
         const next = { ...this.l, t, m: meta, blank: undefined, now };
@@ -375,6 +376,7 @@ export class PlayTable extends Events {
   get token() { const inv = this.k.re || this.k.inv; return inv ? makeToken(bytesOf(inv.k, 16), this.seat.keys.s) : null; }
   get score() { return this.k.sc || null; }
   get quietFor() { return this.core ? this.core.quietFor : 0; }
+  get givenAway() { return !!this.core && this.core.has && !this.core.mine.length; }
   get missing() { return !!this.core && !this.core.has; }
 
   first() {
@@ -424,7 +426,7 @@ export class PlayTable extends Events {
     const { channel, env } = this.hub;
     const secs = Math.floor(env.now() / 1000);
     if (inv.until <= secs) { this.expired = true; this.tell('problem', { code: 'expired', n: 0 }); return; }
-    channel.follow(`${this.id}|c`, { kind: RECORD_KIND, topic: this.link_.claim.topic, authors: [this.link_.s], onEvent: (ev) => { this.found.push(ev); if (this.heardAll) this.sort(); }, onCaught: () => { this.heardAll = true; this.sort(); } });
+    channel.follow(`${this.id}|c`, { kind: RECORD_KIND, topic: this.link_.claim.topic, authors: [this.link_.s], most: MOST_CLAIMS, onEvent: (ev) => { this.found.push(ev); if (this.heardAll) this.sort(); }, onCaught: () => { this.heardAll = true; this.sort(); } });
     this.there = false;
     channel.follow(`${this.id}|i`, { kind: RECORD_KIND, topic: this.link_.invite.topic, authors: [this.seat.keys.s], onEvent: (ev) => { this.there = true; this.invAt = Math.max(this.invAt || 0, ev.created_at); }, onCaught: () => { if (!this.there || (this.l.op && !this.opSent)) this.offerInvite(); } });
   }
@@ -605,7 +607,7 @@ export class PlayTable extends Events {
   async waitSeat() {
     this.reLink = await linkKeys(bytesOf(this.k.re.k, 16));
     this.heardAll = false;
-    this.hub.channel.follow(`${this.id}|c`, { kind: RECORD_KIND, topic: this.reLink.claim.topic, authors: [this.reLink.s], onEvent: (ev) => { this.found.push(ev); if (this.heardAll) this.sort(); }, onCaught: () => { this.heardAll = true; this.sort(); } });
+    this.hub.channel.follow(`${this.id}|c`, { kind: RECORD_KIND, topic: this.reLink.claim.topic, authors: [this.reLink.s], most: MOST_CLAIMS, onEvent: (ev) => { this.found.push(ev); if (this.heardAll) this.sort(); }, onCaught: () => { this.heardAll = true; this.sort(); } });
   }
 
   async invite(seat) {

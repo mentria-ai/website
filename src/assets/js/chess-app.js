@@ -357,7 +357,7 @@
     act('new').disabled = online && !table;
     for (const name of ['undo', 'hint']) act(name).hidden = online;
     act('draw').hidden = !online;
-    act('draw').disabled = !table || !table.log.length || !!State.over || !!table.elsewhere || table.asked('draw') || table.offered('draw') >= 0 || table.phase !== 'playing';
+    act('draw').disabled = !table || !table.log.length || !!State.over || !!table.elsewhere || table.asked('draw') || table.offered('draw') >= 0 || table.phase !== 'playing' || table.givenAway;
     const again = table && !!State.over && table.phase === 'over' && table.result && ['resigned', 'agreed'].concat(Object.keys(RULE_ENDS)).includes(table.result.reason);
     const asked = again && table.asked('again');
     $('btn-rematch').firstElementChild.textContent = !online ? T.rematch : asked ? P.ask.again_sent : again && table.offered('again') >= 0 ? T.rematch : P.ask.again_offer;
@@ -366,7 +366,7 @@
     if (($('btn-rematch').disabled || $('btn-rematch').hidden) && document.activeElement === $('btn-rematch')) $('btn-see-board').focus({ preventScroll: true });
     act('undo').disabled = !State.history.length;
     act('hint').disabled = !!State.over || hinting || engineTurn();
-    act('resign').disabled = !State.history.length || !!State.over || (online && (!table || table.phase !== 'playing' || !!table.elsewhere));
+    act('resign').disabled = !State.history.length || !!State.over || (online && (!table || table.phase !== 'playing' || !!table.elsewhere || table.givenAway));
     const n = window.MentriaPlay.waiting('chess');
     $('mode-count').textContent = n && !online ? n : '';
   }

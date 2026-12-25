@@ -374,7 +374,7 @@ export class Table {
       if (!e || (e.k !== 'late' && e.k !== 'away') || e.p) continue;
       const w = next[i].up;
       const line = this.led.line(w);
-      const met = this.met.get(next[i].h);
+      const met = this.met.has(next[i].h) ? this.met.get(next[i].h) : now;
       const pos = line.indexOf(e.s);
       const limit = (e.k === 'late' ? this.start.w * 1000 : this.T.values) + pos * this.T.step;
       const roller = this.led.roller(w);
@@ -396,7 +396,11 @@ export class Table {
     const got = this.led.read(entries, this.log_);
     if (!got) return 'bad';
     if (slot) slot.log = got.log;
-    if (got.log) for (let i = got.k + 1; i < got.log.length; i++) if (!this.met.has(got.log[i].h)) this.met.set(got.log[i].h, this.env.now());
+    if (got.log) {
+      if (this.met.size > 4000) this.met.clear();
+      for (let i = got.k + 1; i < Math.min(got.log.length, got.k + 200); i++) if (!this.met.has(got.log[i].h)) this.met.set(got.log[i].h, this.env.now());
+    }
+    if (this.heard.size > 6000) this.heard.clear();
     if (got.bad !== undefined) {
       if (got.k === this.log_.length - 1 || this.led.signedAfter(got.log, got.k).size > 1) this.problem('illegal', got.bad + 1);
       return 'bad';
@@ -816,7 +820,7 @@ export class Table {
   resign() {
     return this.during(() => {
       const w = this.top;
-      if (w.seats.length !== 2 || this.over || !w.state || !this.acting || !this.has) return false;
+      if (w.seats.length !== 2 || this.over || !w.state || !this.acting || !this.has || !this.mine.length) return false;
       const me = this.mine[0];
       this.wants.add(`resign|${me}`);
       if (this.led.turnOf(w) === me) this.push({ k: 'resign', z: me }, me);
@@ -861,7 +865,7 @@ export class Table {
   offer(kind, extra) {
     return this.during(() => {
       const w = this.top;
-      if (w.seats.length !== 2 || !this.acting || !this.has) return false;
+      if (w.seats.length !== 2 || !this.acting || !this.has || !this.mine.length) return false;
       if (kind === 'draw' ? !this.rules.draws || this.over || this.result || !w.state : kind !== 'again' || !w.end) return false;
       this.wish(kind, this.mine[0], extra);
       this.think();

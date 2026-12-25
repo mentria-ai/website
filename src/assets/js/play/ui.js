@@ -216,10 +216,11 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
     if (table.elsewhere) parts.push(h('p', { className: 'pt-note', text: table.elsewhere === 'tab' ? P.why['other-tab'] : P.why['other-device'] }), button(S.play_here, () => run('', () => table.here()), { main: true, props: { id: 'pt-here' } }));
     if (table.fault === 'newer' || extra === 'update') parts.push(h('p', { className: 'pt-note', text: P.why.update }), updateButton(P));
     if (table.phase === 'lost') parts.push(h('p', { className: 'pt-note', text: P.why['seat-taken'] }));
+    if (table.givenAway) parts.push(h('p', { className: 'pt-note', text: P.why['given-away'] }));
     if (table.missing) parts.push(h('p', { className: 'pt-note', text: S.looking }));
     for (const s of table.seats) if (s.given !== undefined) parts.push(h('p', { className: 'pt-note', text: fill(S.given, { host: table.seats[s.given].kind === 'me' ? S.you : table.seats[s.given].name, name: s.name }) }));
     if (table.score && over) { const me = table.mine[0]; parts.push(h('p', { className: 'pt-note', text: scoreText(P, table) })); if (me === undefined) parts.pop(); }
-    if (!over && !table.elsewhere && f) {
+    if (!over && !table.elsewhere && !table.givenAway && f) {
       if (ALERTS_ON && !f.here && table.log.length && !table.l.al && !table.l.noAlerts) parts.push(h('div', { className: 'pt-bar' }, h('span', { text: fill(P.alerts.ask, { name }) }), button(P.alerts.on, () => run('', async () => { const r = await table.hub.alerts.enable(table); if (r !== 'on') failed = P.alerts[r] || ''; }), { main: true }), button(P.alerts.not_now, () => { table.l = { ...table.l, noAlerts: true }; table.save(); draw(); }, { quiet: true })));
       if (table.quietFor >= 7 * 86400000) parts.push(h('p', { className: 'pt-note', text: fill(S.quiet_note, { name }) }), button(S.end_game, async () => { if (await ask(S.confirm_end, true)) { table.end(); draw(); } }));
       const send = h('form', { className: 'pt-line', on: { submit: (e) => { e.preventDefault(); const text = input.value.trim(); if (!text || !table.say(text)) return; input.value = ''; chat.push({ mine: true, text: text.slice(0, 200) }); paintChat(); } } });
@@ -229,7 +230,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
       if (!f.here && f.contact) parts.push(button(fill(S.chat_comms, { name }), () => { sessionStorage.setItem('mentria.play.dm', f.contact); location.href = `${prefix}/comms/`; }, { quiet: true }));
       if (!f.here && table.log.length) parts.push(extra === 'again' && invite ? h('div', {}, h('p', { className: 'pt-note', text: fill(S.invite_again_note, { name }) }), h('div', { className: 'pt-acts' }, navigator.share ? button(S.share, () => share(gameName, fill(P.card.text_plain, { game: gameName }), invite.url), { main: true }) : null, button(S.copy, async (e) => { const b = e.currentTarget; flash(b, (await copy(invite.url)) ? S.copied : S.copy_failed); }))) : button(S.invite_again, () => run(S.making, async () => { invite = await table.invite(f.seat); extra = 'again'; }), { quiet: true }));
     }
-    if (!table.elsewhere && !over) parts.push(extra === 'move' ? moveOn() : button(P.move.title, () => { extra = 'move'; draw(); const i = root.querySelector('#pt-move'); if (i) i.focus({ preventScroll: true }); }, { quiet: true }));
+    if (!table.elsewhere && !over && !table.givenAway) parts.push(extra === 'move' ? moveOn() : button(P.move.title, () => { extra = 'move'; draw(); const i = root.querySelector('#pt-move'); if (i) i.focus({ preventScroll: true }); }, { quiet: true }));
     parts.push(button(S.back, leave, { quiet: true }));
     return parts;
   };
@@ -242,7 +243,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
     if (failed) return ['bad', failed];
     if (told) return ['live', told];
     if (!table) return ['', ''];
-    if (table.phase === 'lost' || table.missing || table.fault) return ['', ''];
+    if (table.phase === 'lost' || table.missing || table.fault || table.givenAway) return ['', ''];
     if (table.phase === 'waiting') return ['wait', table.unsent && table.link === 'lost' ? S.not_sent : S.waiting];
     const name = friendName();
     if (table.phase === 'over' || table.result) return ['', reasonText(P, table.result, name) || S.over];
@@ -260,7 +261,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
     say(kind, text);
     const next = !table ? 'start' : table.phase === 'waiting' || table.phase === 'lobby' ? 'invite' : 'game';
     const f = table && friendOf(table);
-    const now = JSON.stringify([next, side, extra, !!busy, invite && invite.url, sentTo, table && [table.id, table.phase, table.elsewhere, table.fault, table.missing, !!table.result, table.expired, table.log.length > 0, table.myTurn, f && [f.here, f.name, f.given], table.quietFor >= 7 * 86400000, table.score, !!table.l.al, !!table.l.noAlerts], next !== 'game' && game.tables().map((t) => [t.id, t.status, t.news, t.over])]);
+    const now = JSON.stringify([next, side, extra, !!busy, invite && invite.url, sentTo, table && [table.id, table.phase, table.elsewhere, table.fault, table.missing, table.givenAway, !!table.result, table.expired, table.log.length > 0, table.myTurn, f && [f.here, f.name, f.given], table.quietFor >= 7 * 86400000, table.score, !!table.l.al, !!table.l.noAlerts], next !== 'game' && game.tables().map((t) => [t.id, t.status, t.news, t.over])]);
     if (now === sig && view === next) return;
     const held = document.activeElement && root.contains(document.activeElement) ? document.activeElement : null;
     const keep = held && held.id;

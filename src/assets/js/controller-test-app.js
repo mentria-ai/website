@@ -9,6 +9,8 @@
   const POLL_MS = 300;
   const RULES_MS = 120;
   const LONG_MS = 4000;
+  const GONE_MOST = 8;
+  const GONE_AFTER = 4;
   const SHOWN = 0.7;
   const pads = [];
   let current = null;
@@ -32,6 +34,7 @@
   const lastEl = $('ct-last');
   const measureEl = $('ct-measure');
   const feltEl = $('ct-felt');
+  const goneEl = $('ct-gone');
   const noteEl = $('ct-vibnote');
   const art = Array.from(document.querySelectorAll('#ct-pad .ct-b')).map((el) => ({ i: Number(el.dataset.b), el, fill: el.querySelector('.ct-fill'), text: el.querySelector('text') }));
   const caps = Array.from(document.querySelectorAll('#ct-pad .ct-stick')).map((el) => ({ id: el.dataset.s, el, cap: el.querySelector('.ct-b') }));
@@ -131,10 +134,7 @@
     const s = current.s;
     known.hidden = !s.standard;
     unknown.hidden = s.standard;
-    for (const a of art) a.el.classList.toggle('is-absent', a.i >= s.count);
-    for (const c of caps) c.el.style.display = s.sticks.some((k) => k.id === c.id) ? '' : 'none';
     for (const q of plots) {
-      q.el.classList.toggle('is-absent', !s.sticks.some((k) => k.id === q.id));
       q.trail = [];
       q.drawn = '';
     }
@@ -168,8 +168,16 @@
     }));
   }
 
+  function parts(s) {
+    const here = M.present(s);
+    for (const a of art) a.el.classList.toggle('is-absent', a.i >= s.count || s.gone.buttons.has(a.i));
+    for (const c of caps) c.el.classList.toggle('is-absent', !here.some((k) => k.id === c.id));
+    for (const q of plots) q.el.classList.toggle('is-absent', !here.some((k) => k.id === q.id));
+  }
+
   function paint(now) {
     const s = current.s;
+    parts(s);
     const stuck = s.rest && !s.rest.moved ? s.rest.held : [];
     if (s.standard) {
       for (const a of art) {
@@ -314,6 +322,10 @@
     }
     if (key !== 'do_let_go' && key !== 'do_settle') waiting = 0;
     else if (!waiting) waiting = now;
+    const none = M.missing(p.s);
+    const names = none.buttons.map((i) => ({ part: p.s.standard ? 'button' : 'plain', i })).concat(none.sticks.map((id) => ({ part: `${id}_stick` })), none.axes.map((i) => ({ part: 'axis', i })));
+    goneEl.hidden = !names.length || names.length > GONE_MOST || p.s.seen.filter(Boolean).length < GONE_AFTER;
+    if (!goneEl.hidden) setText(goneEl.firstElementChild, say('not_seen', { list: names }));
     measureEl.disabled = !!p.s.run;
     setText(measureEl, p.s.rest ? T.measure_again : T.measure);
   }
@@ -322,13 +334,16 @@
     const s = p.s;
     const out = [];
     const missing = [];
-    for (let i = 0; i < s.need; i++) if (!s.seen[i]) missing.push(nameOf(p, i));
-    const n = s.need - missing.length;
+    const all = M.need(s);
+    for (const i of M.left(s).buttons) missing.push(nameOf(p, i));
+    const n = all - missing.length;
     const some = missing.length && missing.length <= 6;
-    if (s.need) out.push([T.r_buttons, say(some ? 'v_missing' : 'v_buttons', { n, all: s.need, list: missing })]);
+    if (all) out.push([T.r_buttons, say(some ? 'v_missing' : 'v_buttons', { n, all, list: missing })]);
+    const gone = [...s.gone.buttons].map((i) => nameOf(p, i)).concat([...s.gone.sticks].map((id) => T[`${id}_stick`]), [...s.gone.axes].map((i) => word({ part: 'axis', i })));
+    if (gone.length) out.push([T.r_gone, shell.upper(word(gone))]);
     const rest = s.rest && !s.rest.moved ? s.rest : null;
     if (s.standard) {
-      for (const k of s.sticks) {
+      for (const k of M.present(s)) {
         const r = rest && rest.sticks.find((x) => x.id === k.id);
         if (r) out.push([T[`r_rest_${k.id}`], say('v_rest', { p: { percent: Math.round(r.d * 100) }, x: shell.fixed(r.x), y: shell.fixed(r.y), s: { percent: Math.round(r.shake * 100) } })]);
         const e = M.edge(k);
@@ -412,6 +427,12 @@
     current.asked = '';
     feltEl.hidden = true;
     lastRules = 0;
+  });
+
+  $('ct-without').addEventListener('click', () => {
+    M.without(current.s);
+    lastRules = 0;
+    measureEl.focus({ preventScroll: true });
   });
 
   measureEl.addEventListener('click', () => {

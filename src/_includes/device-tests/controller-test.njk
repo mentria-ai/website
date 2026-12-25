@@ -92,7 +92,7 @@
 .ct-b.is-seen > rect, .ct-b.is-seen > circle, .ct-b.is-seen > path { fill: rgba(110, 243, 197, 0.13); stroke: var(--accent); }
 .ct-b.is-down > rect, .ct-b.is-down > circle, .ct-b.is-down > path { fill: var(--accent); stroke: var(--accent); }
 .ct-b[data-b="6"].is-down > rect, .ct-b[data-b="7"].is-down > rect { fill: rgba(110, 243, 197, 0.13); }
-.ct-b.is-absent { display: none; }
+.ct-b.is-absent, .ct-stick.is-absent { display: none; }
 .ct-b.is-stuck > rect, .ct-b.is-stuck > circle, .ct-b.is-stuck > path { fill: var(--syn-pink); stroke: var(--syn-pink); }
 .ct-fill { fill: var(--accent); fill-opacity: 0.55; transform-box: fill-box; transform-origin: bottom; transform: scaleY(0); }
 .ct-pad text { fill: var(--term-fg-strong); font-family: var(--font-mono); font-size: 11px; text-anchor: middle; font-variant-numeric: tabular-nums; }
@@ -126,6 +126,7 @@
 .ct-axis span:last-child { color: var(--term-fg); text-align: right; }
 
 .ct-more { display: grid; gap: var(--space-3); justify-items: center; margin-top: var(--space-1); }
+.ct-gone { display: grid; justify-items: center; gap: var(--space-2); width: 100%; text-align: center; }
 .ct-vib { display: grid; gap: var(--space-2); justify-items: center; width: 100%; padding-top: var(--space-3); border-top: 1px solid var(--term-border); }
 .ct-vib h2 { margin: 0; font-size: var(--text-sm); color: var(--term-fg-strong); }
 .ct-vib .dt-acts { justify-content: center; }

@@ -72,7 +72,7 @@
 
     const again = [];
     if (s.rest && s.rest.moved) again.push('rest_moving');
-    const fine = rested && !off && !shaky && !todo.axes.length && s.axes.length ? CENTRE : [];
+    const fine = rested && !off && !shaky && !todo.axes.length && (s.standard ? M.present(s).length : s.axes.length) ? CENTRE : [];
     const rest = todo.rest && !(s.rest && s.rest.moved);
     const almost = !rest && !again.length && todo.buttons.length <= SILENT_MAX && todo.sticks.length <= 1;
     const open = [];
@@ -100,7 +100,7 @@
     if (again.length || open.length) return pack('open', [].concat(again, fine, open));
     if (!s.axes.length) return pack('fine', ['all_fine_buttons']);
     if (!s.standard) return pack('fine', ['all_fine_axes']);
-    return pack('fine', [s.sticks.length === 1 ? 'all_fine_one' : 'all_fine']);
+    return pack('fine', [['all_fine_buttons', 'all_fine_one', 'all_fine'][M.present(s).length]]);
   }
 
   function deadZone(stick) {

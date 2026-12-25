@@ -48,6 +48,7 @@
       pulls: new Array(count).fill(0),
       sticks: pairs.map((p) => ({ id: p[0], ax: p[1], ay: p[2], x: 0, y: 0, edge: new Array(BINS).fill(0), last: null, low: null, near: 0, moved: false })),
       axes: axes.map((v) => ({ v, lo: v, hi: v })),
+      gone: { buttons: new Set(), sticks: new Set(), axes: new Set() },
       still: { at: null, since: 0 },
       run: null,
       rest: null
@@ -191,6 +192,9 @@
     return true;
   }
 
+  const present = (s) => s.sticks.filter((k) => !s.gone.sticks.has(k.id));
+  const need = (s) => s.need - s.gone.buttons.size;
+
   function strayed(s, axes, by) {
     if (!s.standard) return s.rest.axes.some((a) => Math.abs(axes[a.i] - a.v) > by);
     return s.sticks.some((k, i) => {
@@ -210,7 +214,7 @@
       if (!strayed(s, axes, SHIFT)) return false;
       s.rest = null;
     }
-    if (s.standard) return s.sticks.length > 0 && s.sticks.every((k) => edge(k).done && Math.hypot(k.x, k.y) < OUT);
+    if (s.standard) return present(s).length > 0 && present(s).every((k) => edge(k).done && Math.hypot(k.x, k.y) < OUT);
     return s.axes.filter((a) => a.lo <= -OUT && a.hi >= OUT && Math.abs(a.v) < OUT).length >= 2;
   }
 
@@ -219,7 +223,10 @@
     for (const c of changes) {
       s.down[c.i] = c.down;
       c.first = c.down && !s.seen[c.i];
-      if (c.down) s.seen[c.i] = true;
+      if (c.down) {
+        s.seen[c.i] = true;
+        s.gone.buttons.delete(c.i);
+      }
     }
     for (let i = 0; i < s.count; i++) {
       if (!s.down[i]) s.free[i] = true;
@@ -244,6 +251,7 @@
       k.x = s.axes[k.ax].v;
       k.y = s.axes[k.ay].v;
       trace(k);
+      if (k.moved) s.gone.sticks.delete(k.id);
     }
     const axes = watched(s, s.axes.map((a) => a.v));
     const rested = s.run ? measure(s, axes, changes.some((c) => c.down), now) : false;
@@ -254,7 +262,7 @@
 
   function unsure(s) {
     if (s.standard || !s.rest || s.rest.moved) return [];
-    return s.rest.axes.filter((a) => !a.stick && Math.abs(a.v) >= UNSURE && Math.abs(a.v) <= OUT).map((a) => a.i);
+    return s.rest.axes.filter((a) => !a.stick && Math.abs(a.v) >= UNSURE && Math.abs(a.v) <= OUT && !s.gone.axes.has(a.i)).map((a) => a.i);
   }
 
   function shallow(s, done) {
@@ -266,15 +274,26 @@
 
   function left(s) {
     const buttons = [];
-    for (let i = 0; i < s.need; i++) if (!s.seen[i]) buttons.push(i);
+    for (let i = 0; i < s.need; i++) if (!s.seen[i] && !s.gone.buttons.has(i)) buttons.push(i);
     return {
       buttons,
-      sticks: s.sticks.filter((k) => !edge(k).done).map((k) => k.id),
-      rest: s.axes.length > 0 && !(s.rest && !s.rest.moved),
+      sticks: present(s).filter((k) => !edge(k).done).map((k) => k.id),
+      rest: (s.standard ? present(s).length : s.axes.length) > 0 && !(s.rest && !s.rest.moved),
       axes: unsure(s),
       triggers: shallow(s, false)
     };
   }
 
-  global.ControllerModel = { BINS, REST_MS, OUT, SIDES, TRIGGERS, create, diff, read, rest, restLeft, edge, reach, hidden, short, left };
+  function missing(s) {
+    return { buttons: left(s).buttons, sticks: present(s).filter((k) => !k.moved).map((k) => k.id), axes: unsure(s) };
+  }
+
+  function without(s) {
+    const m = missing(s);
+    m.buttons.forEach((i) => s.gone.buttons.add(i));
+    m.sticks.forEach((id) => s.gone.sticks.add(id));
+    m.axes.forEach((i) => s.gone.axes.add(i));
+  }
+
+  global.ControllerModel = { BINS, REST_MS, OUT, SIDES, TRIGGERS, create, diff, read, rest, restLeft, edge, reach, hidden, short, left, present, need, missing, without };
 })(typeof window !== 'undefined' ? window : globalThis);

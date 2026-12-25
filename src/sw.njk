@@ -24,6 +24,7 @@ const PACK_PAGE = /^\/(?:(?:{{ localeAlt }})\/)?learn\/(?!play\/|format\/)([^/]+
 const LOCALE_PATH = /^\/({{ localeAlt }})(\/|$)/;
 const LOCALE_PREFIXES = '{{ localeAlt }}'.split('|');
 const LEARN_PAGE = /^\/(?:(?:{{ localeAlt }})\/)?learn\/(?!format\/)[^/]+\/$/;
+const MOVED = { {%- for m in movedTools %}{{ m.from | dump | safe }}: {{ m.to | dump | safe }}{% if not loop.last %}, {% endif %}{% endfor -%} };
 const FEED_INDEX = /^\/search-index-feed\.[A-Za-z-]+\.json$/;
 const ASSETS = [
   '/',
@@ -94,8 +95,19 @@ const ASSETS = [
   '/tools/invoice/',
   '/tools/markdown-pdf/',
   '/tools/pdf/',
-  '/tools/tetris/',
-  '/tools/breakout/',
+  '/tools/pivotfall/',
+  '/assets/js/pivotfall-model.js',
+  '/assets/js/pivotfall-art.js',
+  '/assets/js/pivotfall-view.js',
+  '/assets/js/pivotfall-fx.js',
+  '/assets/js/pivotfall-app.js',
+  '/tools/ringbreak/',
+  '/assets/js/ringbreak-model.js',
+  '/assets/js/ringbreak-art.js',
+  '/assets/js/ringbreak-fx.js',
+  '/assets/js/ringbreak-view.js',
+  '/assets/js/ringbreak-sound.js',
+  '/assets/js/ringbreak-app.js',
   '/tools/flappy/',
   '/tools/minesweeper/',
   '/assets/js/minesweeper-model.js',
@@ -104,7 +116,19 @@ const ASSETS = [
   '/assets/js/minesweeper-fx.js',
   '/assets/js/minesweeper-app.js',
   '/tools/sudoku/',
+  '/assets/js/sudoku-maker.js',
+  '/assets/js/sudoku-model.js',
+  '/assets/js/sudoku-fx.js',
+  '/assets/js/sudoku-art.js',
+  '/assets/js/sudoku-view.js',
+  '/assets/js/sudoku-app.js',
   '/tools/ludo/',
+  '/assets/js/ludo-model.js',
+  '/assets/js/ludo-fx.js',
+  '/assets/js/ludo-art.js',
+  '/assets/js/ludo-dice.js',
+  '/assets/js/ludo-view.js',
+  '/assets/js/ludo-app.js',
   '/tools/chess/',
   '/assets/js/chess-engine.js',
   '/assets/js/chess-model.js',
@@ -925,7 +949,14 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  if (event.request.mode === 'navigate') event.waitUntil(keepModelsOffline());
+  if (event.request.mode === 'navigate') {
+    const to = MOVED[url.pathname.replace(/(\/index\.html|\/)?$/, '/')];
+    if (to) {
+      event.respondWith(Response.redirect(new URL(to + url.search, url.origin), 302));
+      return;
+    }
+    event.waitUntil(keepModelsOffline());
+  }
   if (url.pathname.startsWith('/assets/mentria/dist/')) event.waitUntil(keepEngineOffline());
 
   event.respondWith((async () => {

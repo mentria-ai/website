@@ -116,7 +116,24 @@ function rewritten(b, dict, set, drop) {
   return out + latin(b, pos, dict.end);
 }
 
-export function amend(b, turns) {
+function textBytes(b, from, to) {
+  if (b[from] === 60) {
+    const hex = latin(b, from + 1, to - 1).replace(/\s/g, '');
+    return Uint8Array.from({ length: Math.ceil(hex.length / 2) }, (_, i) => parseInt((hex.substr(i * 2, 2) + '0').slice(0, 2), 16));
+  }
+  const out = [];
+  const named = { 110: 10, 114: 13, 116: 9, 98: 8, 102: 12 };
+  for (let i = from + 1; i < to - 1; i++) {
+    if (b[i] !== 92) { out.push(b[i]); continue; }
+    i++;
+    const octal = /^[0-7]{1,3}/.exec(latin(b, i, Math.min(i + 3, to - 1)));
+    if (octal) { out.push(parseInt(octal[0], 8) & 255); i += octal[0].length - 1; }
+    else if (b[i] === 13) { if (b[i + 1] === 10) i++; }
+    else if (b[i] !== 10) out.push(named[b[i]] || b[i]);
+  }
+  return Uint8Array.from(out);
+}
+function readTrailer(b) {
   const tail = latin(b, Math.max(0, b.length - 64), b.length);
   const start = /startxref\s+(\d+)\s+%%EOF\s*$/.exec(tail);
   if (!start) throw broken();
@@ -126,8 +143,52 @@ export function amend(b, turns) {
   const trailer = readDict(b, prev + open[0].length);
   const get = (name) => { const v = trailer.keys.get(name); return v ? v.text() : ''; };
   if (get('Type') !== '/XRef') throw broken();
+  const ref = (name) => Number((/^(\d+) 0 R$/.exec(get(name)) || [])[1]);
+  return { trailer, prev, get, ref };
+}
+
+const OWN = ['CreationDate', 'Creator', 'Producer'];
+async function lockedDetails(b, wanted) {
+  const { trailer, ref } = readTrailer(b);
+  const num = ref('Encrypt');
+  const dict = findObjects(b, new Map([[num, (d) => d.keys.has('O') && d.keys.has('U')]])).get(num);
+  const at = (d, k) => d.keys.get(k);
+  const word = (k, or) => (at(dict, k) ? at(dict, k).text() : or);
+  const bytes = (v) => textBytes(b, v.from, v.to);
+  const V = Number(word('V', 0));
+  let method = V < 4 ? 'V2' : '';
+  if (V >= 4) {
+    const filter = at(readDict(b, at(dict, 'CF').from), word('StrF', '/StdCF').slice(1));
+    method = at(readDict(b, filter.from), 'CFM').text().slice(1);
+  }
+  const ids = trailer.keys.get('ID');
+  const first = skipSpace(b, ids.from + 1);
+  const { stringLock } = await import('/assets/js/pdf-lock.js');
+  const seal = await stringLock({
+    method,
+    R: Number(word('R', 0)),
+    bits: V === 1 ? 40 : V >= 4 ? 128 : Number(word('Length', 40)),
+    P: Number(word('P', 0)),
+    O: bytes(at(dict, 'O')),
+    U: bytes(at(dict, 'U')),
+    UE: at(dict, 'UE') && bytes(at(dict, 'UE')),
+    id: textBytes(b, first, skipValue(b, first)),
+    coverMeta: word('EncryptMetadata', 'true') !== 'false'
+  });
+  if (!seal) return {};
+  const out = {};
+  for (const k of OWN) {
+    if (typeof wanted[k] !== 'string' || !wanted[k]) continue;
+    const sealed = await seal(wanted[k], ref('Info'));
+    out[k] = `<${Array.from(sealed, (v) => v.toString(16).padStart(2, '0')).join('')}>`;
+  }
+  return out;
+}
+
+export function amend(b, turns, details = {}) {
+  const { trailer, prev, get, ref } = readTrailer(b);
   const size = Number(get('Size'));
-  const info = Number((/^(\d+) 0 R$/.exec(get('Info')) || [])[1]);
+  const info = ref('Info');
   const wanted = new Map();
   for (const num of turns.keys()) wanted.set(num, (d) => d.keys.has('Rotate') && d.keys.get('Type').text() === '/Page');
   if (info) wanted.set(info, (d) => !d.keys.has('Type'));
@@ -143,7 +204,7 @@ export function amend(b, turns) {
     at += chunk.length;
   };
   for (const num of [...found.keys()].sort((x, y) => x - y)) {
-    if (num === info) put(num, rewritten(b, found.get(num), {}, ['Creator', 'Producer']));
+    if (num === info) put(num, rewritten(b, found.get(num), details, details.CreationDate ? OWN.filter((k) => !details[k]) : ['Creator', 'Producer']));
     else put(num, rewritten(b, found.get(num), { Rotate: String(turns.get(num)) }, []));
   }
   rows.push([size, at]);
@@ -252,8 +313,9 @@ export async function composePages({ open, lib, sources, entries }) {
     }
   } finally { await shut(made); }
 
-  const update = () => {
-    try { return amend(raw, new Map([...turns.values()].map((t) => [t.num, t.angle]))); }
+  const own = locked ? await lockedDetails(raw, details.info).catch(() => ({})) : {};
+  const update = (info) => {
+    try { return amend(raw, new Map([...turns.values()].map((t) => [t.num, t.angle])), info); }
     catch (e) { if (turns.size) throw locked ? cant() : e; return raw; }
   };
   const rebuild = async () => {
@@ -264,12 +326,16 @@ export async function composePages({ open, lib, sources, entries }) {
     keepDetails(doc, L, details);
     return doc.save({ objectsPerTick: 1500 });
   };
-  const bytes = locked ? update() : await rebuild().catch(update);
+  let bytes = locked ? update(own) : await rebuild().catch(() => update({}));
 
-  const last = await open(bytes);
-  try {
-    if (last.numPages !== entries.length) throw broken();
-    for (const [k, t] of turns) if ((await last.getPage(k + 1)).rotate !== t.angle) throw broken();
-  } finally { await shut(last); }
+  const madeOn = async () => {
+    const last = await open(bytes);
+    try {
+      if (last.numPages !== entries.length) throw broken();
+      for (const [k, t] of turns) if ((await last.getPage(k + 1)).rotate !== t.angle) throw broken();
+      return (await last.getMetadata()).info.CreationDate;
+    } finally { await shut(last); }
+  };
+  if ((await madeOn()) !== details.info.CreationDate && own.CreationDate) { bytes = update({}); await madeOn(); }
   return { bytes, lost: Math.max(0, fields) };
 }

@@ -345,10 +345,8 @@ eleventyComputed:
         } else if (c === '\u221A') out.push({ t: 'func', v: 'sqrt', text: c });
         else if (c === '\u03C0') out.push({ t: 'const', v: 'pi', text: c });
         else if (c === '\u212F') out.push({ t: 'const', v: 'e', text: c });
-        else if (c === '\u00B2' || c === '\u00B3') {
-          out.push({ t: 'op', v: '^', text: c });
-          out.push({ t: 'num', v: c === '\u00B2' ? 2 : 3, text: c });
-        } else fail('syntax', c);
+        else if (c === '\u00B2' || c === '\u00B3') out.push({ t: 'sup', v: c === '\u00B2' ? 2 : 3, text: c });
+        else fail('syntax', c);
       }
       return out;
     }
@@ -372,7 +370,7 @@ eleventyComputed:
 
       function implicitAfter(prev, tok) {
         if (!prev || !tok) return false;
-        const leftOk = prev.t === 'num' || prev.t === 'const' || prev.t === 'ans' || prev.t === 'rparen' || isOp(prev, '%') || isOp(prev, '!');
+        const leftOk = prev.t === 'num' || prev.t === 'const' || prev.t === 'ans' || prev.t === 'rparen' || prev.t === 'sup' || isOp(prev, '%') || isOp(prev, '!');
         if (!leftOk) return false;
         if (tok.t === 'lparen' || tok.t === 'const' || tok.t === 'ans' || tok.t === 'func') return true;
         return tok.t === 'num' && prev.t === 'rparen';
@@ -424,13 +422,16 @@ eleventyComputed:
 
       function parsePostfix() {
         let node = parsePrimary();
-        while (isOp(peek(), '%') || isOp(peek(), '!')) {
-          const fact = peek().v === '!';
-          if (fact && isOp(tokens[pos - 1], '!')) fail('syntax', '!!');
+        for (;;) {
+          const tok = peek();
+          if (tok && tok.t === 'sup') node = { k: 'pow', b: node, e: { k: 'num', v: tok.v } };
+          else if (isOp(tok, '%')) node = { k: 'pct', a: node };
+          else if (isOp(tok, '!')) {
+            if (isOp(tokens[pos - 1], '!')) fail('syntax', '!!');
+            node = { k: 'fact', a: node };
+          } else return node;
           pos += 1;
-          node = { k: fact ? 'fact' : 'pct', a: node };
         }
-        return node;
       }
 
       function parsePrimary() {

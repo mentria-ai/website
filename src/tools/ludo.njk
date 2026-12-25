@@ -349,6 +349,12 @@ html.is-fullscreen-tool .ld-app { flex: 1; height: auto; min-height: 0; }
   .ld-tabs button { padding: 0 0.5rem; }
   .ld-count button { min-width: 40px; padding: 0; }
 }
+@media (max-width: 345px) {
+  .ld-top { padding: 0 0.25rem; }
+  .ld-tabs { gap: 0; }
+  .ld-tabs button { padding: 0 0.35rem; font-size: 0.72rem; }
+  .ld-count button { min-width: 36px; padding: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
   .tk.is-live .tk-ring { animation: none; opacity: 1; }
   .lb-mark { animation: none; }

@@ -1,0 +1,37 @@
+---
+layout: base.njk
+pagination:
+  data: playGames.pages
+  size: 1
+  alias: pair
+permalink: "{{ pair.locale.pathPrefix }}/play/{{ pair.slug }}/index.html"
+eleventyExcludeFromCollections: true
+eleventyExcludeFromSitemap: true
+robots: noindex, follow
+localeReload: true
+clearView: true
+eleventyComputed:
+  lang: "{{ pair.locale.code }}"
+  title: "{% set gt = 'tools.' + pair.slug + '.title' %}{{ gt | traw }} · {{ 'play.title' | traw }}"
+  description: "{% set gt = 'tools.' + pair.slug + '.title' %}{{ ('play.page.meta' | traw) | replace('{game}', gt | traw) }}"
+  socialImageOverride: "{{ site.siteUrl }}/assets/img/play/{{ pair.slug }}.png"
+---
+{%- set titleKey = 'tools.' + pair.slug + '.title' -%}
+<link rel="stylesheet" href="/assets/css/play.css?v={{ buildHash }}">
+<section class="pp pt" id="play-invite" data-game="{{ pair.slug }}">
+  <div class="pp-card">
+    {{ pair.art | safe }}
+    <h1 id="pp-title">{{ ('play.page.invites_plain' | traw) | replace('{game}', titleKey | traw) }}</h1>
+    <p class="pp-sub" id="pp-sub" role="status">{{ 'play.page.checking' | t }}</p>
+    <div class="pt-field" id="pp-name" hidden><label for="pt-name">{{ 'play.panel.your_name' | t }}</label><input class="pt-input" id="pt-name" maxlength="24" autocomplete="nickname" placeholder="{{ 'play.panel.name_ph' | t }}"></div>
+    <div class="pp-go" id="pp-go"></div>
+    <p class="pp-foot" id="pp-home" hidden>{{ 'play.page.home_tip' | t }}</p>
+    <p class="pp-foot">{{ 'play.privacy' | t }}</p>
+  </div>
+  <p class="pp-foot"><a href="{{ pair.locale.pathPrefix }}/play/">{{ 'play.page.see_all' | t }}</a></p>
+</section>
+<script src="/assets/js/mentria-play.js?v={{ buildHash }}"></script>
+<script type="module">
+import { openInvite } from '/assets/js/play/visit.js';
+openInvite({ strings: {{ "play" | tsub | dump | safe }}, gameName: {{ (titleKey | traw) | dump | safe }}, slug: {{ pair.slug | dump | safe }}, prefix: {{ pair.locale.pathPrefix | dump | safe }}, lang: {{ pair.locale.code | dump | safe }} });
+</script>

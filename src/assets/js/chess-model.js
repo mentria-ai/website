@@ -6,7 +6,6 @@
   const VALUE = { P: 1, N: 3, B: 3, R: 5, Q: 9, K: 0 };
   const BREAKUP = { p: 'pixels', n: 'shards', b: 'slice', r: 'crush', q: 'ring', k: 'wireframe' };
   const MAX_PLIES = 2000;
-  const MAX_CHAT = 200;
 
   const isSide = (v) => v === 'w' || v === 'b';
   const isSquare = (v) => Number.isInteger(v) && v >= 0 && v < 64;
@@ -121,19 +120,39 @@
     ['5rk1/5Qpp/p7/1p6/8/1P6/P4PPP/6K1', 'b', 'g8', 'f7']
   ].map(([rows, turn, from, to]) => ({ pos: read(rows, turn), from: nameSq(from), to: nameSq(to) }));
 
-  function peerAction(msg, ctx) {
-    const ignore = { type: 'ignore' };
-    if (!msg || typeof msg !== 'object') return ignore;
-    if (msg.kind === 'move') return msg.move && typeof msg.move === 'object' ? { type: 'move', move: msg.move } : ignore;
-    if (msg.kind === 'sync') {
-      const pos = cleanPos(msg.pos);
-      return pos ? { type: 'sync', pos, history: cleanHistory(msg.history) } : ignore;
-    }
-    if (msg.kind === 'resign') return { type: 'resign', winner: isSide(msg.winner) ? msg.winner : null };
-    if (msg.kind === 'chat') return { type: 'chat', text: String(msg.text === undefined || msg.text === null ? '' : msg.text).slice(0, MAX_CHAT) };
-    if (msg.kind === 'rematch') return ctx && ctx.role === 'host' ? { type: 'rematch' } : ignore;
-    return ignore;
-  }
+  const RESULT = { checkmate: 'checkmate', stalemate: 'stalemate' };
+  const PROMO = { q: 'Q', r: 'R', b: 'B', n: 'N' };
 
-  window.ChessModel = { migrateSaved, initialMode, captured, materialLead, breakupFor, REPLAY, peerAction };
+  const Rules = {
+    id: 'chess',
+    v: 1,
+    oldest: 1,
+    seats: [2, 2],
+    away: true,
+    draws: true,
+    max: 1000,
+    options: (raw) => (raw === undefined || raw === null || (typeof raw === 'object' && !Array.isArray(raw)) ? {} : null),
+    start: ({ first }) => ({ pos: startPos(), keys: [], first: first === 1 ? 1 : 0, end: null }),
+    turn: (s) => (s.end ? -1 : s.pos.turn === 'w' ? s.first : 1 - s.first),
+    dice: () => 0,
+    read(s, text) {
+      if (s.end || typeof text !== 'string' || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(text)) return null;
+      const from = nameSq(text.slice(0, 2));
+      const to = nameSq(text.slice(2, 4));
+      const promo = text[4] ? PROMO[text[4]] : '';
+      return genMoves(s.pos).find((m) => m.from === from && m.to === to && (m.promo || '') === promo) || null;
+    },
+    write: (m) => sqName(m.from) + sqName(m.to) + (m.promo ? m.promo.toLowerCase() : ''),
+    play(s, m) {
+      const pos = applyMove(s.pos, m);
+      const keys = (pos.half ? s.keys : []).concat(posKey(pos));
+      const over = gameStatus(pos, keys.map((key) => ({ key })));
+      const end = over ? { by: over.winner ? (over.winner === 'w' ? s.first : 1 - s.first) : null, why: RESULT[over.type] || over.reason } : null;
+      return { pos, keys, first: s.first, end };
+    },
+    result: (s) => (s.end ? { winner: s.end.by, reason: s.end.why } : null)
+  };
+
+  window.ChessModel = { migrateSaved, initialMode, captured, materialLead, breakupFor, REPLAY };
+  window.ChessRules = Rules;
 })();

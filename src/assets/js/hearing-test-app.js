@@ -75,6 +75,11 @@
     const on = S.tuning;
     $('ht-tone').setAttribute('aria-pressed', on ? 'true' : 'false');
     $('ht-tone-label').textContent = on ? T.btn_quiet : T.btn_play;
+    const heard = !$('ht-vol-ok').disabled;
+    [[$('ht-tone'), !heard], [$('ht-vol-ok'), heard]].forEach(([b, first]) => {
+      b.classList.toggle('m-btn--primary', first);
+      b.classList.toggle('m-btn--ghost', !first);
+    });
   }
 
   function toVolume(goal, from) {
@@ -259,6 +264,12 @@
     $('ht-resume').focus({ preventScroll: true });
   }
 
+  function resume() {
+    const q = M.next(S.t);
+    if (q && q.n === S.q.n && q.practice === S.q.practice) listen();
+    else ask(0);
+  }
+
   function finish() {
     const r = M.result(S.t);
     S.got = { hz: r.hz, top: r.top, cut: r.cut, on: S.on };
@@ -319,6 +330,45 @@
     bar.style.setProperty('--at', place(S.got.hz));
   }
 
+  function wave(hz) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1350;
+    const c = canvas.getContext('2d');
+    const left = 72;
+    const width = 936;
+    const mid = 330;
+    const limit = place(hz);
+    const ease = (x) => Math.sin(Math.min(1, Math.max(0, x)) * Math.PI / 2) ** 2;
+    const at = (x) => mid - 165 * Math.sin(2 * Math.PI * (2.2 * x + 13 * x * x * x)) * ease(x * 5) * ease((1 - x) * 9);
+    const line = (from, to, colour) => {
+      c.beginPath();
+      for (let i = 0; i <= 2400; i++) {
+        const x = from + (to - from) * i / 2400;
+        c.lineTo(left + x * width, at(x));
+      }
+      c.strokeStyle = colour;
+      c.stroke();
+    };
+    c.fillStyle = '#0a0a12';
+    c.fillRect(0, 0, canvas.width, canvas.height);
+    c.lineWidth = 7;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    if (limit < 1) line(limit, 1, '#33333f');
+    line(0, limit, '#6ef3c5');
+    c.fillStyle = '#ffffff';
+    c.beginPath();
+    c.arc(left + limit * width, at(limit), 15, 0, 2 * Math.PI);
+    c.fill();
+    c.font = "500 28px 'JetBrains Mono', 'Courier New', monospace";
+    c.fillStyle = '#9a9aa8';
+    c.fillText(hertz(M.PITCHES[0]), left, 590);
+    c.textAlign = 'right';
+    c.fillText(hertz(M.PITCHES[M.PITCHES.length - 1]), left + width, 590);
+    return canvas.toDataURL('image/png');
+  }
+
   async function share() {
     const button = $('ht-share');
     if (button.disabled || !S.got || !S.got.hz || !window.MentriaShareCard) return;
@@ -328,7 +378,8 @@
     $('ht-shared').textContent = '';
     try {
       const blob = await window.MentriaShareCard.render({
-        caption: put(T.card_caption, { hz }) + (age ? `. ${age}` : ''),
+        imageUrl: wave(S.got.hz),
+        caption: put(T.card_caption, { hz }) + (age ? (LANG === 'ja' ? '。' : '. ') + age : ''),
         subtitle: T.card_subtitle,
         tag: T.card_tag
       });
@@ -470,7 +521,7 @@
     else if (name === 'x') replay();
     else if (name === 'start' && S.phase !== 'paused') { if (!hush()) pause(T.paused); }
     else if (name === 'a' || name === 'start') {
-      if (S.phase === 'paused') listen();
+      if (S.phase === 'paused') resume();
       else if (S.phase === 'told-wrong') ask(NEXT_MS);
     }
   }
@@ -487,7 +538,7 @@
   click('ht-stop', () => { if (S.phase !== 'paused') pause(T.paused); });
   click('ht-next', () => ask(NEXT_MS));
   click('ht-revolume', () => toVolume('test', 'start'));
-  click('ht-resume', listen);
+  click('ht-resume', () => { audio.unlock().catch(() => {}); resume(); });
   click('ht-over', () => go('start'));
   click('ht-share', share);
   click('ht-retry', () => { if (S.set) begin(); else toVolume('test', 'result'); });

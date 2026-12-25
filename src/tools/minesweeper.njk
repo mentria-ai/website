@@ -277,7 +277,7 @@ html.is-fullscreen-tool .ms-wrap { flex: 1; }
 @media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
   .terminal-frame .terminal-frame__help { width: 32px; height: 32px; margin-right: 0.4rem; }
   html.is-fullscreen-tool body .game-page .terminal-frame--fullscreen .terminal-frame__body { padding: 0; overflow: hidden; }
-  html:not(.is-fullscreen-tool) .ms-app { height: calc(100svh - 46px); }
+  html:not(.is-fullscreen-tool) .ms-app { height: calc(100svh - 46px - var(--app-bar-h, 0px)); }
   .ms-app { padding: 0.25rem 0 0.35rem; }
   .ms-wrap { flex: 1; }
   .tab-meta { display: none; }
@@ -299,6 +299,9 @@ html.is-fullscreen-tool .ms-wrap { flex: 1; }
   .ms-mode { grid-column: span 2; }
   .ms-acts__end { display: contents; }
   .ms-hint { margin: 0.3rem 0 0; padding: 0 0.75rem; font-size: 0.72rem; }
+}
+@media (max-width: 760px) and (min-height: 740px) {
+  html.has-dock:not(.is-fullscreen-tool) .ms-app { height: calc(100svh - 46px - var(--app-bar-h) - 4.6rem); }
 }
 @media (max-width: 370px) {
   .ms-act, .ms-mode button { font-size: 0.63rem; }

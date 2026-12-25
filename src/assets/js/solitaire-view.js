@@ -318,6 +318,7 @@
         if (c.flip !== trip) return;
         const { el, inn } = c;
         if (flat) {
+          el.classList.remove('is-turn');
           c.spin = play(inn, [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0.02)' }, { transform: 'scaleX(1)' }], { dur, curve: 'even', owner: this });
           Fx.after(dur / 2, () => { if (c.flip === trip) this.show(c, up); }, this);
           return;

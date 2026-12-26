@@ -93,17 +93,20 @@ localeReload: true
 </div>
 
 <div class="sk-app" id="sk-app" data-over="0" data-paused="0">
+  <div class="sk-top">
   <div class="sk-tabs" id="level-tabs" role="group" aria-label="{{ 'tool.sudoku.level' | t }}">
     <button type="button" data-level="easy" aria-pressed="false">{{ "tool.sudoku.diff_easy" | t }}</button>
     <button type="button" data-level="medium" aria-pressed="false">{{ "tool.sudoku.diff_medium" | t }}</button>
     <button type="button" data-level="hard" aria-pressed="false">{{ "tool.sudoku.diff_hard" | t }}</button>
     <button type="button" data-level="expert" aria-pressed="false">{{ "tool.sudoku.diff_expert" | t }}</button>
   </div>
+  <button type="button" class="sk-new" id="btn-new" aria-label="{{ 'tool.sudoku.new_label' | t }}" title="{{ 'tool.sudoku.new_label' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>{{ "tool.sudoku.new_short" | t }}</span></button>
+  </div>
 
   <div class="sk-reads">
-    <div class="sk-read" role="group" aria-labelledby="miss-name miss-text"><span id="miss-name">{{ "tool.sudoku.mistakes" | t }}</span><span id="pips" aria-hidden="true"></span><b id="miss-count" aria-hidden="true" hidden>–</b><span class="sr-only" id="miss-text"></span></div>
+    <div class="sk-read" role="group" aria-labelledby="miss-name miss-text"><span id="miss-name">{{ "tool.sudoku.mistakes" | t }}</span><span id="pips" aria-hidden="true"></span><b id="miss-count" aria-hidden="true">–</b><span class="sr-only" id="miss-text"></span></div>
     <div class="sk-read"><span>{{ "tool.sudoku.best" | t }}</span><b id="best">–</b></div>
-    <div class="sk-read sk-read--time"><span>{{ "tool.sudoku.time" | t }}</span><b id="time">0:00</b><button type="button" id="btn-pause" aria-label="{{ 'tool.sudoku.pause' | t }}" title="{{ 'tool.sudoku.pause' | t }}" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M9 6.5v11M15 6.5v11"/><path class="i-go" d="M9 6.5v11l8.5-5.5z"/></svg></button></div>
+    <div class="sk-read sk-read--time"><span>{{ "tool.sudoku.time" | t }}</span><b id="time">0:00</b></div>
   </div>
 
   <div class="sk-stage" id="stage">
@@ -135,7 +138,7 @@ localeReload: true
     </div>
     <button type="button" class="sk-act" id="btn-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.5c0-2-3-3.2-3-6.5a5.5 5.5 0 0 1 11 0c0 3.3-3 4.5-3 6.5zM10 19.5h4"/></svg><span id="hint-name" aria-hidden="true"></span><span class="sr-only" id="hint-left"></span></button>
     <button type="button" class="sk-act" id="btn-check" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>{{ "tool.sudoku.check" | t }}</span></button>
-    <button type="button" class="sk-act" id="btn-new" aria-label="{{ 'tool.sudoku.new_label' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>{{ "tool.sudoku.new_short" | t }}</span></button>
+    <button type="button" class="sk-act" id="btn-pause" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M9 6v12M15 6v12"/><path class="i-go" d="M9 6.5v11l8.5-5.5z"/></svg><span>{{ "tool.sudoku.pause" | t }}</span></button>
   </div>
 
   <div class="sk-keys">
@@ -205,21 +208,22 @@ main { max-width: 1100px; }
 .sk-app button { font-family: var(--font-mono); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .sk-app button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
-.sk-tabs { grid-area: tabs; display: flex; gap: 0.15rem; }
+.sk-top { grid-area: tabs; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.sk-tabs { display: flex; gap: 0.15rem; }
 .sk-tabs button { min-height: 40px; padding: 0 1rem; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--term-muted); font-size: 0.85rem; white-space: nowrap; cursor: pointer; transition: color 140ms var(--ease-in-out), background-color 140ms var(--ease-in-out); }
 .sk-tabs button:hover { color: var(--term-fg-strong); }
 .sk-tabs button.is-active { color: var(--syn-cyan); background: var(--cyan-8); }
+.sk-new { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 40px; padding: 0 0.9rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: transparent; color: var(--term-fg); font-size: 0.8rem; cursor: pointer; transition: color 140ms var(--ease-in-out), border-color 140ms var(--ease-in-out); }
+.sk-new:hover { border-color: var(--cyan-30); color: var(--syn-cyan); }
 
 .sk-reads { container: reads / inline-size; grid-area: reads; display: flex; align-items: center; justify-content: space-between; gap: 0.35rem; min-height: 40px; font-size: 0.75rem; color: var(--term-muted); }
-.sk-read { display: flex; align-items: center; gap: 0.55rem; min-width: 0; white-space: nowrap; }
+.sk-read { display: flex; align-items: center; gap: 0.4rem; min-width: 0; white-space: nowrap; }
 .sk-read > span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .sk-read--time { flex: none; }
-.sk-read b { font-size: 1.05rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--term-fg-strong); }
+.sk-read b { font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--term-fg-strong); }
 .sk-read--time b { min-width: 4ch; text-align: right; }
 #miss-count.is-many { color: var(--syn-pink); }
-#btn-pause { flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin: 0 -8px 0 -4px; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--term-fg); cursor: pointer; }
-#btn-pause:hover, #btn-pause[aria-pressed="true"] { color: var(--syn-cyan); }
-#btn-pause:disabled { color: var(--term-subtle); opacity: 0.5; cursor: default; }
+#btn-pause[aria-pressed="true"] { color: var(--syn-cyan); }
 #btn-pause .i-go, #btn-pause[aria-pressed="true"] .i-pause { display: none; }
 #btn-pause[aria-pressed="true"] .i-go { display: inline; }
 
@@ -271,13 +275,15 @@ html.is-fullscreen-tool .sk-app { flex: none; width: 100%; margin-block: auto; }
 @media (max-width: 800px), (max-width: 1100px) and (orientation: portrait) {
   .sk-app { grid-template: "tabs" auto "reads" auto "stage" auto "say" auto "acts" auto "keys" auto "show" auto / minmax(0, 1fr); gap: 0; justify-content: stretch; padding: 0.1rem 0 0.9rem; }
   html.is-fullscreen-tool .sk-app { margin-block: 0; }
-  .sk-tabs, .sk-reads, .sk-acts, .sk-keys, .sk-show { width: 100%; max-width: 680px; justify-self: center; }
-  .sk-tabs { gap: 0; padding: 0 0.35rem; }
+  .sk-top, .sk-reads, .sk-acts, .sk-keys, .sk-show { width: 100%; max-width: 680px; justify-self: center; }
+  .sk-top { gap: 0.3rem; padding: 0 0.6rem 0 0.35rem; }
+  .sk-tabs { flex: 1; min-width: 0; gap: 0; }
+  .sk-new { width: 42px; min-height: 36px; padding: 0; border-color: var(--term-border); }
+  .sk-new span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .sk-tabs button { flex: 1 1 auto; min-height: 42px; padding: 0 0.3rem; font-size: 0.8rem; }
   .sk-reads { min-height: 38px; padding: 0 0.9rem; font-size: 0.72rem; }
-  .sk-read { gap: 0.45rem; }
+  .sk-read { gap: 0.4rem; }
   .sk-read b { font-size: 0.98rem; }
-  #btn-pause { height: 38px; margin-right: -12px; }
   .sk-stage { padding: 4px 0 2px; }
   .sk-say { display: flex; align-items: center; justify-content: center; height: 36px; min-height: 0; padding: 0 0.75rem; text-align: center; font-size: 0.72rem; line-height: 1.35; }
   .sk-acts { padding: 0 8px; }
@@ -308,8 +314,8 @@ html.is-fullscreen-tool .sk-app { flex: none; width: 100%; margin-block: auto; }
 }
 @media (max-width: 800px) and (max-height: 740px) {
   .sk-tabs button { min-height: 36px; }
+  .sk-new { min-height: 32px; }
   .sk-reads { min-height: 32px; }
-  #btn-pause { height: 32px; }
   .sk-say { height: 30px; font-size: 0.68rem; line-height: 1.25; }
   .sk-act { min-height: 44px; }
   .sk-mode button { min-height: 42px; }
@@ -327,11 +333,11 @@ html.is-fullscreen-tool .sk-app { flex: none; width: 100%; margin-block: auto; }
 }
 @media (max-height: 500px) and (pointer: coarse) and (min-width: 560px) {
   .sk-app { grid-template: "stage tabs" auto "stage reads" auto "stage acts" auto "stage keys" auto "stage show" auto "stage say" 1fr / auto minmax(0, 1fr); gap: 0 1rem; justify-content: center; padding: 0.25rem 0.75rem; }
-  .sk-tabs, .sk-reads, .sk-acts, .sk-keys, .sk-show { max-width: none; padding-inline: 0; }
+  .sk-top, .sk-reads, .sk-acts, .sk-keys, .sk-show { max-width: none; padding-inline: 0; }
   .sk-stage { padding: 0; }
   .sk-tabs button { min-height: 34px; }
+  .sk-new { min-height: 34px; }
   .sk-reads { min-height: 34px; }
-  #btn-pause { height: 34px; margin-right: -8px; }
   .sk-act { min-height: 44px; }
   .sk-mode button { min-height: 42px; }
   .sk-pad { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
@@ -349,8 +355,7 @@ html.is-fullscreen-tool .sk-app { flex: none; width: 100%; margin-block: auto; }
   .sk-show .m-seg > button { padding-inline: 0.15rem; font-size: 0.66rem; }
 }
 @media (max-height: 380px) and (pointer: coarse) and (min-width: 560px) {
-  .sk-tabs button, .sk-reads { min-height: 32px; }
-  #btn-pause { height: 32px; }
+  .sk-tabs button, .sk-reads, .sk-new { min-height: 32px; }
   .sk-act { min-height: 42px; }
   .sk-mode button { min-height: 40px; }
   .sk-key { height: 40px; }
@@ -358,8 +363,7 @@ html.is-fullscreen-tool .sk-app { flex: none; width: 100%; margin-block: auto; }
   .sk-show .m-seg > button { min-height: 34px; padding-block: 0; }
 }
 @media (max-height: 345px) and (pointer: coarse) and (min-width: 560px) {
-  .sk-tabs button, .sk-reads { min-height: 28px; }
-  #btn-pause { height: 28px; }
+  .sk-tabs button, .sk-reads, .sk-new { min-height: 28px; }
   .sk-act { min-height: 36px; gap: 1px; }
   .sk-mode button { min-height: 34px; gap: 1px; }
   .sk-app .sk-acts svg { height: 17px; }
@@ -379,11 +383,12 @@ html.is-fullscreen-tool .sk-app { flex: none; width: 100%; margin-block: auto; }
     .sk-read--time > span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
   }
 }
+@container reads (max-width: 356px) {
+  .sk-read > .pips { display: none; }
+}
 @container reads (max-width: 318px) {
   .sk-read { gap: 0.3rem; font-size: 0.68rem; }
   .sk-read b { font-size: 0.94rem; }
-  .sk-read > .pips { gap: 4px; }
-  #btn-pause { width: 36px; }
 }
 @container acts (max-width: 330px) {
   .sk-act, .sk-mode button { font-size: 0.6rem; }
@@ -407,8 +412,6 @@ html.is-fullscreen-tool .sk-app { flex: none; width: 100%; margin-block: auto; }
     mistakes_off: {{ ("tool.sudoku.mistakes_off" | t) | dump | safe }},
     best: {{ ("tool.sudoku.best" | t) | dump | safe }},
     time: {{ ("tool.sudoku.time" | t) | dump | safe }},
-    pause: {{ ("tool.sudoku.pause" | t) | dump | safe }},
-    resume: {{ ("tool.sudoku.resume" | t) | dump | safe }},
     hint: {{ ("tool.sudoku.hint" | t) | dump | safe }},
     hint_label: {{ ("tool.sudoku.hint_label" | t) | dump | safe }},
     hint_label_one: {{ ("tool.sudoku.hint_label_one" | t) | dump | safe }},

@@ -57,7 +57,37 @@
   }
   const beaten = (s) => s.lost >= LIMIT && !s.free;
 
-  function encodeSave({ g, level, show, lost, hints, seconds, mode, paused, free }) {
+  function packUndo(list, now) {
+    let next = now;
+    return list.slice().reverse().map(({ g, sel }) => {
+      const after = next;
+      next = g;
+      return ALL.filter((i) => g.val[i] !== after.val[i] || g.note[i] !== after.note[i] || g.hint[i] !== after.hint[i] || g.flag[i] !== after.flag[i])
+        .reduce((step, i) => step.concat(i, g.val[i], g.note[i], (g.hint[i] ? 1 : 0) + (g.flag[i] ? 2 : 0)), [sel]);
+    });
+  }
+  function readUndo(raw, now) {
+    if (!Array.isArray(raw)) return [];
+    const list = [];
+    let next = now;
+    for (const step of raw) {
+      if (!Array.isArray(step) || step.length % 4 !== 1 || !step.every(Number.isInteger) || step[0] < -1 || step[0] > 80) return [];
+      const g = copy(next);
+      for (let k = 1; k < step.length; k += 4) {
+        const [i, v, note, bits] = step.slice(k, k + 4);
+        if (i < 0 || i > 80 || g.given[i] || v < 0 || v > 9 || note < 0 || note > 1022 || note % 2 || bits < 0 || bits > 3) return [];
+        g.val[i] = v;
+        g.note[i] = note;
+        g.hint[i] = !!(bits & 1);
+        g.flag[i] = !!(bits & 2);
+      }
+      list.unshift({ g, sel: step[0] });
+      next = g;
+    }
+    return list;
+  }
+
+  function encodeSave({ g, level, show, lost, hints, seconds, mode, paused, free, undo = [] }) {
     return {
       diff: level,
       solution: g.sol,
@@ -73,7 +103,8 @@
       elapsed: Math.floor(seconds),
       notesMode: mode === 'note',
       paused: !!paused,
-      ...(free ? { free: true } : {})
+      ...(free ? { free: true } : {}),
+      ...(undo.length ? { undo: packUndo(undo, g) } : {})
     };
   }
 
@@ -105,7 +136,8 @@
       seconds: count(raw.elapsed, 0),
       mode: raw.notesMode ? 'note' : 'number',
       paused: !!raw.paused,
-      free: !!raw.free
+      free: !!raw.free,
+      undo: readUndo(raw.undo, g)
     };
   }
 

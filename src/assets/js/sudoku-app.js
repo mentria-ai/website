@@ -73,7 +73,7 @@
     set: (data, opts) => storeSet('games', 'sudoku', data, opts),
     remove: () => storeRemove('games', 'sudoku'),
     playing: () => !S.waiting && S.over !== 'won',
-    pack: () => Model.encodeSave({ g: board.state, level: S.level, show: S.show, lost: S.lost, hints: S.hints, seconds: elapsed(), mode: S.mode, paused: S.paused, free: S.free }),
+    pack: () => Model.encodeSave({ g: board.state, level: S.level, show: S.show, lost: S.lost, hints: S.hints, seconds: elapsed(), mode: S.mode, paused: S.paused, free: S.free, undo: S.undo }),
     idle: ['elapsed', 'paused', 'notesMode', 'errMode'],
     clock(raw) {
       S.spent = Math.max(elapsed(), Number(raw.elapsed) || 0);
@@ -147,10 +147,10 @@
     paintTime();
     const marked = live && !S.free;
     $('pips').hidden = !marked;
-    $('miss-count').hidden = marked;
-    $('miss-count').classList.toggle('is-many', live && S.free);
-    write('miss-count', live ? String(S.lost) : '–');
-    write('miss-text', marked ? fill(T.mistakes_of, { n: S.lost, max: LIMIT }) : live ? String(S.lost) : T.mistakes_off);
+    const lost = marked ? fill(T.mistakes_of, { n: S.lost, max: LIMIT }) : String(S.lost);
+    $('miss-count').classList.toggle('is-many', live && S.lost > 0);
+    write('miss-count', live ? lost : '–');
+    write('miss-text', live ? lost : T.mistakes_off);
     write('hint-name', fill(T.hint, { n: S.hints }));
     write('hint-left', S.hints ? plural('hint_label', S.hints, { n: S.hints }) : T.hint_label_none);
     $('btn-hint').disabled = !S.hints || over || S.paused;
@@ -160,8 +160,6 @@
     const pause = $('btn-pause');
     pause.disabled = !S.started || over;
     pause.setAttribute('aria-pressed', S.paused);
-    pause.setAttribute('aria-label', S.paused ? T.resume : T.pause);
-    pause.title = S.paused ? T.resume : T.pause;
     $('veil').hidden = !S.paused;
     board.host.inert = S.paused;
     pad.classList.toggle('is-note', S.mode === 'note');
@@ -810,7 +808,7 @@
   }
 
   function open(kept) {
-    Object.assign(S, { level: kept.level, show: kept.show, mode: kept.mode, lost: kept.lost, hints: kept.hints, free: kept.free, carried: Maker.grade(kept.g.puzzle).level !== kept.level, spent: kept.seconds, started: kept.seconds > 0 || kept.paused, paused: kept.paused, waiting: false, over: null });
+    Object.assign(S, { level: kept.level, show: kept.show, mode: kept.mode, lost: kept.lost, hints: kept.hints, free: kept.free, undo: kept.undo, carried: Maker.grade(kept.g.puzzle).level !== kept.level, spent: kept.seconds, started: kept.seconds > 0 || kept.paused, paused: kept.paused, waiting: false, over: null });
     board.show = S.show;
     board.load(kept.g);
     pips.set(S.lost);
@@ -828,7 +826,7 @@
     }
     S.epoch++;
     hold();
-    Object.assign(S, { undo: [], padOpen: false, result: null });
+    Object.assign(S, { padOpen: false, result: null });
     app.classList.remove('is-busy');
     hideCard();
     open(kept);

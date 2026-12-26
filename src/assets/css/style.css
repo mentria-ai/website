@@ -1492,6 +1492,7 @@ html.has-dock .app-bar__item {
   display: inline-flex;
 }
 .app-bar__t {
+  line-height: 1.5;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1765,6 +1766,7 @@ html:not(.is-fullscreen-tool):has(.pwa-install-banner--visible).m-update-on .m-u
 .launcher:is(.is-searching, .is-filtered) .launcher__all--top { display: none; }
 @media (max-width: 640px) { .launcher__filters { padding-right: 18px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); } }
 .launcher__filter:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
+.tools-popup .launcher__grid { isolation: isolate; }
 .tools-popup .launcher__head { position: sticky; top: calc(var(--tp-bar-h) + 48px); z-index: 1; margin: 0 0 0.5rem; padding: 0.8rem 0 0.55rem; background: var(--term-bg-raised); }
 .tools-popup .launcher__widgets { justify-content: flex-start; }
 .tools-popup .launcher:is(.is-searching, .is-filtered) :is(.launcher__pinned, .launcher__recents, .launcher__widgets:not([hidden])) { display: none; }

@@ -14,10 +14,13 @@ eleventyComputed:
 localeReload: true
 relatedInFrame: true
 ---
-<style>
-.rl-checking .rl > :not(.rl__bar),
-.rl-checking .related-tools { display: none; }
-</style>
+<section class="hero" style="padding-top:1rem;">
+  <p class="eyebrow eyebrow--crumbs"><a class="eyebrow__link" href="{{ locale.pathPrefix }}/" aria-label="{{ 'nav.home' | t }}">~</a><span class="eyebrow__sep">/</span><a class="eyebrow__link" href="{{ locale.pathPrefix }}/tools/">tools</a><span class="eyebrow__sep">/</span><span class="eyebrow__current">ruler</span></p>
+  <h1>{{ "tools.ruler.h1" | t }}</h1>
+  <p>{{ "tools.ruler.lede" | t }}</p>
+  {% include "tldr.njk" %}
+</section>
+
 <script>
 (function () {
   var nav = navigator;
@@ -31,12 +34,6 @@ relatedInFrame: true
   nav.userAgentData.getHighEntropyValues(['model']).then(function (v) { window.rulerModel = (v && v.model) || ''; }, function () { window.rulerModel = ''; });
 })();
 </script>
-<section class="hero" style="padding-top:1rem;">
-  <p class="eyebrow eyebrow--crumbs"><a class="eyebrow__link" href="{{ locale.pathPrefix }}/" aria-label="{{ 'nav.home' | t }}">~</a><span class="eyebrow__sep">/</span><a class="eyebrow__link" href="{{ locale.pathPrefix }}/tools/">tools</a><span class="eyebrow__sep">/</span><span class="eyebrow__current">ruler</span></p>
-  <h1>{{ "tools.ruler.h1" | t }}</h1>
-  <p>{{ "tools.ruler.lede" | t }}</p>
-  {% include "tldr.njk" %}
-</section>
 
 {% set terminalTitle = "ruler.js" %}
 {% include "terminal-frame-open.njk" %}
@@ -89,7 +86,7 @@ relatedInFrame: true
     </div>
   </div>
 
-  <p class="rl__honesty">{{ "tool.ruler.honesty" | t }}</p>
+  <p class="rl__honesty" id="rl-honesty">{{ "tool.ruler.honesty" | t }}</p>
 </section>
 {% include "terminal-frame-close.njk" %}
 
@@ -128,7 +125,7 @@ relatedInFrame: true
         <button class="m-btn m-btn--primary m-btn--pill" id="rl-warn-btn" type="button">{{ "tool.ruler.warn_action" | t }}</button>
       </div>
       <div class="rl-ov__tools">
-        <button class="m-btn m-btn--ghost m-btn--pill rl-ov__tool" id="rl-units-btn" type="button"></button>
+        <button class="m-btn m-btn--ghost m-btn--pill rl-ov__tool" id="rl-units-btn" type="button">{{ "tool.ruler.units_label" | t }} <span data-unit="metric">{{ "tool.ruler.unit_cm" | t }}</span> / <span data-unit="imperial">{{ "tool.ruler.unit_in" | t }}</span></button>
         <button class="m-btn m-btn--ghost m-btn--pill rl-ov__tool" id="rl-ab-btn" type="button" aria-pressed="false">{{ "tool.ruler.measure_ab" | t }}</button>
         <button class="m-btn m-btn--ghost m-btn--pill rl-ov__tool" id="rl-ov-cal-btn" type="button">{{ "tool.ruler.btn_calibrate" | t }}</button>
         <button class="m-btn m-btn--ghost m-btn--pill rl-ov__tool" id="rl-reset-btn" type="button">{{ "tool.ruler.reset_markers" | t }}</button>
@@ -165,12 +162,10 @@ relatedInFrame: true
           <div class="rl-ov__card-grip" id="rl-card-grip" role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="200" aria-valuemax="1400" aria-valuenow="324" aria-label="{{ 'tool.ruler.card_resize' | t }}"><span class="rl-ov__card-grip-dot" aria-hidden="true"></span></div>
         </div>
       </div>
-      <p class="rl-ov__card-size" id="rl-card-size"></p>
     </div>
 
     <div class="rl-ov__pane" id="rl-pane-known" hidden>
       <p class="rl-ov__note">{{ "tool.ruler.known_intro" | t }}</p>
-      <p class="rl-ov__gap" id="rl-gap"></p>
       <div class="m-field rl-ov__known-field">
         <label for="rl-known">{{ "tool.ruler.known_label" | t }}</label>
         <input class="m-input" id="rl-known" type="text" inputmode="decimal" autocomplete="off" maxlength="8">
@@ -184,7 +179,6 @@ relatedInFrame: true
         <label for="rl-diag">{{ "tool.ruler.diagonal_label" | t }}</label>
         <input class="m-input" id="rl-diag" type="text" inputmode="decimal" autocomplete="off" maxlength="8">
       </div>
-      <p class="rl-ov__gap rl-ov__gap--diag" id="rl-diag-result"></p>
     </div>
 
     <div class="rl-ov__cal-actions">
@@ -207,6 +201,8 @@ relatedInFrame: true
   padding: var(--space-2) 0 var(--space-4);
   max-width: 100%;
 }
+.rl-checking .rl > :not(.rl__bar),
+.rl-checking .related-tools { display: none; }
 
 .rl__bar {
   display: flex;
@@ -357,6 +353,7 @@ relatedInFrame: true
   color: var(--term-subtle);
   max-width: 72ch;
 }
+.rl__honesty[hidden] { display: none; }
 
 .rl-ov {
   position: fixed;
@@ -581,6 +578,10 @@ relatedInFrame: true
   min-height: 40px;
   background: rgba(12, 14, 17, 0.9);
 }
+.rl-ov__tool [data-unit].is-on {
+  color: var(--accent);
+  font-weight: 700;
+}
 .rl-ov__tool[aria-pressed="true"] {
   border-color: var(--accent);
   color: var(--accent);
@@ -599,6 +600,7 @@ relatedInFrame: true
 .rl-ov.is-dragging .rl-ov__zero-cap {
   opacity: 0.1;
 }
+.rl-ov.is-used .rl-ov__hint { opacity: 0; }
 
 .rl-ov__cal {
   position: absolute;
@@ -770,21 +772,6 @@ relatedInFrame: true
   min-height: 44px;
   font-variant-numeric: tabular-nums;
 }
-.rl-ov__card-size {
-  margin: 0;
-  font-size: var(--text-2xs);
-  color: var(--term-subtle);
-  font-variant-numeric: tabular-nums;
-}
-
-.rl-ov__gap {
-  margin: 0;
-  font-size: var(--text-xs);
-  color: var(--syn-pink);
-  font-variant-numeric: tabular-nums;
-}
-.rl-ov__gap--diag { color: var(--syn-cyan); }
-.rl-ov__gap:empty { display: none; }
 .rl-ov__known-field { max-width: 220px; }
 .rl-ov__err[hidden] { display: none; }
 
@@ -860,6 +847,9 @@ html.rl-ov-on .app-bar { display: none !important; }
   .rl-ov__hint { display: none; }
   .rl-ov__readout-main { font-size: var(--text-lg); }
 }
+@media (max-height: 560px) {
+  .rl-ov__hint { top: 40px; left: 126px; right: auto; text-align: left; }
+}
 </style>
 
 <script>
@@ -883,7 +873,6 @@ html.rl-ov-on .app-bar { display: none !important; }
     sizeSet:       {{ ("tool.ruler.size_set"           | t) | dump | safe }},
     readout:       {{ ("tool.ruler.readout_label"      | t) | dump | safe }},
     readoutGuess:  {{ ("tool.ruler.readout_estimate"   | t) | dump | safe }},
-    diagResult:    {{ ("tool.ruler.diagonal_result"    | t) | dump | safe }},
     confirmClear:  {{ ("tool.ruler.confirm_clear"      | t) | dump | safe }},
     cleared:       {{ ("tool.ruler.cleared"            | t) | dump | safe }},
     applied:       {{ ("tool.ruler.applied"            | t) | dump | safe }},
@@ -897,13 +886,9 @@ html.rl-ov-on .app-bar { display: none !important; }
     errKnown:      {{ ("tool.ruler.err_known"          | t) | dump | safe }},
     cardWide:      {{ ("tool.ruler.card_wide"          | t) | dump | safe }},
     cardSideways:  {{ ("tool.ruler.card_sideways"      | t) | dump | safe }},
-    cardSize:      {{ ("tool.ruler.card_size"          | t) | dump | safe }},
     cardWider:     {{ ("tool.ruler.card_wider"         | t) | dump | safe }},
     cardNarrower:  {{ ("tool.ruler.card_narrower"      | t) | dump | safe }},
-    knownGap:      {{ ("tool.ruler.known_gap"          | t) | dump | safe }},
     unitsLabel:    {{ ("tool.ruler.units_label"        | t) | dump | safe }},
-    unitsMetric:   {{ ("tool.ruler.units_metric"       | t) | dump | safe }},
-    unitsImperial: {{ ("tool.ruler.units_imperial"     | t) | dump | safe }},
     unitMm:        {{ ("tool.ruler.unit_mm"            | t) | dump | safe }},
     unitCm:        {{ ("tool.ruler.unit_cm"            | t) | dump | safe }},
     unitIn:        {{ ("tool.ruler.unit_in"            | t) | dump | safe }}
@@ -957,6 +942,7 @@ html.rl-ov-on .app-bar { display: none !important; }
 
   var pageZoomEl = $('rl-zoom');
   var pageDetectedEl = $('rl-detected');
+  var honestyEl = $('rl-honesty');
   var leadEl = $('rl-lead');
   var leadAlt = $('rl-lead-alt');
   var controlsEl = $('rl-controls');
@@ -971,17 +957,14 @@ html.rl-ov-on .app-bar { display: none !important; }
   var paneDiag = $('rl-pane-diagonal');
   var diagChips = $('rl-diag-chips');
   var diagInput = $('rl-diag');
-  var diagResultEl = $('rl-diag-result');
   var cardEl = $('rl-card');
   var cardGrip = $('rl-card-grip');
-  var cardSizeEl = $('rl-card-size');
   var cardIntro = $('rl-card-intro');
   var tallEl = $('rl-tall');
   var sizerEl = $('rl-sizer');
   var actionsEl = calPanel.querySelector('.rl-ov__cal-actions');
   var wideEl = $('rl-wide');
   var wideText = $('rl-wide-text');
-  var gapEl = $('rl-gap');
   var knownInput = $('rl-known');
   var errEl = $('rl-err');
   var todoEl = $('rl-todo');
@@ -1449,10 +1432,10 @@ html.rl-ov-on .app-bar { display: none !important; }
 
   function setLine(which, y) {
     if (which === 'b') bMoved = true;
+    ov.classList.add('is-used');
     lines[which] = Math.min(viewH, Math.max(0, y));
     renderLines();
     renderReadout();
-    if (calMode === 'known') renderKnown();
   }
 
   function renderLines() {
@@ -1555,6 +1538,7 @@ html.rl-ov-on .app-bar { display: none !important; }
     ovCalBtn.hidden = !warnEl.hidden;
     renderLead((state.source === 'estimate' || state.stale) && !state.zoom);
     pageDetectedEl.hidden = !isDetected;
+    honestyEl.hidden = state.source === 'detected';
     ovDetectedEl.hidden = !isDetected;
     var zoomNote = state.zoom ? zoomText() : '';
     pageZoomEl.hidden = !zoomNote;
@@ -1618,17 +1602,12 @@ html.rl-ov-on .app-bar { display: none !important; }
   function renderDiag() {
     var v = parseDecimal(diagInput.value);
     pressChips(diagChips, v);
-    var ppm = diagonalPpm(v);
-    if (!ppm) { diagResultEl.textContent = ''; return; }
-    diagResultEl.textContent = COPY.diagResult
-      .replace('{ppi}', String(Math.round(ppm * 25.4 * (window.devicePixelRatio || 1))))
-      .replace('{ppm}', num(ppm, 3));
   }
 
   function renderUnitsBtn() {
-    var label = state.units === 'metric' ? COPY.unitsMetric : COPY.unitsImperial;
-    unitsBtn.textContent = label;
-    unitsBtn.setAttribute('aria-label', COPY.unitsLabel + ': ' + label);
+    var spans = unitsBtn.querySelectorAll('[data-unit]');
+    for (var i = 0; i < spans.length; i++) spans[i].classList.toggle('is-on', spans[i].getAttribute('data-unit') === state.units);
+    unitsBtn.setAttribute('aria-label', COPY.unitsLabel + ' ' + (state.units === 'metric' ? COPY.unitCm : COPY.unitIn));
   }
 
   function cardMaxLong() {
@@ -1693,15 +1672,6 @@ html.rl-ov-on .app-bar { display: none !important; }
     cardGrip.setAttribute('aria-valuemax', String(Math.round(cardMaxLong())));
     renderWide();
     tallEl.hidden = !isPhone() || isSideways() || !tooTall();
-    var previewPpm = cardLong / CARD_LONG_MM;
-    cardSizeEl.textContent = COPY.cardSize
-      .replace('{w}', String(shortPx))
-      .replace('{h}', String(Math.round(cardLong)))
-      .replace('{dpi}', String(Math.round(previewPpm * 25.4 * (window.devicePixelRatio || 1))));
-  }
-
-  function renderKnown() {
-    gapEl.textContent = COPY.knownGap.replace('{n}', String(Math.round(measuredPx())));
   }
 
   function renderApply() {
@@ -1727,7 +1697,6 @@ html.rl-ov-on .app-bar { display: none !important; }
     renderLines();
     renderReadout();
     renderCard();
-    renderKnown();
     draw();
   }
 
@@ -1811,17 +1780,22 @@ html.rl-ov-on .app-bar { display: none !important; }
       }
     }
 
-    ctx.textBaseline = 'bottom';
-    ctx.fillStyle = C.muted;
-    ctx.fillText(COPY.unitCm, Math.round(4 * dpr), H - Math.round(10 * dpr));
-    ctx.fillText(COPY.unitIn, inX, H - Math.round(10 * dpr));
-
     var zeroT = Math.max(2, Math.round(3 * dpr));
     ctx.fillStyle = C.label;
     ctx.fillRect(0, 0, W, zeroT);
-    ctx.textBaseline = 'top';
-    ctx.font = (fs + Math.round(2 * dpr)) + 'px ' + C.mono;
-    ctx.fillText('0', Math.round(4 * dpr), zeroT + Math.round(4 * dpr));
+    drawStart(ctx, COPY.unitCm, CM_NUM_X, IN_TICK_X, dpr);
+    drawStart(ctx, COPY.unitIn, IN_NUM_X, PLATE_W, dpr);
+  }
+
+  function drawStart(ctx, unit, x, limit, dpr) {
+    var y = 13 * dpr;
+    var gap = 10 * dpr;
+    var w = ctx.measureText(unit).width;
+    var beside = x * dpr + gap + w <= limit * dpr;
+    ctx.fillStyle = C.label;
+    ctx.fillText('0', Math.round(x * dpr), y);
+    ctx.fillStyle = C.muted;
+    ctx.fillText(unit, Math.round(beside ? x * dpr + gap : Math.min(x * dpr, limit * dpr - w)), beside ? y : y + 14 * dpr);
   }
 
   var dragging = false;
@@ -1929,9 +1903,8 @@ html.rl-ov-on .app-bar { display: none !important; }
     calPanel.classList.toggle('is-full', calMode === 'card');
     calPanel.scrollTop = 0;
     showError('');
-    if (calMode === 'known') renderKnown();
-    else if (calMode === 'diagonal') renderDiag();
-    else renderCard();
+    if (calMode === 'diagonal') renderDiag();
+    else if (calMode === 'card') renderCard();
     renderApply();
   }
 
@@ -1972,7 +1945,6 @@ html.rl-ov-on .app-bar { display: none !important; }
     knownInput.value = '';
     diagInput.value = stored && stored.source === 'diagonal' && stored.value ? typed(stored.value) : '';
     showError('');
-    renderKnown();
     renderDiag();
     if (calMode === 'card') showOutline();
   }
@@ -1985,6 +1957,7 @@ html.rl-ov-on .app-bar { display: none !important; }
 
   function openOverlay(withCalibration) {
     ov.hidden = false;
+    ov.classList.remove('is-used');
     if (!ovBack) ovBack = catchBack(closeOverlay);
     document.documentElement.classList.add('rl-ov-on');
     resolve();
@@ -2028,7 +2001,6 @@ html.rl-ov-on .app-bar { display: none !important; }
     if (state.abMode && (!bMoved || Math.abs(lines.b - lines.a) < 8)) placeB();
     renderLines();
     renderReadout();
-    if (calMode === 'known') renderKnown();
   });
 
   resetBtn.addEventListener('click', function () {
@@ -2036,7 +2008,6 @@ html.rl-ov-on .app-bar { display: none !important; }
     resetLines();
     renderLines();
     renderReadout();
-    renderKnown();
   });
 
   applyBtn.addEventListener('click', function () {

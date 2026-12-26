@@ -350,8 +350,9 @@
   }
   window.addEventListener('pagehide', forget);
   window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
     forget();
-    if (e.persisted) renderRecents();
+    renderRecents();
   });
   function labelExtensions() {
     var I = window.MentriaI18n;

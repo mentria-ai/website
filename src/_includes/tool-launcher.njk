@@ -27,7 +27,7 @@
 {{ toolIconsSvg | safe }}
 <section class="launcher reveal" id="tools-preview" aria-label="{{ 'home.tools_heading' | t }}">
   <div class="launcher__bar">
-    <div class="launcher__filters" id="launcher-filters">
+    <div class="launcher__filters" id="launcher-filters" role="group" aria-label="{{ 'home.tools_heading' | t }}">
       <button type="button" class="launcher__filter is-active" data-shelf="all" aria-pressed="true">{{ "tool.search.type_all" | t }}</button>
       <button type="button" class="launcher__filter" data-shelf="tools" aria-pressed="false">{{ "about.shelf_tools" | t }}</button>
       <button type="button" class="launcher__filter" data-shelf="games" aria-pressed="false">{{ "about.shelf_games" | t }}</button>

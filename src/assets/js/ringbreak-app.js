@@ -71,7 +71,11 @@
     progress,
     same: (raw) => raw.level >= State.origin.level && raw.score >= State.origin.score,
     ready: () => !State.asking,
-    show: reopen
+    show: reopen,
+    rest(on, here) {
+      if (on) rest();
+      else if (here) pause(false);
+    }
   });
   const forget = saver.drop;
   const slide = new Slide({ turn: (rad) => world.turnBy(rad), tap: () => launch() });
@@ -221,7 +225,7 @@
   }
 
   function blocked() {
-    if (State.asking || State.covered || helpOpen()) return true;
+    if (State.asking || State.covered || saver.away() || helpOpen()) return true;
     const dialog = $('m-dialog');
     if (!dialog) return false;
     if (dialog.hasAttribute('data-open')) return true;

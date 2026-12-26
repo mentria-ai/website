@@ -569,8 +569,8 @@ html.dy-moving::view-transition-old(root), html.dy-moving::view-transition-new(r
       see_board: {{ ("tool.minesweeper.see_board" | t) | dump | safe }}
     },
     chess: {
-      w: {{ ("tool.chess.color_white" | t) | dump | safe }},
-      b: {{ ("tool.chess.color_black" | t) | dump | safe }},
+      w: {{ ("tool.daily.chess_piece_w" | t) | dump | safe }},
+      b: {{ ("tool.daily.chess_piece_b" | t) | dump | safe }},
       K: {{ ("tool.chess.piece_king" | t) | dump | safe }},
       Q: {{ ("tool.chess.piece_queen" | t) | dump | safe }},
       R: {{ ("tool.chess.piece_rook" | t) | dump | safe }},

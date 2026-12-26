@@ -96,7 +96,7 @@
   const open = (el) => { try { return el.matches(':popover-open'); } catch (e) { return false; } };
   const reading = () => open(help) || open(settings);
   function blocked() {
-    if (asking || covered) return true;
+    if (asking || covered || saved.away()) return true;
     const dialog = $('m-dialog');
     return !!dialog && (dialog.hasAttribute('data-open') || open(dialog));
   }

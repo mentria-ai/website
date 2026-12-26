@@ -24,8 +24,9 @@
 
   const State = {
     g: Model.create(), mode: 'ai', who: Model.seated('ai'), run: 0, auto: true, method: '', press: null, pick: null, stop: -1,
-    held: false, queue: []
+    held: false, queue: [], again: []
   };
+  const gate = new window.TurnGate(() => Fx.Clock.rate);
   const script = Model.REPLAY.steps.slice();
   const Luck = {
     die: () => 1 + Math.floor(Math.random() * 6),
@@ -38,6 +39,7 @@
   let spoken = '';
 
   const fill = (text, values) => Object.entries(values).reduce((s, [k, v]) => s.split(`{${k}}`).join(v), text);
+  const tint = (text, p, more = {}) => fill(text, { ...more, name: text.startsWith('{name}') ? NAMES[p] : NAMES[p].toLocaleLowerCase(root.lang || undefined) });
   const human = (p) => State.who[p] === 'local';
   const you = (p) => State.mode === 'ai' && p === 0;
   const nameOf = (p) => (you(p) ? T.you : NAMES[p]);
@@ -88,7 +90,8 @@
       return JSON.stringify(raw.base) === JSON.stringify(base) && (!!base || (n > 0 && theirs.slice(0, n) === log.slice(0, n)));
     },
     ready: () => !asking,
-    show: reopen
+    show: reopen,
+    rest: (on, here) => { if (here) resume(); }
   });
   const save = saver.keep;
   const forget = saver.drop;
@@ -203,19 +206,19 @@
   function reason(p, hits) {
     const { why } = State.g;
     if (human(p)) return { six: T.why_six, home: T.why_home, capture: T.why_capture }[why] || '';
-    if (why === 'capture') return !hits.length ? '' : hits.some((h) => you(h.p)) ? T.bot_capture_you : fill(T.bot_capture, { name: nameOf(hits[0].p) });
+    if (why === 'capture') return !hits.length ? '' : hits.some((h) => you(h.p)) ? T.bot_capture_you : tint(T.bot_capture, hits[0].p);
     return { six: T.bot_six, home: T.bot_home }[why] || '';
   }
 
   function invite(p) {
     const why = reason(p, []);
-    say(p, why || (you(p) ? T.turn_you : fill(T.turn_name, { name: NAMES[p] })), why ? T.roll_again : T.roll);
+    say(p, why || (you(p) ? T.turn_you : tint(T.turn_name, p)), why ? T.roll_again : T.roll);
   }
 
   const Seats = {
     local: {
       pace: 1,
-      rest: { bust: 1300, none: 900 },
+      rest: { bust: 1300, none: 2500 },
       async roll(p) {
         invite(p);
         await pressed();
@@ -277,6 +280,7 @@
     if (!next) return false;
     State.g = next;
     if (next.won >= 0) forget(true); else save();
+    $('btn-undo').disabled = !canUndo();
     return true;
   }
 
@@ -297,6 +301,7 @@
       const p = Model.current(State.g);
       const seat = seatOf(p);
       if (p !== last) {
+        if (last >= 0 && State.mode === 'hotseat') gate.close();
         last = p;
         face(p);
         roster();
@@ -306,7 +311,7 @@
         const thrown = await seat.roll(p, hits);
         if (off()) return;
         if (!thrown) { app.dataset.replay = 'done'; return; }
-        const value = State.queue.shift() || thrown;
+        const value = State.queue.shift() || State.again.pop() || thrown;
         if (!act({ kind: 'roll', value })) continue;
         hits = [];
         await dice.roll(value, { pace: seat.pace }).done;
@@ -315,11 +320,11 @@
       }
       const { die, sixes } = State.g;
       const moves = Model.moves(State.g);
-      const rolled = you(p) ? fill(T.rolled_you, { n: die }) : fill(T.rolled_name, { name: NAMES[p], n: die });
+      const rolled = you(p) ? fill(T.rolled_you, { n: die }) : tint(T.rolled_name, p, { n: die });
       if (!moves.length) {
         const bust = sixes > 2;
         if (bust) say(p, T.three_sixes, T.three_sixes_end);
-        else say(p, rolled, human(p) ? T.no_move_you : T.no_move_bot);
+        else say(p, rolled, !human(p) ? T.no_move_bot : State.g.pos[p].some((v) => v >= 0 && v < HOME) ? T.no_move_you : T.no_six);
         await Fx.wait(bust ? seat.rest.bust : seat.rest.none);
         if (off()) return;
         act({ kind: 'pass' });
@@ -337,7 +342,7 @@
     finish(run, State.g.won);
   }
 
-  const winText = (p) => (you(p) ? T.win_you : fill(T.win_name, { name: NAMES[p] }));
+  const winText = (p) => (you(p) ? T.win_you : tint(T.win_name, p));
 
   async function finish(run, p) {
     const { g } = State;
@@ -370,6 +375,7 @@
     State.press = null;
     State.pick = null;
     State.stop = -1;
+    gate.open();
     rollBtn.classList.remove('is-asking');
     card.hidden = true;
     board.load(g.seats, g.pos);
@@ -383,6 +389,7 @@
     const inside = [card, saved, board.host].some((el) => el.contains(document.activeElement));
     const { count, quick, mode } = { ...State.g, mode: State.mode, ...setup };
     State.g = Model.create({ count, quick });
+    State.again.length = 0;
     State.mode = mode;
     State.who = Model.seated(mode);
     hold(false);
@@ -395,6 +402,7 @@
 
   function hold(on) {
     State.held = on;
+    $('btn-undo').disabled = !canUndo();
     saved.hidden = !on;
     rollBtn.parentElement.classList.toggle('is-held', on);
   }
@@ -404,6 +412,19 @@
     const inside = saved.contains(document.activeElement);
     hold(false);
     if (inside) rollBtn.focus({ preventScroll: true });
+    loop();
+  }
+
+  const canUndo = () => State.mode === 'hotseat' && !State.held && State.g.won < 0 && /\d/.test(State.g.log);
+  function undo() {
+    if (asking || !canUndo()) return;
+    const was = Model.back(State.g);
+    if (!was) return;
+    State.g = was.game;
+    State.again.push(was.die);
+    lay();
+    $('btn-undo').disabled = !canUndo();
+    save();
     loop();
   }
 
@@ -417,6 +438,7 @@
       asking = false;
       if (!yes) return;
     }
+    if (setup.mode) prefSet('board_players', setup.mode === 'hotseat' ? 'pair' : 'computer');
     fresh(setup);
   }
 
@@ -431,16 +453,26 @@
     mark('count-tabs', 'count', g.count);
     $('btn-quick').setAttribute('aria-checked', g.quick);
     $('btn-auto').setAttribute('aria-checked', State.auto);
+    $('btn-undo').hidden = State.mode !== 'hotseat' || filming;
+    app.dataset.mode = State.mode;
+  }
+
+  let toldTimer = 0;
+  function explain(which) {
+    clearTimeout(toldTimer);
+    Object.assign(app.dataset, { hint: which, told: '1' });
+    toldTimer = setTimeout(() => { delete app.dataset.told; }, 4000);
   }
 
   function flipAuto() {
     State.auto = !State.auto;
+    explain('auto');
     prefSet('ludo_auto_move', State.auto);
     tabs();
   }
 
   function blocked() {
-    if (asking || covered) return true;
+    if (asking || covered || saver.away()) return true;
     const dialog = $('m-dialog');
     if (!dialog) return false;
     if (dialog.hasAttribute('data-open')) return true;
@@ -467,7 +499,7 @@
     paintMethod();
   }
 
-  const press = () => { if (State.press && card.hidden && !State.held && !blocked() && !helpOpen()) State.press(); };
+  const press = () => { if (!gate.press() && State.press && card.hidden && !State.held && !blocked() && !helpOpen()) State.press(); };
 
   function onClick(e) {
     const { x, y } = finger || { x: e.clientX, y: e.clientY };
@@ -486,8 +518,12 @@
     } else if (b.dataset.mode) { if (b.dataset.mode !== State.mode) change({ mode: b.dataset.mode }); }
     else if (b.dataset.count) { if (Number(b.dataset.count) !== State.g.count) change({ count: Number(b.dataset.count) }); }
     else if (b === rollBtn) press();
+    else if (b.id === 'btn-undo') undo();
     else if (b.id === 'btn-new' || b.id === 'btn-saved-new') change({});
-    else if (b.id === 'btn-quick') change({ quick: !State.g.quick });
+    else if (b.id === 'btn-quick') {
+      explain('quick');
+      change({ quick: !State.g.quick });
+    }
     else if (b.id === 'btn-auto') flipAuto();
     else if (b.id === 'btn-card-new') fresh();
     else if (b.id === 'btn-card-see') seeBoard();
@@ -533,6 +569,7 @@
     } else if (e.repeat) return;
     else if (k === '?') openHelp();
     else if (k.toLowerCase() === 'n') change({});
+    else if (k.toLowerCase() === 'u') undo();
   }
 
   function wirePad() {
@@ -549,12 +586,13 @@
     window.addEventListener('mentria:gamepad:button', (e) => {
       if (!e.detail || !e.detail.pressed || blocked()) return;
       const n = e.detail.name;
-      if (!['a', 'b', 'start'].includes(n)) return;
+      if (!['a', 'b', 'x', 'start'].includes(n)) return;
       setMethod('gamepad');
       if (helpOpen()) help.hidePopover();
       else if (n === 'start') openHelp();
       else if (!card.hidden) { if (n === 'b' || document.activeElement === $('btn-card-see')) seeBoard(); else fresh(); }
       else if (n === 'b') return;
+      else if (n === 'x') undo();
       else if (State.held) { if (document.activeElement === $('btn-saved-new')) change({}); else resume(); }
       else if (State.pick) confirmStop();
       else press();
@@ -601,7 +639,7 @@
     const { base, log, ...g } = State.g;
     return {
       ...g, mode: State.mode, turns: log.length, now: Model.current(g), moves: Model.moves(State.g), stops: board.stops, stop: State.stop, auto: State.auto, method: State.method,
-      ready: !!State.press, choosing: !!State.pick, held: State.held, card: !card.hidden, busy: Fx.Clock.live.size,
+      ready: !!State.press && !gate.early, choosing: !!State.pick, held: State.held, card: !card.hidden, busy: Fx.Clock.live.size,
       px: board.px, dice: dice.value, fallbacks: dice.fallbacks, who: $('say-who').textContent, what: $('say-what').textContent
     };
   }
@@ -635,12 +673,15 @@
     return { ok: !wrong.length, wrong, off, ...facts() };
   }
 
-  function open(raw) {
-    const kept = Model.decodeSave(raw);
+  function open(raw, first) {
+    let kept = Model.decodeSave(raw);
     const setup = prefGet('ludo_setup') || {};
-    State.mode = kept ? kept.mode : setup.mode === 'hotseat' ? 'hotseat' : 'ai';
-    State.who = kept ? kept.who : Model.seated(State.mode);
-    State.g = kept ? kept.game : Model.create({ count: [2, 3, 4].includes(setup.players) ? setup.players : 4, quick: setup.quick === true });
+    const liked = first ? prefGet('board_players') : null;
+    const mode = liked ? (liked === 'pair' ? 'hotseat' : 'ai') : setup.mode === 'hotseat' ? 'hotseat' : 'ai';
+    if (kept && liked && !kept.game.rolls && kept.mode !== mode) kept = null;
+    State.mode = kept ? kept.mode : mode;
+    State.who = kept ? kept.who : Model.seated(mode);
+    State.g = kept ? kept.game : Model.create({ count: [2, 3, 4].includes(setup.players) ? setup.players : liked === 'pair' ? 2 : 4, quick: setup.quick === true });
     return !!kept;
   }
   function greet(kept) {
@@ -657,6 +698,7 @@
   }
   function reopen(raw) {
     const kept = open(raw);
+    State.again.length = 0;
     hold(false);
     lay();
     ready(false);
@@ -665,7 +707,7 @@
   }
 
   function boot() {
-    const kept = open(filming ? Model.REPLAY.save : saver.take());
+    const kept = open(filming ? Model.REPLAY.save : saver.take(), !filming);
     State.auto = prefGet('ludo_auto_move') !== false;
     State.method = prefGet('ludo_last_input') || '';
     lay();
@@ -674,7 +716,7 @@
     if (!filming) wire();
     paintMethod();
     setTimeout(() => board.warm(), 300);
-    if (params.get('qa') === '1') window.__ludo = { check, facts, queue: State.queue, board, dice, luck: Luck, seats: Seats };
+    if (params.get('qa') === '1') window.__ludo = { check, facts, gate, queue: State.queue, board, dice, luck: Luck, seats: Seats };
     if (filming) {
       app.inert = true;
       app.dataset.replay = 'playing';

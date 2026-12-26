@@ -76,7 +76,8 @@
     progress: (raw) => Model.progress(KIND, raw),
     same: (raw) => raw.deal === S.play.g.deal && raw.option === S.play.g.option,
     ready: () => !asking,
-    show: (raw) => open(Model.decode(KIND, raw))
+    show: (raw) => open(Model.decode(KIND, raw)),
+    rest: () => beat()
   });
   const save = saved.keep;
 
@@ -125,7 +126,7 @@
   }
 
   function blocked() {
-    if (asking || covered) return true;
+    if (asking || covered || saved.away()) return true;
     const dialog = $('m-dialog');
     if (!dialog) return false;
     if (dialog.hasAttribute('data-open')) return true;
@@ -552,6 +553,7 @@
     const four = KIND === 'spider' && storeGet('tools', 'spider_colours') === true;
     S.auto = KIND !== 'spider' && (filming || storeGet('tools', 'solitaire_auto') !== false);
     table.host.dataset.look = look;
+    help.querySelectorAll('[data-help-look]').forEach((el) => { el.hidden = el.dataset.helpLook !== look; });
     table.host.dataset.colours = four && S.play && S.play.g.option === 4 ? '4' : '2';
     $('card-suits').dataset.colours = table.host.dataset.colours;
     document.querySelectorAll('#set-cards button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cards === look));

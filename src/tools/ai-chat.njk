@@ -21,7 +21,7 @@ eleventyComputed:
 
 {% set terminalTitle = "ai-chat.js" %}
 {% include "terminal-frame-open.njk" %}
-<section class="ac">
+<section class="ac" data-install-nobar>
   <div class="ac__status" id="ac-status">
     <span class="ac__status-dot" id="ac-status-dot"></span>
     <span class="ac__status-text" id="ac-status-text" role="status" aria-live="polite">{{ "tool.ai-chat.status_checking_webgpu" | t }}</span>

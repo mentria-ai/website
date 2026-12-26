@@ -693,8 +693,14 @@
         hint: full ? uiCopy('windowExitFullHint', 'common.window.exit_fullscreen_hint', 'Show the site header again') : uiCopy('windowFullHint', 'common.window.fullscreen_hint', 'Hide the site header')
       });
     }
+    var offer = window.MentriaInstall;
+    if (offer && offer.ready()) {
+      rows.push({ run: offer.open, color: 'install', label: uiCopy('install', 'pwa.banner_title', 'Install Mentria'), hint: uiCopy('installHint', 'pwa.menu_hint', 'Open it like an app') });
+    }
     return rows;
   }
+
+  var INSTALL_MARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>';
 
   function windowMenu(dots, skipClose) {
     var rows = windowRows(dots, skipClose);
@@ -731,7 +737,7 @@
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'm-wmenu__row';
-      btn.innerHTML = '<span class="m-wmenu__dot m-wmenu__dot--' + r.color + '" aria-hidden="true"></span><span class="m-wmenu__text"><span class="m-wmenu__label"></span><span class="m-wmenu__hint"></span></span>';
+      btn.innerHTML = '<span class="m-wmenu__dot m-wmenu__dot--' + r.color + '" aria-hidden="true">' + (r.run ? INSTALL_MARK : '') + '</span><span class="m-wmenu__text"><span class="m-wmenu__label"></span><span class="m-wmenu__hint"></span></span>';
       btn.querySelector('.m-wmenu__label').textContent = r.label;
       btn.querySelector('.m-wmenu__hint').textContent = r.hint;
       btn.addEventListener('click', function () {
@@ -740,7 +746,8 @@
           if (done) return;
           done = true;
           window.removeEventListener('popstate', go);
-          r.dot.click();
+          if (r.run) r.run();
+          else r.dot.click();
         }
         if (pushed) {
           window.addEventListener('popstate', go);
@@ -752,6 +759,7 @@
       list.appendChild(btn);
     });
     wmenuModal.open();
+    if (window.MentriaInstall) window.MentriaInstall.seen();
     pushed = !!(history.state && history.state.mOverlay);
   }
 

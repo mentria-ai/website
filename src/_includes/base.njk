@@ -72,10 +72,15 @@
             for (var i = 0; i < locales.length; i++) { if (locales[i].code === c) return locales[i]; }
             return null;
           }
-          function go(loc) { window.__mentriaRedirecting = true; location.replace(loc.prefix + (path === '/' ? '/' : path) + rest); }
+          function moving() {
+            window.__mentriaRedirecting = true;
+            if (document.documentElement.classList.contains('app-chrome')) return;
+            try { localStorage.removeItem('mentria_seen'); } catch (_) {}
+          }
+          function go(loc) { moving(); location.replace(loc.prefix + (path === '/' ? '/' : path) + rest); }
           var current = localeOfPath(path);
           if (current && window.MENTRIA_EN_ONLY && window.MENTRIA_EN_ONLY.indexOf(path.slice(current.prefix.length) || '/') >= 0) {
-            window.__mentriaRedirecting = true;
+            moving();
             location.replace((path.slice(current.prefix.length) || '/') + rest);
             return;
           }

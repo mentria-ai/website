@@ -2095,6 +2095,7 @@
       "btn_copy": "Copy",
       "btn_copied": "Copied",
       "btn_open": "Open link",
+      "opens_site": "Opens {site}",
       "note_insecure": "The camera needs a secure (HTTPS) connection. You can still scan an image file below.",
       "note_denied": "Camera access was blocked. Allow it in your browser settings, or scan an image file instead.",
       "note_no_camera": "No camera was found on this device. You can still scan an image file.",

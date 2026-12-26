@@ -550,10 +550,13 @@
     paintMethod();
   }
 
+  const guides = document.querySelectorAll('[data-guide]');
   function setGuide(on, quiet) {
     well.setGuide(on);
-    $('btn-guide').setAttribute('aria-pressed', on);
-    $('guide-state').textContent = on ? T.on : T.off;
+    for (const b of guides) {
+      b.setAttribute('aria-pressed', on);
+      b.lastElementChild.textContent = on ? T.on : T.off;
+    }
     if (quiet) return;
     storeSet('tools', GUIDE, on);
     say(on ? T.a11y_guide_on : T.a11y_guide_off);
@@ -704,7 +707,11 @@
     app.addEventListener('pointerup', (e) => reader.up(e.pointerId, e.clientX, e.clientY, e.timeStamp));
     app.addEventListener('pointercancel', (e) => reader.cancel(e.pointerId));
     app.addEventListener('click', onTap);
-    $('btn-guide').addEventListener('click', () => setGuide(!well.guide));
+    for (const b of guides) b.addEventListener('click', (e) => {
+      if (e.detail) b.blur();
+      setGuide(!well.guide);
+    });
+    window.ScoreShare.wire($('btn-share'), () => fill(T.share_text, num(game.score)));
     document.addEventListener('keydown', onKey);
     document.addEventListener('keyup', (e) => {
       for (const code of new Set([nameOf(e), e.code])) if (MOVES[code]) release(MOVES[code], code);

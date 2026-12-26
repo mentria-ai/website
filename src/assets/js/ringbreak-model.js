@@ -8,7 +8,7 @@
     arc: 56, arcDown: 2, arcLeast: 46,
     calm: 11, creep: 1, creepTop: 16, turnUp: 0.02, turnTop: 2.1, toughUp: 0.02, toughTop: 0.36,
     aim: 50, aimLeast: 2.5,
-    rally: 0.006, rallyTop: 1.2,
+    rally: 0.006, rallyTop: 1.2, soft: 0.55, softUp: 0.09,
     lives: 3, balls: 4,
     wait: 6, aid: 5, aidUp: 3, aidTop: 15, steep: 55,
     wide: 1.45, wideFor: 14,
@@ -116,7 +116,8 @@
       this.arc.owe += rad;
     }
 
-    begin(level = 1) {
+    begin(level = 1, gentle = false) {
+      this.gentle = gentle;
       this.score = 0;
       this.lives = RULE.lives;
       this.load(level);
@@ -183,7 +184,8 @@
     }
 
     serve() {
-      this.balls = [{ x: 0, y: 0, dx: 0, dy: -1, hold: 0, rally: 1, stuck: true, age: 0, id: ++this.id }];
+      this.balls = [{ x: 0, y: 0, dx: 0, dy: -1, hold: 0, rally: 1, soft: this.gentle ? RULE.soft : 1, stuck: true, age: 0, id: ++this.id }];
+      this.gentle = false;
       this.chain = 0;
       this.enter('serve');
       this.stick();
@@ -218,7 +220,7 @@
       b.dy = -Math.sin(a) * c + Math.cos(a) * s;
     }
 
-    speedOf(b) { return speedAt(this.level) * b.rally * (0.62 + 0.38 * smooth(b.age / 0.4)); }
+    speedOf(b) { return speedAt(this.level) * b.rally * (b.soft || 1) * (0.62 + 0.38 * smooth(b.age / 0.4)); }
 
     advance(dt) {
       if (!(dt > 0)) return;
@@ -432,6 +434,7 @@
       b.y = Math.sin(th) * r;
       this.send(b, th, this.help(b, th, this.tilt(u)));
       b.rally = Math.min(RULE.rallyTop, b.rally + RULE.rally);
+      if (b.soft < 1) b.soft = Math.min(1, b.soft + RULE.softUp);
       b.hold = RULE.holdArc;
       this.arc.push = 1;
       this.chain = 0;

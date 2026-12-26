@@ -82,7 +82,7 @@ localeReload: true
       </dl>
     </section>
   </div>
-  <button type="button" class="pf-guide" id="btn-guide" aria-pressed="false"><span>{{ "tool.pivotfall.guide" | t }}</span><span class="pf-guide__state" id="guide-state">{{ "tool.pivotfall.off" | t }}</span></button>
+  <button type="button" class="pf-guide" id="btn-guide" data-guide aria-pressed="false"><span>{{ "tool.pivotfall.guide" | t }}</span><span class="pf-guide__state">{{ "tool.pivotfall.off" | t }}</span></button>
 </div>
 
 <div class="pf-app" id="pf-app" data-mode="desk" data-phase="idle">
@@ -128,11 +128,13 @@ localeReload: true
         <p class="pf-intro">{{ "tool.pivotfall.intro" | t }}</p>
         <button type="button" class="pf-btn pf-btn--main" data-do="new">{{ "tool.pivotfall.play" | t }}</button>
         <p class="pf-how">{{ "tool.pivotfall.hint_touch" | t }}</p>
+        <button type="button" class="pf-guide" data-guide aria-pressed="false"><span>{{ "tool.pivotfall.guide" | t }}</span><span class="pf-guide__state">{{ "tool.pivotfall.off" | t }}</span></button>
       </div>
       <div class="pf-card" id="card-pause" role="dialog" aria-labelledby="pause-title" hidden>
         <h2 id="pause-title">{{ "tool.pivotfall.title_paused" | t }}</h2>
         <p>{{ "tool.pivotfall.desc_paused" | t }}</p>
         <div class="pf-row"><button type="button" class="pf-btn" data-do="restart">{{ "tool.pivotfall.start_over" | t }}</button><button type="button" class="pf-btn pf-btn--main" data-do="resume">{{ "tool.pivotfall.resume" | t }}</button></div>
+        <button type="button" class="pf-guide" data-guide aria-pressed="false"><span>{{ "tool.pivotfall.guide" | t }}</span><span class="pf-guide__state">{{ "tool.pivotfall.off" | t }}</span></button>
       </div>
       <div class="pf-card" id="card-over" role="dialog" aria-labelledby="over-title" hidden>
         <h2 id="over-title">{{ "tool.pivotfall.title_over" | t }}</h2>
@@ -143,6 +145,7 @@ localeReload: true
           <div><dt>{{ "tool.pivotfall.turns" | t }}</dt><dd id="o-turns">0</dd></div>
         </dl>
         <button type="button" class="pf-btn pf-btn--main" data-do="new">{{ "tool.pivotfall.play_again" | t }}</button>
+        {% set shareClass = "pf-btn pf-btn--share" %}{% include "score-share-button.njk" %}
       </div>
     </div>
   </div>
@@ -265,6 +268,9 @@ main { max-width: 1100px; }
 .pf-card dt { font-size: 0.75rem; color: var(--term-muted); }
 .pf-card dd { margin: 0.1rem 0 0; font-size: 1.2rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--term-fg-strong); }
 .pf-card .is-new dd { color: var(--accent); }
+.pf-btn--share { margin-top: 0.5rem; }
+.pf-card .pf-guide { font-size: 0.76rem; }
+.is-idle .pf-guide { width: 220px; margin: 1rem auto 0; }
 .pf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 1rem; }
 .pf-btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 0.3rem 0.5rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: transparent; color: var(--term-fg); font-size: 0.8rem; line-height: 1.25; cursor: pointer; transition: color 140ms var(--ease-in-out), border-color 140ms var(--ease-in-out), background-color 140ms var(--ease-in-out); }
 .pf-btn:hover { border-color: var(--cyan-30); color: var(--syn-cyan); }
@@ -330,6 +336,8 @@ html:not(.is-fullscreen-tool) .pf-app[data-mode="tall"], html:not(.is-fullscreen
 [data-mode="wide"] .pf-next > canvas { grid-area: big; }
 [data-mode="wide"] .pf-later { grid-area: small; }
 [data-mode="wide"] .pf-pause { grid-area: pause; justify-self: start; width: var(--side, 200px); margin-bottom: 9px; box-sizing: border-box; }
+[data-mode="wide"] .is-idle .pf-btn { margin-top: 0.6rem; }
+[data-mode="wide"] .is-idle .pf-guide { margin-top: 0.5rem; min-height: 40px; }
 [data-mode="wide"] .pf-hint, [data-mode="wide"] .pf-keys { display: none; }
 
 @media (pointer: coarse) {
@@ -359,6 +367,7 @@ html:not(.is-fullscreen-tool) .pf-app[data-mode="tall"], html:not(.is-fullscreen
     confirm_new: {{ ("tool.pivotfall.confirm_new" | t) | dump | safe }},
     on: {{ ("tool.pivotfall.on" | t) | dump | safe }},
     off: {{ ("tool.pivotfall.off" | t) | dump | safe }},
+    share_text: {{ ("tool.pivotfall.share_text" | t) | dump | safe }},
     a11y_lines: {{ ("tool.pivotfall.a11y_lines" | t) | dump | safe }},
     a11y_turning: {{ ("tool.pivotfall.a11y_turning" | t) | dump | safe }},
     a11y_over: {{ ("tool.pivotfall.a11y_over" | t) | dump | safe }},
@@ -373,4 +382,5 @@ html:not(.is-fullscreen-tool) .pf-app[data-mode="tall"], html:not(.is-fullscreen
 <script src="/assets/js/pivotfall-view.js?v={{ buildHash }}"></script>
 <script src="/assets/js/pivotfall-fx.js?v={{ buildHash }}"></script>
 <script src="/assets/js/game-save.js?v={{ buildHash }}"></script>
+<script src="/assets/js/score-share.js?v={{ buildHash }}"></script>
 <script src="/assets/js/pivotfall-app.js?v={{ buildHash }}"></script>

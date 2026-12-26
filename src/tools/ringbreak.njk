@@ -104,6 +104,7 @@ localeReload: true
       <h2 id="card-title">{{ "tool.ringbreak.game_over" | t }}</h2>
       <dl><div><dt>{{ "tool.ringbreak.score" | t }}</dt><dd id="card-score">0</dd></div><div id="card-record"><dt id="card-best-name">{{ "tool.ringbreak.best" | t }}</dt><dd id="card-best">0</dd></div></dl>
       <button type="button" class="rb-btn rb-btn--main" id="btn-again">{{ "tool.ringbreak.play_again" | t }}</button>
+      {% set shareClass = "rb-btn rb-btn--share" %}{% include "score-share-button.njk" %}
     </div>
   </div>
 
@@ -231,8 +232,9 @@ main { max-width: 1100px; }
 .rb-card dd { margin: 0.1rem 0 0; font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--term-fg-strong); }
 .rb-card .is-new dd { color: var(--accent); }
 .rb-card .rb-btn { width: 100%; }
+.rb-card .rb-btn--share { margin-top: 0.5rem; }
 
-.rb-app[data-replay] .rb-hint { visibility: hidden; }
+.rb-app[data-replay] .rb-hint, .rb-app.is-quiet .rb-hint { visibility: hidden; }
 
 html.is-fullscreen-tool .rb-app { flex: 1; min-height: 0; touch-action: none; }
 html.is-fullscreen-tool .rb-stage { height: auto; min-height: 0; }
@@ -322,6 +324,7 @@ html.is-fullscreen-tool .rb-stage { height: auto; min-height: 0; }
     hint_keys: {{ ("tool.ringbreak.hint_keys" | t) | dump | safe }},
     hint_pad: {{ ("tool.ringbreak.hint_pad" | t) | dump | safe }},
     hint_play: {{ ("tool.ringbreak.help_aim" | t) | dump | safe }},
+    share_text: {{ ("tool.ringbreak.share_text" | t) | dump | safe }},
     a11y_lost: {{ ("tool.ringbreak.a11y_lost" | t) | dump | safe }},
     a11y_over: {{ ("tool.ringbreak.a11y_over" | t) | dump | safe }},
     a11y_paused: {{ ("tool.ringbreak.a11y_paused" | t) | dump | safe }},
@@ -334,4 +337,5 @@ html.is-fullscreen-tool .rb-stage { height: auto; min-height: 0; }
 <script src="/assets/js/ringbreak-view.js?v={{ buildHash }}"></script>
 <script src="/assets/js/ringbreak-sound.js?v={{ buildHash }}"></script>
 <script src="/assets/js/game-save.js?v={{ buildHash }}"></script>
+<script src="/assets/js/score-share.js?v={{ buildHash }}"></script>
 <script src="/assets/js/ringbreak-app.js?v={{ buildHash }}"></script>

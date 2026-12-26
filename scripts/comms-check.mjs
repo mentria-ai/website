@@ -2040,6 +2040,25 @@ check('devices: a question says whether a pairing code came with it', async () =
   const r = await DV.admitJoins(trust, [await DV.makeJoin(X.entry, '', X.me), await DV.makeJoin(B.entry, other.nonce, B.me)], invite, A.me, []);
   deepEq(r.asks.map((a) => [a.entry.sigFp, a.coded, a.contested]), [[X.entry.sigFp, false, false], [B.entry.sigFp, true, false]]);
 });
+check('devices: a removed device is told with the list that removed it, not a newer one', async () => {
+  fakeIdentity({ unlocked: true });
+  const A = await newDevice('Mac', 'mac'), X = await newDevice('Lost', 'android'), D = await newDevice('iPad', 'ipad');
+  const x = X.entry.sigFp;
+  const both = await DV.withDevice(await DV.makeGenesis(A.me, A.entry), A.me, X.entry);
+  deepEq(DV.keepParting(null, null, both), {});
+  const cut = await DV.withoutDevice(both, A.me, x);
+  let kept = DV.keepParting({}, both, cut);
+  deepEq(kept, { [x]: cut });
+  const later = await DV.withDevice(cut, A.me, D.entry);
+  kept = DV.keepParting(kept, cut, later);
+  const newest = await DV.withoutDevice(later, D.me, A.entry.sigFp);
+  kept = DV.keepParting(kept, later, newest);
+  deepEq(kept[x], cut); deepEq(kept[A.entry.sigFp], newest);
+  no(JSON.stringify(kept[x]).includes(D.entry.sigFp));
+  eq(await DV.acceptList(both, newest), false);
+  eq(await DV.acceptList(both, kept[x]), true);
+  deepEq(DV.keepParting({ stranger: cut }, cut, cut), {});
+});
 check('devices: who asks to join whom', async () => {
   fakeIdentity({ unlocked: true });
   const A = await newDevice('Mac', 'mac'), X = await newDevice('Lost', 'android'), N = await newDevice('New', 'iphone');

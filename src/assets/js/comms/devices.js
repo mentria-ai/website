@@ -2,6 +2,7 @@ import { signBody, verifyBody, sigFingerprint, validSpub } from '/assets/js/comm
 
 export const MAX_DEVICES = 32;
 const MAX_REMOVED = 256;
+const MAX_PARTING = 16;
 const INVITE_MS = 15 * 60 * 1000;
 export const MAX_JUMP = 64;
 const JOIN_KEEP_MS = 7 * 24 * 3600 * 1000;
@@ -186,6 +187,14 @@ const keepsRemovals = (current, candidate) => {
   const was = new Set(current.removed || []);
   for (const fp of was) if (!(candidate.removed || []).includes(fp)) return false;
   return !candidate.devices.some((d) => was.has(d.sigFp));
+};
+
+export const keepParting = (kept, was, next) => {
+  const removed = isObj(next) && Array.isArray(next.removed) ? next.removed : [];
+  const before = isObj(was) && Array.isArray(was.removed) ? was.removed : [];
+  const old = Object.entries(isObj(kept) ? kept : {}).filter(([fp]) => removed.includes(fp));
+  const fresh = removed.filter((fp) => !before.includes(fp) && !old.some(([x]) => x === fp)).map((fp) => [fp, next]);
+  return Object.fromEntries(old.concat(fresh).slice(-MAX_PARTING));
 };
 
 export const acceptList = async (current, candidate) => {

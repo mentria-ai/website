@@ -2425,6 +2425,12 @@ const DAY_MS = 24 * 3600 * 1000;
 const devGet = (k) => { try { return MentriaStore.get('comms', k); } catch (_) { return null; } };
 const devSet = (k, v) => { try { return MentriaStore.set('comms', k, v); } catch (_) { return false; } };
 const devTrust = () => devGet('devtrust');
+const setTrust = (next) => {
+  const kept = devGet('devparting') || {};
+  const now = DEV.keepParting(kept, devTrust(), next);
+  if (JSON.stringify(now) !== JSON.stringify(kept)) devSet('devparting', now);
+  devSet('devtrust', next);
+};
 const devKind = (k) => (T.devices && T.devices['kind_' + k]) || '';
 const devLabel = (e) => { const k = devKind(e && e.kind); const n = (e && e.name) || ''; return k && n && k !== n ? n + ' (' + k + ')' : (n || k || (e && e.sigFp) || ''); };
 const myDevEntry = () => ({ sigFp: myDev.sign.sigFp, spub: myDev.sign.spub, dh: myDev.dh.pub, name: myDevice.name, kind: myDevice.kind, added: Date.now() });
@@ -2500,14 +2506,14 @@ const refreshDevicesOnce = async () => {
       const keep = DEV.trustedFps(shared);
       gone = trust.devices.filter((d) => !keep.includes(d.sigFp) && d.sigFp !== fp);
       trust = shared;
-      devSet('devtrust', trust);
+      setTrust(trust);
       bridge.hello().catch(() => {});
     } else {
       const folded = shared.ver <= trust.ver ? await DEV.foldLists(trust, shared, myDev) : null;
       if (folded) {
         gone = folded.removed;
         trust = folded.list;
-        devSet('devtrust', trust);
+        setTrust(trust);
         devSet('devices', trust);
         bridge.hello().catch(() => {});
       } else {
@@ -2562,7 +2568,7 @@ const removeDevice = async (d) => {
   const trust = devTrust();
   if (!trust) return;
   const next = await DEV.withoutDevice(trust, myDev, d.sigFp);
-  devSet('devtrust', next);
+  setTrust(next);
   devSet('devices', next);
   if (ownSync) ownSync.tell(d.spub, { devices: next });
   notice(fmt(T.devices.removed, { name: devLabel(d) }));
@@ -2712,8 +2718,8 @@ const stillMine = (list) => !!myDev && DEV.isIn(list, myDev.sign.sigFp);
 const ownMe = async () => { await (devReady || Promise.resolve()).catch(() => {}); return myDev ? { spub: myDev.sign.spub, signKey: myDev.sign.signKey } : null; };
 const ownTrusted = (spub) => { const trust = devTrust(); return stillMine(trust) && DEV.hasDevice(trust, spub); };
 const ownParting = async (spub) => {
-  const trust = devTrust();
-  return stillMine(trust) && (trust.removed || []).includes(await sigFingerprint(spub)) ? { devices: trust } : null;
+  const list = (devGet('devparting') || {})[await sigFingerprint(spub)];
+  return list && stillMine(devTrust()) ? { devices: list } : null;
 };
 const ownIntro = async () => { await ownMe(); const trust = devTrust(); return { size: DEV.trustedFps(trust).length, since: trust && trust.devices[0] ? trust.devices[0].added : 0 }; };
 const ownAsk = async (spub, d) => {

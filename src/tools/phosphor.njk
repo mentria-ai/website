@@ -410,6 +410,41 @@ clearView: true
 }
 .ph-gyro { position: absolute; left: 50%; bottom: 1.1rem; transform: translateX(-50%); z-index: 40; min-height: 56px; }
 
+.ph-ov--set { z-index: 55; justify-content: flex-start; padding: 0; background: rgba(4, 7, 10, 0.88); overflow-y: auto; text-align: left; touch-action: pan-y; }
+.ph-set { box-sizing: border-box; width: min(860px, 100%); margin: auto; padding: clamp(12px, 3cqh, 24px) clamp(14px, 3cqw, 30px) clamp(12px, 3cqh, 24px); }
+.ph-set__bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: clamp(4px, 1.4cqh, 12px); }
+.ph-set__title { margin: 0; color: #f5fbf9; font: italic 900 clamp(20px, 5.4cqh, 30px) / 1.1 var(--font-body, Inter, system-ui, sans-serif); }
+.ph-set__cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(18px, 4cqw, 44px); }
+.ph-set__h { margin: clamp(6px, 1.6cqh, 12px) 0 2px; color: var(--accent); font: 600 var(--text-xs) / 1.4 var(--font-mono); }
+.ph-stage:has(#ph-set:not([hidden])) :is(#ph-ready, #ph-pause, .ph-gyro) { visibility: hidden; }
+.ph-set__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 1fr) 3.2rem; align-items: center; gap: 0.7rem; min-height: clamp(32px, 7.4cqh, 44px); color: var(--term-fg); font-size: var(--text-xs); line-height: 1.3; }
+.ph-set__row--switch { grid-template-columns: minmax(0, 1fr) auto; cursor: pointer; }
+.ph-set__row.ph-set__h { margin-bottom: 0; color: var(--accent); }
+.ph-set__row[data-only] { display: none; }
+.ph-stage.is-touch .ph-set__row[data-only="touch"], .ph-stage:not(.is-touch) .ph-set__row[data-only="mouse"] { display: grid; }
+.ph-set__row input[type="range"] { width: 100%; height: 32px; margin: 0; accent-color: var(--accent); cursor: pointer; touch-action: pan-y; }
+.ph-set__row output { text-align: right; color: #f2fbf8; font-variant-numeric: tabular-nums; }
+.ph-set__row--switch input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.ph-set__row--switch i { position: relative; width: 38px; height: 22px; border: 1px solid var(--term-border-strong); border-radius: 11px; background: rgba(255, 255, 255, 0.05); transition: background-color 140ms var(--ease-in-out), border-color 140ms var(--ease-in-out); }
+.ph-set__row--switch i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--term-muted); transition: transform 140ms var(--ease-in-out), background-color 140ms var(--ease-in-out); }
+.ph-set__row--switch input:checked + i { border-color: var(--accent); background: rgba(110, 243, 197, 0.16); }
+.ph-set__row--switch input:checked + i::after { transform: translateX(16px); background: var(--accent); }
+.ph-ov .ph-set__note { margin: 4px 0 8px; min-height: 2.8em; color: var(--term-muted); font-size: var(--text-xs); line-height: 1.4; }
+.ph-set__binds { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+.ph-bind { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 100%; min-height: clamp(34px, 8cqh, 44px); padding: 0.25rem 0.55rem 0.25rem 0.7rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: rgba(255, 255, 255, 0.04); color: var(--term-fg); font: 500 var(--text-xs) / 1.25 var(--font-mono); text-align: left; cursor: pointer; }
+.ph-bind kbd { flex: none; min-width: 2.2em; padding: 0.15rem 0.4rem; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 5px; background: rgba(0, 0, 0, 0.35); color: #f2fbf8; font: 600 var(--text-2xs) / 1.3 var(--font-mono); text-align: center; }
+.ph-bind.is-waiting { border-color: var(--accent); background: rgba(110, 243, 197, 0.1); }
+.ph-bind.is-waiting kbd { border-color: var(--accent); color: var(--accent); }
+[data-axis-row] { margin-top: 6px; }
+.ph-set__reset { margin-top: 10px; }
+.ph-ov--set :is(.ph-btn, .ph-bind):focus-visible, .ph-ov--set .is-pad-focus:is(.ph-btn, .ph-bind), .ph-ov--set input[type="range"]:focus-visible, .ph-ov--set input[type="range"].is-pad-focus, .ph-ov--set input:focus-visible + i, .ph-ov--set input.is-pad-focus + i { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) { .ph-bind:hover { border-color: var(--accent); } }
+@container (max-width: 700px) {
+  .ph-set__cols { grid-template-columns: minmax(0, 1fr); }
+  .ph-set__row { min-height: 40px; }
+  .ph-bind { min-height: 44px; }
+}
+
 .ph-dev {
   position: absolute; top: 0; right: 0; bottom: 0; width: min(360px, 88%); z-index: 60;
   display: flex; flex-direction: column;
@@ -560,6 +595,7 @@ clearView: true
       <div class="ph-ov__row">
         <button type="button" class="ph-btn ph-btn--sm ph-gfx" id="ph-gfx" aria-pressed="false" title="{{ 'tool.phosphor.gfx_hint' | t }}">{{ "tool.phosphor.gfx_label" | t }}</button>
         <button type="button" class="ph-btn ph-btn--sm" id="ph-detail" title="{{ 'tool.phosphor.detail_hint' | t }}" hidden>{{ "tool.phosphor.detail_label" | t }}</button>
+        <button type="button" class="ph-btn ph-btn--sm" id="ph-set-open" aria-haspopup="dialog">{{ "tool.phosphor.settings" | t }}</button>
       </div>
       <p class="ph-ov__hint">{{ "tool.phosphor.hint_controls" | t }}</p>
       <p class="ph-ov__note">{{ "tool.phosphor.ready_note" | t }}</p>
@@ -572,6 +608,7 @@ clearView: true
           <button type="button" class="ph-btn ph-btn--primary" id="ph-resume">{{ "tool.phosphor.paused_resume" | t }}</button>
           <button type="button" class="ph-btn" id="ph-pause-restart">{{ "tool.phosphor.paused_restart" | t }}</button>
           <button type="button" class="ph-btn" id="ph-pause-courses">{{ "tool.phosphor.back_to_courses" | t }}</button>
+          <button type="button" class="ph-btn" id="ph-set-pause" aria-haspopup="dialog">{{ "tool.phosphor.settings" | t }}</button>
         </div>
         <p class="ph-ov__hint" id="ph-pause-note">{{ "tool.phosphor.paused_hint" | t }}</p>
         <div class="ph-ov__row">
@@ -579,6 +616,41 @@ clearView: true
           <button type="button" class="ph-btn ph-btn--sm" id="ph-detail-pause" title="{{ 'tool.phosphor.detail_hint' | t }}" hidden>{{ "tool.phosphor.detail_label" | t }}</button>
         </div>
         <p class="ph-ov__note" id="ph-look-note" role="status" hidden></p>
+      </div>
+    </div>
+
+    <div class="ph-ov ph-ov--set" id="ph-set" role="dialog" aria-modal="true" aria-labelledby="ph-set-title" hidden>
+      <div class="ph-set">
+        <div class="ph-set__bar">
+          <h2 class="ph-set__title" id="ph-set-title">{{ "tool.phosphor.settings" | t }}</h2>
+          <button type="button" class="ph-btn ph-btn--sm" data-close>{{ "tool.phosphor.settings_done" | t }}</button>
+        </div>
+        <div class="ph-set__cols">
+          <div class="ph-set__col">
+            <h3 class="ph-set__h">{{ "tool.phosphor.set_look" | t }}</h3>
+            {% for row in [["mouse", "set_mouse", "mouse"], ["touch", "set_touch", "touch"], ["aim", "set_aim", ""], ["gyro", "set_gyro", "touch"]] %}
+            <label class="ph-set__row"{% if row[2] %} data-only="{{ row[2] }}"{% endif %}><span>{{ ("tool.phosphor." + row[1]) | t }}</span><input type="range" data-pref="{{ row[0] }}"><output data-out="{{ row[0] }}"></output></label>
+            {%- endfor %}
+            <label class="ph-set__row ph-set__row--switch" data-only="touch"><span>{{ "tool.phosphor.set_gyro_flip" | t }}</span><input type="checkbox" role="switch" data-switch="gyro"><i aria-hidden="true"></i></label>
+            <label class="ph-set__row"><span>{{ "tool.phosphor.set_fov" | t }}</span><input type="range" data-pref="fov"><output data-out="fov"></output></label>
+            <label class="ph-set__row ph-set__row--switch ph-set__h"><span>{{ "tool.phosphor.set_sound" | t }}</span><input type="checkbox" role="switch" data-switch="sound"><i aria-hidden="true"></i></label>
+            {% for row in [["volume", "set_volume"], ["effects", "set_effects"], ["ambience", "set_ambience"]] %}
+            <label class="ph-set__row"><span>{{ ("tool.phosphor." + row[1]) | t }}</span><input type="range" data-pref="{{ row[0] }}"><output data-out="{{ row[0] }}"></output></label>
+            {%- endfor %}
+          </div>
+          <div class="ph-set__col">
+            <h3 class="ph-set__h">{{ "tool.phosphor.set_pad" | t }}</h3>
+            <label class="ph-set__row"><span>{{ "tool.phosphor.set_pad_look" | t }}</span><input type="range" data-pref="pad"><output data-out="pad"></output></label>
+            <p class="ph-set__note" data-bind-status role="status"></p>
+            <div class="ph-set__binds">
+              {% for row in [["fire", "act_fire"], ["aim", "act_aim"], ["jump", "act_jump"], ["slide", "act_slide"], ["sprint", "act_sprint"], ["reload", "act_reload"], ["restart", "act_restart"], ["pause", "act_pause"]] %}
+              <button type="button" class="ph-bind" data-bind="{{ row[0] }}"><span>{{ ("tool.phosphor." + row[1]) | t }}</span><kbd></kbd></button>
+              {%- endfor %}
+            </div>
+            <div data-axis-row hidden><button type="button" class="ph-bind" data-axis><span>{{ "tool.phosphor.set_pad_axis" | t }}</span><kbd></kbd></button></div>
+            <button type="button" class="ph-btn ph-btn--sm ph-set__reset" data-bind-reset>{{ "tool.phosphor.bind_reset" | t }}</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -662,6 +734,15 @@ clearView: true
     detailMedium: {{ ("tool.phosphor.detail_medium" | t) | dump | safe }},
     detailHigh:   {{ ("tool.phosphor.detail_high"   | t) | dump | safe }},
     lookLoading:  {{ ("tool.phosphor.look_loading"  | t) | dump | safe }},
+
+    settings: {
+      auto:     {{ ("tool.phosphor.set_auto"    | t) | dump | safe }},
+      bindWait: {{ ("tool.phosphor.bind_wait"   | t) | dump | safe }},
+      bindNone: {{ ("tool.phosphor.bind_none"   | t) | dump | safe }},
+      bindHint: {{ ("tool.phosphor.bind_hint"   | t) | dump | safe }},
+      button:   {{ ("tool.phosphor.bind_button" | t) | dump | safe }},
+      axis:     {{ ("tool.phosphor.bind_axis"   | t) | dump | safe }}
+    },
 
     courseNames: {
       "tool.phosphor.c01_name": {{ ("tool.phosphor.c01_name" | t) | dump | safe }},

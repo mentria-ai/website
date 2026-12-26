@@ -56,7 +56,7 @@
     const stats = make('dl', 'dy-stats');
     stats.append(...[['played', o.stats.played], ['solved_n', o.stats.solved], ['streak_now', o.stats.current], ['streak_best', o.stats.best]].map(([key, value]) => {
       const row = make('div');
-      row.append(make('dt', '', W.say(key)), make('dd', '', String(value)));
+      row.append(make('dt', '', W.say(key, { game: o.game })), make('dd', '', String(value)));
       return row;
     }));
     const acts = make('div', 'dy-card__acts');
@@ -69,13 +69,14 @@
       left.dataset.left = '';
       note.append(`${W.say('next_in')} `, left);
     }
-    next.append(note);
-    if (o.next) {
-      const go = o.next.href ? make('a', 'dy-link', o.next.text) : button('dy-link', o.next.act, o.next.text);
-      if (o.next.href) go.href = o.next.href;
-      go.insertAdjacentHTML('beforeend', chevron);
-      next.append(go);
-    }
+    const ways = make('div', 'dy-card__go');
+    ways.append(...o.next.map((way) => {
+      const go = way.href ? make('a', 'dy-link', way.text) : button('dy-link', way.act, way.text);
+      if (way.href) go.href = way.href;
+      if (way.act !== 'share-day') go.insertAdjacentHTML('beforeend', chevron);
+      return go;
+    }));
+    next.append(note, ways);
     host.replaceChildren(head, make('p', 'dy-card__line', o.line), box, make('p', 'dy-card__key', o.key), stats, acts, next);
     host.dataset.solved = o.solved ? '1' : '0';
     return grid;

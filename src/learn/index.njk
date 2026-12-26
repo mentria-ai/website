@@ -25,6 +25,7 @@ localeReload: true
     <input type="search" id="learn-q" class="learn-input learn-search__input" placeholder="{{ 'learn.search_placeholder' | t }}" autocomplete="off" spellcheck="false" enterkeyhint="search">
 </div>
 <p class="learn-empty learn-search__none" id="learn-none" role="status" hidden></p>
+<p class="learn-search__none" id="learn-browse" hidden><button type="button" class="learn-btn">{{ "stream.browse" | t }}</button></p>
 
 {% set packsTiles = true %}
 {% include "packs-catalog.njk" %}
@@ -71,6 +72,7 @@ localeReload: true
     from_contact: {{ ("learn.from_contact" | t) | dump | safe }},
     finished: {{ ("learn.finish_kicker" | t) | dump | safe }},
     no_match: {{ ("learn.no_match" | t) | dump | safe }},
+    closest: {{ ("tool.search.closest_match" | t) | dump | safe }},
     see_all: {{ ("learn.see_all" | t) | dump | safe }},
     show_less: {{ ("learn.show_less" | t) | dump | safe }}
   };
@@ -123,7 +125,7 @@ localeReload: true
 {% for g in groups %}
 {% set shelfPacks = packs | where("collection", g.key) %}
 {% set rowMode = shelfPacks.length > 12 %}
-<section class="learn-shelf learn-shelf--native{% if rowMode %} is-row{% endif %}" aria-labelledby="learn-shelf-{{ g.key }}">
+<section class="learn-shelf learn-shelf--native{% if rowMode %} is-row{% endif %}" data-words="{{ packWords.collections[g.key][lang] }}, {{ packWords.collections[g.key].en }}" aria-labelledby="learn-shelf-{{ g.key }}">
     <div class="learn-section-head">
         <h2 id="learn-shelf-{{ g.key }}">{{ g.title }}</h2>
         <button type="button" class="learn-btn learn-shelf__all" aria-expanded="false"{% if not rowMode %} hidden{% endif %}>{% if rowMode %}{{ ("learn.see_all" | t) | replace("{n}", shelfPacks.length) }}{% endif %}</button>

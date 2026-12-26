@@ -197,13 +197,26 @@
       const end = today();
       const days = new Set(list.filter((r) => r.s).map((r) => r.n).sort((a, b) => a - b));
       const monday = end - weekday(dateOf(end));
-      return { ...runs(days, list.filter((r) => r.n === end).length === GAMES.length), days, week: Array.from({ length: 7 }, (_, i) => monday + i) };
+      const lost = !days.has(end) && list.filter((r) => r.n === end).length === GAMES.length;
+      const made = { ...runs(days, lost), days, week: Array.from({ length: 7 }, (_, i) => monday + i) };
+      return { ...made, note: days.has(end) ? 'safe' : lost ? 'lost' : made.current ? 'keep' : 'start', hold: lost ? null : onHold(days, end) };
+    }
+
+    function onHold(days, end) {
+      const game = days.has(end - 1) ? null : GAMES.find((g) => waiting(g));
+      if (!game) return null;
+      let back = 0;
+      while (days.has(end - 2 - back)) back++;
+      const to = back + 1 + (days.has(end) ? 1 : 0);
+      return to > 1 ? { game, n: end - 1, days: back, to } : null;
     }
 
     return { now, today, date, left, over, result, finish, settle, restamp, play, take, moved, keep, waiting, stateOf, stats, streak };
   }
 
-  const shareText = ({ name, n, line, rows }) => [`${name} #${n}`, line, ...rows.map((row) => [...row].map((c) => SQUARES[c]).join('')), '', LINK].join('\n');
+  const drawn = (rows) => rows.map((row) => [...row].map((c) => SQUARES[c]).join(''));
+  const shareText = ({ name, n, line, rows }) => [`${name} #${n}`, line, ...drawn(rows), '', LINK].join('\n');
+  const shareDay = ({ name, n, parts }) => [`${name} #${n}`, ...parts.map((x) => ['', `${x.name}: ${x.line}`, ...drawn(x.rows)].join('\n')), '', LINK].join('\n');
 
   function clock(ms) {
     const s = Math.max(0, Math.ceil(ms / 1000));
@@ -229,5 +242,5 @@
     return [more.level, timeText(r.t), tally('mistakes_n')].join(w.say('sep'));
   }
 
-  window.MentriaDaily = { DAY, FIRST, GAMES, numberOf, dateOf, isDate, weekday, random, create, shareText, clock, wording, timeText, lineOf };
+  window.MentriaDaily = { DAY, FIRST, GAMES, numberOf, dateOf, isDate, weekday, random, create, shareText, shareDay, clock, wording, timeText, lineOf };
 })();

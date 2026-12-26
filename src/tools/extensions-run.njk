@@ -26,7 +26,7 @@ eleventyComputed:
 
 <script type="application/json" id="xr-hashes">{{ extensionHashes | dump | safe }}</script>
 <script type="application/json" id="xr-history">{{ extensionHashHistory | dump | safe }}</script>
-<script type="application/json" id="xr-gallery">{ {%- for e in extensions %}{{ e.id | dump | safe }}: {{ e.name | dump | safe }}{% if not loop.last %}, {% endif %}{%- endfor %} }</script>
+<script type="application/json" id="xr-gallery">{ {%- for e in extensions %}{{ e.id | dump | safe }}: {{ e | extName | dump | safe }}{% if not loop.last %}, {% endif %}{%- endfor %} }</script>
 <script>
   window.XR_COPY = {
     gone: {{ ("tool.extensions.run_gone" | t) | dump | safe }},
@@ -174,8 +174,8 @@ async function boot(first) {
   const app = entry && X.isApp(entry);
   const source = entry && entry.enabled && !app ? X.getSource(id) : null;
   if (!entry || !entry.enabled || (!app && !source)) {
-    if (entry && !entry.enabled) showDisabled(entry.manifest.name);
-    else showGone(entry ? entry.manifest.name : '', false);
+    if (entry && !entry.enabled) showDisabled(listed || entry.manifest.name);
+    else showGone(entry ? listed || entry.manifest.name : '', false);
     frame.remove();
     booting = false;
     return;
@@ -188,13 +188,14 @@ async function boot(first) {
   }
   const m = entry.manifest;
   const filename = document.querySelector('.terminal-frame__filename');
-  if (filename) filename.textContent = m.icon && !/^data:/.test(m.icon) ? m.icon + ' ' + m.name : m.name;
-  currentName = m.name;
-  title = m.name + ' · Mentria';
+  const shown = listed || m.name;
+  if (filename) filename.textContent = m.icon && !/^data:/.test(m.icon) ? m.icon + ' ' + shown : shown;
+  currentName = shown;
+  title = shown + ' · Mentria';
   document.title = title;
   const xrH1 = document.getElementById('xr-h1');
-  if (xrH1) xrH1.textContent = m.name;
-  frame.title = m.name;
+  if (xrH1) xrH1.textContent = shown;
+  frame.title = shown;
   root.classList.toggle('xr--app', !!app);
   showAccess(!(await verified(app, entry)));
   mount = (args) => H.mountExtension(frame, {

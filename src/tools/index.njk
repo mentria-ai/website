@@ -19,6 +19,17 @@ localeReload: true
     <p>{{ "tools_page.lede" | t }}</p>
 </section>
 
+{%- macro extTile(e, lang) -%}
+{%- set game = e.schemaCategory == "GameApplication" -%}
+<a class="tool-tile" data-slug="ext-{{ e.id }}" data-shelf="{{ 'games' if game else 'tools' }}" href="{{ ('/extensions/' + e.id + '/') | localeUrl(lang) }}">
+    <span class="tool-tile__icon{% if not e.iconIsImage %} tool-tile__icon--emoji{% endif %}" aria-hidden="true">{% if e.iconIsImage %}<img src="{{ e.icon }}" alt="" width="40" height="40">{% else %}{{ e.icon }}{% endif %}</span>
+    <span class="tool-tile__text">
+        <span class="tool-tile__name">{% set nameKey = "tool.ext_gallery.name." + e.id %}{% if nameKey | hasKey %}{{ nameKey | t }}{% else %}{{ e.name }}{% endif %}</span>
+        <span class="tool-tile__cat">{{ ("category.Game" if game else "store.kind") | t }}</span>
+        <span class="tool-tile__sum">{{ ("tool.ext_gallery.desc." + e.id) | t }}</span>
+    </span>
+</a>
+{%- endmacro -%}
 {% set toolList = tools | default([]) %}
 {%- set groups = [
   ["Everyday", "home.launcher.everyday"], ["AI", "home.launcher.ai"],
@@ -38,6 +49,11 @@ localeReload: true
         <button class="tools-filter" type="button" data-shelf="ai">{{ "about.shelf_ai" | t }}</button>
     </div>
 </div>
+<nav class="tools-jump" id="tools-jump" aria-label="{{ 'tools_page.jump' | t }}">
+    <span class="tools-jump__k" aria-hidden="true">{{ "tools_page.jump" | t }}</span>
+    {% for g in groups %}<a href="#tools-g-{{ g[0] | lower }}">{{ g[1] | t }}</a>
+    {% endfor %}{% if extensions.length %}<a href="#tools-g-extensions">{{ "home.launcher.extensions" | t }}</a>{% endif %}
+</nav>
 {{ toolIconsSvg | safe }}
 <div class="tools-groups">
 <section class="tools-group tools-group--recent" id="tools-recent" aria-labelledby="tools-recent-h" hidden>
@@ -52,7 +68,7 @@ localeReload: true
     <div class="tools-grid">
         {% for tool in members %}
         {% set shelf = "games" if tool.category == "Game" else ("ai" if tool.category == "AI" else "tools") %}
-        <a class="tool-tile" data-slug="{{ tool.slug }}" data-shelf="{{ shelf }}" data-search="{{ tool.summary }} {{ tool.slug }}" data-kw="{{ toolWords[tool.slug] | searchWords(lang) }}"{% if tool.requires %} data-requires="{{ tool.requires }}"{% endif %} href="{% if tool.url %}{{ tool.url | localeUrl(lang) }}{% else %}{{ ('/tools/' + tool.slug + '/') | localeUrl(lang) }}{% endif %}">
+        <a class="tool-tile" data-slug="{{ tool.slug }}" data-shelf="{{ shelf }}"{% if tool.requires %} data-requires="{{ tool.requires }}"{% endif %} href="{% if tool.url %}{{ tool.url | localeUrl(lang) }}{% else %}{{ ('/tools/' + tool.slug + '/') | localeUrl(lang) }}{% endif %}">
             <span class="tool-tile__icon" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><use href="#tool-{{ tool.slug }}"></use></svg></span>
             <span class="tool-tile__text">
                 <span class="tool-tile__name">{{ ("tools." + tool.slug + ".title") | t }}{% if tool.added | isNew %}<span class="tool-tile__new">{{ "home.launcher.new_badge" | t }}</span>{% endif %}</span>
@@ -61,6 +77,7 @@ localeReload: true
             </span>
         </a>
         {% endfor %}
+        {% if g[0] == "Games" %}{% for e in extensions | where("schemaCategory", "GameApplication") %}{{ extTile(e, lang) }}{% endfor %}{% endif %}
     </div>
 </section>
 {% endif %}
@@ -70,14 +87,7 @@ localeReload: true
     <h2 class="tools-group__h" id="tools-g-extensions"><a class="tools-group__link" href="{{ locale.pathPrefix }}/extensions/">{{ "tool.ext_gallery.title" | t }}</a></h2>
     <div class="tools-grid">
         {% for e in extensions %}
-        <a class="tool-tile" data-slug="ext-{{ e.id }}" data-shelf="{{ 'games' if e.schemaCategory == 'GameApplication' else 'tools' }}" data-search="{{ e.manifest.description }} {{ e.id }}" data-kw="{{ toolWords["ext:" + e.id] | searchWords(lang) }}" href="{{ locale.pathPrefix }}/extensions/{{ e.id }}/">
-            <span class="tool-tile__icon{% if not e.iconIsImage %} tool-tile__icon--emoji{% endif %}" aria-hidden="true">{% if e.iconIsImage %}<img src="{{ e.icon }}" alt="" width="40" height="40">{% else %}{{ e.icon }}{% endif %}</span>
-            <span class="tool-tile__text">
-                <span class="tool-tile__name">{{ e.name }}</span>
-                <span class="tool-tile__cat">{{ "store.kind" | t }}</span>
-                <span class="tool-tile__sum">{{ ("tool.ext_gallery.desc." + e.id) | t }}</span>
-            </span>
-        </a>
+        {% if e.schemaCategory != "GameApplication" %}{{ extTile(e, lang) }}{% endif %}
         {% endfor %}
     </div>
 </section>
@@ -86,6 +96,7 @@ localeReload: true
 <section class="tools-near" id="tools-near" aria-labelledby="tools-near-h" hidden>
     <h2 class="tools-group__h" id="tools-near-h">{{ "tools_page.closest" | t }}</h2>
     <div class="tools-grid" id="tools-near-grid"></div>
+    <p class="tools-near__all" id="tools-near-pages" hidden></p>
     <p class="tools-near__all"><a id="tools-near-search" href="{{ '/tools/search/' | localeUrl(lang) }}"></a></p>
 </section>
 </div>
@@ -125,6 +136,8 @@ localeReload: true
   .tools-filter { background: transparent; border: 1px solid var(--term-border); color: var(--term-muted); font-family: var(--font-mono); font-size: 0.8rem; padding: 5px 14px; border-radius: 999px; cursor: pointer; transition: color 120ms, border-color 120ms, background 120ms; }
   .tools-filter:hover { color: var(--term-fg); border-color: var(--term-border-strong); }
   .tools-filter.is-active { color: var(--syn-cyan); border-color: var(--syn-cyan); background: var(--cyan-8); }
+  .tools-jump { display: none; }
+  .tools-jump[hidden] { display: none; }
   .tools-groups { display: flex; flex-direction: column; }
   .tools-group { margin-top: 2rem; }
   .tools-group[hidden] { display: none; }
@@ -150,6 +163,10 @@ localeReload: true
   .tools-near__all { margin-top: 1.25rem; }
   .tool-tile__phone { font-size: 0.75rem; color: var(--syn-cyan); }
   @media (max-width: 560px) {
+    .tools-jump:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.35rem; margin-top: 0.75rem; font-size: 0.85rem; }
+    .tools-jump__k { font-family: var(--font-mono); font-size: 0.75rem; color: var(--term-muted); }
+    .tools-jump a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.4rem; color: var(--syn-cyan); }
+    .tools-group__h { scroll-margin-top: 5.5rem; }
     .tools-grid { grid-template-columns: 1fr; gap: 8px; }
     .tool-tile { padding: 10px; }
   }
@@ -165,6 +182,7 @@ localeReload: true
   var groups = Array.prototype.slice.call(document.querySelectorAll('.tools-group:not(.tools-group--recent)'));
   var recent = document.getElementById('tools-recent');
   var recentGrid = document.getElementById('tools-recent-grid');
+  var jump = document.getElementById('tools-jump');
   var none = document.getElementById('tools-none');
   var near = document.getElementById('tools-near');
   var nearGrid = document.getElementById('tools-near-grid');
@@ -174,15 +192,13 @@ localeReload: true
   var SEARCH_SITE = {{ ("palette.search_site" | t) | dump | safe }};
   var valid = { all: 1, tools: 1, games: 1, ai: 1 };
   var shelf = 'all';
-  var labels = {};
-  Array.prototype.forEach.call(filters.querySelectorAll('[data-shelf]'), function (b) { labels[b.getAttribute('data-shelf')] = b.textContent; });
-  var items = tiles.map(function (t) {
-    var g = t.closest('.tools-group');
-    var h = g && g.querySelector('.tools-group__h');
-    var nameEl = t.querySelector('.tool-tile__name');
-    var name = '';
-    if (nameEl) Array.prototype.forEach.call(nameEl.childNodes, function (n) { if (!(n.classList && n.classList.contains('tool-tile__new'))) name += n.textContent; });
-    return [name, [t.textContent, h ? h.textContent : '', labels[t.getAttribute('data-shelf')] || '', t.getAttribute('data-search') || ''].join(' '), t.getAttribute('data-kw') || ''];
+  var DATA = window.MENTRIA_PALETTE_DATA || {};
+  var bySlug = {};
+  (DATA.tools || []).forEach(function (e) { bySlug[e.slug] = e; });
+  (DATA.gallery || []).forEach(function (e) { bySlug['ext-' + e.slug] = e; });
+  var entries = tiles.map(function (t) {
+    var slug = t.getAttribute('data-slug');
+    return bySlug[slug] || { type: 'tool', slug: slug, title: slug };
   });
   var needs = tiles.map(function (t) { return t.getAttribute('data-requires'); });
   function lacks(need) { return !!need && root.classList.contains('mentria-no-' + need); }
@@ -212,12 +228,12 @@ localeReload: true
   }
   buildRecent();
 
-  function offerNear(raw, scores) {
+  function offerNear(raw, found) {
     nearGrid.textContent = '';
     if (!raw) return;
-    var picks = tiles.map(function (t, i) { return i; }).filter(function (i) { return scores[i] > 0; }).sort(function (a, b) { return scores[b] - scores[a] || a - b; });
-    window.MentriaUI.searchClosest(raw, items, 4).forEach(function (i) { if (picks.indexOf(i) === -1) picks.push(i); });
-    picks.slice(0, 4).forEach(function (i) {
+    var pages = window.MentriaUI.pageLinks(document.getElementById('tools-near-pages'), raw);
+    found.hits.concat(pages ? [] : found.near).slice(0, 3).forEach(function (e) {
+      var i = entries.indexOf(e);
       var c = tiles[i].cloneNode(true);
       c.hidden = false;
       c.style.order = '';
@@ -230,31 +246,32 @@ localeReload: true
   }
 
   function apply() {
-    var UI = window.MentriaUI;
+    var Rank = window.MentriaSearchRank;
     var raw = q.value.trim();
-    var scores = raw && UI && UI.searchRank ? UI.searchRank(raw, items) : null;
-    var v = !!scores;
+    var v = !!raw && !!Rank;
+    var found = v ? Rank.find(raw, entries, DATA.locale || root.lang) : { hits: [], near: [] };
     var hits = 0;
-    tiles.forEach(function (t, i) {
-      var score = scores ? scores[i] : 1;
-      var ok = (v || !lacks(needs[i])) && (shelf === 'all' || t.getAttribute('data-shelf') === shelf) && score > 0;
-      phoneOnly(t, needs[i], ok && lacks(needs[i]));
-      t.hidden = !ok;
-      t.style.order = v && ok ? String(4 - score) : '';
-      if (ok) hits++;
+    var places = tiles.map(function (t, i) {
+      var place = v ? found.hits.indexOf(entries[i]) : (lacks(needs[i]) ? -1 : 0);
+      if (shelf !== 'all' && t.getAttribute('data-shelf') !== shelf) place = -1;
+      phoneOnly(t, needs[i], place !== -1 && lacks(needs[i]));
+      t.hidden = place === -1;
+      t.style.order = v && place !== -1 ? String(place) : '';
+      if (place !== -1) hits++;
+      return place;
     });
     groups.forEach(function (g) {
-      var bestScore = 0;
-      tiles.forEach(function (t, i) { if (!t.hidden && g.contains(t)) bestScore = Math.max(bestScore, scores ? scores[i] : 1); });
-      g.hidden = !bestScore;
-      g.style.order = v && bestScore ? String(4 - bestScore) : '';
+      var own = places.filter(function (place, i) { return place !== -1 && g.contains(tiles[i]); });
+      g.hidden = !own.length;
+      g.style.order = v && own.length ? String(Math.min.apply(null, own)) : '';
     });
     Array.prototype.forEach.call(recentGrid.children, function (t) { t.hidden = !usable(t); });
-    recent.hidden = !!v || shelf !== 'all' || !recentGrid.querySelector('.tool-tile:not([hidden])');
+    if (jump) jump.hidden = v || shelf !== 'all';
+    recent.hidden = v || shelf !== 'all' || !recentGrid.querySelector('.tool-tile:not([hidden])');
     none.hidden = !v || hits > 0;
-    none.textContent = none.hidden ? '' : NO_MATCH.split('{q}').join(q.value.trim());
+    none.textContent = none.hidden ? '' : NO_MATCH.split('{q}').join(raw);
     near.hidden = none.hidden;
-    offerNear(near.hidden ? '' : raw, scores);
+    offerNear(near.hidden ? '' : raw, found);
     Array.prototype.forEach.call(filters.querySelectorAll('[data-shelf]'), function (b) {
       var on = b.getAttribute('data-shelf') === shelf;
       b.classList.toggle('is-active', on);
@@ -279,6 +296,15 @@ localeReload: true
   filters.addEventListener('click', function (e) {
     var b = e.target.closest('[data-shelf]');
     if (b) setShelf(b.getAttribute('data-shelf'));
+  });
+  if (jump) jump.addEventListener('click', function (e) {
+    var a = e.target.closest('a');
+    var head = a && document.getElementById(a.getAttribute('href').slice(1));
+    if (!head) return;
+    e.preventDefault();
+    head.setAttribute('tabindex', '-1');
+    head.focus({ preventScroll: true });
+    head.scrollIntoView({ block: 'start' });
   });
   var timer = 0;
   q.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(update, 100); });

@@ -3,18 +3,13 @@
   ["Games", "home.launcher.games"], ["Create", "home.launcher.create"],
   ["Dev", "home.launcher.dev"]
 ] -%}
-{%- macro tile(tool, lang, i, groupKey) -%}
+{%- macro tile(tool, lang, i) -%}
   {%- set titleKey = "tools." + tool.slug + ".title" -%}
   {%- set shortKey = "tools." + tool.slug + ".short" -%}
   {%- set hasShort = shortKey | hasKey -%}
-  {%- set groupLabel = (groupKey | traw) if groupKey else "" -%}
-  {%- set catLabel = ("category." + tool.category) | traw -%}
-  {%- set ledeKey = "tools." + tool.slug + ".lede" -%}
-  <a class="launch-tile" data-slug="{{ tool.slug }}" data-group="{{ tool.group }}" data-cat="{{ tool.category }}"
+  <a class="launch-tile" data-slug="{{ tool.slug }}" data-group="{{ tool.group }}"
      {%- if tool.requires %} data-requires="{{ tool.requires }}"{% endif %}
      {%- if hasShort %} data-name="{{ titleKey | t }}" data-i18na="data-name={{ titleKey }}"{% endif %}
-     data-search="{{ tool.summary }} {{ tool.category }} {{ tool.group }} {{ tool.slug }}{% if groupLabel and groupLabel != tool.group %} {{ groupLabel }}{% endif %}{% if catLabel != tool.category and catLabel != groupLabel %} {{ catLabel }}{% endif %}{% if lang != 'en' and (ledeKey | hasKey) %} {{ ledeKey | traw }}{% endif %}"
-     data-words="{{ ledeKey }}" data-kw="{{ toolWords[tool.slug] | searchWords(lang) }}"
      style="view-transition-name: tool-{{ tool.slug }}; --i: {{ i or 0 }}"
      href="{% if tool.url %}{{ tool.url | localeUrl(lang) }}{% else %}{{ ('/tools/' + tool.slug + '/') | localeUrl(lang) }}{% endif %}">
     <span class="launch-tile__icon" aria-hidden="true">
@@ -22,6 +17,13 @@
     </span>
     <span class="launch-tile__label">{% if hasShort %}{{ shortKey | t }}{% else %}{{ titleKey | t }}{% endif %}</span>
     {%- if tool.added | isNew %}<span class="launch-tile__new">{{ "home.launcher.new_badge" | t }}</span>{% endif %}
+  </a>
+{%- endmacro -%}
+{%- macro extTile(e, lang) -%}
+  <a class="launch-tile" data-slug="ext-{{ e.id }}" data-store="{{ e.id }}" data-group="Extensions"
+     href="{{ ('/extensions/' + e.id + '/') | localeUrl(lang) }}">
+    <span class="launch-tile__icon launch-tile__icon--ext" aria-hidden="true">{% if e.iconIsImage %}<img src="{{ e.icon }}" alt="">{% else %}{{ e.icon }}{% endif %}</span>
+    <span class="launch-tile__label">{% set nameKey = "tool.ext_gallery.name." + e.id %}{% if nameKey | hasKey %}{{ nameKey | t }}{% else %}{{ e.name }}{% endif %}</span>
   </a>
 {%- endmacro -%}
 {{ toolIconsSvg | safe }}
@@ -39,28 +41,20 @@
   <div class="launcher__pages" data-label-access="{{ 'store.full_access_badge' | t }}">
     {%- for g in groups %}
     {%- set catTools = (tools | groupby("group"))[g[0]] %}
+    {%- set catExts = (extensions | where("schemaCategory", "GameApplication")) if g[0] == "Games" else [] %}
     <section class="launcher__cat launcher__cat--{{ g[0] | lower }}" data-group="{{ g[0] }}">
-      <div class="launcher__head"><h2 class="launcher__label">{{ g[1] | t }}</h2><span class="launcher__count">{{ catTools | length }}</span></div>
+      <div class="launcher__head"><h2 class="launcher__label">{{ g[1] | t }}</h2><span class="launcher__count">{{ (catTools | length) + (catExts | length) }}</span></div>
       <div class="launcher__grid">
-        {%- for tool in catTools %}{{ tile(tool, lang, loop.index0, g[1]) }}{%- endfor %}
+        {%- for tool in catTools %}{{ tile(tool, lang, loop.index0) }}{%- endfor %}
+        {%- for e in catExts %}{{ extTile(e, lang) }}{%- endfor %}
       </div>
     </section>
     {%- endfor %}
-    {%- set kindLabel = "store.kind" | traw %}
-    {%- set gamesLabel = "home.launcher.games" | traw %}
-    {%- set gameLabel = "category.Game" | traw %}
     <section class="launcher__cat launcher__cat--more" data-group="More"{% if not extensions.length %} hidden{% endif %}>
-      <div class="launcher__head"><h2 class="launcher__label">{{ "home.launcher.more" | t }}</h2><span class="launcher__count">{{ extensions | length }}</span></div>
+      <div class="launcher__head"><h2 class="launcher__label">{{ "home.launcher.more" | t }}</h2><span class="launcher__count">{{ (extensions | length) - (extensions | where("schemaCategory", "GameApplication") | length) }}</span></div>
       <div class="launcher__grid" id="launcher-more-row">
         {%- for e in extensions %}
-        {%- set isGame = e.schemaCategory == "GameApplication" %}
-        <a class="launch-tile" data-slug="ext-{{ e.id }}" data-store="{{ e.id }}" data-group="Extensions"
-           data-search="{{ e.name }} {{ e.id }} {{ e.manifest.description }} {{ ('tool.ext_gallery.desc.' + e.id) | traw }} Extension{% if kindLabel != 'Extension' %} {{ kindLabel }}{% endif %}{% if isGame %} Game Games{% if gamesLabel != 'Games' %} {{ gamesLabel }}{% endif %}{% if gameLabel != 'Game' and gameLabel != gamesLabel %} {{ gameLabel }}{% endif %}{% endif %}"
-           data-kw="{{ toolWords["ext:" + e.id] | searchWords(lang) }}" data-words="tool.ext_gallery.desc.{{ e.id }};store.kind{% if isGame %};home.launcher.games;category.Game{% endif %}"
-           href="{{ ('/extensions/' + e.id + '/') | localeUrl(lang) }}">
-          <span class="launch-tile__icon launch-tile__icon--ext" aria-hidden="true">{% if e.iconIsImage %}<img src="{{ e.icon }}" alt="">{% else %}{{ e.icon }}{% endif %}</span>
-          <span class="launch-tile__label">{{ e.name }}</span>
-        </a>
+        {%- if e.schemaCategory != "GameApplication" %}{{ extTile(e, lang) }}{% endif %}
         {%- endfor %}
       </div>
       {%- if extensions.length %}
@@ -72,6 +66,7 @@
   <div class="launcher__near" id="launcher-near" hidden data-label-phone="{{ 'tools_page.on_phone' | t }}" data-label-search="{{ 'palette.search_site' | t }}">
     <div class="launcher__head"><h2 class="launcher__label">{{ "tools_page.closest" | t }}</h2></div>
     <div class="launcher__grid" id="launcher-near-row"></div>
+    <p class="launcher__all" id="launcher-near-pages" hidden></p>
     <p class="launcher__all"><a id="launcher-near-search" href="{{ '/tools/search/' | localeUrl(lang) }}"></a></p>
   </div>
   <div class="launcher__manage" id="launcher-manage" hidden
@@ -196,36 +191,6 @@
       if (find) find.focus();
     }
   }
-  function addWords(tile, words) {
-    var s = tile.getAttribute('data-search') || '';
-    for (var i = 0; i < words.length; i++) {
-      var w = words[i] == null ? '' : String(words[i]).trim();
-      if (w && s.indexOf(w) === -1) s += ' ' + w;
-    }
-    tile.setAttribute('data-search', s);
-  }
-  function tr(key) {
-    var I = window.MentriaI18n;
-    return I && typeof I.t === 'function' ? I.t(key) : '';
-  }
-  document.addEventListener('mentria:localechange', function () {
-    var cats = document.querySelectorAll('.launcher .launcher__cat');
-    for (var i = 0; i < cats.length; i++) {
-      var head = cats[i].querySelector('.launcher__label');
-      var group = head ? head.textContent : '';
-      var tiles = cats[i].querySelectorAll('.launch-tile[data-search]');
-      for (var j = 0; j < tiles.length; j++) {
-        var cat = tiles[j].getAttribute('data-cat');
-        var words = [group, cat ? tr('category.' + cat) : ''];
-        var keys = (tiles[j].getAttribute('data-words') || '').split(';');
-        for (var k = 0; k < keys.length; k++) if (keys[k]) words.push(tr(keys[k]));
-        addWords(tiles[j], words);
-        var store = tiles[j].getAttribute('data-store');
-        var more = tr('tool_words.' + (store ? 'ext:' + store : tiles[j].getAttribute('data-slug')));
-        if (more) tiles[j].setAttribute('data-kw', (tiles[j].getAttribute('data-kw') || '') + ', ' + more);
-      }
-    }
-  });
   window.addEventListener('mentria:gamepad:direction', function (e) { handleDirection(e.detail.direction); });
   window.addEventListener('mentria:gamepad:button', function (e) { handleButton(e.detail.name, e.detail.pressed); });
   window.addEventListener('mentria:gamepad:connect', function () {

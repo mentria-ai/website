@@ -122,6 +122,8 @@
     return fill(T.limit_is, { x: l.unit === 'sheets' ? many('sheets', l.max) : fill(T['x_' + l.unit], { n: num(l.max) }) });
   };
 
+  const counted = (l, n) => (!JA ? num(n) : l.unit === 'sheets' ? many('sheets', n) : fill(T['x_' + l.unit] || T.x_chars, { n: num(n) }).split('（')[0]);
+
   function room(made) {
     const l = prefs.limit;
     if (!l) return null;
@@ -136,7 +138,8 @@
       return { left: fill(lines > total ? T.over : T.left, { n: sheetWords(Math.abs(total - lines)) }), of: fill(T.of, { n: many('sheets', l.max) }), part: lines / total, over: lines > total };
     }
     const over = made.value > l.max;
-    return { left: fill(over ? T.over : T.left, { n: num(Math.abs(l.max - made.value)) }), of: fill(T.of, { n: num(l.max) }), part: made.value / l.max, over };
+    const gap = counted(l, Math.abs(l.max - made.value));
+    return { left: fill(over ? T.over : T.left, { n: gap }), of: fill(T.of, { n: num(l.max) }), part: made.value / l.max, over };
   }
 
   function under(l) {
@@ -159,7 +162,7 @@
     if (l.unit === 'sjis' && made.counts.lost.length) return lostLine(made.counts.lost);
     if (!l.min) return '';
     const have = l.unit === 'sheets' ? made.paper.sheets : made.value;
-    return have < l.min ? fill(T.need, { min: num(l.min), n: num(l.min - have) }) : '';
+    return have < l.min ? fill(T.need, { min: counted(l, l.min), n: counted(l, l.min - have) }) : '';
   }
 
   let earlier = '';

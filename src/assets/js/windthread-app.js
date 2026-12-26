@@ -291,8 +291,8 @@
       text.next = at < LESSONS.length - 1 ? T.next_lesson : T.next_rival;
       text.other = T.again;
     } else if (over.won) {
-      text.name = over.how ? T[`how_${over.how}`] : T.won_down;
-      text.why = over.how ? T[`win_${over.how}`] : T[`fell_${over.kind}`];
+      text.name = T.won;
+      text.why = over.how ? `${T[`how_${over.how}`]}${lang.startsWith('ja') ? '。' : '. '}${T[`win_${over.how}`]}` : T[`fell_${over.kind}`];
       text.next = T.next_rival;
     } else {
       text.name = over.why === 'idle' ? T.left_idle : over.draw ? T.left : over.kind === 'cut' ? T.lost_cut : T.lost_down;

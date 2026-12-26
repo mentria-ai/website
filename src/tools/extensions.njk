@@ -29,7 +29,7 @@ localeReload: true
   <div class="exg" id="exg-grid">
     {%- for e in extensions %}
     <article class="exg__card" data-id="{{ e.id }}">
-      <div class="exg__head"><span class="exg__icon" aria-hidden="true">{% if e.iconIsImage %}<img src="{{ e.icon }}" alt="" width="32" height="32">{% else %}{{ e.icon }}{% endif %}</span><h3 class="exg__name"><a href="{{ locale.pathPrefix }}/extensions/{{ e.id }}/">{{ e.name }}</a></h3></div>
+      <div class="exg__head"><span class="exg__icon" aria-hidden="true">{% if e.iconIsImage %}<img src="{{ e.icon }}" alt="" width="32" height="32">{% else %}{{ e.icon }}{% endif %}</span><h3 class="exg__name"><a href="{{ locale.pathPrefix }}/extensions/{{ e.id }}/">{% set nameKey = "tool.ext_gallery.name." + e.id %}{% if nameKey | hasKey %}{{ nameKey | t }}{% else %}{{ e.name }}{% endif %}</a></h3></div>
       <p class="exg__desc">{{ ("tool.ext_gallery.desc." + e.id) | t }}</p>
       <div class="exg__badges"><span class="exg__chip">v{{ e.version }}</span>{% if e.manifest.author %}<span class="exg__chip">{{ e.manifest.author }}</span>{% endif %}{% for p in e.permissions %}<span class="exg__chip exg__chip--perm">{{ ("store.perm_" + p) | t }}</span>{% endfor %}<span class="exg__chip">{{ e.bytes | fileSize }}</span></div>
       <p class="exg__status" role="status" hidden></p>
@@ -137,7 +137,7 @@ const ERROR_CODES = new Map([
 ]);
 const CATALOG = [
   {%- for e in extensions %}
-  { id: {{ e.id | dump | safe }}, page: true, desc: {{ (("tool.ext_gallery.desc." + e.id) | t) | dump | safe }}, size: {{ (e.bytes | fileSize) | dump | safe }}, version: {{ e.version | dump | safe }}{% if e.kind == 'app' %}, app: {{ e.app | dump | safe }}, manifest: {{ e.manifest | dump | safe }}{% endif %} }{% if not loop.last %},{% endif %}
+  { id: {{ e.id | dump | safe }}, page: true, shown: {{ e | extName | dump | safe }}, desc: {{ (("tool.ext_gallery.desc." + e.id) | t) | dump | safe }}, size: {{ (e.bytes | fileSize) | dump | safe }}, version: {{ e.version | dump | safe }}{% if e.kind == 'app' %}, app: {{ e.app | dump | safe }}, manifest: {{ e.manifest | dump | safe }}{% endif %} }{% if not loop.last %},{% endif %}
   {%- endfor %}
 ];
 const HASHES = {{ extensionHashes | dump | safe }};
@@ -197,9 +197,14 @@ function announceInstall(entry, before) {
   const m = entry && entry.manifest;
   if (!m || !window.MentriaUI || !window.MentriaUI.toast) return;
   const prev = before && before.manifest && before.manifest.version;
-  if (prev && prev !== m.version) { window.MentriaUI.toast(fmt(COPY.updatedTo, { name: m.name, version: m.version })); return; }
+  if (prev && prev !== m.version) { window.MentriaUI.toast(fmt(COPY.updatedTo, { name: nameOf(m), version: m.version })); return; }
   if (!(m.mounts && m.mounts.tool)) return;
-  window.MentriaUI.toast(fmt(COPY.installedWhere, { name: m.name }));
+  window.MentriaUI.toast(fmt(COPY.installedWhere, { name: nameOf(m) }));
+}
+
+function nameOf(m) {
+  const own = CATALOG.find((c) => c.id === m.id);
+  return (own && own.shown) || m.name;
 }
 
 async function installFlow(html) {
@@ -209,7 +214,7 @@ async function installFlow(html) {
     try { before = X.getEntry(X.inspect(html).manifest.id); } catch (_) {}
     const entry = await confirmInstall(html, INSTALL_OPTS);
     if (!entry) return;
-    showOk(entry.manifest.name + ' ' + COPY.installedOk);
+    showOk(nameOf(entry.manifest) + ' ' + COPY.installedOk);
     render();
     announceInstall(entry, before);
   } catch (e) { showError(errText(e)); }
@@ -240,7 +245,7 @@ function row(entry) {
   meta.className = 'xt__meta';
   const title = document.createElement('div');
   title.className = 'xt__name';
-  title.textContent = m.name;
+  title.textContent = nameOf(m);
   if (!X.isVerified(entry, knownFor(m.id))) {
     const access = document.createElement('span');
     access.className = 'xt__access';
@@ -259,8 +264,8 @@ function row(entry) {
   actions.className = 'xt__actions';
   const toggle = document.createElement('input');
   toggle.type = 'checkbox'; toggle.checked = entry.enabled;
-  toggle.setAttribute('aria-label', fmt(COPY.toggleLabel, { name: m.name }));
-  toggle.title = fmt(COPY.toggleLabel, { name: m.name });
+  toggle.setAttribute('aria-label', fmt(COPY.toggleLabel, { name: nameOf(m) }));
+  toggle.title = fmt(COPY.toggleLabel, { name: nameOf(m) });
   const open = btn(COPY.btnOpen, () => { location.href = PREFIX + '/tools/extensions/run/?id=' + encodeURIComponent(m.id); });
   open.disabled = !entry.enabled || !(m.mounts && m.mounts.tool);
   toggle.addEventListener('change', () => {
@@ -295,7 +300,7 @@ function row(entry) {
     }
   });
   const rem = btn(COPY.btnRemove, async () => {
-    const ok = await window.mentriaConfirm(fmt(COPY.confirmRemove, { name: m.name }), { danger: true, ok: COPY.removeLabel, check: COPY.eraseCheck });
+    const ok = await window.mentriaConfirm(fmt(COPY.confirmRemove, { name: nameOf(m) }), { danger: true, ok: COPY.removeLabel, check: COPY.eraseCheck });
     if (!ok) return;
     X.uninstall(m.id, { erase: !!ok.checked }); render();
   });
@@ -518,7 +523,7 @@ async function galLoad(entry, card) {
     entry.version = am.version;
     entry.name = am.name;
     setIcon(p.icon, am.icon, 32);
-    p.name.textContent = am.name;
+    p.name.textContent = nameOf(am);
     p.badges.innerHTML = '';
     p.badges.append(galChip('v' + am.version));
     if (am.author) p.badges.append(galChip(am.author));
@@ -551,7 +556,7 @@ async function galLoad(entry, card) {
   entry.version = m.version;
   entry.name = m.name;
   setIcon(p.icon, m.icon, 32);
-  p.name.textContent = m.name;
+  p.name.textContent = nameOf(m);
   p.badges.innerHTML = '';
   p.badges.append(galChip('v' + m.version));
   if (m.author) p.badges.append(galChip(m.author));

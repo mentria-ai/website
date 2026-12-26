@@ -44,7 +44,7 @@ eleventyComputed:
     "@type": "ItemList",
     "itemListElement": [
       {%- for e in extensions %}
-      { "@type": "ListItem", "position": {{ loop.index }}, "url": "{{ site.siteUrl }}{{ locale.pathPrefix }}/extensions/{{ e.id }}/", "name": {{ e.name | dump | safe }} }{% if not loop.last %},{% endif %}
+      { "@type": "ListItem", "position": {{ loop.index }}, "url": "{{ site.siteUrl }}{{ locale.pathPrefix }}/extensions/{{ e.id }}/", "name": {{ e | extName | dump | safe }} }{% if not loop.last %},{% endif %}
       {%- endfor %}
     ]
   }

@@ -1,0 +1,23 @@
+{
+  "play": {
+    "en": "play with a friend, play online, multiplayer, invite a friend, two devices, your games, friends",
+    "es": "jugar con un amigo, jugar online, multijugador, invitar a un amigo, dos dispositivos, partidas, amigos",
+    "pt-BR": "jogar com um amigo, jogar online, multijogador, convidar um amigo, dois aparelhos, partidas, amigos",
+    "fr": "jouer avec un ami, jouer en ligne, multijoueur, inviter un ami, deux appareils, parties, amis",
+    "ja": "友達と遊ぶ, 友達と対戦, オンライン対戦, マルチプレイ, 友達を招待, いっしょにあそぶ"
+  },
+  "sync": {
+    "en": "sync, synchronise, synchronize, pair devices, pair, second device, another device, new phone, move my data, transfer data, devices",
+    "es": "sincronizar, sincronización, emparejar, segundo dispositivo, otro dispositivo, móvil nuevo, celular nuevo, pasar mis datos",
+    "pt-BR": "sincronizar, sincronização, parear, segundo dispositivo, outro aparelho, celular novo, passar meus dados",
+    "fr": "synchroniser, synchronisation, synchro, appairer, deuxième appareil, autre appareil, nouveau téléphone, transférer mes données",
+    "ja": "同期, 端末, ペアリング, 2台目, 別の端末, 機種変更, データ移行, どうき"
+  },
+  "backup": {
+    "en": "backup, back up, restore, export my data, save my data, recovery",
+    "es": "copia de seguridad, respaldo, restaurar, exportar mis datos, guardar mis datos",
+    "pt-BR": "backup, cópia de segurança, restaurar, exportar meus dados, salvar meus dados",
+    "fr": "sauvegarde, sauvegarder, restaurer, exporter mes données, copie de sécurité",
+    "ja": "バックアップ, 復元, データの書き出し, データを保存, ふくげん"
+  }
+}

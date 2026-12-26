@@ -170,22 +170,22 @@
     if (cont) {
       var pct = Math.round((cont.seen / cont.total) * 100);
       html += '<p class="stream-hero__kicker">' + esc(t('welcome_back')) + '</p>' +
-        '<h1 class="stream-hero__title stream-hero__title--pack">' + esc(tx(cont.title)) + '</h1>' +
+        '<h1 class="stream-hero__title stream-hero__title--pack" id="sc-hero-t">' + esc(tx(cont.title)) + '</h1>' +
         '<p class="stream-hero__meta">' + esc(collectionLabel(cont.collection) + ' · ' + t('card_pos', { n: Math.min(cont.seen + 1, cont.total), total: cont.total })) + '</p>' +
         '<div class="stream-hero__bar" aria-hidden="true"><span style="width:' + pct + '%"></span></div>';
-      action = '<a class="pack-btn pack-btn--primary stream-hero__go" href="' + esc(cont.href) + '">' + esc(t('continue')) + '</a>';
+      action = '<a class="pack-btn pack-btn--primary stream-hero__go" id="sc-hero-a" aria-labelledby="sc-hero-a sc-hero-t" href="' + esc(cont.href) + '">' + esc(t('continue')) + '</a>';
     } else if (returning && !pick) {
       html += '<p class="stream-hero__kicker">' + esc(t('welcome_back')) + '</p>';
     } else if (returning) {
       html += '<p class="stream-hero__kicker">' + esc(t('welcome_back')) + '</p>' +
         '<p class="stream-chip stream-chip--today stream-hero__chip">' + esc(t('today')) + '</p>' +
-        '<h1 class="stream-hero__title stream-hero__title--pack">' + esc(tx(pick.title)) + '</h1>' +
+        '<h1 class="stream-hero__title stream-hero__title--pack" id="sc-hero-t">' + esc(tx(pick.title)) + '</h1>' +
         '<p class="stream-hero__meta">' + esc(metaFor(pick)) + '</p>';
-      action = '<a class="pack-btn pack-btn--primary stream-hero__go" href="' + esc(prefix + '/learn/' + pick.id + '/') + '">' + esc(t('start_today')) + '</a>';
+      action = '<a class="pack-btn pack-btn--primary stream-hero__go" id="sc-hero-a" aria-labelledby="sc-hero-a sc-hero-t" href="' + esc(prefix + '/learn/' + pick.id + '/') + '">' + esc(t('start_today')) + '</a>';
     } else {
       html += heroIntro +
-        '<p class="stream-hero__pick"><span class="stream-chip stream-chip--today">' + esc(t('today')) + '</span><span class="stream-hero__pick-title">' + esc(tx(pick.title)) + '</span><span class="stream-hero__pick-meta">' + esc(metaFor(pick)) + '</span></p>';
-      action = '<a class="pack-btn pack-btn--primary stream-hero__go" href="' + esc(prefix + '/learn/' + pick.id + '/') + '">' + esc(t('start_today')) + '</a>';
+        '<p class="stream-hero__pick"><span class="stream-chip stream-chip--today">' + esc(t('today')) + '</span><span class="stream-hero__pick-title" id="sc-hero-t">' + esc(tx(pick.title)) + '</span><span class="stream-hero__pick-meta">' + esc(metaFor(pick)) + '</span></p>';
+      action = '<a class="pack-btn pack-btn--primary stream-hero__go" id="sc-hero-a" aria-labelledby="sc-hero-a sc-hero-t" href="' + esc(prefix + '/learn/' + pick.id + '/') + '">' + esc(t('start_today')) + '</a>';
     }
     html += '<div class="stream-hero__actions">' + action + '<a class="pack-btn ' + (action ? 'pack-btn--ghost' : 'pack-btn--primary') + '" href="' + esc(prefix + '/learn/') + '">' + esc(t('browse')) + '</a></div>';
     if (returning) {

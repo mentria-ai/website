@@ -18,6 +18,7 @@
     steps: 'common.mini.steps',
     tapResume: 'common.mini.tap_resume',
     stillRunning: 'common.mini.still_running',
+    minimized: 'common.mini.minimized',
     timerTool: 'tools.countdown-timer.title',
     stepsTool: 'tools.step-counter.title'
   };
@@ -25,6 +26,8 @@
   var KINDS = ['timer', 'steps'];
   var TOOL_KEY = 'mini_tool';
   var POS_KEY = 'mini_pos';
+  var LEFT_KEY = 'mentria.mini_left';
+  var LEFT_FRESH = 15000;
   var MAX_AGE = 12 * 3600000;
   var RING_FRESH = 60000;
   var AWAKE_MS = 600000;
@@ -54,6 +57,7 @@
   var rangAt = 0;
   var titleBefore = null;
   var titleShown = null;
+  var keyed = true;
 
   function copy(name, fallback) {
     var I = window.MentriaI18n;
@@ -159,8 +163,9 @@
     }
     tidyDock();
   }
-  function leave() {
+  function leave(tool) {
     var here = location.pathname;
+    try { window.sessionStorage.setItem(LEFT_KEY, JSON.stringify({ tool: tool === true, keyed: keyed, at: Date.now() })); } catch (_) {}
     var ref = null;
     try { ref = window.MentriaNav ? window.MentriaNav.from() : (document.referrer ? new URL(document.referrer) : null); } catch (_) { ref = null; }
     if (ref && ref.origin === location.origin && ref.pathname !== here && history.length > 1) {
@@ -211,7 +216,31 @@
     if (detail.label) ps.label = String(detail.label);
     if (detail.paused) ps.paused = true;
     S.set('ui', TOOL_KEY, ps);
-    leave();
+    leave(true);
+  }
+  function arrive() {
+    var left = null;
+    try {
+      left = JSON.parse(window.sessionStorage.getItem(LEFT_KEY) || 'null');
+      window.sessionStorage.removeItem(LEFT_KEY);
+    } catch (_) {}
+    if (!left || Date.now() - left.at > LEFT_FRESH) return;
+    var all = readAll();
+    var kind = KINDS.filter(function (k) { return pills[k]; }).sort(function (a, b) { return (all[b].since || 0) - (all[a].since || 0); })[0];
+    var pill = left.tool ? parked : pills[kind];
+    if (!pill) return;
+    if (left.keyed) pill.querySelector('.m-mini__open').focus({ preventScroll: true });
+    var said = document.querySelector('.m-mini-said');
+    if (!said) {
+      said = document.createElement('div');
+      said.className = 'm-mini-said sr-only';
+      said.setAttribute('role', 'status');
+      document.body.appendChild(said);
+    }
+    said.textContent = '';
+    setTimeout(function () {
+      said.textContent = copy('minimized', '{name} is minimized').replace('{name}', pill.getAttribute('aria-label') || '');
+    }, 500);
   }
   function unpark() {
     if (S) S.remove('ui', TOOL_KEY);
@@ -670,8 +699,10 @@
     if (!dock) {
       dock = document.createElement('div');
       dock.className = 'm-mini-dock';
+      dock.classList.toggle('has-bar', !!document.querySelector('.app-bar'));
       draggable(dock);
-      document.body.appendChild(dock);
+      var main = document.getElementById('main-content');
+      document.body.insertBefore(dock, main && main.parentNode === document.body ? main : null);
       applyPos();
     }
     return dock;
@@ -788,6 +819,8 @@
     e.preventDefault();
     minimizeTool();
   });
+  document.addEventListener('keydown', function () { keyed = true; }, true);
+  document.addEventListener('pointerdown', function () { keyed = false; }, true);
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState !== 'visible' || (!dock && !hasSessions())) return;
     render();
@@ -799,7 +832,7 @@
     render();
     renderParked();
   });
-  window.addEventListener('pageshow', function (e) { if (e.persisted) boot(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { boot(); arrive(); } });
   window.addEventListener('pagehide', silence);
   try {
     if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) {
@@ -811,4 +844,5 @@
 
   window.MentriaMini = { start: start, stop: stop, leave: leave, active: session, minimizeTool: minimizeTool };
   boot();
+  arrive();
 })();

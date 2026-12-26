@@ -20,20 +20,22 @@
   var tools = (window.MENTRIA_STREAM_TOOLS || []).filter(function (x) { return !window.MentriaApps || window.MentriaApps.has(x.slug); });
   var MAX_PACKS = 6, PAGE = 24;
   var shown = {};
+  var uid = 0;
 
   function coverCard(item, kind, label) {
     var sec = el('section', 'feed-card stream-card stream-card--cover');
     sec.dataset.packId = item.id;
     if (item.cover) sec.style.setProperty('--feed-card-bg', 'url("' + item.cover + '")');
     var href = item.href || (prefix + '/learn/' + item.id + '/');
+    var n = ++uid;
     sec.innerHTML =
       (item.cover ? '<img class="feed-card__media" src="' + esc(item.cover) + '" alt="' + esc(tx(item.title)) + '" aria-hidden="true" loading="lazy" decoding="async">' : '<div class="feed-card__color-bg stream-card__blank"></div>') +
       '<div class="feed-card__gradient"></div>' +
       '<div class="stream-chip stream-chip--' + kind + '">' + esc(label) + '</div>' +
       '<div class="feed-card__info">' +
         '<p class="feed-card__caption">' + esc(item.meta || '') + '</p>' +
-        '<h2 class="feed-card__title">' + esc(tx(item.title)) + '</h2>' +
-        '<a class="pack-btn pack-btn--primary stream-card__cta" href="' + esc(href) + '">' + esc(item.cta || t('open')) + '</a>' +
+        '<h2 class="feed-card__title" id="sc-t' + n + '">' + esc(tx(item.title)) + '</h2>' +
+        '<a class="pack-btn pack-btn--primary stream-card__cta" id="sc-a' + n + '" aria-labelledby="sc-a' + n + ' sc-t' + n + '" href="' + esc(href) + '">' + esc(item.cta || t('open')) + '</a>' +
       '</div>';
     if (!item.cover && window.MentriaBackdrop) { var bl = sec.querySelector('.stream-card__blank'); window.MentriaBackdrop.apply(bl, 'cover/' + item.id); sec.style.setProperty('--feed-card-bg', bl.style.backgroundImage); }
     if (item.cover) blankOnError(sec.querySelector('.feed-card__media'), 'cover/' + item.id);
@@ -191,7 +193,7 @@
         return;
       }
       if (it.kind === 'daily') {
-        var d = it.item, href = localHref(tx(d.href));
+        var d = it.item, href = localHref(tx(d.href)), n = ++uid;
         var note = el('section', 'feed-card stream-card stream-card--note stream-card--daily');
         if (d.image) { note.classList.add('stream-card--cover'); note.classList.remove('stream-card--note'); note.style.setProperty('--feed-card-bg', 'url("' + d.image + '")'); }
         var chip = '<p class="stream-chip stream-chip--today">' + esc(tx(d.chip) || t('today')) + '</p>';
@@ -199,9 +201,9 @@
           (d.image ? '<img class="feed-card__media" src="' + esc(d.image) + '" alt="' + esc(tx(d.title)) + '" aria-hidden="true" loading="lazy" decoding="async"><div class="feed-card__gradient"></div>' + chip : '') +
           '<div class="' + (d.image ? 'feed-card__info' : 'stream-note') + '">' +
             (d.image ? '' : chip) +
-            '<h2 class="' + (d.image ? 'feed-card__title' : 'stream-note__title') + '">' + esc(tx(d.title)) + '</h2>' +
+            '<h2 class="' + (d.image ? 'feed-card__title' : 'stream-note__title') + '" id="sc-t' + n + '">' + esc(tx(d.title)) + '</h2>' +
             (d.text ? '<p class="' + (d.image ? 'feed-card__caption stream-card__text' : 'stream-note__text') + '">' + esc(tx(d.text)) + '</p>' : '') +
-            (href ? '<a class="pack-btn pack-btn--primary stream-card__cta" href="' + esc(href) + '">' + esc(tx(d.cta) || t('open')) + '</a>' : '') +
+            (href ? '<a class="pack-btn pack-btn--primary stream-card__cta" id="sc-a' + n + '" aria-labelledby="sc-a' + n + ' sc-t' + n + '" href="' + esc(href) + '">' + esc(tx(d.cta) || t('open')) + '</a>' : '') +
           '</div>';
         if (!d.image && window.MentriaBackdrop) { window.MentriaBackdrop.apply(note, 'daily/' + (d.kind || 'note') + '/' + tx(d.title), { dim: 0.8 }); note.style.setProperty('--feed-card-bg', note.style.backgroundImage); }
         if (d.image) { ambient(note, d.image); blankOnError(note.querySelector('.feed-card__media'), 'daily/' + (d.kind || 'note') + '/' + tx(d.title)); }

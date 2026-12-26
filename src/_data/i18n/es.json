@@ -303,7 +303,8 @@
       "paused": "En pausa",
       "steps": "{n} pasos",
       "tap_resume": "Toca para seguir contando",
-      "still_running": "El temporizador sigue en marcha y sonará al terminar."
+      "still_running": "El temporizador sigue en marcha y sonará al terminar.",
+      "minimized": "{name} se ha minimizado"
     },
     "window": {
       "label": "Controles de ventana",
@@ -8245,8 +8246,6 @@
     "no_results": "Sin resultados",
     "recents": "Recientes",
     "pages": "Páginas",
-    "open": "Abrir paleta de comandos (⌘K)",
-    "open_ctrl": "Abrir paleta de comandos (Ctrl+K)",
     "app_bar": "Navegación de la aplicación",
     "extensions": "Extensiones",
     "actions": "Acciones",

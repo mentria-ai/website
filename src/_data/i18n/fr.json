@@ -303,7 +303,8 @@
       "paused": "En pause",
       "steps": "{n} pas",
       "tap_resume": "Touchez pour continuer à compter",
-      "still_running": "Le minuteur continue et sonnera à la fin."
+      "still_running": "Le minuteur continue et sonnera à la fin.",
+      "minimized": "{name} est maintenant en pastille flottante"
     },
     "window": {
       "label": "Commandes de la fenêtre",
@@ -8245,8 +8246,6 @@
     "no_results": "Aucun résultat",
     "recents": "Récents",
     "pages": "Pages",
-    "open": "Ouvrir la palette de commandes (⌘K)",
-    "open_ctrl": "Ouvrir la palette de commandes (Ctrl+K)",
     "app_bar": "Navigation de l’application",
     "extensions": "Extensions",
     "actions": "Actions",

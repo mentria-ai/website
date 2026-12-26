@@ -303,7 +303,8 @@
       "paused": "Paused",
       "steps": "{n} steps",
       "tap_resume": "Tap to keep counting",
-      "still_running": "The timer keeps running and will ring when it ends."
+      "still_running": "The timer keeps running and will ring when it ends.",
+      "minimized": "{name} is minimized"
     },
     "window": {
       "label": "Window controls",
@@ -8245,8 +8246,6 @@
     "no_results": "No matches",
     "recents": "Recent",
     "pages": "Pages",
-    "open": "Open command palette (⌘K)",
-    "open_ctrl": "Open command palette (Ctrl+K)",
     "app_bar": "App navigation",
     "extensions": "Extensions",
     "actions": "Actions",

@@ -303,7 +303,8 @@
       "paused": "一時停止中",
       "steps": "{n} 歩",
       "tap_resume": "タップしてカウントを続ける",
-      "still_running": "タイマーは動き続け、終了すると鳴ります。"
+      "still_running": "タイマーは動き続け、終了すると鳴ります。",
+      "minimized": "{name}を最小化しました"
     },
     "window": {
       "label": "ウィンドウ操作",
@@ -8245,8 +8246,6 @@
     "no_results": "一致するものがありません",
     "recents": "最近使ったもの",
     "pages": "ページ",
-    "open": "コマンドパレットを開く（⌘K）",
-    "open_ctrl": "コマンドパレットを開く（Ctrl+K）",
     "app_bar": "アプリナビゲーション",
     "extensions": "拡張機能",
     "actions": "アクション",

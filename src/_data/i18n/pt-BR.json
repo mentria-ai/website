@@ -303,7 +303,8 @@
       "paused": "Pausado",
       "steps": "{n} passos",
       "tap_resume": "Toque para continuar contando",
-      "still_running": "O timer continua rodando e vai tocar quando terminar."
+      "still_running": "O timer continua rodando e vai tocar quando terminar.",
+      "minimized": "{name} agora é uma pílula flutuante"
     },
     "window": {
       "label": "Controles da janela",
@@ -8245,8 +8246,6 @@
     "no_results": "Nenhum resultado",
     "recents": "Recentes",
     "pages": "Páginas",
-    "open": "Abrir paleta de comandos (⌘K)",
-    "open_ctrl": "Abrir paleta de comandos (Ctrl+K)",
     "app_bar": "Navegação do aplicativo",
     "extensions": "Extensões",
     "actions": "Ações",

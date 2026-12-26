@@ -697,7 +697,8 @@ async function loadModelFor(engineFactory, opts) {
     }
   }
 
-  if (!candidate) candidate = await Tiers.effectiveTier();
+  const only = Tiers.TIERS[opts.only] ? opts.only : null;
+  if (!candidate) candidate = only || await Tiers.effectiveTier();
   if (!candidate) throw new NoWebGpuError();
 
   const validated = Tiers.getValidatedTier();
@@ -708,7 +709,7 @@ async function loadModelFor(engineFactory, opts) {
   if (proven && cached) {
     hide();
     requestPersistentStorage();
-    const res = await Tiers.loadWithFallback(makeEngine, candidate, { vision, onlyCached: auto, onFallback: (from, to) => { tellTier(to); } });
+    const res = await Tiers.loadWithFallback(makeEngine, candidate, { vision, onlyCached: auto, only: !!only, onFallback: (from, to) => { tellTier(to); } });
     if (res.tier !== candidate) Tiers.clearValidatedTier();
     return { engine: attachDeviceLost(res.engine, res.tier), tier: res.tier, maxSeq: res.maxSeq, decodeRoute: res.decodeRoute || null };
   }
@@ -746,7 +747,7 @@ async function loadModelFor(engineFactory, opts) {
     }
   };
   if (!cached && typeof window.mentriaConfirmHeavyDownload === 'function') {
-    const ok = await window.mentriaConfirmHeavyDownload();
+    const ok = await window.mentriaConfirmHeavyDownload(sizeText(await Tiers.missingLabel(candidate, { vision })));
     if (!ok) { Tiers.holdDownloads(); hide(); throw new Error('download-postponed'); }
   }
   release = showCheck(candidate, ctl, info);
@@ -786,6 +787,7 @@ async function loadModelFor(engineFactory, opts) {
       Tiers.loadWithFallback(makeEngine, candidate, {
         vision,
         onlyCached: auto,
+        only: !!only,
         aborted: () => stopped,
         validate: (engine, id) => {
           fetching = false;
@@ -836,13 +838,13 @@ async function loadModelFor(engineFactory, opts) {
         span('mm-gate__pitch', t(trouble + 'Hint', { name: tierName(at) }))
       ], () => t('tryAgain'));
       hide();
-      if (again !== 'postpone') Tiers.setUserTier(again);
+      if (again !== 'postpone' && !only) Tiers.setUserTier(again);
       if (again !== 'postpone') return ensureModel(engineFactory, Object.assign({}, opts, { choose: false, auto: false }));
       Tiers.holdDownloads();
       throw new Error('download-postponed');
     }
     const at = wasStopped ? current : candidate;
-    const smaller = await smallerChoices(at);
+    const smaller = only ? [] : await smallerChoices(at);
     const later = !smaller.length;
     const choices = wasStopped ? [at].concat(smaller) : smaller;
     const sizes = await sizesOf(choices, vision);
@@ -853,7 +855,7 @@ async function loadModelFor(engineFactory, opts) {
       : [span('mm-gate__pitch', String(e && e.message || t('failed'))), span('mm-gate__hint', t(later ? 'failedHintLater' : 'failedHint'))];
     const pick = await offerChoice(choices, sizes, wasStopped ? t(cut ? 'cutTitle' : 'stoppedTitle') : t('failedTitle', { name }), nodes, (id) => t(wasStopped && id === at ? 'startAgain' : 'tryTier', { name: tierName(id) }), wasStopped ? t('close') : '');
     if (pick && pick !== 'postpone') {
-      Tiers.setUserTier(pick);
+      if (!only) Tiers.setUserTier(pick);
       hide();
       return ensureModel(engineFactory, Object.assign({}, opts, { choose: false, auto: false }));
     }

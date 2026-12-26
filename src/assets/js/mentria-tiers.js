@@ -707,7 +707,7 @@ export async function loadWithFallback(createEngine, startTier, opts) {
   }
 }
 
-async function loadChain(createEngine, startTier, { vision = true, onFallback = null, validate = null, aborted = null, onlyCached = false } = {}) {
+async function loadChain(createEngine, startTier, { vision = true, onFallback = null, validate = null, aborted = null, onlyCached = false, only = false } = {}) {
   const order = onlyCached ? TIER_CHAIN.concat(LEGACY_CHAIN) : TIER_CHAIN;
   let chain = order.slice(Math.max(0, order.indexOf(startTier)));
   if (onlyCached) {
@@ -717,6 +717,7 @@ async function loadChain(createEngine, startTier, { vision = true, onFallback = 
     }
     chain = kept;
   }
+  if (only) chain = chain.slice(0, 1);
   let lastErr = null;
   for (let i = 0; i < chain.length; i++) {
     const id = chain[i];

@@ -163,6 +163,7 @@ eleventyComputed:
   tierOld:                "tool.ai-chat.tier_old",
   emptySub:               "tool.ai-chat.empty_sub",
   tierConfirm:            "tool.ai-chat.tier_confirm",
+  downloadSize:           "common.download_size",
   tierFallback:           "tool.ai-chat.tier_fallback",
   btnSend:                "tool.ai-chat.btn_send",
   btnStop:                "tool.ai-chat.btn_stop",
@@ -1872,8 +1873,9 @@ function runApp(MentriaEngine, Tiers) {
   tierSel.addEventListener('change', async () => {
     const id = tierSel.value;
     if (id === currentTier || generating || recovering) { tierSel.value = currentTier || tierDecision.tier; return; }
-    if (id !== Tiers.SMALL_TIER && !(await Tiers.isTierCached(id))) {
-      const ok = await window.mentriaConfirm(COPY.tierConfirm.replace('{size}', sizeText(sizes[id] || Tiers.TIERS[id].sizeLabel)));
+    if (!(await Tiers.isTierCached(id, { vision: true }))) {
+      const size = sizeText(await Tiers.missingLabel(id, { vision: true }));
+      const ok = await window.mentriaConfirm(COPY.tierConfirm.replace('{size}', size), { download: true, ok: COPY.downloadSize.replace('{size}', size) });
       if (!ok) { tierSel.value = currentTier || tierDecision.tier; return; }
     }
     Tiers.setUserTier(id);

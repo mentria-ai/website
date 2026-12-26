@@ -30,6 +30,11 @@ function progress(p) {
   if (req.onProgress) { try { req.onProgress(message, pct); } catch (_) {} }
 }
 
+async function sizeOf(Tiers, id, vision) {
+  const label = await Tiers.missingLabel(id, { vision: !!vision });
+  return window.MentriaUI && window.MentriaUI.sizeLabel ? window.MentriaUI.sizeLabel(label) : label;
+}
+
 async function chooseTier(Tiers, offer) {
   let current = (await Tiers.effectiveTier()) || Tiers.SMALL_TIER;
   if (current === '27b') return current;
@@ -44,7 +49,8 @@ async function chooseTier(Tiers, offer) {
   if (!eligible.has('27b') || capped) return current;
   if (await Tiers.isTierCached('27b')) { try { Tiers.setUserTier('27b'); } catch (_) {} return '27b'; }
   if (!offer || typeof window.mentriaConfirm !== 'function') return current;
-  const ok = await window.mentriaConfirm(tr('webmcp.offer_27b', "This site's AI runs best on the 27B on-device model: about 3.8 GB, downloaded once and kept on this device (tested on Apple Silicon with 16 GB+ memory and NVIDIA GPUs with 6 GB+). Download it now? Otherwise a smaller model is used."));
+  const size = await sizeOf(Tiers, '27b');
+  const ok = await window.mentriaConfirm(tr('webmcp.offer_27b', "This site's AI runs best on the 27B on-device model: about {size}, downloaded once and kept on this device (tested on Apple Silicon with 16 GB+ memory and NVIDIA GPUs with 6 GB+). Download it now? Otherwise a smaller model is used.").replace('{size}', size), { download: true, ok: tr('common.download_size', 'Download {size}').replace('{size}', size) });
   if (!ok) return current;
   Tiers.setUserTier('27b');
   return (await Tiers.effectiveTier()) === '27b' ? '27b' : current;
@@ -232,7 +238,7 @@ function loadLocalModel(needVision) {
       };
       const cached = await Tiers.isTierCached(tier);
       if (!cached && typeof window.mentriaConfirmHeavyDownload === 'function') {
-        const okDl = await Promise.race([window.mentriaConfirmHeavyDownload(), new Promise((r) => setTimeout(() => r(false), 90000))]);
+        const okDl = await Promise.race([window.mentriaConfirmHeavyDownload(await sizeOf(Tiers, tier, needVision)), new Promise((r) => setTimeout(() => r(false), 90000))]);
         if (!okDl) throw new Error('download-postponed');
       }
       try {

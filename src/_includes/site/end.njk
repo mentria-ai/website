@@ -395,6 +395,7 @@ try {
         var queue = [];
         var lockUntil = 0;
         var safeBtn = okBtn;
+        var forDownload = false;
         var current = null;
         var cancelText = cancelBtn.querySelector('i18n-t');
         if (!cancelText) {
@@ -419,6 +420,7 @@ try {
         }
         function trapKey(e) {
           if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); settle(false); return; }
+          if (e.key === 'Enter' && e.repeat && forDownload) { e.preventDefault(); return; }
           if (e.key !== 'Tab') return;
           var focusables = [checkRow && !checkRow.hidden ? checkBox : null, cancelBtn, okBtn].filter(function (b) { return b && !b.hidden; });
           if (!focusables.length) return;
@@ -444,7 +446,10 @@ try {
           if (Date.now() < lockUntil) return;
           settle(true);
         });
-        cancelBtn.addEventListener('click', function () { settle(false); });
+        cancelBtn.addEventListener('click', function () {
+          if (forDownload && Date.now() < lockUntil) return;
+          settle(false);
+        });
         function show(queued) {
           if (resolver || !queue.length) return;
           var item = queue.shift();
@@ -454,7 +459,8 @@ try {
           cancelBtn.hidden = (item.mode === 'alert');
           okBtn.textContent = okText(item);
           setCancel(item.mode === 'confirm' && item.opts && typeof item.opts.cancel === 'string' ? item.opts.cancel : '');
-          safeBtn = (item.mode === 'confirm' && item.opts && item.opts.danger) ? cancelBtn : okBtn;
+          forDownload = !!(item.mode === 'confirm' && item.opts && item.opts.download);
+          safeBtn = (forDownload || (item.mode === 'confirm' && item.opts && item.opts.danger)) ? cancelBtn : okBtn;
           if (checkRow) {
             var check = item.mode === 'confirm' && item.opts && typeof item.opts.check === 'string' ? item.opts.check : '';
             checkText.textContent = check;
@@ -466,7 +472,7 @@ try {
           backHandle = (window.MentriaUI && window.MentriaUI.backDismiss)
             ? window.MentriaUI.backDismiss(function () { settle(false); }) : null;
           safeBtn.focus();
-          lockUntil = queued ? Date.now() + 400 : 0;
+          lockUntil = forDownload ? Date.now() + 600 : queued ? Date.now() + 400 : 0;
           resolver = item.res;
         }
         function open(message, mode, opts) {
@@ -521,7 +527,7 @@ try {
       })();
 } catch (e) { console.error(e); }
 try {
-      window.mentriaConfirmHeavyDownload = async function () {
+      window.mentriaConfirmHeavyDownload = async function (size) {
         var c = navigator.connection;
         if (!c) return true;
         var slow = c.saveData === true || ['slow-2g', '2g', '3g'].indexOf(c.effectiveType) !== -1;
@@ -535,7 +541,9 @@ try {
         } catch (_) {}
         if (typeof window.mentriaConfirm === 'function') {
           var heavy = window.MentriaI18n && window.MentriaI18n.t ? window.MentriaI18n.t('common.heavy_download') : null;
-          return window.mentriaConfirm(typeof heavy === 'string' ? heavy : {{ ("common.heavy_download" | t) | dump | safe }});
+          var get = window.MentriaI18n && window.MentriaI18n.t ? window.MentriaI18n.t('common.download_size') : null;
+          if (typeof get !== 'string') get = {{ ("common.download_size" | t) | dump | safe }};
+          return window.mentriaConfirm(typeof heavy === 'string' ? heavy : {{ ("common.heavy_download" | t) | dump | safe }}, { download: true, ok: size ? get.replace('{size}', size) : '' });
         }
         return true;
       };

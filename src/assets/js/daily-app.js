@@ -61,10 +61,16 @@
     const facts = Puzzles.facts(date);
     return D.lineOf(W, id, r, { mate: facts.mate, level: LEVELS[`diff_${facts.level}`] });
   };
-  const textFor = (id, date) => {
+  const partFor = (id, date) => {
     const r = daily.result(id, date);
-    return D.shareText({ name: W.say('share_name', { game: NAMES[id] }), n: D.numberOf(date), line: lineFor(id, date, r), rows: r.r.split('/') });
+    return { name: NAMES[id], line: lineFor(id, date, r), rows: r.r.split('/') };
   };
+  const textFor = (id, date) => {
+    const n = D.numberOf(date);
+    if (id === 'day') return D.shareDay({ name: W.say('share_name', { game: W.say('name') }), n, parts: GAMES.map((g) => partFor(g, date)) });
+    return D.shareText({ ...partFor(id, date), name: W.say('share_name', { game: NAMES[id] }), n });
+  };
+  const allDone = (date) => GAMES.every((id) => daily.result(id, date));
 
   const THUMBS = {
     minesweeper: (p) => window.DailyMines.thumb(p),
@@ -139,6 +145,7 @@
     say($('[data-left-word]'), W.say(preview ? 'starts_in' : 'next_in'));
     $('[data-cards]').replaceChildren(...GAMES.map((id) => card(id, date, preview)));
     $('.dy-week').hidden = preview;
+    $('[data-day]').hidden = preview || !allDone(date);
     if (!preview) {
       const s = daily.streak();
       const { hold } = s;
@@ -213,9 +220,10 @@
   }
 
   function nextFor(id, date) {
-    if (daily.today() !== D.numberOf(date)) return { act: 'back', text: W.say('todays') };
+    const more = { href: `${prefix}/tools/${id}/`, text: W.say('more', { game: NAMES[id] }) };
+    if (daily.today() !== D.numberOf(date)) return [{ act: 'back', text: W.say('todays') }, more];
     const open = GAMES.find((g) => g !== id && !daily.result(g, date));
-    return open ? { act: 'next', game: open, text: W.say('play_game', { game: NAMES[open] }) } : { href: `${prefix}/tools/${id}/`, text: W.say('more', { game: NAMES[id] }) };
+    return [open ? { act: 'next', game: open, text: W.say('play_game', { game: NAMES[open] }) } : { act: 'share-day', text: W.say('share_day') }, more];
   }
 
   function showCard(id, date, r, from, notes) {
@@ -239,7 +247,7 @@
       next
     });
     if (filming) $$('.dy-stats, .dy-card__next', host).forEach((el) => el.remove());
-    host.dataset.next = next.game || '';
+    host.dataset.next = next.map((way) => way.game || '').join('');
     host.hidden = false;
     screens[id].dataset.card = '1';
     say($('[data-left]', host) || make('b'), leftText());
@@ -351,14 +359,29 @@
   }
   const fromHash = () => { const id = location.hash.slice(1); return GAMES.includes(id) && daily.today() > 0 ? id : 'hub'; };
 
-  async function send(id, date) {
-    const how = await Card.share(textFor(id, date));
-    if (how === 'copied') toast(W.say('copied'));
+  let told = 0;
+  function copied(b) {
+    const node = document.createTreeWalker(b, NodeFilter.SHOW_TEXT).nextNode();
+    if (!b.dataset.was) b.dataset.was = node.data;
+    b.style.minWidth = `${b.offsetWidth}px`;
+    node.data = W.say('copied_short');
+    say($('[data-told]'), '');
+    clearTimeout(told);
+    told = setTimeout(() => say($('[data-told]'), W.say('copied')), 60);
+    clearTimeout(b.back);
+    b.back = setTimeout(() => { node.data = b.dataset.was; delete b.dataset.was; b.style.minWidth = ''; }, 2200);
+  }
+  async function send(b, id, date) {
+    const text = textFor(id, date);
+    const how = await Card.share(text);
+    if (how === 'copied') copied(b);
     if (how !== 'failed') return;
-    if (view === 'hub') show(id, date, true);
-    const host = cardOf(id);
-    if (!$('.dy-card__text', host)) $('.dy-card__acts', host).after(make('pre', 'dy-card__text', textFor(id, date)));
-    getSelection().selectAllChildren($('.dy-card__text', host));
+    if (view === 'hub' && id !== 'day') show(id, date, true);
+    const host = view === 'hub' ? $('[data-day]') : cardOf(view);
+    $$('.dy-card__text', host).forEach((el) => el.remove());
+    const box = make('pre', 'dy-card__text', text);
+    (view === 'hub' ? host.firstElementChild : $('.dy-card__acts', host)).after(box);
+    getSelection().selectAllChildren(box);
     toast(W.say('copy_failed'));
   }
 
@@ -367,11 +390,12 @@
     if (!b) return;
     const { open, share, act, date } = b.dataset;
     if (open) go(open, date);
-    else if (share) send(share, daily.date());
+    else if (share) send(b, share, daily.date());
     else if (act === 'back') leave();
     else if (act === 'result') { cardOf(view).classList.remove('is-down'); $('[data-act="share"]', cardOf(view)).focus({ preventScroll: true }); }
     else if (view === 'hub' || !cardOf(view).contains(b)) return;
-    else if (act === 'share') send(view, playing);
+    else if (act === 'share') send(b, view, playing);
+    else if (act === 'share-day') send(b, 'day', playing);
     else if (act === 'see') { cardOf(view).classList.add('is-down'); $('[data-act="result"]', screens[view]).focus({ preventScroll: true }); }
     else if (act === 'next') go(cardOf(view).dataset.next);
   });
@@ -392,7 +416,7 @@
   app.addEventListener('keyup', (e) => { if (e.key === ' ' && e.target.closest('.tile, .cb-sq, .sd .c')) e.preventDefault(); });
 
   function stops() {
-    if (view === 'hub') return $$('.dy-p__acts :is(button, a)');
+    if (view === 'hub') return $$(':is(.dy-p__acts, .dy-day) :is(button, a)').filter((el) => el.offsetWidth);
     const host = cardOf(view);
     return host.hidden ? [] : $$(':is(button, a)', host.classList.contains('is-down') ? $('.dy-after', screens[view]) : host).filter((el) => el.offsetWidth);
   }

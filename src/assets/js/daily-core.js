@@ -214,7 +214,9 @@
     return { now, today, date, left, over, result, finish, settle, restamp, play, take, moved, keep, waiting, stateOf, stats, streak };
   }
 
-  const shareText = ({ name, n, line, rows }) => [`${name} #${n}`, line, ...rows.map((row) => [...row].map((c) => SQUARES[c]).join('')), '', LINK].join('\n');
+  const drawn = (rows) => rows.map((row) => [...row].map((c) => SQUARES[c]).join(''));
+  const shareText = ({ name, n, line, rows }) => [`${name} #${n}`, line, ...drawn(rows), '', LINK].join('\n');
+  const shareDay = ({ name, n, parts }) => [`${name} #${n}`, ...parts.map((x) => ['', `${x.name}: ${x.line}`, ...drawn(x.rows)].join('\n')), '', LINK].join('\n');
 
   function clock(ms) {
     const s = Math.max(0, Math.ceil(ms / 1000));
@@ -240,5 +242,5 @@
     return [more.level, timeText(r.t), tally('mistakes_n')].join(w.say('sep'));
   }
 
-  window.MentriaDaily = { DAY, FIRST, GAMES, numberOf, dateOf, isDate, weekday, random, create, shareText, clock, wording, timeText, lineOf };
+  window.MentriaDaily = { DAY, FIRST, GAMES, numberOf, dateOf, isDate, weekday, random, create, shareText, shareDay, clock, wording, timeText, lineOf };
 })();

@@ -50,12 +50,14 @@ zoom: false
       </div>
     </div>
     <div class="dy-cards" data-cards></div>
+    <div class="dy-day" data-day hidden><button type="button" class="dy-btn dy-btn--main" data-share="day">{{ "tool.daily.share_day" | t }}</button></div>
     <div class="dy-week">
       <div class="dy-week__count"><b data-streak>0</b><span data-streak-word>{{ "tool.daily.streak" | t }}</span></div>
       <ol class="dy-week__days" data-week></ol>
       <p data-streak-note>{{ "tool.daily.streak_note" | t }}</p>
     </div>
   </section>
+  <p class="sr-only" role="status" data-told></p>
 
   <section class="dy-game ms-app" data-screen="minesweeper" aria-labelledby="dy-minesweeper-title" hidden>
     {{ head("minesweeper", "tools.minesweeper.title" | t, back, how) }}
@@ -255,6 +257,8 @@ main { max-width: 1100px; }
 .dy-p__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; margin-top: 0.8rem; min-height: 44px; }
 .dy-p__acts .dy-btn { min-width: 7rem; }
 
+.dy-day { margin-top: 1.4rem; }
+.dy-day:not([hidden]) { display: grid; justify-content: start; }
 .dy-week { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 0.5rem 2rem; margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px solid var(--term-border-strong); }
 .dy-week__count { display: flex; align-items: baseline; gap: 0.5rem; font-size: 0.85rem; color: var(--term-fg); }
 .dy-week__count b { font-size: 1.6rem; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
@@ -345,7 +349,7 @@ main { max-width: 1100px; }
 .dc-promo button:is(:hover, :focus-visible) { background: var(--cyan-15); outline: none; }
 .dy-reads--task p { margin: 0; }
 .dy-reads--task [data-task] { font-size: 1.15rem; line-height: 1.35; font-weight: 600; color: var(--term-fg-strong); }
-.dc-misses { font-size: 0.8rem; color: var(--term-muted); }
+.dc-misses { min-height: 1.5em; font-size: 0.8rem; color: var(--term-muted); }
 .dy-reads--task .dc-misses { margin-top: 0.4rem; }
 .dc-say { min-height: 4.2em; margin: 1.4rem 0 0; font-size: 0.88rem; line-height: 1.5; color: var(--term-fg); }
 .dc-say[data-tone="good"] { color: var(--accent); }
@@ -372,12 +376,13 @@ main { max-width: 1100px; }
 .dy-card__map { margin: 1.1rem 0 0; }
 .dy-card__key { margin: 0.9rem 0 0; font-size: 0.75rem; line-height: 1.5; color: var(--term-muted); }
 .dy-stats { display: grid; grid-template-columns: repeat(4, auto); align-items: end; justify-content: space-between; gap: 0.6rem; margin: 1.1rem 0 0; padding: 0.75rem 0; border: solid var(--term-border-strong); border-width: 1px 0; }
-.dy-stats dt { font-size: 0.7rem; color: var(--term-muted); }
+.dy-stats dt { font-size: 0.7rem; line-height: 1.3; color: var(--term-muted); }
 .dy-stats dd { margin: 0.1rem 0 0; font-size: 1.1rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--term-fg-strong); }
 .dy-card__acts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.6rem; margin-top: 1rem; }
 .dy-card__acts .dy-btn { padding: 0.3rem 0.5rem; }
 .dy-card__text { margin: 0.8rem 0 0; padding: 0.7rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); font: 0.8rem/1.4 var(--font-mono); white-space: pre-wrap; -webkit-user-select: text; user-select: text; }
-.dy-card__next { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; margin-top: 0.5rem; }
+.dy-card__next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; min-height: 44px; margin-top: 0.5rem; }
+.dy-card__go { display: flex; flex-wrap: wrap; justify-content: space-between; flex: 1 1 auto; gap: 0 1rem; }
 .dy-card__next p { margin: 0; font-size: 0.75rem; line-height: 1.45; color: var(--term-muted); }
 .dy-card__next b { font-weight: 500; color: var(--term-fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dy-card__next .dy-link { text-align: right; }
@@ -416,6 +421,7 @@ html.dy-moving::view-transition-old(root), html.dy-moving::view-transition-new(r
   .dy-p__acts .dy-btn { min-width: 6.2rem; }
   .dy-map, .dy-map__row { gap: 4px; }
   .dy-p .dy-map .sq { border-radius: 5px; }
+  .dy-day:not([hidden]) { justify-content: stretch; margin: 0.4rem 0 0.9rem; }
   .dy-week { grid-template-columns: 1fr; gap: 0.7rem; margin-top: 0.2rem; padding-top: 0.9rem; }
   .dy-week__days { justify-content: space-between; }
   .dy-week__days i { width: 30px; height: 30px; }
@@ -532,6 +538,16 @@ html.dy-moving::view-transition-old(root), html.dy-moving::view-transition-new(r
   .dy-card__next { margin-top: 0.1rem; }
   .dy-card__key, .dy-card__see, .dy-card.is-down + .dy-after { display: none; }
   .dy-game[data-card="1"] .dy-reads { visibility: hidden; }
+}
+@media (max-width: 370px), (max-height: 500px) and (pointer: coarse) {
+  .dy-card__go { flex-wrap: nowrap; gap: 0 0.6rem; }
+  .dy-card__go .dy-link { font-size: 0.68rem; white-space: nowrap; }
+  .dy-card__go .dy-link:lang(ja) { font-size: 0.62rem; }
+  .dy-app .dy-card__go .dy-link svg { display: none; }
+}
+@media (max-height: 500px) and (pointer: coarse) {
+  .dy-card__next > p { display: none; }
+  .dy-body > .dy-card > .dy-stats { gap: 0.2rem 0.7rem; }
 }
 @media (max-height: 345px) and (pointer: coarse) {
   .dy-body > .dy-card { padding-block: 0.25rem 0.1rem; }

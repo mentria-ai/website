@@ -175,7 +175,8 @@
         row.append(name, list);
         return row;
       }));
-      $('[data-misses]').textContent = W.count('misses_left', MISSES - misses());
+      $('[data-task]').textContent = State.over ? W.say(State.over.s ? 'solved' : 'not_solved') : W.say(`blurb_chess_${State.puzzle.pos.turn}`, { n: State.puzzle.mate });
+      $('[data-misses]').textContent = State.over ? '' : W.count('misses_left', MISSES - misses());
     }
 
     function render(still) {
@@ -571,7 +572,6 @@
       drawArrow(null);
       els = [];
       pieces.replaceChildren();
-      $('[data-task]').textContent = W.say(`blurb_chess_${puzzle.pos.turn}`, { n: puzzle.mate });
       if (done || kept) {
         let { pos } = puzzle;
         let last = puzzle.setup;

@@ -93,6 +93,7 @@
     if (!keep) S.t = null;
     S.set = false;
     $('ht-vol-ok').disabled = true;
+    $('ht-vol-1').textContent = goal === 'test' && S.on === 'headphones' ? T.vol_1_headphones : T.vol_1;
     note($('ht-vol-note'), joined([S.why && T[`vol_${S.why}`], lost ? T.vol_over : '']));
     go('volume');
   }
@@ -330,10 +331,11 @@
     $('ht-bar').setAttribute('aria-label', put(T.bar_aria, { hz: hertz(r.hz), low, high }));
     $('ht-bar').style.setProperty('--at', fresh ? 0 : place(r.hz));
     $('ht-age').textContent = T[`age_${M.group(r.hz)}`];
+    const small = !r.top && !r.cut && (r.on === 'speaker' || (!r.on && r.hz <= SMALL_TOP));
+    note($('ht-speaker'), small ? T.small_speaker : '');
     $('ht-extra').textContent = joined([
       r.on ? T[`used_${r.on}`] : '',
       r.cut ? T.top_cut : r.top ? T.top_all : '',
-      r.on === 'speaker' && r.hz <= SMALL_TOP && !r.cut ? T.small_speaker : '',
       T.compare
     ]);
   }

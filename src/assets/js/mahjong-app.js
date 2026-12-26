@@ -642,8 +642,8 @@
         else if (tile) act(tile);
       } else if (n === 'b') putBack();
       else if (n === 'y') hint();
-      else if (n === 'x') shuffle();
-      else if (n === 'lb' || n === 'back') undo();
+      else if (n === 'rb') shuffle();
+      else if (n === 'x' || n === 'lb' || n === 'back') undo();
     });
   }
 

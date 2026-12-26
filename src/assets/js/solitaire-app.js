@@ -24,7 +24,7 @@
 
   const S = {
     play: null, spent: 0, from: 0, ticking: false, begun: false, awake: false, over: false, auto: true, plan: null, turn: 0, next: null, still: false, held: null, left: [],
-    route: null, searched: null, tried: new Map(), nudge: 0, method: '', cursor: null, picked: null, result: null, wonAt: 0
+    route: null, searched: null, tried: new Map(), nudge: 0, hints: 0, again: false, method: '', cursor: null, picked: null, result: null, wonAt: 0
   };
   let asking = false;
   let covered = false;
@@ -66,7 +66,7 @@
     set: (data, opts) => storeSet('games', SAVE, data, opts),
     remove: () => storeRemove('games', SAVE),
     playing: () => !!S.play && !S.over,
-    pack: () => Model.encode(S.play, elapsed()),
+    pack: () => Model.encode(S.play, elapsed(), S),
     idle: ['ms'],
     clock(raw) {
       S.spent = Math.max(elapsed(), Number(raw.ms) || 0);
@@ -314,7 +314,7 @@
       carryOn();
       return false;
     }
-    if (why) { table.refuse('stock', -1); tell(T.no_stock); carryOn(); return false; }
+    if (why) { table.refuse('stock', -1); tell(KIND === 'spider' ? T.no_row : T.no_stock); carryOn(); return false; }
     const out = Model.turn(S.play, 's');
     commit();
     if (out.kind === 'draw') announce(cap(nameOf(g.cards[last(out.ids)])));
@@ -438,6 +438,8 @@
     const found = await wayOn(turn);
     clearTimeout(late);
     if (turn !== S.turn || S.over) return;
+    S.hints++;
+    save();
     if (found.step) { point(found.step, found); return; }
     const undoable = S.play.turns.length ? T.hint_undo : '';
     if (KIND === 'klondike' && S.searched && S.searched.turn === turn && S.searched.whole) { tell([T.hint_lost, undoable].filter(Boolean).join(' ')); return; }
@@ -446,6 +448,7 @@
     point(list[S.nudge++ % list.length], { verdict: KIND === 'spider' ? '' : [T.hint_unsure, undoable].filter(Boolean).join(' ') });
   }
 
+  const excuse = () => (S.again ? T.best_known : S.hints ? T.best_helped : '');
   function record(moves) {
     const sec = Math.max(1, Math.floor(elapsed() / 1000));
     S.over = true;
@@ -458,7 +461,7 @@
     table.unpoint();
     table.untip();
     const old = best();
-    const fresh = !filming && (old === null || sec < old);
+    const fresh = !filming && !excuse() && (old === null || sec < old);
     if (fresh) storeSet('games', bestKey(), sec);
     saved.drop(true);
     S.result = { sec, moves, old, fresh };
@@ -512,13 +515,17 @@
     const { sec, moves, old, fresh } = S.result;
     const { g } = S.play;
     write('card-sub', [NAME[g.option], fill(T.deal_n, { n: g.deal })].filter(Boolean).join(' · '));
-    const facts = filming ? [[T.moves, moves]] : [[T.time, Model.fmtTime(sec)], [T.moves, moves], [fresh && old !== null ? T.new_best : T.best, Model.fmtTime(fresh ? sec : old), fresh ? 'is-new' : '']];
+    const top = fresh ? sec : old;
+    const facts = filming ? [[T.moves, moves]] : [[T.time, Model.fmtTime(sec)], [T.moves, moves]];
+    if (!filming && top !== null) facts.push([fresh && old !== null ? T.new_best : T.best, Model.fmtTime(top), fresh ? 'is-new' : '']);
     $('card-facts').replaceChildren(...facts.map(([name, value, cls]) => {
       const row = document.createElement('div');
       row.className = cls || '';
       row.append(Object.assign(document.createElement('dt'), { textContent: name }), Object.assign(document.createElement('dd'), { textContent: value }));
       return row;
     }));
+    write('card-note', excuse());
+    $('card-note').hidden = !excuse();
     $('card-acts').hidden = filming;
     card.hidden = false;
     if (!filming && !busyElsewhere()) $('btn-next').focus({ preventScroll: true });
@@ -526,10 +533,11 @@
 
   function start(option, deal, { quiet = false, kept = null } = {}) {
     const inside = [table.host, card, $('btn-finish')].some((el) => el.contains(document.activeElement));
+    const known = !kept && !!S.play && S.play.g.deal === deal && S.play.g.option === option && (S.over || S.begun || S.hints > 0 || S.again);
     card.hidden = true;
     table.stop();
     if (solver.job) dropSolver();
-    Object.assign(S, { play: kept ? kept.play : Model.begin({ kind: KIND, option, deal }), spent: kept ? kept.ms : 0, ticking: false, over: false, plan: null, next: null, held: null, left: [], route: null, searched: null, tried: new Map(), nudge: 0, cursor: null, picked: null, result: null });
+    Object.assign(S, { play: kept ? kept.play : Model.begin({ kind: KIND, option, deal }), spent: kept ? kept.ms : 0, ticking: false, over: false, plan: null, next: null, held: null, left: [], route: null, searched: null, tried: new Map(), nudge: 0, hints: kept ? kept.hints : 0, again: kept ? kept.again : known, cursor: null, picked: null, result: null });
     S.begun = !!kept && (S.spent > 0 || S.play.turns.length > 0);
     S.awake = !kept;
     S.turn++;
@@ -921,7 +929,7 @@
     const { g, turns } = S.play;
     return {
       kind: KIND, option: g.option, deal: g.deal, turns: turns.length, log: turns.join('.'), over: S.over, card: !card.hidden, dealing: !!table.dealing, busy: Fx.busy(), next: !!S.next, plan: S.plan ? S.plan.length : 0,
-      ms: elapsed(), ticking: S.ticking, auto: S.auto, method: S.method, cursor: S.cursor, picked: S.picked, note: $('note').textContent, w: table.w, low: table.low, side: table.side, piles: g.piles, up: g.up
+      ms: elapsed(), hints: S.hints, again: S.again, ticking: S.ticking, auto: S.auto, method: S.method, cursor: S.cursor, picked: S.picked, note: $('note').textContent, w: table.w, low: table.low, side: table.side, piles: g.piles, up: g.up
     };
   }
 

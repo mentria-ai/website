@@ -21,6 +21,7 @@
     {%- for n in ["1", "2", "3", "4"] %}
     <li>{{ ("tool.solitaire.help_" + cardGame + "_" + n) | t }}</li>
     {%- endfor %}
+    <li>{{ "tool.solitaire.help_best" | t }}</li>
   </ul>
   <div class="so-help__methods">
     <section class="so-help__method" data-method="touch">
@@ -149,6 +150,7 @@
       <h2 id="card-title">{{ "tool.solitaire.won" | t }}</h2>
       <p class="so-card__sub" id="card-sub"></p>
       <dl id="card-facts"></dl>
+      <p class="so-card__note" id="card-note" hidden></p>
       <div class="so-row" id="card-acts"><button type="button" class="so-btn" id="btn-same">{{ "tool.solitaire.same_deal" | t }}</button><button type="button" class="so-btn so-btn--main" id="btn-next">{{ "tool.solitaire.new_deal" | t }}</button></div>
     </div>
   </div>
@@ -266,6 +268,7 @@ main { max-width: 1180px; }
 .so-card dt { font-size: 0.72rem; color: var(--term-muted); }
 .so-card dd { margin: 0.1rem 0 0; font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--term-fg-strong); }
 .so-card .is-new :is(dt, dd) { color: var(--accent); }
+.so-card__note { margin: -0.3rem 0 1rem; font-size: 0.75rem; line-height: 1.45; color: var(--term-muted); text-wrap: balance; }
 .so-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 .so-row .so-btn { padding-inline: 0.4rem; }
 
@@ -341,9 +344,7 @@ main { max-width: 1180px; }
 [data-look="line"] .cd-back { border: 1px solid rgba(110, 243, 197, 0.36); background: #0b1613; color: rgba(110, 243, 197, 0.42); }
 [data-look="line"] .cd-back .bk-paper { display: none; }
 
-[data-look="paper"] .is-black { --ink: #111a20; --cloth: #dbe3ea; --seam: #111a20; --skin: #ffffff; --sf: none; --sw: 12; }
-[data-look="paper"] .is-black .cd-art { --sw: 9; }
-[data-look="paper"] .is-black .cd-pips { --sw: 10; }
+[data-look="paper"] .is-black { --ink: #111a20; --cloth: #dbe3ea; --seam: #111a20; --skin: #ffffff; --sf: currentColor; --sw: 1; }
 [data-look="paper"] .is-red { --ink: #cc1f5c; --cloth: #cc1f5c; --seam: #f9f5f7; --skin: #ffffff; --sf: currentColor; --sw: 1; --gem: #ffffff; }
 [data-look="paper"][data-colours="4"] .is-s2 { --ink: #8a5200; --cloth: #f3e3c4; --seam: #8a5200; }
 [data-look="paper"][data-colours="4"] .is-s3 { --ink: #0a7a45; --cloth: #0a7a45; }
@@ -451,6 +452,14 @@ html.is-fullscreen-tool .so-stage { height: auto; }
   .so-acts { grid-template: repeat(4, minmax(0, 1fr)) / minmax(0, 1fr); align-self: stretch; margin: 0; padding: 0; }
   .so-act { gap: 2px; min-height: 44px; font-size: 0.6rem; }
   .so-note { align-self: center; max-height: 27px; min-height: 0; margin: 0; padding: 0 0.5rem; overflow: hidden; font-size: 0.68rem; line-height: 1.2; }
+  .so-card { width: min(430px, calc(100% - 24px)); padding: 0.8rem 1.1rem 0.9rem; }
+  .so-card__suits { margin-bottom: 0.4rem; }
+  .so-card dl { margin: 0.5rem 0 0.75rem; }
+  .so-card__note { margin: -0.2rem 0 0.75rem; }
+}
+@media (max-height: 350px) and (pointer: coarse) {
+  .so-card { padding-block: 0.5rem; }
+  .so-card__suits, .so-card__sub { display: none; }
 }
 @media (max-height: 500px) and (pointer: coarse) and (min-width: 560px) and (max-width: 700px) {
   .so-reads__best { display: none; }
@@ -467,7 +476,7 @@ html.is-fullscreen-tool .so-stage { height: auto; }
 
 <script>
   window.SOLITAIRE_I18N = {
-{%- for key in ["deal_n", "deal_open", "time", "moves", "best", "new_best", "number_note", "draw_1", "draw_3", "suits_1", "suits_2", "suits_4", "rank_1", "rank_11", "rank_12", "rank_13", "suit_0", "suit_1", "suit_2", "suit_3", "card", "idle_klondike", "idle_spider", "idle_freecell", "idle_keys", "idle_pad", "idle_keys_cells", "idle_pad_cells", "no_runs", "no_one_up", "no_next", "no_cell_one", "no_cell_taken", "no_king_only", "no_room_one", "no_room", "no_king", "no_goes", "no_goes_any", "no_face_down", "no_run_suit", "no_order", "no_top", "no_place", "no_runs_stay", "no_from_top", "no_up_stays", "no_full", "no_gaps", "no_stock", "run_done", "hint_up", "hint_cell", "hint_onto", "hint_gap", "hint_onto_col", "hint_gap_col", "hint_wait", "hint_row", "hint_stock", "hint_again", "hint_finish", "hint_looking", "hint_unsure", "hint_lost", "hint_undo", "hint_none", "ask_new", "ask_restart", "ask_change", "ask_deal", "deal_unchecked", "deal_never", "deal_bad", "a11y_stock", "a11y_row", "a11y_again", "a11y_col", "a11y_cell", "a11y_waste", "a11y_found", "a11y_empty_col", "a11y_empty_cell", "a11y_empty_found", "a11y_picked", "a11y_to", "a11y_back", "a11y_undone", "a11y_won", "a11y_new", "sum_col", "sum_down", "sum_empty", "sum_stock", "sum_waste", "sum_cells", "sum_founds", "sum_runs"] %}
+{%- for key in ["deal_n", "deal_open", "time", "moves", "best", "new_best", "best_helped", "best_known", "number_note", "draw_1", "draw_3", "suits_1", "suits_2", "suits_4", "rank_1", "rank_11", "rank_12", "rank_13", "suit_0", "suit_1", "suit_2", "suit_3", "card", "idle_klondike", "idle_spider", "idle_freecell", "idle_keys", "idle_pad", "idle_keys_cells", "idle_pad_cells", "no_runs", "no_one_up", "no_next", "no_cell_one", "no_cell_taken", "no_king_only", "no_room_one", "no_room", "no_king", "no_goes", "no_goes_any", "no_face_down", "no_run_suit", "no_order", "no_top", "no_place", "no_runs_stay", "no_from_top", "no_up_stays", "no_full", "no_gaps", "no_stock", "no_row", "run_done", "hint_up", "hint_cell", "hint_onto", "hint_gap", "hint_onto_col", "hint_gap_col", "hint_wait", "hint_row", "hint_stock", "hint_again", "hint_finish", "hint_looking", "hint_unsure", "hint_lost", "hint_undo", "hint_none", "ask_new", "ask_restart", "ask_change", "ask_deal", "deal_unchecked", "deal_never", "deal_bad", "a11y_stock", "a11y_row", "a11y_again", "a11y_col", "a11y_cell", "a11y_waste", "a11y_found", "a11y_empty_col", "a11y_empty_cell", "a11y_empty_found", "a11y_picked", "a11y_to", "a11y_back", "a11y_undone", "a11y_won", "a11y_new", "sum_col", "sum_down", "sum_empty", "sum_stock", "sum_waste", "sum_cells", "sum_founds", "sum_runs"] %}
     {{ key }}: {{ (("tool.solitaire." + key) | t) | dump | safe }}{% if not loop.last %},{% endif %}
 {%- endfor %}
   };

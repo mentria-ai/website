@@ -512,12 +512,13 @@
 
   const seen = (p) => new Set(p.past.map((kept) => key({ ...p.g, ...kept })));
 
-  const encode = (p, ms) => ({ v: 1, option: p.g.option, deal: p.g.deal, log: p.turns.join('.'), ms: Math.round(ms) });
+  const encode = (p, ms, { hints, again } = {}) => ({ v: 1, option: p.g.option, deal: p.g.deal, log: p.turns.join('.'), ms: Math.round(ms), ...(hints ? { hints } : {}), ...(again ? { again } : {}) });
 
   function decode(kind, raw) {
     if (!raw || typeof raw !== 'object' || raw.v !== 1 || !OPTIONS[kind].includes(raw.option) || typeof raw.log !== 'string') return null;
     if (!Number.isInteger(raw.deal) || raw.deal < 1 || raw.deal > TOP) return null;
     const p = begin({ kind, option: raw.option, deal: raw.deal });
+    const kept = () => ({ play: p, ms: timeOf(raw.ms), hints: Number.isInteger(raw.hints) && raw.hints > 0 ? raw.hints : 0, again: raw.again === true });
     for (const text of raw.log ? raw.log.split('.') : []) {
       let rest = text;
       let first = true;
@@ -526,13 +527,13 @@
         const done = m && (first ? !/[!*]/.test(m[0][0]) && turn(p, m[0]) : also(p, m[0]));
         if (!done) {
           if (!first) undo(p);
-          return { play: p, ms: timeOf(raw.ms) };
+          return kept();
         }
         rest = rest.slice(m[0].length);
         first = false;
       }
     }
-    return { play: p, ms: timeOf(raw.ms) };
+    return kept();
   }
   function progress(kind, raw) {
     const kept = decode(kind, raw);

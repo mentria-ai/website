@@ -106,7 +106,6 @@
     <div class="cl-tabs cl-modes cl-quiet" id="modes" role="group" aria-label="{{ 'tool.classics.mode_label' | t }}">
       <button type="button" data-mode="computer">{{ "tool.classics.mode_computer" | t }}</button>
       <button type="button" data-mode="pair" aria-label="{{ 'tool.classics.mode_pair_long' | t }}">{{ "tool.classics.mode_pair" | t }}</button>
-      <span class="cl-soon"><span class="cl-soon__long">{{ "tool.classics.mode_friend" | t }}</span><span class="cl-soon__short" aria-hidden="true">{{ "tool.classics.mode_friend_short" | t }}</span> <em>{{ "tool.classics.soon" | t }}</em></span>
     </div>
     <div class="cl-tabs cl-tabs--sub cl-quiet" id="levels" role="group" aria-label="{{ 'tool.classics.level' | t }}">
       {%- for n in ["0", "1", "2", "3"] %}
@@ -249,9 +248,6 @@
   .cl-tabs button { min-height: 32px; padding: 0 0.7rem; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--term-muted); font-size: 0.8rem; white-space: nowrap; cursor: pointer; transition: color 140ms var(--ease-in-out), background-color 140ms var(--ease-in-out); }
   .cl-tabs button:hover { color: var(--term-fg-strong); }
   .cl-tabs button.is-on { color: var(--syn-cyan); background: var(--cyan-8); }
-  .cl-soon { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0 0.7rem; color: var(--term-muted); white-space: nowrap; cursor: default; }
-  .cl-soon em { padding: 0.12rem 0.45rem; border: 1px solid var(--term-border-strong); border-radius: 999px; font-style: normal; font-size: 0.68rem; line-height: 1.3; }
-  .cl-soon__short { display: none; }
   .cl-tabs--sub { padding-left: 1.1rem; border-left: 1px solid var(--term-border-strong); }
   .cl-tabs--sub button { font-size: 0.75rem; padding: 0 0.5rem; }
   .cl-tabs--box { border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); gap: 0; overflow: hidden; }
@@ -409,8 +405,6 @@
   html.is-fullscreen-tool .cl-grid { --b: clamp(320px, min(100cqw - 48px - var(--side) - 28px - 40px, 100svh - 250px), 1000px); --side: clamp(260px, 24cqw, 340px); }
 
   @media (max-width: 1100px) {
-    .cl-soon__long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .cl-soon__short { display: inline; }
   }
   @media (max-width: 960px) {
     .cl-ask { gap: 0.4rem; padding: 0 0.4rem; font-size: min(0.86rem, 3.6cqw); line-height: 1.2; }
@@ -438,8 +432,6 @@
     .cl-top .cl-tabs { flex: 1; min-width: 0; }
     .cl-top .cl-tabs button { min-height: 40px; padding: 0 clamp(0.28rem, 2cqw, 0.5rem); font-size: clamp(0.6rem, calc(4cqw - 3.2px), 0.78rem); }
     .cl-top button:focus-visible { outline-offset: -2px; }
-    .cl-soon { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; min-width: 0; padding: 0 clamp(0.25rem, 1.6cqw, 0.4rem); font-size: clamp(0.56rem, calc(3.7cqw - 3px), 0.72rem); line-height: 1.25; }
-    .cl-soon em { padding: 0; border: 0; font-size: clamp(0.54rem, calc(3.3cqw - 2.4px), 0.66rem); color: var(--term-subtle); }
     .cl-tool { flex: none; min-width: 44px; min-height: 42px; justify-content: center; padding: 0; }
     .cl-tool span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .cl-app .cl-tool svg, .cl-app .cl-acts svg { width: 21px; height: 21px; }
@@ -509,8 +501,6 @@
     .cl-top { grid-area: top; min-height: 36px; gap: 0.3rem; padding: 0; }
     .cl-top .cl-tabs { min-width: 0; }
     .cl-top .cl-tabs button { min-height: 36px; padding: 0 clamp(0.2rem, 0.75cqw, 0.5rem); font-size: clamp(0.62rem, 1.45cqw, 0.76rem); }
-    .cl-soon { flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; padding: 0 0.25rem; font-size: clamp(0.58rem, 1.3cqw, 0.7rem); line-height: 1.25; }
-    .cl-soon em { padding: 0; border: 0; font-size: clamp(0.56rem, 1.2cqw, 0.64rem); color: var(--term-subtle); }
     .cl-tool { flex: none; min-width: 40px; justify-content: center; padding: 0; }
     .cl-tool span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     #levels, .cl-eval { display: none; }

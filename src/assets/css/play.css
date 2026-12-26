@@ -51,7 +51,8 @@
 .pt-line .pt-input { flex: 1; }
 .pt-code { font-family: var(--font-mono); font-size: 1.3rem; letter-spacing: 0.12em; color: var(--term-fg-strong); }
 .pt-join { display: flex; flex-direction: column; gap: 0.7rem; }
-.pt-join .pt-note { margin: 0; }
+.pt-join .pt-note { order: 2; margin: 0; }
+.pt-join.is-cam form { order: 2; }
 .pt-join .pt-note:empty { margin-top: -0.7rem; }
 .pt-cam { display: block; width: 100%; max-width: 360px; aspect-ratio: 4 / 3; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: #060606; object-fit: cover; }
 .pp .pt-cam { scroll-margin-block: 90px 150px; }

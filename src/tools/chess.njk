@@ -275,6 +275,7 @@ localeReload: true
   #bar-bot { grid-area: below; }
   .pb-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: 0; transition: opacity 200ms var(--ease-in-out); }
   .ch-bar.is-turn .pb-dot { opacity: 1; }
+  .chess-app[data-mode="online"] .pb-dot { width: 7px; height: 10px; margin-right: -1px; border-radius: 0; clip-path: polygon(0 0, 100% 50%, 0 100%); }
   .pb-piece { flex: none; width: 24px; height: 24px; }
   .pb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.84rem; }
   .ch-bar.is-turn .pb-name { color: var(--term-fg-strong); }

@@ -80,11 +80,17 @@ export const reasonText = (P, r, name) => {
 
 export const rowText = (P, t) => (t.held ? P.panel.not_sent : t.again ? fill(P.ask.again, { name: t.name || P.panel.friend }) : t.news && t.status === 'invited' ? P.list.joined : { invited: P.list.invited, 'your-turn': P.list.your_turn, 'their-turn': P.list.their_turn, over: P.list.over }[t.status]);
 
+const dayOf = (at) => {
+  const d = new Date(at);
+  const today = d.toDateString() === new Date().toDateString();
+  return new Intl.DateTimeFormat(document.documentElement.lang || undefined, today ? { hour: 'numeric', minute: '2-digit' } : { day: 'numeric', month: 'short' }).format(d);
+};
+
 export const gameRow = (P, t, { gameName, onOpen, onRemove }) => {
   const mine = t.again || (!t.over && (t.status === 'your-turn' || t.news));
   const name = t.name || (t.status === 'invited' ? P.panel.invite_sent : P.panel.friend);
   return h('li', { className: `pt-row${mine ? ' is-mine' : ''}` },
-    h('button', { type: 'button', className: 'pt-row-open', on: { click: () => onOpen(t) } }, h('span', { className: 'pt-row-name', text: gameName ? `${gameName} \u00b7 ${name}` : name }), h('span', { className: 'pt-row-state', text: rowText(P, t) })),
+    h('button', { type: 'button', className: 'pt-row-open', on: { click: () => onOpen(t) } }, h('span', { className: 'pt-row-name', text: gameName ? `${gameName} \u00b7 ${name}` : name }), h('span', { className: 'pt-row-state', text: t.at ? `${rowText(P, t)} \u00b7 ${dayOf(t.at)}` : rowText(P, t) })),
     onRemove ? h('button', { type: 'button', className: 'pt-x', 'aria-label': `${P.list.remove}: ${name}`, title: P.list.remove, on: { click: () => onRemove(t) } }, h('span', { 'aria-hidden': 'true', text: '\u00d7' })) : null);
 };
 
@@ -128,6 +134,7 @@ export const joinBlock = (P, { hub, prefix = '', id = 'pt-invite', field = false
     mode = next;
     if (was === 'camera' && next !== 'camera') { scanner.stop(); seen.disconnect(); }
     video.hidden = next !== 'camera';
+    el.classList.toggle('is-cam', next === 'camera');
     form.hidden = !field && next !== 'paste';
     scan.lastChild.textContent = next === 'camera' ? J.stop : J.scan;
     if (paste) paste.setAttribute('aria-expanded', String(next === 'paste'));
@@ -318,6 +325,11 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
     } } }, h('label', { htmlFor: 'pt-move', text: P.move.code }), h('div', { className: 'pt-line' }, input, h('button', { type: 'submit', className: 'pt-btn pt-btn--on' }, h('span', { text: P.move.go }))));
   };
 
+  const nickForm = () => {
+    const input = h('input', { className: 'pt-input', id: 'pt-nick', maxLength: 24, autocomplete: 'off', enterKeyHint: 'done' });
+    return h('form', { className: 'pt-field', on: { submit: (e) => { e.preventDefault(); if (table.nameFriend(input.value)) { extra = ''; draw(); } else input.focus(); } } }, h('label', { htmlFor: 'pt-nick', text: S.friend_name }), h('div', { className: 'pt-line' }, input, h('button', { type: 'submit', className: 'pt-btn pt-btn--on' }, h('span', { text: S.save }))));
+  };
+
   const gameView = () => {
     const parts = [];
     const f = friendOf(table);
@@ -340,6 +352,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
       if (table.log.length && (f.gone || (extra === 'again' && !f.here))) parts.push(extra === 'again' && invite ? h('div', {}, h('p', { className: 'pt-note', text: fill(S.invite_again_note, { name }) }), h('div', { className: 'pt-acts' }, navigator.share ? button(S.share, () => share(gameName, fill(P.card.text_plain, { game: gameName }), invite.url), { main: true }) : null, button(S.copy, async (e) => { const b = e.currentTarget; flash(b, (await copy(invite.url)) ? S.copied : S.copy_failed); }))) : button(S.invite_again, () => run(S.making, async () => { invite = await table.invite(f.seat); extra = 'again'; }), { quiet: true }));
     }
     if (over && !table.elsewhere && !table.givenAway && table.phase !== 'lost' && f && (f.here || talk().length)) parts.push(...chatParts(f));
+    if (!table.elsewhere && !table.givenAway && table.phase !== 'lost' && table.nameless) parts.push(extra === 'nick' ? nickForm() : button(S.name_friend, () => { extra = 'nick'; draw(); const i = root.querySelector('#pt-nick'); if (i) i.focus({ preventScroll: true }); }, { quiet: true }));
     if (!table.elsewhere && !over && !table.givenAway) parts.push(extra === 'move' ? moveOn() : button(P.move.title, () => { extra = 'move'; draw(); const i = root.querySelector('#pt-move'); if (i) i.focus({ preventScroll: true }); }, { quiet: true }));
     parts.push(backButton());
     return parts;
@@ -379,7 +392,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
     say(kind, text);
     const next = !table ? 'start' : table.phase === 'waiting' || table.phase === 'lobby' ? 'invite' : 'game';
     const f = table && friendOf(table);
-    const now = JSON.stringify([next, side, extra, !!busy, invite && invite.url, sentTo, table && [table.id, table.phase, table.elsewhere, table.fault, table.missing, table.givenAway, !!table.result, !!table.late, table.expired, table.log.length > 0, table.myTurn, table.cut, f && [f.here, f.gone, f.name, f.given], talk().length > 0, table.quietFor >= 7 * 86400000, table.score, !!table.l.al, !!table.l.noAlerts], next !== 'game' && game.tables().map((t) => [t.id, t.name, t.status, t.news, t.over, t.again, t.held])]);
+    const now = JSON.stringify([next, side, extra, !!busy, invite && invite.url, sentTo, table && [table.id, table.phase, table.elsewhere, table.fault, table.missing, table.givenAway, !!table.result, !!table.late, table.expired, table.log.length > 0, table.myTurn, table.cut, f && [f.here, f.gone, f.name, f.given], talk().length > 0, table.nameless, table.quietFor >= 7 * 86400000, table.score, !!table.l.al, !!table.l.noAlerts], next !== 'game' && game.tables().map((t) => [t.id, t.name, t.status, t.news, t.over, t.again, t.held])]);
     if (now === sig && view === next) return;
     const held = document.activeElement;
     if (held && body.contains(held)) want = { id: held.id, tag: held.tagName, text: held.textContent, view };

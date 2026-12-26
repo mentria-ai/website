@@ -919,6 +919,11 @@
   }
 
   function endText(s) {
+    if (State.mode === 'online' && Friend.table && s.winner) {
+      const won = s.winner === Friend.color;
+      const name = Friend.friendName();
+      return [won ? P.card.won : say(P.card.lost, { name }), s.type === 'checkmate' ? T.by_checkmate : won ? say(P.end.they_resigned, { name }) : P.end.you_resigned];
+    }
     if (s.type === 'checkmate') return [s.winner === 'w' ? T.win_white : T.win_black, T.by_checkmate];
     if (s.type === 'resigned') return [s.winner === 'w' ? T.win_white : T.win_black, T.by_resignation];
     if (s.type === 'stalemate') return [T.draw, T.by_stalemate];

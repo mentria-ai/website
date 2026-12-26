@@ -557,6 +557,16 @@ export class PlayTable extends Events {
   get mine() { return this.core ? this.core.mine : this.k.me; }
   get link() { return this.core ? this.core.link : this.linkState; }
   get invited() { const c = this.k.con && !this.k.start ? this.hub.contactOf(this.k.con.fp) : null; return (c && c.name) || ''; }
+  get nameless() { return !!this.core && this.k.start.s.length === 2 && this.seats.some((x) => x.kind === 'friend' && !x.name && x.given === undefined); }
+  nameFriend(name) {
+    const nick = cleanName(name);
+    if (!nick) return false;
+    this.k = { ...this.k, nick };
+    if (!this.saveKeys()) return false;
+    this.tell('seats', { seats: this.seats });
+    this.hub.tell('tables', { id: this.id });
+    return true;
+  }
   get cut() { const { cut, down } = this.hub.channel; return !cut ? '' : down ? 'offline' : 'lost'; }
   get due() { return this.core ? this.core.version > this.core.sentVersion : this.unsent; }
   get unsent() { return this.core ? this.core.unsent : !!this.l.opDue; }
@@ -601,7 +611,7 @@ export class PlayTable extends Events {
       return this.core.seats.map(({ key, ...x }) => {
         const con = this.k.con && x.kind === 'friend' && x.given === undefined ? this.k.con : null;
         const who = con && con.sure ? this.hub.contactOf(con.fp) : null;
-        return { ...x, name: (who && who.name) || x.name, verified: !!(con && con.sure), ...(con ? { contact: con.fp } : {}) };
+        return { ...x, name: (who && who.name) || x.name || (x.kind === 'friend' && x.given === undefined && this.k.nick) || '', verified: !!(con && con.sure), ...(con ? { contact: con.fp } : {}) };
       });
     }
     const plan = this.k.plan || Array.from({ length: this.k.lobby ? this.k.lobby.size : 2 }, () => ({ kind: 'open' }));
@@ -945,6 +955,7 @@ export class PlayTable extends Events {
     if (w.end.winner === null) sc.d++; else sc.w[w.end.winner]++;
     const k = { v: 1, g: this.k.g, id, at: this.hub.env.now(), role: this.k.role, sec: this.k.next.sec, n: this.k.n, me: this.mine, start, sat: true, sc };
     if (this.k.con) k.con = { ...this.k.con };
+    if (this.k.nick) k.nick = this.k.nick;
     try { if (!this.hub.get('k', id)) this.hub.keep(k, {}); } catch (_) { this.againDone = false; this.tell('problem', { code: 'full', n: 0 }); return; }
     this.k = { ...this.k, then: id };
     this.saveKeys();

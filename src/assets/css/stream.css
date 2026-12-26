@@ -34,6 +34,7 @@ html.has-dock .stream-hero__hint { bottom: calc(var(--app-bar-h) + 12px); }
   .stream-hero { gap: 0.65rem; }
   .stream-hero__title:not(.stream-hero__title--pack) { font-size: 1.75rem; }
   .stream-hero__lede { font-size: 0.95rem; line-height: 1.4; }
+  .stream-hero:not(.stream-hero--back) .stream-hero__tools { display: none; }
 }
 @media (max-height: 480px) and (orientation: landscape) {
   .stream-hero { gap: 0.4rem; }

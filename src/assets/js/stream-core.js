@@ -197,12 +197,12 @@
     if (returning) {
       var n = weekCount();
       html += '<p class="stream-hero__week">' + esc(n ? t('week_n', { n: n }) : t('week_zero')) + '</p>';
-      var recent = recentTools(4);
-      if (recent.length) {
-        html += '<div class="stream-hero__tools"><span class="stream-hero__tools-label">' + esc(t('your_tools')) + '</span>' +
-          recent.map(function (x) { return '<a class="stream-hero__tool" href="' + esc(prefix + (x.url || '/tools/' + x.slug + '/')) + '">' + esc(x.title) + '</a>'; }).join('') +
-          '</div>';
-      }
+    }
+    var recent = recentTools(returning ? 4 : 2);
+    if (recent.length) {
+      html += '<div class="stream-hero__tools"><span class="stream-hero__tools-label">' + esc(t('your_tools')) + '</span>' +
+        recent.map(function (x) { return '<a class="stream-hero__tool" href="' + esc(prefix + (x.url || '/tools/' + x.slug + '/')) + '">' + esc(x.title) + '</a>'; }).join('') +
+        '</div>';
     }
     html += '<div class="stream-hero__quick"><a class="stream-hero__tool" href="' + esc(prefix + '/tools/?shelf=games') + '">' + esc(t('play_game')) + '</a><a class="stream-hero__tool" href="' + esc(prefix + '/tools/ai-chat/') + '">' + esc(t('try_chat')) + '</a></div>';
     box.innerHTML = html;

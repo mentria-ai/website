@@ -376,7 +376,7 @@
       "manage_done": "Terminé",
       "remove_action": "Retirer {name} de vos outils",
       "add_action": "Ajouter {name} à vos outils",
-      "added": "Ajouté à vos outils",
+      "added": "{name} est maintenant dans vos outils",
       "removed": "{name} retiré"
     },
     "value_prop": "Des outils gratuits qui tournent entièrement dans votre navigateur — sans compte, sans scripts d’analyse, fonctionne hors ligne.",

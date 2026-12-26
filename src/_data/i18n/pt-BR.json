@@ -376,7 +376,7 @@
       "manage_done": "Concluir",
       "remove_action": "Remover {name} das suas ferramentas",
       "add_action": "Adicionar {name} às suas ferramentas",
-      "added": "Adicionada às suas ferramentas",
+      "added": "{name} agora está nas suas ferramentas",
       "removed": "{name} removida"
     },
     "value_prop": "Ferramentas gratuitas que rodam totalmente no seu navegador — sem conta, sem analytics, funciona offline.",

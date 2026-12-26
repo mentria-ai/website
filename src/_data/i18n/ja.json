@@ -376,7 +376,7 @@
       "manage_done": "完了",
       "remove_action": "{name}をツールから外す",
       "add_action": "{name}をツールに追加",
-      "added": "ツールに追加しました",
+      "added": "{name}をツールに追加しました",
       "removed": "{name}を外しました"
     },
     "value_prop": "ブラウザだけで完結する無料ツール — アカウント不要、アクセス解析なし、オフラインでも動作。",

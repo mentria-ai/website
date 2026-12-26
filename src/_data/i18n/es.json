@@ -376,7 +376,7 @@
       "manage_done": "Listo",
       "remove_action": "Quitar {name} de tus herramientas",
       "add_action": "Añadir {name} a tus herramientas",
-      "added": "Añadida a tus herramientas",
+      "added": "{name} ya está en tus herramientas",
       "removed": "{name} quitada"
     },
     "value_prop": "Herramientas gratuitas que funcionan por completo en tu navegador — sin cuenta, sin analíticas, funciona sin conexión.",

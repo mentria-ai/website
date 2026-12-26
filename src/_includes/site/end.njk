@@ -853,7 +853,23 @@ try {
           } else if (/^\/daily\/?$/.test(p)) {
             slug = 'daily';
           }
-          if (!slug) return;
+          var LATER = 'mentria.added';
+          if (!slug) {
+            var tell = function () {
+              var added = null;
+              try { added = sessionStorage.getItem(LATER); sessionStorage.removeItem(LATER); } catch (_) {}
+              var A = window.MentriaApps, UI = window.MentriaUI;
+              if (!added || !A || !A.has(added) || !UI || !UI.undoToast) return;
+              var all = (window.MENTRIA_PALETTE_DATA && window.MENTRIA_PALETTE_DATA.tools) || [];
+              var hit = all.filter(function (x) { return x.slug === added; })[0];
+              if (!hit) return;
+              var say = (window.MentriaI18n && window.MentriaI18n.t && window.MentriaI18n.t('home.launcher.added')) || {{ ("home.launcher.added" | t) | dump | safe }};
+              UI.undoToast(say.replace('{name}', hit.title), function () { A.remove(added); });
+            };
+            tell();
+            window.addEventListener('pageshow', function (e) { if (e.persisted) tell(); });
+            return;
+          }
           var KEY = 'mentria_tool_usage', u = {};
           try { u = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) {}
           var e = u[slug] || { count: 0, last: 0 };
@@ -861,8 +877,8 @@ try {
           localStorage.setItem(KEY, JSON.stringify(u));
           var A = window.MentriaApps;
           if (!ext && A && !A.has(slug)) {
-            var undo = A.add(slug);
-            if (window.MentriaUI && window.MentriaUI.undoToast) window.MentriaUI.undoToast({{ ("home.launcher.added" | t) | dump | safe }}, undo);
+            A.add(slug);
+            try { sessionStorage.setItem(LATER, slug); } catch (_) {}
           }
         } catch (_) {}
       })();

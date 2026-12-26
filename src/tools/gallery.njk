@@ -734,7 +734,7 @@ let W = 0;
 let H = 0;
 let zoom = { s: 1, tx: 0, ty: 0 };
 let opener = null;
-let watcher = null;
+let backHeld = null;
 let show = null;
 let sliding = false;
 const pointers = new Map();
@@ -934,12 +934,7 @@ function openBox(i, from) {
   updatePlayBtn();
   activate();
   window.addEventListener('keydown', onKey, true);
-  if (typeof window.CloseWatcher === 'function') {
-    try {
-      watcher = new window.CloseWatcher();
-      watcher.addEventListener('close', () => { watcher = null; closeBox(); });
-    } catch (_) { watcher = null; }
-  }
+  backHeld = window.MentriaUI && MentriaUI.backDismiss ? MentriaUI.backDismiss(closeBox) : null;
   try { $('gl-close').focus({ preventScroll: true }); } catch (_) {}
 }
 
@@ -947,7 +942,7 @@ function closeBox() {
   if (box.hidden) return;
   stopShow();
   window.removeEventListener('keydown', onKey, true);
-  if (watcher) { try { watcher.destroy(); } catch (_) {} watcher = null; }
+  if (backHeld) { const held = backHeld; backHeld = null; held.release(); }
   const fp = items[cur] && items[cur].fp;
   slides.forEach(clearSlide);
   box.hidden = true;

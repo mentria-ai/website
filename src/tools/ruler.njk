@@ -1027,6 +1027,8 @@ html.rl-ov-on .app-bar { display: none !important; }
   var cardLong = CARD_MIN_PX;
   var cardMoved = false;
   var bMoved = false;
+  var ovBack = null;
+  var calBack = null;
   var sizePicked = false;
   var detecting = false;
   var notes = [];
@@ -1949,9 +1951,19 @@ html.rl-ov-on .app-bar { display: none !important; }
     if (modesCtl) modesCtl.set(way);
   });
 
+  function catchBack(close) {
+    return window.MentriaUI && window.MentriaUI.backDismiss ? window.MentriaUI.backDismiss(close) : null;
+  }
+
   function openCal(open) {
     calPanel.hidden = !open;
-    if (!open) return;
+    var held = calBack;
+    if (!open) {
+      calBack = null;
+      if (held) held.release();
+      return;
+    }
+    if (!held) calBack = catchBack(function () { openCal(false); });
     calPanel.classList.toggle('is-full', calMode === 'card');
     buildChips(diagChips, fillDiag);
     cardMoved = false;
@@ -1973,6 +1985,7 @@ html.rl-ov-on .app-bar { display: none !important; }
 
   function openOverlay(withCalibration) {
     ov.hidden = false;
+    if (!ovBack) ovBack = catchBack(closeOverlay);
     document.documentElement.classList.add('rl-ov-on');
     resolve();
     layoutOverlay();
@@ -1983,7 +1996,12 @@ html.rl-ov-on .app-bar { display: none !important; }
   }
 
   function closeOverlay() {
+    var held = ovBack;
+    var after = calBack && typeof window.CloseWatcher !== 'function';
+    ovBack = null;
     openCal(false);
+    if (held && after) window.addEventListener('popstate', held.release, { once: true });
+    else if (held) held.release();
     ov.hidden = true;
     document.documentElement.classList.remove('rl-ov-on');
     renderStatus();
@@ -2067,6 +2085,7 @@ html.rl-ov-on .app-bar { display: none !important; }
 
   document.addEventListener('keydown', function (e) {
     if (!isOpen() || e.key !== 'Escape') return;
+    e.preventDefault();
     if (!calPanel.hidden) { openCal(false); return; }
     closeOverlay();
   });

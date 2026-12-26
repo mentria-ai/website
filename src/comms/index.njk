@@ -248,6 +248,7 @@ unlockTool: true
           <button class="comms__btn comms__btn--ghost" id="comms-id-contacts" type="button" aria-expanded="false" hidden>{{ 'tool.comms.people.contacts' | t }}</button>
         </div>
         <div class="comms__id-card" id="comms-id-card" hidden>
+          <div class="comms__id-reqs" id="comms-id-reqs" hidden></div>
           <canvas class="comms__id-qr" id="comms-id-qr" width="0" height="0"></canvas>
           <div class="comms__id-card-side">
             <p class="comms__id-note">{{ 'tool.comms.people.code_note' | t }}</p>
@@ -507,6 +508,8 @@ body:has(#comms-app)>main{flex:1;min-height:0;width:100%;max-width:none;margin:0
 .comms__contacts-head .comms__lbl{flex:1}
 .comms__contacts-head .comms__btn{padding:var(--space-1) var(--space-2);font-size:var(--text-xs)}
 .comms__contacts-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.comms__contacts--open{overflow-y:auto}
+.comms__contacts--open .comms__contacts-list{flex:none;overflow:visible}
 .comms__contacts-empty{padding:var(--space-3) var(--space-2)}
 .comms__contact{display:flex;align-items:center;gap:var(--space-3);min-height:56px;padding:var(--space-2);border-radius:var(--radius-md);cursor:pointer}
 .comms__contact--req{background:var(--cyan-8);border:1px solid var(--cyan-15);cursor:default}
@@ -539,7 +542,12 @@ body:has(#comms-app)>main{flex:1;min-height:0;width:100%;max-width:none;margin:0
 .comms__filter>button{padding:var(--space-1) var(--space-2)}
 .comms__room-rename{max-width:12rem;padding:var(--space-1) var(--space-2)}
 .comms__id-card{flex:none;display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:var(--space-3);margin:var(--space-1) 0;padding:var(--space-3);background:var(--term-surface-2);border:1px solid var(--term-border);border-radius:var(--radius-lg)}
-.comms__id-qr{flex:none;border-radius:var(--radius-sm)}
+.comms__id-qr{flex:none;max-width:100%;height:auto;border-radius:var(--radius-sm)}
+.comms__id-reqs{flex:1 1 100%;min-width:0;display:flex;flex-direction:column;gap:var(--space-2)}
+.comms__id-reqs .comms__contact{flex-wrap:wrap}
+.comms__id-reqs .comms__contact-mid{flex-basis:calc(100% - 56px)}
+.comms__id-reqs .comms__contact-fp{white-space:normal}
+.comms__id-reqs .comms__btn{flex:1;min-height:40px}
 .comms__id-card-side{flex:1;min-width:12rem;display:flex;flex-direction:column;gap:var(--space-2)}
 .comms__id-card-actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 .comms__add{flex:none;display:flex;flex-direction:column;gap:var(--space-2)}
@@ -931,7 +939,7 @@ const els = {
   idNone: $('comms-id-none'), idLocked: $('comms-id-locked'), idOn: $('comms-id-on'),
   idPass: $('comms-id-pass'), idUnlock: $('comms-id-unlock'), idErr: $('comms-id-err'), idPasskey: $('comms-id-passkey'),
   idName: $('comms-id-name'), idFp: $('comms-id-fp'), idShare: $('comms-id-share'), idContacts: $('comms-id-contacts'),
-  idCard: $('comms-id-card'), idQr: $('comms-id-qr'), idCode: $('comms-id-code'), idSig: $('comms-id-sig'), idCopy: $('comms-id-copy'),
+  idCard: $('comms-id-card'), idReqs: $('comms-id-reqs'), idQr: $('comms-id-qr'), idCode: $('comms-id-code'), idSig: $('comms-id-sig'), idCopy: $('comms-id-copy'),
   idShareOut: $('comms-id-share-out'),
   contacts: $('comms-contacts'), contactIn: $('comms-contact-in'), contactAdd: $('comms-contact-add'), contactList: $('comms-contacts-list'),
   callStart: $('comms-call-start'), callCam: $('comms-call-cam'), callMic: $('comms-call-mic'), callHangup: $('comms-call-hangup'),
@@ -4817,7 +4825,8 @@ const handleSideMsg = async (msgEvent) => {
     const saved = await CID.saveRequest(payload);
     if (saved) {
       renderContacts();
-      notice(fmt(T.people.wants_sys, { name: saved.name || T.people.someone }));
+      if (!els.idCard.hidden) els.contacts.scrollTop = 0;
+      notice(fmt(els.idCard.hidden ? T.people.wants_sys : T.people.wants_card, { name: saved.name || T.people.someone }));
       playPing(660);
     }
     return;
@@ -4977,6 +4986,8 @@ const krRefreshUI = (state, cardMode, oldHere) => {
   krSlot(els.linkCard, showCard, () => { krChanged(KR.state()); });
 };
 
+const syncPeopleScroll = () => { els.contacts.classList.toggle('comms__contacts--open', !els.idCard.hidden || !els.addBox.hidden); };
+
 const refreshIdUI = () => {
   const state = CID.idState();
   const guest = hasRoomHash();
@@ -4996,6 +5007,7 @@ const refreshIdUI = () => {
   if (KR) krRefreshUI(state, cardMode, oldHere);
   els.contacts.hidden = state !== 'unlocked';
   if (state !== 'unlocked') els.idCard.hidden = true;
+  syncPeopleScroll();
   if (state === 'unlocked' && els.contactList && !els.contactList.children.length && savedRooms().length) renderContacts();
 };
 
@@ -5740,6 +5752,8 @@ els.idShare.addEventListener('click', () => {
   els.idShare.setAttribute('aria-pressed', String(open));
   els.idShare.classList.toggle('is-on', open);
   els.shareT.textContent = open ? T.people.hide_code : T.people.my_code;
+  syncPeopleScroll();
+  renderContacts();
   if (open) refreshMyCode();
 });
 
@@ -5749,6 +5763,7 @@ els.addToggle.addEventListener('click', () => {
   els.addToggle.setAttribute('aria-expanded', String(open));
   els.addToggle.classList.toggle('is-on', open);
   els.addToggleT.textContent = open ? T.people.close : T.people.add;
+  syncPeopleScroll();
   if (open) els.contactIn.focus();
   else { stopScan(); showAddError(''); }
 });
@@ -6109,6 +6124,7 @@ const requestRow = (r) => {
       const added = await CID.addContact(r);
       CID.dropRequest(r.fp);
       renderContacts();
+      if (added && !els.idCard.hidden) notice(fmt(T.people.added, { name: added.name || added.fp }));
       subscribeUnread();
       if (added) announceToContact(added);
     } catch (err) {
@@ -6312,7 +6328,11 @@ const renderContacts = () => {
   els.contactList.innerHTML = '';
   const mine = homeFilter !== 'ai' && !homeQuery ? games.group() : null;
   if (mine) els.contactList.append(mine);
-  const requests = CID.getRequests();
+  const waiting = CID.getRequests();
+  const beside = !els.idCard.hidden;
+  els.idReqs.replaceChildren(...(beside ? waiting.map(requestRow) : []));
+  els.idReqs.hidden = !els.idReqs.children.length;
+  const requests = beside ? [] : waiting;
   const contacts = CID.getContacts();
   const rooms = savedRooms();
   const roomInvitesNow = roomInvites();

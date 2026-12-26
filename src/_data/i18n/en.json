@@ -7505,6 +7505,7 @@
         "code_broken": "that contact code is incomplete or damaged — copy the whole code and try again.",
         "accept_failed": "could not accept: {reason}",
         "wants_sys": "{name} wants to connect — accept them in your people list.",
+        "wants_card": "{name} wants to connect — accept them above your code.",
         "someone": "someone",
         "tried_call": "{name} tried to call you.",
         "open_failed": "could not open the chat: {reason}"

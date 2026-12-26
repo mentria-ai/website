@@ -7505,6 +7505,7 @@
         "code_broken": "ce code de contact est incomplet ou abîmé — copiez le code en entier et réessayez.",
         "accept_failed": "impossible d’accepter : {reason}",
         "wants_sys": "{name} veut se connecter — acceptez la demande dans votre liste de contacts.",
+        "wants_card": "{name} veut se connecter — acceptez la demande au-dessus de votre code.",
         "someone": "quelqu’un",
         "tried_call": "{name} a essayé de vous appeler.",
         "open_failed": "impossible d’ouvrir la discussion : {reason}"

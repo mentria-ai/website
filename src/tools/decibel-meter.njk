@@ -50,6 +50,7 @@ relatedInFrame: true
     </div>
 
     <p class="db__sr" id="db-sr" role="status" aria-live="polite"></p>
+    <p class="db__nosound" id="db-nosound" role="status"></p>
 
     <div class="db__stats">
       <div class="db__stat">
@@ -75,10 +76,11 @@ relatedInFrame: true
     </div>
 
     <div class="db__cal">
-      <label class="db__cal-label" for="db-cal">
-        <span>{{ "tool.decibel-meter.calibration_label" | t }}</span>
+      <div class="db__cal-head">
+        <label class="db__cal-label" for="db-cal">{{ "tool.decibel-meter.calibration_label" | t }}</label>
+        <button type="button" class="db__cal-default" id="db-cal-default">{{ "tool.decibel-meter.calibration_default" | t }}</button>
         <span class="db__cal-value" id="db-cal-value">+90</span>
-      </label>
+      </div>
       <input type="range" class="db__cal-range" id="db-cal" min="70" max="110" step="1" value="90">
       <p class="db__cal-hint">{{ "tool.decibel-meter.calibration_hint" | t }}</p>
     </div>
@@ -96,6 +98,8 @@ relatedInFrame: true
   <div class="db__panel" id="db-denied" hidden>
     <h2 class="db__panel-title db__panel-title--warn">{{ "tool.decibel-meter.denied_title" | t }}</h2>
     <p class="db__panel-body">{{ "tool.decibel-meter.denied_body" | t }}</p>
+    {% set micStepClass = "db__panel-body" %}
+    {% include "mic-steps.njk" %}
     <button type="button" class="m-btn m-btn--ghost m-btn--pill" id="db-retry">{{ "tool.decibel-meter.btn_retry" | t }}</button>
   </div>
 
@@ -146,6 +150,7 @@ relatedInFrame: true
     levelCalm:    {{ ("tool.decibel-meter.level_calm"     | t) | dump | safe }},
     levelLoud:    {{ ("tool.decibel-meter.level_loud"     | t) | dump | safe }},
     levelHarmful: {{ ("tool.decibel-meter.level_harmful"  | t) | dump | safe }},
+    noSound:      {{ ("tool.mic-test.say.no_sound"        | t) | dump | safe }},
     liveAria:     {{ ("tool.decibel-meter.live_aria"      | t) | dump | safe }}
   };
 
@@ -165,6 +170,7 @@ relatedInFrame: true
   var OFFSET_DEFAULT = 90;
   var WARM_MS = 300;
   var QUIET_MS = 300;
+  var SILENT_MS = 3000;
   var TAIL = 128;
   var RESULT_KEY = 'mentria.decibel_result';
 
@@ -194,6 +200,8 @@ relatedInFrame: true
   var statPeakEl = $('db-stat-peak');
   var calInput = $('db-cal');
   var calValueEl = $('db-cal-value');
+  var calDefaultBtn = $('db-cal-default');
+  var noSoundEl = $('db-nosound');
   var refRows = Array.prototype.slice.call(document.querySelectorAll('.db__ref-row'));
   var refDbs = refRows.map(function (row) { return parseFloat(row.getAttribute('data-db')); });
 
@@ -432,9 +440,11 @@ relatedInFrame: true
       resetSignal();
       clearLive();
       clearRefHighlight();
+      if (now - quietAt >= SILENT_MS) setText(noSoundEl, COPY.noSound);
       return;
     }
     quietAt = 0;
+    setText(noSoundEl, '');
     var sum = 0;
     for (var i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
     var power = sum / buf.length;
@@ -539,6 +549,7 @@ relatedInFrame: true
     }
     syncWakeLock();
     clearRefHighlight();
+    setText(noSoundEl, '');
     keepResult();
     if (statFrames) showStopped();
     else showPanel('start');
@@ -652,14 +663,27 @@ relatedInFrame: true
     showPanel('start');
   });
 
+  function showOffset() {
+    calValueEl.textContent = '+' + offset;
+    calDefaultBtn.classList.toggle('is-off', offset === OFFSET_DEFAULT);
+  }
+
   calInput.addEventListener('input', function () {
     var v = parseInt(calInput.value, 10);
     if (!(v >= OFFSET_MIN && v <= OFFSET_MAX)) return;
     offset = v;
-    calValueEl.textContent = '+' + v;
+    showOffset();
     renderStats();
   });
   calInput.addEventListener('change', saveSettings);
+  calDefaultBtn.addEventListener('click', function () {
+    offset = OFFSET_DEFAULT;
+    calInput.value = String(offset);
+    showOffset();
+    renderStats();
+    saveSettings();
+    calInput.focus({ preventScroll: true });
+  });
 
   window.addEventListener('pagehide', function () {
     if (running) stop();
@@ -667,7 +691,7 @@ relatedInFrame: true
 
   loadSettings();
   calInput.value = String(offset);
-  calValueEl.textContent = '+' + offset;
+  showOffset();
   renderStats();
 
   if (!window.isSecureContext) showPanel('insecure');
@@ -881,11 +905,26 @@ relatedInFrame: true
   border-radius: var(--radius-lg);
   background: var(--term-bg-raised);
 }
-.db__cal-label {
+.db__cal-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-3);
+}
+.db__cal-default {
+  margin-left: auto;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--term-border-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--term-fg);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+.db__cal-default:hover { border-color: var(--accent); color: var(--accent); }
+.db__cal-default.is-off { visibility: hidden; }
+.db__cal-label {
   font-size: var(--text-2xs);
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -909,6 +948,16 @@ relatedInFrame: true
   line-height: 1.6;
   color: var(--term-subtle);
 }
+
+.db__nosound {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--syn-amber);
+  text-align: center;
+  max-width: 44ch;
+}
+.db__nosound:empty { display: none; }
 
 .db__hint {
   margin: 0;

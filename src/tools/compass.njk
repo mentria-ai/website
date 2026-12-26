@@ -101,6 +101,7 @@ relatedInFrame: true
     btnStart:     {{ ("tool.compass.btn_start"     | t) | dump | safe }},
     btnStop:      {{ ("tool.compass.btn_stop"      | t) | dump | safe }},
     waiting:      {{ ("tool.compass.waiting"       | t) | dump | safe }},
+    stopped:      {{ ("tool.compass.stopped"       | t) | dump | safe }},
     lockHint:     {{ ("tool.compass.lock_hint"     | t) | dump | safe }},
     lockedStatus: {{ ("tool.compass.locked_status" | t) | dump | safe }},
     accuracyFmt:  {{ ("tool.compass.accuracy_fmt"  | t) | dump | safe }},
@@ -402,6 +403,7 @@ relatedInFrame: true
     applyLock();
     syncCalibration();
     renderAccuracy();
+    stage.classList.remove('is-stopped');
     toggleBtn.textContent = COPY.btnStop;
     setStatus(COPY.waiting);
     window.addEventListener('deviceorientationabsolute', onAbsolute);
@@ -429,7 +431,8 @@ relatedInFrame: true
     calibEl.hidden = true;
     accEl.textContent = '';
     toggleBtn.textContent = COPY.btnStart;
-    setStatus('');
+    stage.classList.toggle('is-stopped', haveSample);
+    setStatus(haveSample ? COPY.stopped : '');
   }
 
   function start() {
@@ -685,7 +688,10 @@ relatedInFrame: true
   color: var(--accent);
   min-height: 1em;
 }
-.cps__stage:not(.is-live) .cps__center { opacity: 0.4; }
+.cps__stage:not(.is-live) .cps__center,
+.cps__stage.is-stopped .cps__rose,
+.cps__stage.is-stopped .cps__lubber,
+.cps__stage.is-stopped .cps__lubber-line { opacity: 0.4; }
 
 .cps__lock {
   position: absolute;

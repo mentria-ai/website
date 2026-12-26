@@ -1,0 +1,10 @@
+<p class="{{ micStepClass }}" data-mic-os="ios" hidden>{{ "tool.decibel-meter.denied_ios" | t }}</p>
+<p class="{{ micStepClass }}" data-mic-os="android" hidden>{{ "tool.decibel-meter.denied_android" | t }}</p>
+<p class="{{ micStepClass }}" data-mic-os="desktop" hidden>{{ "tool.decibel-meter.denied_desktop" | t }}</p>
+<script>
+(function () {
+  var ua = navigator.userAgent || '';
+  var ios = /iPhone|iPad|iPod/.test(ua) || ((navigator.platform || '').indexOf('Mac') !== -1 && (navigator.maxTouchPoints || 0) > 1);
+  document.querySelector('[data-mic-os="' + (ios ? 'ios' : /Android/.test(ua) ? 'android' : 'desktop') + '"]').hidden = false;
+})();
+</script>

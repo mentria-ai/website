@@ -70,21 +70,24 @@ relatedInFrame: true
       <div class="bl__axes" id="bl-axes">
         <div class="bl__axis">
           <span class="bl__axis-label">{{ "tool.bubble-level.axis_pitch" | t }}</span>
-          <span class="bl__axis-value" id="bl-pitch">0.0&#176;</span>
+          <span class="bl__axis-value" id="bl-pitch">—</span>
+          <span class="bl__axis-side" id="bl-pitch-side"></span>
         </div>
         <div class="bl__axis">
           <span class="bl__axis-label">{{ "tool.bubble-level.axis_roll" | t }}</span>
-          <span class="bl__axis-value" id="bl-roll">0.0&#176;</span>
+          <span class="bl__axis-value" id="bl-roll">—</span>
+          <span class="bl__axis-side" id="bl-roll-side"></span>
         </div>
       </div>
 
       <div class="bl__single" id="bl-single" hidden>
         <span class="bl__single-label">{{ "tool.bubble-level.off_level" | t }}</span>
-        <span class="bl__single-value" id="bl-dev">0.0&#176;</span>
+        <span class="bl__single-value" id="bl-dev">—</span>
       </div>
     </div>
 
     <p class="bl__status" id="bl-status">
+      <span id="bl-status-wait">{{ "tool.compass.waiting" | t }}</span>
       <span id="bl-status-level" hidden>{{ "tool.bubble-level.status_level" | t }}</span>
       <span id="bl-status-left" hidden>{{ "tool.bubble-level.status_left_low" | t }}</span>
       <span id="bl-status-right" hidden>{{ "tool.bubble-level.status_right_low" | t }}</span>
@@ -152,6 +155,10 @@ relatedInFrame: true
   var COPY = {
     ariaFreeze:   {{ ("tool.bubble-level.aria_freeze"   | t) | dump | safe }},
     ariaUnfreeze: {{ ("tool.bubble-level.aria_unfreeze" | t) | dump | safe }},
+    leftLow:      {{ ("tool.bubble-level.status_left_low"   | t) | dump | safe }},
+    rightLow:     {{ ("tool.bubble-level.status_right_low"  | t) | dump | safe }},
+    topLow:       {{ ("tool.bubble-level.status_top_low"    | t) | dump | safe }},
+    bottomLow:    {{ ("tool.bubble-level.status_bottom_low" | t) | dump | safe }},
     hintTap:      {{ ("tool.bubble-level.hint_tap"      | t) | dump | safe }},
     hintFrozen:   {{ ("tool.bubble-level.hint_frozen"   | t) | dump | safe }},
     calStep:      {{ ("tool.bubble-level.cal_step"      | t) | dump | safe }},
@@ -213,6 +220,9 @@ relatedInFrame: true
   var pitchEl = el('bl-pitch');
   var rollEl = el('bl-roll');
   var devEl = el('bl-dev');
+  var pitchSide = el('bl-pitch-side');
+  var rollSide = el('bl-roll-side');
+  var stWait = el('bl-status-wait');
   var stLevel = el('bl-status-level');
   var stLeft = el('bl-status-left');
   var stRight = el('bl-status-right');
@@ -458,6 +468,10 @@ relatedInFrame: true
     stRight.hidden = kind !== 'right';
   }
 
+  function side(node, v, low, high) {
+    setText(node, Math.abs(v) <= LEVEL_TOL ? '' : (v < 0 ? low : high));
+  }
+
   function place(node, x, y) {
     var t = 'translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ')';
     if (node.getAttribute('transform') !== t) node.setAttribute('transform', t);
@@ -487,8 +501,10 @@ relatedInFrame: true
         by = (pitch / off) * r;
       }
       place(bubble, bx, by);
-      setText(pitchEl, fmt(pitch));
-      setText(rollEl, fmt(roll));
+      setText(pitchEl, fmt(Math.abs(pitch)));
+      setText(rollEl, fmt(Math.abs(roll)));
+      side(pitchSide, pitch, COPY.bottomLow, COPY.topLow);
+      side(rollSide, roll, COPY.leftLow, COPY.rightLow);
       var flatLevel = off <= LEVEL_TOL;
       setLevel(flatLevel);
       setStatus(flatLevel ? 'level' : 'none');
@@ -514,6 +530,7 @@ relatedInFrame: true
       gx = a.x; gy = a.y; gz = a.z;
       hasSample = true;
       root.classList.remove('is-waiting');
+      stWait.hidden = true;
       updateCalBtn();
       unwatch();
       if (liveEl.hidden) {
@@ -903,6 +920,8 @@ relatedInFrame: true
 }
 
 .bl.is-waiting .bl__stage { opacity: 0.4; }
+.bl.is-waiting .bl__bubble,
+.bl.is-waiting .bl__bubble-gloss { visibility: hidden; }
 .bl.is-frozen .bl__stage { opacity: 0.82; }
 
 .bl__axes {
@@ -935,6 +954,14 @@ relatedInFrame: true
   font-weight: 700;
   color: var(--term-fg);
   font-variant-numeric: tabular-nums;
+}
+
+.bl__axis-side {
+  min-height: 1.35em;
+  font-size: 0.68rem;
+  line-height: 1.35;
+  color: var(--term-fg);
+  text-align: center;
 }
 
 .bl__single {

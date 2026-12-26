@@ -81,7 +81,7 @@
         "story_type": "metaphor_reveal",
         "scene_prompt": "Tok sits on the floor reading a small leather-bound book labelled 'My Diary' on its cover. From the dark sky above, dozens of cartoon robot eyes on long telescoping metal necks lean in to peek over Tok's shoulder. The robots wear sterile white labcoats with chest badges reading 'TRAINING DATA'. Tok looks worried and tries to shield the diary with one tiny crystal arm. Dramatic spotlight on the diary, ominous purple cloud background",
         "caption": "Whatever you typed up there… got read.",
-        "long_press": "Most cloud APIs reserve the right to log inputs for 'service improvement' (read: training). Even when they don't, network operators between you and them can. Local inference means the words literally never leave your device.",
+        "long_press": "Most cloud APIs reserve the right to log inputs for 'service improvement' (read: training). Even when they don't, network operators between you and them can. With local inference the model runs on your device, so your words aren't sent to a server.",
         "actions": [],
         "image": "/assets/img/feed/chapter01/04_diary_robots.webp",
         "image_status": "rendered",

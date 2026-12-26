@@ -38,6 +38,7 @@ unlockTool: true
   <symbol id="ci-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 </defs></svg>
 
+<link rel="stylesheet" href="/assets/css/play.css?v={{ buildHash }}">
 <section class="comms">
   <h1 class="sr-only">{{ 'tools.comms.title' | t }}</h1>
   <div class="comms__picker comms__lock" id="comms-lock" hidden>
@@ -354,7 +355,7 @@ unlockTool: true
       </form>
     </div>
     <div class="comms__home" id="comms-home">
-      <h2 class="comms__home-h"><i aria-hidden="true">$</i> {{ 'tool.comms.home.prompt' | t }}<span class="comms__caret" aria-hidden="true"></span></h2>
+      <h2 class="comms__home-h">{{ 'tool.comms.home.prompt' | t }}</h2>
       <form class="comms__homesend" id="comms-home-send" autocomplete="off">
         <input class="comms__input comms__input--msg" id="comms-home-msg" type="text" enterkeyhint="send" autocomplete="off" placeholder="{{ 'tool.comms.home.placeholder_desk' | t }}" data-ph-phone="{{ 'tool.comms.home.placeholder' | t }}" data-ph-desk="{{ 'tool.comms.home.placeholder_desk' | t }}" aria-label="{{ 'tool.comms.home.placeholder' | t }}" role="combobox" aria-autocomplete="list" aria-controls="comms-at" aria-expanded="false">
         <button class="comms__btn comms__btn--send" type="submit" title="{{ 'tool.comms.chat.send' | t }}" aria-label="{{ 'tool.comms.chat.send' | t }}"><svg class="comms__i" aria-hidden="true"><use href="#ci-send"></use></svg></button>
@@ -441,10 +442,6 @@ body:has(#comms-app)>main{flex:1;min-height:0;width:100%;max-width:none;margin:0
 .comms__app--people .comms__main,.comms__app--chat .comms__home{display:none}
 .comms__home{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-3);padding:var(--space-4);background:var(--term-bg)}
 .comms__home-h{margin:0;text-align:center;color:var(--term-fg-strong);font-family:var(--font-mono);font-size:var(--text-lg);font-weight:500;letter-spacing:0;text-transform:none}
-.comms__home-h i{font-style:normal;color:var(--accent)}
-.comms__caret{display:inline-block;width:.6em;height:2px;margin-left:.15em;vertical-align:baseline;background:var(--accent);animation:comms-blink 1.1s steps(2) infinite}
-@keyframes comms-blink{50%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.comms__caret{animation:none}}
 .comms__homesend{position:relative;width:min(680px,100%);display:flex;align-items:center;gap:var(--space-1);padding:var(--space-1);background:var(--term-surface-2);border:1px solid var(--term-border-strong);border-radius:var(--radius-lg)}
 .comms__homesend:focus-within{border-color:var(--syn-cyan)}
 .comms__homesend .comms__input--msg{padding:var(--space-3) var(--space-2)}
@@ -648,6 +645,14 @@ body:has(#comms-app)>main{flex:1;min-height:0;width:100%;max-width:none;margin:0
 .comms__parts-paused{margin:0;padding:var(--space-2) var(--space-3);color:var(--term-fg);font-size:var(--text-sm);background:color-mix(in srgb,var(--syn-amber) 12%,transparent);border:1px solid color-mix(in srgb,var(--syn-amber) 40%,transparent);border-radius:var(--radius-md)}
 .comms__parts-retry{align-self:flex-start}
 .comms__caption{padding:0 var(--space-2) var(--space-1)}
+.comms__game{display:grid;grid-template-columns:auto 1fr;gap:var(--space-2) var(--space-3);align-items:center;padding:var(--space-3);background:var(--term-surface-3);border:1px solid var(--term-border);border-radius:var(--radius-md);max-width:340px}
+.comms__game-art svg{display:block;width:40px;height:40px}
+.comms__game-mid{display:grid;gap:2px;min-width:0}
+.comms__game-name{font-weight:600;color:var(--term-fg-strong)}
+.comms__game-line{font-size:var(--text-xs);color:var(--term-muted);overflow-wrap:anywhere}
+.comms__game-acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.comms__game-acts:empty{display:none}
+.comms__games{padding:var(--space-2) 0 var(--space-3)}
 .comms__filecard{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:var(--space-3);padding:var(--space-2) var(--space-3);background:var(--term-surface-3);border:1px solid var(--term-border);border-radius:var(--radius-md)}
 .comms__filecard .comms__pring{position:static;width:28px;height:28px;margin:0}
 .comms__ficon{position:relative;display:flex;align-items:flex-end;justify-content:center;width:30px;height:36px;padding-bottom:4px;color:var(--term-fg);font-family:var(--font-mono);font-size:9px;font-weight:600;background:var(--term-border-strong);border-radius:4px}
@@ -832,6 +837,7 @@ textarea.comms__input--msg{display:block;resize:none;line-height:1.4;max-height:
 <script src="/assets/js/mentria-meta-strip.js?v={{ buildHash }}"></script>
 <script src="/assets/js/mentria-image.js?v={{ buildHash }}"></script>
 <script src="/assets/js/markdown.js?v={{ buildHash }}"></script>
+<script src="/assets/js/mentria-play.js?v={{ buildHash }}"></script>
 <script type="module">
 import { joinRoom, selfId, createPersistentEvent, getRelaySockets } from '/assets/vendor/trystero-nostr.js';
 import { MentriaBus } from '/assets/js/mentria-bus.js';
@@ -839,6 +845,7 @@ import { confirmInstall } from '/assets/js/mentria-ext-install-ui.js';
 import * as CID from '/assets/js/mentria-comms-id.js';
 import { holdAwake } from '/assets/js/mentria-wake.js';
 import { renderBody, renderParts, updateParts, addToAlbum } from '/assets/js/comms/cards.js';
+import { createGames } from '/assets/js/comms/games.js';
 import { openStore } from '/assets/js/comms/store.js';
 import { secretCopy } from '/assets/js/comms/identity.js';
 import { homeRows, aiHref } from '/assets/js/comms/threads.js';
@@ -852,7 +859,7 @@ import { newThreadId, titleFrom } from '/assets/js/comms/ai-thread.js';
 import { createLocalEngine } from '/assets/js/comms/ai-local.js';
 import { showHostBar } from '/assets/js/comms/ai-hostbar.js';
 import { answerTurns } from '/assets/js/ai-answer.js';
-import { TIERS as AI_TIERS, TIER_CHAIN as AI_CHAIN, SMALL_TIER as AI_SMALL, isTierCached, isLegacyTier, setUserTier } from '/assets/js/mentria-tiers.js';
+import { TIERS as AI_TIERS, TIER_CHAIN as AI_CHAIN, SMALL_TIER as AI_SMALL, isTierCached, isLegacyTier, setUserTier, downloadLabel } from '/assets/js/mentria-tiers.js';
 import { openSheet } from '/assets/js/comms/sheet.js';
 import { openViewer, renderMediaGrid, downloadFile } from '/assets/js/comms/viewer.js';
 import { selfRoomFor, deviceInfo, Presence, SELF_THREAD, HistorySync } from '/assets/js/comms/self.js';
@@ -867,7 +874,7 @@ import { createAgentView } from '/assets/js/comms/agent-view.js';
 import { parseCcLink, acceptPairing, unwrapChannelKey, createMultiClient, liveComputers, disconnectComputer, helloFields, applyHostKeys, verifyComputer, approveComputer, getComputers, mergeComputerRecords, roomAddMsg, lockPlan, sendUntilReply } from '/assets/js/comms/cc.js';
 import { ensureDeviceKeys } from '/assets/js/comms/devkey.js';
 import * as DEV from '/assets/js/comms/devices.js';
-import { CHAT_KIND, EPHEMERAL_PREFIX, HISTORY_LOOKBACK_SEC, HISTORY_LIMIT, isEphemeralRoom, isDmRoom, b64urlEncode, parseHash, formatHash, roomKeys, chatTopicFor, expiryTags, encryptText, decryptText, packChatBody, packChatPlain, unpackChatPlain, offerText, splitOffer, toAlbums, certFingerprints, samePubOf } from '/assets/js/comms/wire.js';
+import { CHAT_KIND, EPHEMERAL_PREFIX, HISTORY_LOOKBACK_SEC, HISTORY_LIMIT, isEphemeralRoom, isDmRoom, b64urlEncode, parseHash, formatHash, roomKeys, chatTopicFor, expiryTags, encryptText, decryptText, packChatBody, packChatPlain, unpackChatPlain, offerText, splitOffer, toAlbums, certFingerprints, samePubOf, gameIn } from '/assets/js/comms/wire.js';
 
 let ccLink = parseCcLink(window.location.hash);
 if (ccLink) window.history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -882,6 +889,7 @@ const TU = {
   storage: {{ ('unlock.err_storage' | t) | dump | safe }},
   loadFailed: {{ ('unlock.load_failed' | t) | dump | safe }}
 };
+const PLAY = { strings: {{ "play" | tsub | dump | safe }}, names: { {%- for g in playGames.slugs %}{% set k = 'tools.' + g + '.title' %}{{ g | dump | safe }}: {{ (k | traw) | dump | safe }}{% if not loop.last %}, {% endif %}{% endfor -%} } };
 const LANG = {{ locale.code | dump | safe }};
 const PREFIX = {{ locale.pathPrefix | dump | safe }};
 const COMMS_PATH = PREFIX + '/comms/';
@@ -1345,6 +1353,8 @@ const progressHTML = (verb, name, size, transferred) => {
     ` <span class="comms__prog"><span class="comms__prog-fill" style="width:${pct}%"></span></span>` +
     ` <span class="comms__prog-text">${escapeHtml(fmt(T.files.progress, { pct, done: fmtKB(transferred), total: fmtKB(size) }))}</span>`;
 };
+
+const safeFileType = (type) => (/^image\/(png|jpeg|gif|webp|avif|bmp)$/i.test(type || '') ? type : 'application/octet-stream');
 
 const completeHTML = (tpl, vars, name, size, type, url) => {
   const isImg = type && type.startsWith('image/');
@@ -1988,8 +1998,9 @@ const signerName = (signer) => {
 
 const renderRemoteChat = (item, opts = {}) => {
   const files = mediaParts(item.parts).length > 0;
+  const card = files || !!gameIn(item.parts);
   if (sentByMe(item)) {
-    if (files) renderAttachment('you', item.parts, { me: true, ts: item.ts });
+    if (card) renderAttachment('you', item.parts, { me: true, ts: item.ts, t: item.text });
     else renderLine('you', item.text, { me: true, quiet: true, ts: item.ts, hold: !(item.signer && item.signer.me) });
     if (!opts.stored) storeLine(item.cmid, 'self', item.text, item.ts, undefined, item.parts);
     if (files) receiveAttachments(item, true);
@@ -2005,7 +2016,7 @@ const renderRemoteChat = (item, opts = {}) => {
     verified = !!item.agent.verified;
     if (!opts.stored && item.signer && item.agent.raw) noteRoomAgent({ sigFp: item.agent.sigFp, spub: item.signer.spub, name: item.agent.raw.name, handle: item.agent.handle, host: item.agent.raw.host, on: true, ts: item.ts });
   } else if (item.signer && item.signer.sigFp && !item.signer.me && !opts.stored) noteRoomMember({ sigFp: item.signer.sigFp, name: who, spub: item.signer.spub });
-  if (files) renderAttachment(who, item.parts, { peerId: item.senderId, sender: item.sfp2 || item.sfp || item.senderId || null, ts: item.ts, verified });
+  if (card) renderAttachment(who, item.parts, { peerId: item.senderId, sender: item.sfp2 || item.sfp || item.senderId || null, ts: item.ts, verified, t: item.text });
   else renderLine(who, item.text, { peerId: item.senderId, quiet: !!opts.silent, ts: item.ts, verified });
   if (!opts.stored) storeLine(item.cmid, item.sfp2 || item.sfp || item.senderId || '', item.text, item.ts, { sfp: item.sfp || null, sfp2: item.sfp2 || null, senderId: item.senderId || '', signer: item.signer || undefined, agent: item.agent ? { who: item.agent.who, verified: !!item.agent.verified, handle: item.agent.handle, sigFp: item.agent.sigFp } : undefined }, item.parts);
   if (files) receiveAttachments(item, false);
@@ -2541,7 +2552,7 @@ const aiSendMode = (stop) => {
 const aiViewFor = () => aiView || (aiView = createAiView({ els, T, getStore: () => commsStore, client: aiClient, device: myDevice, renderLine, sys, renderBody, onChange: () => { refreshHomeThreads(); }, onBusy: aiSendMode, prefix: PREFIX }));
 const aiLocalTiers = async () => {
   const ids = AI_HOSTING ? AI_CHAIN.filter((id) => !isLegacyTier(id)) : [AI_SMALL];
-  return Promise.all(ids.map(async (tier) => ({ tier, cached: await isTierCached(tier), sizeLabel: (AI_TIERS[tier] && AI_TIERS[tier].sizeLabel) || '' })));
+  return Promise.all(ids.map(async (tier) => ({ tier, cached: await isTierCached(tier), sizeLabel: await downloadLabel(tier, { vision: true }) })));
 };
 const aiNewThread = async (route, body) => {
   if (!commsStore) return null;
@@ -2565,7 +2576,10 @@ const openAiMenu = async () => {
       if (!device) {
         const next = Object.assign({}, cur, { meta: Object.assign({}, cur.meta, { route: null }) });
         await commsStore.putThread(next);
-        try { setUserTier(tier); } catch (_) {}
+        try {
+          setUserTier(tier);
+          if (!(await isTierCached(tier, { vision: true }))) sessionStorage.setItem('mm-upgrade-now', '1');
+        } catch (_) {}
         window.location.href = aiHref(next, PREFIX);
         return;
       }
@@ -2828,7 +2842,7 @@ const renderAttachment = (who, parts, opts = {}) => {
   const card = document.createElement('div');
   card.className = 'comms__partsbox';
   line.what.append(card);
-  renderParts(card, parts, { t: opts.t || '', me: !!opts.me, sender, T, media: () => null, onOpen: openMediaItem, onRetry: (ref) => { if (attach) attach.retry(ref); }, onOpenPdf: openInPdf, onImportPack: importPackFrom, onSave: (ref, it) => saveItem({ ref, name: (it && it.name) || '', mime: (it && it.mime) || '' }), onAccept: (refs) => { if (attach) refs.forEach((r) => attach.accept(r)); }, onRelayOk: (refs) => { if (attach) refs.forEach((r) => attach.allowRelay(r)); } });
+  renderParts(card, parts, { t: opts.t || '', me: !!opts.me, sender, T, game: (el, part) => games.render(el, part, { me: !!opts.me, who, fp: currentDmContact ? currentDmContact.fp : null, ts: opts.ts || Date.now() }), media: () => null, onOpen: openMediaItem, onRetry: (ref) => { if (attach) attach.retry(ref); }, onOpenPdf: openInPdf, onImportPack: importPackFrom, onSave: (ref, it) => saveItem({ ref, name: (it && it.name) || '', mime: (it && it.mime) || '' }), onAccept: (refs) => { if (attach) refs.forEach((r) => attach.accept(r)); }, onRelayOk: (refs) => { if (attach) refs.forEach((r) => attach.allowRelay(r)); } });
   if (album) albumCards.set(album.aid, card);
   if (inSelf()) { const dl = document.createElement('p'); dl.className = 'comms__parts-devices'; card.append(dl); }
   for (const it of mediaParts(parts)) { fileLines.set(it.ref, { card, part: it, me: !!opts.me }); paintAttach(it.ref); }
@@ -2907,8 +2921,8 @@ const renderStored = (m) => {
   if (!m || !m.id || seenCmids.has(m.id)) return;
   seenCmids.add(m.id);
   if (m.from === 'self') {
-    if (mediaParts(m.parts).length) {
-      renderAttachment('you', m.parts, { me: true, ts: m.ts });
+    if (mediaParts(m.parts).length || gameIn(m.parts)) {
+      renderAttachment('you', m.parts, { me: true, ts: m.ts, t: m.t });
       receiveAttachments({ parts: m.parts }, true);
     } else {
       renderLine('you', m.t, { me: true, quiet: true, ts: m.ts });
@@ -3687,7 +3701,7 @@ const joinNew = async (roomName, b64Key = null, opts = {}) => {
       if (entry.paint) { cancelAnimationFrame(entry.paint); entry.paint = 0; }
       entry.line.what.innerHTML = progressHTML(T.files.receiving, entry.meta.name, entry.size, entry.received);
       entry.line.line.removeAttribute('aria-live');
-      const safeType = /^image\/(png|jpeg|gif|webp|avif|bmp)$/i.test(entry.meta.type || '') ? entry.meta.type : 'application/octet-stream';
+      const safeType = safeFileType(entry.meta.type);
       const blob = new Blob(entry.chunks, { type: safeType });
       if (entry.meta.kind === 'mentria-pack' || /\.mentria\.json$/i.test(entry.meta.name || '')) {
         const text = await blob.text();
@@ -3936,10 +3950,11 @@ const sendOne = async (file, extra) => {
     if (!paint) paint = requestAnimationFrame(() => { paint = 0; line.what.innerHTML = progressHTML(T.files.sending, file.name, file.size, sent); });
   }
   if (paint) cancelAnimationFrame(paint);
-  const previewUrl = trackObjectUrl(file);
+  const safeType = safeFileType(file.type);
+  const previewUrl = trackObjectUrl(file.slice(0, file.size, safeType));
   const n = peers.size;
   line.line.removeAttribute('aria-live');
-  line.what.innerHTML = completeHTML(n > 0 ? (n === 1 ? T.files.sent_one : T.files.sent_many) : T.files.uncertain, { n }, file.name, file.size, file.type, previewUrl);
+  line.what.innerHTML = completeHTML(n > 0 ? (n === 1 ? T.files.sent_one : T.files.sent_many) : T.files.uncertain, { n }, file.name, file.size, safeType, previewUrl);
 };
 
 const storedChat = () => !!(currentRoomName && keepsHistory(currentRoomName) && chatKey && attach && attach.media);
@@ -4130,6 +4145,32 @@ const sendFiles = async (fileList) => {
 };
 
 els.drop.addEventListener('drop', (e) => { sendFiles(e.dataTransfer.files); });
+const gamesHere = () => !!(chatKey && chatPersist && currentRoomName && games.games.length && !inSelf() && !(agentView && agentView.isOpen()) && !(aiView && aiView.isOpen()));
+const sendGame = async (g) => {
+  const room = currentRoomName;
+  const contact = currentDmContact;
+  try {
+    const made = await games.make(g, { fp: contact ? contact.fp : null, name: (myProfile && myProfile.name) || '' });
+    if (room !== currentRoomName || !chatKey) { games.forget(made.id).catch(() => {}); return; }
+    const parts = [made.part];
+    const cmid = newCmid();
+    const ts = Date.now();
+    seenCmids.add(cmid);
+    const enc = await encryptText(chatKey, await sealPlain(made.text, cmid, { p: parts }));
+    if (chatAction) chatAction.send({ cmid, enc });
+    publishChat(made.text, cmid, { p: parts });
+    renderAttachment('you', parts, { me: true, ts, t: made.text });
+    storeLine(cmid, 'self', made.text, ts, undefined, parts);
+    maybeRingContact();
+  } catch (err) { sys(PLAY.strings.why[err && err.code] || PLAY.strings.why.offline); }
+};
+els.file.parentNode.addEventListener('click', async (e) => {
+  if (e.target === els.file || !gamesHere()) return;
+  e.preventDefault();
+  const picked = await pickItem(PLAY.strings.card.attach, [{ id: 'file', name: PLAY.strings.card.file }].concat(games.games.map((g) => ({ id: g, name: fmt(PLAY.strings.card.preview, { game: PLAY.names[g] }) }))));
+  if (picked && picked.id === 'file') els.file.click();
+  else if (picked) sendGame(picked.id);
+});
 els.file.addEventListener('change', (e) => {
   const files = Array.from(e.target.files || []);
   e.target.value = '';
@@ -4167,9 +4208,10 @@ function closePicker(value) {
 }
 pickerEl.querySelectorAll('[data-picker-close]').forEach((el) => el.addEventListener('click', () => closePicker(null)));
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pickerEl.hidden) { e.preventDefault(); closePicker(null); } });
-function pickExtension(list) {
+const pickExtension = (list) => pickItem(T.picker.title, list);
+function pickItem(title, list) {
   const ph = pickerEl.querySelector('.comms__picker-h');
-  if (ph) ph.textContent = T.picker.title;
+  if (ph) ph.textContent = title;
   pickerListEl.innerHTML = '';
   list.forEach((ext) => {
     const item = document.createElement('button');
@@ -4179,7 +4221,7 @@ function pickExtension(list) {
     nm.textContent = (ext.icon && !/^data:/.test(ext.icon) ? ext.icon + ' ' : '') + ext.name;
     const ver = document.createElement('span');
     ver.className = 'comms__picker-ver';
-    ver.textContent = 'v' + ext.version;
+    ver.textContent = ext.version ? 'v' + ext.version : '';
     item.append(nm, ver);
     item.addEventListener('click', () => closePicker(ext));
     pickerListEl.appendChild(item);
@@ -4635,6 +4677,7 @@ const countUnread = (k, ts) => {
   queueUnreadFlush(true);
 };
 
+const games = createGames({ strings: PLAY.strings, names: PLAY.names, prefix: PREFIX, socket: () => ensureSideSocket(), onList: () => { renderContacts(); syncOsBadge(); } });
 let sideOpens = 0;
 
 const ensureSideSocket = () => {
@@ -5119,6 +5162,7 @@ const syncOsBadge = async () => {
   let total = 0;
   for (const fp of Object.keys(unreadMap)) total += (unreadMap[fp] && unreadMap[fp].n) || 0;
   try { window.dispatchEvent(new CustomEvent('mentria:comms:unread', { detail: { total } })); } catch (_) {}
+  total += games.fresh();
   try {
     if (window.MentriaPushDB) MentriaPushDB.kvSet('comms-msg-count', total).catch(() => {});
     if (total > 0) {
@@ -5269,6 +5313,8 @@ const initIdentity = async () => {
     subscribeInbox();
     subscribeUnread();
     refreshPasskeyOffer(false);
+    const wanted = sessionStorage.getItem('mentria.play.dm');
+    if (wanted) { sessionStorage.removeItem('mentria.play.dm'); const c = freshContact(wanted); if (c) openDmWith(c); }
   } catch (err) {
     notice(fmt(T.log.identity_err, { reason: why(err) }));
   }
@@ -5798,8 +5844,15 @@ const stopScan = () => {
   els.scanWrap.hidden = true;
 };
 
+const playInvite = (raw) => {
+  const m = /\/play\/([a-z0-9-]+)\/(#p1\.[A-Za-z0-9_-]{64})(?![A-Za-z0-9_-])/.exec(raw);
+  return m && Object.hasOwn(PLAY.names, m[1]) ? `${PREFIX}/play/${m[1]}/${m[2]}` : '';
+};
+
 const handleScanned = async (value) => {
   const raw = String(value || '').trim();
+  const game = playInvite(raw);
+  if (game) { stopScan(); location.href = game; return true; }
   const idx = raw.indexOf('MC1.');
   if (idx === -1) { els.scanNote.textContent = T.people.scan_not_code; return false; }
   stopScan();
@@ -6264,6 +6317,8 @@ const aiRow = (t, info) => {
 const renderContacts = () => {
   if (!els.contactList) return;
   els.contactList.innerHTML = '';
+  const mine = homeFilter !== 'ai' && !homeQuery ? games.group() : null;
+  if (mine) els.contactList.append(mine);
   const requests = CID.getRequests();
   const contacts = CID.getContacts();
   const rooms = savedRooms();
@@ -6504,6 +6559,8 @@ const contactCodeError = (err) => {
 els.contactAdd.addEventListener('click', async () => {
   showAddError('');
   if (!els.contactIn.value.trim()) { showAddError(T.people.code_empty); els.contactIn.focus(); return; }
+  const game = playInvite(els.contactIn.value);
+  if (game) { location.href = game; return; }
   let saved;
   try {
     const payload = CID.decodeContactCode(els.contactIn.value);

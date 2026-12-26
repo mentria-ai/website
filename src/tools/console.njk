@@ -86,7 +86,7 @@ eleventyComputed:
     appHome:       {{ ("tool.console.app_home"       | t) | dump | safe }}
   };
   const PREFIX = {{ locale.pathPrefix | dump | safe }};
-  const APPS = {{ tools | dump | safe }}.filter((t) => t.slug !== 'console').map((t) => ({ slug: t.slug, title: t.title, summary: t.summary }));
+  const APPS = [{% for t in tools %}{% if t.slug != 'console' %}{ slug: {{ t.slug | dump | safe }}, url: {{ (t.url or '/tools/' + t.slug + '/') | dump | safe }}, title: {{ t.title | dump | safe }}, summary: {{ t.summary | dump | safe }} },{% endif %}{% endfor %}];
   const PERSONAS = [
     'a curious newcomer who has never used this site and taps around to see what things do',
     'a busy person who wants to get one small task done fast and gets annoyed by friction',
@@ -125,8 +125,8 @@ eleventyComputed:
 
   const home = { slug: '', title: COPY.appHome };
   [home].concat(APPS).forEach((a) => { const o = document.createElement('option'); o.value = a.slug; o.textContent = a.title; appSel.appendChild(o); });
-  function routeFor(slug) { return PREFIX + (slug ? '/tools/' + slug + '/' : '/'); }
-  function currentSlug() { try { const m = frame.contentWindow.location.pathname.match(/\/tools\/([^/]+)\//); return m ? m[1] : ''; } catch (_) { return ''; } }
+  function routeFor(slug) { const app = APPS.find((a) => a.slug === slug); return PREFIX + (app ? app.url : '/'); }
+  function currentSlug() { try { const path = frame.contentWindow.location.pathname; const app = APPS.find((a) => path.includes(a.url)); return app ? app.slug : ''; } catch (_) { return ''; } }
   appSel.addEventListener('change', () => { frame.src = routeFor(appSel.value); });
   $('cs-back').addEventListener('click', () => { try { frame.contentWindow.history.back(); } catch (_) {} });
   $('cs-reload').addEventListener('click', () => { try { frame.contentWindow.location.reload(); } catch (_) {} });
@@ -321,16 +321,18 @@ eleventyComputed:
   }
   const raws = [];
   const MENTRIA_DIST_BASE = '/assets/mentria/dist/';
+  async function canRun27b(Tiers) {
+    const decision = await Tiers.decideTier();
+    return decision.tier === '27b' || (decision.eligible || []).includes('27b');
+  }
   async function loadModel() {
     if (engine) return engine;
     if (loading) return loading;
     loading = (async () => {
       if (!navigator.gpu) throw new Error(COPY.noWebgpu);
       const Tiers = await import('/assets/js/mentria-tiers.js');
-      if ((await Tiers.effectiveTier()) !== '27b' && !(await Tiers.isTierCached('27b'))) {
-        const decision = await Tiers.decideTier();
-        const eligible = new Set([decision.tier].concat(decision.eligible || []));
-        if (!eligible.has('27b') || typeof window.mentriaConfirm !== 'function') throw new Error(COPY.notSupported);
+      if (!(await Tiers.isTierCached('27b'))) {
+        if (!(await canRun27b(Tiers)) || typeof window.mentriaConfirm !== 'function') throw new Error(COPY.notSupported);
         const okDl = await window.mentriaConfirm(COPY.offer27b);
         if (!okDl) throw new Error(COPY.postponed27b);
         Tiers.setUserTier('27b');
@@ -354,7 +356,11 @@ eleventyComputed:
         onDeviceLost: () => { engine = null; setStatus('error', COPY.notSupported); }
       });
       if (res.tier !== '27b') { try { if (res.engine.terminate) res.engine.terminate(); else if (res.engine.unload) res.engine.unload(); } catch (_) {} throw new Error(COPY.notSupported); }
-      } catch (err) { try { frame.src = parkedRoute; } catch (_) {} throw err; }
+      } catch (err) {
+        try { frame.src = parkedRoute; } catch (_) {}
+        if (csStrip) csStrip.hide();
+        throw err && err.message === 'download-postponed' ? new Error(COPY.postponed27b) : err;
+      }
       engine = res.engine; engineCtx = res.maxSeq || 2048;
       try {
         const LocalAsk = await import('/assets/js/mentria-local-ask.js');
@@ -714,11 +720,16 @@ eleventyComputed:
     if (!task) throw new Error('task is required');
     if (testing || busy) throw new Error(COPY.testBusy);
     testing = true;
-    const started = Date.now();
+    let started = Date.now();
     try {
       if (!navigator.gpu) throw new Error(COPY.noWebgpu);
       const Tiers = await import('/assets/js/mentria-tiers.js');
-      if ((await Tiers.effectiveTier()) !== '27b') throw new Error(COPY.notSupported);
+      if (o.byHand && !engine) {
+        await loadModel();
+        started = Date.now();
+      } else if (!engine && !(await Tiers.isTierCached('27b'))) {
+        throw new Error(await canRun27b(Tiers) ? COPY.postponed27b : COPY.notSupported);
+      }
       const deadline = started + (Number(o.budgetMs) || TEST_BUDGET_MS);
       const persona = resolvePersona(o.persona);
       { const target = (o.app ? findApp(o.app) : findApp(task)) || home; if (target && currentSlug() !== target.slug) { const p = loaded(); frame.src = routeFor(target.slug); await p; } }
@@ -779,7 +790,7 @@ eleventyComputed:
     if (busy || testing) return;
     const slug = appSel.value || APPS[Math.floor(Math.random() * APPS.length)].slug;
     const task = SESSION_TASKS[Math.floor(Math.random() * SESSION_TASKS.length)];
-    try { await testSession({ task, persona: 'random', app: slug }); } catch (err) { addMsg('model', String(err && err.message || err)); }
+    try { await testSession({ task, persona: 'random', app: slug, byHand: true }); } catch (err) { if (!engine) setStatus('idle', COPY.statusIdle); addMsg('model', String(err && err.message || err)); }
   }
   function renderVerdict(app, persona, v, raw, steps) {
     const body = addMsg('model', '');
@@ -793,7 +804,7 @@ eleventyComputed:
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'm-btn m-btn--ghost m-btn--pill cs__file'; btn.textContent = COPY.btnFile + ': ' + String(b.title || '').slice(0, 40);
       btn.addEventListener('click', () => {
         const title = String(b.title || 'Issue in ' + app.title).slice(0, 100);
-        const bodyText = '## Problem\n' + (b.actual || '') + '\n\n## Steps\n' + (b.steps || steps.join('\n')) + '\n\n## Expected\n' + (b.expected || '') + '\n\n## Actual\n' + (b.actual || '') + '\n\n## Impact\n' + (v.summary || '') + '\n\n_Found on `/tools/' + app.slug + '/` at ' + new Date().toISOString().slice(0, 10) + '_';
+        const bodyText = '## Problem\n' + (b.actual || '') + '\n\n## Steps\n' + (b.steps || steps.join('\n')) + '\n\n## Expected\n' + (b.expected || '') + '\n\n## Actual\n' + (b.actual || '') + '\n\n## Impact\n' + (v.summary || '') + '\n\n_Found on `' + (app.url || '/') + '` at ' + new Date().toISOString().slice(0, 10) + '_';
         const sev = ['critical', 'major', 'minor'].includes(b.severity) ? b.severity : 'minor';
         window.open('https://github.com/mentria-ai/website/issues/new?labels=' + encodeURIComponent('bug,auto-generated,severity:' + sev) + '&title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(bodyText.slice(0, 5000)), '_blank', 'noopener');
       });
@@ -847,15 +858,21 @@ eleventyComputed:
 .cs__bar { display: flex; gap: 0.4rem; align-items: center; width: 100%; }
 .cs__bar select { flex: 1; min-width: 0; height: 2.1rem; background: var(--term-bg-raised, #0d0f12); border: 1px solid var(--term-border, #2a3138); color: var(--term-fg); border-radius: 7px; padding: 0 0.5rem; font-family: inherit; font-size: 0.78rem; }
 .cs__iconbtn { background: transparent; border: 1px solid var(--term-border, #2a3138); color: var(--term-fg); border-radius: 7px; width: 2.1rem; height: 2.1rem; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; padding: 0; line-height: 1; font-family: inherit; font-size: 0.95rem; cursor: pointer; flex: none; }
+.cs__iconbtn[hidden] { display: none; }
 .cs__iconbtn:hover, .cs__iconbtn[aria-pressed="true"] { border-color: var(--accent, #6ef3c5); color: var(--accent, #6ef3c5); }
 .cs__phone { width: 390px; max-width: 100%; height: 780px; max-height: 78vh; border: 6px solid #1a2026; border-radius: 28px; overflow: hidden; background: #000; box-shadow: 0 0 0 1px var(--term-border, #2a3138), 0 18px 50px rgba(0, 0, 0, 0.6); }
 .cs__phone iframe { width: 100%; height: 100%; border: 0; display: block; background: var(--term-bg, #0b0e11); }
 .cs__screen { width: 100%; max-height: 220px; overflow: auto; font-size: 0.62rem; line-height: 1.4; color: var(--term-muted); background: var(--term-bg-raised, #0d0f12); border: 1px dashed var(--term-border, #2a3138); border-radius: 8px; padding: 0.5rem; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .cs__screen[hidden] { display: none; }
 @media (max-width: 980px) {
-  .cs { grid-template-columns: 1fr; }
+  .cs { grid-template-columns: minmax(0, 1fr); }
   .cs__device { order: -1; }
   .cs__phone { height: 70vh; }
   .cs__log { min-height: 200px; max-height: 320px; }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .cs { min-height: 0; gap: 0.7rem; padding-top: 0.6rem; }
+  .cs__phone { height: 46vh; height: 46dvh; }
+  .cs__log { min-height: 11vh; min-height: 11dvh; max-height: 45vh; }
 }
 </style>

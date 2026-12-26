@@ -143,6 +143,13 @@
     return { game, elapsed: Number.isFinite(raw.elapsed) && raw.elapsed > 0 ? raw.elapsed : 0, paused: !!raw.paused };
   }
 
+  const bits = (raw) => [...raw.cells].map((c) => parseInt(c, 16));
+  function progress(raw) {
+    if (!decodeSave(raw)) return -1;
+    return bits(raw).reduce((sum, v) => sum + (v & 2 ? 1000 : v & 4 ? 1 : 0), 0);
+  }
+  const sameBoard = (game, raw) => typeof raw.cells === 'string' && raw.cells.length === game.cells.length && bits(raw).every((v, i) => !!(v & 1) === game.cells[i].mine);
+
   function bestRead(storeGet, lsGet, lsRemove, storeSet, diff) {
     const key = `msw_best_${diff}`;
     const old = `mentria_${key}`;
@@ -159,5 +166,5 @@
 
   const fmtTime = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 
-  window.MinesModel = { SIZES, create, near, lay, dig, chord, cycle, minesLeft, encodeSave, decodeSave, bestRead, fmtTime };
+  window.MinesModel = { SIZES, create, near, lay, dig, chord, cycle, minesLeft, encodeSave, decodeSave, progress, sameBoard, bestRead, fmtTime };
 })();

@@ -17,1112 +17,460 @@ localeReload: true
 
 <section class="hero" style="padding-top:1rem;">
   <p class="eyebrow eyebrow--crumbs"><a class="eyebrow__link" href="{{ locale.pathPrefix }}/" aria-label="{{ 'nav.home' | t }}">~</a><span class="eyebrow__sep">/</span><a class="eyebrow__link" href="{{ locale.pathPrefix }}/tools/">tools</a><span class="eyebrow__sep">/</span><span class="eyebrow__current">sudoku</span></p>
-  <h1>{{ "tools.sudoku.title" | t }}<span style="color:var(--syn-cyan)">.</span>js</h1>
+  <h1>{{ "tools.sudoku.title" | t }}</h1>
   <p>{{ "tools.sudoku.lede" | t }}</p>
   {% include "tldr.njk" %}
 </section>
 
-{% set terminalTitle = "sudoku.js" %}
+{% set terminalTitle = "Sudoku" %}
 {% set terminalHelpId = "sudoku-help" %}
+{% set terminalDaily = "sudoku" %}
 {% include "terminal-frame-open.njk" %}
 
 <div id="sudoku-help" popover class="game-help sk-help">
-  <p class="game-help-title">{{ "tool.common.controls" | t }}</p>
-  <div class="sk-help__grid">
-
-    <section class="sk-help__method" data-method="touch" data-input="touch">
-      <h2 class="sk-help__head">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 10.5V5a1.5 1.5 0 0 1 3 0v5"/><path d="M13 10V8.5a1.5 1.5 0 0 1 3 0V11"/><path d="M16 11v-.5a1.5 1.5 0 0 1 3 0V15a5 5 0 0 1-5 5h-1.4a4 4 0 0 1-3.3-1.8L6.1 14.3a1.5 1.5 0 0 1 2.3-1.9L10 14.2"/></svg>
-        <span>{{ "tool.sudoku.ctrl_touch" | t }}</span>
-        <span class="sk-help__badge" hidden>{{ "tool.sudoku.ctrl_last_used" | t }}</span>
-      </h2>
-      <ul class="game-help-list">
-        <li><span class="sk-help__keys"><span class="kbd">{{ "tool.sudoku.touch_tap" | t }}</span></span><span class="game-help-label">{{ "tool.sudoku.touch_select" | t }}</span></li>
-        <li><span class="sk-help__keys"><span class="kbd">{{ "tool.sudoku.touch_hold" | t }}</span></span><span class="game-help-label">{{ "tool.sudoku.touch_note" | t }}</span></li>
-        <li><span class="sk-help__keys"><span class="kbd">⌫</span></span><span class="game-help-label">{{ "tool.sudoku.touch_erase" | t }}</span></li>
-      </ul>
-    </section>
-
-    <section class="sk-help__method" data-method="keyboard" data-input="keyboard">
-      <h2 class="sk-help__head">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>
-        <span>{{ "tool.sudoku.ctrl_keyboard" | t }}</span>
-        <span class="sk-help__badge" hidden>{{ "tool.sudoku.ctrl_last_used" | t }}</span>
-      </h2>
-      <ul class="game-help-list">
-        <li><span class="sk-help__keys"><span class="kbd">↑↓←→</span></span><span class="game-help-label">{{ "tool.sudoku.key_move" | t }}</span></li>
-        <li><span class="sk-help__keys"><span class="kbd">1</span>–<span class="kbd">9</span></span><span class="game-help-label">{{ "tool.sudoku.key_place" | t }}</span></li>
-        <li><span class="sk-help__keys"><span class="kbd">0</span><span class="kbd">⌫</span></span><span class="game-help-label">{{ "tool.sudoku.key_erase" | t }}</span></li>
-        <li><span class="sk-help__keys"><span class="kbd">N</span></span><span class="game-help-label">{{ "tool.sudoku.key_notes" | t }}</span></li>
-        <li><span class="sk-help__keys"><span class="kbd">H</span></span><span class="game-help-label">{{ "tool.sudoku.key_hint" | t }}</span></li>
-        <li><span class="sk-help__keys"><span class="kbd">U</span></span><span class="game-help-label">{{ "tool.sudoku.key_undo" | t }}</span></li>
-        <li><span class="sk-help__keys"><span class="kbd">C</span></span><span class="game-help-label">{{ "tool.sudoku.key_check" | t }}</span></li>
-        <li><span class="sk-help__keys"><span class="kbd">P</span></span><span class="game-help-label">{{ "tool.sudoku.key_pause" | t }}</span></li>
-      </ul>
-    </section>
-
-    <section class="sk-help__method" data-method="controller" data-input="gamepad">
-      <h2 class="sk-help__head">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8h10a5 5 0 0 1 5 5v1a3 3 0 0 1-5.3 1.9L15.2 14H8.8l-1.5 1.9A3 3 0 0 1 2 14v-1a5 5 0 0 1 5-5Z"/><path d="M7 10.5v3M5.5 12h3"/><path d="M16.4 11.4h.01M18.4 13.2h.01"/></svg>
-        <span>{{ "tool.sudoku.ctrl_controller" | t }}</span>
-        <span class="sk-help__badge" hidden>{{ "tool.sudoku.ctrl_last_used" | t }}</span>
-      </h2>
-      <ul class="game-help-list">
-        <li><span class="sk-help__keys"><span class="kbd">{{ "tool.sudoku.pad_dpad" | t }}</span></span><span class="game-help-label">{{ "tool.sudoku.key_move" | t }}</span></li>
-        <li><span class="sk-help__keys"><span class="kbd">A</span></span><span class="game-help-label">{{ "tool.sudoku.pad_a" | t }}</span></li>
-        <li><span class="sk-help__keys"><span class="kbd">B</span></span><span class="game-help-label">{{ "tool.sudoku.pad_b" | t }}</span></li>
-        <li><span class="sk-help__keys"><span class="kbd">X</span></span><span class="game-help-label">{{ "tool.sudoku.key_notes" | t }}</span></li>
-        <li><span class="sk-help__keys"><span class="kbd">Y</span></span><span class="game-help-label">{{ "tool.sudoku.key_hint" | t }}</span></li>
-        <li><span class="sk-help__keys"><span class="kbd">LB</span></span><span class="game-help-label">{{ "tool.sudoku.key_undo" | t }}</span></li>
-        <li><span class="sk-help__keys"><span class="kbd">{{ "tool.sudoku.pad_start_key" | t }}</span></span><span class="game-help-label">{{ "tool.sudoku.key_pause" | t }}</span></li>
-      </ul>
-    </section>
-
+  <div class="sk-help__bar">
+    <p class="game-help-title">{{ "tool.common.controls" | t }}</p>
+    <button type="button" class="game-help-x" popovertarget="sudoku-help" popovertargetaction="hide" aria-label="{{ 'tool.sudoku.help_close' | t }}">{% include "icon-x.njk" %}</button>
   </div>
-  <div class="sk-help__foot">
-    <button type="button" class="sk-help__close" popovertarget="sudoku-help" popovertargetaction="hide">{{ "tool.sudoku.help_close" | t }}</button>
+  <p class="sk-help__rule">{{ "tool.sudoku.help_rule" | t }}</p>
+  <div class="sk-help__methods">
+    <section class="sk-help__method" data-input="touch pointer">
+      <h2 class="sk-help__h">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.4 11.6V5.9a1.8 1.8 0 0 1 3.6 0v5.1M13 10.6a1.6 1.6 0 0 1 3.2 0v1.2M16.2 11.4a1.6 1.6 0 0 1 3.2 0v3.2a6 6 0 0 1-6 6h-1.5a5 5 0 0 1-3.9-1.9l-3-3.8a1.7 1.7 0 0 1 2.6-2.1l1.8 2"/></svg>
+        <span>{{ "tool.sudoku.help_pointer" | t }}</span>
+        <span class="sk-help__badge">{{ "tool.sudoku.help_last_used" | t }}</span>
+      </h2>
+      <dl class="sk-help__rows">
+        <div><dt>{{ "tool.sudoku.help_tap_cell" | t }}</dt><dd>{{ "tool.sudoku.help_pick" | t }}</dd></div>
+        <div><dt>{{ "tool.sudoku.help_tap_number" | t }}</dt><dd>{{ "tool.sudoku.help_write" | t }}</dd></div>
+        <div><dt>{{ "tool.sudoku.help_hold_number" | t }}</dt><dd>{{ "tool.sudoku.help_add_note" | t }}</dd></div>
+      </dl>
+    </section>
+    <section class="sk-help__method" data-input="keyboard">
+      <h2 class="sk-help__h">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.4" y="6" width="19.2" height="12" rx="2.2"/><path d="M6.4 9.6h.01M9.6 9.6h.01M12.8 9.6h.01M16 9.6h.01M18.6 9.6h.01M6.4 12.6h.01M9.6 12.6h.01M12.8 12.6h.01M16 12.6h.01M18.6 12.6h.01M8.2 15.4h7.6"/></svg>
+        <span>{{ "tool.sudoku.help_keyboard" | t }}</span>
+        <span class="sk-help__badge">{{ "tool.sudoku.help_last_used" | t }}</span>
+      </h2>
+      <dl class="sk-help__rows">
+        <div><dt><span class="kbd">←</span><span class="kbd">↑</span><span class="kbd">↓</span><span class="kbd">→</span></dt><dd>{{ "tool.sudoku.help_move" | t }}</dd></div>
+        <div><dt><span class="kbd">1</span>–<span class="kbd">9</span></dt><dd>{{ "tool.sudoku.help_write" | t }}</dd></div>
+        <div><dt><span class="kbd">0</span><span class="kbd">⌫</span></dt><dd>{{ "tool.sudoku.help_erase" | t }}</dd></div>
+        <div><dt><span class="kbd">N</span></dt><dd>{{ "tool.sudoku.help_mode" | t }}</dd></div>
+        <div><dt><span class="kbd">H</span></dt><dd>{{ "tool.sudoku.help_hint" | t }}</dd></div>
+        <div><dt><span class="kbd">U</span></dt><dd>{{ "tool.sudoku.help_undo" | t }}</dd></div>
+        <div><dt><span class="kbd">C</span></dt><dd>{{ "tool.sudoku.help_check" | t }}</dd></div>
+        <div><dt><span class="kbd">P</span></dt><dd>{{ "tool.sudoku.help_pause" | t }}</dd></div>
+      </dl>
+    </section>
+    <section class="sk-help__method" data-input="gamepad">
+      <h2 class="sk-help__h">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8.6 6.6h6.8a4.6 4.6 0 0 1 4.5 3.8l.9 4.9a3 3 0 0 1-5.2 2.5l-.9-1a2 2 0 0 0-1.5-.6h-2.4a2 2 0 0 0-1.5.6l-.9 1a3 3 0 0 1-5.2-2.5l.9-4.9a4.6 4.6 0 0 1 4.5-3.8ZM7 11.2h3M8.5 9.7v3M15.4 10.9h.01M17.7 13.1h.01"/></svg>
+        <span>{{ "tool.sudoku.help_controller" | t }}</span>
+        <span class="sk-help__badge">{{ "tool.sudoku.help_last_used" | t }}</span>
+      </h2>
+      <dl class="sk-help__rows">
+        <div><dt><span class="kbd">D-PAD</span></dt><dd>{{ "tool.sudoku.help_move" | t }}</dd></div>
+        <div><dt><span class="kbd">A</span></dt><dd>{{ "tool.sudoku.help_open_pad" | t }}</dd></div>
+        <div><dt><span class="kbd">B</span></dt><dd>{{ "tool.sudoku.help_close_pad" | t }}</dd></div>
+        <div><dt><span class="kbd">X</span></dt><dd>{{ "tool.sudoku.help_mode" | t }}</dd></div>
+        <div><dt><span class="kbd">Y</span></dt><dd>{{ "tool.sudoku.help_hint" | t }}</dd></div>
+        <div><dt><span class="kbd">LB</span></dt><dd>{{ "tool.sudoku.help_undo" | t }}</dd></div>
+        <div><dt><span class="kbd">START</span></dt><dd>{{ "tool.sudoku.help_pause" | t }}</dd></div>
+      </dl>
+    </section>
   </div>
+  <section class="sk-help__levels">
+    <h2 class="sk-help__h">{{ "tool.sudoku.levels_title" | t }}</h2>
+    <dl class="sk-help__rows">
+      <div><dt>{{ "tool.sudoku.diff_easy" | t }}</dt><dd>{{ "tool.sudoku.levels_easy" | t }}</dd></div>
+      <div><dt>{{ "tool.sudoku.diff_medium" | t }}</dt><dd>{{ "tool.sudoku.levels_medium" | t }}</dd></div>
+      <div><dt>{{ "tool.sudoku.diff_hard" | t }}</dt><dd>{{ "tool.sudoku.levels_hard" | t }}</dd></div>
+      <div><dt>{{ "tool.sudoku.diff_expert" | t }}</dt><dd>{{ "tool.sudoku.levels_expert" | t }}</dd></div>
+    </dl>
+  </section>
+  <p class="sk-help__note">{{ "tool.sudoku.help_note" | t }}</p>
 </div>
 
-<div class="sudoku-app" id="sk-app">
-  <div class="controls">
-    <div class="ctrl-group">
-      <span class="ctrl-label" id="sk-diff-label">{{ "tool.sudoku.level" | t }}</span>
-      <div class="m-seg" id="diff-seg" aria-labelledby="sk-diff-label">
-        <button type="button" data-d="easy" data-value="easy">{{ "tool.sudoku.diff_easy" | t }}</button>
-        <button type="button" data-d="medium" data-value="medium" class="is-active">{{ "tool.sudoku.diff_medium" | t }}</button>
-        <button type="button" data-d="hard" data-value="hard">{{ "tool.sudoku.diff_hard" | t }}</button>
-        <button type="button" data-d="expert" data-value="expert">{{ "tool.sudoku.diff_expert" | t }}</button>
-      </div>
+<div class="sk-app" id="sk-app" data-over="0" data-paused="0">
+  <div class="sk-tabs" id="level-tabs" role="group" aria-label="{{ 'tool.sudoku.level' | t }}">
+    <button type="button" data-level="easy" aria-pressed="false">{{ "tool.sudoku.diff_easy" | t }}</button>
+    <button type="button" data-level="medium" aria-pressed="false">{{ "tool.sudoku.diff_medium" | t }}</button>
+    <button type="button" data-level="hard" aria-pressed="false">{{ "tool.sudoku.diff_hard" | t }}</button>
+    <button type="button" data-level="expert" aria-pressed="false">{{ "tool.sudoku.diff_expert" | t }}</button>
+  </div>
+
+  <div class="sk-reads">
+    <div class="sk-read" role="group" aria-labelledby="miss-name miss-text"><span id="miss-name">{{ "tool.sudoku.mistakes" | t }}</span><span id="pips" aria-hidden="true"></span><b id="miss-count" aria-hidden="true" hidden>–</b><span class="sr-only" id="miss-text"></span></div>
+    <div class="sk-read"><span>{{ "tool.sudoku.best" | t }}</span><b id="best">–</b></div>
+    <div class="sk-read sk-read--time"><span>{{ "tool.sudoku.time" | t }}</span><b id="time">0:00</b><button type="button" id="btn-pause" aria-label="{{ 'tool.sudoku.pause' | t }}" title="{{ 'tool.sudoku.pause' | t }}" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M9 6.5v11M15 6.5v11"/><path class="i-go" d="M9 6.5v11l8.5-5.5z"/></svg></button></div>
+  </div>
+
+  <div class="sk-stage" id="stage">
+    <div id="board" role="grid" aria-label="{{ 'tool.sudoku.board_label' | t }}"></div>
+    <div class="sk-veil" id="veil" role="group" aria-labelledby="veil-title" hidden>
+      <h2 id="veil-title">{{ "tool.sudoku.paused_title" | t }}</h2>
+      <p>{{ "tool.sudoku.paused_text" | t }}</p>
+      <button type="button" class="sk-btn sk-btn--main" id="btn-resume">{{ "tool.sudoku.resume" | t }}</button>
     </div>
-    <div class="ctrl-group">
-      <span class="ctrl-label" id="sk-err-label">{{ "tool.sudoku.errors_label" | t }}</span>
-      <div class="m-seg" id="sk-err-seg" aria-labelledby="sk-err-label">
-        <button type="button" data-value="off">{{ "tool.sudoku.err_off" | t }}</button>
-        <button type="button" data-value="check">{{ "tool.sudoku.err_check" | t }}</button>
-        <button type="button" data-value="live" class="is-active">{{ "tool.sudoku.err_live" | t }}</button>
+    <div class="sk-card" id="card" role="dialog" aria-modal="true" aria-labelledby="card-title" hidden>
+      <h2 id="card-title"></h2>
+      <dl id="card-facts"></dl>
+      <p id="card-text"></p>
+      <div class="sk-card__row">
+        <button type="button" class="sk-btn" id="card-see">{{ "tool.sudoku.see_board" | t }}</button>
+        <button type="button" class="sk-btn" id="card-new">{{ "tool.sudoku.new_game" | t }}</button>
+        <button type="button" class="sk-btn sk-btn--main" id="card-go">{{ "tool.sudoku.keep_going" | t }}</button>
       </div>
-    </div>
-    <div class="stats-spread">
-      <div class="stat-item" id="sk-stat-mistakes"><span class="stat-key">{{ "tool.sudoku.stat_mistakes" | t }}</span><span class="stat-val pink" id="stat-mistakes">0/3</span></div>
-      <div class="stat-item"><span class="stat-key">{{ "tool.sudoku.stat_time" | t }}</span><span class="stat-val cyan" id="stat-time">0:00</span></div>
-      <div class="stat-item"><span class="stat-key">{{ "tool.sudoku.stat_best" | t }}</span><span class="stat-val amber" id="stat-best">—</span></div>
     </div>
   </div>
 
-  <div class="board-wrap">
-    <div class="board" id="board"></div>
-    <div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+  <p class="sk-say"><span id="say">{{ "tool.sudoku.idle_mouse" | t }}</span></p>
+
+  <div class="sk-acts">
+    <button type="button" class="sk-act" id="btn-undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 4.5 9l4 4M4.5 9H14a5 5 0 0 1 0 10h-3.5"/></svg><span>{{ "tool.sudoku.undo" | t }}</span></button>
+    <div class="sk-mode" id="mode" role="group" aria-label="{{ 'tool.sudoku.pad_writes' | t }}">
+      <button type="button" data-mode="number" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 8.5 12.5 6v12M9.5 18h6"/></svg><span>{{ "tool.sudoku.number" | t }}</span></button>
+      <button type="button" data-mode="note" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 19 1-4L15.5 5.5l3 3L9 18zM13.5 7.5l3 3"/></svg><span>{{ "tool.sudoku.note" | t }}</span></button>
+    </div>
+    <button type="button" class="sk-act" id="btn-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.5c0-2-3-3.2-3-6.5a5.5 5.5 0 0 1 11 0c0 3.3-3 4.5-3 6.5zM10 19.5h4"/></svg><span id="hint-name" aria-hidden="true"></span><span class="sr-only" id="hint-left"></span></button>
+    <button type="button" class="sk-act" id="btn-check" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>{{ "tool.sudoku.check" | t }}</span></button>
+    <button type="button" class="sk-act" id="btn-new" aria-label="{{ 'tool.sudoku.new_label' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>{{ "tool.sudoku.new_short" | t }}</span></button>
   </div>
 
+  <div class="sk-keys">
+    <div class="sk-pad" id="pad" role="group" aria-label="{{ 'tool.sudoku.pad_label' | t }}">
+      {%- for d in [1, 2, 3, 4, 5, 6, 7, 8, 9] %}
+      <button type="button" class="sk-key" data-d="{{ d }}"><span aria-hidden="true">{{ d }}</span><small aria-hidden="true"></small><i class="sr-only"></i></button>
+      {%- endfor %}
+      <button type="button" class="sk-key sk-key--erase" data-d="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h10.5v12H9l-5-6zM11.5 9.7l4.6 4.6M16.1 9.7l-4.6 4.6"/></svg><em>{{ "tool.sudoku.erase" | t }}</em></button>
+    </div>
+    <div class="sk-after" id="after" hidden>
+      <button type="button" class="sk-btn" id="after-result">{{ "tool.sudoku.show_result" | t }}</button>
+      <button type="button" class="sk-btn" id="after-new">{{ "tool.sudoku.new_game" | t }}</button>
+      <button type="button" class="sk-btn sk-btn--main" id="after-go">{{ "tool.sudoku.keep_going" | t }}</button>
+    </div>
+  </div>
+
+  <div class="sk-show"><span id="show-label">{{ "tool.sudoku.show_label" | t }}</span>
+    <div class="m-seg" id="show-seg" role="group" aria-labelledby="show-label">
+      <button type="button" data-show="live" aria-pressed="true">{{ "tool.sudoku.show_live" | t }}</button>
+      <button type="button" data-show="check" aria-pressed="false">{{ "tool.sudoku.show_check" | t }}</button>
+      <button type="button" data-show="off" aria-pressed="false">{{ "tool.sudoku.show_off" | t }}</button>
+    </div>
+  </div>
   <div id="sk-live" class="sr-only" role="status" aria-live="polite"></div>
-
-  <div class="keypad" id="keypad" role="group" aria-label="{{ 'tool.sudoku.keypad_label' | t }}"></div>
-
-  <div class="toolbar">
-    <button type="button" class="btn" id="sk-undo" disabled>↺ {{ "tool.sudoku.btn_undo" | t }}</button>
-    <button type="button" class="btn" id="btn-notes">✎ {{ "tool.sudoku.btn_notes" | t }} <span class="badge" id="notes-state">{{ "tool.sudoku.off" | t }}</span></button>
-    <button type="button" class="btn" id="btn-erase">⌫ {{ "tool.sudoku.btn_erase" | t }}</button>
-    <button type="button" class="btn" id="btn-hint">◇ {{ "tool.sudoku.btn_hint" | t }} <span class="badge" id="hint-count">3</span></button>
-    <button type="button" class="btn" id="sk-check" hidden>✓ {{ "tool.sudoku.btn_check" | t }}</button>
-    <button type="button" class="btn" id="sk-pause"><span aria-hidden="true">⏸</span> <span id="sk-pause-label">{{ "tool.sudoku.btn_pause" | t }}</span></button>
-    <button type="button" class="btn primary" id="btn-new">{{ "tool.sudoku.btn_new" | t }}</button>
-  </div>
 </div>
 
 {% include "terminal-frame-close.njk" %}
-{% include "tool-schema.njk" %}
+
 </div>
 
+{% include "tool-schema.njk" %}
+
 <style>
-  .sudoku-app .controls { display: flex; align-items: center; gap: 14px; padding: 12px 4px 16px; flex-wrap: wrap; }
-  .sudoku-app .ctrl-group { display: flex; align-items: center; gap: 8px; }
-  .sudoku-app .ctrl-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--term-muted); font-weight: 500; }
-  .sudoku-app .stats-spread { margin-left: auto; display: flex; gap: 16px; font-size: 13px; }
-  .sudoku-app .stat-item { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
-  .sudoku-app .stat-key { font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--term-muted); }
-  .sudoku-app .stat-val { font-weight: 700; font-variant-numeric: tabular-nums; }
-  .sudoku-app .stat-val.cyan { color: var(--syn-cyan); } .sudoku-app .stat-val.pink { color: var(--syn-pink); } .sudoku-app .stat-val.amber { color: var(--syn-amber); }
-  .sudoku-app .stat-item.is-muted .stat-val { color: var(--term-subtle); }
+html, body { overscroll-behavior: none; }
+main { max-width: 1100px; }
 
-  .sudoku-app .board-wrap { position: relative; display: flex; justify-content: center; padding: 8px 0 16px; }
-  .sudoku-app .board {
-    display: grid; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(9, 1fr);
-    width: 100%; max-width: 460px; aspect-ratio: 1;
-    background: var(--term-surface-2); border: 2px solid var(--term-border-strong);
-    border-radius: 6px; overflow: hidden; touch-action: manipulation;
-    transition: opacity 0.15s ease;
+.game-page .hero { text-align: center; padding: 0; margin-bottom: 28px; position: relative; z-index: 1; }
+.game-page .hero .eyebrow { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--term-muted); letter-spacing: 0.1em; margin: 0 0 12px; }
+.game-page .hero h1 { font-family: var(--font-mono); font-weight: 700; font-size: clamp(2rem, 4vw, 2.6rem); color: var(--term-fg-strong); margin: 0 0 12px; letter-spacing: -0.005em; line-height: 1.2; }
+.game-page .hero p { font-family: var(--font-mono); color: var(--term-muted); font-size: var(--text-sm); margin: 0 auto; max-width: 56ch; line-height: 1.6; }
+
+.terminal-frame .terminal-frame__help { display: inline-flex; }
+{% include "games/daily-link.css" %}
+
+.sk-help { max-width: min(760px, calc(100vw - 1.5rem)); padding: 1rem 1.1rem 1.1rem; }
+.sk-help__bar { display: flex; align-items: center; gap: 10px; margin-bottom: 0.4rem; }
+.sk-help__bar .game-help-title { flex: 1; margin: 0; letter-spacing: 0; text-transform: none; font-size: 0.9rem; color: var(--term-fg-strong); }
+.sk-help__bar .game-help-x { float: none; margin: 0; }
+.sk-help__rule { margin: 0 0 0.8rem; font-size: 0.75rem; line-height: 1.5; color: var(--term-fg); }
+.sk-help__methods { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; align-items: start; }
+.sk-help__method, .sk-help__levels { border: 1px solid var(--term-divider); border-radius: 8px; padding: 10px 12px; }
+.sk-help__levels { margin-top: 10px; }
+.sk-help__method.is-active { border-color: var(--cyan-30); background: var(--cyan-8); }
+.sk-help__h { display: flex; align-items: center; gap: 7px; margin: 0 0 9px; font-size: 0.8rem; font-weight: 600; color: var(--term-fg-strong); }
+.sk-help__h svg { flex: none; width: 17px; height: 17px; color: var(--syn-cyan); }
+.sk-help__badge { display: none; margin-left: auto; font-weight: 400; font-size: 0.68rem; color: var(--syn-cyan); }
+.sk-help__method.is-active .sk-help__badge { display: inline; }
+.sk-help__rows { display: grid; gap: 0.5rem; margin: 0; font-size: 0.75rem; line-height: 1.4; }
+.sk-help__rows dt { color: var(--term-fg); }
+.sk-help__rows dd { margin: 0; color: var(--term-muted); }
+.sk-help__rows .kbd { display: inline-block; margin-right: 3px; padding: 0 6px; border: 1px solid var(--term-border-strong); border-radius: 3px; background: rgba(255, 255, 255, 0.05); font-size: 0.7rem; }
+.sk-help__levels .sk-help__rows > div { display: grid; grid-template-columns: 7rem 1fr; gap: 0.6rem; }
+.sk-help__note { margin: 0.8rem 0 0; font-size: 0.75rem; line-height: 1.5; color: var(--term-muted); }
+
+.sk-app { position: relative; overflow: clip; display: grid; grid-template: "tabs tabs" auto "stage reads" auto "stage acts" auto "stage keys" auto "stage say" auto "stage show" 1fr / auto minmax(300px, 372px); justify-content: center; align-items: start; gap: 0.9rem 2.25rem; padding: 0.9rem 1.5rem 1.4rem; font-family: var(--font-mono); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.sk-app [hidden] { display: none; }
+.sk-app button { font-family: var(--font-mono); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.sk-app button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+.sk-tabs { grid-area: tabs; display: flex; gap: 0.15rem; }
+.sk-tabs button { min-height: 40px; padding: 0 1rem; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--term-muted); font-size: 0.85rem; white-space: nowrap; cursor: pointer; transition: color 140ms var(--ease-in-out), background-color 140ms var(--ease-in-out); }
+.sk-tabs button:hover { color: var(--term-fg-strong); }
+.sk-tabs button.is-active { color: var(--syn-cyan); background: var(--cyan-8); }
+
+.sk-reads { container: reads / inline-size; grid-area: reads; display: flex; align-items: center; justify-content: space-between; gap: 0.35rem; min-height: 40px; font-size: 0.75rem; color: var(--term-muted); }
+.sk-read { display: flex; align-items: center; gap: 0.55rem; min-width: 0; white-space: nowrap; }
+.sk-read > span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.sk-read--time { flex: none; }
+.sk-read b { font-size: 1.05rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--term-fg-strong); }
+.sk-read--time b { min-width: 4ch; text-align: right; }
+#miss-count.is-many { color: var(--syn-pink); }
+#btn-pause { flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin: 0 -8px 0 -4px; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--term-fg); cursor: pointer; }
+#btn-pause:hover, #btn-pause[aria-pressed="true"] { color: var(--syn-cyan); }
+#btn-pause:disabled { color: var(--term-subtle); opacity: 0.5; cursor: default; }
+#btn-pause .i-go, #btn-pause[aria-pressed="true"] .i-pause { display: none; }
+#btn-pause[aria-pressed="true"] .i-go { display: inline; }
+
+{% include "games/sudoku-marks.css" %}
+
+.sk-stage { grid-area: stage; position: relative; display: flex; justify-content: center; }
+{% include "games/sudoku-board.css" %}
+
+{% include "games/sudoku-pad.css" %}
+.sk-app.has-after .sk-pad { visibility: hidden; }
+.sk-after { position: absolute; inset: 0; display: grid; align-content: center; gap: 0.6rem; }
+.sk-after .sk-btn { min-height: 48px; }
+
+.sk-say { grid-area: say; margin: 0; min-height: 3em; font-size: 0.75rem; line-height: 1.5; color: var(--term-muted); }
+.sk-show { grid-area: show; display: grid; gap: 0.5rem; font-size: 0.75rem; color: var(--term-muted); }
+.sk-show .m-seg { border-color: var(--term-border-strong); border-radius: var(--radius-md); }
+.sk-show .m-seg > button { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 0.3rem 0.35rem; line-height: 1.25; white-space: normal; cursor: pointer; }
+.sk-show .m-seg > button + button { border-left: 1px solid var(--term-border-strong); }
+.sk-show .m-seg > button:hover:not(.is-active) { color: var(--term-fg); }
+.sk-show .m-seg > button:focus-visible { outline-offset: -2px; }
+
+.sk-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0.3rem 0.9rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: transparent; color: var(--term-fg); font-size: 0.78rem; line-height: 1.25; cursor: pointer; transition: color 140ms var(--ease-in-out), border-color 140ms var(--ease-in-out), background-color 140ms var(--ease-in-out); }
+.sk-btn:hover { border-color: var(--cyan-30); color: var(--syn-cyan); }
+.sk-btn--main { border-color: var(--accent); color: var(--accent); }
+.sk-btn--main:hover { border-color: var(--accent); color: var(--accent); background: rgba(110, 243, 197, 0.09); }
+
+.sk-veil { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem; padding: 1rem; text-align: center; }
+.sk-veil h2 { font-size: 1.1rem; color: var(--term-fg-strong); }
+.sk-veil p { margin: 0 0 0.9rem; font-size: 0.8rem; line-height: 1.5; color: var(--term-muted); }
+.sk-veil .sk-btn { min-width: 9rem; background: #0b1110; }
+
+.sk-card { position: absolute; left: 50%; bottom: 14px; z-index: 20; width: min(330px, calc(100% - 20px)); margin-left: calc(min(330px, 100% - 20px) / -2); padding: 1rem 1.1rem 1.1rem; border: 1px solid var(--term-border-strong); border-radius: 10px; background: #101112; box-shadow: var(--elev-3); text-align: center; }
+.sk-card h2 { font-size: 1.05rem; color: var(--term-fg-strong); }
+.sk-card.is-win h2 { color: var(--accent); }
+.sk-card p { margin: 0.6rem 0 0; font-size: 0.78rem; line-height: 1.5; color: var(--term-muted); }
+.sk-card dl { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 0.7rem 0 0; }
+.sk-card dl div { display: flex; flex-direction: column; justify-content: flex-end; }
+.sk-card dl div + div { border-left: 1px solid var(--term-border-strong); }
+.sk-card dt { font-size: 0.72rem; color: var(--term-muted); }
+.sk-card dd { margin: 0.1rem 0 0; font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--term-fg-strong); }
+.sk-card .is-new dd { color: var(--accent); }
+.sk-card__row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.9rem; }
+.sk-card .sk-btn { padding-inline: 0.4rem; }
+.sk-card.is-lost #card-see { grid-area: 2 / 1 / 3 / 3; min-height: 40px; border-color: transparent; color: var(--term-muted); }
+.sk-card.is-lost #card-see:hover { color: var(--syn-cyan); }
+
+html.is-fullscreen-tool .sk-app { flex: none; width: 100%; margin-block: auto; }
+
+@media (max-width: 800px), (max-width: 1100px) and (orientation: portrait) {
+  .sk-app { grid-template: "tabs" auto "reads" auto "stage" auto "say" auto "acts" auto "keys" auto "show" auto / minmax(0, 1fr); gap: 0; justify-content: stretch; padding: 0.1rem 0 0.9rem; }
+  html.is-fullscreen-tool .sk-app { margin-block: 0; }
+  .sk-tabs, .sk-reads, .sk-acts, .sk-keys, .sk-show { width: 100%; max-width: 680px; justify-self: center; }
+  .sk-tabs { gap: 0; padding: 0 0.35rem; }
+  .sk-tabs button { flex: 1 1 auto; min-height: 42px; padding: 0 0.3rem; font-size: 0.8rem; }
+  .sk-reads { min-height: 38px; padding: 0 0.9rem; font-size: 0.72rem; }
+  .sk-read { gap: 0.45rem; }
+  .sk-read b { font-size: 0.98rem; }
+  #btn-pause { height: 38px; margin-right: -12px; }
+  .sk-stage { padding: 4px 0 2px; }
+  .sk-say { display: flex; align-items: center; justify-content: center; height: 36px; min-height: 0; padding: 0 0.75rem; text-align: center; font-size: 0.72rem; line-height: 1.35; }
+  .sk-acts { padding: 0 8px; }
+  .sk-act { min-height: 50px; font-size: 0.68rem; }
+  .sk-mode button { min-height: 48px; font-size: 0.68rem; }
+  .sk-keys { padding: 8px 8px 0; }
+  .sk-pad { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .sk-key { height: clamp(40px, 7.1svh, 62px); }
+  .sk-key small { right: 6px; bottom: 5px; font-size: 0.65rem; }
+  .sk-key--erase { grid-column: auto; flex-direction: column; gap: 2px; font-size: 0.65rem; }
+  .sk-after { inset: 8px 8px 0; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .sk-show { padding: 0.9rem 8px 0; }
+  .sk-show > span { padding-left: 0.4rem; }
+}
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .terminal-frame .terminal-frame__help { width: 32px; height: 32px; margin-right: 0.4rem; }
+  html.is-fullscreen-tool body .game-page .terminal-frame--fullscreen .terminal-frame__body { padding: 0; }
+}
+@media (max-width: 760px) {
+  .game-page .hero { margin-bottom: 18px; }
+  .game-page .hero h1 { font-size: 1.6rem; }
+  .game-page .hero p { font-size: 12px; }
+  .sk-help__methods { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 370px) {
+  .sk-act, .sk-mode button { font-size: 0.62rem; }
+  .sk-key--erase { font-size: 0.6rem; }
+}
+@media (max-width: 800px) and (max-height: 740px) {
+  .sk-tabs button { min-height: 36px; }
+  .sk-reads { min-height: 32px; }
+  #btn-pause { height: 32px; }
+  .sk-say { height: 30px; font-size: 0.68rem; line-height: 1.25; }
+  .sk-act { min-height: 44px; }
+  .sk-mode button { min-height: 42px; }
+  .sk-keys { padding-top: 6px; }
+  .sk-after { inset: 6px 8px 0; }
+}
+@media (min-width: 350px) and (max-width: 559px) and (max-height: 600px) {
+  .sk-pad { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+  .sk-key { height: 46px; border-radius: 7px; }
+  .sk-key span { font-size: 1.25rem; transform: translateY(-5px); }
+  .sk-key small { right: 0; left: 0; bottom: 4px; text-align: center; }
+  .sk-pad.is-note .sk-key span { transform: scale(0.8); }
+  .sk-key--erase em { position: absolute; opacity: 0; }
+  .sk-after .sk-btn { min-height: 44px; }
+}
+@media (max-height: 500px) and (pointer: coarse) and (min-width: 560px) {
+  .sk-app { grid-template: "stage tabs" auto "stage reads" auto "stage acts" auto "stage keys" auto "stage show" auto "stage say" 1fr / auto minmax(0, 1fr); gap: 0 1rem; justify-content: center; padding: 0.25rem 0.75rem; }
+  .sk-tabs, .sk-reads, .sk-acts, .sk-keys, .sk-show { max-width: none; padding-inline: 0; }
+  .sk-stage { padding: 0; }
+  .sk-tabs button { min-height: 34px; }
+  .sk-reads { min-height: 34px; }
+  #btn-pause { height: 34px; margin-right: -8px; }
+  .sk-act { min-height: 44px; }
+  .sk-mode button { min-height: 42px; }
+  .sk-pad { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .sk-key { height: 42px; }
+  .sk-key--erase { grid-column: auto; flex-direction: column; gap: 2px; font-size: 0.65rem; }
+  .sk-key--erase svg { height: 16px; }
+  .sk-after { grid-auto-flow: column; grid-auto-columns: 1fr; inset: 6px 0 0; }
+  .sk-keys { padding-top: 6px; }
+  .sk-show { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.25rem 0.75rem; padding-top: 0.5rem; }
+  .sk-show > span { padding: 0; }
+  .sk-say { display: block; height: auto; min-height: 2.5em; padding: 0.3rem 0 0; font-size: 0.68rem; line-height: 1.25; text-align: left; }
+}
+@media (max-height: 500px) and (pointer: coarse) and (min-width: 560px) and (max-width: 760px) {
+  .sk-show { grid-template-columns: minmax(0, 1fr); font-size: 0.68rem; }
+  .sk-show .m-seg > button { padding-inline: 0.15rem; font-size: 0.66rem; }
+}
+@media (max-height: 380px) and (pointer: coarse) and (min-width: 560px) {
+  .sk-tabs button, .sk-reads { min-height: 32px; }
+  #btn-pause { height: 32px; }
+  .sk-act { min-height: 42px; }
+  .sk-mode button { min-height: 40px; }
+  .sk-key { height: 40px; }
+  .sk-show { padding-top: 0.35rem; }
+  .sk-show .m-seg > button { min-height: 34px; padding-block: 0; }
+}
+@media (max-height: 345px) and (pointer: coarse) and (min-width: 560px) {
+  .sk-tabs button, .sk-reads { min-height: 28px; }
+  #btn-pause { height: 28px; }
+  .sk-act { min-height: 36px; gap: 1px; }
+  .sk-mode button { min-height: 34px; gap: 1px; }
+  .sk-app .sk-acts svg { height: 17px; }
+  .sk-pad { gap: 4px; }
+  .sk-keys { padding-top: 4px; }
+  .sk-key { height: 34px; }
+  .sk-key span { font-size: 1.3rem; }
+  .sk-show { gap: 0.1rem; padding-top: 0.2rem; line-height: 1.2; }
+  .sk-show .m-seg > button { min-height: 30px; line-height: 1.1; }
+  .sk-say { padding-top: 0.15rem; font-size: 0.64rem; line-height: 1.2; }
+}
+@container reads (max-width: 340px) {
+  .sk-read--time > span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+}
+@media (min-width: 801px) {
+  @container reads (max-width: 371px) {
+    .sk-read--time > span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
   }
-  .board.is-generating { opacity: 0.45; pointer-events: none; }
-  .sudoku-app .board.is-paused { visibility: hidden; }
-  .sudoku-app.is-paused .keypad { opacity: 0.3; pointer-events: none; }
-  .sudoku-app .sq {
-    position: relative; display: flex; align-items: center; justify-content: center;
-    font-weight: 600; font-size: clamp(15px, 4.4vw, 24px); color: var(--syn-cyan);
-    border-right: 1px solid var(--term-divider); border-bottom: 1px solid var(--term-divider);
-    user-select: none; -webkit-user-select: none; transition: background 100ms; cursor: pointer;
-  }
-  .sudoku-app .sq[data-c="2"], .sudoku-app .sq[data-c="5"] { border-right: 2px solid var(--term-border-strong); }
-  .sudoku-app .sq[data-r="2"], .sudoku-app .sq[data-r="5"] { border-bottom: 2px solid var(--term-border-strong); }
-  .sudoku-app .sq[data-c="8"] { border-right: none; }
-  .sudoku-app .sq[data-r="8"] { border-bottom: none; }
-  .sudoku-app .sq.given { color: var(--term-fg-strong); font-weight: 700; }
-  .sudoku-app .sq.peer { background: rgba(255,255,255,0.022); }
-  .sudoku-app .sq.samenum { background: var(--cyan-8); box-shadow: inset 0 0 0 1px var(--cyan-15); }
-  .sudoku-app .sq.sel { background: var(--cyan-15) !important; box-shadow: inset 0 0 0 2px var(--syn-cyan); }
-  .sudoku-app .sq:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: -2px; }
-  .sudoku-app .sq-row { display: contents; }
-  .sudoku-app .sq.err { color: var(--syn-pink); animation: sk-shake 0.3s; }
-  .sudoku-app .sq.conflict { color: var(--syn-pink); }
-  @keyframes sk-shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-2px)} 75%{transform:translateX(2px)} }
-
-  .sudoku-app .notes { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(3,1fr); pointer-events: none; padding: 2px; }
-  .sudoku-app .note-cell { display: flex; align-items: center; justify-content: center; font-size: clamp(6px, 1.6vw, 9px); color: var(--term-muted); font-weight: 500; line-height: 1; }
-  .sudoku-app .note-cell.is-hot { color: var(--syn-cyan); }
-
-  .sudoku-app .keypad { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; padding: 4px 0 14px; width: 100%; max-width: 620px; margin: 0 auto; }
-  .sudoku-app .key { min-width: 0; aspect-ratio: 1; min-height: 46px; max-height: 62px; background: var(--term-surface-2); border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); color: var(--term-fg); font-size: 18px; font-weight: 600; display: flex; align-items: center; justify-content: center; position: relative; transition: border-color 120ms, color 120ms, background 120ms; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; touch-action: manipulation; cursor: pointer; font-family: var(--font-mono); }
-  .sudoku-app .key:hover { border-color: var(--cyan-30); color: var(--syn-cyan); }
-  .sudoku-app .key:active { background: var(--term-surface-3); }
-  .sudoku-app .key:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
-  .sudoku-app .key .remain { position: absolute; bottom: 2px; right: 4px; font-size: 9px; color: var(--term-subtle); font-weight: 500; }
-  .sudoku-app .key.done { opacity: 0.32; }
-  .sudoku-app .key.is-padsel { border-color: var(--syn-cyan); color: var(--syn-cyan); background: var(--cyan-8); box-shadow: 0 0 0 2px var(--cyan-30); }
-  .sudoku-app .key--erase { color: var(--term-muted); font-size: 16px; }
-
-  .sudoku-app .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
-  .sudoku-app .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; font-weight: 600; font-size: 12px; padding: 10px 12px; min-height: 44px; border-radius: var(--radius-md); border: 1px solid var(--term-border); background: transparent; color: var(--term-muted); transition: all 120ms; font-family: var(--font-mono); cursor: pointer; }
-  .sudoku-app .btn:hover { border-color: var(--term-border-strong); color: var(--term-fg); }
-  .sudoku-app .btn.active { border-color: var(--syn-cyan); color: var(--syn-cyan); background: var(--cyan-8); }
-  .sudoku-app .btn.primary { border-color: var(--syn-cyan); color: var(--syn-cyan); background: var(--cyan-8); }
-  .sudoku-app .btn.primary::before { content: "$ "; }
-  .sudoku-app .btn .badge { font-size: 9px; padding: 1px 5px; border-radius: 999px; background: var(--term-surface-3); color: var(--term-muted); }
-  .sudoku-app .btn:disabled { opacity: 0.35; cursor: default; }
-  .sudoku-app .btn[hidden] { display: none; }
-
-  .sudoku-app .overlay { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(5,5,7,0.92); z-index: 5; padding: 16px; }
-  .sudoku-app .overlay.show { display: flex; }
-  .sudoku-app .modal { background: var(--term-surface-2); border: 1px solid var(--syn-cyan); border-radius: var(--radius-lg); padding: 24px 28px; text-align: center; max-width: 340px; box-shadow: var(--elev-3), var(--glow-cyan); }
-  .sudoku-app .modal .eyebrow { font-size: 11px; letter-spacing: 0.15em; margin: 0 0 8px; color: var(--syn-cyan); }
-  .sudoku-app .modal h2 { font-size: 22px; margin: 0 0 12px; color: var(--term-fg-strong); }
-  .sudoku-app .modal .stats-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; background: rgba(0,0,0,0.3); border: 1px solid var(--term-border); border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 18px; font-size: 12px; text-align: left; }
-  .sudoku-app .stats-mini .k { color: var(--term-muted); } .sudoku-app .stats-mini .v { color: var(--syn-cyan); font-weight: 600; text-align: right; }
-
-  .sk-help { position: fixed; inset: 0; margin: auto; height: fit-content; width: fit-content; max-width: min(680px, calc(100vw - 1.5rem)); max-height: min(88vh, 760px); overflow: auto; }
-  .sk-help__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(186px, 1fr)); gap: 12px; }
-  .sk-help__method { border: 1px solid var(--term-border); border-radius: 8px; padding: 10px 12px 12px; background: rgba(255,255,255,0.02); }
-  .sk-help__method.is-last { border-color: var(--cyan-30); background: var(--cyan-8); }
-  .sk-help__head { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--term-fg-strong); font-weight: 700; }
-  .sk-help__head svg { width: 16px; height: 16px; flex: none; color: var(--syn-cyan); }
-  .sk-help__badge { margin-left: auto; font-size: 8px; padding: 2px 6px; border-radius: 999px; background: var(--cyan-15); color: var(--syn-cyan); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
-  .sk-help__badge[hidden] { display: none; }
-  .sk-help .game-help-list li { align-items: center; gap: 0.5rem; }
-  .sk-help__keys { display: flex; align-items: center; gap: 2px; flex: none; min-width: 64px; }
-  .sk-help__keys .kbd { margin-right: 0; }
-  .sk-help__foot { display: flex; justify-content: flex-end; margin-top: 12px; }
-  .sk-help__close { font-family: var(--font-mono); font-size: 12px; font-weight: 600; padding: 8px 14px; min-height: 44px; border-radius: var(--radius-md); border: 1px solid var(--syn-cyan); background: var(--cyan-8); color: var(--syn-cyan); cursor: pointer; }
-
-  @media (max-width: 620px) {
-    .sudoku-app .stats-spread { width: 100%; justify-content: space-between; margin-left: 0; }
-    .sudoku-app .keypad { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; max-width: 420px; }
-    .sudoku-app .key { aspect-ratio: auto; height: 54px; max-height: none; font-size: 20px; }
-    .sudoku-app .btn { flex: 1 1 auto; }
-  }
+}
+@container reads (max-width: 318px) {
+  .sk-read { gap: 0.3rem; font-size: 0.68rem; }
+  .sk-read b { font-size: 0.94rem; }
+  .sk-read > .pips { gap: 4px; }
+  #btn-pause { width: 36px; }
+}
+@container acts (max-width: 330px) {
+  .sk-act, .sk-mode button { font-size: 0.6rem; }
+}
+@container acts (max-width: 310px) {
+  .sk-act, .sk-mode button { font-size: 0.58rem; letter-spacing: -0.03em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk-key span { transition: none; }
+}
 </style>
 
 <script>
-(() => {
-  'use strict';
-  const DIFF = { easy: 40, medium: 32, hard: 28, expert: 24 };
-  const UNDO_CAP = 60;
-  const HOLD_MS = 420;
-  const PAD_SLOTS = 10;
-
-  const COPY = {
-    notesOn:  {{ ("tool.sudoku.on"  | t) | dump | safe }},
-    notesOff: {{ ("tool.sudoku.off" | t) | dump | safe }},
-    solvedEyebrow: {{ ("tool.sudoku.solved_eyebrow" | t) | dump | safe }},
-    solvedTitle:   {{ ("tool.sudoku.solved_title"   | t) | dump | safe }},
-    overEyebrow:   {{ ("tool.sudoku.over_eyebrow"   | t) | dump | safe }},
-    overTitle:     {{ ("tool.sudoku.over_title"     | t) | dump | safe }},
-    tryAgain:      {{ ("tool.sudoku.try_again"      | t) | dump | safe }},
-    newGame:       {{ ("tool.sudoku.btn_new"        | t) | dump | safe }},
-    confirmNew:    {{ ("tool.sudoku.confirm_new"    | t) | dump | safe }},
-    mLevel:    {{ ("tool.sudoku.mlabel_level"    | t) | dump | safe }},
-    mTime:     {{ ("tool.sudoku.mlabel_time"     | t) | dump | safe }},
-    mMistakes: {{ ("tool.sudoku.mlabel_mistakes" | t) | dump | safe }},
-    mBest:     {{ ("tool.sudoku.mlabel_best"     | t) | dump | safe }},
-    hintToast: {{ ("tool.sudoku.toast_hint"      | t) | dump | safe }},
-    boardLabel: {{ ("tool.sudoku.board_label" | t) | dump | safe }},
-    btnErase:  {{ ("tool.sudoku.btn_erase"  | t) | dump | safe }},
-    btnPause:  {{ ("tool.sudoku.btn_pause"  | t) | dump | safe }},
-    btnResume: {{ ("tool.sudoku.btn_resume" | t) | dump | safe }},
-    pausedEyebrow: {{ ("tool.sudoku.paused_eyebrow" | t) | dump | safe }},
-    pausedTitle:   {{ ("tool.sudoku.paused_title"   | t) | dump | safe }},
-    checkClean: {{ ("tool.sudoku.toast_check_clean" | t) | dump | safe }},
-    checkFound: {{ ("tool.sudoku.toast_check_found" | t) | dump | safe }},
-    undoEmpty:  {{ ("tool.sudoku.toast_undo_empty"  | t) | dump | safe }},
-    padKeyAria: {{ ("tool.sudoku.pad_key_aria"  | t) | dump | safe }},
-    padKeyDone: {{ ("tool.sudoku.pad_key_done"  | t) | dump | safe }},
-    aPos:     {{ ("tool.sudoku.a11y_pos"     | t) | dump | safe }},
-    aEmpty:   {{ ("tool.sudoku.a11y_empty"   | t) | dump | safe }},
-    aGiven:   {{ ("tool.sudoku.a11y_given"   | t) | dump | safe }},
-    aWrong:   {{ ("tool.sudoku.a11y_wrong"   | t) | dump | safe }},
-    aNotes:   {{ ("tool.sudoku.a11y_notes"   | t) | dump | safe }},
-    aPlaced:  {{ ("tool.sudoku.a11y_placed"  | t) | dump | safe }},
-    aMistake: {{ ("tool.sudoku.a11y_mistake" | t) | dump | safe }},
-    aErased:  {{ ("tool.sudoku.a11y_erased"  | t) | dump | safe }},
-    aWin:     {{ ("tool.sudoku.a11y_win"     | t) | dump | safe }},
-    aOver:    {{ ("tool.sudoku.a11y_over"    | t) | dump | safe }},
-    aUndo:    {{ ("tool.sudoku.a11y_undo"    | t) | dump | safe }},
-    aPaused:  {{ ("tool.sudoku.a11y_paused"  | t) | dump | safe }},
-    aResumed: {{ ("tool.sudoku.a11y_resumed" | t) | dump | safe }},
-    aPadOpen: {{ ("tool.sudoku.a11y_pad_open" | t) | dump | safe }},
-    aPadShut: {{ ("tool.sudoku.a11y_pad_closed" | t) | dump | safe }},
-    aNoteOn:  {{ ("tool.sudoku.a11y_note_on"  | t) | dump | safe }},
-    aNoteOff: {{ ("tool.sudoku.a11y_note_off" | t) | dump | safe }},
-    diff: {
-      easy:   {{ ("tool.sudoku.diff_easy"   | t) | dump | safe }},
-      medium: {{ ("tool.sudoku.diff_medium" | t) | dump | safe }},
-      hard:   {{ ("tool.sudoku.diff_hard"   | t) | dump | safe }},
-      expert: {{ ("tool.sudoku.diff_expert" | t) | dump | safe }}
-    }
+  window.SUDOKU_I18N = {
+    diff_easy: {{ ("tool.sudoku.diff_easy" | t) | dump | safe }},
+    diff_medium: {{ ("tool.sudoku.diff_medium" | t) | dump | safe }},
+    diff_hard: {{ ("tool.sudoku.diff_hard" | t) | dump | safe }},
+    diff_expert: {{ ("tool.sudoku.diff_expert" | t) | dump | safe }},
+    mistakes: {{ ("tool.sudoku.mistakes" | t) | dump | safe }},
+    mistakes_of: {{ ("tool.sudoku.mistakes_of" | t) | dump | safe }},
+    mistakes_off: {{ ("tool.sudoku.mistakes_off" | t) | dump | safe }},
+    best: {{ ("tool.sudoku.best" | t) | dump | safe }},
+    time: {{ ("tool.sudoku.time" | t) | dump | safe }},
+    pause: {{ ("tool.sudoku.pause" | t) | dump | safe }},
+    resume: {{ ("tool.sudoku.resume" | t) | dump | safe }},
+    hint: {{ ("tool.sudoku.hint" | t) | dump | safe }},
+    hint_label: {{ ("tool.sudoku.hint_label" | t) | dump | safe }},
+    hint_label_one: {{ ("tool.sudoku.hint_label_one" | t) | dump | safe }},
+    hint_label_none: {{ ("tool.sudoku.hint_label_none" | t) | dump | safe }},
+    idle_touch: {{ ("tool.sudoku.idle_touch" | t) | dump | safe }},
+    idle_mouse: {{ ("tool.sudoku.idle_mouse" | t) | dump | safe }},
+    idle_keys: {{ ("tool.sudoku.idle_keys" | t) | dump | safe }},
+    idle_pad: {{ ("tool.sudoku.idle_pad" | t) | dump | safe }},
+    say_pick: {{ ("tool.sudoku.say_pick" | t) | dump | safe }},
+    say_given: {{ ("tool.sudoku.say_given" | t) | dump | safe }},
+    say_locked: {{ ("tool.sudoku.say_locked" | t) | dump | safe }},
+    say_erase_first: {{ ("tool.sudoku.say_erase_first" | t) | dump | safe }},
+    say_wrong_one: {{ ("tool.sudoku.say_wrong_one" | t) | dump | safe }},
+    say_wrong_two: {{ ("tool.sudoku.say_wrong_two" | t) | dump | safe }},
+    say_wrong_many: {{ ("tool.sudoku.say_wrong_many" | t) | dump | safe }},
+    say_hint: {{ ("tool.sudoku.say_hint" | t) | dump | safe }},
+    say_hint_one: {{ ("tool.sudoku.say_hint_one" | t) | dump | safe }},
+    say_hint_last: {{ ("tool.sudoku.say_hint_last" | t) | dump | safe }},
+    say_no_hints: {{ ("tool.sudoku.say_no_hints" | t) | dump | safe }},
+    say_check_none: {{ ("tool.sudoku.say_check_none" | t) | dump | safe }},
+    say_check_one: {{ ("tool.sudoku.say_check_one" | t) | dump | safe }},
+    say_check_many: {{ ("tool.sudoku.say_check_many" | t) | dump | safe }},
+    say_full: {{ ("tool.sudoku.say_full" | t) | dump | safe }},
+    say_no_undo: {{ ("tool.sudoku.say_no_undo" | t) | dump | safe }},
+    won_title: {{ ("tool.sudoku.won_title" | t) | dump | safe }},
+    new_best: {{ ("tool.sudoku.new_best" | t) | dump | safe }},
+    hints_used: {{ ("tool.sudoku.hints_used" | t) | dump | safe }},
+    free_note: {{ ("tool.sudoku.free_note" | t) | dump | safe }},
+    carried_note: {{ ("tool.sudoku.carried_note" | t) | dump | safe }},
+    lost_title: {{ ("tool.sudoku.lost_title" | t) | dump | safe }},
+    lost_text: {{ ("tool.sudoku.lost_text" | t) | dump | safe }},
+    confirm_new: {{ ("tool.sudoku.confirm_new" | t) | dump | safe }},
+    a11y_pos: {{ ("tool.sudoku.a11y_pos" | t) | dump | safe }},
+    a11y_empty: {{ ("tool.sudoku.a11y_empty" | t) | dump | safe }},
+    a11y_given: {{ ("tool.sudoku.a11y_given" | t) | dump | safe }},
+    a11y_hint: {{ ("tool.sudoku.a11y_hint" | t) | dump | safe }},
+    a11y_wrong: {{ ("tool.sudoku.a11y_wrong" | t) | dump | safe }},
+    a11y_notes: {{ ("tool.sudoku.a11y_notes" | t) | dump | safe }},
+    a11y_placed: {{ ("tool.sudoku.a11y_placed" | t) | dump | safe }},
+    a11y_row_done: {{ ("tool.sudoku.a11y_row_done" | t) | dump | safe }},
+    a11y_column_done: {{ ("tool.sudoku.a11y_column_done" | t) | dump | safe }},
+    a11y_box_done: {{ ("tool.sudoku.a11y_box_done" | t) | dump | safe }},
+    a11y_erased: {{ ("tool.sudoku.a11y_erased" | t) | dump | safe }},
+    a11y_note_on: {{ ("tool.sudoku.a11y_note_on" | t) | dump | safe }},
+    a11y_note_off: {{ ("tool.sudoku.a11y_note_off" | t) | dump | safe }},
+    a11y_win: {{ ("tool.sudoku.a11y_win" | t) | dump | safe }},
+    a11y_over: {{ ("tool.sudoku.a11y_over" | t) | dump | safe }},
+    a11y_undo: {{ ("tool.sudoku.a11y_undo" | t) | dump | safe }},
+    a11y_paused: {{ ("tool.sudoku.a11y_paused" | t) | dump | safe }},
+    a11y_resumed: {{ ("tool.sudoku.a11y_resumed" | t) | dump | safe }},
+    a11y_new: {{ ("tool.sudoku.a11y_new" | t) | dump | safe }},
+    a11y_pad_open: {{ ("tool.sudoku.a11y_pad_open" | t) | dump | safe }},
+    a11y_pad_closed: {{ ("tool.sudoku.a11y_pad_closed" | t) | dump | safe }},
+    pad_key_aria: {{ ("tool.sudoku.pad_key_aria" | t) | dump | safe }},
+    pad_key_aria_one: {{ ("tool.sudoku.pad_key_aria_one" | t) | dump | safe }},
+    pad_key_done: {{ ("tool.sudoku.pad_key_done" | t) | dump | safe }}
   };
-
-  const State = {
-    diff: 'medium',
-    solution: [], puzzle: [], grid: [], notes: [], given: [], flag: [],
-    sel: -1, notesMode: false, errMode: 'live',
-    mistakes: 0, maxMistakes: 3, hints: 3,
-    started: 0, timer: null, elapsed: 0,
-    over: false, won: false, paused: false,
-    padOpen: false, padIdx: 0,
-    undo: [], lastInput: ''
-  };
-
-  const appEl = document.getElementById('sk-app');
-  const boardEl = document.getElementById('board');
-  const keypadEl = document.getElementById('keypad');
-  const overlay = document.getElementById('overlay');
-  const liveEl = document.getElementById('sk-live');
-  const helpEl = document.getElementById('sudoku-help');
-  const undoBtn = document.getElementById('sk-undo');
-  const checkBtn = document.getElementById('sk-check');
-  const pauseBtn = document.getElementById('sk-pause');
-  const pauseLabel = document.getElementById('sk-pause-label');
-  const notesBtn = document.getElementById('btn-notes');
-  const notesStateEl = document.getElementById('notes-state');
-  const hintCountEl = document.getElementById('hint-count');
-  const mistakeItem = document.getElementById('sk-stat-mistakes');
-  let cellEls = [];
-  let helpOpen = false;
-
-  function announce(msg){ if (liveEl){ liveEl.textContent = ''; liveEl.textContent = msg; } }
-  function tabbableIdx(){ return State.sel >= 0 ? State.sel : 40; }
-  function focusCell(i){ const el = cellEls[i]; if (el) el.focus(); }
-
-  function prefGet(ns, key, fallback){
-    try {
-      if (window.MentriaStore){
-        const v = window.MentriaStore.get(ns, key);
-        return (v === null || v === undefined) ? fallback : v;
-      }
-      const raw = localStorage.getItem('mentria_' + key);
-      if (raw === null) return fallback;
-      return JSON.parse(raw);
-    } catch (e){ return fallback; }
-  }
-  function prefSet(ns, key, val){
-    try {
-      if (window.MentriaStore) window.MentriaStore.set(ns, key, val);
-      else localStorage.setItem('mentria_' + key, JSON.stringify(val));
-    } catch (e){}
-  }
-
-  function readBest(diff) {
-    const k = 'sudoku_best_' + diff;
-    if (window.MentriaStore) {
-      const v = window.MentriaStore.get('games', k);
-      return (typeof v === 'number') ? v : null;
-    }
-    try { const v = localStorage.getItem('mentria_' + k); return v ? parseInt(v, 10) : null; } catch (_) { return null; }
-  }
-  function writeBest(diff, s) {
-    const cur = readBest(diff);
-    if (cur !== null && s >= cur) return;
-    if (window.MentriaStore) window.MentriaStore.set('games', 'sudoku_best_' + diff, s);
-    else try { localStorage.setItem('mentria_sudoku_best_' + diff, String(s)); } catch (_) {}
-  }
-
-  function syncElapsed(){
-    if (State.timer && !State.paused && !State.over) State.elapsed = Math.floor((performance.now() - State.started)/1000);
-  }
-  function save(){
-    if (State.over || !State.solution.length) return;
-    syncElapsed();
-    const data = {
-      diff: State.diff, solution: State.solution, puzzle: State.puzzle,
-      grid: State.grid, given: State.given, notes: State.notes.map(s => Array.from(s)),
-      flag: State.flag, errMode: State.errMode,
-      mistakes: State.mistakes, hints: State.hints, elapsed: State.elapsed, notesMode: State.notesMode,
-      paused: State.paused
-    };
-    try {
-      if (window.MentriaStore) window.MentriaStore.set('games', 'sudoku', data);
-      else localStorage.setItem('mentria_sudoku_v1', JSON.stringify(data));
-    } catch(e){}
-  }
-  function clearSave(){
-    try {
-      if (window.MentriaStore) window.MentriaStore.remove('games', 'sudoku');
-      else localStorage.removeItem('mentria_sudoku_v1');
-    } catch(e){}
-  }
-  function load(){
-    try {
-      let d = window.MentriaStore ? window.MentriaStore.get('games', 'sudoku') : null;
-      if (!d){ const raw = localStorage.getItem('mentria_sudoku_v1'); if (raw) d = JSON.parse(raw); }
-      if (!d || !Array.isArray(d.grid) || d.grid.length !== 81 || !Array.isArray(d.solution) || d.solution.length !== 81) return false;
-      State.diff = DIFF[d.diff] ? d.diff : State.diff;
-      State.solution = d.solution;
-      State.puzzle = Array.isArray(d.puzzle) && d.puzzle.length === 81 ? d.puzzle : d.grid.slice();
-      State.grid = d.grid;
-      State.given = Array.isArray(d.given) && d.given.length === 81 ? d.given : State.puzzle.map(v => v !== 0);
-      State.notes = Array.from({length:81}, (_, i) => new Set(Array.isArray(d.notes && d.notes[i]) ? d.notes[i] : []));
-      State.flag = Array.isArray(d.flag) && d.flag.length === 81 ? d.flag : new Array(81).fill(false);
-      State.errMode = validErrMode(d.errMode) ? d.errMode : State.errMode;
-      State.mistakes = d.mistakes || 0;
-      State.hints = typeof d.hints === 'number' ? d.hints : 3;
-      State.elapsed = d.elapsed || 0;
-      State.notesMode = !!d.notesMode;
-      State.paused = !!d.paused;
-      return true;
-    } catch(e){ return false; }
-  }
-  function validErrMode(m){ return m === 'off' || m === 'check' || m === 'live'; }
-
-  function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-  function solveCount(g, limit){
-    const idx = g.indexOf(0);
-    if (idx === -1) return 1;
-    const r = Math.floor(idx/9), c = idx%9;
-    let count = 0;
-    for (let n=1;n<=9;n++){
-      if (ok(g, r, c, n)){ g[idx] = n; count += solveCount(g, limit); g[idx] = 0; if (count >= limit) return count; }
-    }
-    return count;
-  }
-  function ok(g, r, c, n){
-    for (let i=0;i<9;i++){ if (g[r*9+i]===n || g[i*9+c]===n) return false; }
-    const br = Math.floor(r/3)*3, bc = Math.floor(c/3)*3;
-    for (let i=0;i<3;i++) for (let j=0;j<3;j++) if (g[(br+i)*9+(bc+j)]===n) return false;
-    return true;
-  }
-  function fillFull(g){
-    const idx = g.indexOf(0);
-    if (idx === -1) return true;
-    const r = Math.floor(idx/9), c = idx%9;
-    const nums = shuffle([1,2,3,4,5,6,7,8,9]);
-    for (const n of nums){ if (ok(g, r, c, n)){ g[idx]=n; if (fillFull(g)) return true; g[idx]=0; } }
-    return false;
-  }
-  function generate(givens){
-    const full = new Array(81).fill(0);
-    fillFull(full);
-    const puzzle = full.slice();
-    const order = shuffle([...Array(81).keys()]);
-    let removed = 0, target = 81 - givens;
-    for (const pos of order){
-      if (removed >= target) break;
-      const backup = puzzle[pos];
-      if (backup === 0) continue;
-      puzzle[pos] = 0;
-      const test = puzzle.slice();
-      if (solveCount(test, 2) !== 1){ puzzle[pos] = backup; }
-      else removed++;
-    }
-    return { solution: full, puzzle };
-  }
-
-  let genWorker = null;
-  let genEpoch = 0;
-  function generateAsync(givens){
-    if (typeof Worker === 'undefined' || typeof Blob === 'undefined') {
-      return Promise.resolve(generate(givens));
-    }
-    if (!genWorker) {
-      try {
-        const src = [shuffle, solveCount, ok, fillFull, generate].map(f => f.toString()).join('\n') +
-          '\nonmessage = (e) => { postMessage(generate(e.data)); };';
-        genWorker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
-      } catch (_) {
-        return Promise.resolve(generate(givens));
-      }
-    }
-    return new Promise((resolve) => {
-      genWorker.onmessage = (e) => resolve(e.data);
-      genWorker.onerror = () => { genWorker = null; resolve(generate(givens)); };
-      genWorker.postMessage(givens);
-    });
-  }
-
-  function setGenerating(on){
-    boardEl.classList.toggle('is-generating', on);
-    boardEl.setAttribute('aria-busy', on ? 'true' : 'false');
-    document.getElementById('btn-new').disabled = on;
-    document.querySelectorAll('#diff-seg button').forEach(b => { b.disabled = on; });
-  }
-
-  async function newGame(){
-    const epoch = ++genEpoch;
-    setGenerating(true);
-    const { solution, puzzle } = await generateAsync(DIFF[State.diff]);
-    if (epoch !== genEpoch) return;
-    setGenerating(false);
-    State.solution = solution; State.puzzle = puzzle;
-    State.grid = puzzle.slice();
-    State.given = puzzle.map(v => v !== 0);
-    State.notes = Array.from({length:81}, () => new Set());
-    State.flag = new Array(81).fill(false);
-    State.undo = [];
-    State.sel = -1; State.mistakes = 0; State.hints = 3;
-    State.over = false; State.won = false; State.elapsed = 0;
-    State.paused = false; State.padOpen = false; State.padIdx = 0;
-    if (State.timer) clearInterval(State.timer);
-    State.started = performance.now();
-    State.timer = setInterval(tick, 1000);
-    overlay.classList.remove('show');
-    boardEl.classList.remove('is-paused');
-    appEl.classList.remove('is-paused');
-    hintCountEl.textContent = State.hints;
-    syncPauseBtn(); syncUndoBtn(); syncErrUI();
-    buildBoard(); render(); updateHUD(); save();
-    prefSet('games', 'sudoku_diff', State.diff);
-  }
-  function resume(){
-    const wasPaused = State.paused;
-    State.paused = false;
-    if (State.timer) clearInterval(State.timer);
-    State.started = performance.now() - State.elapsed*1000;
-    State.timer = setInterval(tick, 1000);
-    overlay.classList.remove('show');
-    hintCountEl.textContent = State.hints;
-    if (State.notesMode){
-      notesBtn.classList.add('active');
-      notesStateEl.textContent = COPY.notesOn;
-    }
-    diffSeg.set(State.diff);
-    errSeg.set(State.errMode);
-    syncPauseBtn(); syncUndoBtn(); syncErrUI();
-    buildBoard(); render(); updateHUD();
-    if (wasPaused) setPaused(true, true);
-  }
-  function tick(){
-    if (State.over || State.paused) return;
-    State.elapsed = Math.floor((performance.now() - State.started)/1000);
-    document.getElementById('stat-time').textContent = fmt(State.elapsed);
-  }
-  function fmt(s){ return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
-
-  function buildBoard(){
-    boardEl.innerHTML = '';
-    boardEl.setAttribute('role', 'grid');
-    boardEl.setAttribute('aria-label', COPY.boardLabel);
-    cellEls = [];
-    for (let r=0;r<9;r++){
-      const rowEl = document.createElement('div');
-      rowEl.className = 'sq-row';
-      rowEl.setAttribute('role', 'row');
-      for (let c=0;c<9;c++){
-        const i = r*9+c;
-        const sq = document.createElement('div');
-        sq.className = 'sq';
-        sq.dataset.r = r; sq.dataset.c = c; sq.dataset.i = i;
-        sq.setAttribute('role', 'gridcell');
-        sq.tabIndex = -1;
-        sq.addEventListener('click', () => selectCell(i));
-        rowEl.appendChild(sq);
-        cellEls.push(sq);
-      }
-      boardEl.appendChild(rowEl);
-    }
-  }
-  function selectCell(i){ if (State.over || State.paused) return; State.sel = i; render(); focusCell(i); }
-  function moveSel(dr, dc){
-    if (State.over || State.paused) return;
-    if (State.sel < 0){ State.sel = 40; render(); focusCell(40); return; }
-    let r = Math.floor(State.sel/9), c = State.sel%9;
-    r = (r + dr + 9) % 9;
-    c = (c + dc + 9) % 9;
-    State.sel = r*9+c;
-    render(); focusCell(State.sel);
-  }
-  function moveSelDir(d){
-    if (d === 'up') moveSel(-1, 0);
-    else if (d === 'down') moveSel(1, 0);
-    else if (d === 'left') moveSel(0, -1);
-    else if (d === 'right') moveSel(0, 1);
-  }
-
-  function render(){
-    const selVal = State.sel>=0 ? State.grid[State.sel] : 0;
-    const selR = State.sel>=0 ? Math.floor(State.sel/9) : -1;
-    const selC = State.sel>=0 ? State.sel%9 : -1;
-    const tab = tabbableIdx();
-    const live = State.errMode === 'live';
-    const checkMode = State.errMode === 'check';
-    for (let i=0;i<81;i++){
-      const cell = cellEls[i];
-      const v = State.grid[i];
-      const r = Math.floor(i/9), c = i%9;
-      cell.className = 'sq';
-      if (State.given[i]) cell.classList.add('given');
-      if (State.sel>=0 && i!==State.sel){
-        const sameBox = Math.floor(r/3)===Math.floor(selR/3) && Math.floor(c/3)===Math.floor(selC/3);
-        if (r===selR || c===selC || sameBox) cell.classList.add('peer');
-        if (v!==0 && selVal!==0 && v===selVal) cell.classList.add('samenum');
-      }
-      if (i===State.sel) cell.classList.add('sel');
-      let wrong = false;
-      if (v!==0 && !State.given[i]){
-        if (live) wrong = v !== State.solution[i];
-        else if (checkMode) wrong = !!State.flag[i];
-      }
-      if (wrong) cell.classList.add('conflict');
-      cell.innerHTML = '';
-      if (v!==0){ cell.textContent = v; }
-      else if (State.notes[i].size){
-        const nd = document.createElement('div'); nd.className = 'notes';
-        for (let n=1;n<=9;n++){
-          const nc = document.createElement('div');
-          nc.className = 'note-cell';
-          const has = State.notes[i].has(n);
-          if (has && selVal!==0 && n===selVal) nc.classList.add('is-hot');
-          nc.textContent = has ? n : '';
-          nd.appendChild(nc);
-        }
-        cell.appendChild(nd);
-      }
-      const pos = COPY.aPos.replace('{r}', r+1).replace('{c}', c+1);
-      let label;
-      if (v!==0){ label = pos + ', ' + v + (State.given[i] ? ', ' + COPY.aGiven : '') + (wrong ? ', ' + COPY.aWrong : ''); }
-      else if (State.notes[i].size){
-        const list = [];
-        for (let n=1;n<=9;n++) if (State.notes[i].has(n)) list.push(n);
-        label = pos + ', ' + COPY.aNotes.replace('{list}', list.join(' '));
-      } else { label = pos + ', ' + COPY.aEmpty; }
-      cell.setAttribute('aria-label', label);
-      cell.setAttribute('aria-selected', i===State.sel ? 'true' : 'false');
-      cell.tabIndex = i===tab ? 0 : -1;
-    }
-    updateKeypad();
-  }
-
-  function snapshot(){
-    State.undo.push({
-      grid: State.grid.slice(),
-      notes: State.notes.map(s => Array.from(s)),
-      given: State.given.slice(),
-      flag: State.flag.slice(),
-      mistakes: State.mistakes,
-      hints: State.hints,
-      sel: State.sel
-    });
-    if (State.undo.length > UNDO_CAP) State.undo.shift();
-    syncUndoBtn();
-  }
-  function undoMove(){
-    if (State.over || State.paused) return;
-    const s = State.undo.pop();
-    if (!s){ showToast(COPY.undoEmpty); return; }
-    State.grid = s.grid;
-    State.notes = s.notes.map(a => new Set(a));
-    State.given = s.given;
-    State.flag = s.flag;
-    State.mistakes = s.mistakes;
-    State.hints = s.hints;
-    State.sel = s.sel;
-    hintCountEl.textContent = State.hints;
-    syncUndoBtn(); render(); updateHUD(); save();
-    announce(COPY.aUndo);
-    if (State.sel >= 0) focusCell(State.sel);
-  }
-  function syncUndoBtn(){ undoBtn.disabled = State.undo.length === 0 || State.over || State.paused; }
-
-  function toggleNote(i, n){
-    snapshot();
-    if (State.notes[i].has(n)){ State.notes[i].delete(n); announce(COPY.aNoteOff.replace('{n}', n)); }
-    else { State.notes[i].add(n); announce(COPY.aNoteOn.replace('{n}', n)); }
-    render(); save();
-  }
-
-  function placeNumber(n){
-    if (State.over || State.paused || State.sel<0) return;
-    const i = State.sel;
-    if (State.given[i]) return;
-    if (State.notesMode && n!==0){
-      if (State.grid[i] !== 0) return;
-      toggleNote(i, n);
-      return;
-    }
-    if (State.grid[i] === n && (n !== 0 || !State.notes[i].size)) return;
-    snapshot();
-    if (n===0){
-      State.grid[i]=0; State.notes[i].clear(); State.flag[i] = false;
-      render(); announce(COPY.aErased); save(); return;
-    }
-    State.notes[i].clear();
-    State.grid[i] = n;
-    State.flag[i] = false;
-    const r=Math.floor(i/9), c=i%9, br=Math.floor(r/3)*3, bc=Math.floor(c/3)*3;
-    for (let k=0;k<9;k++){ State.notes[r*9+k].delete(n); State.notes[k*9+c].delete(n); }
-    for (let a=0;a<3;a++) for (let b=0;b<3;b++) State.notes[(br+a)*9+(bc+b)].delete(n);
-    let wrong = false;
-    if (n !== State.solution[i] && State.errMode === 'live'){
-      wrong = true;
-      State.mistakes++; updateHUD();
-      if (State.mistakes >= State.maxMistakes){ render(); flashCell(i); gameOver(false); return; }
-      announce(COPY.aMistake.replace('{n}', n).replace('{m}', State.mistakes).replace('{max}', State.maxMistakes));
-    } else {
-      announce(COPY.aPlaced.replace('{n}', n));
-    }
-    render();
-    if (wrong) flashCell(i);
-    checkWin(); save();
-  }
-
-  function flashCell(i){
-    const cell = cellEls[i];
-    if (!cell) return;
-    cell.classList.add('err');
-    setTimeout(() => { const c = cellEls[i]; if (c) c.classList.remove('err'); }, 300);
-  }
-
-  function noteFromPad(n){
-    if (State.over || State.paused || State.sel<0) return;
-    const i = State.sel;
-    if (State.given[i] || State.grid[i] !== 0) return;
-    toggleNote(i, n);
-    try { if (navigator.vibrate) navigator.vibrate(12); } catch (_) {}
-  }
-
-  function checkWin(){
-    for (let i=0;i<81;i++) if (State.grid[i] !== State.solution[i]) return;
-    gameOver(true);
-  }
-
-  function runCheck(){
-    if (State.over || State.paused || State.errMode !== 'check') return;
-    const flag = new Array(81).fill(false);
-    let n = 0;
-    for (let i=0;i<81;i++){
-      if (!State.given[i] && State.grid[i] !== 0 && State.grid[i] !== State.solution[i]){ flag[i] = true; n++; }
-    }
-    State.flag = flag;
-    render(); save();
-    const msg = n === 0 ? COPY.checkClean : COPY.checkFound.replace('{n}', n);
-    showToast(msg); announce(msg);
-  }
-
-  function setErrMode(mode){
-    if (!validErrMode(mode)) return;
-    State.errMode = mode;
-    if (mode !== 'check') State.flag = new Array(81).fill(false);
-    prefSet('games', 'sudoku_err_mode', mode);
-    syncErrUI();
-    if (cellEls.length) render();
-    updateHUD(); save();
-  }
-  function syncErrUI(){
-    checkBtn.hidden = State.errMode !== 'check';
-    mistakeItem.classList.toggle('is-muted', State.errMode !== 'live');
-  }
-
-  function gameOver(won){
-    State.over = true; State.won = won; State.paused = false; State.padOpen = false;
-    if (State.timer) clearInterval(State.timer);
-    State.timer = null;
-    boardEl.classList.remove('is-paused');
-    appEl.classList.remove('is-paused');
-    syncUndoBtn(); syncPauseBtn();
-    clearSave();
-    prefSet('games', 'sudoku_diff', State.diff);
-    if (won) writeBest(State.diff, State.elapsed);
-    updateHUD();
-    const m = document.getElementById('modal');
-    const best = readBest(State.diff);
-    const missCount = State.errMode === 'live' ? (State.mistakes + '/' + State.maxMistakes) : '—';
-    if (won){
-      m.style.borderColor = 'var(--syn-cyan)';
-      m.innerHTML = `<p class="eyebrow">${COPY.solvedEyebrow}</p><h2>${COPY.solvedTitle}</h2>
-        <div class="stats-mini">
-          <span class="k">${COPY.mLevel}</span><span class="v">${COPY.diff[State.diff]}</span>
-          <span class="k">${COPY.mTime}</span><span class="v">${fmt(State.elapsed)}</span>
-          <span class="k">${COPY.mMistakes}</span><span class="v">${missCount}</span>
-          <span class="k">${COPY.mBest}</span><span class="v">${best!==null?fmt(best):'—'}</span>
-        </div>
-        <button type="button" class="btn primary" id="m-new">${COPY.newGame}</button>`;
-    } else {
-      m.style.borderColor = 'var(--syn-pink)';
-      m.innerHTML = `<p class="eyebrow" style="color:var(--syn-pink)">${COPY.overEyebrow}</p><h2>${COPY.overTitle}</h2>
-        <div class="stats-mini">
-          <span class="k">${COPY.mLevel}</span><span class="v">${COPY.diff[State.diff]}</span>
-          <span class="k">${COPY.mTime}</span><span class="v">${fmt(State.elapsed)}</span>
-          <span class="k">${COPY.mMistakes}</span><span class="v">${missCount}</span>
-        </div>
-        <button type="button" class="btn primary" id="m-new">${COPY.tryAgain}</button>`;
-    }
-    overlay.classList.add('show');
-    announce(won ? COPY.aWin : COPY.aOver);
-    const mNew = document.getElementById('m-new');
-    mNew.onclick = newGame;
-    mNew.focus();
-  }
-
-  function setPaused(on, quiet){
-    if (State.over || !State.solution.length) return;
-    if (on === State.paused) return;
-    if (on) syncElapsed();
-    State.paused = on;
-    if (on){
-      if (State.timer) clearInterval(State.timer);
-      State.timer = null;
-      closePad(true);
-      boardEl.classList.add('is-paused');
-      appEl.classList.add('is-paused');
-      const m = document.getElementById('modal');
-      m.style.borderColor = 'var(--syn-amber)';
-      m.innerHTML = `<p class="eyebrow" style="color:var(--syn-amber)">${COPY.pausedEyebrow}</p><h2>${COPY.pausedTitle}</h2>
-        <button type="button" class="btn primary" id="sk-resume">${COPY.btnResume}</button>`;
-      overlay.classList.add('show');
-      const rb = document.getElementById('sk-resume');
-      rb.onclick = () => setPaused(false);
-      document.getElementById('stat-time').textContent = fmt(State.elapsed);
-      if (!quiet){ rb.focus(); announce(COPY.aPaused); }
-    } else {
-      overlay.classList.remove('show');
-      boardEl.classList.remove('is-paused');
-      appEl.classList.remove('is-paused');
-      State.started = performance.now() - State.elapsed*1000;
-      if (State.timer) clearInterval(State.timer);
-      State.timer = setInterval(tick, 1000);
-      announce(COPY.aResumed);
-      if (State.sel >= 0) focusCell(State.sel);
-    }
-    syncPauseBtn(); syncUndoBtn();
-    if (!quiet) save();
-  }
-  function syncPauseBtn(){
-    pauseLabel.textContent = State.paused ? COPY.btnResume : COPY.btnPause;
-    pauseBtn.classList.toggle('active', State.paused);
-    pauseBtn.setAttribute('aria-pressed', State.paused ? 'true' : 'false');
-    pauseBtn.disabled = State.over;
-  }
-
-  function useHint(){
-    if (State.over || State.paused || State.hints<=0) return;
-    let target = (State.sel>=0 && !State.given[State.sel] && State.grid[State.sel]!==State.solution[State.sel]) ? State.sel : -1;
-    if (target<0){ for (let i=0;i<81;i++){ if (State.grid[i]!==State.solution[i]){ target=i; break; } } }
-    if (target<0) return;
-    snapshot();
-    State.hints--;
-    State.grid[target] = State.solution[target];
-    State.notes[target].clear();
-    State.flag[target] = false;
-    State.given[target] = true;
-    State.sel = target;
-    hintCountEl.textContent = State.hints;
-    render();
-    announce(COPY.aPlaced.replace('{n}', State.solution[target]));
-    checkWin();
-    if (State.over) return;
-    save();
-    showToast(COPY.hintToast.replace('{n}', State.hints));
-    focusCell(target);
-  }
-
-  function buildKeypad(){
-    keypadEl.innerHTML = '';
-    for (let n=1;n<=9;n++){
-      const k = document.createElement('button');
-      k.type = 'button';
-      k.className = 'key';
-      k.dataset.n = n;
-      k.dataset.p = n-1;
-      const g = document.createElement('span');
-      g.className = 'glyph';
-      g.textContent = n;
-      const rem = document.createElement('span');
-      rem.className = 'remain';
-      k.appendChild(g); k.appendChild(rem);
-      keypadEl.appendChild(k);
-    }
-    const e = document.createElement('button');
-    e.type = 'button';
-    e.className = 'key key--erase';
-    e.dataset.n = 0;
-    e.dataset.p = 9;
-    e.textContent = '⌫';
-    e.setAttribute('aria-label', COPY.btnErase);
-    keypadEl.appendChild(e);
-  }
-  function updateKeypad(){
-    const counts = new Array(10).fill(0);
-    for (let i=0;i<81;i++) if (State.grid[i]) counts[State.grid[i]]++;
-    const kids = keypadEl.children;
-    for (let x=0;x<kids.length;x++){
-      const k = kids[x];
-      const n = +k.dataset.n;
-      const p = +k.dataset.p;
-      k.classList.toggle('is-padsel', State.padOpen && p === State.padIdx);
-      if (n === 0) continue;
-      const left = 9 - counts[n];
-      const rem = k.querySelector('.remain');
-      if (rem) rem.textContent = left>0 ? left : '';
-      k.classList.toggle('done', left<=0);
-      k.setAttribute('aria-label', left>0
-        ? COPY.padKeyAria.replace('{n}', n).replace('{left}', left)
-        : COPY.padKeyDone.replace('{n}', n));
-    }
-  }
-
-  function padCols(){
-    let n = PAD_SLOTS;
-    try {
-      const t = getComputedStyle(keypadEl).gridTemplateColumns;
-      if (t){
-        const parts = t.split(' ').filter(s => s.length > 0);
-        if (parts.length > 1) n = parts.length;
-      }
-    } catch (_) {}
-    return n;
-  }
-  function openPad(){
-    if (State.over || State.paused) return;
-    if (State.sel < 0){ State.sel = 40; }
-    State.padOpen = true;
-    render(); focusCell(State.sel);
-    announce(COPY.aPadOpen);
-  }
-  function closePad(silent){
-    if (!State.padOpen) return;
-    State.padOpen = false;
-    if (cellEls.length) render();
-    if (!silent) announce(COPY.aPadShut);
-  }
-  function movePadDir(d){
-    const cols = padCols();
-    let i = State.padIdx;
-    if (d === 'left') i = (i + PAD_SLOTS - 1) % PAD_SLOTS;
-    else if (d === 'right') i = (i + 1) % PAD_SLOTS;
-    else if (d === 'up') i = ((i - cols) % PAD_SLOTS + PAD_SLOTS) % PAD_SLOTS;
-    else i = (i + cols) % PAD_SLOTS;
-    State.padIdx = i;
-    updateKeypad();
-  }
-  function confirmPad(){
-    placeNumber(State.padIdx < 9 ? State.padIdx + 1 : 0);
-  }
-
-  function updateHUD(){
-    document.getElementById('stat-mistakes').textContent = State.errMode === 'live'
-      ? (State.mistakes + '/' + State.maxMistakes)
-      : '—';
-    const best = readBest(State.diff);
-    document.getElementById('stat-best').textContent = best!==null ? fmt(best) : '—';
-    document.getElementById('stat-time').textContent = fmt(State.elapsed);
-  }
-
-  function showToast(msg){
-    MentriaUI.toast(msg, { duration: 1600 });
-  }
-
-  function markInput(m){
-    if (State.lastInput === m) return;
-    State.lastInput = m;
-    prefSet('games', 'sudoku_last_input', m);
-    updateHelpBadge();
-  }
-  function updateHelpBadge(){
-    if (!helpEl) return;
-    const secs = helpEl.querySelectorAll('.sk-help__method');
-    for (let i=0;i<secs.length;i++){
-      const on = secs[i].dataset.method === State.lastInput;
-      secs[i].classList.toggle('is-last', on);
-      const b = secs[i].querySelector('.sk-help__badge');
-      if (b) b.hidden = !on;
-    }
-  }
-  function maybeAutoHelp(){
-    if (!helpEl || typeof helpEl.showPopover !== 'function') return;
-    if (prefGet('tools', 'sudoku_help_seen', false)) return;
-    prefSet('tools', 'sudoku_help_seen', true);
-    try { helpEl.showPopover(); } catch (_) {}
-  }
-
-  let asking = false;
-  function dialogOpen(){
-    if (asking) return true;
-    const dlg = document.getElementById('m-dialog');
-    if (dlg && dlg.hasAttribute('data-open')) return true;
-    try { return !!(dlg && dlg.matches(':popover-open')); } catch (_) { return false; }
-  }
-  function inProgress(){
-    if (State.over || !State.solution.length) return false;
-    if (State.mistakes > 0 || State.hints < 3) return true;
-    for (let i=0;i<81;i++){ if (State.grid[i] !== State.puzzle[i] || State.notes[i].size) return true; }
-    return false;
-  }
-  function confirmNew(){
-    if (!inProgress() || typeof window.mentriaConfirm !== 'function') return Promise.resolve(true);
-    if (asking) return Promise.resolve(false);
-    asking = true;
-    return window.mentriaConfirm(COPY.confirmNew, { danger: true })
-      .then(ok => { asking = false; return !!ok; }, () => { asking = false; return false; });
-  }
-  function requestNewGame(){
-    confirmNew().then(ok => { if (ok) newGame(); });
-  }
-
-  document.addEventListener('keydown', e => {
-    if (e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
-    if (e.metaKey || e.ctrlKey || e.altKey || dialogOpen()) return;
-    const k = e.key;
-    if (helpOpen) return;
-    if (k === 'Escape'){ if (State.padOpen){ e.preventDefault(); closePad(); } return; }
-    if (e.repeat && k.indexOf('Arrow') !== 0) return;
-    if (k >= '1' && k <= '9'){ e.preventDefault(); markInput('keyboard'); placeNumber(+k); return; }
-    if (k === 'Backspace' || k === 'Delete' || k === '0'){ e.preventDefault(); markInput('keyboard'); placeNumber(0); return; }
-    if (k === 'n' || k === 'N'){ e.preventDefault(); markInput('keyboard'); toggleNotes(); return; }
-    if (k === 'h' || k === 'H'){ e.preventDefault(); markInput('keyboard'); useHint(); return; }
-    if (k === 'u' || k === 'U'){ e.preventDefault(); markInput('keyboard'); undoMove(); return; }
-    if (k === 'c' || k === 'C'){ e.preventDefault(); markInput('keyboard'); runCheck(); return; }
-    if (k === 'p' || k === 'P'){ e.preventDefault(); markInput('keyboard'); setPaused(!State.paused); return; }
-    if (k !== 'ArrowUp' && k !== 'ArrowDown' && k !== 'ArrowLeft' && k !== 'ArrowRight') return;
-    const ae = document.activeElement;
-    if (ae && ae.closest && ae.closest('[role="radiogroup"]')) return;
-    if (ae && ae !== document.body && !appEl.contains(ae)) return;
-    e.preventDefault();
-    markInput('keyboard');
-    if (State.padOpen){
-      if (k === 'ArrowUp') movePadDir('up');
-      else if (k === 'ArrowDown') movePadDir('down');
-      else if (k === 'ArrowLeft') movePadDir('left');
-      else movePadDir('right');
-      return;
-    }
-    if (k === 'ArrowUp') moveSel(-1, 0);
-    else if (k === 'ArrowDown') moveSel(1, 0);
-    else if (k === 'ArrowLeft') moveSel(0, -1);
-    else moveSel(0, 1);
-  });
-
-  boardEl.addEventListener('focusin', e => {
-    const t = e.target.closest('.sq');
-    if (!t || State.over || State.paused) return;
-    const i = +t.dataset.i;
-    if (State.sel !== i){ State.sel = i; render(); }
-  });
-  boardEl.addEventListener('pointerdown', () => markInput('touch'));
-
-  let holdTimer = 0;
-  let holdFired = false;
-  function endHold(){ if (holdTimer){ clearTimeout(holdTimer); holdTimer = 0; } }
-  keypadEl.addEventListener('pointerdown', e => {
-    const k = e.target.closest('.key');
-    if (!k) return;
-    markInput('touch');
-    holdFired = false;
-    endHold();
-    const n = +k.dataset.n;
-    if (n === 0) return;
-    holdTimer = setTimeout(() => { holdTimer = 0; holdFired = true; noteFromPad(n); }, HOLD_MS);
-  });
-  keypadEl.addEventListener('pointerup', endHold);
-  keypadEl.addEventListener('pointerleave', endHold);
-  keypadEl.addEventListener('pointercancel', () => { endHold(); holdFired = false; });
-  keypadEl.addEventListener('contextmenu', e => { e.preventDefault(); });
-  keypadEl.addEventListener('click', e => {
-    const k = e.target.closest('.key');
-    if (!k) return;
-    if (holdFired){ holdFired = false; return; }
-    placeNumber(+k.dataset.n);
-  });
-
-  window.addEventListener('mentria:gamepad:direction', e => {
-    if (dialogOpen()) return;
-    markInput('controller');
-    if (State.over || State.paused) return;
-    if (State.padOpen) movePadDir(e.detail.direction);
-    else moveSelDir(e.detail.direction);
-  });
-  window.addEventListener('mentria:gamepad:button', e => {
-    if (!e.detail.pressed || dialogOpen()) return;
-    markInput('controller');
-    const n = e.detail.name;
-    if (n === 'start'){ setPaused(!State.paused); return; }
-    if (State.paused){ if (n === 'a' || n === 'b') setPaused(false); return; }
-    if (State.over){ if (n === 'a') newGame(); return; }
-    if (n === 'a'){ if (State.padOpen) confirmPad(); else openPad(); return; }
-    if (n === 'b'){ if (State.padOpen) closePad(); else placeNumber(0); return; }
-    if (n === 'x'){ toggleNotes(); return; }
-    if (n === 'y'){ useHint(); return; }
-    if (n === 'lb' || n === 'back'){ undoMove(); return; }
-  });
-
-  function toggleNotes(){
-    State.notesMode = !State.notesMode;
-    notesBtn.classList.toggle('active', State.notesMode);
-    notesBtn.setAttribute('aria-pressed', State.notesMode ? 'true' : 'false');
-    notesStateEl.textContent = State.notesMode ? COPY.notesOn : COPY.notesOff;
-    save();
-  }
-
-  if (helpEl){
-    helpEl.addEventListener('toggle', e => {
-      helpOpen = e.newState === 'open';
-      if (helpOpen) updateHelpBadge();
-    });
-  }
-
-  notesBtn.onclick = toggleNotes;
-  document.getElementById('btn-erase').onclick = () => placeNumber(0);
-  document.getElementById('btn-hint').onclick = useHint;
-  document.getElementById('btn-new').onclick = requestNewGame;
-  undoBtn.onclick = undoMove;
-  checkBtn.onclick = runCheck;
-  pauseBtn.onclick = () => setPaused(!State.paused);
-  appEl.addEventListener('pointerdown', e => {
-    if (e.target.closest('.btn') || e.target.closest('.m-seg')) markInput('touch');
-  });
-
-  const diffSeg = MentriaUI.segmented(document.getElementById('diff-seg'), (value) => {
-    if (!DIFF[value]) return;
-    confirmNew().then(ok => {
-      if (!ok){ diffSeg.set(State.diff); return; }
-      State.diff = value;
-      newGame();
-    });
-  });
-  const errSeg = MentriaUI.segmented(document.getElementById('sk-err-seg'), (value) => {
-    setErrMode(value);
-  });
-
-  State.errMode = validErrMode(prefGet('games', 'sudoku_err_mode', 'live')) ? prefGet('games', 'sudoku_err_mode', 'live') : 'live';
-  State.lastInput = prefGet('games', 'sudoku_last_input', '') || '';
-  errSeg.set(State.errMode);
-  updateHelpBadge();
-  syncErrUI();
-  syncPauseBtn();
-  buildKeypad();
-  const savedDiff = prefGet('games', 'sudoku_diff', null);
-  if (DIFF[savedDiff]) State.diff = savedDiff;
-  if (load()) resume(); else { diffSeg.set(State.diff); newGame(); }
-  errSeg.set(State.errMode);
-  window.addEventListener('pagehide', save);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { setPaused(true, true); save(); } });
-  document.addEventListener('mentria:overlay', (e) => { if (e.detail && e.detail.open) { setPaused(true, true); save(); } });
-  if (document.readyState === 'complete') maybeAutoHelp();
-  else window.addEventListener('load', () => requestAnimationFrame(maybeAutoHelp), { once: true });
-})();
 </script>
+<script src="/assets/js/sudoku-maker.js?v={{ buildHash }}"></script>
+<script src="/assets/js/sudoku-model.js?v={{ buildHash }}"></script>
+<script src="/assets/js/sudoku-fx.js?v={{ buildHash }}"></script>
+<script src="/assets/js/sudoku-art.js?v={{ buildHash }}"></script>
+<script src="/assets/js/sudoku-view.js?v={{ buildHash }}"></script>
+<script src="/assets/js/game-save.js?v={{ buildHash }}"></script>
+<script src="/assets/js/sudoku-app.js?v={{ buildHash }}"></script>

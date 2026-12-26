@@ -239,8 +239,9 @@ function loadLocalModel(needVision) {
         const P2P = await import('/assets/js/mentria-p2p-models.js');
         await Promise.race([
           P2P.prefetchTier(Tiers, tier),
-          new Promise((r) => setTimeout(r, 480000))
+          new Promise((r) => setTimeout(r, P2P.PREFETCH_MS))
         ]);
+        await P2P.stopPrefetch();
       } catch (_) {}
       const res = await Tiers.loadWithFallback(make, tier, { vision: !!needVision });
       hostWith(localGenerate, () => false, res.tier || tier, !!needVision);

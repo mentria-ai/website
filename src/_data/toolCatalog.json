@@ -28,8 +28,8 @@
   },
   {
     "slug": "decision-wheel",
-    "title": "Decision Wheel",
-    "summary": "Offline-ready spinner for quick calls: Yes, No, Up to you, or Wait & try again.",
+    "title": "Name Picker Wheel",
+    "summary": "Put up to 500 names on a wheel, spin it and remove winners as you go. Save lists and share a wheel by link.",
     "category": "Utility",
     "group": "Everyday"
   },
@@ -79,6 +79,22 @@
     "group": "Create"
   },
   {
+    "slug": "character-counter",
+    "title": "Character Counter",
+    "summary": "Count characters, words, lines and bytes as you type, with or without spaces. Set a limit and see what's left, or see the text on Japanese manuscript paper.",
+    "category": "Productivity",
+    "group": "Create",
+    "added": "2026-12-25"
+  },
+  {
+    "slug": "fancy-text",
+    "title": "Fancy Text",
+    "summary": "Type once and copy your text in bold, italic, cursive, Gothic, bubbles, small caps, strikethrough, upside down and more, ready to paste into a bio, a display name or a post.",
+    "category": "Productivity",
+    "group": "Create",
+    "added": "2026-12-26"
+  },
+  {
     "slug": "base64-codec",
     "title": "Base64 Codec",
     "summary": "Encode and decode text or files (including images) to and from Base64. All processing stays in your browser.",
@@ -103,7 +119,7 @@
   {
     "slug": "password-generator",
     "title": "Password Generator",
-    "summary": "Password generator online with no app to install — strong random passwords from 8 to 128 characters with every chosen character set guaranteed and an optional no-look-alikes mode, or passphrases from the EFF short wordlist, with an honest entropy readout. Made on-device with the Web Crypto API; passwords are never stored or sent.",
+    "summary": "Password generator online with no app to install — strong random passwords from 8 to 128 characters with every chosen character set guaranteed and an optional no-look-alikes mode, or passphrases from the EFF short wordlist, with an honest entropy readout. Made on-device with the Web Crypto API; passwords aren't saved or uploaded.",
     "category": "Security",
     "group": "Everyday",
     "added": "2026-09-24"
@@ -133,7 +149,7 @@
   {
     "slug": "annotate-image",
     "title": "Annotate Image",
-    "summary": "Upload an image, get an instant on-device AI description, alt-text, transcription, or tags — tested one-tap prompts, and the image stays on your device. Open images straight from your file manager.",
+    "summary": "Upload an image and get an on-device AI description, alt text, the text it shows, or tags in one tap. The image stays on your device. Open images straight from your file manager.",
     "category": "AI",
     "group": "AI",
     "offline": "model"
@@ -182,15 +198,15 @@
   {
     "slug": "radio", "starter": false,
     "title": "Infinite Radio",
-    "summary": "AI-generated epic cinematic music streaming infinitely. Learns your taste on your device.",
-    "category": "AI",
-    "group": "AI",
+    "summary": "Free music from independent artists, playing without end. Learns your taste on your device.",
+    "category": "Media",
+    "group": "Everyday",
     "offline": "network"
   },
   {
     "slug": "invoice", "starter": false,
     "title": "Invoice Generator",
-    "summary": "Build clean, single-page invoices in your browser. Auto-saves, prints to A4, exports/imports JSON. Your invoices stay private.",
+    "summary": "Free invoice generator for any country and currency: tax, discounts, due dates, your logo, saved clients and items. Print or save as PDF.",
     "category": "Utility",
     "group": "Create"
   },
@@ -210,58 +226,195 @@
     "added": "2026-10-29"
   },
   {
-    "slug": "tetris",
-    "title": "Tetris",
-    "summary": "Browser-native Tetris in the Mentria synthwave palette. Touch, keyboard, and mouse supported. Plays offline.",
+    "slug": "daily",
+    "title": "Daily Puzzles",
+    "summary": "A Minesweeper board, a chess problem and a Sudoku every day, the same for everyone. Keep a streak and share the result without giving it away. Plays offline.",
     "category": "Game",
-    "group": "Games"
+    "group": "Games",
+    "url": "/daily/",
+    "added": "2026-12-25",
+    "related": ["minesweeper", "chess", "sudoku", "ludo"]
   },
   {
-    "slug": "breakout",
-    "title": "Breakout",
-    "summary": "Brick-buster paddle game with synthwave powerups, lives, and a high-score table. Plays offline.",
+    "slug": "pivotfall",
+    "was": ["tetris"],
+    "title": "Pivotfall",
+    "summary": "Falling-block puzzle in a square well that turns on its side every few lines, dropping the loose blocks to a new floor. Touch, keyboard, mouse and controller. Plays offline.",
     "category": "Game",
-    "group": "Games"
+    "group": "Games",
+    "added": "2026-12-25"
   },
   {
-    "slug": "flappy",
-    "title": "Flappy",
-    "summary": "Paper plane flapping through stacks of command prompts. Tap, click, or SPACE. Plays offline.",
+    "slug": "ringbreak",
+    "title": "Ringbreak",
+    "summary": "Brick breaker in a circle: turn an arc around the ring, keep the ball in and clear the turning rings. Touch, mouse, keyboard and controller. Plays offline.",
     "category": "Game",
-    "group": "Games"
+    "group": "Games",
+    "added": "2026-12-25",
+    "was": ["breakout", "pong"]
+  },
+  {
+    "slug": "windthread",
+    "title": "Windthread",
+    "summary": "Kite fights over the rooftops on one button, with real wind, line and cutting technique. Pick your roof, pull or let it run, and cut the rival's line. Eight lessons, ten kites, touch, mouse, keyboard and controller. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "was": ["flappy"]
   },
   {
     "slug": "minesweeper",
     "title": "Minesweeper",
-    "summary": "Classic logic puzzle in terminal dress. Three difficulties, mouse + touch input, best-time tracking. Plays offline.",
+    "summary": "The classic mine-finding puzzle, from easy to extreme. Play with a mouse, touch, a keyboard or a controller, and beat your best times. Plays offline.",
     "category": "Game",
     "group": "Games"
   },
   {
     "slug": "sudoku",
     "title": "Sudoku",
-    "summary": "Unique-solution generator, four difficulties, pencil marks, conflict highlighting, hints, and per-difficulty best times. Keyboard, mouse, and touch. Plays offline.",
+    "summary": "Four levels graded by how a puzzle solves, one solution each and never a guess. Notes, undo, hints, and a best time per level. Touch, mouse, keyboard, and controller. Plays offline.",
     "category": "Game",
     "group": "Games"
+  },
+  {
+    "slug": "checkers",
+    "title": "Checkers",
+    "summary": "Checkers against the computer at four levels, or two players on one device. Classic or international rules, forced captures, hints, undo and a saved game. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "related": [
+      "reversi",
+      "four-in-a-row",
+      "chess",
+      "ludo"
+    ]
+  },
+  {
+    "slug": "reversi",
+    "title": "Reversi",
+    "summary": "Trap a line of discs and flip them to your color. Four computer levels or two players on one device, with legal moves marked, hints, undo and a saved game. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "related": [
+      "checkers",
+      "four-in-a-row",
+      "chess",
+      "ludo"
+    ]
+  },
+  {
+    "slug": "four-in-a-row",
+    "title": "Four in a Row",
+    "summary": "Drop discs and line up four before the other side does. Four computer levels or two players on one device, with hints, undo and a saved game. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "related": [
+      "reversi",
+      "checkers",
+      "chess",
+      "ludo"
+    ]
+  },
+  {
+    "slug": "backgammon",
+    "title": "Backgammon",
+    "summary": "Race fifteen checkers home against the computer at three levels, or share one device. Dice that really tumble, matches with gammons, a doubling cube, hints, undo and a saved game. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "related": [
+      "dominoes",
+      "checkers",
+      "ludo",
+      "chess"
+    ]
+  },
+  {
+    "slug": "dominoes",
+    "title": "Dominoes",
+    "summary": "Draw or Block dominoes for two to four players, against the computer at three levels or by passing one device around. Hints, undo, scores by round and a saved game. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "related": [
+      "backgammon",
+      "mahjong",
+      "solitaire",
+      "ludo"
+    ]
   },
   {
     "slug": "ludo",
     "title": "Ludo",
-    "summary": "The cross-and-circle race game on canvas. Roll, capture, race four tokens home. 2–4 players vs built-in bots or pass-and-play. Plays offline.",
+    "summary": "The classic race game for 2 to 4 players: roll a six, capture, and bring your pawns home. Play bots or pass and play, a full game or a quick one, saved as you go. Plays offline.",
     "category": "Game",
     "group": "Games"
+  },
+  {
+    "slug": "mahjong",
+    "title": "Mahjong Solitaire",
+    "summary": "Match pairs of open tiles and clear the stack. Four layouts, every deal can be cleared, two tile styles, hints, undo and best times. Touch, mouse, keyboard and controller. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "related": ["sudoku", "minesweeper", "chess", "ludo"],
+    "added": "2026-12-25"
   },
   {
     "slug": "chess",
     "title": "Chess",
-    "summary": "Full-rules chess with a local alpha-beta engine (four strengths), hot-seat, and encrypted online play via share-code. Eval bar, hints, move history. Plays offline.",
+    "summary": "Full-rules chess against the computer (four strengths), a friend on the same device, or a friend by link, live or over a few days. Evaluation bar, hints, move history.",
     "category": "Game",
     "group": "Games"
   },
   {
+    "slug": "solitaire",
+    "title": "Solitaire",
+    "summary": "Classic Klondike with one or three cards at a time. New deals can always be won, hints follow a winning path, undo is unlimited and your game is saved. Touch, mouse, keyboard and controller. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "related": [
+      "spider-solitaire",
+      "freecell",
+      "minesweeper",
+      "sudoku"
+    ]
+  },
+  {
+    "slug": "spider-solitaire",
+    "title": "Spider Solitaire",
+    "summary": "Spider with one, two or four suits: build runs from king to ace across ten columns. Unlimited undo, hints that look ahead, a four-colour setting and saved games. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "related": [
+      "solitaire",
+      "freecell",
+      "minesweeper",
+      "sudoku"
+    ]
+  },
+  {
+    "slug": "freecell",
+    "title": "FreeCell",
+    "summary": "FreeCell with the classic numbered deals: every card face up, four free cells, unlimited undo, hints and auto-move. Open any deal by its number. Plays offline.",
+    "category": "Game",
+    "group": "Games",
+    "added": "2026-12-25",
+    "related": [
+      "solitaire",
+      "spider-solitaire",
+      "minesweeper",
+      "sudoku"
+    ]
+  },
+  {
     "slug": "phosphor",
     "title": "PHOSPHOR",
-    "summary": "Combat time trials in the browser — sprint, slide, mantle and a full-auto carbine across five dusk-lit courses. Medals, ghost racing, offline play.",
+    "summary": "Combat time trials in the browser — sprint, slide, mantle and a full-auto carbine across five courses, each with its own light and weather. Medals, ghost racing, offline play.",
     "category": "Game",
     "group": "Games",
     "added": "2026-07-31"
@@ -321,9 +474,24 @@
     "group": "Everyday",
     "added": "2026-07-28",
     "related": [
+      "mic-test",
       "bubble-level",
       "ruler",
       "step-counter"
+    ]
+  },
+  {
+    "slug": "hearing-test",
+    "title": "Hearing Age Test",
+    "summary": "How high can you hear? Three boxes light up and only one has a tone, so guessing doesn't get you far. See the highest pitch you pick out in hertz, with a wide age group, our own reading of published studies, as a rough guide. For fun, not a medical test. No microphone needed.",
+    "category": "Utility",
+    "group": "Everyday",
+    "added": "2026-12-25",
+    "starter": false,
+    "related": [
+      "decibel-meter",
+      "music-player",
+      "radio"
     ]
   },
   {
@@ -343,7 +511,7 @@
   {
     "slug": "speedometer",
     "title": "GPS Speedometer",
-    "summary": "GPS speedometer online without an app — live speed in km/h, mph or knots on a big auto-ranging dial, plus trip distance, moving time, average and top speed. Reads your device GPS in the browser; the position never leaves the device.",
+    "summary": "GPS speedometer online without an app — live speed in km/h, mph or knots on a big auto-ranging dial, plus trip distance, moving time, average and top speed. Reads your device GPS in the browser; your position isn't uploaded.",
     "category": "Utility",
     "group": "Everyday",
     "added": "2026-07-28",
@@ -363,13 +531,42 @@
     "related": [
       "bubble-level",
       "compass",
-      "decibel-meter"
+      "decibel-meter",
+      "step-counter"
+    ]
+  },
+  {
+    "slug": "controller-test",
+    "title": "Controller Test",
+    "summary": "Test a game controller in your browser: every button and trigger live, stick drift at rest, dead zone, circularity and vibration, with up to four controllers at once. The result comes in plain words, with a report to copy.",
+    "category": "Utility",
+    "group": "Everyday",
+    "starter": false,
+    "added": "2026-12-25",
+    "related": [
+      "mic-test",
+      "ringbreak",
+      "phosphor"
+    ]
+  },
+  {
+    "slug": "mic-test",
+    "title": "Mic Test",
+    "summary": "Check that your microphone works: see your level live, record five seconds and play them back, and compare how a call hears you. The result comes in plain words, with a report to copy. Recordings stay in the tab and aren't uploaded.",
+    "category": "Utility",
+    "group": "Everyday",
+    "starter": false,
+    "added": "2026-12-25",
+    "related": [
+      "decibel-meter",
+      "controller-test",
+      "step-counter"
     ]
   },
   {
     "slug": "gallery",
     "title": "Gallery",
-    "summary": "Photo gallery and image viewer that runs in your browser: open a folder or pick photos and videos, browse them by the month they were taken, zoom, play videos, run a slideshow and see camera details. A private local gallery that never uploads your files.",
+    "summary": "Photo gallery and image viewer that runs in your browser: open a folder or pick photos and videos, browse them by the month they were taken, zoom, play videos, run a slideshow and see camera details. A private local gallery: your files aren't uploaded.",
     "category": "Media",
     "group": "Everyday",
     "added": "2026-10-01"
@@ -377,7 +574,7 @@
   {
     "slug": "video-player",
     "title": "Video Player",
-    "summary": "Play videos from your phone or computer in the browser: open files or a whole folder, resume where you stopped, change speed from 0.25× to 3×, load .srt or .vtt subtitles, and use picture-in-picture. A free local video player that never uploads your files.",
+    "summary": "Play videos from your phone or computer in the browser: open files or a whole folder, resume where you stopped, change speed from 0.25× to 3×, load .srt or .vtt subtitles, and use picture-in-picture. A free local video player: your files aren't uploaded.",
     "category": "Media",
     "group": "Everyday",
     "added": "2026-10-01"
@@ -385,7 +582,7 @@
   {
     "slug": "music-player",
     "title": "Music Player",
-    "summary": "Music player for your own files in the browser: open songs or a folder, browse songs, albums and artists from their tags with cover art, then shuffle, repeat, queue and build playlists with M3U export. Lock-screen controls and a sleep timer included. A private local music player that never uploads your files.",
+    "summary": "Music player for your own files in the browser: open songs or a folder, browse songs, albums and artists from their tags with cover art, then shuffle, repeat, queue and build playlists with M3U export. Lock-screen controls and a sleep timer included. A private local music player: your files aren't uploaded.",
     "category": "Media",
     "group": "Everyday",
     "added": "2026-10-01"

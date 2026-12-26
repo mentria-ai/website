@@ -205,6 +205,7 @@
     text: [
       { slug: 'totp', ok: function (p) { return /^(otpauth:\/\/totp\/|otpauth-migration:\/\/)/i.test(p.text.trim()); } },
       { slug: 'quick-notes', ok: function (p) { return p.text.length <= 100000; } },
+      { slug: 'character-counter' },
       { slug: 'base64-codec', ok: function (p) { return p.text.length <= 2097152; } },
       { slug: 'json-formatter', ok: function (p) { return /^\s*[[{]/.test(p.text); } },
       { slug: 'qr-scanner', ok: function (p) { var t = p.text.trim(); return t.length <= 1000 && !/[\r\n]/.test(t); } }
@@ -848,27 +849,126 @@
     return false;
   }
 
-  function searchScore(terms, name, text) {
-    var i;
-    for (i = 0; i < terms.length; i++) if (!searchHit(name, terms[i]) && !searchHit(text, terms[i])) return 0;
-    for (i = 0; i < terms.length; i++) if (!searchHit(name, terms[i])) return 1;
-    return name.indexOf(terms[0]) === 0 ? 3 : 2;
+  function searchScore(terms, name, text, words) {
+    var inName = true, inWords = true;
+    for (var i = 0; i < terms.length; i++) {
+      var n = searchHit(name, terms[i]), w = n || searchHit(words, terms[i]);
+      if (!w && !searchHit(text, terms[i])) return 0;
+      if (!n) inName = false;
+      if (!w) inWords = false;
+    }
+    if (inName) return name.indexOf(terms[0]) === 0 ? 4 : 3;
+    return inWords ? 2 : 1;
+  }
+
+  function searchTokens(v) {
+    return v.split(SEARCH_SPLIT).filter(Boolean);
+  }
+
+  function searchTerms(q) {
+    var terms = searchTokens(q);
+    return terms.length ? terms : [q];
+  }
+
+  function editsWithin(a, b, limit) {
+    if (Math.abs(a.length - b.length) > limit) return false;
+    var before = [], prev = [], row, i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      row = [i];
+      var least = i;
+      for (j = 1; j <= b.length; j++) {
+        var same = a.charAt(i - 1) === b.charAt(j - 1);
+        row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (same ? 0 : 1));
+        if (i > 1 && j > 1 && a.charAt(i - 1) === b.charAt(j - 2) && a.charAt(i - 2) === b.charAt(j - 1)) row[j] = Math.min(row[j], before[j - 2] + 1);
+        if (row[j] < least) least = row[j];
+      }
+      if (least > limit) return false;
+      before = prev;
+      prev = row;
+    }
+    return prev[b.length] <= limit;
+  }
+
+  function searchNear(term, tokens) {
+    if (SEARCH_CJK.test(term) || term.length < 5) return false;
+    return tokens.some(function (token) {
+      if (token.length < 5 || token.charAt(0) !== term.charAt(0)) return false;
+      return editsWithin(term, token, Math.min(term.length, token.length) < 8 ? 1 : 2);
+    });
+  }
+
+  function searchGuess(terms, name, words) {
+    var inName = true, guessed = false;
+    for (var i = 0; i < terms.length; i++) {
+      var term = terms[i];
+      if (name.some(function (t) { return t.indexOf(term) === 0; })) continue;
+      if (searchNear(term, name)) { guessed = true; continue; }
+      inName = false;
+      if (words.some(function (t) { return t.indexOf(term) === 0; })) continue;
+      if (!searchNear(term, words)) return 0;
+      guessed = true;
+    }
+    return !guessed ? 0 : (inName ? 2 : 1);
   }
 
   function searchRank(query, items) {
     var lowered = searchLower(query).trim();
     var folded = searchFold(query).trim();
     if (!folded) return null;
+    var hit = function (scores) { return scores.some(function (n) { return n > 0; }); };
     var run = function (prep, q) {
-      var terms = q.split(SEARCH_SPLIT).filter(Boolean);
-      if (!terms.length) terms = [q];
-      return items.map(function (it) { return it ? searchScore(terms, prep(it[0]), prep(it[1])) : 0; });
+      var terms = searchTerms(q);
+      return items.map(function (it) { return it ? searchScore(terms, prep(it[0]), prep(it[1]), prep(it[2])) : 0; });
     };
+    var scores;
     if (lowered.normalize('NFD') !== folded) {
-      var exact = run(searchLower, lowered);
-      for (var i = 0; i < exact.length; i++) if (exact[i] > 0) return exact;
+      scores = run(searchLower, lowered);
+      if (hit(scores)) return scores;
     }
     return run(searchFold, folded);
+  }
+
+  function pairsOf(v) {
+    var out = [];
+    for (var i = 0; i < v.length - 1; i++) out.push(v.substr(i, 2));
+    return out.length ? out : [v];
+  }
+
+  function likeness(a, b) {
+    var left = pairsOf(a), right = pairsOf(b), total = left.length + right.length, same = 0;
+    left.forEach(function (pair) {
+      var at = right.indexOf(pair);
+      if (at !== -1) { same++; right[at] = null; }
+    });
+    return 2 * same / total;
+  }
+
+  function searchClosest(query, items, most) {
+    var terms = searchTerms(searchFold(query).trim());
+    var long = terms.filter(function (term) { return term.length > 2 || SEARCH_CJK.test(term); });
+    if (!long.length) return [];
+    var rows = items.map(function (it, i) {
+      var row = { i: i, guess: 0, likes: [] };
+      if (!it) return row;
+      var name = searchTokens(searchFold(it[0])), words = searchTokens(searchFold(it[2]));
+      var tokens = name.concat(words).filter(function (token) { return token.length > 2 || SEARCH_CJK.test(token); });
+      row.guess = searchGuess(terms, name, words);
+      row.likes = long.map(function (term) {
+        return tokens.reduce(function (best, token) {
+          return SEARCH_CJK.test(term) || token.charAt(0) === term.charAt(0) ? Math.max(best, likeness(term, token)) : best;
+        }, 0);
+      });
+      return row;
+    });
+    var known = long.map(function (_, t) { return rows.some(function (row) { return row.likes[t] >= 0.5; }); });
+    var count = known.filter(Boolean).length;
+    return rows.map(function (row) {
+      var sum = row.likes.reduce(function (total, like, t) { return known[t] ? total + like : total; }, 0);
+      return { i: row.i, like: row.guess || (count ? sum / count : 0) };
+    }).filter(function (x) { return x.like >= 0.5; })
+      .sort(function (a, b) { return b.like - a.like || a.i - b.i; })
+      .slice(0, most).map(function (x) { return x.i; });
   }
 
   function pageLang() {
@@ -924,6 +1024,7 @@
   Object.assign(window.MentriaUI, {
     success: success,
     searchRank: searchRank,
+    searchClosest: searchClosest,
     formatNumber: formatNumber,
     formatSize: formatSize,
     formatBytes: formatBytes,
@@ -984,6 +1085,35 @@
     if (added.length) put('added_tools', added);
     S.set('ui', 'tools_set', 1);
   }
+  function follow() {
+    var moved = window.MENTRIA_MOVED || {}, usage = null, changed = false;
+    var olds = Object.keys(moved).filter(function (old) { return moved[old] !== old; });
+    if (!S || !olds.length) return;
+    function rename(from, to, value) {
+      var meta = S.getMeta('ui', from);
+      S.set('ui', to, value, { mtime: (meta ? meta.mtime : 0) + 1 });
+    }
+    ['pinned_tools', 'added_tools', 'removed_tools'].forEach(function (key) {
+      var list = arr(key);
+      if (!list.some(function (s) { return olds.indexOf(s) !== -1; })) return;
+      rename(key, key, list.map(function (s) { return olds.indexOf(s) !== -1 ? moved[s] : s; }).filter(function (s, i, all) { return all.indexOf(s) === i; }));
+    });
+    try { usage = JSON.parse(localStorage.getItem('mentria_tool_usage')); } catch (_) {}
+    olds.forEach(function (old) {
+      var to = moved[old], full = S.get('ui', 'fullscreen.' + old);
+      if (full !== null) {
+        if (S.get('ui', 'fullscreen.' + to) === null) rename('fullscreen.' + old, 'fullscreen.' + to, full);
+        S.remove('ui', 'fullscreen.' + old);
+      }
+      if (!usage || !usage[old]) return;
+      var a = usage[old], b = usage[to] || {};
+      usage[to] = { count: (a.count || 0) + (b.count || 0), last: Math.max(a.last || 0, b.last || 0) };
+      delete usage[old];
+      changed = true;
+    });
+    if (changed) try { localStorage.setItem('mentria_tool_usage', JSON.stringify(usage)); } catch (_) {}
+  }
+  follow();
   migrate();
   window.MentriaApps = { has: has, add: add, remove: remove, isLibrary: isLibrary };
 })();

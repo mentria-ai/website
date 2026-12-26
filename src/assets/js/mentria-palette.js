@@ -25,7 +25,7 @@
   }
 
   function norm(v) {
-    return String(v == null ? '' : v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return String(v == null ? '' : v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u2019/g, "'");
   }
 
   function clip(s, n, more) {
@@ -135,19 +135,20 @@
     for (i = 0; i < tools.length; i++) {
       var t = tools[i];
       if (!t || !t.slug) continue;
-      if (t.requires === 'motion' && window.MentriaCaps && window.MentriaCaps.motion === false) continue;
+      var phone = t.requires === 'motion' && !!window.MentriaCaps && window.MentriaCaps.motion === false;
       var title = t.title || t.slug;
       var cat = t.category || '';
       var entry = {
         title: title,
-        hint: cat,
+        hint: phone ? labels.onPhone || cat : cat,
+        phone: phone,
         href: prefix + (t.url || '/tools/' + t.slug + '/'),
         titleN: norm(title),
         hayN: norm(title + ' ' + t.slug + ' ' + kwString(t.keywords) + ' ' + cat + ' ' + (t.group || '')),
         usage: usageScore(usage[t.slug])
       };
       normTools.push(entry);
-      bySlug[t.slug] = entry;
+      if (!phone) bySlug[t.slug] = entry;
     }
 
     var normNav = [];
@@ -256,6 +257,7 @@
     var order = [];
     var byCat = {};
     for (i = 0; i < model.tools.length; i++) {
+      if (model.tools[i].phone) continue;
       var c = model.tools[i].hint || '';
       if (!byCat[c]) { byCat[c] = []; order.push(c); }
       byCat[c].push(model.tools[i]);

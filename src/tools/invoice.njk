@@ -12,6 +12,7 @@ eleventyComputed:
   description: "{{ 'tools.invoice.lede' | t }}"
   seoDescription: "{{ 'tools.invoice.seo_description' | t }}"
 localeReload: true
+clearView: true
 ---
 <section class="hero" style="padding-top:1rem;">
   <p class="eyebrow eyebrow--crumbs"><a class="eyebrow__link" href="{{ locale.pathPrefix }}/" aria-label="{{ 'nav.home' | t }}">~</a><span class="eyebrow__sep">/</span><a class="eyebrow__link" href="{{ locale.pathPrefix }}/tools/">tools</a><span class="eyebrow__sep">/</span><span class="eyebrow__current">invoice</span></p>
@@ -22,9 +23,9 @@ localeReload: true
 
 {% set terminalTitle = "invoice.js" %}
 {% include "terminal-frame-open.njk" %}
-<section class="iv">
+<section class="iv" id="iv" data-view="edit">
   <div class="iv__actions no-print">
-    <button class="m-btn m-btn--primary" id="iv-print" title="{{ 'tool.invoice.title_print' | t }}">
+    <button type="button" class="m-btn m-btn--primary" id="iv-print" title="{{ 'tool.invoice.title_print' | t }}">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
       {{ "tool.invoice.btn_print" | t }}
     </button>
@@ -32,16 +33,17 @@ localeReload: true
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="12" x2="12" y2="18"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
       {{ "tool.invoice.btn_new" | t }}
     </button>
-    <button class="m-btn m-btn--ghost" id="iv-export" title="{{ 'tool.invoice.title_export' | t }}">
+    <span class="iv__break" aria-hidden="true"></span>
+    <button type="button" class="m-btn m-btn--ghost iv__minor" id="iv-export" title="{{ 'tool.invoice.title_export' | t }}">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
       {{ "tool.invoice.btn_export" | t }}
     </button>
-    <label class="m-btn m-btn--ghost" for="iv-file" title="{{ 'tool.invoice.title_import' | t }}">
+    <button type="button" class="m-btn m-btn--ghost iv__minor" id="iv-import" title="{{ 'tool.invoice.title_import' | t }}">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
       {{ "tool.invoice.btn_import" | t }}
-      <input type="file" id="iv-file" accept="application/json,.json" hidden>
-    </label>
-    <button class="m-btn m-btn--danger" id="iv-clear" title="{{ 'tool.invoice.title_clear' | t }}">
+    </button>
+    <input type="file" id="iv-file" accept="application/json,.json" hidden>
+    <button type="button" class="m-btn m-btn--danger iv__minor" id="iv-clear" title="{{ 'tool.invoice.title_clear' | t }}">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
       {{ "tool.invoice.btn_clear" | t }}
     </button>
@@ -52,1491 +54,508 @@ localeReload: true
     <span data-unsaved="full" hidden>{{ "tool.invoice.unsaved_full" | t }}</span>
   </p>
 
-  <details class="iv__saved no-print" id="iv-saved">
-    <summary class="iv__saved-sum">{{ "tool.invoice.saved_title" | t }} <span class="iv__saved-count" id="iv-saved-count"></span></summary>
-    <p class="iv__saved-hint">{{ "tool.invoice.saved_hint" | t }}</p>
-    <ul class="iv__saved-list" id="iv-saved-list"></ul>
+  <details class="iv__saved iv__fold no-print" id="iv-saved">
+    <summary class="iv__fold-sum">{{ "tool.invoice.saved_title" | t }} <span class="iv__count" id="iv-saved-count"></span></summary>
+    <p class="iv__hint iv__fold-hint">{{ "tool.invoice.saved_hint" | t }}</p>
+    <ul class="iv__list" id="iv-saved-list"></ul>
   </details>
 
-  <div class="iv__doc" id="iv-doc">
-    <div class="iv__header">
-      <div class="iv__title">{{ "tool.invoice.hdr_invoice" | t }}</div>
-    </div>
-
-    <div class="iv__parties">
-      <div class="iv__section">
-        <div class="iv__section-title">{{ "tool.invoice.section_from" | t }}</div>
-        <input class="iv__input iv__input--heavy m-input" type="text" id="nameInp" autocomplete="name" placeholder="{{ 'tool.invoice.ph_name' | t }}" value="John Doe">
-        <label class="iv__label" for="addr1Inp">{{ "tool.invoice.lbl_address" | t }}</label>
-        <input class="iv__input m-input" type="text" id="addr1Inp" autocomplete="address-line1" placeholder="{{ 'tool.invoice.ph_addr1' | t }}">
-        <input class="iv__input m-input" type="text" id="addr2Inp" autocomplete="address-line2" placeholder="{{ 'tool.invoice.ph_addr2' | t }}">
-        <label class="iv__label" for="phoneInp">{{ "tool.invoice.lbl_phone" | t }}</label>
-        <input class="iv__input m-input" type="tel" id="phoneInp" autocomplete="tel" placeholder="{{ 'tool.invoice.ph_phone' | t }}">
-        <label class="iv__label" for="emailInp">{{ "tool.invoice.lbl_email" | t }}</label>
-        <input class="iv__input m-input" type="email" id="emailInp" autocomplete="email" placeholder="{{ 'tool.invoice.ph_email' | t }}">
-        <input class="iv__input m-input" type="text" id="extraInp" placeholder="{{ 'tool.invoice.ph_extra' | t }}">
-      </div>
-
-      <div class="iv__section">
-        <div class="iv__section-title">{{ "tool.invoice.section_bill_to" | t }}</div>
-        <input class="iv__input iv__input--heavy m-input" type="text" id="companyNameInp" placeholder="{{ 'tool.invoice.ph_company' | t }}">
-        <input class="iv__input m-input" type="text" id="companyStreetInp" placeholder="{{ 'tool.invoice.ph_street' | t }}">
-        <input class="iv__input m-input" type="text" id="companyCityInp" placeholder="{{ 'tool.invoice.ph_city' | t }}">
-        <input class="iv__input m-input" type="text" id="companyCountryInp" placeholder="{{ 'tool.invoice.ph_country' | t }}">
-        <label class="iv__label" for="companyVatInp">{{ "tool.invoice.lbl_vat" | t }}</label>
-        <input class="iv__input m-input" type="text" id="companyVatInp" placeholder="{{ 'tool.invoice.ph_vat' | t }}">
-      </div>
-    </div>
-
-    <div class="iv__meta">
-      <div class="iv__meta-left">
-        <p>
-          <label class="iv__meta-label" for="invnoInp">{{ "tool.invoice.meta_invoice_no" | t }}</label>
-          <input class="iv__meta-input m-input" type="text" id="invnoInp" placeholder="{{ 'tool.invoice.ph_invno' | t }}">
-        </p>
-        <p>
-          <label class="iv__meta-label" for="invoiceDate">{{ "tool.invoice.meta_invoice_date" | t }}</label>
-          <input class="iv__meta-input iv__meta-input--date m-input" type="date" id="invoiceDate">
-        </p>
-        <p class="no-print">
-          <label class="iv__meta-label" for="currencyInp">{{ "tool.invoice.meta_currency" | t }}</label>
-          <select class="iv__meta-input m-input" id="currencyInp">
-            <option value="₹">INR ₹</option>
-            <option value="€">EUR €</option>
-            <option value="$">USD $</option>
-          </select>
-        </p>
-      </div>
-      <div class="iv__meta-right">
-        <p class="iv__amount-label">{{ "tool.invoice.amount_due" | t }}</p>
-        <p class="iv__amount-value">
-          <span class="grand-total">0</span>
-        </p>
-      </div>
-    </div>
-
-    <div class="iv__table-wrap">
-    <table class="iv__table">
-      <thead>
-        <tr>
-          <th class="iv__col-desc">{{ "tool.invoice.tbl_description" | t }}</th>
-          <th class="iv__col-sac">{{ "tool.invoice.tbl_sac" | t }}</th>
-          <th class="iv__col-qty">{{ "tool.invoice.tbl_quantity" | t }}</th>
-          <th class="iv__col-price">{{ "tool.invoice.tbl_unit_price" | t }}</th>
-          <th class="iv__col-total">{{ "tool.invoice.tbl_total" | t }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td data-label="{{ 'tool.invoice.tbl_description' | t }}">
-            <button type="button" class="remove-row no-print m-btn m-btn--ghost m-btn--icon" title="{{ 'tool.invoice.row_remove' | t }}" aria-label="{{ 'tool.invoice.row_remove' | t }}">−</button>
-            <textarea id="desc1Inp" placeholder="{{ 'tool.invoice.ph_line_desc' | t }}" rows="1"></textarea>
-          </td>
-          <td data-label="{{ 'tool.invoice.tbl_sac' | t }}"><input id="sac1Inp" type="text" value="998314" placeholder="______"></td>
-          <td data-label="{{ 'tool.invoice.tbl_quantity' | t }}"><input id="qty1Inp" class="input-qty-cell" type="text" value="1" placeholder="{{ 'tool.invoice.ph_qty' | t }}" inputmode="decimal"></td>
-          <td data-label="{{ 'tool.invoice.tbl_unit_price' | t }}">
-            <span class="iv__cell-price">
-              <input id="price1Inp" class="input-price-cell" type="text" value="0" placeholder="{{ 'tool.invoice.ph_price' | t }}" inputmode="decimal"><span class="currency">₹</span>
-            </span>
-          </td>
-          <td data-label="{{ 'tool.invoice.tbl_total' | t }}"><span class="line-total">0</span></td>
-        </tr>
-        <tr class="last-row">
-          <td class="last-row-first-col" colspan="4">
-            <button type="button" class="add-row no-print m-btn m-btn--ghost m-btn--icon" title="{{ 'tool.invoice.row_add' | t }}" aria-label="{{ 'tool.invoice.row_add' | t }}">+</button>
-            <span class="last-row-label">{{ "tool.invoice.footer_total" | t }}</span>
-          </td>
-          <td class="total"><span class="grand-total">0</span></td>
-        </tr>
-      </tbody>
-    </table>
-    </div>
-
-    <div class="iv__section iv__notes">
-      <div class="iv__section-title">{{ "tool.invoice.section_notes" | t }}</div>
-      <textarea
-        id="notesInp"
-        class="iv__notes-input m-input"
-        rows="2"
-        placeholder="{{ 'tool.invoice.ph_notes' | t }}"
-      ></textarea>
-    </div>
-
-    <div class="iv__section iv__bank">
-      <div class="iv__section-title">{{ "tool.invoice.section_bank" | t }}</div>
-      <label class="iv__label" for="panInp">{{ "tool.invoice.lbl_pan" | t }}</label>
-      <input class="iv__input m-input" type="text" id="panInp" placeholder="{{ 'tool.invoice.ph_pan' | t }}">
-      <label class="iv__label" for="bankAccNoInp">{{ "tool.invoice.lbl_bank_acc" | t }}</label>
-      <input class="iv__input m-input" type="text" id="bankAccNoInp" placeholder="{{ 'tool.invoice.ph_bank_acc' | t }}">
-      <label class="iv__label" for="accHolderNameInp">{{ "tool.invoice.lbl_acc_holder" | t }}</label>
-      <input class="iv__input m-input" type="text" id="accHolderNameInp" placeholder="{{ 'tool.invoice.ph_acc_holder' | t }}">
-      <label class="iv__label" for="ifscCodeInp">{{ "tool.invoice.lbl_ifsc" | t }}</label>
-      <input class="iv__input m-input" type="text" id="ifscCodeInp" placeholder="{{ 'tool.invoice.ph_ifsc' | t }}">
-      <label class="iv__label" for="bankNameInp">{{ "tool.invoice.lbl_bank_name" | t }}</label>
-      <input class="iv__input m-input" type="text" id="bankNameInp" placeholder="{{ 'tool.invoice.ph_bank_name' | t }}">
-      <p class="iv__declaration">{{ "tool.invoice.declaration" | t }}</p>
-    </div>
+  <div class="m-seg iv__view no-print" id="iv-view" role="group" aria-label="{{ 'tool.invoice.view_label' | t }}">
+    <button type="button" data-view="edit" class="is-active" aria-pressed="true">{{ "tool.invoice.view_edit" | t }}</button>
+    <button type="button" data-view="preview" aria-pressed="false">{{ "tool.invoice.view_preview" | t }}</button>
   </div>
+
+  <div class="iv__cols">
+    <div class="iv__doc no-print" id="iv-doc">
+      <div class="iv__head">
+        <input class="iv__title" type="text" id="docTitleInp" autocomplete="off" placeholder="{{ 'tool.invoice.hdr_invoice' | t }}" aria-label="{{ 'tool.invoice.title_label' | t }}">
+        <div class="iv__logo">
+          <img class="iv__logo-img" id="iv-logo" alt="{{ 'tool.invoice.logo_alt' | t }}" hidden>
+          <button type="button" class="m-btn m-btn--ghost iv__small" id="iv-logo-add">{{ "tool.invoice.logo_add" | t }}</button>
+          <button type="button" class="m-btn m-btn--ghost iv__small" id="iv-logo-drop" hidden>{{ "tool.invoice.logo_remove" | t }}</button>
+          <input type="file" id="iv-logo-file" accept="image/*" hidden>
+        </div>
+      </div>
+
+      <div class="iv__parties">
+        <div class="iv__section">
+          <h2 class="iv__section-title">{{ "tool.invoice.section_from" | t }}</h2>
+          <label class="iv__label" for="nameInp">{{ "tool.invoice.lbl_name" | t }}</label>
+          <input class="iv__input iv__input--heavy m-input" type="text" id="nameInp" autocomplete="organization" placeholder="{{ 'tool.invoice.ph_name' | t }}">
+          <label class="iv__label" for="addr1Inp">{{ "tool.invoice.lbl_address" | t }}</label>
+          <input class="iv__input m-input" type="text" id="addr1Inp" autocomplete="address-line1" placeholder="{{ 'tool.invoice.ph_addr1' | t }}">
+          <input class="iv__input m-input" type="text" id="addr2Inp" autocomplete="address-line2" placeholder="{{ 'tool.invoice.ph_addr2' | t }}" aria-label="{{ 'tool.invoice.ph_addr2' | t }}">
+          <label class="iv__label" for="taxIdInp">{{ "tool.invoice.lbl_tax_id" | t }}</label>
+          <input class="iv__input m-input" type="text" id="taxIdInp" autocomplete="off" placeholder="{{ 'tool.invoice.ph_tax_id' | t }}">
+          <div class="iv__pair">
+            <div>
+              <label class="iv__label" for="emailInp">{{ "tool.invoice.lbl_email" | t }}</label>
+              <input class="iv__input m-input" type="email" id="emailInp" autocomplete="email" placeholder="{{ 'tool.invoice.ph_email' | t }}">
+            </div>
+            <div>
+              <label class="iv__label" for="phoneInp">{{ "tool.invoice.lbl_phone" | t }}</label>
+              <input class="iv__input m-input" type="tel" id="phoneInp" autocomplete="tel" placeholder="{{ 'tool.invoice.ph_phone' | t }}">
+            </div>
+          </div>
+          <label class="iv__label" for="extraInp">{{ "tool.invoice.lbl_extra" | t }}</label>
+          <input class="iv__input m-input" type="text" id="extraInp" autocomplete="off" placeholder="{{ 'tool.invoice.ph_extra' | t }}">
+        </div>
+
+        <div class="iv__section">
+          <h2 class="iv__section-title">{{ "tool.invoice.section_bill_to" | t }}</h2>
+          <label class="iv__label" for="companyNameInp">{{ "tool.invoice.lbl_name" | t }}</label>
+          <input class="iv__input iv__input--heavy m-input" type="text" id="companyNameInp" autocomplete="off" placeholder="{{ 'tool.invoice.ph_company' | t }}">
+          <label class="iv__label" for="companyStreetInp">{{ "tool.invoice.lbl_address" | t }}</label>
+          <input class="iv__input m-input" type="text" id="companyStreetInp" autocomplete="off" placeholder="{{ 'tool.invoice.ph_street' | t }}">
+          <input class="iv__input m-input" type="text" id="companyCityInp" autocomplete="off" placeholder="{{ 'tool.invoice.ph_city' | t }}" aria-label="{{ 'tool.invoice.ph_city' | t }}">
+          <input class="iv__input m-input" type="text" id="companyCountryInp" autocomplete="off" placeholder="{{ 'tool.invoice.ph_country' | t }}" aria-label="{{ 'tool.invoice.ph_country' | t }}">
+          <label class="iv__label" for="companyVatInp">{{ "tool.invoice.lbl_tax_id" | t }}</label>
+          <input class="iv__input m-input" type="text" id="companyVatInp" autocomplete="off" placeholder="{{ 'tool.invoice.ph_tax_id' | t }}">
+          <details class="iv__fold iv__fold--in" id="iv-clients">
+            <summary class="iv__fold-sum">{{ "tool.invoice.clients_title" | t }} <span class="iv__count" id="iv-clients-count"></span></summary>
+            <button type="button" class="m-btn m-btn--ghost iv__small iv__fold-act" id="iv-client-save">{{ "tool.invoice.client_save" | t }}</button>
+            <ul class="iv__list" id="iv-clients-list"></ul>
+          </details>
+        </div>
+      </div>
+
+      <div class="iv__meta">
+        <div class="iv__meta-fields">
+          <div class="iv__field iv__field--wide">
+            <label class="iv__label" for="invnoInp">{{ "tool.invoice.meta_number" | t }}</label>
+            <input class="iv__input m-input" type="text" id="invnoInp" autocomplete="off" placeholder="0001">
+          </div>
+          <div class="iv__field iv__field--wide">
+            <label class="iv__label" for="currencyInp">{{ "tool.invoice.meta_currency" | t }}</label>
+            <select class="iv__input m-input" id="currencyInp"></select>
+          </div>
+          <div class="iv__field">
+            <label class="iv__label" for="invoiceDate">{{ "tool.invoice.meta_issue" | t }}</label>
+            <input class="iv__input m-input" type="date" id="invoiceDate">
+          </div>
+          <div class="iv__field">
+            <label class="iv__label" for="dueDate">{{ "tool.invoice.meta_due" | t }}</label>
+            <input class="iv__input m-input" type="date" id="dueDate">
+          </div>
+          <div class="iv__chips iv__net" id="iv-net" role="group" aria-label="{{ 'tool.invoice.net_label' | t }}">
+            {%- for n in ["0", "7", "14", "30"] %}
+            <button type="button" class="iv__chip" data-net="{{ n }}" aria-pressed="false">{{ ("tool.invoice.net_" + n) | t }}</button>
+            {%- endfor %}
+          </div>
+        </div>
+        <div class="iv__due">
+          <p class="iv__due-label"><span>{{ "tool.invoice.amount_due" | t }}</span> <span class="iv__code" data-iv-code></span></p>
+          <p class="iv__due-value"><span class="grand-total"></span></p>
+        </div>
+      </div>
+
+      <table class="iv__table" id="iv-table">
+        <thead>
+          <tr>
+            <th class="iv__c-desc" scope="col">{{ "tool.invoice.tbl_description" | t }}</th>
+            <th class="iv__c-code" scope="col">{{ "tool.invoice.tbl_code" | t }}</th>
+            <th class="iv__c-qty" scope="col">{{ "tool.invoice.tbl_quantity" | t }}</th>
+            <th class="iv__c-price" scope="col">{{ "tool.invoice.tbl_unit_price" | t }}</th>
+            <th class="iv__c-tax" scope="col"><span data-iv-tax></span></th>
+            <th class="iv__c-total" scope="col">{{ "tool.invoice.tbl_total" | t }}</th>
+            <td class="iv__c-tools"></td>
+          </tr>
+        </thead>
+        <tbody id="iv-rows"></tbody>
+      </table>
+      <template id="iv-row">
+        <tr>
+          <td class="iv__c-desc"><textarea data-f="desc" rows="1" placeholder="{{ 'tool.invoice.ph_line_desc' | t }}" aria-label="{{ 'tool.invoice.tbl_description' | t }}"></textarea></td>
+          <td class="iv__c-code" data-label="{{ 'tool.invoice.tbl_code' | t }}"><input data-f="code" type="text" autocomplete="off" aria-label="{{ 'tool.invoice.tbl_code' | t }}"></td>
+          <td class="iv__c-qty" data-label="{{ 'tool.invoice.tbl_quantity' | t }}"><span class="iv__num"><button type="button" class="iv__sign" title="{{ 'tool.invoice.sign_qty' | t }}" aria-label="{{ 'tool.invoice.sign_qty' | t }}" aria-pressed="false">±</button><input data-f="qty" class="iv__amt input-qty-cell" type="text" autocomplete="off" placeholder="1" inputmode="decimal" aria-label="{{ 'tool.invoice.tbl_quantity' | t }}"></span></td>
+          <td class="iv__c-price" data-label="{{ 'tool.invoice.tbl_unit_price' | t }}"><span class="iv__num"><button type="button" class="iv__sign" title="{{ 'tool.invoice.sign_price' | t }}" aria-label="{{ 'tool.invoice.sign_price' | t }}" aria-pressed="false">±</button><input data-f="price" class="iv__amt input-price-cell" type="text" autocomplete="off" placeholder="0" inputmode="decimal" aria-label="{{ 'tool.invoice.tbl_unit_price' | t }}"></span></td>
+          <td class="iv__c-tax" data-label="{{ 'tool.invoice.tax_default' | t }}"><span class="iv__num"><input data-f="tax" class="iv__amt iv__opt input-tax-cell" data-rate type="text" autocomplete="off" placeholder="0" inputmode="decimal" aria-label="{{ 'tool.invoice.tax_rate' | t }}"><span class="iv__unit" aria-hidden="true">%</span></span></td>
+          <td class="iv__c-total" data-label="{{ 'tool.invoice.tbl_total' | t }}"><span class="line-total"></span></td>
+          <td class="iv__c-tools"><button type="button" class="remove-row iv__x" title="{{ 'tool.invoice.row_remove' | t }}" aria-label="{{ 'tool.invoice.row_remove' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></td>
+        </tr>
+      </template>
+
+      <div class="iv__line-acts">
+        <button type="button" class="add-row m-btn m-btn--ghost iv__small">+ {{ "tool.invoice.row_add" | t }}</button>
+        <button type="button" class="iv__chip" id="iv-codes" aria-pressed="false">{{ "tool.invoice.codes" | t }}</button>
+      </div>
+      <details class="iv__fold iv__fold--in" id="iv-items">
+        <summary class="iv__fold-sum">{{ "tool.invoice.items_title" | t }} <span class="iv__count" id="iv-items-count"></span></summary>
+        <button type="button" class="m-btn m-btn--ghost iv__small iv__fold-act" id="iv-items-save">{{ "tool.invoice.items_save" | t }}</button>
+        <ul class="iv__list" id="iv-items-list"></ul>
+      </details>
+
+      <div class="iv__sum" id="iv-sum">
+        <div class="iv__sum-row"><span id="iv-subtotal-label">{{ "tool.invoice.subtotal" | t }}</span><span class="iv__sum-value" id="iv-subtotal"></span></div>
+
+        <div class="iv__sum-box" id="iv-discount-box" hidden>
+          <div class="iv__sum-row"><label for="discountInp">{{ "tool.invoice.discount" | t }}</label><span class="iv__sum-value" id="iv-discount"></span></div>
+          <div class="iv__set">
+            <input class="iv__input iv__amt iv__opt iv__short m-input" type="text" id="discountInp" data-plus autocomplete="off" inputmode="decimal" placeholder="0">
+            <div class="m-seg iv__seg" id="iv-discount-kind" role="group" aria-label="{{ 'tool.invoice.disc_kind' | t }}">
+              <button type="button" data-value="percent" aria-pressed="true" aria-label="{{ 'tool.invoice.disc_percent' | t }}" title="{{ 'tool.invoice.disc_percent' | t }}">%</button>
+              <button type="button" data-value="amount" aria-pressed="false" aria-label="{{ 'tool.invoice.disc_amount' | t }}" title="{{ 'tool.invoice.disc_amount' | t }}"><span data-iv-code></span></button>
+            </div>
+            <button type="button" class="iv__x" data-drop="discount" title="{{ 'tool.invoice.remove_discount' | t }}" aria-label="{{ 'tool.invoice.remove_discount' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          </div>
+        </div>
+
+        <div class="iv__sum-box" id="iv-tax-box" hidden>
+          <div class="iv__set">
+            <input class="iv__input m-input iv__tax-name" type="text" id="taxNameInp" list="iv-tax-names" autocomplete="off" placeholder="{{ 'tool.invoice.tax_default' | t }}" aria-label="{{ 'tool.invoice.tax_name' | t }}">
+            <datalist id="iv-tax-names">
+              {%- for name in ["VAT", "GST", "HST", "PST", "Sales tax", "IVA", "IGV", "ITBIS", "TVA", "TPS", "TVQ", "MwSt.", "USt.", "BTW", "PTU", "DPH", "KDV", "MVA", "Moms", "ALV", "ΦΠΑ", "НДС", "消費税", "增值税", "부가세"] %}
+              <option value="{{ name }}"></option>
+              {%- endfor %}
+            </datalist>
+            <span class="iv__num iv__rate" id="iv-rate"><input class="iv__input iv__amt iv__opt iv__short m-input" type="text" id="taxRateInp" data-rate autocomplete="off" inputmode="decimal" placeholder="0" aria-label="{{ 'tool.invoice.tax_rate' | t }}"><span class="iv__unit" aria-hidden="true">%</span></span>
+            <button type="button" class="iv__x" data-drop="tax" title="{{ 'tool.invoice.remove_tax' | t }}" aria-label="{{ 'tool.invoice.remove_tax' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          </div>
+          <div class="m-seg iv__seg" id="iv-tax-mode" role="group" aria-label="{{ 'tool.invoice.tax_scope' | t }}">
+            <button type="button" data-value="one" aria-pressed="true">{{ "tool.invoice.tax_one" | t }}</button>
+            <button type="button" data-value="line" aria-pressed="false">{{ "tool.invoice.tax_line" | t }}</button>
+          </div>
+          <div class="m-seg iv__seg" id="iv-tax-incl" role="group" aria-label="{{ 'tool.invoice.tax_kind' | t }}">
+            <button type="button" data-value="no" aria-pressed="true">{{ "tool.invoice.tax_excl" | t }}</button>
+            <button type="button" data-value="yes" aria-pressed="false">{{ "tool.invoice.tax_incl" | t }}</button>
+          </div>
+          <div id="iv-taxes"></div>
+        </div>
+
+        <div class="iv__sum-box" id="iv-shipping-box" hidden>
+          <div class="iv__sum-row"><label for="shippingInp">{{ "tool.invoice.shipping" | t }}</label><span class="iv__sum-value" id="iv-shipping"></span></div>
+          <div class="iv__set">
+            <input class="iv__input iv__amt iv__opt iv__short m-input" type="text" id="shippingInp" autocomplete="off" inputmode="decimal" placeholder="0">
+            <label class="iv__check" id="iv-ship-tax"><input type="checkbox" id="shippingTaxInp"><span>{{ "tool.invoice.shipping_tax" | t }}</span></label>
+            <button type="button" class="iv__x" data-drop="shipping" title="{{ 'tool.invoice.remove_shipping' | t }}" aria-label="{{ 'tool.invoice.remove_shipping' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          </div>
+        </div>
+
+        <div class="iv__chips" id="iv-add">
+          <button type="button" class="iv__chip" data-add="discount">+ {{ "tool.invoice.add_discount" | t }}</button>
+          <button type="button" class="iv__chip" data-add="tax">+ {{ "tool.invoice.add_tax" | t }}</button>
+          <button type="button" class="iv__chip" data-add="shipping">+ {{ "tool.invoice.add_shipping" | t }}</button>
+        </div>
+
+        <div class="iv__sum-row iv__sum-row--total"><span>{{ "tool.invoice.total" | t }} <span class="iv__code" data-iv-code></span></span><span class="iv__sum-value grand-total"></span></div>
+      </div>
+
+      <div class="iv__section iv__pay">
+        <h2 class="iv__section-title">{{ "tool.invoice.section_pay" | t }}</h2>
+        <p class="iv__hint">{{ "tool.invoice.pay_hint" | t }}</p>
+        <div class="iv__pay-rows" id="iv-pay"></div>
+        <template id="iv-pay-row">
+          <div class="iv__pay-row">
+            <input class="iv__input m-input" type="text" data-p="label" autocomplete="off" placeholder="{{ 'tool.invoice.pay_label' | t }}" aria-label="{{ 'tool.invoice.pay_label' | t }}">
+            <input class="iv__input m-input" type="text" data-p="value" autocomplete="off" placeholder="{{ 'tool.invoice.pay_value' | t }}" aria-label="{{ 'tool.invoice.pay_value' | t }}">
+            <button type="button" class="iv__x" title="{{ 'tool.invoice.pay_remove' | t }}" aria-label="{{ 'tool.invoice.pay_remove' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          </div>
+        </template>
+        <div class="iv__chips" id="iv-pay-add">
+          {%- for k in ["iban", "swift", "holder", "bank", "account", "routing"] %}
+          <button type="button" class="iv__chip" data-pay="{{ ('tool.invoice.pay_' + k) | traw }}">+ {{ ("tool.invoice.pay_" + k) | t }}</button>
+          {%- endfor %}
+          <button type="button" class="iv__chip" data-pay="">+ {{ "tool.invoice.pay_other" | t }}</button>
+        </div>
+      </div>
+
+      <div class="iv__parties">
+        <div class="iv__section">
+          <label class="iv__section-title" for="notesInp">{{ "tool.invoice.section_notes" | t }}</label>
+          <textarea id="notesInp" class="iv__notes-input m-input" rows="3" placeholder="{{ 'tool.invoice.ph_notes' | t }}"></textarea>
+        </div>
+        <div class="iv__section">
+          <label class="iv__section-title" for="termsInp">{{ "tool.invoice.section_terms" | t }}</label>
+          <textarea id="termsInp" class="iv__notes-input m-input" rows="3" placeholder="{{ 'tool.invoice.ph_terms' | t }}"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <aside class="iv__side" aria-label="{{ 'tool.invoice.view_preview' | t }}">
+      <div class="iv__side-bar no-print">
+        <span class="iv__label">{{ "tool.invoice.paper" | t }}</span>
+        <div class="m-seg iv__seg" id="iv-paper-size" role="group" aria-label="{{ 'tool.invoice.paper' | t }}">
+          <button type="button" data-value="A4" aria-pressed="true">A4</button>
+          <button type="button" data-value="Letter" aria-pressed="false">{{ "tool.invoice.paper_letter" | t }}</button>
+        </div>
+      </div>
+      <div class="iv__paper" id="iv-paper"></div>
+    </aside>
+  </div>
+  <div class="iv__measure" id="iv-measure" aria-hidden="true"></div>
 </section>
 {% include "terminal-frame-close.njk" %}
 
 {% include "tool-schema.njk" %}
 
-<script>
-(() => {
-  const COPY = {
-    rowRemove:        {{ ("tool.invoice.row_remove"        | t) | dump | safe }},
-    rowRemoved:       {{ ("tool.invoice.row_removed"       | t) | dump | safe }},
-    phLineDesc:       {{ ("tool.invoice.ph_line_desc"      | t) | dump | safe }},
-    phQty:            {{ ("tool.invoice.ph_qty"            | t) | dump | safe }},
-    phPrice:          {{ ("tool.invoice.ph_price"          | t) | dump | safe }},
-    alertInvalidJson: {{ ("tool.invoice.alert_invalid_json" | t) | dump | safe }},
-    alertUnknownFmt:  {{ ("tool.invoice.alert_unknown_format" | t) | dump | safe }},
-    alertSelectJson:  {{ ("tool.invoice.alert_select_json" | t) | dump | safe }},
-    confirmClear:     {{ ("tool.invoice.confirm_clear"     | t) | dump | safe }},
-    savedEmpty:       {{ ("tool.invoice.saved_empty"       | t) | dump | safe }},
-    savedNoClient:    {{ ("tool.invoice.saved_no_client"   | t) | dump | safe }},
-    savedOpen:        {{ ("tool.invoice.saved_open"        | t) | dump | safe }},
-    savedDuplicate:   {{ ("tool.invoice.saved_duplicate"   | t) | dump | safe }},
-    savedDelete:      {{ ("tool.invoice.saved_delete"      | t) | dump | safe }},
-    savedEditing:     {{ ("tool.invoice.saved_editing"     | t) | dump | safe }},
-    savedDeleted:     {{ ("tool.invoice.saved_deleted"     | t) | dump | safe }}
-  };
-
-  const LS = 'mentria-iv-';
-
-  /* ── DOM refs ──────────────────────────────────────── */
-  const table            = document.querySelector('.iv__table');
-  const currencyInput    = document.getElementById('currencyInp');
-  const invoiceDateInput = document.getElementById('invoiceDate');
-  const fileInput        = document.getElementById('iv-file');
-  const printBtn         = document.getElementById('iv-print');
-  const exportBtn        = document.getElementById('iv-export');
-  const clearBtn         = document.getElementById('iv-clear');
-
-  /* ── Persistence ───────────────────────────────────── */
-  const NS = 'invoice';
-  (function migrateLegacy() {
-    if (!window.MentriaStore) return;
-    try {
-      const victims = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.indexOf(LS) === 0) victims.push(k);
-      }
-      victims.forEach(k => {
-        const id = k.slice(LS.length);
-        if (window.MentriaStore.get(NS, id) == null) {
-          window.MentriaStore.set(NS, id, localStorage.getItem(k));
-        }
-        localStorage.removeItem(k);
-      });
-    } catch (_) {}
-  })();
-  const restore = (el) => {
-    const v = window.MentriaStore ? window.MentriaStore.get(NS, el.id) : localStorage.getItem(LS + el.id);
-    if (!isAmountField(el)) {
-      if (v != null) el.value = v;
-      return;
-    }
-    if (v == null) {
-      if (!amounts.has(el)) setAmount(el, fromStored(el.value));
-      return;
-    }
-    setAmount(el, fromStored(v));
-    if (String(v) !== amounts.get(el)) persist(el);
-  };
-  const unsavedEl = document.getElementById('iv-unsaved');
-  const unsavedKeys = new Set();
-  let unsavedWhy = null;
-  const storageTrouble = () => {
-    const S = window.MentriaStore;
-    if (S && typeof S.status === 'function') {
-      try {
-        const s = S.status();
-        if (s === 'ok') return null;
-        if (s === 'blocked' || s === 'full') return s;
-      } catch (_) {}
-    }
-    try { window.localStorage.getItem(LS + 'probe'); return null; } catch (_) { return 'blocked'; }
-  };
-  const showUnsaved = (why) => {
-    if (why === unsavedWhy) return;
-    unsavedWhy = why;
-    unsavedEl.hidden = !why;
-    unsavedEl.querySelectorAll('[data-unsaved]').forEach((s) => { s.hidden = s.dataset.unsaved !== why; });
-  };
-  const noteWrite = (key, ok) => {
-    if (ok) unsavedKeys.delete(key);
-    else unsavedKeys.add(key);
-    showUnsaved(unsavedKeys.size ? (storageTrouble() === 'blocked' ? 'blocked' : 'full') : null);
-    return ok;
-  };
-  if (storageTrouble() === 'blocked') showUnsaved('blocked');
-  const persist = (el) => {
-    const value = isAmountField(el) ? amountOf(el) : el.value;
-    let ok = false;
-    if (window.MentriaStore) ok = window.MentriaStore.set(NS, el.id, value);
-    else {
-      try { localStorage.setItem(LS + el.id, value); ok = true; } catch (_) {}
-    }
-    noteWrite(el.id, ok);
-  };
-  const dropField = (id) => {
-    if (window.MentriaStore) {
-      if (window.MentriaStore.remove(NS, id)) noteWrite(id, true);
-    } else localStorage.removeItem(LS + id);
-  };
-  const hasField = (id) => {
-    if (window.MentriaStore) return window.MentriaStore.get(NS, id) != null;
-    return localStorage.getItem(LS + id) !== null;
-  };
-
-  /* ── Validation / sanitization ─────────────────────── */
-  const DECIMAL_SEP = (() => {
-    try { return (new Intl.NumberFormat(document.documentElement.lang || undefined).formatToParts(1.1).find(p => p.type === 'decimal') || {}).value || '.'; }
-    catch (_) { return '.'; }
-  })();
-  const FIELD_SEP = DECIMAL_SEP === ',' ? ',' : '.';
-  const sanitizeDecimalInput = (value) => String(value).replace(/[^0-9.,\s\u00a0\u202f]/g, '');
-  const tidyAmount = (int, frac) => (int.replace(/^0+(?=\d)/, '') || '0') + (frac ? '.' + frac : '');
-  const parseTyped = (value) => {
-    const s = String(value == null ? '' : value).replace(/[\s\u00a0\u202f']/g, '');
-    if (!/\d/.test(s)) return '';
-    const lastComma = s.lastIndexOf(','), lastDot = s.lastIndexOf('.');
-    let dec = '';
-    if (lastComma !== -1 && lastDot !== -1) dec = lastComma > lastDot ? ',' : '.';
-    else if (lastComma !== -1 || lastDot !== -1) {
-      const sep = lastComma !== -1 ? ',' : '.';
-      const parts = s.split(sep);
-      const grouping = parts.length > 2 || (sep !== DECIMAL_SEP && /^[1-9]\d{0,2}$/.test(parts[0]) && /^\d{3}$/.test(parts[1]));
-      if (!grouping) dec = sep;
-    }
-    const at = dec ? s.lastIndexOf(dec) : s.length;
-    return tidyAmount(s.slice(0, at).replace(/\D/g, ''), s.slice(at + 1).replace(/\D/g, ''));
-  };
-  const fromStored = (value) => {
-    const s = typeof value === 'number'
-      ? (isFinite(value) ? Math.abs(value).toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 20 }) : '')
-      : String(value == null ? '' : value).trim();
-    const m = /^(\d*)(?:\.(\d*))?$/.exec(s);
-    return m && (m[1] || m[2]) ? tidyAmount(m[1], m[2] || '') : parseTyped(s);
-  };
-  const amountText = (canon) => FIELD_SEP === '.' ? canon : canon.replace('.', FIELD_SEP);
-  const amountNum = (canon) => canon === '' ? NaN : Number(canon);
-  const amounts = new WeakMap();
-  const isAmountField = (el) => !!el && el.tagName === 'INPUT' && (el.classList.contains('input-qty-cell') || el.classList.contains('input-price-cell'));
-  const setAmount = (el, canon) => {
-    amounts.set(el, canon);
-    el.value = amountText(canon);
-  };
-  const amountOf = (el) => !el ? '' : amounts.has(el) ? amounts.get(el) : fromStored(el.value);
-
-  /* ── Layout / dates ────────────────────────────────── */
-  const nativeFieldSizing = CSS.supports('field-sizing', 'content');
-  const autoResizeTextarea = (ta) => {
-    if (nativeFieldSizing) return;
-    ta.style.height = 'auto';
-    ta.style.height = Math.max(ta.scrollHeight, 38.4) + 'px';
-  };
-  const localDateStr = () => {
-    const d = new Date();
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  };
-  const setCurrentDateIfEmpty = () => {
-    if (!invoiceDateInput.value) {
-      invoiceDateInput.value = localDateStr();
-      persist(invoiceDateInput);
-    }
-  };
-
-  /* ── Math ──────────────────────────────────────────── */
-  const roundToTwo = (n) => (typeof n !== 'number' || isNaN(n))
-    ? 0 : Math.round(Number((n * 100).toPrecision(15))) / 100;
-  const SYMBOL_TO_CODE = { '₹': 'INR', '€': 'EUR', '$': 'USD' };
-  const fmtMoney = (n) => new Intl.NumberFormat(document.documentElement.lang || undefined, {
-    style: 'currency',
-    currency: SYMBOL_TO_CODE[currencyInput.value] || 'USD',
-    currencyDisplay: 'narrowSymbol',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  }).format(roundToTwo(n));
-
-  const calculateLineTotal = (row) => {
-    const qty   = amountNum(amountOf(row.querySelector('.input-qty-cell')));
-    const price = amountNum(amountOf(row.querySelector('.input-price-cell')));
-    const total = (!isNaN(qty) && !isNaN(price)) ? qty * price : 0;
-    const cell = row.querySelector('.line-total');
-    if (cell) cell.textContent = fmtMoney(total);
-  };
-  const calculateGrandTotal = () => {
-    let grand = 0;
-    document.querySelectorAll('.input-qty-cell').forEach(qtyEl => {
-      const row = qtyEl.closest('tr');
-      const qty = amountNum(amountOf(qtyEl));
-      const price = amountNum(amountOf(row.querySelector('.input-price-cell')));
-      if (!isNaN(qty) && !isNaN(price)) grand += roundToTwo(qty * price);
-    });
-    document.querySelectorAll('.grand-total').forEach(el => {
-      el.textContent = fmtMoney(grand);
-    });
-  };
-
-  /* ── Currency ──────────────────────────────────────── */
-  const changeCurrency = () => {
-    const c = currencyInput.value;
-    document.querySelectorAll('.currency').forEach(el => el.textContent = c);
-    const decl = document.querySelector('.iv__declaration');
-    if (decl) decl.style.display = (c === '₹') ? '' : 'none';
-    document.querySelectorAll('.input-qty-cell').forEach(qtyEl => calculateLineTotal(qtyEl.closest('tr')));
-    calculateGrandTotal();
-  };
-
-  /* ── HTML escaping for templated row ───────────────── */
-  const esc = (s) => String(s ?? '')
-    .replace(/&/g, '&amp;').replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-  /* ── Row management ────────────────────────────────── */
-  const addRow = (data) => {
-    const tbody        = table.querySelector('tbody');
-    const existingRows = Array.from(tbody.children).slice(0, -1); // exclude total row
-    const rowIndex     = existingRows.length + 1;
-
-    const isEmpty = !data || Object.keys(data).length === 0;
-    if (isEmpty) {
-      data = { Description: '', 'SAC code': '998314', Quantity: '1', 'Unit Price': '0' };
-    }
-    const qtyCanon = fromStored(data.Quantity ?? '1');
-    const priceCanon = fromStored(data['Unit Price'] ?? '0');
-
-    const labels = Array.from(table.querySelectorAll('thead th')).map(th => th.textContent.trim());
-    const newRow = document.createElement('tr');
-    newRow.innerHTML = `
-      <td data-label="${esc(labels[0] || '')}">
-        <button type="button" class="remove-row no-print m-btn m-btn--ghost m-btn--icon" title="${esc(COPY.rowRemove)}" aria-label="${esc(COPY.rowRemove)}">−</button>
-        <textarea id="desc${rowIndex}Inp" placeholder="${esc(COPY.phLineDesc)}" rows="1">${esc(data.Description)}</textarea>
-      </td>
-      <td data-label="${esc(labels[1] || '')}"><input id="sac${rowIndex}Inp" type="text" value="${esc(data['SAC code'] ?? '')}" placeholder="______"></td>
-      <td data-label="${esc(labels[2] || '')}"><input id="qty${rowIndex}Inp" class="input-qty-cell" type="text" value="${esc(amountText(qtyCanon))}" placeholder="${esc(COPY.phQty)}" inputmode="decimal"></td>
-      <td data-label="${esc(labels[3] || '')}">
-        <span class="iv__cell-price">
-          <input id="price${rowIndex}Inp" class="input-price-cell" type="text" value="${esc(amountText(priceCanon))}" placeholder="${esc(COPY.phPrice)}" inputmode="decimal"><span class="currency">₹</span>
-        </span>
-      </td>
-      <td data-label="${esc(labels[4] || '')}"><span class="line-total">0</span></td>
-    `;
-    tbody.insertBefore(newRow, tbody.lastElementChild);
-    amounts.set(newRow.querySelector('.input-qty-cell'), qtyCanon);
-    amounts.set(newRow.querySelector('.input-price-cell'), priceCanon);
-
-    // Wire persistence for this row's fields
-    newRow.querySelectorAll('input[id$="Inp"], textarea[id$="Inp"]').forEach(el => {
-      // If we're rebuilding from LS replay, prefer LS value over the templated one
-      restore(el);
-      if (!isAmountField(el)) el.addEventListener('input', () => persist(el));
-      el.dataset.wired = '1';
-    });
-    newRow.querySelectorAll('textarea').forEach(autoResizeTextarea);
-
-    // Persist the templated values immediately so reload reconstructs the row
-    if (!isEmpty || !hasField(`desc${rowIndex}Inp`)) {
-      newRow.querySelectorAll('input[id$="Inp"], textarea[id$="Inp"]').forEach(persist);
-    }
-
-    changeCurrency();
-    calculateLineTotal(newRow);
-    calculateGrandTotal();
-  };
-
-  const renumberRows = () => {
-    const rows = Array.from(table.querySelector('tbody').children).slice(0, -1);
-    const moves = [];
-    rows.forEach((row, i) => {
-      const idx = i + 1;
-      row.querySelectorAll('input[id$="Inp"], textarea[id$="Inp"]').forEach(el => {
-        const newId = el.id.replace(/\d+Inp$/, idx + 'Inp');
-        if (newId !== el.id) moves.push({ el, newId });
-      });
-    });
-    moves.forEach(({ el }) => dropField(el.id));
-    moves.forEach(({ el, newId }) => { el.id = newId; persist(el); });
-  };
-
-  const restoreRow = (data, index) => {
-    addRow(data);
-    const tbody = table.querySelector('tbody');
-    const rows = Array.from(tbody.children).slice(0, -1);
-    const added = rows[rows.length - 1];
-    const ref = rows[index];
-    if (added && ref && ref !== added) tbody.insertBefore(added, ref);
-    renumberRows();
-    calculateGrandTotal();
-    const focusEl = added && added.querySelector('textarea');
-    if (focusEl) focusEl.focus();
-  };
-
-  const removeRow = (event) => {
-    if (!event.target.classList.contains('remove-row')) return;
-    const row = event.target.closest('tr');
-    const index = Array.from(table.querySelector('tbody').children).indexOf(row);
-    const data = {
-      Description: row.querySelector('textarea')?.value || '',
-      'SAC code': row.querySelector('input[id^="sac"]')?.value || '',
-      Quantity: amountOf(row.querySelector('.input-qty-cell')),
-      'Unit Price': amountOf(row.querySelector('.input-price-cell'))
-    };
-    row.querySelectorAll('input[id$="Inp"], textarea[id$="Inp"]').forEach(el => {
-      dropField(el.id);
-    });
-    const nextRow = row.nextElementSibling || row.previousElementSibling;
-    row.remove();
-    renumberRows();
-    calculateGrandTotal();
-    const target = nextRow && (nextRow.querySelector('.remove-row') || nextRow.querySelector('.add-row'));
-    if (target) target.focus();
-    else { const add = table.querySelector('.add-row'); if (add) add.focus(); }
-    scheduleSync();
-    if (window.MentriaUI && MentriaUI.undoToast) MentriaUI.undoToast(COPY.rowRemoved, () => { restoreRow(data, index); scheduleSync(); });
-  };
-
-  /* ── Import / Export ───────────────────────────────── */
-  const FROM_FIELDS = ['nameInp','addr1Inp','addr2Inp','phoneInp','emailInp','extraInp'];
-  const BILL_FIELDS = ['companyNameInp','companyStreetInp','companyCityInp','companyCountryInp','companyVatInp'];
-  const META_FIELDS = ['invnoInp','invoiceDate','currencyInp'];
-  const BANK_FIELDS = ['panInp','bankAccNoInp','accHolderNameInp','ifscCodeInp','bankNameInp'];
-
-  const collectFields = (ids) => {
-    const out = {};
-    ids.forEach(id => {
-      const el = document.getElementById(id);
-      if (el) out[id] = el.value;
-    });
-    return out;
-  };
-
-  const collectLines = () => {
-    const tbody = table.querySelector('tbody');
-    const rows  = Array.from(tbody.children).slice(0, -1);
-    return rows.map(row => ({
-      Description:  row.querySelector('textarea')?.value || '',
-      'SAC code':   row.querySelector('input[id^="sac"]')?.value || '',
-      Quantity:     amountOf(row.querySelector('.input-qty-cell')),
-      'Unit Price': amountOf(row.querySelector('.input-price-cell'))
-    }));
-  };
-
-  const collectPayload = () => ({
-    version: 1,
-    from:    collectFields(FROM_FIELDS),
-    billTo:  collectFields(BILL_FIELDS),
-    meta:    collectFields(META_FIELDS),
-    lines:   collectLines(),
-    notes:   document.getElementById('notesInp')?.value || '',
-    bank:    collectFields(BANK_FIELDS)
-  });
-
-  const exportJSON = () => {
-    const payload = collectPayload();
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const inv  = (document.getElementById('invnoInp')?.value || 'draft').replace(/[^A-Za-z0-9_-]/g, '');
-    const date = invoiceDateInput.value || localDateStr();
-    MentriaUI.downloadFile(`invoice-${inv || 'draft'}-${date}.json`, blob);
-  };
-
-  const applyFields = (ids, obj) => {
-    if (!obj) return;
-    ids.forEach(id => {
-      if (obj[id] !== undefined) {
-        const el = document.getElementById(id);
-        if (el) {
-          el.value = obj[id];
-          persist(el);
-        }
-      }
-    });
-  };
-
-  const replaceLines = (lines) => {
-    if (!Array.isArray(lines)) return;
-    const tbody = table.querySelector('tbody');
-
-    // Drop dynamic rows (skip first + last total row)
-    const dynamicRows = Array.from(tbody.children).slice(1, -1);
-    dynamicRows.forEach(row => {
-      row.querySelectorAll('input[id$="Inp"], textarea[id$="Inp"]')
-         .forEach(el => dropField(el.id));
-      row.remove();
-    });
-
-    if (lines.length === 0) lines = [{ Description: '', 'SAC code': '', Quantity: '1', 'Unit Price': '0' }];
-
-    const firstRow = tbody.children[0];
-    if (!firstRow || firstRow.classList.contains('last-row')) {
-      lines.forEach((line) => addRow(line));
-      calculateGrandTotal();
-      return;
-    }
-
-    // Apply first line into existing row 1
-    const setIf = (sel, val) => {
-      const el = firstRow.querySelector(sel);
-      if (el && val !== undefined) {
-        if (isAmountField(el)) setAmount(el, fromStored(val));
-        else el.value = val;
-        persist(el);
-      }
-    };
-    const f = lines[0];
-    setIf('textarea[id^="desc"]', f.Description);
-    setIf('input[id^="sac"]',     f['SAC code']);
-    setIf('.input-qty-cell',      f.Quantity);
-    setIf('.input-price-cell',    f['Unit Price']);
-    autoResizeTextarea(firstRow.querySelector('textarea'));
-    calculateLineTotal(firstRow);
-
-    // Append the rest as new rows
-    for (let i = 1; i < lines.length; i++) addRow(lines[i]);
-    calculateGrandTotal();
-  };
-
-  const applyPayload = (parsed) => {
-    applyFields(FROM_FIELDS, parsed.from);
-    applyFields(BILL_FIELDS, parsed.billTo);
-    applyFields(META_FIELDS, parsed.meta);
-    applyFields(BANK_FIELDS, parsed.bank);
-    if (typeof parsed.notes === 'string') {
-      const notesEl = document.getElementById('notesInp');
-      if (notesEl) {
-        notesEl.value = parsed.notes;
-        persist(notesEl);
-        autoResizeTextarea(notesEl);
-      }
-    }
-    changeCurrency();
-    replaceLines(parsed.lines || []);
-    document.querySelectorAll('.iv__doc textarea').forEach(autoResizeTextarea);
-  };
-
-  const importJSON = (text) => {
-    let parsed;
-    try { parsed = JSON.parse(text); }
-    catch { mentriaAlert(COPY.alertInvalidJson); return; }
-
-    if (Array.isArray(parsed)) {
-      // Legacy: array of line items
-      replaceLines(parsed);
-    } else if (parsed && typeof parsed === 'object') {
-      applyPayload(parsed);
-    } else {
-      mentriaAlert(COPY.alertUnknownFmt);
-    }
-  };
-
-  const DOCS_KEY = 'docs';
-  const CUR_KEY = 'current_id';
-  const savedList = document.getElementById('iv-saved-list');
-  const savedCount = document.getElementById('iv-saved-count');
-  const getDocs = () => {
-    const v = window.MentriaStore ? window.MentriaStore.get(NS, DOCS_KEY) : null;
-    return Array.isArray(v) ? v.filter((d) => d && d.id && d.data) : [];
-  };
-  const setDocs = (docs) => { if (window.MentriaStore) noteWrite(DOCS_KEY, window.MentriaStore.set(NS, DOCS_KEY, docs)); };
-  const getCur = () => (window.MentriaStore ? window.MentriaStore.get(NS, CUR_KEY) : null) || null;
-  const setCur = (id) => {
-    if (!window.MentriaStore) return;
-    if (id) noteWrite(CUR_KEY, window.MentriaStore.set(NS, CUR_KEY, id));
-    else if (window.MentriaStore.remove(NS, CUR_KEY)) noteWrite(CUR_KEY, true);
-  };
-  const newDocId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-  const hasContent = (p) => !!(String((p.billTo && p.billTo.companyNameInp) || '').trim()
-    || (p.lines || []).some((l) => String(l.Description || '').trim() || amountNum(fromStored(l['Unit Price'])) > 0));
-  const blankFields = (ids) => ids.reduce((o, id) => { o[id] = ''; return o; }, {});
-  const blankLine = (src) => ({ Description: '', 'SAC code': (src && src.lines && src.lines[0] && src.lines[0]['SAC code']) || '', Quantity: '1', 'Unit Price': '0' });
-  const clone = (o) => JSON.parse(JSON.stringify(o));
-
-  const nextNumber = () => {
-    const nums = getDocs().map((d) => d.data.meta && d.data.meta.invnoInp).concat([document.getElementById('invnoInp')?.value]).filter(Boolean);
-    let best = null;
-    nums.forEach((raw) => {
-      const m = String(raw).match(/^(.*?)(\d+)(\D*)$/);
-      if (!m) return;
-      const n = parseInt(m[2], 10);
-      if (!best || n > best.n) best = { pre: m[1], n, width: m[2].length, post: m[3] };
-    });
-    if (!best) return '0001';
-    return best.pre + String(best.n + 1).padStart(best.width, '0') + best.post;
-  };
-
-  const totalOf = (p) => {
-    let sum = 0;
-    (p.lines || []).forEach((l) => {
-      const q = amountNum(fromStored(l.Quantity)), pr = amountNum(fromStored(l['Unit Price']));
-      if (!isNaN(q) && !isNaN(pr)) sum += roundToTwo(q * pr);
-    });
-    try {
-      return new Intl.NumberFormat(document.documentElement.lang || undefined, { style: 'currency', currency: SYMBOL_TO_CODE[p.meta && p.meta.currencyInp] || 'USD', currencyDisplay: 'narrowSymbol' }).format(roundToTwo(sum));
-    } catch (_) { return String(roundToTwo(sum)); }
-  };
-
-  let syncTimer = 0;
-  const syncNow = () => {
-    clearTimeout(syncTimer);
-    syncTimer = 0;
-    if (!window.MentriaStore) return;
-    const p = collectPayload();
-    const docs = getDocs();
-    let id = getCur();
-    const i = id ? docs.findIndex((d) => d.id === id) : -1;
-    if (i === -1) {
-      if (!hasContent(p)) { renderSaved(); return; }
-      id = newDocId();
-      setCur(id);
-      docs.push({ id, savedAt: Date.now(), data: p });
-    } else {
-      docs[i] = { id, savedAt: Date.now(), data: p };
-    }
-    setDocs(docs);
-    renderSaved();
-  };
-  const scheduleSync = () => { clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 600); };
-
-  const showDoc = (id) => {
-    const doc = getDocs().find((d) => d.id === id);
-    if (!doc) return;
-    setCur(id);
-    applyPayload(clone(doc.data));
-    renderSaved();
-  };
-  const openDoc = (id) => { syncNow(); showDoc(id); };
-  const startDoc = (payload) => {
-    syncNow();
-    const id = newDocId();
-    const docs = getDocs();
-    docs.push({ id, savedAt: Date.now(), data: payload });
-    setDocs(docs);
-    showDoc(id);
-    document.getElementById('iv-doc').scrollIntoView({ block: 'start', behavior: 'smooth' });
-  };
-  const newInvoice = () => {
-    const cur = collectPayload();
-    startDoc({
-      version: 1,
-      from: cur.from,
-      billTo: blankFields(BILL_FIELDS),
-      meta: { invnoInp: nextNumber(), invoiceDate: localDateStr(), currencyInp: cur.meta.currencyInp },
-      lines: [blankLine(cur)],
-      notes: '',
-      bank: cur.bank
-    });
-  };
-  const duplicateDoc = (id) => {
-    syncNow();
-    const doc = getDocs().find((d) => d.id === id);
-    if (!doc) return;
-    const src = clone(doc.data);
-    src.meta = Object.assign({}, src.meta, { invnoInp: nextNumber(), invoiceDate: localDateStr() });
-    src.lines = [blankLine(doc.data)];
-    startDoc(src);
-  };
-  const deleteDoc = (id) => {
-    syncNow();
-    const docs = getDocs();
-    const i = docs.findIndex((d) => d.id === id);
-    if (i === -1) return;
-    const removed = docs.splice(i, 1)[0];
-    setDocs(docs);
-    const wasCur = getCur() === id;
-    if (wasCur) {
-      setCur(null);
-      const recent = docs.slice().sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0))[0];
-      if (recent) showDoc(recent.id);
-      else {
-        const cur = removed.data;
-        applyPayload({ version: 1, from: cur.from, billTo: blankFields(BILL_FIELDS), meta: { invnoInp: nextNumber(), invoiceDate: localDateStr(), currencyInp: (cur.meta || {}).currencyInp }, lines: [blankLine(cur)], notes: '', bank: cur.bank });
-      }
-    }
-    renderSaved();
-    const label = (removed.data.meta && removed.data.meta.invnoInp) || '';
-    if (window.MentriaUI && MentriaUI.undoToast) MentriaUI.undoToast(COPY.savedDeleted.replace('{n}', label), () => {
-      const now = getDocs();
-      if (now.some((d) => d.id === removed.id)) return;
-      if (wasCur) syncNow();
-      const after = getDocs();
-      after.splice(Math.min(i, after.length), 0, removed);
-      setDocs(after);
-      if (wasCur) showDoc(removed.id);
-      else renderSaved();
-    });
-  };
-
-  const renderSaved = () => {
-    const docs = getDocs().slice().sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
-    const cur = getCur();
-    savedCount.textContent = docs.length ? String(docs.length) : '';
-    savedList.textContent = '';
-    if (!docs.length) {
-      const li = document.createElement('li');
-      li.className = 'iv__saved-empty';
-      li.textContent = COPY.savedEmpty;
-      savedList.appendChild(li);
-      return;
-    }
-    docs.forEach((d) => {
-      const p = d.data;
-      const li = document.createElement('li');
-      li.className = 'iv__saved-item' + (d.id === cur ? ' is-current' : '');
-      const meta = document.createElement('div');
-      meta.className = 'iv__saved-meta';
-      [['iv__saved-no', '#' + ((p.meta && p.meta.invnoInp) || '—')],
-       ['iv__saved-client', String((p.billTo && p.billTo.companyNameInp) || '').trim() || COPY.savedNoClient],
-       ['iv__saved-date', (p.meta && p.meta.invoiceDate) || ''],
-       ['iv__saved-total', totalOf(p)]].forEach(([cls, text]) => {
-        const sp = document.createElement('span');
-        sp.className = cls;
-        sp.textContent = text;
-        meta.appendChild(sp);
-      });
-      const actions = document.createElement('div');
-      actions.className = 'iv__saved-actions';
-      const btn = (act, label, variant) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'm-btn ' + variant + ' iv__saved-btn';
-        b.dataset.act = act;
-        b.dataset.id = d.id;
-        b.textContent = label;
-        actions.appendChild(b);
-      };
-      if (d.id === cur) {
-        const badge = document.createElement('span');
-        badge.className = 'iv__saved-badge';
-        badge.textContent = COPY.savedEditing;
-        actions.appendChild(badge);
-      } else btn('open', COPY.savedOpen, 'm-btn--ghost');
-      btn('duplicate', COPY.savedDuplicate, 'm-btn--ghost');
-      btn('delete', COPY.savedDelete, 'm-btn--danger');
-      li.append(meta, actions);
-      savedList.appendChild(li);
-    });
-  };
-
-  savedList.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-act]');
-    if (!b) return;
-    if (b.dataset.act === 'open') openDoc(b.dataset.id);
-    else if (b.dataset.act === 'duplicate') duplicateDoc(b.dataset.id);
-    else if (b.dataset.act === 'delete') deleteDoc(b.dataset.id);
-  });
-  document.getElementById('iv-new').addEventListener('click', newInvoice);
-  document.getElementById('iv-doc').addEventListener('input', scheduleSync);
-  document.getElementById('iv-doc').addEventListener('change', scheduleSync);
-  window.addEventListener('pagehide', () => { if (syncTimer) syncNow(); });
-
-  /* ── Event wiring ──────────────────────────────────── */
-  table.addEventListener('click', removeRow);
-
-  table.addEventListener('input', (e) => {
-    const t = e.target;
-    if (t.tagName === 'INPUT') {
-      if (isAmountField(t)) {
-        const before = t.value;
-        const after  = sanitizeDecimalInput(before);
-        if (before !== after) {
-          const pos = (t.selectionStart || 0) - (before.length - after.length);
-          t.value = after;
-          if (!isNaN(pos)) t.setSelectionRange(Math.max(0, pos), Math.max(0, pos));
-        }
-        amounts.set(t, parseTyped(t.value));
-        persist(t);
-        calculateLineTotal(t.closest('tr'));
-        calculateGrandTotal();
-      }
-    } else if (t.tagName === 'TEXTAREA') {
-      autoResizeTextarea(t);
-    }
-  });
-
-  table.addEventListener('change', (e) => {
-    const t = e.target;
-    if (!isAmountField(t)) return;
-    const canon = parseTyped(t.value) || (t.value.trim() ? '0' : '');
-    if (canon === amounts.get(t) && amountText(canon) === t.value) return;
-    setAmount(t, canon);
-    persist(t);
-    calculateLineTotal(t.closest('tr'));
-    calculateGrandTotal();
-    scheduleSync();
-  });
-
-  fileInput.addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    if (file.type !== 'application/json' && !file.name.toLowerCase().endsWith('.json')) {
-      mentriaAlert(COPY.alertSelectJson);
-      fileInput.value = '';
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      if (syncTimer) syncNow();
-      setCur(null);
-      importJSON(ev.target.result);
-      scheduleSync();
-      fileInput.value = '';
-    };
-    reader.readAsText(file);
-  });
-
-  const printDate = (value) => {
-    const [y, m, d] = String(value || '').split('-').map(Number);
-    if (!y || !m || !d) return '';
-    const ui = document.documentElement.lang || 'en';
-    const nav = (navigator.languages && navigator.languages[0]) || navigator.language || ui;
-    const loc = nav.toLowerCase().startsWith(ui.slice(0, 2).toLowerCase()) ? nav : ui;
-    const opts = { day: '2-digit', month: '2-digit', year: 'numeric' };
-    try { return new Date(y, m - 1, d).toLocaleDateString(loc, opts); }
-    catch (_) { return new Date(y, m - 1, d).toLocaleDateString(undefined, opts); }
-  };
-  const buildPrintMirrors = () => {
-    if (invoiceDateInput) {
-      const copy = document.querySelector('.iv__date-print') || document.createElement('span');
-      copy.className = 'iv__date-print';
-      copy.setAttribute('aria-hidden', 'true');
-      copy.textContent = printDate(invoiceDateInput.value);
-      if (!copy.isConnected) invoiceDateInput.insertAdjacentElement('beforebegin', copy);
-    }
-    document.querySelectorAll('.iv__table textarea, .iv__notes-input').forEach(ta => {
-      const mirror = document.createElement('div');
-      mirror.className = 'iv__print-mirror';
-      mirror.setAttribute('aria-hidden', 'true');
-      mirror.textContent = ta.value;
-      ta.insertAdjacentElement('afterend', mirror);
-    });
-    document.querySelectorAll('.iv__table tbody tr:not(.last-row)').forEach(tr => {
-      const desc = tr.querySelector('textarea');
-      const price = tr.querySelector('.input-price-cell');
-      const untouched = desc && !desc.value.trim() && !(amountNum(amountOf(price)) || 0);
-      tr.classList.toggle('is-print-skip', !!untouched);
-    });
-    const bank = document.querySelector('.iv__bank');
-    if (bank) bank.classList.toggle('is-print-empty', Array.from(bank.querySelectorAll('input')).every(i => !i.value.trim()));
-  };
-  const clearPrintMirrors = () => {
-    document.querySelectorAll('.iv__print-mirror, .iv__date-print').forEach(el => el.remove());
-    document.querySelectorAll('.is-print-skip').forEach(el => el.classList.remove('is-print-skip'));
-    const bank = document.querySelector('.iv__bank');
-    if (bank) bank.classList.remove('is-print-empty');
-  };
-  window.addEventListener('beforeprint', buildPrintMirrors);
-  window.addEventListener('afterprint', clearPrintMirrors);
-
-  document.querySelector('.add-row').addEventListener('click', () => { addRow(); scheduleSync(); });
-  currencyInput.addEventListener('change', changeCurrency);
-  printBtn.addEventListener('click', () => window.print());
-  exportBtn.addEventListener('click', exportJSON);
-  clearBtn.addEventListener('click', async () => {
-    if (!(await mentriaConfirm(COPY.confirmClear, { danger: true }))) return;
-    clearTimeout(syncTimer);
-    syncTimer = 0;
-    if (window.MentriaStore) window.MentriaStore.clear(NS);
-    try {
-      Object.keys(localStorage)
-        .filter(k => k.startsWith(LS))
-        .forEach(k => localStorage.removeItem(k));
-    } catch (_) {}
-    location.reload();
-  });
-
-  /* ── Init ──────────────────────────────────────────── */
-  // 1. Recreate dynamic rows from LS (rows beyond row 1)
-  let rowIndex = 2;
-  while (
-    hasField(`desc${rowIndex}Inp`) ||
-    hasField(`qty${rowIndex}Inp`) ||
-    hasField(`price${rowIndex}Inp`)
-  ) {
-    addRow();
-    rowIndex++;
-  }
-
-  // 2. Restore + wire all fields not already wired by addRow
-  document.querySelectorAll('input[id$="Inp"], textarea[id$="Inp"], select[id$="Inp"], #invoiceDate')
-    .forEach(el => {
-      if (el.dataset.wired) return;
-      restore(el);
-      el.dataset.wired = '1';
-      if (isAmountField(el)) return;
-      const handler = () => persist(el);
-      el.addEventListener('input', handler);
-      el.addEventListener('change', handler);
-    });
-
-  // 3. Apply currency, recompute totals, resize textareas
-  changeCurrency();
-  Array.from(table.querySelector('tbody').children).slice(0, -1).forEach(calculateLineTotal);
-  calculateGrandTotal();
-  document.querySelectorAll('textarea[id$="Inp"]').forEach(autoResizeTextarea);
-
-  // Auto-resize for textareas outside the table (notes etc.) on input —
-  // the table's delegated handler doesn't reach them.
-  document.querySelectorAll('.iv__doc textarea[id$="Inp"]').forEach(ta => {
-    if (!ta.closest('.iv__table')) {
-      ta.addEventListener('input', () => autoResizeTextarea(ta));
-    }
-  });
-
-  // 4. Auto-set today's date (only if no stored value)
-  setCurrentDateIfEmpty();
-  syncNow();
-})();
-</script>
+<script>window.INVOICE_COPY = {{ "tool.invoice" | tsub | dump | safe }};</script>
+<script src="/assets/js/invoice-model.js?v={{ buildHash }}"></script>
+<script src="/assets/js/invoice-app.js?v={{ buildHash }}"></script>
 
 <style>
-/* ─── Edit mode (terminal/synthwave aesthetic) ────────────────────────── */
-.iv__saved { margin: 0 0 1rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md, 6px); background: var(--term-bg-raised); }
-.iv__saved-sum { cursor: pointer; padding: 0.65rem 0.9rem; font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--term-muted); }
-.iv__saved-count { display: inline-block; min-width: 1.4em; margin-left: 0.3rem; padding: 0 0.4em; border-radius: 999px; background: var(--term-border-strong); color: var(--term-fg); text-align: center; }
-.iv__saved-count:empty { display: none; }
-.iv__saved-hint { margin: 0 0.9rem 0.6rem; font-size: 0.78rem; color: var(--term-subtle); }
-.iv__saved-list { list-style: none; margin: 0; padding: 0 0.6rem 0.6rem; display: flex; flex-direction: column; gap: 0.4rem; }
-.iv__saved-empty { padding: 0.4rem 0.3rem; font-size: 0.82rem; color: var(--term-muted); }
-.iv__saved-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.8rem; padding: 0.55rem 0.7rem; border: 1px solid var(--term-border); border-radius: var(--radius-sm, 4px); }
-.iv__saved-item.is-current { border-color: var(--syn-cyan, #22d3ee); }
-.iv__saved-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.9rem; min-width: 0; font-size: 0.85rem; }
-.iv__saved-no { font-family: var(--font-mono); color: var(--term-fg-strong); }
-.iv__saved-client { color: var(--term-fg); overflow-wrap: anywhere; }
-.iv__saved-date, .iv__saved-total { font-family: var(--font-mono); font-size: 0.78rem; color: var(--term-muted); font-variant-numeric: tabular-nums; }
-.iv__saved-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
-.iv__saved-btn { padding: 0.3rem 0.65rem; font-size: 0.75rem; }
-.iv__saved-badge { font-family: var(--font-mono); font-size: 0.72rem; color: var(--syn-cyan, #22d3ee); padding: 0 0.3rem; }
-.iv__unsaved { margin: 0; padding: 0.6rem 0.9rem; border: 1px solid var(--syn-amber, #fbbf24); border-radius: var(--radius-md, 6px); font-family: var(--font-body); font-size: 0.85rem; line-height: 1.5; color: var(--term-fg); }
-.iv__unsaved[hidden] { display: none; }
-
 .iv {
+  --iv-gap: 1.25rem;
+  --ivk: 1;
+  --ivw: 210mm;
+  --ivh: 297mm;
+  position: relative;
+  container: iv / inline-size;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1rem;
   padding: var(--space-3);
   font-family: var(--font-mono);
 }
+.iv[data-paper="Letter"] { --ivw: 8.5in; --ivh: 11in; }
+.iv [hidden] { display: none; }
+.iv__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.iv__actions .m-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); }
+.iv__break { display: none; }
+.iv__unsaved { margin: 0; padding: 0.6rem 0.9rem; border: 1px solid var(--syn-amber); border-radius: var(--radius-md, 6px); font-family: var(--font-body); font-size: 0.85rem; line-height: 1.5; color: var(--term-fg); }
 
-/* Action bar */
-.iv__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--term-border);
-}
-.iv__actions .m-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
+.iv__fold { border: 1px solid var(--term-border-strong); border-radius: var(--radius-md, 6px); background: var(--term-bg-raised); }
+.iv__fold-sum { cursor: pointer; padding: 0.7rem 0.9rem; font-size: 0.8rem; color: var(--term-muted); }
+.iv__fold-sum:hover { color: var(--term-fg); }
+.iv__fold--in { background: transparent; }
+.iv__fold-act { margin: 0 0.6rem 0.6rem; }
+.iv__fold .iv__fold-hint { margin: 0 0.9rem 0.6rem; }
+.iv__count { display: inline-block; min-width: 1.5em; margin-left: 0.3rem; padding: 0 0.45em; border-radius: 999px; background: var(--term-border-strong); color: var(--term-fg); text-align: center; }
+.iv__count:empty { display: none; }
+.iv__hint { margin: 0; font-family: var(--font-body); font-size: 0.82rem; line-height: 1.5; color: var(--term-muted); }
+.iv__list { list-style: none; margin: 0; padding: 0 0.6rem 0.6rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.iv__list-empty { padding: 0.2rem 0.3rem; font-family: var(--font-body); font-size: 0.82rem; color: var(--term-muted); }
+.iv__list-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.8rem; padding: 0.55rem 0.7rem; border: 1px solid var(--term-border); border-radius: var(--radius-sm, 4px); }
+.iv__list-item.is-current { border-color: var(--syn-cyan); }
+.iv__list-info { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.9rem; min-width: 0; font-size: 0.85rem; }
+.iv__list-no { color: var(--term-fg-strong); overflow-wrap: anywhere; }
+.iv__list-name { color: var(--term-fg); font-family: var(--font-body); overflow-wrap: anywhere; }
+.iv__list-dim { font-size: 0.78rem; color: var(--term-muted); font-variant-numeric: tabular-nums; }
+.iv__list-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.iv__list-badge { font-size: 0.74rem; color: var(--syn-cyan); padding: 0 0.3rem; }
+.iv__small { padding: 0.4rem 0.75rem; font-size: 0.78rem; }
 
-/* Document container */
-.iv__doc {
-  background: rgba(255,255,255,0.02);
-  border: 1px solid var(--term-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-5);
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
+.iv__cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--iv-gap); align-items: start; }
+.iv__doc { container: ivdoc / inline-size; min-width: 0; padding: 1rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: rgba(255, 255, 255, 0.02); display: flex; flex-direction: column; gap: 1.4rem; }
+.iv[data-view="edit"] .iv__side, .iv[data-view="preview"] .iv__doc { display: none; }
 
-/* Header */
-.iv__header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--term-border);
-  padding-bottom: var(--space-3);
-}
-.iv__title {
-  font-family: var(--font-mono);
-  font-size: 1.6rem;
-  letter-spacing: 0.18em;
-  color: var(--syn-cyan);
-}
+.iv__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--term-border-strong); }
+.iv__title { flex: 1 1 12rem; min-width: 0; padding: 0.2rem 0.4rem; margin-left: -0.4rem; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--syn-cyan); font-family: var(--font-mono); font-size: 1.45rem !important; letter-spacing: 0.08em; }
+.iv__title::placeholder { color: var(--syn-cyan); opacity: 1; }
+.iv__title:hover { border-color: var(--term-border-strong); }
+.iv__title:focus { border-color: var(--accent); }
+.iv__title:focus::placeholder { opacity: 0.4; }
+.iv__logo { display: flex; align-items: center; gap: 0.5rem; }
+.iv__logo-img { max-height: 44px; max-width: 130px; padding: 4px; border-radius: 4px; background: #fff; object-fit: contain; }
 
-/* Parties grid */
-.iv__parties {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-5);
-}
-.iv__section {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-.iv__section-title {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
-  color: var(--syn-purple);
-  margin-bottom: var(--space-1);
-}
-.iv__label {
-  font-size: var(--text-2xs);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--term-muted);
-  margin-top: 0.35rem;
-}
-
-/* Inputs */
-.iv__input {
-  padding: 0.45rem 0.6rem;
-  font-size: 0.8rem;
-  width: 100%;
-}
-.iv__input::placeholder { color: var(--term-muted); opacity: 0.55; }
+.iv__parties { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+.iv__section { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+.iv__section-title { margin: 0 0 0.1rem; font-family: var(--font-mono); font-size: 0.82rem; font-weight: 600; letter-spacing: 0.04em; color: var(--syn-purple); }
+.iv__label { display: block; margin-top: 0.3rem; font-size: 0.74rem; color: var(--term-muted); }
+.iv__input { width: 100%; min-width: 0; min-height: 2.35rem; padding: 0.45rem 0.6rem; font-size: 0.82rem; }
+.iv__input::placeholder, .iv__notes-input::placeholder, .iv__table ::placeholder { color: var(--term-subtle); opacity: 0.85; }
+select.iv__input { appearance: none; padding-right: 2rem; text-overflow: ellipsis; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238896a8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.55rem center; background-size: 1rem; }
 .iv__input--heavy { font-weight: 700; font-size: 0.95rem; }
+.iv__pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.4rem 0.6rem; }
+.iv__pair .iv__label { margin-bottom: 0.4rem; }
+.iv__section .iv__fold { margin-top: 0.4rem; }
 
-/* Meta row */
-.iv__meta {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-5);
-  align-items: center;
-  padding: var(--space-3) 0;
-  border-top: 1px solid var(--term-border);
-  border-bottom: 1px solid var(--term-border);
-}
-.iv__meta p {
-  margin: var(--space-1) 0;
-  font-size: 0.8rem;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.iv__meta-label {
-  color: var(--term-muted);
-  font-size: 0.7rem;
-  min-width: 6.5rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-.iv__meta-input {
-  padding: 0.3rem 0.55rem;
-  font-size: 0.8rem;
-}
-.iv__meta-right { text-align: right; }
-.iv__amount-label {
-  margin: 0 !important;
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
-  color: var(--term-muted);
-  display: block !important;
-}
-.iv__amount-value {
-  margin: var(--space-1) 0 0 !important;
-  font-size: var(--text-xl);
-  font-weight: 700;
-  color: var(--syn-amber);
-  display: block !important;
-  font-variant-numeric: tabular-nums;
-}
+.iv__meta { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1rem 0; border-block: 1px solid var(--term-border-strong); }
+.iv__meta-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.iv__field { min-width: 0; }
+.iv__field--wide { grid-column: 1 / -1; }
+.iv__field .iv__label { margin: 0 0 0.35rem; }
+.iv__net { grid-column: 1 / -1; }
+.iv__due { display: flex; flex-direction: column; justify-content: center; }
+.iv__due p { margin: 0; }
+.iv__due-label { font-size: 0.8rem; color: var(--term-muted); }
+.iv__due-value { font-size: 1.5rem; font-weight: 700; color: var(--syn-amber); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.iv__code { color: var(--term-muted); font-weight: 400; font-size: 0.8em; }
 
-/* Table */
-.iv__table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.8rem;
-  table-layout: fixed;
-}
-.iv__table-wrap { overflow-x: auto; }
-.iv__col-desc  { width: 42%; }
-.iv__col-sac   { width: 14%; }
-.iv__col-qty   { width: 11%; }
-.iv__col-price { width: 17%; }
-.iv__col-total { width: 16%; text-align: right; }
+.iv__chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.iv__chip { min-height: 2rem; padding: 0.3rem 0.75rem; border: 1px solid var(--term-border-strong); border-radius: 999px; background: transparent; color: var(--term-muted); font-family: var(--font-mono); font-size: 0.76rem; cursor: pointer; transition: color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out); }
+.iv__chip:hover { color: var(--term-fg); border-color: var(--field-border); }
+.iv__chip[aria-pressed="true"] { border-color: var(--syn-cyan); color: var(--syn-cyan); background: var(--cyan-8); }
 
-.iv__table th {
-  text-align: left;
-  font-weight: 600;
-  font-size: var(--text-2xs);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--syn-purple);
-  border-bottom: 1px solid var(--term-border);
-  padding: var(--space-2) 0.6rem;
-}
-.iv__table td {
-  padding: var(--space-2) 0.6rem;
-  border-bottom: 1px solid var(--term-divider);
-  vertical-align: top;
-}
-.iv__col-total, td.total { text-align: right; }
+.iv__table { display: block; width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.iv__table thead { display: none; }
+.iv__table tbody { display: flex; flex-direction: column; gap: 0.7rem; }
+.iv__table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 0.7rem; padding: 0.7rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); }
+.iv__table td { display: block; min-width: 0; padding: 0; }
+.iv__table td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 0.3rem; font-size: 0.74rem; color: var(--term-muted); }
+.iv__table .iv__c-total[data-label]::before { margin: 0; }
+.iv__table .iv__c-desc { grid-column: 1; grid-row: 1; grid-column-end: span 2; padding-right: 2.9rem; }
+.iv__table .iv__c-tools { grid-column: 2; grid-row: 1; justify-self: end; }
+.iv__table .iv__c-code { grid-column: 1 / -1; }
+.iv__table .iv__c-total { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; text-align: right; }
+.iv__table:not(.has-code) .iv__c-code, .iv__table:not(.has-tax) .iv__c-tax { display: none; }
+.iv__table input, .iv__table textarea { width: 100%; min-width: 0; min-height: 2.35rem; padding: 0.4rem 0.5rem; border: 1px solid var(--field-border); border-radius: var(--radius-sm); background: var(--term-surface-2); color: var(--term-fg); font-family: var(--font-mono); font-size: 0.82rem; }
+.iv__table textarea { display: block; resize: none; overflow: hidden; line-height: 1.45; field-sizing: content; }
+.iv__table input:focus, .iv__table textarea:focus { border-color: var(--accent); }
+.iv__num { display: flex; align-items: center; gap: 0.3rem; min-width: 0; }
+.iv__table .iv__num input { flex: 1 1 auto; width: auto; text-align: right; font-variant-numeric: tabular-nums; }
+.iv__unit { color: var(--term-muted); }
+.iv__sign { flex: 0 0 auto; width: 2.5rem; height: 2.5rem; padding: 0; border: 1px solid var(--term-border-strong); border-radius: var(--radius-sm); background: transparent; color: var(--term-muted); font-family: var(--font-mono); font-size: 1rem; line-height: 1; cursor: pointer; }
+.iv__sign:hover { color: var(--term-fg); }
+.iv__sign[aria-pressed="true"] { border-color: var(--syn-cyan); color: var(--syn-cyan); background: var(--cyan-8); }
+.iv__x { flex: 0 0 auto; display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; padding: 0; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--term-muted); cursor: pointer; }
+.iv__x svg { width: 1.05rem; height: 1.05rem; }
+.iv__x:hover { color: var(--syn-pink); border-color: var(--pink-30); }
+.iv :is(.iv__x, .iv__chip, .iv__sign, .iv__fold-sum, .m-seg > button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.iv .m-seg > button:focus-visible { outline-offset: -2px; }
+.line-total { font-weight: 600; color: var(--term-fg-strong); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.iv__line-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: -0.6rem; }
+#iv-items { margin-top: -0.6rem; }
 
-.iv__table input,
-.iv__table textarea {
-  background: transparent;
-  border: 1px dashed var(--field-border, rgba(255, 255, 255, 0.38));
-  color: var(--term-fg);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  padding: 0.3rem 0.4rem;
-  border-radius: 3px;
-  width: 100%;
-  resize: none;
-}
-.iv__table input:focus,
-.iv__table textarea:focus {
-  outline: none;
-  border-color: var(--syn-cyan);
-  border-style: solid;
-  background: rgba(255,255,255,0.03);
-}
-.iv__table textarea {
-  min-height: 38.4px;
-  line-height: 1.4;
-  overflow: hidden;
-}
-@supports (field-sizing: content) {
-  .iv__table textarea,
-  .iv__notes-input { field-sizing: content; }
-}
+.iv__sum { display: flex; flex-direction: column; gap: 0.7rem; width: 100%; max-width: 27rem; margin-left: auto; font-size: 0.85rem; }
+.iv__sum-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; color: var(--term-muted); }
+.iv__sum-row > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.iv__sum-value { flex: 0 0 auto; max-width: 65%; text-align: right; color: var(--term-fg); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.iv__sum-row--total { padding-top: 0.8rem; border-top: 1px solid var(--field-border); color: var(--term-fg); font-size: 1rem; }
+.iv__sum-row--total .iv__sum-value { color: var(--syn-amber); font-weight: 700; font-size: 1.15rem; }
+.iv__sum-box { display: flex; flex-direction: column; gap: 0.55rem; padding: 0.7rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); }
+.iv__sum-box > #iv-taxes { display: flex; flex-direction: column; gap: 0.4rem; }
+.iv__sum-box > #iv-taxes:empty { display: none; }
+.iv__set { display: flex; align-items: center; gap: 0.5rem; }
+.iv__set > .iv__x { margin-left: auto; }
+.iv__short { flex: 0 1 6.5rem; width: 6.5rem; text-align: right; }
+.iv__tax-name { flex: 1 1 6rem; }
+.iv__rate { flex: 0 0 auto; }
+.iv__rate .iv__short { width: 4.6rem; flex: none; }
+.iv__seg { flex: 0 0 auto; border-color: var(--term-border-strong); }
+.iv__seg > button { min-height: 2.2rem; padding-inline: 0.7rem; }
+.iv__sum-box > .iv__seg > button { flex: 1 1 0; white-space: normal; line-height: 1.25; }
+.iv__check { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.78rem; color: var(--term-muted); cursor: pointer; }
+.iv__check input { flex: 0 0 auto; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); }
 
-.line-total, .grand-total { font-variant-numeric: tabular-nums; }
+.iv__pay-rows { display: flex; flex-direction: column; gap: 0.5rem; }
+.iv__pay-rows:empty { display: none; }
+.iv__pay-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.4rem; }
+.iv__pay-row [data-p="value"] { grid-column: 1; }
+.iv__pay-row .iv__x { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+.iv__notes-input { width: 100%; min-height: 4.6rem; padding: 0.55rem 0.7rem; font-size: 0.82rem; line-height: 1.5; resize: vertical; field-sizing: content; }
 
-/* Price cell — keep input + currency symbol inline */
-.iv__cell-price {
-  display: flex;
-  align-items: center;
-  gap: 0.15rem;
-  width: 100%;
-}
-.iv__table .input-price-cell {
-  width: auto;
-  flex: 1 1 auto;
-  min-width: 0;
-}
+.iv__side { min-width: 0; scrollbar-width: thin; }
+.iv__side-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin-bottom: 0.7rem; }
+.iv__side-bar .iv__label { margin: 0; }
+.iv__paper { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+.iv__sheet { flex: none; width: calc(var(--ivw) * var(--ivk)); height: calc(var(--ivh) * var(--ivk)); overflow: hidden; border-radius: 2px; background: #fff; }
+.iv__sheet > .ivp { min-height: var(--ivh); transform: scale(var(--ivk)); transform-origin: 0 0; }
+.iv__measure { position: absolute; top: 0; left: 0; width: 0; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
 
-/* Add / remove row buttons */
-.remove-row {
-  width: 1.15rem;
-  height: 1.15rem;
-  margin-right: 0.35rem;
-}
+.ivp { position: relative; box-sizing: border-box; width: var(--ivw); padding: 52px 56px; background: #fff; color: #14171c; font-family: 'Inter', system-ui, sans-serif; font-size: 13px; line-height: 1.45; text-align: left; font-variant-numeric: tabular-nums; }
+.ivp--full { height: calc(var(--ivh) - 1px); overflow: hidden; }
+.ivp__body { display: flow-root; }
+.ivp p, .ivp h2, .ivp h3, .ivp dl, .ivp dd { margin: 0; color: inherit; font-family: inherit; text-align: inherit; }
+.ivp__head { display: flex; justify-content: space-between; gap: 32px; }
+.ivp__from { flex: 1 1 0; min-width: 0; }
+.ivp__logo { display: block; max-width: 230px; max-height: 68px; margin-bottom: 14px; object-fit: contain; object-position: left center; }
+.ivp .ivp__name { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.ivp .ivp__line { color: #4b525e; overflow-wrap: anywhere; }
+.ivp__meta { flex: 0 1 auto; max-width: 52%; }
+.ivp .ivp__title { margin-bottom: 12px; font-size: 27px; line-height: 1.15; font-weight: 700; letter-spacing: 0.02em; text-align: right; overflow-wrap: anywhere; }
+.ivp__facts { display: grid; grid-template-columns: auto auto; justify-content: end; gap: 3px 18px; }
+.ivp__facts dt { color: #5f6773; }
+.ivp__facts dd { text-align: right !important; font-weight: 600; overflow-wrap: anywhere; }
+.ivp__facts--pay { grid-template-columns: auto minmax(0, 1fr); justify-content: start; }
+.ivp__facts--pay dt { max-width: 220px; overflow-wrap: anywhere; }
+.ivp__facts--pay dd { text-align: left !important; font-weight: 500; }
+.ivp__second { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin: 30px 0 26px; }
+.ivp__to { flex: 1 1 0; min-width: 0; }
+.ivp .ivp__label { margin-bottom: 5px; font-size: 11.5px; line-height: 1.4; font-weight: 600; color: #5f6773; letter-spacing: 0; text-transform: none; }
+.ivp__due { flex: 0 0 auto; max-width: 60%; text-align: right; }
+.ivp .ivp__due-value { font-size: 24px; line-height: 1.2; font-weight: 700; overflow-wrap: anywhere; }
+.ivp__lines { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+.ivp__lines th { padding: 7px 10px 7px 0; border-bottom: 1.5px solid #14171c; font-size: 11.5px; font-weight: 600; color: #14171c; text-align: left; vertical-align: bottom; }
+.ivp__lines td { padding: 9px 10px 9px 0; border-bottom: 1px solid #dfe3e8; vertical-align: top; color: inherit; }
+.ivp__lines .ivp__desc { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ivp__lines th.ivp__desc { white-space: normal; }
+.ivp__lines .ivp__code { overflow-wrap: anywhere; color: #4b525e; }
+.ivp__lines .ivp__n { padding-left: 10px; text-align: right; white-space: nowrap; }
+.ivp__lines th.ivp__tax { white-space: normal; }
+.ivp__lines .ivp__tax > span { display: inline-block; max-width: 116px; overflow-wrap: anywhere; }
+.ivp__lines--set { table-layout: fixed; }
+.ivp__lines--tight :is(td, th).ivp__n { padding-left: 6px; font-size: 11px; white-space: normal; overflow-wrap: anywhere; }
+.ivp__lines :is(th, td):last-child { padding-right: 0; }
+.ivp__strong { font-weight: 600; }
+.ivp__block { margin-top: 22px; }
+.ivp__sum { width: 340px; margin: 0 0 0 auto; }
+.ivp__sum-row { display: flex; justify-content: space-between; gap: 18px; padding: 4px 0; color: #4b525e; }
+.ivp__sum-row > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.ivp__sum-value { flex: 0 0 auto; max-width: 64%; color: #14171c; text-align: right; overflow-wrap: anywhere; }
+.ivp__sum-row--total { margin-top: 6px; padding: 9px 0 6px; border-top: 1.5px solid #14171c; color: #14171c; font-size: 16px; font-weight: 700; }
+.ivp__sum-row--in { font-size: 12px; }
+.ivp .ivp__text { white-space: pre-wrap; overflow-wrap: anywhere; color: #2c323b; }
+.ivp__foot { position: absolute; left: 56px; right: 56px; bottom: 24px; display: flex; justify-content: space-between; font-size: 11px; color: #5f6773; }
 
-.add-row {
-  width: 1.4rem;
-  height: 1.4rem;
-  margin-right: 0.6rem;
+@container iv (max-width: 460px) {
+  .iv__actions .m-btn { flex: 1 1 auto; padding-inline: 0.7rem; }
+  .iv__break { display: block; flex: 1 0 100%; }
+  .iv__actions .iv__minor { padding: 0.45rem 0.5rem; font-size: 0.74rem; }
+  .iv__minor svg { display: none; }
+  .iv__chip { padding-inline: 0.6rem; }
+  .iv__fold--in .iv__list-acts { width: 100%; justify-content: flex-end; }
 }
-
-.last-row td { border-bottom: none; padding-top: 0.85rem; }
-.last-row-first-col {
-  text-align: right;
-  color: var(--term-muted);
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+@container ivdoc (min-width: 560px) {
+  .iv__parties { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .iv__meta { grid-template-columns: minmax(0, 1fr) auto; }
+  .iv__field--wide { grid-column: auto; }
+  .iv__due { text-align: right; max-width: 15rem; }
+  .iv__pay-row { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr) auto; }
+  .iv__pay-row [data-p="value"] { grid-column: 2; }
+  .iv__pay-row .iv__x { grid-column: 3; grid-row: 1; }
+  .iv__table tr { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .iv__table .iv__c-desc { grid-column: 1 / -1; }
+  .iv__table .iv__c-tools { grid-column: 4; }
+  .iv__table.has-code .iv__c-desc { grid-column: 1 / span 3; padding-right: 0; }
+  .iv__table.has-code .iv__c-code { grid-column: 4; grid-row: 1; padding-right: 2.9rem; }
+  .iv__table:not(.has-tax) .iv__c-qty { grid-column: 1; }
+  .iv__table:not(.has-tax) .iv__c-price { grid-column: 2 / span 2; }
+  .iv__table .iv__c-total { grid-column: 4; display: block; }
+  .iv__table .iv__c-total[data-label]::before { margin-bottom: 0.75rem; }
+  .iv__sign { width: 1.9rem; height: 2.2rem; font-size: 0.9rem; }
 }
-.last-row-label { vertical-align: middle; }
-td.total {
-  color: var(--syn-amber);
-  font-weight: 700;
-  font-size: 0.95rem;
+@container ivdoc (min-width: 600px) {
+  .iv__table:not(.has-code, .has-tax) { display: table; table-layout: fixed; }
+  .iv__table:not(.has-code, .has-tax) thead { display: table-header-group; }
+  .iv__table:not(.has-code, .has-tax) tbody { display: table-row-group; }
+  .iv__table:not(.has-code, .has-tax) tr { display: table-row; border: 0; }
+  .iv__table:not(.has-code, .has-tax) tbody tr { border-bottom: 1px solid var(--term-border); }
+  .iv__table:not(.has-code, .has-tax) :is(td, th) { display: table-cell; padding: 0.45rem 0.3rem; vertical-align: top; }
+  .iv__table:not(.has-code, .has-tax) :is(td, th):is(.iv__c-code, .iv__c-tax) { display: none; }
+  .iv__table:not(.has-code, .has-tax) td[data-label]::before { display: none; }
+  .iv__table:not(.has-code, .has-tax) th { padding-block: 0 0.4rem; border-bottom: 1px solid var(--term-border-strong); font-size: 0.74rem; font-weight: 500; text-align: left; color: var(--term-muted); }
+  .iv__table:not(.has-code, .has-tax) thead .iv__c-tools { border-bottom: 1px solid var(--term-border-strong); }
+  .iv__table:not(.has-code, .has-tax) th:is(.iv__c-qty, .iv__c-price, .iv__c-total) { text-align: right; }
+  .iv__table:not(.has-code, .has-tax) :is(td, th):first-child { padding-left: 0; }
+  .iv__table:not(.has-code, .has-tax) .iv__c-qty { width: 7.2rem; }
+  .iv__table:not(.has-code, .has-tax) .iv__c-price { width: 9.6rem; }
+  .iv__table:not(.has-code, .has-tax) .iv__c-total { width: 7.4rem; text-align: right; }
+  .iv__table:not(.has-code, .has-tax) td.iv__c-total { padding-top: 1.05rem; }
+  .iv__table:not(.has-code, .has-tax) .iv__c-tools { width: 2.6rem; padding-inline: 0; text-align: right; }
 }
-
-/* Currency */
-.currency {
-  color: var(--term-muted);
-  margin-left: 0.15rem;
-  font-size: var(--text-xs);
+@container iv (min-width: 1080px) {
+  .iv__actions { position: sticky; top: 0; z-index: 2; padding-bottom: 0.6rem; background: var(--term-bg); box-shadow: 0 -1.75rem 0 var(--term-bg); }
+  .iv__view { display: none; }
+  .iv__cols { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .iv[data-view] .iv__side { display: block; position: sticky; top: 3.4rem; max-height: calc(100dvh - 8.5rem); overflow: auto; }
+  .iv[data-view] .iv__doc { display: flex; }
 }
-.iv__amount-value .currency,
-td.total .currency {
-  color: var(--syn-amber);
-  font-size: var(--text-sm);
-}
-
-/* Notes */
-.iv__notes-input {
-  padding: 0.55rem 0.7rem;
-  font-size: 0.78rem;
-  width: 100%;
-  resize: vertical;
-  line-height: 1.5;
-  min-height: 3rem;
-  white-space: pre-wrap;
-}
-.iv__notes-input::placeholder {
-  color: var(--term-muted);
-  opacity: 0.5;
-  white-space: pre-wrap;
-}
-.iv__print-mirror { display: none; }
-.iv__date-print { display: none; }
-
-/* Bank */
-.iv__bank .iv__declaration {
-  margin-top: 0.85rem;
-  font-size: 0.72rem;
-  color: var(--term-muted);
-  font-family: var(--font-body);
-  line-height: 1.6;
-}
-
-/* Mobile */
-@media (max-width: 720px) {
-  .iv__doc { padding: var(--space-4); }
-  .iv__parties, .iv__meta { grid-template-columns: 1fr; }
-  .iv__meta-right { text-align: left; }
-  .iv__title { font-size: var(--text-lg); }
-  .iv__table { font-size: 0.72rem; table-layout: auto; min-width: 32rem; }
-  .iv__table th, .iv__table td { padding: 0.4rem 0.35rem; }
-  .iv__col-desc, .iv__col-sac, .iv__col-qty, .iv__col-price, .iv__col-total { width: auto; }
-  .iv__meta-label { min-width: 5.5rem; }
-  .iv__amount-value { font-size: 1.25rem; }
+@container iv (max-width: 1079.98px) {
+  .iv__side-bar { justify-content: flex-start; }
 }
 
-/* ─── Print mode (clean A4, single page where possible) ───────────────── */
 @media print {
-  input[type="date"]::-webkit-calendar-picker-indicator {
-    display: none !important;
-  }
-  input[type="date"] {
-    -webkit-appearance: none !important;
-    appearance: none !important;
-  }
-  @supports (-moz-appearance: none) {
-    .iv__date-print {
-      display: inline !important;
-      color: #111 !important;
-      font-family: 'Inter', sans-serif !important;
-      font-size: 10pt !important;
-      line-height: 1.35 !important;
-    }
-    .iv__date-print + .iv__meta-input--date { display: none !important; }
-  }
-
-  /* Page setup */
-  @page {
-    size: A4;
-    margin: 12mm;
-  }
-
-  /* Strip site chrome */
-  body {
-    background: #fff !important;
-    color: #111 !important;
-    display: block !important;
-  }
-  body::before, body::after { display: none !important; }
-  .site-header, .skip-link { display: none !important; }
-  .hero { display: none !important; }
-  main {
-    padding: 0 !important;
-    max-width: none !important;
-  }
-  .terminal-frame {
-    background: none !important;
-    border: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    box-shadow: none !important;
-    border-radius: 0 !important;
-  }
-  .terminal-frame__titlebar { display: none !important; }
-  .terminal-frame__body { padding: 0 !important; }
-  .no-print { display: none !important; }
-
-  /* Tool reset */
-  .iv {
-    padding: 0 !important;
-    gap: 0 !important;
-    font-family: 'Inter', system-ui, sans-serif !important;
-    color: #111 !important;
-  }
-  .iv__doc {
-    background: transparent !important;
-    border: none !important;
-    padding: 0 !important;
-    gap: 12px !important;
-    font-size: 10pt !important;
-    color: #111 !important;
-  }
-
-  /* Header */
-  .iv__header {
-    border-bottom: 2px solid #111 !important;
-    padding-bottom: 6px !important;
-  }
-  .iv__title {
-    color: #111 !important;
-    font-family: 'JetBrains Mono', monospace !important;
-    font-size: 22pt !important;
-    letter-spacing: 0.18em !important;
-  }
-
-  /* Section titles & labels */
-  .iv__section-title {
-    color: #444 !important;
-    font-family: 'JetBrains Mono', monospace !important;
-    font-size: 8pt !important;
-    letter-spacing: 0.1em !important;
-    margin-bottom: 4px !important;
-  }
-  .iv__label {
-    color: #666 !important;
-    font-size: 7pt !important;
-    margin-top: 4px !important;
-  }
-
-  /* Parties */
-  .iv__parties { gap: 18px !important; page-break-inside: avoid; }
-  .iv__section { gap: 2px !important; }
-
-  /* Inputs render as flat text, no borders */
-  .iv__input,
-  .iv__meta-input {
-    background: transparent !important;
-    border: none !important;
-    padding: 0 !important;
-    color: #111 !important;
-    font-family: 'Inter', sans-serif !important;
-    font-size: 10pt !important;
-    line-height: 1.35 !important;
-  }
-  .iv__input--heavy { font-weight: 700 !important; font-size: 11pt !important; }
-
-  /* Hide empty inputs and their labels for a clean print */
-  .iv__input:placeholder-shown { display: none !important; }
-  .iv__label:has(+ .iv__input:placeholder-shown) { display: none !important; }
-
-  /* Meta */
-  .iv__meta {
-    border-top: 1px solid #ccc !important;
-    border-bottom: 1px solid #ccc !important;
-    padding: 6px 0 !important;
-    gap: 18px !important;
-    page-break-inside: avoid;
-  }
-  .iv__meta p { font-size: 9pt !important; }
-  .iv__meta-label {
-    color: #444 !important;
-    font-size: 8pt !important;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    min-width: 6rem !important;
-  }
-  .iv__amount-label {
-    color: #444 !important;
-    font-size: 8pt !important;
-  }
-  .iv__amount-value {
-    color: #111 !important;
-    font-size: 14pt !important;
-  }
-
-  /* Table */
-  .iv__table-wrap { overflow-x: visible; }
-  .iv__table {
-    font-size: 9pt !important;
-    page-break-inside: auto;
-  }
-  .iv__table thead { display: table-header-group; }
-  .iv__table tr { page-break-inside: avoid; }
-  .iv__table th {
-    color: #333 !important;
-    border-bottom: 1.5px solid #111 !important;
-    padding: 4px 6px !important;
-    font-family: 'JetBrains Mono', monospace !important;
-    font-size: 7.5pt !important;
-  }
-  .iv__table td {
-    border-bottom: 1px solid #eee !important;
-    padding: 4px 6px !important;
-    color: #111 !important;
-  }
-  .iv__table input,
-  .iv__table textarea {
-    background: transparent !important;
-    border: none !important;
-    padding: 0 !important;
-    color: #111 !important;
-    font-family: 'Inter', sans-serif !important;
-    font-size: 9pt !important;
-    overflow: visible !important;
-    height: auto !important;
-    min-height: 0 !important;
-    resize: none !important;
-  }
-  .iv__table textarea,
-  .iv__notes-input {
-    display: none !important;
-  }
-  .iv__print-mirror {
-    display: block !important;
-    white-space: pre-wrap !important;
-    overflow-wrap: anywhere !important;
-    color: #111 !important;
-    font-family: 'Inter', sans-serif !important;
-    font-size: 9pt !important;
-  }
-  .iv__notes .iv__print-mirror {
-    color: #333 !important;
-    font-size: 8.5pt !important;
-    line-height: 1.5 !important;
-  }
-
-  /* Strip neon colors */
-  .currency,
-  .iv__amount-value .currency,
-  td.total .currency { color: inherit !important; margin-left: 0.1em; }
-  td.total {
-    color: #111 !important;
-    font-weight: 700 !important;
-    font-size: 10pt !important;
-  }
-  .last-row-first-col {
-    color: #444 !important;
-    font-size: 8pt !important;
-  }
-  .last-row td { padding-top: 6px !important; }
-
-  /* Notes */
-  .iv__notes { page-break-inside: avoid; }
-  /* Hide the entire notes block on print if the textarea is empty */
-  .iv__notes:has(.iv__notes-input:placeholder-shown) { display: none !important; }
-  .iv__notes .iv__section-title {
-    margin-bottom: 4px !important;
-  }
-  .iv__notes-input {
-    background: transparent !important;
-    border: none !important;
-    padding: 0 !important;
-    color: #333 !important;
-    font-family: 'Inter', sans-serif !important;
-    font-size: 8.5pt !important;
-    line-height: 1.5 !important;
-    resize: none !important;
-    min-height: 0 !important;
-    height: auto !important;
-    overflow: visible !important;
-    white-space: pre-wrap !important;
-  }
-
-  /* Bank */
-  .iv__bank { page-break-inside: avoid; }
-  .iv__table tr.is-print-skip { display: none !important; }
-  .iv__cell-price .currency { display: none !important; }
-  .iv__bank.is-print-empty .iv__section-title,
-  .iv__bank.is-print-empty .iv__label,
-  .iv__bank.is-print-empty .iv__input { display: none !important; }
-  .iv__bank .iv__declaration {
-    color: #444 !important;
-    font-size: 8pt !important;
-    margin-top: 8px !important;
-    font-family: 'Inter', sans-serif !important;
-    line-height: 1.5 !important;
-  }
+  html, body { background: #fff !important; overflow: visible !important; height: auto !important; min-height: 0 !important; }
+  body { display: block !important; }
+  main { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+  .hero, .m-toast, .site-footer, footer { display: none !important; }
+  .iv { container-type: normal; display: block; padding: 0; }
+  .iv .no-print, .iv .iv__measure { display: none !important; }
+  .iv__cols { display: block; }
+  .iv[data-view] .iv__side { display: block !important; position: static; max-height: none; overflow: visible; }
+  .iv__paper { display: block; }
+  .iv__sheet { width: auto; height: auto; overflow: visible; border-radius: 0; break-after: page; }
+  .iv__sheet:last-child { break-after: auto; }
+  .iv__sheet > .ivp { min-height: 0; transform: none; }
 }
 </style>

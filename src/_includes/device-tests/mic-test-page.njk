@@ -1,0 +1,29 @@
+{%- set p = "tool.mic-test.page." -%}
+<section>
+  <h2>{{ (p + "means_h") | t }}</h2>
+  <p>{{ (p + "means_lead") | t }}</p>
+  <dl>
+    {%- for row in [["1", "fine"], ["2", "look"], ["3", "look"], ["4", "look"]] %}
+    <div data-tone="{{ row[1] }}"><dt>{{ (p + "row_" + row[0]) | t }}</dt><dd>{{ (p + "row_" + row[0] + "_t") | t }}</dd></div>
+    {%- endfor %}
+  </dl>
+</section>
+<section>
+  <h2>{{ (p + "try_h") | t }}</h2>
+  <ul>
+    {%- for n in ["1", "2", "3", "4"] %}
+    <li>{{ (p + "try_" + n) | t }}</li>
+    {%- endfor %}
+  </ul>
+</section>
+<section>
+  <h2>{{ (p + "cant_h") | t }}</h2>
+  <p>{{ (p + "cant_t") | t }}</p>
+</section>
+<section>
+  <h2>{{ (p + "q_h") | t }}</h2>
+  {%- for n in ["1", "2", "3", "4"] %}
+  <h3>{{ (p + "q" + n) | t }}</h3>
+  <p>{{ (p + "a" + n) | t }}</p>
+  {%- endfor %}
+</section>

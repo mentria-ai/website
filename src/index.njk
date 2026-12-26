@@ -45,7 +45,11 @@ eleventyComputed:
     continue_offline: {{ ("stream.continue_offline" | t) | dump | safe }},
     week_n: {{ ("stream.week_n" | t) | dump | safe }},
     week_zero: {{ ("stream.week_zero" | t) | dump | safe }},
-    your_tools: {{ ("stream.your_tools" | t) | dump | safe }}
+    your_tools: {{ ("stream.your_tools" | t) | dump | safe }},
+    puzzles_chip: {{ ("stream.puzzles_chip" | t) | dump | safe }},
+    puzzles_title: {{ ("stream.puzzles_title" | t) | dump | safe }},
+    puzzles_text: {{ ("stream.puzzles_text" | t) | dump | safe }},
+    puzzles_cta: {{ ("stream.puzzles_cta" | t) | dump | safe }}
   };
 </script>
 <script src="/assets/js/mentria-packs.js?v={{ buildHash }}"></script>
@@ -76,10 +80,11 @@ eleventyComputed:
       <div class="feed-card__info">
         <p class="feed-card__caption">{% if pack.collection == "source" %}Source{% else %}Deep Cuts{% endif %} · {{ (("learn.cards_n_one" if pack.cards.length == 1 else "learn.cards_n") | t) | replace("{n}", pack.cards.length) }} · {{ ("learn.minutes_n" | t) | replace("{n}", pack.minutes) }}</p>
         <h2 class="feed-card__title">{{ pack.title | tloc(locale.code) }}</h2>
-        <a class="pack-btn pack-btn--primary stream-card__cta" href="{{ locale.pathPrefix }}/learn/{{ pack.id }}/">{{ "stream.open" | t }}</a>
+        <a class="pack-btn pack-btn--primary stream-card__cta" href="{{ locale.pathPrefix }}/feed/{{ pack.collection }}/{{ pack.id.slice(pack.collection.length + 1) }}/">{{ "stream.open" | t }}</a>
       </div>
     </section>
     {% endfor %}
+    <script>document.querySelectorAll('#stream-tail > [data-pack-id] .stream-card__cta').forEach(function (a) { a.setAttribute('href', {{ (locale.pathPrefix + "/learn/") | dump | safe }} + a.closest('[data-pack-id]').getAttribute('data-pack-id') + '/'); });</script>
   </div>
   <div id="stream-more" class="stream-more"></div>
   <div id="stream-live" class="sr-only" role="status" aria-live="polite"></div>

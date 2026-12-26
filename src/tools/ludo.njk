@@ -17,1278 +17,400 @@ localeReload: true
 
 <section class="hero" style="padding-top:1rem;">
   <p class="eyebrow eyebrow--crumbs"><a class="eyebrow__link" href="{{ locale.pathPrefix }}/" aria-label="{{ 'nav.home' | t }}">~</a><span class="eyebrow__sep">/</span><a class="eyebrow__link" href="{{ locale.pathPrefix }}/tools/">tools</a><span class="eyebrow__sep">/</span><span class="eyebrow__current">ludo</span></p>
-  <h1>{{ "tools.ludo.title" | t }}<span style="color:var(--syn-cyan)">.</span>js</h1>
+  <h1>{{ "tools.ludo.title" | t }}</h1>
   <p>{{ "tools.ludo.lede" | t }}</p>
   {% include "tldr.njk" %}
 </section>
 
 {% set terminalTitle = "ludo.js" %}
+{% set terminalHelpId = "ludo-help" %}
 {% include "terminal-frame-open.njk" %}
 
-<div class="ludo-app">
-  <div class="controls">
-    <div class="ctrl-group">
-      <span class="ctrl-label">{{ "tool.ludo.mode" | t }}</span>
-      <div class="m-seg" id="mode-seg">
-        <button data-m="ai" data-value="ai" class="is-active">{{ "tool.ludo.mode_ai" | t }}</button>
-        <button data-m="hotseat" data-value="hotseat">{{ "tool.ludo.mode_hotseat" | t }}</button>
-      </div>
-    </div>
-    <div class="ctrl-group ctrl-group--players">
-      <span class="ctrl-label">{{ "tool.ludo.players" | t }}</span>
-      <div class="m-seg" id="count-seg">
-        <button data-n="2" data-value="2">2</button>
-        <button data-n="3" data-value="3">3</button>
-        <button data-n="4" data-value="4" class="is-active">4</button>
-      </div>
-      <button type="button" class="ludo-help__chip" id="ludo-help-chip" aria-haspopup="dialog" aria-expanded="false" aria-label="{{ 'tool.ludo.help_open' | t }}" title="{{ 'tool.ludo.help_open' | t }}">
-        <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-          <circle cx="10" cy="10" r="8.4"></circle>
-          <path d="M7.7 7.7a2.4 2.4 0 1 1 3.1 2.4c-.7.3-.9.8-.9 1.4v.4"></path>
-          <circle cx="10" cy="14.4" r="0.95" fill="currentColor" stroke="none"></circle>
-        </svg>
-        <span class="ludo-help__badge" id="ludo-method-badge" hidden></span>
-      </button>
-    </div>
+<div id="ludo-help" popover class="game-help ld-help">
+  <div class="ld-help__bar">
+    <p class="game-help-title">{{ "tool.ludo.help_title" | t }}</p>
+    <button type="button" class="game-help-x" popovertarget="ludo-help" popovertargetaction="hide" aria-label="{{ 'tool.ludo.help_close' | t }}">{% include "icon-x.njk" %}</button>
   </div>
-
-  <div class="ludo-turn" id="ludo-turn" aria-hidden="true">
-    <span class="ludo-turn__dot" id="ludo-turn-dot"></span>
-    <span class="ludo-turn__name" id="ludo-turn-name"></span>
-    <span class="ludo-turn__tag" id="ludo-turn-tag"></span>
-    <span class="ludo-turn__act" id="ludo-turn-act"></span>
-    <span class="ludo-turn__die" id="ludo-turn-die" hidden></span>
+  <ul class="ld-help__rules">
+    <li>{{ "tool.ludo.rule_six" | t }}</li>
+    <li>{{ "tool.ludo.rule_path" | t }}</li>
+    <li>{{ "tool.ludo.rule_capture" | t }}</li>
+    <li>{{ "tool.ludo.rule_stars" | t }}</li>
+    <li>{{ "tool.ludo.rule_again" | t }}</li>
+    <li>{{ "tool.ludo.rule_win" | t }}</li>
+  </ul>
+  <div class="ld-help__methods">
+    <section class="ld-help__method" data-input="touch pointer" data-method="touch">
+      <h2 class="ld-help__h">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.4 11.6V5.9a1.8 1.8 0 0 1 3.6 0v5.1M13 10.6a1.6 1.6 0 0 1 3.2 0v1.2M16.2 11.4a1.6 1.6 0 0 1 3.2 0v3.2a6 6 0 0 1-6 6h-1.5a5 5 0 0 1-3.9-1.9l-3-3.8a1.7 1.7 0 0 1 2.6-2.1l1.8 2"/></svg>
+        <span>{{ "tool.ludo.help_pointer" | t }}</span>
+        <span class="ld-help__badge">{{ "tool.ludo.help_last_used" | t }}</span>
+      </h2>
+      <dl class="ld-help__rows">
+        <div><dt>{{ "tool.ludo.key_die" | t }}</dt><dd>{{ "tool.ludo.help_roll" | t }}</dd></div>
+        <div><dt>{{ "tool.ludo.key_pawn" | t }}</dt><dd>{{ "tool.ludo.help_move" | t }}</dd></div>
+      </dl>
+    </section>
+    <section class="ld-help__method" data-input="keyboard" data-method="keyboard">
+      <h2 class="ld-help__h">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.4" y="6" width="19.2" height="12" rx="2.2"/><path d="M6.4 9.6h.01M9.6 9.6h.01M12.8 9.6h.01M16 9.6h.01M18.6 9.6h.01M6.4 12.6h.01M9.6 12.6h.01M12.8 12.6h.01M16 12.6h.01M18.6 12.6h.01M8.2 15.4h7.6"/></svg>
+        <span>{{ "tool.ludo.help_keyboard" | t }}</span>
+        <span class="ld-help__badge">{{ "tool.ludo.help_last_used" | t }}</span>
+      </h2>
+      <dl class="ld-help__rows">
+        <div><dt><span class="kbd">{{ "common.key_space" | t }}</span><span class="kbd">ENTER</span></dt><dd>{{ "tool.ludo.help_both" | t }}</dd></div>
+        <div><dt><span class="kbd">←</span><span class="kbd">↑</span><span class="kbd">↓</span><span class="kbd">→</span><span class="kbd">TAB</span></dt><dd>{{ "tool.ludo.help_choose" | t }}</dd></div>
+        <div><dt><span class="kbd">N</span></dt><dd>{{ "tool.ludo.help_new" | t }}</dd></div>
+        <div><dt><span class="kbd">?</span></dt><dd>{{ "tool.ludo.help_open" | t }}</dd></div>
+      </dl>
+    </section>
+    <section class="ld-help__method" data-input="gamepad" data-method="gamepad">
+      <h2 class="ld-help__h">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8.6 6.6h6.8a4.6 4.6 0 0 1 4.5 3.8l.9 4.9a3 3 0 0 1-5.2 2.5l-.9-1a2 2 0 0 0-1.5-.6h-2.4a2 2 0 0 0-1.5.6l-.9 1a3 3 0 0 1-5.2-2.5l.9-4.9a4.6 4.6 0 0 1 4.5-3.8ZM7 11.2h3M8.5 9.7v3M15.4 10.9h.01M17.7 13.1h.01"/></svg>
+        <span>{{ "tool.ludo.help_controller" | t }}</span>
+        <span class="ld-help__badge">{{ "tool.ludo.help_last_used" | t }}</span>
+      </h2>
+      <dl class="ld-help__rows">
+        <div><dt><span class="kbd">A</span></dt><dd>{{ "tool.ludo.help_both" | t }}</dd></div>
+        <div><dt><span class="kbd">D-PAD</span></dt><dd>{{ "tool.ludo.help_choose" | t }}</dd></div>
+        <div><dt><span class="kbd">START</span></dt><dd>{{ "tool.ludo.help_open" | t }}</dd></div>
+      </dl>
+    </section>
   </div>
+</div>
 
-  <div class="layout">
-    <div class="board-wrap">
-      <canvas id="board" width="600" height="600" role="img" aria-labelledby="status ludo-summary"></canvas>
-      <div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+<div class="ld-app" id="ludo-app">
+  <div class="ld-grid">
+    <div class="ld-top">
+      <div class="ld-tabs" id="mode-tabs" role="group" aria-label="{{ 'tool.ludo.mode' | t }}">
+        <button type="button" data-mode="ai" aria-pressed="true" class="is-active">{{ "tool.ludo.mode_ai" | t }}</button>
+        <button type="button" data-mode="hotseat" aria-pressed="false">{{ "tool.ludo.mode_hotseat" | t }}</button>
+      </div>
+      <div class="ld-tabs ld-count" id="count-tabs" role="group" aria-label="{{ 'tool.ludo.players' | t }}">
+        <span class="ld-count__label" aria-hidden="true">{{ "tool.ludo.players" | t }}</span>
+        {%- for n in [2, 3, 4] %}
+        <button type="button" data-count="{{ n }}" aria-pressed="{{ 'true' if n == 4 else 'false' }}"{% if n == 4 %} class="is-active"{% endif %} aria-label="{{ ('tool.ludo.players_n' | t) | replace('{n}', n) }}">{{ n }}</button>
+        {%- endfor %}
+      </div>
     </div>
 
-    <div class="side">
-      <div class="side-sec">
-        <div class="side-label">{{ "tool.ludo.players" | t }}</div>
-        <div class="players-list" id="players-list"></div>
+    <div class="ld-stage" id="stage">
+      <div class="lb" id="board" role="group" aria-label="{{ 'tool.ludo.board_label' | t }}"></div>
+      <div class="ld-card" id="card" role="dialog" aria-modal="true" aria-labelledby="card-title" hidden>
+        <h2 id="card-title"></h2>
+        <dl><div><dt>{{ "tool.ludo.rolls" | t }}</dt><dd id="card-rolls"></dd></div><div><dt id="card-takes-name">{{ "tool.ludo.captures" | t }}</dt><dd id="card-takes"></dd></div></dl>
+        <div class="ld-row"><button type="button" class="ld-btn" id="btn-card-see">{{ "tool.ludo.see_board" | t }}</button><button type="button" class="ld-btn ld-btn--main" id="btn-card-new">{{ "tool.ludo.new_game" | t }}</button></div>
       </div>
-      <div class="side-sec side-sec--dice">
-        <div class="side-label">{{ "tool.ludo.dice" | t }}</div>
-        <div class="dice-area">
-          <button class="die" id="die" type="button" aria-label="{{ 'tool.ludo.die_label' | t }}"></button>
-          <button class="roll-btn" id="roll-btn" aria-keyshortcuts="Enter Space">{{ "tool.ludo.roll" | t }}</button>
-          <div class="status-line" id="status" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="ld-side">
+      <ul class="ld-players" id="players" aria-label="{{ 'tool.ludo.players' | t }}"></ul>
+      <div class="ld-throw">
+        <button type="button" class="ld-roll" id="roll" aria-disabled="true">
+          <span class="ld-say"><b id="say-who">{{ "tool.ludo.turn_you" | t }}</b> <span id="say-what">{{ "tool.ludo.roll" | t }}</span></span>
+          <span class="ld-tray" id="tray"></span>
+        </button>
+        <div class="ld-saved" id="saved" role="group" aria-labelledby="saved-title" hidden>
+          <p id="saved-title">{{ "tool.ludo.saved_title" | t }}</p>
+          <div class="ld-row"><button type="button" class="ld-btn" id="btn-saved-new">{{ "tool.ludo.new_game" | t }}</button><button type="button" class="ld-btn ld-btn--main" id="btn-resume">{{ "tool.ludo.resume" | t }}</button></div>
         </div>
       </div>
-      <div class="side-sec">
-        <div class="side-label">{{ "tool.ludo.settings" | t }}</div>
-        <label class="ludo-opt" for="ludo-auto">
-          <input type="checkbox" id="ludo-auto" checked>
-          <span class="ludo-opt__txt">{{ "tool.ludo.auto_move" | t }}</span>
-        </label>
-        <p class="ludo-opt__hint">{{ "tool.ludo.auto_move_hint" | t }}</p>
+      <div class="ld-acts">
+        <button type="button" class="ld-act" id="btn-new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1M19.5 4v4h-4"/></svg><span>{{ "tool.ludo.new_game" | t }}</span></button>
+        <button type="button" class="ld-act ld-switch" id="btn-quick" role="switch" aria-checked="false" aria-label="{{ 'tool.ludo.quick_label' | t }}" title="{{ 'tool.ludo.quick_label' | t }}"><i aria-hidden="true"></i><span>{{ "tool.ludo.quick" | t }}</span></button>
+        <button type="button" class="ld-act ld-switch" id="btn-auto" role="switch" aria-checked="true" aria-label="{{ 'tool.ludo.auto_move_label' | t }}" title="{{ 'tool.ludo.auto_move_label' | t }}"><i aria-hidden="true"></i><span>{{ "tool.ludo.auto_move" | t }}</span></button>
       </div>
+      <p class="ld-hint">{{ "tool.ludo.quick_label" | t }}</p>
     </div>
   </div>
-
-  <div class="ludo-choose" id="ludo-choose" role="group" aria-label="{{ 'tool.ludo.a11y_choose' | t }}" hidden></div>
-  <div id="ludo-summary" class="ludo-sr"></div>
-  <div id="ludo-live" class="ludo-sr" role="status" aria-live="polite" aria-atomic="true"></div>
-
-  <div class="toolbar">
-    <button class="btn primary" id="btn-new">{{ "tool.ludo.new_game" | t }}</button>
-    <button class="btn" id="btn-rules">{{ "tool.ludo.rules" | t }}</button>
-  </div>
-
-  <div class="ludo-help" id="ludo-help" hidden>
-    <div class="ludo-help__panel" id="ludo-help-panel" role="dialog" aria-modal="true" aria-labelledby="ludo-help-title">
-      <p class="ludo-help__eyebrow">{{ "tool.ludo.help_eyebrow" | t }}</p>
-      <h2 class="ludo-help__title" id="ludo-help-title">{{ "tool.ludo.help_title" | t }}</h2>
-      <div class="ludo-help__grid">
-        <section class="ludo-help__method" data-input="touch">
-          <span class="ludo-help__icon">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="4" y="2.8" width="16" height="18.4" rx="3"></rect>
-              <circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"></circle>
-              <path d="M8.9 8.9a4.4 4.4 0 0 0 0 6.2"></path>
-              <path d="M15.1 8.9a4.4 4.4 0 0 1 0 6.2"></path>
-            </svg>
-          </span>
-          <h3 class="ludo-help__name">{{ "tool.ludo.help_touch" | t }}</h3>
-          <ul class="ludo-help__list">
-            <li>{{ "tool.ludo.help_touch_1" | t }}</li>
-            <li>{{ "tool.ludo.help_touch_2" | t }}</li>
-            <li>{{ "tool.ludo.help_touch_3" | t }}</li>
-          </ul>
-        </section>
-        <section class="ludo-help__method" data-input="keyboard">
-          <span class="ludo-help__icon">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2.4" y="6" width="19.2" height="12" rx="2.6"></rect>
-              <path d="M6 9.6h1M9 9.6h1M12 9.6h1M15 9.6h1M18 9.6h1"></path>
-              <path d="M6 12.6h1M9 12.6h1M12 12.6h1M15 12.6h1M18 12.6h1"></path>
-              <path d="M8.2 15.4h7.6"></path>
-            </svg>
-          </span>
-          <h3 class="ludo-help__name">{{ "tool.ludo.help_keyboard" | t }}</h3>
-          <ul class="ludo-help__list">
-            <li>{{ "tool.ludo.help_kb_1" | t }}</li>
-            <li>{{ "tool.ludo.help_kb_2" | t }}</li>
-            <li>{{ "tool.ludo.help_kb_3" | t }}</li>
-          </ul>
-        </section>
-        <section class="ludo-help__method" data-input="gamepad">
-          <span class="ludo-help__icon">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M8.6 7.8h6.8a5.5 5.5 0 0 1 5.4 4.5l.5 3a3 3 0 0 1-5.4 2.3l-1-1.3H9.1l-1 1.3a3 3 0 0 1-5.4-2.3l.5-3a5.5 5.5 0 0 1 5.4-4.5Z"></path>
-              <path d="M6.7 12.6h2.6M8 11.3v2.6"></path>
-              <circle cx="15.4" cy="11.9" r="0.95" fill="currentColor" stroke="none"></circle>
-              <circle cx="17.5" cy="13.7" r="0.95" fill="currentColor" stroke="none"></circle>
-            </svg>
-          </span>
-          <h3 class="ludo-help__name">{{ "tool.ludo.help_gamepad" | t }}</h3>
-          <ul class="ludo-help__list">
-            <li>{{ "tool.ludo.help_pad_1" | t }}</li>
-            <li>{{ "tool.ludo.help_pad_2" | t }}</li>
-            <li>{{ "tool.ludo.help_pad_3" | t }}</li>
-            <li>{{ "tool.ludo.help_pad_4" | t }}</li>
-          </ul>
-        </section>
-      </div>
-      <button class="btn primary ludo-help__close" id="ludo-help-close" type="button">{{ "tool.ludo.got_it" | t }}</button>
-    </div>
-  </div>
+  <div id="ludo-summary" class="sr-only"></div>
+  <div id="ludo-live" class="sr-only" role="status" aria-live="polite"></div>
 </div>
 
 {% include "terminal-frame-close.njk" %}
-{% include "tool-schema.njk" %}
+
 </div>
 
+{% include "tool-schema.njk" %}
+
 <style>
-  .ludo-app .controls { display: flex; align-items: center; gap: 8px 22px; padding: 11px 4px 14px; flex-wrap: wrap; }
-  .ludo-app .ctrl-group { display: flex; align-items: center; gap: 14px; }
-  .ludo-app .ctrl-group--players { flex: 1 1 auto; }
-  .ludo-app .ctrl-label { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--term-muted); font-weight: 500; }
-  .ludo-app .layout { display: grid; grid-template-columns: 1fr 220px; gap: 0; border: 1px solid var(--term-border); border-radius: var(--radius-md); overflow: hidden; }
-  @media (max-width: 760px) { .ludo-app .layout { grid-template-columns: 1fr; } }
+html, body { overscroll-behavior: none; }
+main { max-width: 1180px; }
 
-  .ludo-app .board-wrap { position: relative; display: flex; justify-content: center; align-items: center; padding: 18px; background: #050507; }
-  .ludo-app canvas#board { display: block; width: 100%; height: auto; max-width: 460px; aspect-ratio: 1; border-radius: 8px; touch-action: manipulation; }
+.game-page .hero { text-align: center; padding: 0; margin-bottom: 28px; position: relative; z-index: 1; }
+.game-page .hero .eyebrow { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--term-muted); letter-spacing: 0.1em; margin: 0 0 12px; }
+.game-page .hero h1 { font-family: var(--font-mono); font-weight: 700; font-size: clamp(2rem, 4vw, 2.6rem); color: var(--term-fg-strong); margin: 0 0 12px; letter-spacing: -0.005em; line-height: 1.2; }
+.game-page .hero p { font-family: var(--font-mono); color: var(--term-muted); font-size: var(--text-sm); margin: 0 auto; max-width: 56ch; line-height: 1.6; }
 
-  .ludo-app .side { border-left: 1px solid var(--term-border); display: flex; flex-direction: column; }
-  @media (max-width: 760px) { .ludo-app .side { border-left: none; border-top: 1px solid var(--term-border); } }
-  .ludo-app .side-sec { padding: 14px; border-bottom: 1px solid var(--term-divider); }
-  .ludo-app .side-sec:last-child { border-bottom: none; }
-  .ludo-app .side-label { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--term-muted); font-weight: 500; margin-bottom: 10px; }
+.terminal-frame .terminal-frame__help { display: inline-flex; }
 
-  .ludo-app .players-list { display: flex; flex-direction: column; gap: 6px; }
-  .ludo-app .prow { display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 6px 8px; border-radius: var(--radius-md); border: 1px solid transparent; transition: all 150ms; }
-  .ludo-app .prow.active { border-color: var(--cyan-30); background: rgba(255,255,255,0.025); box-shadow: var(--glow-cyan); }
-  .ludo-app .prow .chip { width: 12px; height: 12px; border-radius: 4px; flex-shrink: 0; box-shadow: 0 0 6px currentColor; }
-  .ludo-app .prow .pname { color: var(--term-fg); font-weight: 600; }
-  .ludo-app .prow .ptag { font-family: var(--font-mono); font-size: 9px; color: var(--term-subtle); letter-spacing: 0.1em; text-transform: uppercase; }
-  .ludo-app .prow .phome { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--term-muted); }
-  .ludo-app .prow.done .pname { text-decoration: line-through; opacity: 0.6; }
+.ld-help { max-width: min(760px, calc(100vw - 1.5rem)); padding: 1rem 1.1rem 1.1rem; }
+.ld-help__bar { display: flex; align-items: center; gap: 10px; margin-bottom: 0.6rem; }
+.ld-help__bar .game-help-title { flex: 1; margin: 0; letter-spacing: 0; text-transform: none; font-size: 0.9rem; color: var(--term-fg-strong); }
+.ld-help__bar .game-help-x { float: none; margin: 0; }
+.ld-help__rules { display: grid; gap: 0.4rem; margin: 0 0 0.9rem; padding-left: 1.1rem; font-size: 0.78rem; line-height: 1.5; color: var(--term-fg); }
+.ld-help__rules li::marker { color: var(--syn-cyan); }
+.ld-help__methods { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; align-items: start; }
+.ld-help__method { border: 1px solid var(--term-divider); border-radius: 8px; padding: 10px 12px; }
+.ld-help__method.is-active { border-color: var(--cyan-30); background: var(--cyan-8); }
+.ld-help__h { display: flex; align-items: center; gap: 7px; margin: 0 0 9px; font-size: 0.8rem; font-weight: 600; color: var(--term-fg-strong); }
+.ld-help__h svg { flex: none; width: 17px; height: 17px; color: var(--syn-cyan); }
+.ld-help__badge { display: none; margin-left: auto; font-weight: 400; font-size: 0.68rem; color: var(--syn-cyan); }
+.ld-help__method.is-active .ld-help__badge { display: inline; }
+.ld-help__rows { display: grid; gap: 0.5rem; margin: 0; font-size: 0.75rem; line-height: 1.4; }
+.ld-help__rows dt { color: var(--term-fg); }
+.ld-help__rows dd { margin: 0; color: var(--term-muted); }
+.ld-help__rows .kbd { display: inline-block; margin: 0 3px 2px 0; padding: 0 6px; border: 1px solid var(--term-border-strong); border-radius: 3px; background: rgba(255, 255, 255, 0.05); font-size: 0.7rem; }
 
-  .ludo-app .dice-area { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-  .ludo-app .die { width: 72px; height: 72px; border-radius: 14px; background: linear-gradient(155deg, var(--term-surface-3), var(--term-surface-2)); border: 1px solid var(--term-border-strong); display: grid; grid-template-columns: repeat(3,1fr); grid-template-rows: repeat(3,1fr); padding: 11px; box-sizing: border-box; gap: 2px; box-shadow: var(--elev-2); will-change: transform; appearance: none; -webkit-appearance: none; cursor: pointer; font: inherit; color: inherit; transition: border-color 140ms, box-shadow 140ms, opacity 140ms; }
-  .ludo-app .die.is-live { border-color: var(--syn-cyan); box-shadow: var(--elev-2), var(--glow-cyan); }
-  .ludo-app .die:disabled { cursor: default; opacity: 0.62; }
-  .ludo-app .die.rolling { animation: ld-roll 0.5s ease-in-out; }
-  @keyframes ld-roll { 0%,100%{transform:scale(1)} 25%{transform:scale(0.9)} 50%{transform:scale(1)} 75%{transform:scale(0.9)} }
-  .ludo-app .pip { border-radius: 50%; background: transparent; align-self: center; justify-self: center; width: 11px; height: 11px; }
-  .ludo-app .pip.on { background: var(--die-color, var(--syn-cyan)); box-shadow: 0 0 6px var(--die-color, var(--syn-cyan)); }
-  .ludo-app .roll-btn { width: 100%; min-height: 44px; padding: 11px; border-radius: var(--radius-md); border: 1px solid var(--syn-cyan); background: var(--cyan-8); color: var(--syn-cyan); font-weight: 700; font-size: 14px; letter-spacing: 0.04em; font-family: var(--font-mono); cursor: pointer; transition: all 120ms; }
-  .ludo-app .roll-btn::before { content: "$ "; }
-  .ludo-app .roll-btn:hover:not(:disabled) { background: var(--syn-cyan); color: #041016; box-shadow: var(--glow-cyan); }
-  .ludo-app .roll-btn:disabled { opacity: 0.35; cursor: default; }
-  .ludo-app .status-line { font-size: 11px; color: var(--term-muted); text-align: center; min-height: 16px; line-height: 1.4; }
-  .ludo-app .status-line b { color: var(--syn-cyan); }
+.ld-app { container-type: size; position: relative; overflow: hidden; overflow: clip; height: max(500px, min(100svh - 130px, 860px)); font-family: var(--font-mono); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.ld-app [hidden] { display: none; }
+.ld-app button { font-family: var(--font-mono); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.ld-app svg { fill: none; }
+.ld-grid { display: grid; grid-template: "top top" auto "stage side" minmax(0, 1fr) / auto minmax(250px, 320px); justify-content: center; gap: 0.6rem 1.75rem; height: 100%; padding: 0.7rem 1.25rem 0.9rem; }
 
-  .ludo-app .ludo-turn { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; min-height: 44px; padding: 8px 12px; margin-bottom: 11px; border: 1px solid var(--term-border); border-radius: var(--radius-md); background: var(--term-surface-2); font-size: 12px; }
-  .ludo-app .ludo-turn.is-live { border-color: var(--cyan-30); box-shadow: var(--glow-cyan); }
-  .ludo-app .ludo-turn__dot { width: 12px; height: 12px; border-radius: 4px; flex-shrink: 0; box-shadow: 0 0 8px currentColor; }
-  .ludo-app .ludo-turn.is-live .ludo-turn__dot { animation: ld-pulse 1.6s ease-in-out infinite; }
-  @keyframes ld-pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.42;transform:scale(0.8)} }
-  .ludo-app .ludo-turn__name { font-weight: 700; color: var(--term-fg-strong); }
-  .ludo-app .ludo-turn__tag { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--term-subtle); }
-  .ludo-app .ludo-turn__act { color: var(--term-muted); }
-  .ludo-app .ludo-turn__die { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--syn-cyan); font-weight: 700; letter-spacing: 0.04em; }
+.ld-top { grid-area: top; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.ld-tabs { display: flex; align-items: center; gap: 0.15rem; }
+.ld-tabs button { min-height: 40px; padding: 0 0.85rem; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--term-muted); font-size: 0.82rem; white-space: nowrap; cursor: pointer; transition: color 140ms var(--ease-in-out), background-color 140ms var(--ease-in-out); }
+.ld-tabs button:hover { color: var(--term-fg-strong); }
+.ld-tabs button.is-active { color: var(--syn-cyan); background: var(--cyan-8); }
+.ld-count button { min-width: 42px; }
+.ld-count__label { margin-right: 0.4rem; font-size: 0.75rem; color: var(--term-muted); }
 
-  .ludo-app .ludo-opt { display: flex; align-items: center; gap: 9px; min-height: 44px; cursor: pointer; font-size: 12px; color: var(--term-fg); }
-  .ludo-app .ludo-opt__txt { font-family: var(--font-mono); }
-  .ludo-app .ludo-opt input { width: 17px; height: 17px; flex-shrink: 0; accent-color: var(--syn-cyan); cursor: pointer; }
-  .ludo-app .ludo-opt__hint { margin: 0; font-size: 10px; line-height: 1.5; color: var(--term-subtle); }
+.ld-stage { grid-area: stage; position: relative; width: min(100cqw - 24.5rem, 100cqh - 5rem); aspect-ratio: 1; contain: size; display: grid; place-items: center; }
+.ld-side { grid-area: side; display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; min-height: 0; }
 
-  .ludo-app .toolbar { display: flex; gap: 8px; padding: 14px 4px 4px; }
-  .ludo-app .btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; font-weight: 600; font-size: 12px; padding: 8px 10px; border-radius: var(--radius-md); border: 1px solid var(--term-border); background: transparent; color: var(--term-muted); transition: all 120ms; font-family: var(--font-mono); cursor: pointer; }
-  .ludo-app .btn:hover { border-color: var(--term-border-strong); color: var(--term-fg); }
-  .ludo-app .btn.primary { border-color: var(--syn-cyan); color: var(--syn-cyan); background: var(--cyan-8); }
-  .ludo-app .btn.primary::before { content: "$ "; }
+.ld-players { display: flex; flex-direction: column; gap: 0.2rem; margin: 0; padding: 0; list-style: none; }
+.ld-player { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 0.6rem; min-height: 42px; padding: 0 0.7rem; border: 1px solid transparent; border-radius: var(--radius-md); color: var(--term-muted); font-size: 0.85rem; transition: color 200ms var(--ease-in-out), border-color 200ms var(--ease-in-out), background-color 200ms var(--ease-in-out); }
+.ld-player svg { display: block; width: 24px; height: 24px; overflow: visible; opacity: 0.8; }
+.ld-player.is-on { border-color: var(--tone); background: color-mix(in srgb, var(--tone) 11%, transparent); color: var(--soft); }
+.ld-player.is-on svg { opacity: 1; }
+.ld-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ld-home { display: flex; gap: 5px; }
+.ld-home i { width: 9px; height: 9px; border: 1px solid color-mix(in srgb, var(--tone) 60%, transparent); border-radius: 50%; }
+.ld-home i.is-in { background: var(--tone); border-color: var(--tone); }
 
-  .ludo-app .overlay { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(5,5,7,0.78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 5; padding: 16px; }
-  .ludo-app .overlay.show { display: flex; }
-  .ludo-app .modal { background: var(--term-surface-2); border: 1px solid var(--syn-cyan); border-radius: var(--radius-lg); padding: 24px 28px; text-align: center; max-width: 340px; box-shadow: var(--elev-3), var(--glow-cyan); }
-  .ludo-app .modal .eyebrow { font-size: 11px; letter-spacing: 0.15em; margin: 0 0 8px; color: var(--syn-cyan); }
-  .ludo-app .modal h2 { font-size: 22px; margin: 0 0 14px; color: var(--term-fg-strong); }
-  .ludo-app .modal .winchip { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px; font-size: 13px; }
-  .ludo-app .modal .winchip .chip { width: 16px; height: 16px; border-radius: 5px; box-shadow: 0 0 10px currentColor; }
-  .ludo-app .modal .btn { width: 100%; }
+.ld-throw { position: relative; display: grid; }
+.ld-throw > * { grid-area: 1 / 1; }
+.ld-roll { position: relative; overflow-x: clip; display: flex; flex-direction: column; align-items: stretch; min-width: 0; padding: 0; border: 1px solid color-mix(in srgb, var(--tone, transparent) 34%, var(--term-border)); border-radius: var(--radius-lg); background: #07090b; color: var(--term-fg); text-align: center; cursor: default; transition: border-color 220ms var(--ease-in-out), background-color 220ms var(--ease-in-out); }
+.ld-roll.is-ready { border-color: var(--tone); background: color-mix(in srgb, var(--tone) 8%, #07090b); cursor: pointer; }
+.ld-roll:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (hover: hover) { .ld-roll.is-ready:hover { background: color-mix(in srgb, var(--tone) 13%, #07090b); } }
+.ld-throw.is-held .ld-roll { visibility: hidden; }
+.ld-tray { position: relative; display: block; height: 176px; }
+.die-canvas { position: absolute; max-width: none; pointer-events: none; }
+.ld-say { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 0.15rem; padding: 0.9rem 0.75rem 0; min-height: 4.4rem; }
+.ld-say b { font-size: 1.05rem; font-weight: 600; line-height: 1.3; color: var(--soft); transition: color 220ms var(--ease-in-out); }
+.ld-say span { font-size: 0.8rem; line-height: 1.35; color: var(--term-muted); }
+.ld-roll.is-ready .ld-say span, .ld-roll.is-asking .ld-say span { color: var(--term-fg); }
+.ld-saved { display: flex; flex-direction: column; justify-content: center; gap: 0.8rem; padding: 0.75rem 0.9rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-lg); background: #0d0f10; text-align: center; }
+.ld-saved p { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--term-fg-strong); }
 
-  @media (max-width: 760px) {
-    .ludo-app .side-sec--dice { order: -1; }
-    .ludo-app .dice-area { flex-direction: row; flex-wrap: wrap; justify-content: center; }
-    .ludo-app .dice-area .roll-btn { flex: 1 1 0; width: auto; max-width: 320px; }
-    .ludo-app .dice-area .status-line { flex-basis: 100%; }
-  }
-  @media (max-width: 560px) {
-    .ludo-app .controls { column-gap: 14px; }
-    .ludo-app .ctrl-group { gap: 8px; }
-    .ludo-app .die { width: 60px; height: 60px; }
-    .ludo-app .ludo-help__badge { display: none; }
-  }
-  @media (max-width: 420px) {
-    .ludo-app .controls { column-gap: 10px; }
-    .ludo-app .ctrl-group { gap: 6px; }
-    .ludo-app .ctrl-label { letter-spacing: 0.08em; }
-  }
+.ld-acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.25rem; }
+.ld-act { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-width: 0; min-height: 54px; padding: 0 0.2rem; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--term-muted); font-size: 0.72rem; line-height: 1.2; cursor: pointer; transition: color 140ms var(--ease-in-out); }
+.ld-act:hover { color: var(--term-fg-strong); }
+.ld-act svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ld-switch i { position: relative; width: 30px; height: 18px; margin: 1px 0; border: 1px solid currentColor; border-radius: 999px; }
+.ld-switch i::before { content: ""; position: absolute; left: 3px; top: 3px; width: 10px; height: 10px; border-radius: 50%; background: currentColor; transition: transform 160ms var(--ease-in-out); }
+.ld-switch[aria-checked="true"] { color: var(--syn-cyan); }
+.ld-switch[aria-checked="true"] i::before { transform: translateX(12px); }
+.ld-hint { margin: -0.3rem 0 0; text-align: center; font-size: 0.72rem; line-height: 1.4; color: var(--term-subtle); }
 
-  .ludo-app .ludo-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
-  .ludo-app .ludo-choose { flex-wrap: wrap; gap: 8px; padding: 12px 4px 0; }
-  .ludo-app .ludo-choose:not([hidden]) { display: flex; }
-  .ludo-app .ludo-choose__btn { font-size: 12px; padding: 6px 12px; min-height: 44px; }
-  .ludo-app .ludo-choose__btn.is-cursor { border-color: var(--syn-cyan); color: var(--syn-cyan); }
+.ld-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 0; min-height: 44px; padding: 0.3rem 0.5rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: transparent; color: var(--term-fg); font-size: 0.78rem; line-height: 1.25; cursor: pointer; transition: color 140ms var(--ease-in-out), border-color 140ms var(--ease-in-out), background-color 140ms var(--ease-in-out); }
+.ld-btn:hover { border-color: var(--cyan-30); color: var(--syn-cyan); }
+.ld-btn--main { border-color: var(--accent); color: var(--accent); }
+.ld-btn--main:hover { border-color: var(--accent); color: var(--accent); background: rgba(110, 243, 197, 0.09); }
+.ld-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 
-  .ludo-app .ludo-help__chip { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--term-border); background: transparent; color: var(--term-muted); cursor: pointer; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; transition: all 120ms; }
-  .ludo-app .ludo-help__chip:hover { border-color: var(--syn-cyan); color: var(--syn-cyan); }
-  .ludo-app .ludo-help__badge { font-size: 9px; line-height: 1.4; padding: 1px 7px; border-radius: 999px; background: var(--cyan-8); border: 1px solid var(--cyan-30); color: var(--syn-cyan); }
-  .ludo-app .ludo-help__badge[hidden] { display: none; }
+.ld-card { position: absolute; left: 50%; bottom: 5%; z-index: 20; width: min(300px, calc(100% - 24px)); margin-left: calc(min(300px, 100% - 24px) / -2); padding: 1rem 1.1rem 1.1rem; border: 1px solid var(--term-border-strong); border-radius: 10px; background: #101112; box-shadow: var(--elev-3); text-align: center; animation: ld-rise 260ms cubic-bezier(0.18, 0.75, 0.3, 1); }
+@keyframes ld-rise { from { opacity: 0; transform: translateY(10px); } }
+.ld-card h2 { font-size: 1.05rem; color: var(--soft, var(--term-fg-strong)); }
+.ld-card dl { display: grid; grid-template-columns: 1fr 1fr; margin: 0.7rem 0 0.9rem; }
+.ld-card dl div + div { border-left: 1px solid var(--term-border-strong); }
+.ld-card dt { font-size: 0.72rem; color: var(--term-muted); }
+.ld-card dd { margin: 0.1rem 0 0; font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--term-fg-strong); }
 
-  .ludo-app .ludo-help { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(4,4,6,0.9); }
-  .ludo-app .ludo-help[hidden] { display: none; }
-  .ludo-app .ludo-help__panel { width: 100%; max-width: 660px; max-height: 88vh; overflow-y: auto; background: var(--term-surface-2); border: 1px solid var(--syn-cyan); border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--elev-3), var(--glow-cyan); }
-  .ludo-app .ludo-help__eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.15em; margin: 0 0 6px; color: var(--syn-cyan); }
-  .ludo-app .ludo-help__title { font-size: 20px; margin: 0; color: var(--term-fg-strong); }
-  .ludo-app .ludo-help__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0 18px; }
-  @media (max-width: 640px) { .ludo-app .ludo-help__grid { grid-template-columns: 1fr; } }
-  .ludo-app .ludo-help__method { border: 1px solid var(--term-border); border-radius: var(--radius-md); padding: 13px; background: rgba(255,255,255,0.015); }
-  .ludo-app .ludo-help__icon { display: inline-flex; color: var(--syn-cyan); }
-  .ludo-app .ludo-help__icon svg { width: 22px; height: 22px; }
-  .ludo-app .ludo-help__name { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--term-fg-strong); margin: 9px 0 9px; }
-  .ludo-app .ludo-help__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
-  .ludo-app .ludo-help__list li { font-size: 12px; line-height: 1.5; color: var(--term-muted); padding-left: 13px; position: relative; }
-  .ludo-app .ludo-help__list li::before { content: "\203A"; position: absolute; left: 0; color: var(--syn-cyan); }
-  .ludo-app .ludo-help__close { width: 100%; min-height: 44px; }
+.lb { --s: 24px; position: relative; width: calc(var(--s) * 15); height: calc(var(--s) * 15); margin-top: calc(var(--s) * 0.3); border-radius: calc(var(--s) * 0.3); background: #07090b; touch-action: manipulation; }
+.lb::after { content: ""; position: absolute; inset: 0; z-index: 9; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--term-border-strong); pointer-events: none; }
+.lb > * { position: absolute; inset: 0; }
+.lb svg { display: block; width: 100%; height: 100%; }
+.lb-art { border-radius: inherit; overflow: hidden; }
+.lb > canvas { inset: calc(var(--s) * -0.75); width: calc(var(--s) * 16.5); height: calc(var(--s) * 16.5); display: none; pointer-events: none; }
+.lb-marks { z-index: 3; pointer-events: none; }
+.lb-pawns { z-index: 4; isolation: isolate; }
+.lb > .lb-over { z-index: 5; }
+.lb-lit, .lb-stars, .lb-turns { pointer-events: none; }
+.lb-turn { position: absolute; left: calc(var(--s) * (var(--cx) - 2.75)); top: calc(var(--s) * (var(--cy) - 2.75)); width: calc(var(--s) * 5.5); height: calc(var(--s) * 5.5); border: max(1.5px, calc(var(--s) * 0.06)) solid var(--soft); border-radius: calc(var(--s) * 0.5); background: color-mix(in srgb, var(--tone) 6%, transparent); box-shadow: 0 0 calc(var(--s) * 0.45) color-mix(in srgb, var(--tone) 55%, transparent), inset 0 0 calc(var(--s) * 0.6) color-mix(in srgb, var(--tone) 22%, transparent); opacity: 0; transition: opacity 260ms var(--ease-in-out); }
+.lb-turn.is-on { opacity: 1; }
+.lb-star { position: absolute; left: calc(var(--s) * var(--cx)); top: calc(var(--s) * var(--cy)); width: calc(var(--s) * 1.28); height: calc(var(--s) * 1.28); transform: translate(-50%, -50%); opacity: 0; }
+.lb-star svg { overflow: visible; }
 
-  @media (prefers-reduced-motion: reduce) {
-    .ludo-app .ludo-turn.is-live .ludo-turn__dot { animation: none; }
-    .ludo-app .die.rolling { animation: none; }
-  }
+.tk { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); transform-origin: 50% 50%; }
+.tk:focus { outline: none; }
+.tk-body { position: absolute; left: calc(var(--s) * var(--al)); top: calc(var(--s) * var(--at)); width: calc(var(--s) * var(--a)); height: calc(var(--s) * var(--a)); transform-origin: 50% 86%; }
+.tk-body svg { overflow: visible; }
+.tk-ground { position: absolute; left: 0; right: 0; top: 52%; height: 56%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--tone) 42%, transparent), transparent); pointer-events: none; }
+.tk-ring { position: absolute; left: -6%; right: -6%; top: 47%; height: 62%; border: max(1.5px, calc(var(--s) * 0.065)) solid #f8fafc; border-radius: 50%; box-shadow: 0 0 calc(var(--s) * 0.24) var(--tone), inset 0 0 calc(var(--s) * 0.2) var(--tone); opacity: 0; pointer-events: none; }
+.tk.is-live { cursor: pointer; }
+.tk.is-live .tk-ring { animation: tk-breathe 1500ms var(--ease-in-out) infinite alternate; }
+@keyframes tk-breathe { from { opacity: 1; } to { opacity: 0.62; } }
+.tk-body, .tk-ground { transition: opacity 180ms var(--ease-in-out); }
+.tk.is-still .tk-body { opacity: 0.5; }
+@media (hover: hover) { .tk.is-live:hover .tk-ring { animation: none; opacity: 1; } }
+.tk.is-live:focus-visible .tk-ring, .tk.is-live.is-cursor .tk-ring { animation: none; opacity: 1; border-color: var(--accent); border-width: max(2.5px, calc(var(--s) * 0.1)); }
+
+.lb-count { position: absolute; z-index: 690; --d: max(17px, calc(var(--s) * 0.62)); left: calc(var(--s) * (var(--cx) + 0.42) - var(--d) / 2); top: calc(var(--s) * (var(--cy) - 0.52) - var(--d) / 2); width: var(--d); height: var(--d); display: grid; place-items: center; border-radius: 50%; pointer-events: none; }
+.lb-count span { display: grid; place-items: center; width: calc(100% - 3px); height: calc(100% - 3px); border-radius: 50%; background: #07090b; color: var(--term-fg-strong); font-size: calc(var(--d) * 0.7); font-weight: 700; line-height: 1; }
+
+.lb-mark { position: absolute; left: calc(var(--s) * (var(--cx) - 0.5)); top: calc(var(--s) * (var(--cy) - 0.5)); width: var(--s); height: var(--s); animation: ld-fade 180ms var(--ease-in-out) both; }
+.lb-mark::before { content: ""; position: absolute; inset: 27%; border-radius: 50%; background: var(--tone); opacity: 0.8; }
+.lb-mark.is-hit::before { inset: 0; border: max(2px, calc(var(--s) * 0.09)) solid var(--soft); border-radius: calc(var(--s) * 0.18); background: color-mix(in srgb, var(--tone) 24%, transparent); opacity: 1; }
+.lb-mark.is-home::before { inset: 32%; }
+.lb-mark.is-cursor::before { background: var(--accent); opacity: 1; }
+.lb-mark.is-hit.is-cursor::before { border-color: var(--accent); background: rgba(110, 243, 197, 0.2); }
+@keyframes ld-fade { from { opacity: 0; } }
+
+.lb-veil { position: absolute; inset: calc(var(--s) * -0.4) 0 0; z-index: 800; border-radius: calc(var(--s) * 0.3); opacity: 0; background: rgba(6, 8, 9, 0.76); pointer-events: none; }
+.lb-podium { position: absolute; left: 8%; right: 8%; top: 38%; height: 30%; z-index: 850; opacity: 0; background: radial-gradient(closest-side, color-mix(in srgb, var(--tone, transparent) 30%, transparent), transparent); pointer-events: none; }
+
+html.is-fullscreen-tool .ld-app { flex: 1; height: auto; min-height: 0; }
+
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .terminal-frame .terminal-frame__help { width: 32px; height: 32px; margin-right: 0.4rem; }
+  html.is-fullscreen-tool body .game-page .terminal-frame--fullscreen .terminal-frame__body { padding: 0; overflow: hidden; }
+  html:not(.is-fullscreen-tool) .ld-app { height: calc(100svh - 46px); }
+}
+@media (max-width: 760px), (max-width: 1000px) and (orientation: portrait) {
+  .game-page .hero { margin-bottom: 18px; }
+  .game-page .hero h1 { font-size: 1.6rem; }
+  .game-page .hero p { font-size: 12px; }
+  .ld-help__methods { grid-template-columns: minmax(0, 1fr); }
+  .ld-grid { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.35rem 0 0.4rem; }
+  .ld-top { gap: 0.25rem; padding: 0 0.4rem; }
+  .ld-tabs button { min-height: 42px; padding: 0 0.65rem; font-size: 0.8rem; }
+  .ld-count__label { display: none; }
+  .ld-count button { min-width: 42px; padding: 0; }
+  .ld-stage { flex: 1 1 0; min-height: 0; width: 100%; aspect-ratio: auto; }
+  .ld-side { flex: none; gap: 0.5rem; padding: 0 0.5rem; }
+  .ld-players { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.35rem; }
+  .ld-player { grid-template-columns: minmax(0, auto); justify-content: center; justify-items: center; align-content: center; gap: 0.3rem; min-height: 46px; padding: 0.2rem; border-color: var(--term-border); font-size: 0.76rem; }
+  .ld-player svg { display: none; }
+  .ld-name { max-width: 100%; }
+  .ld-home i { width: 8px; height: 8px; }
+  .ld-roll { flex-direction: row; align-items: center; height: clamp(76px, 100cqh - 602px, 148px); text-align: left; }
+  .ld-say { flex: 0 0 48%; padding: 0 0 0 1rem; min-height: 0; }
+  .ld-say b { font-size: 1.05rem; }
+  .ld-tray { flex: 1; min-width: 0; height: 100%; }
+  .ld-acts { gap: 0; }
+  .ld-act { min-height: 50px; font-size: 0.7rem; }
+  .ld-hint { margin-top: -0.35rem; }
+}
+@media (max-width: 760px) and (max-height: 760px) {
+  .ld-grid { gap: 0.3rem; padding: 0.1rem 0 0.2rem; }
+  .ld-side { gap: 0.3rem; }
+  .ld-tabs button { min-height: 38px; }
+  .ld-player { min-height: 38px; gap: 0.2rem; }
+  .ld-act { min-height: 46px; }
+  .ld-hint { display: none; }
+  .ld-say { flex-basis: 52%; gap: 0; }
+  .ld-say b { font-size: 0.95rem; }
+  .ld-say span { font-size: 0.76rem; }
+  .ld-stage { position: static; }
+  .ld-card { bottom: 0.35rem; }
+  .ld-saved { gap: 0.25rem; padding: 0.3rem 0.6rem; }
+  .ld-saved p { font-size: 0.8rem; line-height: 1.3; }
+  .ld-saved .ld-btn { min-height: 40px; }
+}
+@media (max-height: 500px) and (pointer: coarse) and (min-width: 560px) {
+  .ld-grid { display: grid; grid-template: "stage top" auto "stage side" minmax(0, 1fr) / auto minmax(0, 1fr); gap: 0.25rem 0.9rem; padding: 0.25rem 0.6rem 0.3rem; }
+  .ld-stage { position: static; width: calc(100cqh - 0.55rem); aspect-ratio: 1; }
+  .ld-card { left: calc(100cqh + 0.95rem); right: 0.6rem; top: 6rem; bottom: 0.3rem; display: flex; flex-direction: column; justify-content: center; width: auto; margin: 0; }
+  .ld-top { padding: 0; }
+  .ld-tabs button { min-height: 38px; padding: 0 0.7rem; }
+  .ld-count__label { display: none; }
+  .ld-side { gap: 0.4rem; padding: 0; }
+  .ld-players { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.35rem; }
+  .ld-player { grid-template-columns: minmax(0, auto); justify-content: center; justify-items: center; align-content: center; gap: 0.2rem; min-height: 42px; padding: 0.15rem 0.3rem; border-color: var(--term-border); font-size: 0.76rem; }
+  .ld-player svg { display: none; }
+  .ld-home i { width: 8px; height: 8px; }
+  .ld-throw { flex: 1; min-height: 0; }
+  .ld-roll { flex-direction: row; align-items: center; height: auto; text-align: left; }
+  .ld-say { flex: 0 0 46%; padding: 0 0 0 1rem; min-height: 0; }
+  .ld-tray { flex: 1; align-self: stretch; min-width: 0; height: auto; }
+  .ld-acts { gap: 0; }
+  .ld-act { min-height: 46px; font-size: 0.7rem; }
+  .ld-hint { display: none; }
+}
+@media (max-height: 500px) and (pointer: coarse) and (min-width: 560px) and (max-width: 760px) {
+  .ld-top { flex-wrap: wrap; gap: 0.1rem; }
+  .ld-tabs button { padding: 0 0.4rem; font-size: 0.74rem; }
+  .ld-count button { min-width: 38px; padding: 0; }
+}
+@media (max-width: 380px) {
+  .ld-tabs button { padding: 0 0.5rem; }
+  .ld-count button { min-width: 40px; padding: 0; }
+}
+@media (max-width: 345px) {
+  .ld-top { padding: 0 0.25rem; }
+  .ld-tabs { gap: 0; }
+  .ld-tabs button { padding: 0 0.35rem; font-size: 0.72rem; }
+  .ld-count button { min-width: 36px; padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tk.is-live .tk-ring { animation: none; opacity: 1; }
+  .lb-mark { animation: none; }
+  .ld-card { animation: ld-fade 180ms var(--ease-in-out); }
+}
 </style>
 
 <script>
-(() => {
-  'use strict';
-
-  const COPY = {
-    pnames: [
-      {{ ("tool.ludo.p_cyan"  | t) | dump | safe }},
-      {{ ("tool.ludo.p_amber" | t) | dump | safe }},
-      {{ ("tool.ludo.p_pink"  | t) | dump | safe }},
-      {{ ("tool.ludo.p_green" | t) | dump | safe }}
-    ],
-    tagYou:   {{ ("tool.ludo.tag_you"   | t) | dump | safe }},
-    tagHuman: {{ ("tool.ludo.tag_human" | t) | dump | safe }},
-    tagBot:   {{ ("tool.ludo.tag_bot"   | t) | dump | safe }},
-    stYouRoll:  {{ ("tool.ludo.st_you_roll"  | t) | dump | safe }},
-    stYouMove:  {{ ("tool.ludo.st_you_move"  | t) | dump | safe }},
-    stNameRoll: {{ ("tool.ludo.st_name_roll" | t) | dump | safe }},
-    stNameMove: {{ ("tool.ludo.st_name_move" | t) | dump | safe }},
-    stBotRoll:  {{ ("tool.ludo.st_bot_roll"  | t) | dump | safe }},
-    stBotMove:  {{ ("tool.ludo.st_bot_move"  | t) | dump | safe }},
-    noMovesYou:  {{ ("tool.ludo.no_moves_you"  | t) | dump | safe }},
-    noMovesName: {{ ("tool.ludo.no_moves_name" | t) | dump | safe }},
-    tripleSix:  {{ ("tool.ludo.triple_six"  | t) | dump | safe }},
-    capture:    {{ ("tool.ludo.capture"     | t) | dump | safe }},
-    winEyebrow: {{ ("tool.ludo.win_eyebrow" | t) | dump | safe }},
-    winTitle:   {{ ("tool.ludo.win_title"   | t) | dump | safe }},
-    wonYou:     {{ ("tool.ludo.won_you"     | t) | dump | safe }},
-    wonHuman:   {{ ("tool.ludo.won_human"   | t) | dump | safe }},
-    wonBot:     {{ ("tool.ludo.won_bot"     | t) | dump | safe }},
-    newGame:    {{ ("tool.ludo.new_game"    | t) | dump | safe }},
-    confirmRestart: {{ ("tool.ludo.confirm_restart" | t) | dump | safe }},
-    rulesEyebrow: {{ ("tool.ludo.rules_eyebrow" | t) | dump | safe }},
-    rulesTitle:   {{ ("tool.ludo.rules_title"   | t) | dump | safe }},
-    rulesBody:    {{ ("tool.ludo.rules_body"    | t) | dump | safe }},
-    gotIt:        {{ ("tool.ludo.got_it"        | t) | dump | safe }},
-    a11yRolled:        {{ ("tool.ludo.a11y_rolled"         | t) | dump | safe }},
-    a11yMoved:         {{ ("tool.ludo.a11y_moved"          | t) | dump | safe }},
-    a11yMoveToken:     {{ ("tool.ludo.a11y_move_token"     | t) | dump | safe }},
-    a11ySummaryPlayer: {{ ("tool.ludo.a11y_summary_player" | t) | dump | safe }},
-    actRoll:     {{ ("tool.ludo.act_roll"     | t) | dump | safe }},
-    actMove:     {{ ("tool.ludo.act_move"     | t) | dump | safe }},
-    actThinking: {{ ("tool.ludo.act_thinking" | t) | dump | safe }},
-    actNone:     {{ ("tool.ludo.act_none"     | t) | dump | safe }},
-    actOver:     {{ ("tool.ludo.act_over"     | t) | dump | safe }},
-    turnRolled:  {{ ("tool.ludo.turn_rolled"  | t) | dump | safe }},
-    selToken:    {{ ("tool.ludo.sel_token"    | t) | dump | safe }},
-    methodTouch:    {{ ("tool.ludo.method_touch"    | t) | dump | safe }},
-    methodKeyboard: {{ ("tool.ludo.method_keyboard" | t) | dump | safe }},
-    methodGamepad:  {{ ("tool.ludo.method_gamepad"  | t) | dump | safe }},
-    methodLabel:    {{ ("tool.ludo.method_label"    | t) | dump | safe }},
-    helpOpen:  {{ ("tool.ludo.help_open"  | t) | dump | safe }}
+  window.LUDO_I18N = {
+    p_cyan: {{ ("tool.ludo.p_cyan" | t) | dump | safe }},
+    p_amber: {{ ("tool.ludo.p_amber" | t) | dump | safe }},
+    p_pink: {{ ("tool.ludo.p_pink" | t) | dump | safe }},
+    p_green: {{ ("tool.ludo.p_green" | t) | dump | safe }},
+    you: {{ ("tool.ludo.you" | t) | dump | safe }},
+    turn_you: {{ ("tool.ludo.turn_you" | t) | dump | safe }},
+    turn_name: {{ ("tool.ludo.turn_name" | t) | dump | safe }},
+    roll: {{ ("tool.ludo.roll" | t) | dump | safe }},
+    roll_again: {{ ("tool.ludo.roll_again" | t) | dump | safe }},
+    rolling: {{ ("tool.ludo.rolling" | t) | dump | safe }},
+    why_six: {{ ("tool.ludo.why_six" | t) | dump | safe }},
+    why_home: {{ ("tool.ludo.why_home" | t) | dump | safe }},
+    why_capture: {{ ("tool.ludo.why_capture" | t) | dump | safe }},
+    bot_six: {{ ("tool.ludo.bot_six" | t) | dump | safe }},
+    bot_home: {{ ("tool.ludo.bot_home" | t) | dump | safe }},
+    bot_capture: {{ ("tool.ludo.bot_capture" | t) | dump | safe }},
+    bot_capture_you: {{ ("tool.ludo.bot_capture_you" | t) | dump | safe }},
+    rolled_you: {{ ("tool.ludo.rolled_you" | t) | dump | safe }},
+    rolled_name: {{ ("tool.ludo.rolled_name" | t) | dump | safe }},
+    choose: {{ ("tool.ludo.choose" | t) | dump | safe }},
+    only_move: {{ ("tool.ludo.only_move" | t) | dump | safe }},
+    moving: {{ ("tool.ludo.moving" | t) | dump | safe }},
+    no_move_you: {{ ("tool.ludo.no_move_you" | t) | dump | safe }},
+    no_move_bot: {{ ("tool.ludo.no_move_bot" | t) | dump | safe }},
+    three_sixes: {{ ("tool.ludo.three_sixes" | t) | dump | safe }},
+    three_sixes_end: {{ ("tool.ludo.three_sixes_end" | t) | dump | safe }},
+    win_you: {{ ("tool.ludo.win_you" | t) | dump | safe }},
+    win_name: {{ ("tool.ludo.win_name" | t) | dump | safe }},
+    all_home: {{ ("tool.ludo.all_home" | t) | dump | safe }},
+    quick_home: {{ ("tool.ludo.quick_home" | t) | dump | safe }},
+    play_again: {{ ("tool.ludo.play_again" | t) | dump | safe }},
+    captures: {{ ("tool.ludo.captures" | t) | dump | safe }},
+    captures_you: {{ ("tool.ludo.captures_you" | t) | dump | safe }},
+    confirm_restart: {{ ("tool.ludo.confirm_restart" | t) | dump | safe }},
+    home_count: {{ ("tool.ludo.home_count" | t) | dump | safe }},
+    a11y_out: {{ ("tool.ludo.a11y_out" | t) | dump | safe }},
+    a11y_move: {{ ("tool.ludo.a11y_move" | t) | dump | safe }},
+    a11y_capture: {{ ("tool.ludo.a11y_capture" | t) | dump | safe }},
+    a11y_star: {{ ("tool.ludo.a11y_star" | t) | dump | safe }},
+    a11y_home: {{ ("tool.ludo.a11y_home" | t) | dump | safe }},
+    a11y_summary: {{ ("tool.ludo.a11y_summary" | t) | dump | safe }}
   };
-
-  const N = 15;
-  const PATH = [
-    [6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],
-    [1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],
-    [8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],
-    [13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]
-  ];
-  const STARTS = [0, 13, 26, 39];
-  const SAFE = new Set([0,8,13,21,26,34,39,47]);
-  const HOME = [
-    [[7,1],[7,2],[7,3],[7,4],[7,5]],
-    [[1,7],[2,7],[3,7],[4,7],[5,7]],
-    [[7,13],[7,12],[7,11],[7,10],[7,9]],
-    [[13,7],[12,7],[11,7],[10,7],[9,7]]
-  ];
-  const CENTER = [7,7];
-  const COLORS = ['#22D3EE','#FBBF24','#F472B6','#4ADE80'];
-  const COLORS_D = ['#0E7490','#B45309','#BE185D','#15803D'];
-  const PNAMES = COPY.pnames;
-  const BASE_SLOTS = [
-    [[1.5,1.5],[4.5,1.5],[1.5,4.5],[4.5,4.5]],
-    [[10.5,1.5],[13.5,1.5],[10.5,4.5],[13.5,4.5]],
-    [[10.5,10.5],[13.5,10.5],[10.5,13.5],[13.5,13.5]],
-    [[1.5,10.5],[4.5,10.5],[1.5,13.5],[4.5,13.5]]
-  ];
-  const BASE_ORIGIN = [[0,0],[9,0],[9,9],[0,9]];
-  const ROLL_LOCK_MS = 280;
-
-  let REDUCE = false;
-  try { REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch(e){}
-
-  const canvas = document.getElementById('board');
-  const ctx = canvas.getContext('2d');
-  const dpr = Math.min(window.devicePixelRatio || 1, 3);
-  let CELL = 0;
-  function resize(){ const size = 600; canvas.width = size*dpr; canvas.height = size*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); CELL = size/N; }
-  resize();
-
-  const State = {
-    mode: 'ai', numPlayers: 4,
-    active: [], tokens: [], turnIdx: 0,
-    dice: 0, rolled: false, rolling: false, sixStreak: 0,
-    movable: [], over: false, winner: -1,
-    animating: false, finishers: [],
-    cursor: 0, autoMove: true, method: null, helpOpen: false, modal: null, forfeit: false,
-  };
-
-  function curPlayer(){ return State.active[State.turnIdx]; }
-  function isHuman(p){ return State.mode === 'hotseat' ? true : p === 0; }
-
-  function prefGet(key){
-    try {
-      if (window.MentriaStore){
-        const v = window.MentriaStore.get('tools', key);
-        if (v !== null && v !== undefined) return v;
-      }
-      const raw = localStorage.getItem('mentria_' + key);
-      if (raw === null || raw === undefined) return null;
-      return JSON.parse(raw);
-    } catch(e){ return null; }
-  }
-  function prefSet(key, val){
-    try {
-      if (window.MentriaStore) window.MentriaStore.set('tools', key, val);
-      else localStorage.setItem('mentria_' + key, JSON.stringify(val));
-    } catch(e){}
-  }
-
-  function rememberSetup(){
-    const cur = prefGet('ludo_setup');
-    if (cur && cur.mode === State.mode && cur.players === State.numPlayers) return;
-    prefSet('ludo_setup', { mode: State.mode, players: State.numPlayers });
-  }
-  function restoreSetup(){
-    const saved = prefGet('ludo_setup');
-    if (!saved || typeof saved !== 'object') return;
-    if (saved.mode === 'ai' || saved.mode === 'hotseat') State.mode = saved.mode;
-    if ([2,3,4].includes(saved.players)) State.numPlayers = saved.players;
-  }
-
-  function save(){
-    if (State.over) return;
-    const data = {
-      mode: State.mode, numPlayers: State.numPlayers, active: State.active,
-      tokens: State.tokens, turnIdx: State.turnIdx, sixStreak: State.sixStreak,
-      finishers: State.finishers,
-      rolled: State.rolled, dice: State.rolled ? State.dice : 0
-    };
-    try {
-      if (window.MentriaStore) window.MentriaStore.set('games', 'ludo', data);
-      else localStorage.setItem('mentria_ludo_v1', JSON.stringify(data));
-    } catch(e){}
-  }
-  function clearSave(){
-    try {
-      if (window.MentriaStore) window.MentriaStore.remove('games', 'ludo');
-      else localStorage.removeItem('mentria_ludo_v1');
-    } catch(e){}
-  }
-  function load(){
-    try {
-      let d = window.MentriaStore ? window.MentriaStore.get('games', 'ludo') : null;
-      if (!d){ const raw = localStorage.getItem('mentria_ludo_v1'); if (raw) d = JSON.parse(raw); }
-      if (!d || !Array.isArray(d.tokens) || d.tokens.length !== 4 || !Array.isArray(d.active) || !d.active.length) return false;
-      if (!d.tokens.every(t => Array.isArray(t) && t.length === 4)) return false;
-      State.mode = d.mode === 'hotseat' ? 'hotseat' : 'ai';
-      State.numPlayers = [2,3,4].includes(d.numPlayers) ? d.numPlayers : 4;
-      State.active = d.active;
-      State.tokens = d.tokens;
-      State.turnIdx = (d.turnIdx >= 0 && d.turnIdx < d.active.length) ? d.turnIdx : 0;
-      State.sixStreak = d.sixStreak || 0;
-      State.finishers = Array.isArray(d.finishers) ? d.finishers : [];
-      State.rolled = d.rolled === true && [1,2,3,4,5,6].includes(d.dice);
-      State.dice = State.rolled ? d.dice : 0;
-      return true;
-    } catch(e){ return false; }
-  }
-
-  let gen = 0;
-  let diceInterval = null;
-  let rollLockUntil = 0;
-  function now(){ return (window.performance && window.performance.now) ? window.performance.now() : Date.now(); }
-  function gtimeout(fn, ms){ const g = gen; return setTimeout(() => { if (g === gen) fn(); }, ms); }
-
-  function newGame(){
-    gen++;
-    if (diceInterval){ clearInterval(diceInterval); diceInterval = null; }
-    const n = State.numPlayers;
-    if (n === 2) State.active = [0,2];
-    else if (n === 3) State.active = [0,1,2];
-    else State.active = [0,1,2,3];
-    State.tokens = [];
-    for (let p=0;p<4;p++) State.tokens[p] = [-1,-1,-1,-1];
-    State.turnIdx = 0;
-    State.dice = 0; State.rolled = false; State.rolling = false; State.sixStreak = 0;
-    State.movable = []; State.over = false; State.winner = -1; State.finishers = [];
-    State.animating = false; State.cursor = 0; State.modal = null; State.forfeit = false;
-    fx.length = 0;
-    rollLockUntil = 0;
-    document.getElementById('overlay').classList.remove('show');
-    renderPlayers(); draw(); updateDie(0); setStatus(); updateRollBtn();
-    save();
-    rememberSetup();
-    maybeAITurn();
-  }
-  function resume(){
-    modeSeg.set(State.mode);
-    countSeg.set(State.numPlayers);
-    rememberSetup();
-    State.cursor = 0; State.modal = null; State.forfeit = false;
-    document.getElementById('overlay').classList.remove('show');
-    renderPlayers(); draw(); setStatus(); updateRollBtn();
-    if (State.rolled){ updateDie(State.dice, curPlayer()); resolveRoll(curPlayer()); }
-    else { updateDie(0); maybeAITurn(); }
-  }
-
-  function tokenCell(p, pos){
-    if (pos < 0) return null;
-    if (pos <= 50) return PATH[(STARTS[p]+pos)%52];
-    if (pos <= 55) return HOME[p][pos-51];
-    return CENTER;
-  }
-  function tokenXY(p, pos, t){
-    if (pos < 0){ const slot = BASE_SLOTS[p][t]; return [slot[0]*CELL, slot[1]*CELL]; }
-    const rc = tokenCell(p, pos);
-    return [(rc[1]+0.5)*CELL, (rc[0]+0.5)*CELL];
-  }
-
-  const fx = [];
-  let fxRaf = 0;
-  function addFx(x, y, color){
-    if (REDUCE) return;
-    fx.push({ x, y, color, t0: now() });
-    if (!fxRaf) fxRaf = requestAnimationFrame(fxTick);
-  }
-  function fxTick(){
-    fxRaf = 0;
-    draw();
-    if (fx.length && !fxRaf) fxRaf = requestAnimationFrame(fxTick);
-  }
-  function drawFx(){
-    if (!fx.length) return;
-    const t = now();
-    for (let i = fx.length - 1; i >= 0; i--){
-      const f = fx[i];
-      const k = (t - f.t0) / 460;
-      if (k >= 1){ fx.splice(i,1); continue; }
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, CELL*(0.3 + k*0.62), 0, 7);
-      ctx.strokeStyle = hexA(f.color, 0.8*(1-k));
-      ctx.lineWidth = 1 + 3*(1-k);
-      ctx.stroke();
-    }
-  }
-
-  function draw(){
-    ctx.clearRect(0,0,600,600);
-    ctx.fillStyle = '#0a0a0c'; ctx.fillRect(0,0,600,600);
-    for (let p=0;p<4;p++){
-      const inPlay = State.active.includes(p);
-      const [oc,or] = BASE_ORIGIN[p];
-      const x = oc*CELL, y = or*CELL, s = 6*CELL;
-      ctx.fillStyle = inPlay ? hexA(COLORS[p],0.10) : 'rgba(255,255,255,0.015)';
-      roundRect(x+3,y+3,s-6,s-6,10); ctx.fill();
-      ctx.strokeStyle = inPlay ? COLORS[p] : 'rgba(255,255,255,0.08)';
-      ctx.lineWidth = 2; roundRect(x+3,y+3,s-6,s-6,10); ctx.stroke();
-      ctx.fillStyle = '#0c0c10';
-      roundRect(x+CELL*0.9,y+CELL*0.9,s-CELL*1.8,s-CELL*1.8,8); ctx.fill();
-      if (inPlay){
-        for (const slot of BASE_SLOTS[p]){
-          const sx = slot[0]*CELL, sy = slot[1]*CELL;
-          ctx.beginPath(); ctx.arc(sx,sy,CELL*0.42,0,7); ctx.fillStyle = hexA(COLORS[p],0.14); ctx.fill();
-          ctx.strokeStyle = hexA(COLORS[p],0.5); ctx.lineWidth = 1.5; ctx.stroke();
-        }
-      }
-    }
-    for (let i=0;i<52;i++) drawCell(PATH[i], '#15151b', 'rgba(255,255,255,0.06)');
-    for (let p=0;p<4;p++){ if (!State.active.includes(p)) continue; drawCell(PATH[STARTS[p]], hexA(COLORS[p],0.22), COLORS[p]); }
-    for (const idx of SAFE){ const [r,c] = PATH[idx]; drawSafeMark((c+0.5)*CELL,(r+0.5)*CELL); }
-    for (let p=0;p<4;p++){ if (!State.active.includes(p)) continue; for (const rc of HOME[p]) drawCell(rc, hexA(COLORS[p],0.28), hexA(COLORS[p],0.6)); }
-    drawCenter();
-    syncCursorKey();
-    drawTargets();
-    drawTokens();
-    drawFx();
-  }
-  function syncCursorKey(){
-    cursorKey = '';
-    if (!awaitingChoice()) return;
-    const m = State.movable[State.cursor] || State.movable[0];
-    if (m) cursorKey = m.p + '-' + m.t;
-  }
-  function drawTargets(){
-    if (!awaitingChoice()) return;
-    const m = State.movable[State.cursor] || State.movable[0];
-    if (!m) return;
-    const p = m.p;
-    const rc = m.to === 56 ? CENTER : tokenCell(p, m.to);
-    if (!rc) return;
-    const x = (rc[1]+0.5)*CELL, y = (rc[0]+0.5)*CELL;
-    ctx.beginPath(); ctx.arc(x, y, CELL*0.4, 0, 7);
-    ctx.fillStyle = hexA(COLORS[p], 0.2); ctx.fill();
-    ctx.setLineDash([4,4]);
-    ctx.strokeStyle = hexA(m.cap ? '#F87171' : '#F8FAFC', 0.85); ctx.lineWidth = 2; ctx.stroke();
-    ctx.setLineDash([]);
-  }
-  function drawCell(rc, fill, stroke){
-    const x=(rc[1])*CELL, y=(rc[0])*CELL;
-    ctx.fillStyle = fill; roundRect(x+1.5,y+1.5,CELL-3,CELL-3,3); ctx.fill();
-    ctx.strokeStyle = stroke; ctx.lineWidth = 1; roundRect(x+1.5,y+1.5,CELL-3,CELL-3,3); ctx.stroke();
-  }
-  function drawCenter(){
-    const cx=6*CELL, cy=6*CELL;
-    const tl=[cx,cy], tr=[cx+3*CELL,cy], br=[cx+3*CELL,cy+3*CELL], bl=[cx,cy+3*CELL], mid=[cx+1.5*CELL,cy+1.5*CELL];
-    const tris = [ [tl,tr,mid,1], [tr,br,mid,2], [br,bl,mid,3], [bl,tl,mid,0] ];
-    for (const [a,b,m,p] of tris){
-      ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.lineTo(m[0],m[1]); ctx.closePath();
-      const inPlay = State.active.includes(p);
-      ctx.fillStyle = inPlay ? hexA(COLORS[p],0.5) : 'rgba(255,255,255,0.04)'; ctx.fill();
-      ctx.strokeStyle = inPlay ? COLORS[p] : 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1; ctx.stroke();
-    }
-  }
-  function drawTokens(){
-    const list = [];
-    for (const p of State.active){
-      for (let t=0;t<4;t++){
-        const pos = State.tokens[p][t];
-        const xy = tokenXY(p, pos, t);
-        const key = pos<0 ? ('b'+p+t) : (Math.round(xy[0])+','+Math.round(xy[1]));
-        list.push({p,t,pos,xy,key});
-      }
-    }
-    const counts = {}; list.forEach(o => counts[o.key]=(counts[o.key]||0)+1);
-    const seen = {};
-    for (const o of list){
-      seen[o.key] = (seen[o.key]||0);
-      const c = counts[o.key];
-      let [x,y] = o.xy;
-      if (c>1 && o.pos>=0){ const ang = (seen[o.key]/c)*Math.PI*2; x += Math.cos(ang)*CELL*0.18; y += Math.sin(ang)*CELL*0.18; }
-      seen[o.key]++;
-      const absIdx = (o.pos>=0 && o.pos<=50) ? (STARTS[o.p]+o.pos)%52 : -1;
-      drawToken(x,y,o.p,o.t, absIdx>=0 && SAFE.has(absIdx));
-    }
-  }
-  let highlightSet = new Set();
-  let cursorKey = '';
-  function drawToken(x,y,p,t,onSafe){
-    const r = CELL*0.34;
-    const id = p+'-'+t;
-    const hi = highlightSet.has(id);
-    const sel = cursorKey === id;
-    ctx.beginPath(); ctx.ellipse(x, y+r*0.5, r*0.85, r*0.4, 0,0,7); ctx.fillStyle='rgba(0,0,0,0.4)'; ctx.fill();
-    ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fillStyle = COLORS[p]; ctx.fill();
-    ctx.lineWidth = 2; ctx.strokeStyle = COLORS_D[p]; ctx.stroke();
-    ctx.beginPath(); ctx.arc(x-r*0.25,y-r*0.28,r*0.34,0,7); ctx.fillStyle='rgba(255,255,255,0.4)'; ctx.fill();
-    ctx.beginPath(); ctx.arc(x,y,r*0.28,0,7); ctx.fillStyle = COLORS_D[p]; ctx.fill();
-    if (hi){
-      ctx.beginPath(); ctx.arc(x,y,r+3,0,7); ctx.strokeStyle='#F8FAFC'; ctx.lineWidth=2.5; ctx.stroke();
-      ctx.beginPath(); ctx.arc(x,y,r+6,0,7); ctx.strokeStyle=hexA('#F8FAFC',0.4); ctx.lineWidth=2; ctx.stroke();
-    }
-    if (sel){
-      ctx.beginPath(); ctx.arc(x,y,r+9,0,7); ctx.strokeStyle='#6EF3C5'; ctx.lineWidth=3; ctx.stroke();
-      ctx.beginPath(); ctx.arc(x,y,r+12.5,0,7); ctx.strokeStyle=hexA('#6EF3C5',0.35); ctx.lineWidth=2; ctx.stroke();
-    }
-    if (onSafe){
-      const bx = x + r*0.70, by = y - r*0.70, br = r*0.46;
-      ctx.beginPath(); ctx.arc(bx,by,br,0,7);
-      ctx.fillStyle = 'rgba(12,16,20,0.92)'; ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 1.2; ctx.stroke();
-      drawStar(bx,by,br*0.78,'#FFD873');
-    }
-  }
-  function drawStar(x,y,r,fill){
-    ctx.beginPath();
-    for (let i=0;i<5;i++){
-      const a = -Math.PI/2 + i*2*Math.PI/5;
-      const a2 = a + Math.PI/5;
-      ctx.lineTo(x+Math.cos(a)*r, y+Math.sin(a)*r);
-      ctx.lineTo(x+Math.cos(a2)*r*0.45, y+Math.sin(a2)*r*0.45);
-    }
-    ctx.closePath(); ctx.fillStyle = fill || 'rgba(255,255,255,0.18)'; ctx.fill();
-  }
-  function drawSafeMark(cx,cy){
-    ctx.save();
-    ctx.beginPath(); ctx.arc(cx,cy,CELL*0.44,0,7);
-    ctx.strokeStyle = 'rgba(255,255,255,0.30)';
-    ctx.lineWidth = Math.max(1.5, CELL*0.05);
-    ctx.setLineDash([CELL*0.14, CELL*0.1]);
-    ctx.stroke();
-    ctx.restore();
-    drawStar(cx,cy,CELL*0.2,'rgba(255,255,255,0.26)');
-  }
-  function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
-  function hexA(hex,a){ const n=parseInt(hex.slice(1),16); return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`; }
-
-  function getMoves(p, dice){
-    const moves = [];
-    const toks = State.tokens[p];
-    for (let t=0;t<4;t++){
-      const pos = toks[t];
-      if (pos === 56) continue;
-      if (pos < 0){ if (dice === 6) moves.push({p,t,from:-1,to:0,cap:detectCapture(p,0)}); continue; }
-      const np = pos + dice;
-      if (np > 56) continue;
-      moves.push({p,t,from:pos,to:np,cap: np<=50 ? detectCapture(p,np) : null});
-    }
-    return moves;
-  }
-  function detectCapture(p, toPos){
-    if (toPos > 50) return null;
-    const absIdx = (STARTS[p]+toPos)%52;
-    if (SAFE.has(absIdx)) return null;
-    const hits = [];
-    for (const op of State.active){
-      if (op === p) continue;
-      for (let t=0;t<4;t++){
-        const opos = State.tokens[op][t];
-        if (opos<0 || opos>50) continue;
-        if ((STARTS[op]+opos)%52 === absIdx) hits.push({op,t});
-      }
-    }
-    return hits.length ? hits : null;
-  }
-
-  function rollLocked(){ return now() < rollLockUntil; }
-  function canRollNow(){
-    return !State.over && !State.animating && !State.rolled && !State.rolling
-      && !rollLocked() && isHuman(curPlayer());
-  }
-  function awaitingChoice(){
-    return State.rolled && !State.rolling && !State.animating && !State.over
-      && isHuman(curPlayer()) && State.movable.length > 0;
-  }
-
-  function updateRollBtn(){
-    const btn = document.getElementById('roll-btn');
-    const die = document.getElementById('die');
-    const human = isHuman(curPlayer());
-    const blocked = State.over || State.animating || State.rolled || State.rolling || !human || rollLocked();
-    btn.disabled = blocked;
-    if (die){
-      die.disabled = blocked;
-      die.classList.toggle('is-live', !blocked);
-    }
-  }
-  function setStatus(msg){
-    const el = document.getElementById('status');
-    if (msg){ el.innerHTML = msg; updateTurn(); return; }
-    const p = curPlayer();
-    const name = `<b>${PNAMES[p]}</b>`;
-    if (!isHuman(p)){
-      el.innerHTML = State.rolled ? COPY.stBotMove.replace('{name}', name) : COPY.stBotRoll.replace('{name}', name);
-    } else if (State.mode === 'hotseat'){
-      el.innerHTML = State.rolled ? COPY.stNameMove.replace('{name}', name) : COPY.stNameRoll.replace('{name}', name);
-    } else {
-      el.innerHTML = State.rolled ? COPY.stYouMove : COPY.stYouRoll;
-    }
-    updateTurn();
-  }
-  function updateTurn(){
-    const bar = document.getElementById('ludo-turn');
-    if (!bar) return;
-    const dot = document.getElementById('ludo-turn-dot');
-    const nameEl = document.getElementById('ludo-turn-name');
-    const tagEl = document.getElementById('ludo-turn-tag');
-    const actEl = document.getElementById('ludo-turn-act');
-    const dieEl = document.getElementById('ludo-turn-die');
-    const p = State.over && State.winner >= 0 ? State.winner : curPlayer();
-    if (p === undefined || p === null) return;
-    const human = isHuman(p);
-    dot.style.background = COLORS[p];
-    dot.style.color = COLORS[p];
-    nameEl.textContent = PNAMES[p];
-    tagEl.textContent = human ? (State.mode === 'hotseat' ? COPY.tagHuman : COPY.tagYou) : COPY.tagBot;
-    let act;
-    if (State.over) act = COPY.actOver;
-    else if (State.forfeit) act = COPY.tripleSix;
-    else if (!human) act = COPY.actThinking;
-    else if (!State.rolled) act = COPY.actRoll;
-    else if (State.movable.length === 0) act = COPY.actNone;
-    else act = COPY.actMove;
-    actEl.textContent = act;
-    const showDie = !State.over && State.rolled && State.dice > 0;
-    dieEl.hidden = !showDie;
-    dieEl.textContent = showDie ? COPY.turnRolled.split('{n}').join(State.dice) : '';
-    bar.classList.toggle('is-live', !State.over && human && !State.animating && !State.rolling);
-  }
-
-  function rollDice(){
-    if (State.over || State.animating || State.rolled || State.rolling || rollLocked()) return;
-    const p = curPlayer();
-    const d = 1 + Math.floor(Math.random()*6);
-    State.rolling = true;
-    updateRollBtn(); updateTurn();
-    const die = document.getElementById('die');
-    die.style.setProperty('--die-color', COLORS[p]);
-    die.classList.remove('rolling'); void die.offsetWidth;
-    if (!REDUCE) die.classList.add('rolling');
-    const spin = REDUCE ? 160 : 500;
-    if (!REDUCE) diceInterval = setInterval(()=>{ updateDie(1 + Math.floor(Math.random()*6), p); }, 80);
-    gtimeout(() => {
-      if (diceInterval){ clearInterval(diceInterval); diceInterval = null; }
-      die.classList.remove('rolling');
-      updateDie(d, p);
-      State.rolling = false;
-      rollLockUntil = now() + ROLL_LOCK_MS;
-      gtimeout(updateRollBtn, ROLL_LOCK_MS + 20);
-      finishRoll(p, d);
-    }, spin);
-  }
-  function finishRoll(p, d){
-    State.dice = d; State.rolled = true; State.cursor = 0;
-    if (d === 6) State.sixStreak++; else State.sixStreak = 0;
-    save();
-    resolveRoll(p);
-  }
-  function resolveRoll(p){
-    const d = State.dice;
-    if (State.sixStreak >= 3){
-      State.forfeit = true;
-      showToast(COPY.tripleSix); setStatus(COPY.tripleSix); updateRollBtn();
-      gtimeout(endTurn, 800);
-      return;
-    }
-    const moves = getMoves(p, d);
-    State.movable = moves;
-    if (moves.length === 0){
-      const name = `<b>${PNAMES[p]}</b>`;
-      setStatus(isHuman(p) && State.mode!=='hotseat' ? COPY.noMovesYou : COPY.noMovesName.replace('{name}', name));
-      gtimeout(endTurn, 850);
-      return;
-    }
-    if (isHuman(p)){
-      highlightSet = new Set(moves.map(m => m.p+'-'+m.t));
-      if (moves.length === 1 && State.autoMove){ gtimeout(()=>doMove(moves[0]), 350); }
-      draw(); setStatus(); updateRollBtn();
-    } else {
-      gtimeout(()=>{ const m = aiChoose(p, moves); doMove(m); }, 600);
-    }
-  }
-
-  function aiChoose(p, moves){
-    let best = moves[0], bestScore = -1e9;
-    for (const m of moves){
-      let s = 0;
-      if (m.cap) s += 100 * m.cap.length;
-      if (m.to === 56) s += 80;
-      if (m.from === -1) s += 40;
-      if (m.to >= 51) s += 25;
-      if (m.to<=50){ const ai=(STARTS[p]+m.to)%52; if (SAFE.has(ai)) s += 15; }
-      s += m.to * 0.4;
-      s += Math.random()*3;
-      if (s > bestScore){ bestScore = s; best = m; }
-    }
-    return best;
-  }
-
-  function doMove(m){
-    if (State.animating) return;
-    highlightSet = new Set();
-    cursorKey = '';
-    State.animating = true;
-    State.cursor = 0;
-    updateRollBtn(); updateTurn();
-    const p = m.p, t = m.t;
-    const steps = [];
-    if (m.from === -1){ steps.push(0); }
-    else { for (let s=m.from+1; s<=m.to; s++) steps.push(s); }
-    let si = 0;
-    const stepFn = () => {
-      State.tokens[p][t] = steps[si];
-      draw(); si++;
-      if (si < steps.length){ gtimeout(stepFn, 110); }
-      else { finishMove(m); }
-    };
-    if (steps.length) stepFn(); else finishMove(m);
-  }
-  function finishMove(m){
-    const p = m.p, t = m.t;
-    let captured = false;
-    if (m.cap){
-      const first = m.cap[0];
-      const cxy = tokenXY(first.op, State.tokens[first.op][first.t], first.t);
-      for (const c of m.cap) State.tokens[c.op][c.t] = -1;
-      captured = true;
-      addFx(cxy[0], cxy[1], COLORS[first.op]);
-      showToast(COPY.capture.replace('{p}', PNAMES[p]).replace('{o}', PNAMES[first.op]));
-    }
-    const reachedHome = (State.tokens[p][t] === 56);
-    if (reachedHome) addFx((CENTER[1]+0.5)*CELL, (CENTER[0]+0.5)*CELL, COLORS[p]);
-    draw(); renderPlayers();
-    if (State.tokens[p].every(x => x === 56)){
-      if (!State.finishers.includes(p)) State.finishers.push(p);
-      if (State.winner === -1) State.winner = p;
-      finishGame(p);
-      State.animating = false;
-      return;
-    }
-    State.animating = false;
-    const extra = (State.dice === 6) || captured || reachedHome;
-    if (extra && State.sixStreak < 3){
-      State.rolled = false; State.movable = []; State.cursor = 0;
-      rollLockUntil = now() + ROLL_LOCK_MS;
-      setStatus(); updateDie(0); updateRollBtn();
-      gtimeout(updateRollBtn, ROLL_LOCK_MS + 20);
-      save();
-      if (!isHuman(p)) gtimeout(()=>aiRoll(p), 600);
-    } else {
-      endTurn();
-    }
-  }
-
-  function endTurn(){
-    State.rolled = false; State.movable = []; State.sixStreak = 0; State.dice = 0; State.cursor = 0;
-    State.forfeit = false;
-    highlightSet = new Set();
-    cursorKey = '';
-    do { State.turnIdx = (State.turnIdx + 1) % State.active.length; }
-    while (State.tokens[curPlayer()].every(x => x === 56) && State.finishers.length < State.active.length);
-    rollLockUntil = now() + ROLL_LOCK_MS;
-    updateDie(0); draw(); renderPlayers(); setStatus(); updateRollBtn();
-    gtimeout(updateRollBtn, ROLL_LOCK_MS + 20);
-    save();
-    maybeAITurn();
-  }
-  function maybeAITurn(){
-    const p = curPlayer();
-    if (!State.over && !isHuman(p)) gtimeout(()=>aiRoll(p), 700);
-  }
-  function aiRoll(p){ if (State.over) return; if (curPlayer() !== p) return; rollLockUntil = 0; rollDice(); }
-
-  const PIP_MAP = { 1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8] };
-  function updateDie(v, p){
-    const die = document.getElementById('die');
-    die.style.setProperty('--die-color', p!=null ? COLORS[p] : 'var(--syn-cyan)');
-    die.innerHTML = '';
-    const on = new Set(PIP_MAP[v]||[]);
-    for (let i=0;i<9;i++){ const pip=document.createElement('div'); pip.className='pip'+(on.has(i)?' on':''); die.appendChild(pip); }
-  }
-
-  canvas.addEventListener('click', e => {
-    if (!awaitingChoice()) return;
-    const p = curPlayer();
-    const rect = canvas.getBoundingClientRect();
-    const scale = rect.width > 0 ? (600 / rect.width) : 1;
-    const mx = (e.clientX-rect.left)*scale;
-    const my = (e.clientY-rect.top)*scale;
-    let hit = null, hitIdx = -1;
-    let bestD = Math.max(CELL*0.55, 22*scale);
-    for (let i=0;i<State.movable.length;i++){
-      const m = State.movable[i];
-      const xy = tokenXY(p, m.from, m.t);
-      const d = Math.hypot(mx-xy[0],my-xy[1]);
-      if (d < bestD){ bestD = d; hit = m; hitIdx = i; }
-    }
-    if (hit){ State.cursor = hitIdx; confirmCursor(); }
-  });
-
-  function renderPlayers(){
-    const el = document.getElementById('players-list');
-    el.innerHTML = '';
-    for (const p of State.active){
-      const homeCount = State.tokens[p].filter(x => x===56).length;
-      const row = document.createElement('div');
-      row.className = 'prow' + (p===curPlayer()&&!State.over?' active':'') + (homeCount===4?' done':'');
-      const tag = isHuman(p) ? (State.mode==='hotseat'?COPY.tagHuman:COPY.tagYou) : COPY.tagBot;
-      row.innerHTML = `<span class="chip" style="background:${COLORS[p]};color:${COLORS[p]}"></span>
-        <span class="pname">${PNAMES[p]}</span><span class="ptag">${tag}</span>
-        <span class="phome">${homeCount}/4</span>`;
-      el.appendChild(row);
-    }
-  }
-
-  function finishGame(p){
-    State.over = true;
-    State.modal = 'win';
-    clearSave();
-    const who = isHuman(p) ? (State.mode==='hotseat'?COPY.wonHuman:COPY.wonYou) : COPY.wonBot;
-    const m = document.getElementById('modal');
-    m.innerHTML = `<p class="eyebrow">${COPY.winEyebrow}</p>
-      <h2>${COPY.winTitle.replace('{name}', PNAMES[p])}</h2>
-      <div class="winchip"><span class="chip" style="background:${COLORS[p]};color:${COLORS[p]}"></span>
-      <span style="color:var(--term-muted)">${who}</span></div>
-      <button class="btn primary" id="m-new">${COPY.newGame}</button>`;
-    document.getElementById('overlay').classList.add('show');
-    const mNew = document.getElementById('m-new');
-    mNew.onclick = newGame;
-    renderPlayers();
-    setStatus(COPY.actOver);
-    updateRollBtn();
-    const a = document.activeElement;
-    if (!State.helpOpen && (!a || a === document.body || (app && app.contains(a)))) mNew.focus();
-  }
-
-  function showToast(msg){
-    MentriaUI.toast(msg, { duration: 1400 });
-  }
-
-  function setCursor(i){
-    const n = State.movable.length;
-    if (!n){ State.cursor = 0; return; }
-    State.cursor = ((i % n) + n) % n;
-    draw();
-    focusCursorBtn();
-    const m = State.movable[State.cursor];
-    if (m) announce(COPY.selToken.split('{t}').join(String(m.t + 1)));
-  }
-  function cycleCursor(delta){
-    if (!awaitingChoice()) return;
-    if (State.movable.length < 2){ setCursor(0); return; }
-    setCursor(State.cursor + delta);
-  }
-  function confirmCursor(){
-    if (!awaitingChoice()) return false;
-    const m = State.movable[State.cursor] || State.movable[0];
-    if (!m) return false;
-    chooserSig = null;
-    if (A11Y.choose){ A11Y.choose.hidden = true; A11Y.choose.innerHTML = ''; chooserBtns = []; }
-    doMove(m);
-    return true;
-  }
-
-  const METHOD_LABEL = {
-    touch: COPY.methodTouch,
-    keyboard: COPY.methodKeyboard,
-    gamepad: COPY.methodGamepad
-  };
-  function applyMethodBadge(){
-    const badge = document.getElementById('ludo-method-badge');
-    const chip = document.getElementById('ludo-help-chip');
-    const label = METHOD_LABEL[State.method];
-    if (badge){
-      badge.hidden = !label;
-      badge.textContent = label || '';
-    }
-    if (chip) chip.title = label ? COPY.methodLabel.split('{m}').join(label) : COPY.helpOpen;
-  }
-  function markMethod(m){
-    if (!METHOD_LABEL[m] || State.method === m) return;
-    State.method = m;
-    applyMethodBadge();
-    prefSet('ludo_last_input', m);
-  }
-
-  const helpEl = document.getElementById('ludo-help');
-  const helpPanel = document.getElementById('ludo-help-panel');
-  const helpChip = document.getElementById('ludo-help-chip');
-  function helpFocusables(){
-    if (!helpPanel) return [];
-    return Array.prototype.slice.call(helpPanel.querySelectorAll('button, [href], input, select, textarea, [tabindex]'))
-      .filter(el => !el.disabled && el.getAttribute('tabindex') !== '-1');
-  }
-  function openHelp(){
-    if (!helpEl || State.helpOpen) return;
-    State.helpOpen = true;
-    helpEl.hidden = false;
-    if (helpChip) helpChip.setAttribute('aria-expanded', 'true');
-    const f = helpFocusables();
-    if (f.length) f[f.length - 1].focus();
-  }
-  function closeHelp(){
-    if (!helpEl || !State.helpOpen) return;
-    State.helpOpen = false;
-    helpEl.hidden = true;
-    if (helpChip){ helpChip.setAttribute('aria-expanded', 'false'); helpChip.focus(); }
-    prefSet('ludo_help_seen', true);
-  }
-  function toggleHelp(){ if (State.helpOpen) closeHelp(); else openHelp(); }
-
-  if (helpChip) helpChip.addEventListener('click', () => { toggleHelp(); });
-  const helpCloseBtn = document.getElementById('ludo-help-close');
-  if (helpCloseBtn) helpCloseBtn.addEventListener('click', closeHelp);
-  if (helpEl) helpEl.addEventListener('click', e => { if (e.target === helpEl) closeHelp(); });
-  if (helpPanel) helpPanel.addEventListener('keydown', e => {
-    if (e.key !== 'Tab') return;
-    const f = helpFocusables();
-    if (!f.length){ e.preventDefault(); return; }
-    const first = f[0], last = f[f.length - 1];
-    if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
-  });
-
-  const autoBox = document.getElementById('ludo-auto');
-  if (autoBox) autoBox.addEventListener('change', () => {
-    State.autoMove = !!autoBox.checked;
-    prefSet('ludo_auto_move', State.autoMove);
-    chooserSig = null;
-    draw();
-  });
-
-  document.getElementById('roll-btn').onclick = rollDice;
-  const dieBtn = document.getElementById('die');
-  if (dieBtn) dieBtn.addEventListener('click', rollDice);
-  document.getElementById('btn-new').onclick = () => {
-    confirmRestart().then((ok) => { if (ok) newGame(); });
-  };
-  document.getElementById('btn-rules').onclick = () => {
-    const m = document.getElementById('modal');
-    State.modal = 'rules';
-    m.innerHTML = `<p class="eyebrow">${COPY.rulesEyebrow}</p><h2>${COPY.rulesTitle}</h2>
-      <div style="text-align:left;font-size:12px;color:var(--term-muted);line-height:1.7;margin-bottom:18px">${COPY.rulesBody}</div>
-      <button class="btn primary" id="m-close">${COPY.gotIt}</button>`;
-    document.getElementById('overlay').classList.add('show');
-    document.getElementById('m-close').onclick = closeBoardModal;
-    document.getElementById('m-close').focus();
-  };
-  function closeBoardModal(){
-    if (State.modal !== 'rules') return;
-    State.modal = null;
-    document.getElementById('overlay').classList.remove('show');
-    const rb = document.getElementById('btn-rules');
-    if (rb) rb.focus({ preventScroll: true });
-  }
-
-  function gameInProgress(){
-    if (State.over) return false;
-    if (State.finishers && State.finishers.length) return true;
-    for (const p of State.active){
-      for (let t=0;t<4;t++) if (State.tokens[p] && State.tokens[p][t] !== -1) return true;
-    }
-    return false;
-  }
-  async function confirmRestart(){
-    if (!gameInProgress()) return true;
-    if (typeof window.mentriaConfirm !== 'function') return true;
-    return await window.mentriaConfirm(COPY.confirmRestart, { danger: true });
-  }
-
-  const modeSeg = MentriaUI.segmented(document.getElementById('mode-seg'), (value) => {
-    if (value === State.mode) return;
-    const prev = State.mode;
-    confirmRestart().then((ok) => {
-      if (!ok){ modeSeg.set(prev); return; }
-      State.mode = value; newGame();
-    });
-  });
-  const countSeg = MentriaUI.segmented(document.getElementById('count-seg'), (value) => {
-    if (+value === State.numPlayers) return;
-    const prev = String(State.numPlayers);
-    confirmRestart().then((ok) => {
-      if (!ok){ countSeg.set(prev); return; }
-      State.numPlayers = +value; newGame();
-    });
-  });
-
-  const app = document.querySelector('.ludo-app');
-  if (app) app.addEventListener('pointerdown', () => { markMethod('touch'); }, true);
-
-  document.addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    const el = e.target;
-    const closest = (sel) => (el && el.closest) ? el.closest(sel) : null;
-    if (State.helpOpen){
-      if (e.key === 'Escape'){ e.preventDefault(); markMethod('keyboard'); closeHelp(); }
-      return;
-    }
-    if (closest('input, select, textarea')) return;
-    if (e.key === 'Escape'){ if (State.modal === 'rules'){ e.preventDefault(); closeBoardModal(); } return; }
-    if (closest('.m-seg')) return;
-
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp'){
-      if (!awaitingChoice()) return;
-      e.preventDefault(); markMethod('keyboard'); cycleCursor(-1); return;
-    }
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown'){
-      if (!awaitingChoice()) return;
-      e.preventDefault(); markMethod('keyboard'); cycleCursor(1); return;
-    }
-    if (e.key === 'Tab'){
-      if (!awaitingChoice() || State.movable.length < 2) return;
-      const inChooser = !!(A11Y.choose && el && A11Y.choose.contains(el));
-      if (!inChooser && closest('button, a, [tabindex]')) return;
-      e.preventDefault(); markMethod('keyboard'); cycleCursor(e.shiftKey ? -1 : 1); return;
-    }
-    if (e.code !== 'Space' && e.key !== 'Enter') return;
-    if (e.repeat) return;
-    if (closest('button, a')) return;
-    if (State.modal === 'rules'){ e.preventDefault(); markMethod('keyboard'); closeBoardModal(); return; }
-    if (State.over){ e.preventDefault(); markMethod('keyboard'); newGame(); return; }
-    if (canRollNow()){ e.preventDefault(); markMethod('keyboard'); rollDice(); return; }
-    if (awaitingChoice()){ e.preventDefault(); markMethod('keyboard'); confirmCursor(); }
-  });
-
-  window.addEventListener('mentria:gamepad:direction', e => {
-    if (State.helpOpen) return;
-    if (!awaitingChoice()) return;
-    markMethod('gamepad');
-    const d = e.detail && e.detail.direction;
-    cycleCursor((d === 'left' || d === 'up') ? -1 : 1);
-  });
-  window.addEventListener('mentria:gamepad:button', e => {
-    if (!e.detail || !e.detail.pressed) return;
-    const n = e.detail.name;
-    if (n === 'start'){ markMethod('gamepad'); toggleHelp(); return; }
-    if (State.helpOpen){ if (n === 'a' || n === 'b'){ markMethod('gamepad'); closeHelp(); } return; }
-    if (n === 'b'){ if (State.modal === 'rules'){ markMethod('gamepad'); closeBoardModal(); } return; }
-    if (n !== 'a') return;
-    markMethod('gamepad');
-    if (State.modal === 'rules'){ closeBoardModal(); return; }
-    if (State.over){ newGame(); return; }
-    if (canRollNow()){ rollDice(); return; }
-    confirmCursor();
-  });
-
-  const A11Y = {
-    live: document.getElementById('ludo-live'),
-    summary: document.getElementById('ludo-summary'),
-    choose: document.getElementById('ludo-choose')
-  };
-  let annTimer = null, annPending = null;
-  function announce(msg){
-    if (msg == null || !A11Y.live) return;
-    msg = String(msg);
-    if (annTimer){ annPending = msg; return; }
-    A11Y.live.textContent = msg;
-    annTimer = setTimeout(() => {
-      annTimer = null;
-      if (annPending != null){ const next = annPending; annPending = null; announce(next); }
-    }, 600);
-  }
-  function updateSummary(){
-    if (!A11Y.summary) return;
-    const parts = [];
-    for (const p of State.active){
-      const toks = State.tokens[p];
-      const home = toks.filter(x => x === 56).length;
-      const base = toks.filter(x => x < 0).length;
-      const board = 4 - home - base;
-      parts.push(COPY.a11ySummaryPlayer
-        .replace('{name}', PNAMES[p])
-        .replace('{home}', home)
-        .replace('{board}', board)
-        .replace('{base}', base));
-    }
-    A11Y.summary.textContent = parts.join('. ');
-  }
-  function chooserVisible(){
-    if (!awaitingChoice()) return false;
-    return State.movable.length >= 2 || !State.autoMove;
-  }
-  let chooserSig = null;
-  let chooserBtns = [];
-  function markCursorBtn(){
-    for (let i=0;i<chooserBtns.length;i++) chooserBtns[i].classList.toggle('is-cursor', i === State.cursor);
-  }
-  function focusCursorBtn(){
-    markCursorBtn();
-    const btn = chooserBtns[State.cursor];
-    if (btn && document.activeElement !== btn && A11Y.choose && !A11Y.choose.hidden) btn.focus({ preventScroll: true });
-  }
-  function syncChooser(){
-    if (!A11Y.choose) return;
-    const show = chooserVisible();
-    const sig = show ? State.movable.map(m => m.t + ':' + m.from + '>' + m.to).join('|') : '';
-    if (sig === chooserSig){ if (show) markCursorBtn(); return; }
-    chooserSig = sig;
-    A11Y.choose.innerHTML = '';
-    chooserBtns = [];
-    if (!show){ A11Y.choose.hidden = true; return; }
-    A11Y.choose.hidden = false;
-    for (const m of State.movable){
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'm-btn m-btn--ghost ludo-choose__btn';
-      btn.textContent = COPY.a11yMoveToken.replace('{t}', m.t + 1);
-      btn.addEventListener('click', () => {
-        if (!awaitingChoice()) return;
-        const idx = chooserBtns.indexOf(btn);
-        if (idx >= 0) State.cursor = idx;
-        confirmCursor();
-        const st = document.getElementById('status');
-        if (st){ st.tabIndex = -1; st.focus({ preventScroll: true }); }
-      });
-      A11Y.choose.appendChild(btn);
-      chooserBtns.push(btn);
-    }
-    focusCursorBtn();
-  }
-
-  const _draw = draw;
-  draw = function(){ _draw(); syncChooser(); };
-  const _renderPlayers = renderPlayers;
-  renderPlayers = function(){ _renderPlayers(); updateSummary(); };
-  const _finishRoll = finishRoll;
-  finishRoll = function(p, d){ announce(COPY.a11yRolled.replace('{n}', d)); _finishRoll(p, d); };
-  const _finishMove = finishMove;
-  finishMove = function(m){
-    const home = State.tokens[m.p].filter(x => x === 56).length;
-    announce(COPY.a11yMoved.replace('{t}', m.t + 1).replace('{home}', home));
-    _finishMove(m);
-  };
-  const _finishGame = finishGame;
-  finishGame = function(p){
-    _finishGame(p);
-    const who = isHuman(p) ? (State.mode === 'hotseat' ? COPY.wonHuman : COPY.wonYou) : COPY.wonBot;
-    announce(COPY.winTitle.replace('{name}', PNAMES[p]) + '. ' + who);
-  };
-
-  const storedAuto = prefGet('ludo_auto_move');
-  State.autoMove = storedAuto === null ? true : !!storedAuto;
-  if (autoBox) autoBox.checked = State.autoMove;
-  const storedMethod = prefGet('ludo_last_input');
-  if (METHOD_LABEL[storedMethod]) State.method = storedMethod;
-  applyMethodBadge();
-
-  restoreSetup();
-  if (load()) resume();
-  else { modeSeg.set(State.mode); countSeg.set(State.numPlayers); newGame(); }
-
-  const autoHelp = () => { if (!prefGet('ludo_help_seen')) openHelp(); };
-  if (document.readyState === 'complete') autoHelp();
-  else window.addEventListener('load', () => requestAnimationFrame(autoHelp), { once: true });
-})();
 </script>
+<script src="/assets/js/ludo-model.js?v={{ buildHash }}"></script>
+<script src="/assets/js/ludo-fx.js?v={{ buildHash }}"></script>
+<script src="/assets/js/ludo-art.js?v={{ buildHash }}"></script>
+<script src="/assets/js/ludo-dice.js?v={{ buildHash }}"></script>
+<script src="/assets/js/ludo-view.js?v={{ buildHash }}"></script>
+<script src="/assets/js/game-save.js?v={{ buildHash }}"></script>
+<script src="/assets/js/ludo-app.js?v={{ buildHash }}"></script>

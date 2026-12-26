@@ -66,6 +66,7 @@ eleventyComputed:
         </div>
         <input class="imc__range" type="range" id="imc-quality" min="1" max="100" step="1" value="80">
         <p class="imc__hint" id="imc-png-note" hidden>{{ "tool.image-compressor.note_png" | t }}</p>
+        <p class="imc__hint" id="imc-png-colors" hidden>{{ "tool.image-compressor.note_png_colors" | t }}</p>
       </div>
     </div>
 
@@ -122,6 +123,7 @@ eleventyComputed:
 
 <script src="/assets/js/mentria-meta-strip.js?v={{ buildHash }}"></script>
 <script src="/assets/js/mentria-image.js?v={{ buildHash }}"></script>
+<script src="/assets/js/png-shrink.js?v={{ buildHash }}"></script>
 <script>
 (() => {
   'use strict';
@@ -151,6 +153,7 @@ eleventyComputed:
     alt_before:         {{ ("tool.image-compressor.alt_before"         | t) | dump | safe }},
     alt_after:          {{ ("tool.image-compressor.alt_after"          | t) | dump | safe }},
     note_larger:        {{ ("tool.image-compressor.note_larger"        | t) | dump | safe }},
+    note_kept:          {{ ("tool.image-compressor.note_kept"          | t) | dump | safe }},
     note_gif:           {{ ("tool.image-compressor.note_gif"           | t) | dump | safe }},
     note_fallback:      {{ ("tool.image-compressor.note_fallback"      | t) | dump | safe }},
     err_decode:         {{ ("tool.image-compressor.err_decode"         | t) | dump | safe }},
@@ -175,6 +178,7 @@ eleventyComputed:
   const HEAD_BYTES = 1 << 20;
   const MAX_PIXELS = 100e6;
   const WARN_PIXELS = 40e6;
+  const PNG_PIXELS = 50e6;
   const DOWNLOAD_GAP_MS = 450;
   const DRAG_LINGER_MS = 700;
   const THUMB_PX = 128;
@@ -198,6 +202,7 @@ eleventyComputed:
   const qualityInput = $('imc-quality');
   const qualityOut = $('imc-quality-out');
   const pngNote = $('imc-png-note');
+  const pngColors = $('imc-png-colors');
   const resizeSegEl = $('imc-resize');
   const fitField = $('imc-fit');
   const maxWInput = $('imc-max-w');
@@ -215,6 +220,7 @@ eleventyComputed:
 
   const status = MentriaUI.status(statusEl);
   const lang = () => document.documentElement.lang || 'en';
+  const canShrinkPng = !!(window.MentriaPng && window.MentriaPng.supported);
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const supported = { jpeg: true, webp: true, png: true, avif: false };
   const entries = [];
@@ -251,6 +257,10 @@ eleventyComputed:
     return Object.assign({}, settings, { format: effectiveFormat() });
   }
 
+  function signatureOf(s) {
+    return IC.signature(s) + (canShrinkPng && s.format === 'png' ? '|' + s.quality : '');
+  }
+
   function snapshot() {
     const s = effectiveSettings();
     return {
@@ -261,7 +271,7 @@ eleventyComputed:
       maxWidth: s.maxWidth,
       maxHeight: s.maxHeight,
       percent: s.percent,
-      sig: IC.signature(s)
+      sig: signatureOf(s)
     };
   }
 
@@ -285,13 +295,14 @@ eleventyComputed:
 
   function syncSettingsUI() {
     const format = effectiveFormat();
-    const lossy = format !== 'png';
+    const png = format === 'png';
     formatSeg.set(format);
     resizeSeg.set(settings.resize);
     qualityInput.value = String(settings.quality);
-    qualityInput.disabled = !lossy;
+    qualityInput.disabled = png && !canShrinkPng;
     qualityOut.textContent = String(settings.quality);
-    pngNote.hidden = lossy;
+    pngNote.hidden = !png || canShrinkPng;
+    pngColors.hidden = !png || !canShrinkPng;
     jpegNote.hidden = format !== 'jpeg';
     fitField.hidden = settings.resize !== 'fit';
     pctField.hidden = settings.resize !== 'percent';
@@ -372,16 +383,19 @@ eleventyComputed:
     return IC.formatLabel(entry.srcKind) === IC.formatLabel(entry.out.type);
   }
 
-  function pickFor(entry) {
+  function keepSmaller(entry) {
     const clean = entry.clean;
-    const useOriginal = !!clean && IC.preferOriginal({
+    entry.kept = !!clean && IC.preferOriginal({
       before: clean.size,
       after: entry.out.blob.size,
       sameDims: entry.srcW === entry.out.w && entry.srcH === entry.out.h,
       sameType: sameType(entry)
     });
-    if (useOriginal) return { blob: clean, name: IC.originalName(entry.file.name, entry.base, entry.file.type) };
-    return { blob: entry.out.blob, name: IC.outputName(entry.base, entry.out.type) };
+    if (entry.kept) entry.out = Object.assign({}, entry.out, { blob: clean });
+  }
+
+  function pickFor(entry) {
+    return { blob: entry.out.blob, name: entry.kept ? IC.originalName(entry.file.name, entry.base, entry.file.type) : IC.outputName(entry.base, entry.out.type) };
   }
 
   function totals() {
@@ -402,7 +416,7 @@ eleventyComputed:
   function refreshBar() {
     barEl.hidden = entries.length === 0;
     listEl.setAttribute('aria-busy', running ? 'true' : 'false');
-    const sig = IC.signature(effectiveSettings());
+    const sig = signatureOf(effectiveSettings());
     recompressBtn.hidden = running || !entries.some((e) => needsRecompress(e, sig));
     const t = totals();
     downloadAllBtn.disabled = running || downloading || t.count === 0;
@@ -500,6 +514,7 @@ eleventyComputed:
 
   function notesFor(entry) {
     const notes = [];
+    if (entry.kept) notes.push(COPY.note_kept);
     if (IC.changeKind(entry.file.size, entry.out.blob.size) === 'larger') notes.push(COPY.note_larger);
     if (entry.requestedMime && entry.out.type !== entry.requestedMime) {
       notes.push(IC.fill(COPY.note_fallback, { actual: IC.formatLabel(entry.out.type), format: IC.formatLabel(entry.requestedMime) }));
@@ -520,7 +535,7 @@ eleventyComputed:
 
   function buildActions(entry) {
     const larger = IC.changeKind(entry.file.size, entry.out.blob.size) === 'larger';
-    const outName = IC.outputName(entry.base, entry.out.type);
+    const outName = pickFor(entry).name;
     const origName = IC.originalName(entry.file.name, entry.base, entry.file.type);
     const download = actionButton(entry, 'download', larger ? 'm-btn--ghost' : 'm-btn--primary', COPY.btn_download,
       IC.fill(COPY.aria_download, { file: outName }), () => { if (entry.out) MentriaUI.downloadFile(outName, entry.out.blob); });
@@ -942,6 +957,16 @@ eleventyComputed:
     return null;
   }
 
+  async function pngBlob(ctx, canvas, opts) {
+    const full = await IC.toBlob(canvas, opts.mime);
+    if (!canShrinkPng || canvas.width * canvas.height > PNG_PIXELS) return full;
+    try {
+      const bytes = await window.MentriaPng.shrink(ctx.getImageData(0, 0, canvas.width, canvas.height), opts.quality);
+      if (bytes && (!full || bytes.length < full.size)) return new Blob([bytes], { type: opts.mime });
+    } catch (_) {}
+    return full;
+  }
+
   async function compress(entry, opts) {
     const file = entry.file;
     if (!entry.info) {
@@ -981,7 +1006,7 @@ eleventyComputed:
         ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(src.source, 0, 0, size.w, size.h);
         src.close();
-        blob = await IC.toBlob(canvas, opts.mime, opts.quality / 100);
+        blob = opts.format === 'png' ? await pngBlob(ctx, canvas, opts) : await IC.toBlob(canvas, opts.mime, opts.quality / 100);
         if (blob && blob.size) drawThumb(entry, canvas);
       }
       canvas.width = 0;
@@ -1023,6 +1048,7 @@ eleventyComputed:
       entry.out = res.out;
       entry.srcW = res.srcW;
       entry.srcH = res.srcH;
+      keepSmaller(entry);
       entry.sig = opts.sig;
       entry.requestedMime = opts.mime;
     }
@@ -1181,7 +1207,7 @@ eleventyComputed:
   });
 
   recompressBtn.addEventListener('click', () => {
-    const sig = IC.signature(effectiveSettings());
+    const sig = signatureOf(effectiveSettings());
     let any = false;
     entries.forEach((entry) => {
       if (!needsRecompress(entry, sig)) return;

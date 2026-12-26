@@ -55,9 +55,14 @@ const DEFAULT_COPY = {
   chooseHintOne: 'The {name} model is the one that fits this device.',
   choosePitch: 'Runs on your device — free, works offline after the one-time download, and your data stays private.',
   chooseSample: 'Ask things like “explain quantum computing simply” and the answer is generated on your own hardware.',
+  descSmall: 'The smallest and quickest to start. Good for short questions, drafts and simple pictures.',
+  descMid: 'A step up: clearer answers and fewer mistakes, for a longer download.',
+  descLarge: 'Strong at longer and harder questions. Best on a recent computer.',
+  descTop: 'The most capable one. Needs a computer with a strong graphics chip and 16 GB of memory or more.',
   chooseNotNow: 'Not now',
   continueBg: 'Continue in background',
   stop: 'Stop',
+  visionPart: 'The part that reads pictures comes last: {size} more.',
   stoppedTitle: 'Stopped',
   stoppedHint: 'Try a smaller model, or come back later.',
   stoppedHintLater: 'You can start again later.',
@@ -65,6 +70,13 @@ const DEFAULT_COPY = {
   failedTitle: '{name} didn’t run on this device',
   failedHint: 'You can try a smaller model or skip for now.',
   failedHintLater: 'You can skip for now and try again later.',
+  offlineTitle: 'You’re offline',
+  offlineHint: 'The {name} model needs a connection to download. Try again when you’re back online.',
+  interruptedTitle: 'Download interrupted',
+  interruptedHint: 'The connection dropped while the {name} model was downloading. Your device is fine.',
+  damagedTitle: 'The saved model is incomplete',
+  damagedHint: 'Part of the {name} model on this device was missing, so it was removed. Your device is fine; download it again to use it.',
+  tryAgain: 'Try again',
   upgradeText: 'A better {name} model is ready · {size}',
   upgradeGo: 'Download'
 };
@@ -125,14 +137,35 @@ export class NoWebGpuError extends Error {
   constructor() { super('no-webgpu'); this.name = 'NoWebGpuError'; }
 }
 
+function offline() { return typeof navigator !== 'undefined' && navigator.onLine === false; }
+
+function troubleKey(e) {
+  if (Tiers.isStorageError(e)) return 'damaged';
+  if (Tiers.isNetworkError(e)) return offline() ? 'offline' : 'interrupted';
+  return '';
+}
+
+function plainTrouble(e) {
+  const key = troubleKey(e);
+  if (!key || e.name === 'ModelDownloadError') return e;
+  const err = new Error(say(key + 'Title'));
+  err.name = 'ModelDownloadError';
+  err[key === 'damaged' ? 'storage' : 'network'] = true;
+  err.cause = e;
+  return err;
+}
+
 function tierName(id) { return (Tiers.TIERS[id] && Tiers.TIERS[id].name) || id; }
-function tierSize(id) { return sizeText((Tiers.TIERS[id] && Tiers.TIERS[id].sizeLabel) || ''); }
+function tierDesc(id) {
+  const key = ['descTop', 'descLarge', 'descMid', 'descSmall'][Tiers.TIER_CHAIN.indexOf(id)];
+  return key ? t(key) : '';
+}
 
 function ensureOverlayStyle() {
   if (document.getElementById('mm-gate-style')) return;
   const st = document.createElement('style');
   st.id = 'mm-gate-style';
-  st.textContent = '.mm-gate{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);font-family:var(--font-mono,monospace)}.mm-gate[hidden]{display:none}.mm-gate__card{position:relative;background:var(--term-bg-raised,#0d1014);border:1px solid var(--term-border-strong,#2a3138);border-radius:var(--radius-md,10px);padding:1.1rem 1.25rem 1.15rem;width:100%;max-width:24rem;display:flex;flex-direction:column;gap:.7rem}.mm-gate__title{font-size:.9rem;color:var(--accent,#6ef3c5)}.mm-gate__strip{display:flex;flex-direction:column}.mm-gate__strip:empty{display:none}.mm-gate__strip .es{border-bottom:0;padding:.2rem 0 .3rem}.mm-gate__detail{font-size:.75rem;color:var(--term-muted,#9ba6b1);display:flex;flex-direction:column;gap:.45rem}.mm-gate__detail:empty{display:none}.mm-gate__hint-line{font-size:.72rem;color:var(--term-subtle,var(--term-muted,#9ba6b1));line-height:1.5}.mm-gate__hint-line[hidden]{display:none}.mm-gate__actions{display:flex;flex-direction:column;gap:.5rem;margin-top:.2rem}.mm-gate__actions[hidden]{display:none}.mm-gate__actions--row{flex-direction:row;align-items:stretch}.mm-gate__actions--row .mm-gate__btn{flex:1 1 auto;align-items:center;justify-content:center;text-align:center;line-height:1.35;padding:.55rem .7rem}.mm-gate__actions--row .mm-gate__btn--stop{flex:0 0 auto;min-width:5.5rem}.mm-gate__btn{font:inherit;font-size:.8rem;text-align:left;background:var(--term-bg,#0a0d10);border:1px solid var(--term-border-strong,#2a3138);color:var(--term-fg-strong,#e6edf3);padding:.6rem .8rem;border-radius:var(--radius-sm,8px);cursor:pointer;display:flex;justify-content:space-between;gap:1rem}.mm-gate__btn:hover{border-color:var(--accent,#6ef3c5);color:var(--accent,#6ef3c5)}.mm-gate__btn-size{color:var(--term-muted,#9ba6b1);font-size:.78rem}.mm-gate__btn--stop{color:var(--syn-pink,#f472b6);border-color:rgba(244,114,182,.5)}.mm-gate__btn--stop:hover{border-color:var(--syn-pink,#f472b6);color:var(--syn-pink,#f472b6)}.mm-gate__pitch{color:var(--term-fg-strong,#e6edf3)}.mm-gate__sample{color:var(--term-muted,#9ba6b1);font-style:italic}.mm-gate__hint{color:var(--term-muted,#9ba6b1)}.mm-gate__btn--ghost{justify-content:center;color:var(--term-muted,#9ba6b1);border-style:dashed}.mm-gate__btn:focus{outline:2px solid var(--accent,#6ef3c5);outline-offset:2px}';
+  st.textContent = '.mm-gate{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);font-family:var(--font-mono,monospace)}.mm-gate[hidden]{display:none}.mm-gate__card{position:relative;background:var(--term-bg-raised,#0d1014);border:1px solid var(--term-border-strong,#2a3138);border-radius:var(--radius-md,10px);padding:1.1rem 1.25rem 1.15rem;width:100%;max-width:24rem;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:.7rem}.mm-gate__title{font-size:.9rem;color:var(--accent,#6ef3c5)}.mm-gate__strip{display:flex;flex-direction:column}.mm-gate__strip:empty{display:none}.mm-gate__strip .es{border-bottom:0;padding:.2rem 0 .3rem}.mm-gate__detail{font-size:.75rem;color:var(--term-muted,#9ba6b1);display:flex;flex-direction:column;gap:.45rem}.mm-gate__detail:empty{display:none}.mm-gate__hint-line{font-size:.72rem;color:var(--term-subtle,var(--term-muted,#9ba6b1));line-height:1.5}.mm-gate__hint-line[hidden]{display:none}.mm-gate__actions{display:flex;flex-direction:column;gap:.5rem;margin-top:.2rem}.mm-gate__actions[hidden]{display:none}.mm-gate__actions--row{flex-direction:row;align-items:stretch}.mm-gate__actions--row .mm-gate__btn{flex:1 1 auto;align-items:center;justify-content:center;text-align:center;line-height:1.35;padding:.55rem .7rem}.mm-gate__actions--row .mm-gate__btn--stop{flex:0 0 auto;min-width:5.5rem}.mm-gate__btn{font:inherit;font-size:.8rem;text-align:left;background:var(--term-bg,#0a0d10);border:1px solid var(--term-border-strong,#2a3138);color:var(--term-fg-strong,#e6edf3);padding:.6rem .8rem;border-radius:var(--radius-sm,8px);cursor:pointer;display:flex;justify-content:space-between;gap:1rem}.mm-gate__btn:hover{border-color:var(--accent,#6ef3c5);color:var(--accent,#6ef3c5)}.mm-gate__btn-size{color:var(--term-muted,#9ba6b1);font-size:.78rem;white-space:nowrap}.mm-gate__btn--tier{flex-wrap:wrap;gap:.2rem 1rem}.mm-gate__btn-desc{flex:1 0 100%;font-size:.72rem;line-height:1.45;color:var(--term-muted,#9ba6b1)}.mm-gate__btn--stop{color:var(--syn-pink,#f472b6);border-color:rgba(244,114,182,.5)}.mm-gate__btn--stop:hover{border-color:var(--syn-pink,#f472b6);color:var(--syn-pink,#f472b6)}.mm-gate__pitch{color:var(--term-fg-strong,#e6edf3)}.mm-gate__sample{color:var(--term-muted,#9ba6b1);font-style:italic}.mm-gate__hint{color:var(--term-muted,#9ba6b1)}.mm-gate__btn--ghost{justify-content:center;color:var(--term-muted,#9ba6b1);border-style:dashed}.mm-gate__btn:focus{outline:2px solid var(--accent,#6ef3c5);outline-offset:2px}';
   document.head.appendChild(st);
 }
 
@@ -250,7 +283,13 @@ function showCheck(candidate, ctl, cached) {
   return release;
 }
 
-function offerChoice(choices, titleText, detailNodes, labelFor, focusId) {
+async function sizesOf(ids, vision) {
+  const out = {};
+  await Promise.all(ids.map(async (id) => { out[id] = await Tiers.missingLabel(id, { vision }); }));
+  return out;
+}
+
+function offerChoice(choices, sizes, titleText, detailNodes, labelFor, focusId) {
   const el = overlay();
   setTitle(el, titleText);
   setHint(el, '');
@@ -281,8 +320,12 @@ function offerChoice(choices, titleText, detailNodes, labelFor, focusId) {
       nm.textContent = labelFor ? labelFor(id) : tierName(id);
       const sz = document.createElement('span');
       sz.className = 'mm-gate__btn-size';
-      sz.textContent = tierSize(id);
+      sz.textContent = sizeText(sizes[id] || '');
       b.append(nm, sz);
+      if (!labelFor) {
+        b.className += ' mm-gate__btn--tier';
+        b.appendChild(span('mm-gate__btn-desc', tierDesc(id)));
+      }
       b.addEventListener('click', () => finish(id));
       actions.appendChild(b);
       if (id === focusId) focusBtn = b;
@@ -306,9 +349,10 @@ function upgradeRequested() {
   return upgradeAsked;
 }
 
-function offerUpgradeBar(id) {
+async function offerUpgradeBar(id, vision) {
   try { if (sessionStorage.getItem(UPGRADE_LATER)) return; } catch (_) {}
   if (document.getElementById('mm-upgrade') || document.querySelector('.m-ubar')) return;
+  const size = (await sizesOf([id], vision))[id];
   const text = span('m-update__text', '');
   const go = button('', '', () => {
     try { sessionStorage.setItem(UPGRADE_NOW, '1'); } catch (_) {}
@@ -328,7 +372,7 @@ function offerUpgradeBar(id) {
   root.setAttribute('aria-live', 'polite');
   root.append(text, go, x);
   function paint() {
-    text.textContent = say('upgradeText', { name: tierName(id), size: tierSize(id) }).replace(/ ·/g, ' ·');
+    text.textContent = say('upgradeText', { name: tierName(id), size: sizeText(size) }).replace(/ ·/g, ' ·');
     go.textContent = say('upgradeGo');
     x.setAttribute('aria-label', say('chooseNotNow'));
     x.title = say('chooseNotNow');
@@ -338,10 +382,10 @@ function offerUpgradeBar(id) {
   document.body.appendChild(root);
 }
 
-function offerTiers(choices) {
+async function offerTiers(choices, vision) {
   const pref = Tiers.getUserTier();
   const one = choices.length === 1;
-  return offerChoice(choices, t(one ? 'chooseTitleOne' : 'chooseTitle'), [
+  return offerChoice(choices, await sizesOf(choices, vision), t(one ? 'chooseTitleOne' : 'chooseTitle'), [
     span('mm-gate__pitch', t('choosePitch')),
     span('mm-gate__sample', t('chooseSample')),
     span('mm-gate__hint', t(one ? 'chooseHintOne' : 'chooseHint', { name: tierName(choices[0]) }))
@@ -350,6 +394,7 @@ function offerTiers(choices) {
 
 async function tierChoices() {
   const d = await Tiers.decideTier();
+  if (!d.tier) return [];
   const set = new Set([d.tier].concat(d.eligible || []));
   set.add(Tiers.SMALL_TIER);
   return Tiers.TIER_CHAIN.filter((id) => set.has(id));
@@ -439,6 +484,8 @@ export async function ensureModel(engineFactory, opts) {
   markLoading(true);
   try {
     return await loadModelFor(engineFactory, opts);
+  } catch (e) {
+    throw plainTrouble(e);
   } finally {
     markLoading(false);
   }
@@ -449,13 +496,16 @@ async function loadModelFor(engineFactory, opts) {
   const onProgress = opts.onProgress || null;
   const onDeviceLost = opts.onDeviceLost || null;
   const onTier = typeof opts.onTier === 'function' ? opts.onTier : null;
-  const tellTier = (id, cached) => { if (onTier) { try { onTier(Object.assign(tierInfo(Tiers.TIERS[id], id), { cached: !!cached }), id); } catch (_) {} } };
+  const labels = {};
+  const infoFor = (id, cached) => Object.assign(tierInfo(Tiers.TIERS[id], id), { cached: !!cached }, labels[id] ? { sizeLabel: labels[id] } : {});
+  const tellTier = (id, cached) => { if (onTier) { try { onTier(infoFor(id, cached), id); } catch (_) {} } };
   const offerUpgrade = !!opts.offerUpgrade;
   const choose = !!opts.choose;
   const cachedOnly = !!opts.cachedOnly;
 
   if (typeof navigator === 'undefined' || !navigator.gpu) throw new NoWebGpuError();
   await i18nReady(2500);
+  await Promise.all(Tiers.TIER_CHAIN.map(async (id) => { labels[id] = await Tiers.downloadLabel(id, { vision }); }));
 
   let stopped = false;
   let lastEngine = null;
@@ -497,49 +547,69 @@ async function loadModelFor(engineFactory, opts) {
 
   if (cachedOnly) {
     const asked = typeof opts.tier === 'string' && Tiers.TIERS[opts.tier] ? opts.tier : null;
-    const c = opts.tier ? (asked && await Tiers.isTierCached(asked) ? asked : null) : await Tiers.effectiveTier({ cachedOnly: true });
+    const c = opts.tier ? (asked && await Tiers.isTierCached(asked, { vision }) ? asked : null) : await Tiers.effectiveTier({ cachedOnly: true, vision });
     if (!c) throw new Error('model-not-cached');
     return loadCached(c);
   }
 
-  if (!choose && !upgradeRequested()) {
+  const auto = !!opts.auto && !choose && !upgradeRequested();
+  let candidate = null;
+  if (auto) {
+    const want = await Tiers.effectiveTier();
+    if (!want) throw new NoWebGpuError();
+    candidate = (await Tiers.isTierCached(want, { vision })) ? want : await Tiers.effectiveTier({ cachedOnly: true, vision });
+    if (!candidate) throw new Error('download-postponed');
+    if (Tiers.isLegacyTier(candidate)) {
+      const res = await loadCached(candidate);
+      offerUpgradeBar(want, vision);
+      return res;
+    }
+  } else if (!choose && !upgradeRequested()) {
     const want = await Tiers.effectiveTier();
     if (want && !(await Tiers.isTierCached(want))) {
-      const old = await Tiers.effectiveTier({ cachedOnly: true });
+      const old = await Tiers.effectiveTier({ cachedOnly: true, vision });
       if (old && Tiers.isLegacyTier(old)) {
         const res = await loadCached(old);
-        offerUpgradeBar(want);
+        offerUpgradeBar(want, vision);
         return res;
       }
     }
   }
 
-  if (offerUpgrade && (choose || !Tiers.getUserTier())) {
+  let ask = choose;
+  if (!auto && !choose && Tiers.downloadsHeld()) {
+    const want = await Tiers.effectiveTier();
+    ask = !!want && !(await Tiers.isTierCached(want, { vision }));
+  }
+
+  if (!auto && offerUpgrade && (ask || !Tiers.getUserTier())) {
     const choices = await tierChoices();
-    if (choices.length > 1 || (choices.length === 1 && !(await Tiers.isTierCached(choices[0])))) {
-      const pick = await offerTiers(choices);
-      if (pick === 'postpone') { hide(); throw new Error('download-postponed'); }
+    if (choices.length > 1 || (choices.length === 1 && !(await Tiers.isTierCached(choices[0], { vision })))) {
+      const pick = await offerTiers(choices, vision);
+      if (pick === 'postpone') { Tiers.holdDownloads(); hide(); throw new Error('download-postponed'); }
       if (pick) Tiers.setUserTier(pick);
     }
   }
 
-  const candidate = await Tiers.effectiveTier();
+  if (!candidate) candidate = await Tiers.effectiveTier();
   if (!candidate) throw new NoWebGpuError();
 
   const validated = Tiers.getValidatedTier();
   const proven = validated && Tiers.TIERS[candidate].order <= Tiers.TIERS[validated].order;
-  const cached = await Tiers.isTierCached(candidate);
-  tellTier(candidate, cached);
+  const textCached = await Tiers.isTierCached(candidate);
+  const cached = await Tiers.isTierCached(candidate, { vision });
+  tellTier(candidate, textCached);
 
   if (proven && cached) {
     hide();
     requestPersistentStorage();
-    const res = await Tiers.loadWithFallback(makeEngine, candidate, { vision, onFallback: (from, to) => { Tiers.isTierCached(to).then((c) => tellTier(to, c), () => tellTier(to, false)); } });
+    const res = await Tiers.loadWithFallback(makeEngine, candidate, { vision, onlyCached: auto, onFallback: (from, to) => { Tiers.isTierCached(to).then((c) => tellTier(to, c), () => tellTier(to, false)); } });
     if (res.tier !== candidate) Tiers.clearValidatedTier();
     return { engine: attachDeviceLost(res.engine, res.tier), tier: res.tier, maxSeq: res.maxSeq, decodeRoute: res.decodeRoute || null };
   }
 
   let stopReject = null;
+  let peers = null;
   const stopSignal = new Promise((_, rej) => { stopReject = rej; });
   stopSignal.catch(() => {});
   let release = () => {};
@@ -547,29 +617,41 @@ async function loadModelFor(engineFactory, opts) {
     background: () => { const el = document.getElementById('mm-gate'); if (el) el.hidden = true; release(); },
     stop: () => {
       stopped = true;
+      Tiers.holdDownloads();
+      if (peers) peers.stopPrefetch();
       try { lastEngine && lastEngine.terminate && lastEngine.terminate(); } catch (_) {}
       stopReject(new Error('stopped'));
     }
   };
   if (!cached && typeof window.mentriaConfirmHeavyDownload === 'function') {
     const ok = await window.mentriaConfirmHeavyDownload();
-    if (!ok) { hide(); throw new Error('download-postponed'); }
+    if (!ok) { Tiers.holdDownloads(); hide(); throw new Error('download-postponed'); }
   }
-  release = showCheck(candidate, ctl, cached);
+  release = showCheck(candidate, ctl, textCached);
+  if (vision && !cached) {
+    const more = await Tiers.visionLabel(candidate);
+    const el = document.getElementById('mm-gate');
+    if (more && el) setHint(el, t('visionPart', { size: sizeText(more) }));
+  }
   requestPersistentStorage();
   try {
     const P2P = await import('/assets/js/mentria-p2p-models.js');
+    peers = P2P;
+    if (stopped) throw new Error('stopped');
     await Promise.race([
       P2P.prefetchTier(Tiers, candidate, { vision, onStatus: (st) => { if (gateStrip) gateStrip.onProgress({ stage: 'download', progress: st.progress || 0, downSpeed: st.downSpeed }); } }),
-      new Promise((r) => setTimeout(r, 480000)),
+      new Promise((r) => setTimeout(r, P2P.PREFETCH_MS)),
       stopSignal
     ]);
   } catch (_) {}
+  if (peers) await Promise.race([peers.stopPrefetch(), stopSignal.catch(() => {})]);
   try {
     if (stopped) throw new Error('stopped');
+    if (offline() && !cached) throw Object.assign(new Error('offline'), { network: true });
     const res = await Promise.race([
       Tiers.loadWithFallback(makeEngine, candidate, {
         vision,
+        onlyCached: auto,
         aborted: () => stopped,
         validate: (engine) => validateRun(engine, candidate),
         onFallback: (from, to) => {
@@ -598,17 +680,29 @@ async function loadModelFor(engineFactory, opts) {
     try { lastEngine && lastEngine.terminate && lastEngine.terminate(); } catch (_) {}
     const el = document.getElementById('mm-gate');
     if (el) el.hidden = false;
-    const smaller = await smallerChoices(candidate);
     const wasStopped = stopped || (e && e.message === 'stopped');
+    const trouble = wasStopped ? '' : troubleKey(e);
+    if (trouble) {
+      const at = Tiers.TIERS[e.tier] ? e.tier : candidate;
+      const again = await offerChoice([at], await sizesOf([at], vision), t(trouble + 'Title'), [
+        span('mm-gate__pitch', t(trouble + 'Hint', { name: tierName(at) }))
+      ], () => t('tryAgain'));
+      hide();
+      if (again !== 'postpone') Tiers.setUserTier(again);
+      if (again !== 'postpone') return ensureModel(engineFactory, Object.assign({}, opts, { choose: false, auto: false }));
+      Tiers.holdDownloads();
+      throw new Error('download-postponed');
+    }
+    const smaller = await smallerChoices(candidate);
     const later = !smaller.length;
     const nodes = wasStopped
       ? [span('mm-gate__hint', t(later ? 'stoppedHintLater' : 'stoppedHint'))]
       : [span('mm-gate__pitch', String(e && e.message || t('failed'))), span('mm-gate__hint', t(later ? 'failedHintLater' : 'failedHint'))];
-    const pick = await offerChoice(smaller, wasStopped ? t('stoppedTitle') : t('failedTitle', { name: tierName(candidate) }), nodes, (id) => t('tryTier', { name: tierName(id) }));
+    const pick = await offerChoice(smaller, await sizesOf(smaller, vision), wasStopped ? t('stoppedTitle') : t('failedTitle', { name: tierName(candidate) }), nodes, (id) => t('tryTier', { name: tierName(id) }));
     if (pick && pick !== 'postpone') {
       Tiers.setUserTier(pick);
       hide();
-      return ensureModel(engineFactory, Object.assign({}, opts, { choose: false }));
+      return ensureModel(engineFactory, Object.assign({}, opts, { choose: false, auto: false }));
     }
     hide();
     throw wasStopped ? new Error('download-postponed') : e;

@@ -98,6 +98,7 @@ eleventyComputed:
       {% if slide.code %}
       <pre class="deck__code"><code>{{ slide.code }}</code></pre>
       {% endif %}
+      {% if loop.last %}{% include "deck-next.njk" %}{% endif %}
     </div>
   </article>
   {% endfor %}

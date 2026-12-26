@@ -2,7 +2,15 @@ try {
 (function () {
   if (window.self !== window.top) return;
   if (document.documentElement.classList.contains('is-standalone')) return;
-  if (document.documentElement.classList.contains('feed-layout')) return;
+  var GUIDE_KEY = 'mentria_pwa_install_guide';
+  var guided = false;
+  if (!window.__mentriaRedirecting) {
+    try {
+      guided = window.sessionStorage.getItem(GUIDE_KEY) === '1';
+      window.sessionStorage.removeItem(GUIDE_KEY);
+    } catch (_) {}
+  }
+  if (document.documentElement.classList.contains('feed-layout') && !guided) return;
   var returning = document.documentElement.classList.contains('app-chrome');
 
   var DISMISS_KEY   = 'mentria_pwa_install_dismissed_at';
@@ -191,6 +199,10 @@ try {
     installLabel: {{ ("pwa.banner_title" | t) | dump | safe }}
   };
 
+  function withIcon(step, icon) {
+    return step.replace('</strong>', '</strong>&nbsp;' + icon);
+  }
+
   function populateSheet() {
     var stepsHtml = '';
     var noteHtml  = '';
@@ -200,8 +212,8 @@ try {
     if (isIos) {
       title = isIpad ? COPY.ipadTitle : COPY.iosTitle;
       stepsHtml =
-        '<li>' + (isIpad ? COPY.ipadStep1 : COPY.iosStep1) + ' ' + SHARE_SVG + '</li>' +
-        '<li>' + COPY.iosStep2 + ' ' + ADD_SVG + '</li>' +
+        '<li>' + withIcon(isIpad ? COPY.ipadStep1 : COPY.iosStep1, SHARE_SVG) + '</li>' +
+        '<li>' + withIcon(COPY.iosStep2, ADD_SVG) + '</li>' +
         '<li>' + COPY.iosStep3 + '</li>';
       noteHtml = COPY.note;
     } else if (isApplePlatform) {
@@ -231,6 +243,20 @@ try {
     }
   }
 
+  var manifestClosed = false;
+  function checkManifest() {
+    if (!isApplePlatform) return;
+    fetch('/manifest.json?v=' + Date.now(), { credentials: 'omit', cache: 'no-store' })
+      .then(function (r) { manifestClosed = !r.ok; })
+      .catch(function () {});
+  }
+
+  function goHomeForGuide() {
+    try { window.sessionStorage.setItem(GUIDE_KEY, '1'); } catch (_) { return false; }
+    window.location.assign({{ (localePrefix + "/") | dump | safe }});
+    return true;
+  }
+
   function install() {
     if (ls) ls.removeItem(SEEN_KEY);
     if (deferredPrompt) {
@@ -241,6 +267,7 @@ try {
       });
       return;
     }
+    if (manifestClosed && goHomeForGuide()) return;
     populateSheet();
     openSheet();
   }
@@ -285,11 +312,17 @@ try {
     if (offered || document.querySelector('[data-install-quiet]')) return;
     if (ls && ls.getItem(INSTALLED_KEY)) return;
     offered = true;
+    checkManifest();
     if (document.documentElement.classList.contains('is-fullscreen-tool') && showChip()) return;
     showBanner();
   }
-  window.addEventListener('mentria:success', offer);
-  if (returning) {
+  if (guided) {
+    populateSheet();
+    openSheet();
+  } else {
+    window.addEventListener('mentria:success', offer);
+  }
+  if (returning && !guided) {
     var engagedSpent = 0, engagedFrom = 0, engagedTimer = 0;
     var armEngaged = function () {
       clearTimeout(engagedTimer);
@@ -806,6 +839,8 @@ try {
             slug = m[1];
           } else if ((m = p.match(/^\/extensions\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/))) {
             slug = 'ext-' + m[1]; ext = true;
+          } else if (/^\/daily\/?$/.test(p)) {
+            slug = 'daily';
           }
           if (!slug) return;
           var KEY = 'mentria_tool_usage', u = {};
@@ -1189,6 +1224,8 @@ try {
         stopAlarm: {{ ("tool.countdown-timer.notif_stop_alarm" | t) | dump | safe }},
         notifTitle: {{ ("tool.countdown-timer.notif_finished_format" | t) | dump | safe }},
         notifBody: {{ ("tool.countdown-timer.notif_body_open" | t) | dump | safe }},
+        dayOne: {{ ("tool.countdown-timer.day_one" | t) | dump | safe }},
+        dayOther: {{ ("tool.countdown-timer.day_other" | t) | dump | safe }},
         paused: {{ ("common.mini.paused" | t) | dump | safe }},
         steps: {{ ("common.mini.steps" | t) | dump | safe }},
         tapResume: {{ ("common.mini.tap_resume" | t) | dump | safe }},

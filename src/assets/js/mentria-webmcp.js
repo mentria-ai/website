@@ -269,7 +269,7 @@ async function registerLocalAi() {
     execute: (args) => tracked('local_ai__ask', args, async () => {
       const prompt = String((args || {}).prompt || '').slice(0, 4000);
       if (!prompt.trim()) throw new Error('prompt is required');
-      const answer = await askLocal('You are the on-device assistant of mentria.ai, a privacy-first site that runs AI and tools in the browser: built-in tools (quick notes, timers, QR codes, unit converter, color picker, base64, rulers and levels), games (chess, sudoku, ludo, breakout, flappy, a retro FPS), P2P comms chat, Story Studio decks, and an AI-learning feed. You are a language model running on this device via WebGPU. When asked what is available or possible here, list items from that inventory. If asked about the person\'s notes, say that the notes__summarize_private tool reads and summarizes them on this device. Answer briefly and plainly.', prompt, { maxTokens: 220, source: 'agent', onToken: panelStream });
+      const answer = await askLocal('You are the on-device assistant of mentria.ai, a privacy-first site that runs AI and tools in the browser: built-in tools (quick notes, timers, QR codes, unit converter, color picker, base64, rulers and levels), games (chess, sudoku, ludo, ringbreak, windthread, a retro FPS), P2P comms chat, Story Studio decks, and an AI-learning feed. You are a language model running on this device via WebGPU. When asked what is available or possible here, list items from that inventory. If asked about the person\'s notes, say that the notes__summarize_private tool reads and summarizes them on this device. Answer briefly and plainly.', prompt, { maxTokens: 220, source: 'agent', onToken: panelStream });
       return { answer, ranOn: 'this device' };
     })
   });
@@ -298,7 +298,7 @@ function registerSummarize() {
         'You turn personal notes into a short plain summary.',
         'NOTES:\n' + text + '\nWrite a two or three sentence summary of these notes:',
         { maxTokens: 160, source: 'agent', display: tr('webmcp.panel_summarize', 'Summarizing your saved notes privately'), onToken: panelStream });
-      return { summary, notesSeen: notes.length, privacy: 'note contents never left this device' };
+      return { summary, notesSeen: notes.length, privacy: 'notes were read and summarized on this device, not uploaded' };
     })
   }).catch(() => { registered.delete('notes__summarize_private'); });
 }

@@ -1,0 +1,106 @@
+  <p class="sdk__lead">Mentriaの拡張機能は、1つの<code>.html</code>ファイルです。マークアップ、スタイル、スクリプトを1つのドキュメントに収めます。ビルドもバンドラーも要りません。ファイルをこのブラウザのストレージに取り込めば、インストールしたその場でサイト上で動きます。</p>
+
+  <div class="sdk__callout" role="note">
+    <p class="sdk__callout-title">信頼の考え方：一度は読んでください</p>
+    <p>拡張機能は<code>&lt;iframe&gt;</code>（独立したドキュメント）の中で動きますが、そのフレームはホストページと<strong>同一オリジン</strong>です。これは構造上の分離であって、セキュリティのためのサンドボックスではありません。インストールした拡張機能はホストページに手が届きます。本当の守りは人の判断です。名前を示す確認のあとで自分でインストールすること、そしてファイルサイズに上限があることです。自分のコードとして動かしてもよいと思える拡張機能だけをインストールしてください。</p>
+  </div>
+
+  <h2 class="sdk__h2">{{ "tool.extensions-sdk.heading_start" | t }}</h2>
+  <p>下のファイルをコピーして管理画面にドロップし、開いてください。サイトのテーマの色で表示し、メモを自分専用のストレージに保存し、トーストを出します。ほとんどの拡張機能に必要な3つのことです。</p>
+
+  {% include "sdk/starter.njk" %}
+  <p class="sdk__note">インストールするには、<a href="{{ locale.pathPrefix }}/tools/extensions/">管理画面</a>を開き、<em>または拡張機能のソースを貼り付け</em>を展開してファイルを貼り付け、信頼の確認に同意します。<code>mounts.tool</code>を宣言しているのでランチャーにタイルも付き、<code>starter</code>コマンドがコマンドパレット（⌘K）に表示されます。</p>
+
+  <h2 class="sdk__h2">{{ "tool.extensions-sdk.heading_reference" | t }}</h2>
+
+  <h3 class="sdk__h3" id="sdk-manifest">マニフェスト</h3>
+  <p>マニフェストは<code>id="mentria-ext"</code>を付けたJSONブロックです。必須の構造はこれだけで、あとは普通のHTMLです。</p>
+  <div class="sdk__tablewrap" tabindex="0" role="region" aria-labelledby="sdk-manifest">
+    <table class="sdk__table">
+      <thead><tr><th>フィールド</th><th>型</th><th>必須</th><th>規則</th></tr></thead>
+      <tbody>
+        <tr><td><code>id</code></td><td>string</td><td>はい</td><td>ケバブケース（<code>[a-z0-9-]</code>）、3〜48文字、重複不可。予約語: <code>extensions run tools feed search about comms</code>。</td></tr>
+        <tr><td><code>name</code></td><td>string</td><td>はい</td><td>1〜40文字。管理画面、ランチャーのタイル、実行バーに表示されます。</td></tr>
+        <tr><td><code>version</code></td><td>string</td><td>はい</td><td><code>major.minor.patch</code>（例: <code>1.0.0</code>）。新しいバージョンを入れ直すと、更新の確認が表示されます。</td></tr>
+        <tr><td><code>icon</code></td><td>string</td><td>いいえ</td><td>絵文字（8文字以内）<em>または</em>8 KBまでの<code>data:image/…</code> URI。</td></tr>
+        <tr><td><code>author</code></td><td>string</td><td>いいえ</td><td>200文字以内。</td></tr>
+        <tr><td><code>description</code></td><td>string</td><td>いいえ</td><td>200文字以内。</td></tr>
+        <tr><td><code>permissions</code></td><td>string[]</td><td>いいえ</td><td>16個までのラベル（各32文字以内）。使える語: <code>storage ai bluetooth usb serial network notifications share camera</code>。あくまで参考情報です。信頼の確認と管理画面の行に表示されますが、サンドボックスで強制されるわけではありません。ネットワークへのアクセスは、サイトのコンテンツセキュリティポリシーが別に制限します（<a href="#sdk-network">ネットワーク</a>を参照）。</td></tr>
+        <tr><td><code>mounts</code></td><td>object</td><td>いいえ</td><td>拡張機能をどこに表示するか（下記）。</td></tr>
+        <tr><td><code>mounts.tool</code></td><td>object</td><td>いいえ</td><td>あれば（通常は<code>{}</code>）、ランチャーのタイルと、管理画面の<em>開く</em>ボタンが付きます。</td></tr>
+        <tr><td><code>mounts.commands</code></td><td>object[]</td><td>いいえ</td><td><code>{ name, description, usage? }</code>ごとに、コマンドパレット（⌘K）へ項目が追加されます。選ぶと、<code>args</code>が<code>{ cmd: name, args: '' }</code>の状態で拡張機能が開きます。<code>name</code>はケバブケースで2〜16文字、<code>description</code>は必須で項目の横に表示され、<code>usage</code>はパレットには出ない任意のヒントです。</td></tr>
+        <tr><td><code>mounts.widget</code></td><td>object</td><td>いいえ</td><td><code>{ key, label }</code> → ホームのランチャーに、今の状態を示すタイルを表示します（<em>ウィジェット</em>を参照）。<code>key</code>（1〜64文字）はタイルが見守るストレージのキー、<code>label</code>（1〜48文字）はタイルの名前です。</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sdk__h3" id="sdk-host">ホストオブジェクト: <code>window.mentria</code></h3>
+  <p>実行ページは、あなたのスクリプトが動く前に、凍結された<code>window.mentria</code>を注入します。拡張機能にできることは、すべてこれを通して行います。</p>
+  <div class="sdk__tablewrap" tabindex="0" role="region" aria-labelledby="sdk-host">
+    <table class="sdk__table">
+      <thead><tr><th>メンバー</th><th>形</th><th>はたらき</th></tr></thead>
+      <tbody>
+        <tr><td><code>manifest</code></td><td>object</td><td>解析済みのマニフェストの、凍結されたコピー。</td></tr>
+        <tr><td><code>storage.get</code></td><td><code>(key) → value</code></td><td>自分の名前空間<code>extdata.&lt;id&gt;</code>から読み取ります。<code>storage.get('note')</code></td></tr>
+        <tr><td><code>storage.set</code></td><td><code>(key, value) → bool</code></td><td>任意のJSON値を書き込みます。ストレージがいっぱいのときは<code>false</code>を返します。<code>storage.set('note', text)</code></td></tr>
+        <tr><td><code>storage.remove</code></td><td><code>(key) → bool</code></td><td>キーを1つ削除します。<code>storage.remove('note')</code></td></tr>
+        <tr><td><code>storage.list</code></td><td><code>() → string[]</code></td><td>自分のキーを一覧します。<code>storage.list()</code></td></tr>
+        <tr><td><code>db.get</code></td><td><code>(key) → Promise&lt;value | null&gt;</code></td><td>この端末だけにある自分のデータベースから読み取ります。<code>await db.get('log')</code></td></tr>
+        <tr><td><code>db.set</code></td><td><code>(key, value) → Promise&lt;bool&gt;</code></td><td>オブジェクト、配列、日付、Blobを保存します。ブラウザが拒否すると<code>false</code>になります。<code>await db.set('log', entries)</code></td></tr>
+        <tr><td><code>db.remove</code></td><td><code>(key) → Promise&lt;bool&gt;</code></td><td>キーを1つ削除します。<code>await db.remove('log')</code></td></tr>
+        <tr><td><code>db.keys</code></td><td><code>() → Promise&lt;string[]&gt;</code></td><td>自分のキーを一覧します。<code>await db.keys()</code></td></tr>
+        <tr><td><code>db.clear</code></td><td><code>() → Promise&lt;bool&gt;</code></td><td>自分のデータベースの中身をすべて削除します。<code>await db.clear()</code></td></tr>
+        <tr><td><code>locale</code></td><td>string</td><td>ページの今の言語コード。<code>en</code>、<code>es</code>、<code>fr</code>、<code>ja</code>、<code>pt-BR</code>など。描画するときに読んでください。</td></tr>
+        <tr><td><code>onLocaleChange</code></td><td><code>(fn) → void</code></td><td>訪問者が再読み込みせずに言語を切り替えたとき、<code>fn(code)</code>を呼びます。<code>onLocaleChange(render)</code></td></tr>
+        <tr><td><code>theme</code></td><td><code>{ accent, bg, fg, muted, fontMono }</code></td><td>サイトのCSSトークンの今の値。<code>root.style.setProperty('--x', theme.accent)</code></td></tr>
+        <tr><td><code>args</code></td><td><code>null | { cmd, args }</code></td><td>パレットのコマンドから開いたとき（このとき<code>args</code>は<code>''</code>）、または<code>#cmd=starter&amp;args=hello</code>で終わる実行ページへのリンク<code>/tools/extensions/run/?id=…</code>から開いたときに入ります。それ以外は<code>null</code>です。<code>if (args &amp;&amp; args.args) run(args.args)</code></td></tr>
+        <tr><td><code>notify</code></td><td><code>(msg) → void</code></td><td>画面下の中央に出るホストのトースト。最初の120文字まで。<code>notify('saved')</code></td></tr>
+        <tr><td><code>fullscreen</code></td><td><code>(on) → void</code></td><td>フレームを全画面にします。カメラを開いている間などに使います。その画面を離れるときは<code>fullscreen(false)</code>を呼んでください。<code>fullscreen(true)</code></td></tr>
+        <tr><td><code>close</code></td><td><code>() → void</code></td><td>拡張機能を終えて、ホームのランチャーに戻ります。<code>close()</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="sdk__note">実行フレームには機能ポリシー<code>bluetooth; usb; serial; camera; microphone; fullscreen; gamepad; accelerometer; gyroscope; autoplay</code>が与えられています。ブラウザとユーザーが許可すれば、これらのWeb APIは拡張機能の中でも使えます。</p>
+
+  <h3 class="sdk__h3">ストレージ</h3>
+  <p>どの拡張機能も専用の名前空間<code>extdata.&lt;id&gt;</code>を持ち、<code>window.mentria.storage</code>からだけアクセスできます。中身はブラウザの<code>localStorage</code>（MentriaStore経由）なので、読み書きは同期的で、値はすべてJSONに変換できる必要があります。</p>
+  <ul class="sdk__list">
+    <li>容量には実際の上限があり、共有です。<code>localStorage</code>はオリジン全体で約5 MBで、すべてのツールで分け合います。拡張機能のデータは小さく保ってください。書き込みがあふれる場合、<code>storage.set</code>は<code>false</code>を返します。</li>
+    <li>データはサイトの暗号化されたローカルバックアップに含まれ、<a href="{{ locale.pathPrefix }}/tools/files/">ファイル</a>ツールに<em>extension: &lt;id&gt;</em>としてまとめて表示されます。</li>
+    <li>拡張機能を外しても<code>extdata.&lt;id&gt;</code>のキーは残るので、もう一度追加すればそのまま使えます。消えるのは、保存データの消去も選んだときだけです。</li>
+    <li><code>.html</code>全体も保存されます。512 KBを超えるとインストール時に警告が出て、1536 KBを超えると受け付けられません。</li>
+  </ul>
+
+  <h3 class="sdk__h3">端末だけに置くデータ</h3>
+  <p><code>window.mentria.db</code>は、この端末に留めておきたいデータのための2つ目の保存先です。健康の記録、個人の日記、大きなデータなどに使います。IndexedDBに置かれるので、構造のある値（オブジェクト、配列、日付、Blob）を<code>localStorage</code>の上限をはるかに超えて保存でき、どの呼び出しもPromiseを返します。</p>
+  <ul class="sdk__list">
+    <li>暗号化バックアップにも端末間の同期にも含まれません。控えが必要になりそうなら、独自の書き出し機能を用意してください。</li>
+    <li>値はホストページが作ったコピーとして返ってきます。<code>instanceof</code>ではなく、<code>Array.isArray</code>やフィールドで判定してください。</li>
+    <li>拡張機能を外しても残ります。消えるのは、保存データの消去も選んだときだけです。</li>
+    <li>サイトに永続ストレージがない場合、空きが足りなくなるとブラウザがデータを消すことがあります。ローカルには残るものの、永久に保証されるわけではないと考えてください。</li>
+  </ul>
+
+  <h3 class="sdk__h3" id="sdk-widgets">ウィジェット</h3>
+  <p><code>mounts.widget</code>を宣言すると、ホームのランチャーに拡張機能の今の状態を示すタイルが表示されます。名前は<code>label</code>になり、実行ページにつながります。タイルは自分のストレージの<code>key</code>に保存したオブジェクト（例: <code>storage.set('note', { text: 'bought milk', progress: 0.4 })</code>）を表示し、書き込むたびに更新されます。</p>
+  <div class="sdk__tablewrap" tabindex="0" role="region" aria-labelledby="sdk-widgets">
+    <table class="sdk__table">
+      <thead><tr><th>フィールド</th><th>型</th><th>必須</th><th>規則</th></tr></thead>
+      <tbody>
+        <tr><td><code>text</code></td><td>string</td><td>はい</td><td>タイルの主な行。前後の空白を除いて80文字まで。空にはできません。</td></tr>
+        <tr><td><code>detail</code></td><td>string</td><td>いいえ</td><td>値の下に出る2行目。前後の空白を除いて120文字まで。</td></tr>
+        <tr><td><code>progress</code></td><td>number</td><td>いいえ</td><td>進み具合のバーとして描かれます。0〜1に収められます。</td></tr>
+        <tr><td><code>locales</code></td><td>object</td><td>いいえ</td><td>サイトの言語ごとの<code>text</code>と<code>detail</code>。言語コード（<code>en</code>、<code>es</code>、<code>fr</code>、<code>ja</code>、<code>pt-BR</code>）をキーにします。例: <code>{ es: { text: 'compré leche' } }</code>。タイルは今の言語の項目を表示するので、拡張機能が動いていなくても言語の切り替えに追従します。合う項目がなければ<code>text</code>と<code>detail</code>を表示します。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="sdk__note">そのキーにほかのもの（ただの文字列、配列、空の<code>text</code>）が入っていると、何も表示せずに無視します。正しいオブジェクトが入るまで、タイルは隠れたままです。</p>
+
+  <h3 class="sdk__h3" id="sdk-network">ネットワーク</h3>
+  <p class="sdk__note">拡張機能はこのサイトのコンテンツセキュリティポリシーの中で動きます。Mentriaが第三者へのリクエストをしないようにしているのと同じポリシーです。拡張機能の<code>fetch</code>、WebSocket、画像、メディアのリクエストが届くのは、このサイト、<code>cdn.mentria.ai</code>、<code>relay.mentria.ai</code>（httpsとwss）、<code>mentria-ai.github.io</code>、Hugging Face（<code>huggingface.co</code>、<code>*.hf.co</code>）です。それ以外のホストはブラウザが拒否し、実行ページにブロックされたホスト名が表示されるので、失敗に気づかないことはありません。これらの接続先を使う拡張機能は、<code>permissions</code>に<code>network</code>を宣言してください。</p>
+
+  <h3 class="sdk__h3">インストールと共有</h3>
+  <ul class="sdk__list">
+    <li><strong>管理画面</strong>（<a href="{{ locale.pathPrefix }}/tools/extensions/">/tools/extensions/</a>）: <code>.html</code>ファイルをドロップするか、ファイルを選ぶか、ソースを貼り付けます。インストールのたびに、拡張機能の名前、バージョン、宣言された権限を示す信頼の確認が出ます。更新では、新しいバージョンで増える権限と減る権限が示されます。古いバージョンを入れると更新ではなく置き換え、同じバージョンをもう一度入れると再インストールと表示されます。</li>
+    <li><strong>Commsで共有</strong>: インストール済みの行で<em>共有</em>を押すと、開いている<a href="{{ locale.pathPrefix }}/comms/">Comms</a>のセッションにファイルを渡します。相手には、何かがインストールされる前に、あなたからのものとして同じ信頼の確認が表示されます。Commsが閉じていれば、そこへ案内します。</li>
+    <li><strong>エクスポート</strong>: <em>エクスポート</em>は保存されているソースを<code>&lt;id&gt;.html</code>としてダウンロードします。拡張機能はいつでも持ち運べます。</li>
+  </ul>

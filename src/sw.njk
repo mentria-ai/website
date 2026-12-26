@@ -16,7 +16,7 @@ const PDF_CACHE = 'mentria-pdf-6.4.299';
 const PDF_LIBS = /^\/assets\/vendor\/(pdfjs-|pdf-lib-)/;
 const EXT_DATA_CACHE = 'mentria-ext-data';
 const EXT_FILES_CACHE = 'mentria-ext-files';
-const APPLY_NOW = '/__mentria-applied__/2026-12-25';
+const APPLY_NOW = null;
 const DECKS_LIMIT = 60;
 const ART_LIMIT = 200;
 const FEED_PAGE = /^\/(({{ localeAlt }})\/)?(feed\/|learn\/[^/]+\/)/;
@@ -25,6 +25,8 @@ const PACK_PAGE = /^\/(?:(?:{{ localeAlt }})\/)?learn\/(?!play\/|format\/)([^/]+
 const LOCALE_PATH = /^\/({{ localeAlt }})(\/|$)/;
 const LOCALE_PREFIXES = '{{ localeAlt }}'.split('|');
 const LEARN_PAGE = /^\/(?:(?:{{ localeAlt }})\/)?learn\/(?!format\/)[^/]+\/$/;
+const MOVED = { {%- for m in movedTools %}{{ m.from | dump | safe }}: {{ m.to | dump | safe }}{% if not loop.last %}, {% endif %}{% endfor %}{% for l in locales %}, "{{ l.pathPrefix }}/tools/comms/": "{{ l.pathPrefix }}/comms/"{% endfor %} };
+const PLAY_PAGE = /^\/(?:(?:{{ localeAlt }})\/)?play\//;
 const FEED_INDEX = /^\/search-index-feed\.[A-Za-z-]+\.json$/;
 const ASSETS = [
   '/',
@@ -62,7 +64,6 @@ const ASSETS = [
   '/assets/models-manifest.json',
   '/assets/extensions/meal-planner.html',
   '/assets/fonts/jbm-latin-ext.woff2',
-  '/assets/phosphor/renderer-modern.js',
   '/assets/css/store.css',
   '/assets/js/stream.js',
   '/assets/js/stream-core.js',
@@ -70,9 +71,21 @@ const ASSETS = [
   '/tools/',
   '/about/',
   '/tools/decision-wheel/',
+  '/assets/js/wheel-model.js',
+  '/assets/js/wheel-art.js',
+  '/assets/js/wheel-sound.js',
+  '/assets/js/wheel-app.js',
   '/tools/countdown-timer/',
   '/tools/coin-flip/',
   '/tools/quick-notes/',
+  '/tools/character-counter/',
+  '/assets/js/counter-model.js',
+  '/assets/js/counter-paper.js',
+  '/assets/js/counter-worker.js',
+  '/assets/js/counter-app.js',
+  '/tools/fancy-text/',
+  '/assets/js/fancy-text-model.js',
+  '/assets/js/fancy-text-app.js',
   '/tools/base64-codec/',
   '/tools/color-picker/',
   '/tools/ai-chat/',
@@ -80,6 +93,7 @@ const ASSETS = [
   '/tools/model-mirror/',
   '/tools/annotate-image/',
   '/tools/quote/',
+  '/assets/js/quote-lines.js',
   '/offline/',
 {%- for l in locales | selectattr("pathPrefix") %}
   '{{ l.pathPrefix }}/offline/',
@@ -91,53 +105,196 @@ const ASSETS = [
   '/assets/radio/player.js',
   '/assets/radio/catalog-loader.js',
   '/assets/radio/selector.js',
+  '/assets/radio/credit.js',
   '/assets/radio/preferences.js',
   '/tools/invoice/',
+  '/assets/js/invoice-model.js',
+  '/assets/js/invoice-app.js',
   '/tools/markdown-pdf/',
   '/tools/pdf/',
-  '/tools/tetris/',
-  '/tools/breakout/',
-  '/tools/flappy/',
+  '/assets/js/pdf-pages.js',
+  '/assets/js/pdf-lock.js',
+  '/daily/',
+  '/assets/js/daily-core.js',
+  '/assets/js/daily-mines-maker.js',
+  '/assets/js/daily-chess-mate.js',
+  '/assets/js/daily-chess-problems.js',
+  '/assets/js/daily-chess-worker.js',
+  '/assets/js/daily-puzzles.js',
+  '/assets/js/daily-card.js',
+  '/assets/js/daily-mines.js',
+  '/assets/js/daily-chess.js',
+  '/assets/js/daily-sudoku.js',
+  '/assets/js/daily-app.js',
+  '/assets/js/game-save.js',
+  '/tools/pivotfall/',
+  '/assets/js/pivotfall-model.js',
+  '/assets/js/pivotfall-art.js',
+  '/assets/js/pivotfall-view.js',
+  '/assets/js/pivotfall-fx.js',
+  '/assets/js/pivotfall-app.js',
+  '/tools/ringbreak/',
+  '/assets/js/ringbreak-model.js',
+  '/assets/js/ringbreak-art.js',
+  '/assets/js/ringbreak-fx.js',
+  '/assets/js/ringbreak-view.js',
+  '/assets/js/ringbreak-sound.js',
+  '/assets/js/ringbreak-app.js',
+  '/tools/windthread/',
+  '/assets/js/windthread-gear.js',
+  '/assets/js/windthread-core.js',
+  '/assets/js/windthread-model.js',
+  '/assets/js/windthread-fx.js',
+  '/assets/js/windthread-art.js',
+  '/assets/js/windthread-view.js',
+  '/assets/js/windthread-sound.js',
+  '/assets/js/windthread-app.js',
   '/tools/minesweeper/',
   '/assets/js/minesweeper-model.js',
   '/assets/js/minesweeper-art.js',
   '/assets/js/minesweeper-view.js',
   '/assets/js/minesweeper-fx.js',
   '/assets/js/minesweeper-app.js',
+  '/tools/checkers/',
+  '/tools/reversi/',
+  '/tools/four-in-a-row/',
+  '/assets/js/classics-rules.js',
+  '/assets/js/classics-match.js',
+  '/assets/js/classics-engine.js',
+  '/assets/js/classics-fx.js',
+  '/assets/js/classics-art.js',
+  '/assets/js/classics-view.js',
+  '/assets/js/classics-app.js',
+  '/tools/backgammon/',
+  '/tools/dominoes/',
+  '/assets/js/tables-fx.js',
+  '/assets/js/tables-art.js',
+  '/assets/js/tables-dice.js',
+  '/assets/js/tables-shell.js',
+  '/assets/js/backgammon-rules.js',
+  '/assets/js/backgammon-bot.js',
+  '/assets/js/backgammon-match.js',
+  '/assets/js/backgammon-view.js',
+  '/assets/js/backgammon-app.js',
+  '/assets/js/dominoes-model.js',
+  '/assets/js/dominoes-view.js',
+  '/assets/js/dominoes-app.js',
   '/tools/sudoku/',
+  '/assets/js/sudoku-maker.js',
+  '/assets/js/sudoku-model.js',
+  '/assets/js/sudoku-fx.js',
+  '/assets/js/sudoku-art.js',
+  '/assets/js/sudoku-view.js',
+  '/assets/js/sudoku-app.js',
   '/tools/ludo/',
+  '/assets/js/ludo-model.js',
+  '/assets/js/ludo-rules.js',
+  '/assets/js/ludo-fx.js',
+  '/assets/js/ludo-art.js',
+  '/assets/js/ludo-dice.js',
+  '/assets/js/ludo-view.js',
+  '/assets/js/ludo-app.js',
   '/tools/chess/',
+  '/play/',
+{%- for g in playGames.slugs %}
+  '/play/{{ g }}/',
+{%- endfor %}
   '/assets/js/chess-engine.js',
   '/assets/js/chess-model.js',
   '/assets/js/chess-pieces.js',
   '/assets/js/chess-fx.js',
   '/assets/js/chess-app.js',
+  '/assets/js/mentria-play.js',
+  '/assets/js/play/hash.js',
+  '/assets/js/play/seal.js',
+  '/assets/js/play/dice.js',
+  '/assets/js/play/log.js',
+  '/assets/js/play/table.js',
+  '/assets/js/play/channel.js',
+  '/assets/js/play/line.js',
+  '/assets/js/play/invite.js',
+  '/assets/js/play/hub.js',
+  '/assets/js/play/alerts.js',
+  '/assets/js/play/move.js',
+  '/assets/js/play/page.js',
+  '/assets/js/play/rules.js',
+  '/assets/js/play/ui.js',
+  '/assets/js/play/scan.js',
+  '/assets/js/play/visit.js',
+  '/assets/js/play/contacts.js',
+  '/assets/js/comms/direct.js',
+  '/assets/js/comms/games.js',
+  '/assets/vendor/noble-secp256k1-3.3.0/index.js',
+  '/assets/css/play.css',
+  '/tools/solitaire/',
+  '/tools/spider-solitaire/',
+  '/tools/freecell/',
+  '/assets/js/solitaire-deals.js',
+  '/assets/js/solitaire-model.js',
+  '/assets/js/solitaire-solver.js',
+  '/assets/js/solitaire-fx.js',
+  '/assets/js/solitaire-art.js',
+  '/assets/js/solitaire-view.js',
+  '/assets/js/solitaire-app.js',
   '/tools/search/',
+  '/assets/js/search-rank.js',
   '/tools/step-counter/',
   '/tools/bubble-level/',
   '/tools/decibel-meter/',
+  '/tools/hearing-test/',
+  '/assets/js/mentria-audio.js',
+  '/assets/js/hearing-test-model.js',
+  '/assets/js/hearing-test-app.js',
   '/tools/compass/',
   '/tools/speedometer/',
   '/tools/ruler/',
+  '/tools/controller-test/',
+  '/tools/mic-test/',
+  '/assets/js/device-test.js',
+  '/assets/js/device-test-verdicts.js',
+  '/assets/js/controller-test-model.js',
+  '/assets/js/controller-test-app.js',
+  '/assets/js/mic-test-model.js',
+  '/assets/js/mic-test-app.js',
   '/tools/gallery/',
   '/tools/video-player/',
   '/tools/music-player/',
   '/tools/json-formatter/',
   '/tools/calculator/',
   '/tools/image-compressor/',
+  '/assets/js/png-shrink.js',
   '/tools/password-generator/',
   '/tools/world-clock/',
   '/tools/unit-converter/',
   '/tools/phosphor/',
   '/tools/wingline/',
+  '/tools/mahjong/',
+  '/assets/js/mahjong-model.js',
+  '/assets/js/mahjong-fx.js',
+  '/assets/js/mahjong-art.js',
+  '/assets/js/mahjong-view.js',
+  '/assets/js/mahjong-app.js',
   '/assets/phosphor/game.js',
   '/assets/phosphor/renderer.js',
+  '/assets/phosphor/look/actors.js',
+  '/assets/phosphor/look/around.js',
+  '/assets/phosphor/look/assets.js',
+  '/assets/phosphor/look/dressing.js',
+  '/assets/phosphor/look/files.js',
+  '/assets/phosphor/look/glsl.js',
+  '/assets/phosphor/look/gun.js',
+  '/assets/phosphor/look/layout.js',
+  '/assets/phosphor/look/looks.js',
+  '/assets/phosphor/look/mesh.js',
+  '/assets/phosphor/look/post.js',
+  '/assets/phosphor/look/renderer.js',
+  '/assets/phosphor/look/sky.js',
+  '/assets/phosphor/look/surface.js',
+  '/assets/phosphor/look/tiers.js',
+  '/assets/phosphor/look/world.js',
   '/assets/phosphor/renderer-classic.js',
   '/assets/phosphor/fx.js',
-  '/assets/games/textures/ph-panel.webp',
   '/assets/games/sprites/logo-phosphor.webp',
-  '/assets/games/textures/ph-floor.webp',
-  '/assets/games/backdrops/ph-void.webp',
   '/assets/phosphor/sim.js',
   '/assets/phosphor/input.js',
   '/assets/phosphor/audio.js',
@@ -468,6 +625,7 @@ self.addEventListener('message', event => {
   if (type === 'SKIP_WAITING') self.skipWaiting();
   else if (type === 'comms-media-key') commsMediaKey = event.data.key || null;
   else if (type === 'comms-media-forget') commsMediaKey = null;
+  else if (type === 'knows-play' && event.ports[0]) event.ports[0].postMessage({ play: 1 });
 });
 
 function askMediaKey(client) {
@@ -608,7 +766,7 @@ self.addEventListener('activate', event => {
 
 const NOTIF_STRINGS = {
 {%- for l in locales %}
-  {{ l.code | dump | safe }}: { one: {{ "pwa.notif_message_one" | tlang(l.code) | dump | safe }}, many: {{ "pwa.notif_message_many" | tlang(l.code) | dump | safe }}, ring: {{ "pwa.notif_ring" | tlang(l.code) | dump | safe }}, reminder: {{ "pwa.notif_reminder" | tlang(l.code) | dump | safe }}, comms: {{ (l.pathPrefix + "/comms/") | dump | safe }} }{% if not loop.last %},{% endif %}
+  {{ l.code | dump | safe }}: { one: {{ "pwa.notif_message_one" | tlang(l.code) | dump | safe }}, many: {{ "pwa.notif_message_many" | tlang(l.code) | dump | safe }}, ring: {{ "pwa.notif_ring" | tlang(l.code) | dump | safe }}, games: {{ "pwa.notif_games" | tlang(l.code) | dump | safe }}, reminder: {{ "pwa.notif_reminder" | tlang(l.code) | dump | safe }}, comms: {{ (l.pathPrefix + "/comms/") | dump | safe }} }{% if not loop.last %},{% endif %}
 {%- endfor %}
 };
 
@@ -619,6 +777,30 @@ async function notifStrings() {
     if (typeof stored === 'string' && NOTIF_STRINGS[stored]) loc = stored;
   } catch (_) {}
   return NOTIF_STRINGS[loc] || NOTIF_STRINGS.en;
+}
+
+const pathOf = (u) => {
+  try { return new URL(u, self.location.origin).pathname.replace(LOCALE_PATH, '/'); } catch (_) { return null; }
+};
+
+async function showPlay(tag) {
+  const known = /^[A-Za-z0-9_-]{22}$/.test(tag);
+  let words = null;
+  if (known) { try { words = await self.MentriaPushDB.kvGet('play-' + tag); } catch (_) {} }
+  const S = await notifStrings();
+  const url = words && typeof words.url === 'string' && /^\/(?![\/\\])/.test(words.url) ? words.url : '/play/';
+  await self.registration.showNotification((words && words.title) || 'Mentria', {
+    body: (words && words.body) || S.games,
+    tag: 'play-' + (known ? tag : 'news'),
+    icon: '/assets/img/icon-192x192.png',
+    badge: '/assets/img/badge.svg',
+    data: { url, play: (words && words.id) || null },
+    renotify: true
+  });
+  if (!words) return;
+  const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  if (!all.some((c) => c.visibilityState === 'visible' && pathOf(c.url) === pathOf(url) && new URL(c.url).hash === '#t=' + words.id)) return;
+  for (const n of await self.registration.getNotifications({ tag: 'play-' + tag })) n.close();
 }
 
 self.addEventListener('push', event => {
@@ -660,6 +842,10 @@ self.addEventListener('push', event => {
         data: { url: S.comms },
         renotify: true
       });
+      return;
+    }
+    if (data.kind === 'play') {
+      await showPlay(String(data.tag || ''));
       return;
     }
     const scheduleId = data.scheduleId;
@@ -933,7 +1119,14 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  if (event.request.mode === 'navigate') event.waitUntil(keepModelsOffline());
+  if (event.request.mode === 'navigate') {
+    const to = MOVED[url.pathname.replace(/(\/index\.html|\/)?$/, '/')];
+    if (to) {
+      event.respondWith(Response.redirect(new URL(to + url.search, url.origin), 302));
+      return;
+    }
+    event.waitUntil(keepModelsOffline());
+  }
   if (url.pathname.startsWith('/assets/mentria/dist/')) event.waitUntil(keepEngineOffline());
 
   event.respondWith((async () => {
@@ -964,11 +1157,12 @@ self.addEventListener('fetch', event => {
     }
     const precache = await caches.open(CACHE_NAME);
     const loose = event.request.mode === 'navigate' || !url.searchParams.has('v');
-    const cached = await precache.match(event.request) || (loose ? await precache.match(event.request, { ignoreSearch: true }) : null);
+    const live = event.request.mode === 'navigate' && PLAY_PAGE.test(url.pathname);
+    const cached = live ? null : await precache.match(event.request) || (loose ? await precache.match(event.request, { ignoreSearch: true }) : null);
     const checked = await trusted(cached, key, event.request.mode === 'navigate');
     if (checked) return checked;
     if (cached) await precache.delete(event.request, { ignoreSearch: true });
-    if (event.request.mode === 'navigate') {
+    if (event.request.mode === 'navigate' && !live) {
       const saved = await findTrusted(event.request, key, true, CACHE_NAME);
       if (saved) {
         const net = fetch(event.request).then((resp) => {
@@ -1029,11 +1223,8 @@ self.addEventListener('notificationclick', event => {
 
   event.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    const pageOf = (u) => {
-      try { return new URL(u, self.location.origin).pathname.replace(LOCALE_PATH, '/'); } catch (_) { return null; }
-    };
-    const want = pageOf(target);
-    const onTarget = all.find(c => pageOf(c.url) === want);
+    const want = pathOf(target);
+    const onTarget = all.find(c => pathOf(c.url) === want);
 
     if (action === 'stop-alarm') {
       const client = onTarget || all[0];
@@ -1046,6 +1237,7 @@ self.addEventListener('notificationclick', event => {
 
     if (onTarget) {
       try { await onTarget.focus(); } catch (_) {}
+      if (data.play) onTarget.postMessage({ type: 'open-play', id: data.play });
       return;
     }
     if (self.clients.openWindow) {

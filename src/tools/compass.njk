@@ -16,7 +16,7 @@ relatedInFrame: true
 ---
 <section class="hero" style="padding-top:1rem;">
   <p class="eyebrow eyebrow--crumbs"><a class="eyebrow__link" href="{{ locale.pathPrefix }}/" aria-label="{{ 'nav.home' | t }}">~</a><span class="eyebrow__sep">/</span><a class="eyebrow__link" href="{{ locale.pathPrefix }}/tools/">tools</a><span class="eyebrow__sep">/</span><span class="eyebrow__current">compass</span></p>
-  <h1>{{ "tools.compass.title" | t }}</h1>
+  <h1>{{ "tools.compass.h1" | t }}</h1>
   <p>{{ "tools.compass.lede" | t }}</p>
   {% include "tldr.njk" %}
 </section>
@@ -163,26 +163,41 @@ relatedInFrame: true
     if (statusEl.textContent !== text) statusEl.textContent = text;
   }
 
-  function norm360(deg) {
-    return ((deg % 360) + 360) % 360;
+  function headingKit() {
+    function norm360(deg) {
+      return ((deg % 360) + 360) % 360;
+    }
+
+    function screenAngle(win) {
+      var a = 0;
+      try {
+        if (win.screen && win.screen.orientation && typeof win.screen.orientation.angle === 'number') a = win.screen.orientation.angle;
+        else if (typeof win.orientation === 'number') a = win.orientation;
+      } catch (_) {
+        a = 0;
+      }
+      return norm360(a);
+    }
+
+    function read(e, angle, fromAbsoluteEvent) {
+      var webkit = e.webkitCompassHeading;
+      if (typeof webkit === 'number' && isFinite(webkit) && webkit >= 0) {
+        var acc = e.webkitCompassAccuracy;
+        return { heading: norm360(webkit + angle), accuracy: typeof acc === 'number' && isFinite(acc) ? acc : null };
+      }
+      if (!fromAbsoluteEvent && e.absolute !== true) return null;
+      if (e.alpha === null || e.alpha === undefined) return null;
+      return { heading: norm360(360 - e.alpha + angle), accuracy: null };
+    }
+
+    return { norm360: norm360, screenAngle: screenAngle, read: read };
   }
+
+  var HK = headingKit();
+  var norm360 = HK.norm360;
 
   function shortestDelta(target, from) {
     return (((target - from) % 360) + 540) % 360 - 180;
-  }
-
-  function screenAngle() {
-    var a = 0;
-    try {
-      if (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number') {
-        a = window.screen.orientation.angle;
-      } else if (typeof window.orientation === 'number') {
-        a = window.orientation;
-      }
-    } catch (_) {
-      a = 0;
-    }
-    return norm360(a);
   }
 
   function polar(radius, deg) {
@@ -327,21 +342,11 @@ relatedInFrame: true
   }
 
   function handleOrientation(e, fromAbsoluteEvent) {
-    var heading;
-    var webkitHeading = e.webkitCompassHeading;
-    if (typeof webkitHeading === 'number' && isFinite(webkitHeading) && webkitHeading >= 0) {
-      heading = webkitHeading;
-      var webkitAccuracy = e.webkitCompassAccuracy;
-      accuracy = (typeof webkitAccuracy === 'number' && isFinite(webkitAccuracy)) ? webkitAccuracy : null;
-    } else if (fromAbsoluteEvent || e.absolute === true) {
-      if (e.alpha === null || e.alpha === undefined) return;
-      heading = 360 - e.alpha + screenAngle();
-      accuracy = null;
-    } else {
-      return;
-    }
+    var r = HK.read(e, HK.screenAngle(window), fromAbsoluteEvent);
+    if (!r) return;
+    accuracy = r.accuracy;
     if (window.MentriaUI && MentriaUI.success) MentriaUI.success('compass', { after: 5000 });
-    onHeading(norm360(heading));
+    onHeading(r.heading);
   }
 
   function onAbsolute(e) {

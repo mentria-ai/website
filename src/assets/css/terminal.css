@@ -14,6 +14,8 @@
   z-index: 9999;
 }
 
+.scanlines.clear-view::after { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .scanlines::after { display: none; }
 }
@@ -247,6 +249,7 @@ html.is-fullscreen-tool body {
   height: 100vh;
   height: 100dvh;
 }
+body.is-game { touch-action: pan-x pan-y; }
 html.is-fullscreen-tool body .site-header,
 html.is-fullscreen-tool body .skip-link,
 html.is-fullscreen-tool body .pwa-install-banner,
@@ -419,73 +422,6 @@ html.is-fullscreen-tool body .game-page .board .cell.mine.revealed:not(.exploded
     min-height: 0 !important;
     overflow: hidden;
   }
-}
-
-html.is-fullscreen-tool body .terminal-frame--fullscreen .iv__actions {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  background: var(--term-bg, #0a0a0a);
-  padding-bottom: 0.5rem;
-}
-@media (max-width: 720px) {
-  html.is-fullscreen-tool body .iv__table,
-  html.is-fullscreen-tool body .iv__table thead,
-  html.is-fullscreen-tool body .iv__table tbody,
-  html.is-fullscreen-tool body .iv__table tr,
-  html.is-fullscreen-tool body .iv__table td {
-    display: block;
-    width: 100%;
-    min-width: 0;
-  }
-  html.is-fullscreen-tool body .iv__table thead { display: none; }
-  html.is-fullscreen-tool body .iv__table tbody tr {
-    border: 1px solid var(--term-border);
-    border-radius: 6px;
-    padding: 0.5rem 0.75rem 0.75rem;
-    margin-bottom: 0.75rem;
-    background: rgba(255, 255, 255, 0.015);
-    position: relative;
-  }
-  html.is-fullscreen-tool body .iv__table tbody tr.last-row {
-    border: none;
-    background: transparent;
-    padding: 0.5rem 0.75rem;
-    margin-bottom: 0;
-    display: flex !important;
-    justify-content: space-between;
-    align-items: center;
-  }
-  html.is-fullscreen-tool body .iv__table tbody tr.last-row .last-row-first-col,
-  html.is-fullscreen-tool body .iv__table tbody tr.last-row .total {
-    display: inline-flex;
-    align-items: center;
-    width: auto;
-    padding: 0;
-    border: none;
-  }
-  html.is-fullscreen-tool body .iv__table td {
-    padding: 0.35rem 0;
-    border-bottom: none;
-    text-align: left;
-  }
-  html.is-fullscreen-tool body .iv__table td[data-label]::before {
-    content: attr(data-label);
-    display: block;
-    font-size: 0.6rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--syn-purple);
-    margin-bottom: 2px;
-  }
-  html.is-fullscreen-tool body .iv__table .remove-row {
-    position: absolute;
-    top: 0.4rem;
-    right: 0.4rem;
-  }
-  html.is-fullscreen-tool body .iv__table textarea,
-  html.is-fullscreen-tool body .iv__table input { font-size: 0.85rem; }
 }
 
 html.is-fullscreen-tool body .terminal-frame--fullscreen .qn-editor__textarea {

@@ -1,0 +1,31 @@
+.sk-acts { container: acts / inline-size; grid-area: acts; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.sk-act, .sk-mode button { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 54px; padding: 0; border: 0; background: transparent; color: var(--term-muted); font-size: 0.7rem; line-height: 1.2; white-space: nowrap; cursor: pointer; transition: color 140ms var(--ease-in-out), background-color 140ms var(--ease-in-out); }
+.sk-act { border-radius: var(--radius-lg); }
+.sk-act:hover, .sk-mode button:hover { color: var(--term-fg-strong); }
+.sk-act:disabled { color: var(--term-muted); opacity: 0.4; cursor: default; }
+.sk-mode { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--term-border-strong); border-radius: var(--radius-lg); overflow: hidden; }
+.sk-mode button { min-height: 52px; }
+.sk-mode button:focus-visible { outline-offset: -2px; }
+.sk-mode [data-mode="number"].is-active { color: var(--syn-cyan); background: var(--cyan-15); }
+.sk-mode [data-mode="note"].is-active { color: var(--syn-pink); background: var(--pink-15); }
+
+.sk-keys { grid-area: keys; position: relative; }
+.sk-pad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sk-key { position: relative; display: grid; place-items: center; height: 62px; padding: 0; border: 1px solid rgba(103, 232, 249, 0.24); border-radius: 9px; background: #0d1417; color: var(--term-fg-strong); cursor: pointer; transition: border-color 140ms var(--ease-in-out), background-color 140ms var(--ease-in-out), color 140ms var(--ease-in-out); -webkit-touch-callout: none; }
+.sk-key span { font-size: 1.6rem; font-weight: 600; line-height: 1; transition: transform 180ms cubic-bezier(0.18, 0.75, 0.3, 1), color 140ms var(--ease-in-out); }
+.sk-key small { position: absolute; right: 8px; bottom: 6px; font-size: 0.68rem; font-weight: 500; line-height: 1; color: var(--term-muted); }
+.sk-key:active { background: rgba(34, 211, 238, 0.2); border-color: rgba(103, 232, 249, 0.6); }
+.sk-key.is-same { border-color: rgba(103, 232, 249, 0.62); background: rgba(34, 211, 238, 0.12); color: var(--syn-cyan-soft); }
+.sk-key.is-done { border-color: rgba(255, 255, 255, 0.06); background: transparent; color: var(--term-subtle); opacity: 0.55; }
+.sk-pad.is-note .sk-key:not(.sk-key--erase) { border-color: rgba(244, 114, 182, 0.28); }
+.sk-pad.is-note .sk-key span { color: #ffb3d9; transform: scale(0.68); }
+.sk-pad.is-note .sk-key small { opacity: 0; }
+.sk-pad.is-note .sk-key:not(.sk-key--erase):active { background: rgba(244, 114, 182, 0.2); border-color: rgba(244, 114, 182, 0.6); }
+.sk-key--erase { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 0.6rem; height: 48px; font-size: 0.8rem; border-color: var(--term-border-strong); background: transparent; color: var(--term-muted); }
+.sk-key--erase em { font-style: normal; }
+.sk-key.is-padsel { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
+@media (hover: hover) {
+  .sk-key:hover { border-color: rgba(103, 232, 249, 0.55); }
+  .sk-key--erase:hover { color: var(--term-fg-strong); }
+}
+.sk-app:is([data-over="1"], [data-paused="1"]) :is(.sk-pad, .sk-mode, #btn-undo, #btn-hint, #btn-check) { opacity: 0.4; pointer-events: none; }

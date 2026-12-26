@@ -391,7 +391,8 @@
     ['docTitleInp', 'taxNameInp', 'invnoInp', 'invoiceDate', 'dueDate'].forEach((id) => { $(id).value = p.meta[{ docTitleInp: 'docTitle', taxNameInp: 'taxName' }[id] || id]; });
     setCurrency(p.meta.currencyInp);
     ['dueTerm', 'showCode', 'taxMode', 'taxIncl', 'discountKind'].forEach((k) => { picks[k] = p.meta[k]; });
-    opened.discount = opened.shipping = false;
+    opened.discount = p.meta.discount !== '';
+    opened.shipping = p.meta.shipping !== '';
     setAmount($('taxRateInp'), p.meta.taxRate);
     setAmount($('discountInp'), p.meta.discount);
     setAmount($('shippingInp'), p.meta.shipping);

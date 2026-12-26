@@ -2457,9 +2457,19 @@ const paintDevices = (list) => {
     document.getElementById('comms-devjoin-text').textContent = fmt(T.devices.adopt_ask, { name: devLabel(devAdopt.signer), fp: devAdopt.signer.sigFp });
     document.getElementById('comms-devjoin-add').textContent = T.devices.adopt;
   } else if (ask) {
-    document.getElementById('comms-devjoin-text').textContent = fmt(ask.contested ? T.devices.add_ask_twice : T.devices.add_ask, { name: devLabel(ask) + ' · ' + ask.sigFp });
+    document.getElementById('comms-devjoin-text').textContent = fmt(ask.contested ? T.devices.add_ask_twice : ask.coded ? T.devices.add_ask_unchecked : T.devices.add_ask_uncoded, { name: devLabel(ask) + ' · ' + ask.sigFp });
     document.getElementById('comms-devjoin-add').textContent = T.devices.add;
   }
+};
+const writeOwnJoin = async () => {
+  const fp = myDev.sign.sigFp;
+  const invite = devGet('devinvite');
+  const code = invite && invite.by !== fp && invite.exp > Date.now() ? invite.nonce : '';
+  const join = await DEV.makeJoin(myDevEntry(), code, myDev);
+  const next = Object.assign({}, devGet('devjoin') || {}, { [fp]: join });
+  devSet('devjoin', next);
+  if (invite && invite.by !== fp) MentriaStore.remove('comms', 'devinvite', { remote: true });
+  return next;
 };
 const refreshDevicesOnce = async () => {
   if (!myDev) return;
@@ -2500,13 +2510,9 @@ const refreshDevicesOnce = async () => {
     }
   }
   if (gone.length) notice(fmt(T.devices.removed_elsewhere, { names: gone.map(devLabel).join(', ') }));
-  const joins = devGet('devjoin') || {};
+  let joins = devGet('devjoin') || {};
   const family = shared && (await DEV.verifyList(shared)) ? shared : trust;
-  if (!DEV.trustedFps(family).includes(fp) && !(family.removed || []).includes(fp) && !joins[fp]) {
-    const invite = devGet('devinvite');
-    devSet('devjoin', DEV.mergeJoins(joins, { [fp]: await DEV.makeJoin(myDevEntry(), invite && invite.nonce, myDev) }));
-    if (invite && invite.by !== fp) MentriaStore.remove('comms', 'devinvite', { remote: true });
-  }
+  if (DEV.needsJoin(family, joins, devGet('devinvite'), fp)) joins = await writeOwnJoin();
   if (DEV.trustedFps(trust).includes(fp)) {
     const invite = devGet('devinvite');
     const spent = (Array.isArray(devGet('devspent')) ? devGet('devspent') : []).filter((x) => x && x.until > Date.now());
@@ -2522,10 +2528,11 @@ const refreshDevicesOnce = async () => {
       bridge.hello().catch(() => {});
       notice(fmt(T.devices.added, { name: devLabel(r.added) }));
     }
-    const asks = r.asks.filter((a) => !devHidden.has(a.entry.sigFp)).map((a) => Object.assign({}, a.entry, { contested: a.contested }));
+    const asks = r.asks.filter((a) => !devHidden.has(a.entry.sigFp)).map((a) => Object.assign({}, a.entry, { contested: a.contested, coded: a.coded }));
     devAsk = (devAsk && asks.find((a) => a.sigFp === devAsk.sigFp)) || asks[0] || devAsk;
-    const done = Object.keys(joins).filter((k) => DEV.trustedFps(trust).includes(k) || (trust.removed || []).includes(k));
-    if (done.length) { const left = Object.assign({}, joins); done.forEach((k) => delete left[k]); if (Object.keys(left).length) devSet('devjoin', left); else MentriaStore.remove('comms', 'devjoin'); }
+    const kept = devGet('devjoin') || {};
+    const left = DEV.openJoins(kept, trust, fp);
+    if (Object.keys(left).length !== Object.keys(kept).length) { if (Object.keys(left).length) devSet('devjoin', left); else MentriaStore.remove('comms', 'devjoin'); }
     if (devAsk && (DEV.trustedFps(trust).includes(devAsk.sigFp) || (trust.removed || []).includes(devAsk.sigFp))) devAsk = null;
   }
   paintDevices(trust);
@@ -2701,10 +2708,7 @@ const ownAsk = async (spub, d) => {
   if (!DEV.asksToJoin(trust, await DEV.familyOf(devGet('devices'), fp), fp, them)) return null;
   const joins = devGet('devjoin') || {};
   if (joins[fp] && Date.now() - joins[fp].ts < DAY_MS) return joins[fp];
-  const invite = devGet('devinvite');
-  const join = await DEV.makeJoin(trust.devices[0], invite && invite.nonce, myDev);
-  devSet('devjoin', DEV.mergeJoins(joins, { [fp]: join }));
-  return join;
+  return (await writeOwnJoin())[fp];
 };
 const ownJoin = async (spub, join) => {
   if (!stillMine(devTrust())) return;

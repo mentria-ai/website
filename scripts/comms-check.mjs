@@ -2003,6 +2003,34 @@ check('devices: only a device from the family I was paired with can bring me its
   const cut = await DV.withoutDevice(real, A.me, mine);
   eq(await DV.takesList(cut, null, real, mine, from(A)), false);
 });
+check('devices: my own request to join, made with the pairing code, stays until I am in a shared list', async () => {
+  fakeIdentity({ unlocked: true });
+  const A = await newDevice('Mac', 'mac'), B = await newDevice('iPhone', 'iphone'), C = await newDevice('iPad', 'ipad');
+  const me = B.entry.sigFp;
+  const solo = await DV.makeGenesis(B.me, B.entry), family = await DV.makeGenesis(A.me, A.entry);
+  const invite = await DV.makeInvite(A.me);
+  eq(DV.needsJoin(family, {}, invite, me), true); eq(DV.needsJoin(family, {}, null, me), true);
+  const mine = await DV.makeJoin(B.entry, invite.nonce, B.me), theirs = await DV.makeJoin(C.entry, '', C.me);
+  const joins = { [me]: mine, [C.entry.sigFp]: theirs };
+  eq(DV.needsJoin(family, joins, null, me), false);
+  deepEq(DV.openJoins(joins, solo, me), joins);
+  ok((await DV.admitJoins(family, DV.openJoins(joins, solo, me), invite, A.me, [])).added);
+  eq(DV.needsJoin(family, joins, await DV.makeInvite(A.me), me), true);
+  eq(DV.needsJoin(family, joins, Object.assign({}, invite, { exp: Date.now() - 1 }), me), false);
+  eq(DV.needsJoin(family, joins, Object.assign({}, invite, { by: me }), me), false);
+  const shared = await DV.withDevice(await DV.withDevice(family, A.me, B.entry), A.me, C.entry);
+  eq(DV.needsJoin(shared, {}, invite, me), false);
+  deepEq(DV.openJoins(joins, shared, me), {});
+  const cut = await DV.withoutDevice(shared, A.me, me);
+  eq(DV.needsJoin(cut, {}, invite, me), false); deepEq(DV.openJoins({ [me]: mine }, cut, A.entry.sigFp), {});
+});
+check('devices: a question says whether a pairing code came with it', async () => {
+  fakeIdentity({ unlocked: true });
+  const A = await newDevice('Mac', 'mac'), B = await newDevice('iPhone', 'iphone'), X = await newDevice('Lost', 'android');
+  const trust = await DV.makeGenesis(A.me, A.entry), invite = await DV.makeInvite(A.me), other = await DV.makeInvite(X.me);
+  const r = await DV.admitJoins(trust, [await DV.makeJoin(X.entry, '', X.me), await DV.makeJoin(B.entry, other.nonce, B.me)], invite, A.me, []);
+  deepEq(r.asks.map((a) => [a.entry.sigFp, a.coded, a.contested]), [[X.entry.sigFp, false, false], [B.entry.sigFp, true, false]]);
+});
 check('devices: who asks to join whom', async () => {
   fakeIdentity({ unlocked: true });
   const A = await newDevice('Mac', 'mac'), X = await newDevice('Lost', 'android'), N = await newDevice('New', 'iphone');

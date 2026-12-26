@@ -156,11 +156,24 @@ export const admitJoins = async (list, joins, invite, me, spent = []) => {
       if (live && await tagFits(invite.nonce, join)) { claims.push(entry); continue; }
       let again = false;
       for (const nonce of used) if (await tagFits(nonce, join)) again = true;
-      asks.push({ entry, contested: again });
+      asks.push({ entry, contested: again, coded: !!join.tag });
     }
     if (claims.length === 1) return { list: await withDevice(list, me, claims[0], id), added: claims[0], spent: true, asks };
-    return { list: null, added: null, spent: claims.length > 1, asks: claims.map((entry) => ({ entry, contested: true })).concat(asks) };
+    return { list: null, added: null, spent: claims.length > 1, asks: claims.map((entry) => ({ entry, contested: true, coded: true })).concat(asks) };
   } catch (_) { return none; }
+};
+
+const freshInvite = (invite, myFp) => isObj(invite) && !!invite.nonce && invite.by !== myFp && invite.exp > Date.now();
+
+export const needsJoin = (family, joins, invite, myFp) => {
+  if (trustedFps(family).includes(myFp) || (isObj(family) && (family.removed || []).includes(myFp))) return false;
+  return !(isObj(joins) && joins[myFp]) || freshInvite(invite, myFp);
+};
+
+export const openJoins = (joins, trust, myFp) => {
+  const inList = trustedFps(trust);
+  const settled = (fp) => (fp === myFp && trust.devices.length <= 1 ? false : inList.includes(fp) || (trust.removed || []).includes(fp));
+  return Object.fromEntries(Object.entries(isObj(joins) ? joins : {}).filter(([fp]) => !settled(fp)));
 };
 
 export const handleJoin = async (list, join, invite, me) => {

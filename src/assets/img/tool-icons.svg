@@ -292,6 +292,19 @@
    <rect x="11" y="21.5" width="7" height="7" rx="1" fill="#0b6f84" opacity=".34"></rect><rect x="20.5" y="21.5" width="7" height="7" rx="1" fill="url(#pucharcount)"></rect><rect x="30" y="21.5" width="7" height="7" rx="1" fill="url(#pucharcount)"></rect>
    <rect x="11" y="31" width="7" height="7" rx="1" fill="#0b6f84" opacity=".34"></rect><rect x="20.5" y="31" width="7" height="7" rx="1" fill="url(#amcharcount)"></rect><rect x="30" y="31" width="7" height="7" rx="1" fill="url(#pucharcount)"></rect>
  </g></symbol>
+<symbol id="tool-fancy-text" viewBox="0 0 48 48"><defs>
+<linearGradient id="cyfancytext" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67E8F9"></stop><stop offset="1" stop-color="#1FBFDB"></stop></linearGradient>
+<linearGradient id="pufancytext" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C4B5FD"></stop><stop offset="1" stop-color="#9B7DF7"></stop></linearGradient>
+<linearGradient id="amfancytext" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCD661"></stop><stop offset="1" stop-color="#F7B015"></stop></linearGradient>
+<filter id="shfancytext" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.3" flood-color="#000" flood-opacity="0.32"></feDropShadow></filter>
+</defs><g filter="url(#shfancytext)">
+   <rect x="5" y="7" width="23" height="23" rx="3.5" fill="url(#cyfancytext)"></rect>
+   <path d="M5 11a4 4 0 0 1 4-4h15a4 4 0 0 1 4 4v.6H5Z" fill="#fff" opacity=".3"></path>
+   <path d="M10.6 24 15 12h1.6L21 24M12.3 20h7" fill="none" stroke="#0b6f84" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".75"></path>
+   <rect x="17" y="16" width="26" height="26" rx="3.5" fill="url(#pufancytext)"></rect>
+   <path d="M17 20a4 4 0 0 1 4-4h18a4 4 0 0 1 4 4v.6H17Z" fill="#fff" opacity=".28"></path>
+   <path d="M27.4 22h5l5.2 13.4h1.6V38h-7v-2.6h1.5l-.8-2.4h-5.6l-.8 2.4h1.6V38h-6.9v-2.6h1.6ZM28.1 30.4h4l-2-6Z" fill-rule="evenodd" fill="url(#amfancytext)"></path>
+ </g></symbol>
 <symbol id="tool-base64-codec" viewBox="0 0 48 48"><defs>
 <linearGradient id="cybase64codec" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67E8F9"></stop><stop offset="1" stop-color="#1FBFDB"></stop></linearGradient>
 <linearGradient id="pubase64codec" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C4B5FD"></stop><stop offset="1" stop-color="#9B7DF7"></stop></linearGradient>

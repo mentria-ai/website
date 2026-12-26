@@ -4598,7 +4598,7 @@
       "set_pad_axis": "Analógico direito, cima e baixo",
       "set_auto": "Auto",
       "bind_wait": "Aperte um botão",
-      "bind_none": "Nenhum controle encontrado. Conecte um e aperte qualquer botão.",
+      "bind_none": "Nenhum controle encontrado. Conecte um e aperte o botão que quer usar.",
       "bind_hint": "Escolha uma ação e aperte o botão que quer usar.",
       "bind_reset": "Restaurar botões",
       "bind_button": "Botão {n}",

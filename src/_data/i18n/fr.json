@@ -4598,7 +4598,7 @@
       "set_pad_axis": "Stick droit, haut et bas",
       "set_auto": "Auto",
       "bind_wait": "Appuyez sur un bouton",
-      "bind_none": "Aucune manette détectée. Branchez-en une, puis appuyez sur un bouton.",
+      "bind_none": "Aucune manette détectée. Branchez-en une, puis appuyez sur le bouton voulu.",
       "bind_hint": "Choisissez une action, puis appuyez sur le bouton voulu.",
       "bind_reset": "Rétablir les boutons",
       "bind_button": "Bouton {n}",

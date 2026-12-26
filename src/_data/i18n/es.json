@@ -4598,7 +4598,7 @@
       "set_pad_axis": "Stick derecho, arriba y abajo",
       "set_auto": "Auto",
       "bind_wait": "Pulsa un botón",
-      "bind_none": "No se encuentra ningún mando. Conecta uno y pulsa cualquier botón.",
+      "bind_none": "No se encuentra ningún mando. Conecta uno y pulsa el botón que quieras.",
       "bind_hint": "Elige una acción y pulsa el botón que quieras usar.",
       "bind_reset": "Restablecer botones",
       "bind_button": "Botón {n}",

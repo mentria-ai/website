@@ -4598,7 +4598,7 @@
       "set_pad_axis": "Right stick, up and down",
       "set_auto": "Auto",
       "bind_wait": "Press a button",
-      "bind_none": "No controller found. Connect one, then press any button on it.",
+      "bind_none": "No controller found. Connect one, then press the button you want.",
       "bind_hint": "Choose an action, then press the button you want for it.",
       "bind_reset": "Reset buttons",
       "bind_button": "Button {n}",

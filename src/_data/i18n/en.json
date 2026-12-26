@@ -541,7 +541,7 @@
       "h1": "Character and Word Counter",
       "lede": "Type or paste a text to see how long it is: characters with and without spaces, words, lines and bytes. Set a limit to see what’s left.",
       "tldr": "A counter that updates while you type. The big number is characters with spaces; beside it are the count without spaces, words, lines, paragraphs and bytes. Pick a limit, or set your own, to see how much room is left and which part is over. It can also lay the text out on Japanese manuscript paper. Your text is kept on this device, so it’s there the next time you open the page.",
-      "seo_title": "Character Counter: Letters, Words and Limits",
+      "seo_title": "Word and Character Counter, With or Without Spaces",
       "seo_description": "Count characters, words, lines and bytes as you type, with or without spaces. Set a limit and see what’s left, for essays, posts and text messages."
     },
     "activity": {
@@ -826,7 +826,7 @@
       "title": "Hearing Age Test",
       "lede": "How high can you hear? Three boxes light up, one has a tone, and you pick it. About a minute, for fun, with no microphone and nothing to install.",
       "tldr": "A hearing age test you can't guess your way through. Three boxes light up one after the other and only one of them has a tone, so a lucky guess is right one time in three and the test simply asks again. You set the volume once with an ordinary tone; the test tones play at one fixed level, stronger than that tone, and the level never rises as the pitch goes up. The result is the highest pitch you picked out, in hertz, with a wide age group, our own reading of published studies, as a rough guide. It is for fun, not a medical test, and speakers and headphones make a real difference.",
-      "seo_title": "Hearing Age Test: How High Can You Hear?",
+      "seo_title": "Hearing Age Test Online: Frequency and Pitch",
       "seo_description": "A hearing age test online that guessing can't beat: three boxes, one tone. See the highest pitch you hear, with a rough age guide. No microphone. For fun only."
     },
     "compass": {
@@ -857,7 +857,7 @@
       "h1": "Controller test: buttons, sticks and drift",
       "lede": "Press the buttons and move the sticks of your game controller. The page shows what arrives and tells you in words if something is wrong.",
       "tldr": "Connect a controller by cable or Bluetooth and press any button. A drawing lights up with every press, the triggers show how far they go, and each stick draws the edge it can reach. Then let go for three seconds: the page reads where the sticks come to rest, which is how you find drift. At the end you get one plain sentence and a report you can paste into a support chat or a listing.",
-      "seo_title": "Controller Tester: Buttons and Stick Drift Test",
+      "seo_title": "Controller Tester Online: Stick Drift, Buttons",
       "seo_description": "Test a game controller in your browser: every button, trigger and stick, stick drift, dead zone, circularity and vibration. You get the result in words."
     },
     "mic-test": {

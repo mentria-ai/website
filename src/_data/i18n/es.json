@@ -826,7 +826,7 @@
       "title": "Test de edad auditiva",
       "lede": "¿Hasta qué agudo oyes? Se iluminan tres cajas, una tiene un tono y tú la eliges. Un minuto, por diversión, sin micrófono y sin instalar nada.",
       "tldr": "Un test de edad auditiva en el que no vale adivinar. Tres cajas se iluminan una tras otra y solo una tiene un tono, así que un acierto por suerte sale una de cada tres veces y el test vuelve a preguntar. Ajustas el volumen una sola vez con un tono corriente; los tonos del test suenan a un nivel fijo, más fuerte que ese tono, y el nivel no sube aunque el tono sea más agudo. El resultado es el tono más agudo que has distinguido, en hercios, con un grupo de edad amplio, nuestra lectura de estudios publicados, como guía aproximada. Es por diversión, no una prueba médica, y los altavoces y auriculares influyen mucho.",
-      "seo_title": "Test auditivo online: la edad de tu oído",
+      "seo_title": "Test auditivo online por edad y frecuencia",
       "seo_description": "Test auditivo online en el que no vale adivinar: tres cajas y un solo tono. Descubre hasta qué agudo oyes y una guía de edad. Sin micrófono, por diversión."
     },
     "compass": {
@@ -857,7 +857,7 @@
       "h1": "Test de mando: botones, sticks y drift",
       "lede": "Conecta tu mando o control, pulsa los botones y mueve los sticks. La página muestra lo que llega y te dice con palabras si algo falla.",
       "tldr": "Conecta el mando por cable o Bluetooth y pulsa cualquier botón. Un dibujo se ilumina con cada pulsación, los gatillos muestran hasta dónde llegan y cada stick dibuja el borde que alcanza. Después suéltalo tres segundos: la página lee dónde quedan los sticks en reposo, que es como se detecta el drift. Al final tienes una frase clara y un informe para pegar en un chat de soporte o en un anuncio.",
-      "seo_title": "Test de mando online: botones y drift",
+      "seo_title": "Probar mando online: test de botones y drift",
       "seo_description": "Prueba tu mando o control en el navegador: cada botón, gatillo y stick, drift, zona muerta, circularidad y vibración. El resultado, explicado con palabras."
     },
     "mic-test": {

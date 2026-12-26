@@ -322,14 +322,15 @@
       btn.setAttribute('aria-expanded', 'false');
       if (refocus) { try { btn.focus({ preventScroll: true }); } catch (_) {} }
     }
-    function onAway() { close(false); }
-    function onScroll(e) { if (!menu.contains(e.target)) close(false); }
+    function holds() { return menu.contains(document.activeElement); }
+    function onAway() { close(holds()); }
+    function onScroll(e) { if (!menu.contains(e.target)) close(holds()); }
     function onDown(e) { if (!menu.contains(e.target) && !btn.contains(e.target)) close(false); }
     function onKey(e) {
       var list = items();
       var i = list.indexOf(document.activeElement);
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
-      else if (e.key === 'Tab') close(false);
+      else if (e.key === 'Tab') close(holds());
       else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
         var step = e.key === 'ArrowDown' ? 1 : list.length - 1;
@@ -778,18 +779,70 @@
     if (dots) windowMenu(dots, true);
   });
 
+  var PANELS = '.game-help[popover], [popover][role="dialog"]';
+  var STOPS = 'button, a[href], input, select, textarea, summary, [tabindex]';
+
+  function keepTab(e, box) {
+    if (e.key !== 'Tab' || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    var held = document.activeElement;
+    var stops = Array.prototype.filter.call(box.querySelectorAll(STOPS), function (n) {
+      return !n.disabled && n.tabIndex >= 0 && n.getClientRects().length > 0 && getComputedStyle(n).visibility !== 'hidden';
+    });
+    if (!stops.length) { e.preventDefault(); return; }
+    var first = stops[0], last = stops[stops.length - 1];
+    if (box.contains(held) && held !== box && held !== (e.shiftKey ? first : last)) return;
+    e.preventDefault();
+    (e.shiftKey ? last : first).focus();
+  }
+
+  function openPanel() {
+    try {
+      return Array.prototype.filter.call(document.querySelectorAll(PANELS), function (p) { return p.matches(':popover-open'); }).pop() || null;
+    } catch (_) { return null; }
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab') return;
+    var box = openPanel();
+    if (!box) return;
+    var held = document.activeElement;
+    var over = held && held.closest ? held.closest('[aria-modal="true"]') : null;
+    if (over && over !== box && !box.contains(over) && !over.contains(box)) return;
+    keepTab(e, box);
+  });
+
+  function opensPanel(pop) {
+    return Array.prototype.filter.call(document.querySelectorAll('[popovertarget="' + pop.id + '"]'), function (b) {
+      return b.getAttribute('popovertargetaction') !== 'hide' && b.getClientRects().length > 0;
+    })[0] || null;
+  }
+
+  document.addEventListener('beforetoggle', function (e) {
+    var pop = e.target;
+    if (!pop || !pop.matches || !pop.matches(PANELS) || e.newState !== 'open') return;
+    var title = pop.querySelector('.game-help-title');
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-modal', 'true');
+    if (title && !pop.hasAttribute('aria-labelledby') && !pop.hasAttribute('aria-label')) {
+      if (!title.id) title.id = pop.id + '-title';
+      pop.setAttribute('aria-labelledby', title.id);
+    }
+  }, true);
+
   var helpReturn = new WeakMap();
   document.addEventListener('toggle', function (e) {
     var pop = e.target;
-    if (!pop || !pop.matches || !pop.matches('.game-help[popover]')) return;
+    if (!pop || !pop.matches || !pop.matches(PANELS)) return;
     if (e.newState === 'open') {
-      helpReturn.set(pop, document.activeElement);
+      var held = document.activeElement;
+      if (!pop.contains(held)) helpReturn.set(pop, held && held !== document.body ? held : opensPanel(pop));
       var closeBtn = pop.querySelector('[popovertargetaction="hide"]');
-      if (closeBtn) { try { closeBtn.focus({ preventScroll: true }); } catch (_) {} }
+      if (closeBtn && !pop.contains(held)) { try { closeBtn.focus({ preventScroll: true }); } catch (_) {} }
     } else {
       var back = helpReturn.get(pop);
+      var now = document.activeElement;
       helpReturn.delete(pop);
-      if (back && back !== document.body && document.contains(back) && back.focus) { try { back.focus({ preventScroll: true }); } catch (_) {} }
+      if (back && back !== document.body && document.contains(back) && back.focus && (!now || now === document.body || pop.contains(now))) { try { back.focus({ preventScroll: true }); } catch (_) {} }
     }
   }, true);
 
@@ -815,6 +868,7 @@
     shareFile: shareFile,
     migrateStore: migrateStore,
     modal: modal,
+    keepTab: keepTab,
     overlay: overlay,
     backDismiss: backDismiss,
     toolTitle: toolTitle,

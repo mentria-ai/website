@@ -1172,7 +1172,7 @@
       list[(list.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + list.length) % list.length].focus();
       return;
     }
-    if (!$('settings').hidden) return;
+    if (!$('settings').hidden) { window.MentriaUI.keepTab(e, $('settings')); return; }
     const dir = ARROWS[k];
     if (dir) {
       e.preventDefault();

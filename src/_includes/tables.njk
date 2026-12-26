@@ -136,7 +136,7 @@
   </aside>
 
   <div class="tb-scrim" id="scrim" hidden></div>
-  <section class="tb-set" id="settings" role="dialog" aria-labelledby="settings-h" hidden>
+  <section class="tb-set" id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-h" hidden>
     <div class="tb-set-h"><h2 id="settings-h">{{ "tool.tables.settings" | t }}</h2><button type="button" class="tb-x" id="btn-settings-close" aria-label="{{ 'common.close' | t }}">{% include "icon-x.njk" %}</button></div>
     <div class="tb-set-row tb-set-row--level" data-for="computer"><span>{{ "tool.tables.level" | t }}</span><div class="tb-tabs tb-tabs--box" role="group" aria-label="{{ 'tool.tables.level' | t }}">
       {%- for n in ["0", "1", "2"] %}

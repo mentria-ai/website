@@ -933,7 +933,7 @@ html.is-standalone .app-bar ~ .m-mini-dock { --mini-base: calc(var(--app-bar-h, 
 .tldr__summary:focus-visible {
   color: var(--syn-cyan);
   background: rgba(34, 211, 238, 0.06);
-  outline: 2px solid transparent;
+  outline: 2px solid var(--syn-cyan);
   outline-offset: 2px;
 }
 .tldr__caret {

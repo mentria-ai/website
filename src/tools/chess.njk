@@ -167,7 +167,7 @@ localeReload: true
   </aside>
 
   <div class="ch-scrim" id="settings-scrim" hidden></div>
-  <section class="ch-set" id="settings" role="dialog" aria-labelledby="settings-h" hidden>
+  <section class="ch-set" id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-h" hidden>
     <div class="ch-set-h"><h2 class="ch-cap" id="settings-h">{{ "tool.chess.settings" | t }}</h2><button type="button" class="ch-x" id="btn-settings-close" aria-label="{{ 'common.close' | t }}">{% include "icon-x.njk" %}</button></div>
     <div class="ch-set-row ch-set-row--skill" data-for="engine"><span class="ch-cap">{{ "tool.chess.skill" | t }}</span><div class="ch-tabs ch-tabs--box" id="settings-skills" role="group" aria-label="{{ 'tool.chess.skill' | t }}">
       <button type="button" data-skill="0">{{ "tool.chess.skill_beginner" | t }}</button>

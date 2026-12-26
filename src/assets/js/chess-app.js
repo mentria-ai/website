@@ -1380,6 +1380,7 @@
       btns[(btns.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + btns.length) % btns.length].focus();
       return;
     }
+    if (k === 'Tab' && !$('settings').hidden) { window.MentriaUI.keepTab(e, $('settings')); return; }
     const dir = ARROWS[k];
     if (State.promo) {
       if (dir) { e.preventDefault(); promoNav(dir); }

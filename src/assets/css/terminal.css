@@ -459,8 +459,8 @@ html.is-fullscreen-tool body .terminal-frame--fullscreen .qn-editor__textarea {
 .terminal-frame__help:focus-visible {
   color: var(--syn-cyan);
   border-color: var(--syn-cyan);
-  outline: none;
 }
+.terminal-frame__help:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
 @media (max-width: 720px) {
   html.is-fullscreen-tool body .terminal-frame__help { display: inline-flex; }
 }

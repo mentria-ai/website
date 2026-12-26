@@ -173,7 +173,7 @@
   </aside>
 
   <div class="cl-scrim" id="scrim" hidden></div>
-  <section class="cl-set" id="settings" role="dialog" aria-labelledby="settings-h" hidden>
+  <section class="cl-set" id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-h" hidden>
     <div class="cl-set-h"><h2 id="settings-h">{{ "tool.classics.settings" | t }}</h2><button type="button" class="cl-x" id="btn-settings-close" aria-label="{{ 'common.close' | t }}">{% include "icon-x.njk" %}</button></div>
     <div class="cl-set-row cl-set-row--level" data-for="computer"><span>{{ "tool.classics.level" | t }}</span><div class="cl-tabs cl-tabs--box" role="group" aria-label="{{ 'tool.classics.level' | t }}">
       {%- for n in ["0", "1", "2", "3"] %}

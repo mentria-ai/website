@@ -314,8 +314,8 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
       if (ALERTS_ON && table.l.al) parts.push(button(P.alerts.mute, () => run('', () => table.alerts(false)), { quiet: true }));
       if (inSafariTab() && Date.now() - table.k.at > 86400000 && table.log.length) parts.push(h('p', { className: 'pt-note', text: S.safari_note }));
       if (table.quietFor >= 7 * 86400000) parts.push(h('p', { className: 'pt-note', text: fill(S.quiet_note, { name }) }), button(S.end_game, async () => { if (await ask(S.confirm_end, true, S.end_game)) { table.end(); draw(); } }, { warn: true }));
-      const send = h('form', { className: 'pt-line', on: { submit: (e) => { e.preventDefault(); const text = input.value.trim(); if (!text || !table.say(text)) return; input.value = ''; chatLine({ mine: true, text: text.slice(0, 200) }); } } });
-      const input = h('input', { className: 'pt-input', id: 'pt-say', maxLength: 200, autocomplete: 'off', enterKeyHint: 'send', placeholder: S.chat_ph, 'aria-label': S.chat_ph, disabled: !f.here });
+      const send = h('form', { className: 'pt-line', on: { submit: (e) => { e.preventDefault(); const text = input.value.trim(); if (!text || !friendOf(table).here || !table.say(text)) return; input.value = ''; chatLine({ mine: true, text: text.slice(0, 200) }); } } });
+      const input = h('input', { className: 'pt-input', id: 'pt-say', maxLength: 200, autocomplete: 'off', enterKeyHint: 'send', placeholder: S.chat_ph, 'aria-label': S.chat_ph, disabled: !f.here && (f.gone || !!table.cut) });
       send.append(input, h('button', { type: 'submit', className: 'pt-btn', disabled: !f.here }, h('span', { text: S.send })));
       parts.push(chatBox, send);
       if (f.gone && f.contact) parts.push(button(fill(S.chat_comms, { name }), () => { sessionStorage.setItem('mentria.play.dm', f.contact); location.href = `${prefix}/comms/`; }, { quiet: true }));
@@ -360,7 +360,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
     say(kind, text);
     const next = !table ? 'start' : table.phase === 'waiting' || table.phase === 'lobby' ? 'invite' : 'game';
     const f = table && friendOf(table);
-    const now = JSON.stringify([next, side, extra, !!busy, invite && invite.url, sentTo, table && [table.id, table.phase, table.elsewhere, table.fault, table.missing, table.givenAway, !!table.result, !!table.late, table.expired, table.log.length > 0, table.myTurn, f && [f.here, f.gone, f.name, f.given], table.quietFor >= 7 * 86400000, table.score, !!table.l.al, !!table.l.noAlerts], next !== 'game' && game.tables().map((t) => [t.id, t.name, t.status, t.news, t.over, t.again, t.held])]);
+    const now = JSON.stringify([next, side, extra, !!busy, invite && invite.url, sentTo, table && [table.id, table.phase, table.elsewhere, table.fault, table.missing, table.givenAway, !!table.result, !!table.late, table.expired, table.log.length > 0, table.myTurn, table.cut, f && [f.here, f.gone, f.name, f.given], table.quietFor >= 7 * 86400000, table.score, !!table.l.al, !!table.l.noAlerts], next !== 'game' && game.tables().map((t) => [t.id, t.name, t.status, t.news, t.over, t.again, t.held])]);
     if (now === sig && view === next) return;
     const held = document.activeElement;
     if (held && body.contains(held)) want = { id: held.id, tag: held.tagName, text: held.textContent, view };

@@ -57,6 +57,7 @@ export class Table {
     this.closed = false;
     this.lastCast = 0;
     this.lastHere = 0;
+    this.lastAnswer = 0;
     this.lastHelp = 0;
     this.lastAsk = 0;
     this.later = new Map();
@@ -570,7 +571,8 @@ export class Table {
         const old = this.presence.get(seat);
         const known = !!old && old.here && this.env.now() - old.at < this.T.gone;
         this.saw(seat, true);
-        if ((!known || m.q) && this.visible && this.acting) { if (this.env.now() - this.lastHere > 1000) this.sayHere(); else this.lastHere = this.env.now() - this.T.here + 500; }
+        if (m.q && this.visible && this.acting) this.answerHere();
+        else if (!known && this.visible && this.acting) { if (this.env.now() - this.lastHere > 1000) this.sayHere(); else this.lastHere = this.env.now() - this.T.here + 500; }
       } else if (m.t === 'g' && !own) this.saw(seat, false);
       else if (m.t === 'r' && !own && isInt(m.n, 0, MAX_LOG)) { this.saw(seat, true); this.tell('got', { seat, n: m.n }); }
       else if (m.t === 'v') {
@@ -629,6 +631,13 @@ export class Table {
       this.think();
       this.settleUp();
     });
+  }
+
+  answerHere() {
+    const now = this.env.now();
+    if (now - this.lastAnswer <= 250) { this.lastHere = now - this.T.here + 500; return; }
+    this.lastAnswer = now;
+    this.sayHere();
   }
 
   sayHere(ask) {

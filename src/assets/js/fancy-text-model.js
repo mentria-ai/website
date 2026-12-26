@@ -60,7 +60,11 @@
   const LETTER = /[A-Za-z0-9œæ]/;
   const LINED = /^[!-~\u00A1-\u00AC\u00AE-\u02AF\u0384-\u03CE\u0400-\u0481\u048A-\u0513\u1E00-\u1E9B\u1EA0-\u1EF9\u1F00-\u1FFF\u2010-\u2027\u2030-\u203A\u20A0-\u20BF]/;
   const BORROWED = /[\u1400-\u167F\u2100-\u22FF]/;
-  const BY_HAND = /\r\n|\p{Regional_Indicator}{2}|\P{M}[\p{M}\p{Emoji_Modifier}]*(?:\u200D\p{Extended_Pictographic}[\p{M}\p{Emoji_Modifier}]*)*|\p{M}+/gsu;
+  const LEAD = '[\\u1100-\\u115F\\uA960-\\uA97C]';
+  const TAIL = '[\\u1160-\\u11FF\\uD7B0-\\uD7FB]';
+  const HANGUL = `${LEAD}*(?:[\\uAC00-\\uD7A3]|${TAIL})${TAIL}*|${LEAD}+`;
+  const JOINED = '(?:\\u200D\\p{Extended_Pictographic}|[\\p{M}\\p{Emoji_Modifier}\\u200C\\u200D\\uFF9E\\uFF9F\\u{E0020}-\\u{E007F}])*';
+  const BY_HAND = new RegExp(`\\r\\n|[\\r\\n]|(?:\\p{Regional_Indicator}{2}|${HANGUL}|\\P{M})${JOINED}|\\p{M}+`, 'gsu');
   const cutter = typeof Intl === 'object' && typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('en', { granularity: 'grapheme' }) : null;
 
   function* pieces(text) {

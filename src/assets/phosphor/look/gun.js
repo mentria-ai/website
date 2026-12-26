@@ -96,7 +96,7 @@ export function createGun(shared, camera, data) {
   const cg = cb.geometry(), cases = [];
   for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(cg, mat); m.visible = false; m.frustumCulled = false; root.add(m); cases.push({ m, v: new THREE.Vector3(), w: new THREE.Vector3(), t: 1 }); }
   let cc = 0, last = 0, tilt = 0, fov = 49, aspect = 1.6;
-  const HIP = new THREE.Vector3(0.118, -0.148, -0.36), ADS = new THREE.Vector3(0, -OY, -0.085), pos = new THREE.Vector3();
+  const HIP = new THREE.Vector3(0.118, -0.148, -0.36), ADS = new THREE.Vector3(0, -OY, -0.085), pos = new THREE.Vector3(), tip = new THREE.Vector3();
   function project() {
     const f = aspect < 1 ? 74 : fov, t = 0.01 * Math.tan(f * Math.PI / 360);
     U.uGunProj.value.makePerspective(-t * aspect, t * aspect, t, -t, 0.01, 6);
@@ -128,6 +128,11 @@ export function createGun(shared, camera, data) {
     flU.uA.value = m * m * m * (1 - 0.6 * ads); flash.visible = m > 0.12; flash.scale.setScalar(1 - 0.5 * ads);
     for (const c of cases) { if (!c.m.visible) continue; c.t += dt; if (c.t > 0.55) { c.m.visible = false; continue; } c.v.y -= 7 * dt; c.m.position.addScaledVector(c.v, dt); c.m.rotation.x += c.w.x * dt; c.m.rotation.y += c.w.y * dt; c.m.rotation.z += c.w.z * dt; }
   }
+  function muzzle() {
+    const t = Math.tan((aspect < 1 ? 74 : fov) * Math.PI / 360);
+    tip.copy(flash.position).applyQuaternion(gun.quaternion).add(gun.position);
+    return [-tip.x / (tip.z * t * aspect), -tip.y / (tip.z * t)];
+  }
   function reveal() { flash.visible = true; for (const c of cases) c.m.visible = true; }
-  return { root, update, reveal, setHands, setAspect(a) { aspect = a; project(); }, get visible() { return root.visible; }, set visible(v) { root.visible = v; } };
+  return { root, update, muzzle, reveal, setHands, setAspect(a) { aspect = a; project(); }, get visible() { return root.visible; }, set visible(v) { root.visible = v; } };
 }

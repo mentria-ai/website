@@ -13,6 +13,9 @@ const COYOTE = 0.08;
 const MANTLE_TIME = 0.35;
 const MANTLE_REACH = 0.9;
 const ADS_TIME = 0.18;
+const RAISE_TIME = 0.15;
+const LOWER_TIME = 0.32;
+const STEADY_TIME = 0.2;
 const LAND_CLAMP = 0.15;
 const LAND_MIN = 0.6;
 const STEP_WALK = 2.2;
@@ -166,6 +169,7 @@ export function createSim(worldDef, constants) {
   let ammo = 30, shotsInMag = 0, reloading = false, reloadT = 0;
   let fireCd = 0, sinceShot = 9, bloom = 0, dryCd = 0;
   let adsRaw = 0, adsBlend = 0;
+  let carryRaw = 0, steadyT = 0, shotDue = false;
   let stepDist = 0;
   let landClampT = 0, landClampFrom = 0;
   let groundMat = 'concrete';
@@ -198,7 +202,8 @@ export function createSim(worldDef, constants) {
   const stPos = [0, 0, 0], stVel = [0, 0, 0];
   const targetsAlive = {};
   const state = { pos: stPos, vel: stVel, yaw: 0, pitch: 0, eye: 1.62, move: 'idle', grounded: false,
-    stamina01: 1, ammo: 30, reloading01: null, adsBlend01: 0, speed: 0, spread: 0, targetsAlive: targetsAlive };
+    stamina01: 1, ammo: 30, reloading01: null, adsBlend01: 0,
+    carry01: 0, firing: false, speed: 0, spread: 0, targetsAlive: targetsAlive };
 
   function rnd() {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -520,6 +525,11 @@ export function createSim(worldDef, constants) {
     adsRaw = clampN(adsRaw + (adsHeld ? d / ADS_TIME : -d / ADS_TIME), 0, 1);
     adsBlend = adsRaw * adsRaw * (3 - 2 * adsRaw);
 
+    const trigger = fireHeld && (reloading ? k.reloadTime - reloadT <= RAISE_TIME : ammo > 0);
+    if (trigger || shotDue) steadyT = STEADY_TIME;
+    else if (steadyT > 0) steadyT = Math.max(0, steadyT - d);
+    const steady = steadyT > 0;
+
     const w = TAU * RECOIL_HZ;
     recPv += (-w * w * recP - 2 * w * recPv) * d;
     recP += recPv * d;
@@ -577,7 +587,7 @@ export function createSim(worldDef, constants) {
       }
     } else {
       const speedH0 = Math.sqrt(vx * vx + vz * vz);
-      const wantSprint = sprintHeld && fwdIn > 0.1 && !crouchHeld;
+      const wantSprint = sprintHeld && fwdIn > 0.1 && !crouchHeld && !steady;
 
       let slideFresh = false;
       if (!sliding && wasGrounded && crouchHeld && sprintHeld && fwdIn > 0.1 &&
@@ -765,11 +775,20 @@ export function createSim(worldDef, constants) {
       }
     }
 
+    if ((moveState === 'sprint' || moveState === 'slide') && !steady && !adsHeld) {
+      carryRaw = Math.min(1, carryRaw + d / LOWER_TIME);
+    } else {
+      carryRaw = Math.max(0, carryRaw - d / (steady || adsHeld ? RAISE_TIME : LOWER_TIME));
+    }
+
     const interval = 60 / k.rpm;
     fireCd -= d;
     if (fireCd < -interval) fireCd = -interval;
-    if (fireHeld && !reloading && mantleT <= 0) {
-      if (ammo > 0) {
+    if (reloading || mantleT > 0) shotDue = false;
+    else if (fireHeld || shotDue) {
+      if (ammo > 0 && carryRaw > 0) shotDue = true;
+      else if (ammo > 0) {
+        shotDue = false;
         let guard = 0;
         while (fireCd <= 0 && ammo > 0 && guard < 4) {
           shoot();
@@ -807,6 +826,8 @@ export function createSim(worldDef, constants) {
     state.ammo = ammo;
     state.reloading01 = reloading ? clampN(reloadT / k.reloadTime, 0, 1) : null;
     state.adsBlend01 = adsBlend;
+    state.carry01 = carryRaw * carryRaw * (3 - 2 * carryRaw);
+    state.firing = steadyT > 0;
     state.speed = Math.sqrt(vx * vx + vz * vz);
     state.spread = curSpread;
     return state;
@@ -838,6 +859,9 @@ export function createSim(worldDef, constants) {
     dryCd = 0;
     adsRaw = 0;
     adsBlend = 0;
+    carryRaw = 0;
+    steadyT = 0;
+    shotDue = false;
     stepDist = 0;
     landClampT = 0;
     landClampFrom = 0;

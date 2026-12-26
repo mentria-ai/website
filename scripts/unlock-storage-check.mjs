@@ -1005,6 +1005,116 @@ check('saying no to the replace question on a pairing stops it: nothing is sent 
   }
 });
 
+check('after a no, their deletion marks and their other unlock are not kept either', async () => {
+  reset();
+  put('tools.shared', { here: 1 }, 1000);
+  const before = JSON.stringify(Object.keys(localStorage.__dump ? localStorage.__dump() : {}));
+  const p = await pairRoom(false);
+  p.room.onPeerJoin('peer-1');
+  answer = () => false;
+  const snap = snapshotOf({ 'tools.shared': JSON.stringify({ there: 1 }) }, { initiator: true });
+  snap.meta = { 'tools.shared': Date.now() + 1000 };
+  snap.tombs = { 'tools.not_here': Date.now() + 1000 };
+  await p.deliver(snap);
+  await until(() => Sync.status().status === 'idle');
+  assert.equal(localStorage.getItem('mentria-sync-tombstones'), null, 'no deletion mark is kept');
+});
+
+check('after a no, their other unlock, their live changes and a second copy are not kept either', async () => {
+  const theirs = await keyring();
+  for (const v of [2, 1]) {
+    reset();
+    await seedLinked();
+    put('tools.shared', { here: 1 }, 1000);
+    const mineRaw = raw('keyring.vault');
+    const p = await pairRoom(false);
+    p.room.onPeerJoin('peer-1');
+    let release = null;
+    answer = () => new Promise((r) => { release = r; });
+    const snap = snapshotOf({ 'tools.shared': JSON.stringify({ there: 1 }), 'keyring.vault': JSON.stringify(theirs.record), 'tools.theirs': '{"b":1}' }, { initiator: true });
+    snap.meta = { 'tools.shared': Date.now() + 1000, 'keyring.vault': 5, 'tools.theirs': 5 };
+    if (v === 1) delete snap.v;
+    const n = Sync.status().handled;
+    const send = async (msg) => p.room.action.onMessage(await sealMsg(p.key, msg), { peerId: 'peer-1' });
+    await send(snap);
+    await until(() => release);
+    await send({ op: 'set', ns: 'tools', key: 'live', value: { c: 1 }, mtime: Date.now() });
+    await send({ op: 'remove', ns: 'tools', key: 'mine', mtime: Date.now() + 5000 });
+    await send(clone(snap));
+    await sleep(80);
+    assert.equal(raw('tools.live'), null, 'a live change waits for the answer');
+    release(false);
+    await until(() => Sync.status().handled >= n + 4 && Sync.status().status === 'idle');
+    await sleep(40);
+    assert.equal(raw('tools.live'), null, 'and is dropped after a no');
+    assert.equal(raw('tools.mine'), '{"a":1}');
+    assert.equal(raw('tools.theirs'), null);
+    assert.equal(raw('tools.shared'), '{"here":1}');
+    assert.equal(raw('keyring.vault'), mineRaw, 'this keyring is untouched');
+    assert.equal(ls.getItem('mentria.keyring.others'), null, 'their keyring is not kept on the side');
+    assert.equal(ls.getItem('mentria-sync-tombstones'), null);
+    assert.deepEqual(dataSent(await p.messages()), []);
+  }
+});
+
+check('a live change that arrives while the question is open is applied after a yes', async () => {
+  reset();
+  put('tools.shared', { here: 1 }, 1000);
+  const p = await pairRoom(false);
+  p.room.onPeerJoin('peer-1');
+  let release = null;
+  answer = () => new Promise((r) => { release = r; });
+  const snap = snapshotOf({ 'tools.shared': JSON.stringify({ there: 1 }) }, { initiator: true });
+  snap.meta = { 'tools.shared': Date.now() + 1000 };
+  snap.tombs = { 'tools.not_here': Date.now() };
+  p.room.action.onMessage(await sealMsg(p.key, snap), { peerId: 'peer-1' });
+  await until(() => release);
+  p.room.action.onMessage(await sealMsg(p.key, { op: 'set', ns: 'tools', key: 'live', value: { c: 1 }, mtime: Date.now() }), { peerId: 'peer-1' });
+  await sleep(40);
+  release(true);
+  await until(() => raw('tools.live') === '{"c":1}');
+  assert.equal(raw('tools.shared'), '{"there":1}');
+  assert.ok(JSON.parse(ls.getItem('mentria-sync-tombstones') || '{}')['tools.not_here'], 'and their deletion marks are kept');
+  await Sync.disconnect();
+});
+
+check('with a code the person typed, a no keeps what is here and the rest still syncs', async () => {
+  reset();
+  put('tools.shared', { here: 1 }, 1000);
+  put('tools.mine', { a: 1 }, 1000);
+  const before = rooms.length;
+  const code = b32e(rand(10)).match(/.{1,4}/g).join('-').toUpperCase();
+  await Sync.joinWithCode(code, { typed: true });
+  const room = rooms[before], key = await codeKey(code);
+  room.onPeerJoin('peer-1');
+  let opts = null;
+  answer = (m, o) => { opts = o; return false; };
+  const snap = snapshotOf({ 'tools.shared': JSON.stringify({ there: 1 }), 'tools.theirs': '{"b":1}' }, { initiator: true });
+  snap.meta = { 'tools.shared': Date.now() + 1000, 'tools.theirs': 5 };
+  room.action.onMessage(await sealMsg(key, snap), { peerId: 'peer-1' });
+  await until(() => raw('tools.theirs') === '{"b":1}');
+  assert.equal(raw('tools.shared'), '{"here":1}');
+  const back = await until(async () => (await Promise.all(room.sent.map((s) => openMsg(key, s.payload)))).find((m) => m.op === 'snapshot-back'));
+  assert.equal(back.data.store['tools.mine'], '{"a":1}');
+  assert.equal(opts.cancel, undefined, 'the button does not say it stops');
+  assert.equal(Sync.status().status, 'connected');
+  await Sync.disconnect();
+});
+
+check('when a no stops the pairing, the question and its button say so', async () => {
+  reset();
+  globalThis.MentriaSyncCopy = { 'about.sync_stop_note': 'STOP NOTE', 'about.sync_stop': 'STOP' };
+  put('tools.shared', { here: 1 }, 1000);
+  const p = await pairRoom(false);
+  p.room.onPeerJoin('peer-1');
+  let opts = null;
+  answer = (m, o) => { opts = o; return false; };
+  const snap = snapshotOf({ 'tools.shared': JSON.stringify({ there: 1 }) }, { initiator: true });
+  snap.meta = { 'tools.shared': Date.now() + 1000 };
+  await p.deliver(snap);
+  assert.ok(asked[0].endsWith('STOP NOTE')); assert.equal(opts.cancel, 'STOP');
+});
+
 check('a change made while the replace question is open still arrives after a yes', async () => {
   reset();
   put('tools.shared', { here: 1 }, 1000);

@@ -188,6 +188,8 @@
     "identity_unlock_failed": "Falha ao desbloquear — senha incorreta ou cofre corrompido.",
     "identity_setup_reminder": "Identidade criada. Agora vá em \"Seus dados\" acima e baixe um backup criptografado — restaurá-lo em outro dispositivo dá a ele a mesma identidade.",
     "sync_confirm_replace": "Este aparelho já tem seus próprios dados: {areas}. O pareamento os substitui pela cópia do outro aparelho. Continuar?",
+    "sync_stop_note": "Se você parar, nada é copiado deste dispositivo nem para ele.",
+    "sync_stop": "Parar o pareamento",
     "sync_no_peer": "Nenhum aparelho respondeu com este código. Confira o código e mantenha a página Sobre aberta no outro aparelho.",
     "sync_busy": "Este código já está sendo usado por outros dois aparelhos. Crie um código novo no aparelho com o qual você quer parear este.",
     "sync_declined": "Interrompido. Nada foi copiado deste dispositivo nem para ele.",

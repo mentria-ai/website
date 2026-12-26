@@ -187,6 +187,8 @@
     "identity_unlock_failed": "Desbloqueo fallido: contraseña incorrecta o bóveda dañada.",
     "identity_setup_reminder": "Identidad creada. Ahora ve a «Tus datos» arriba y descarga una copia cifrada — restaurarla en otro dispositivo le da la misma identidad.",
     "sync_confirm_replace": "Este dispositivo ya tiene sus propios datos: {areas}. La vinculación los reemplaza por la copia del otro dispositivo. ¿Continuar?",
+    "sync_stop_note": "Si lo detienes, no se copia nada desde este dispositivo ni hacia él.",
+    "sync_stop": "Detener",
     "sync_no_peer": "Ningún dispositivo respondió con este código. Revisa el código y mantén Acerca de abierto en el otro dispositivo.",
     "sync_busy": "Este código ya lo están usando otros dos dispositivos. Crea un código nuevo en el dispositivo con el que quieres vincular este.",
     "sync_declined": "Detenido. No se copió nada desde este dispositivo ni hacia él.",

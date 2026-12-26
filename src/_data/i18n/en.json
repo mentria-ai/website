@@ -188,6 +188,8 @@
     "identity_unlock_failed": "Unlock failed — wrong passphrase or corrupt vault.",
     "identity_setup_reminder": "Identity created. Now go to \"Your data\" above and download an encrypted backup — restoring it on another device gives that device the same identity.",
     "sync_confirm_replace": "This device already has its own {areas}. Pairing replaces them with the other device’s copy. Continue?",
+    "sync_stop_note": "If you stop, nothing is copied to or from this device.",
+    "sync_stop": "Stop pairing",
     "sync_no_peer": "No device answered with this code. Check the code, and keep About open on the other device.",
     "sync_busy": "This code is already in use by two other devices. Make a new code on the device you want to pair with.",
     "sync_declined": "Stopped. Nothing was copied to or from this device.",

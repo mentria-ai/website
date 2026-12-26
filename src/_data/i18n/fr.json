@@ -187,6 +187,8 @@
     "identity_unlock_failed": "Échec du déverrouillage — phrase secrète erronée ou coffre corrompu.",
     "identity_setup_reminder": "Identité créée. Allez maintenant dans « Vos données » ci-dessus et téléchargez une sauvegarde chiffrée — la restaurer sur un autre appareil lui donne la même identité.",
     "sync_confirm_replace": "Cet appareil a déjà ses propres données : {areas}. Le jumelage les remplace par la copie de l’autre appareil. Continuer ?",
+    "sync_stop_note": "Si vous arrêtez, rien n’est copié depuis cet appareil ni vers lui.",
+    "sync_stop": "Arrêter l’appairage",
     "sync_no_peer": "Aucun appareil n’a répondu avec ce code. Vérifiez le code et gardez la page À propos ouverte sur l’autre appareil.",
     "sync_busy": "Ce code est déjà utilisé par deux autres appareils. Créez un nouveau code sur l’appareil avec lequel vous voulez jumeler celui-ci.",
     "sync_declined": "Arrêté. Rien n’a été copié depuis cet appareil ni vers lui.",

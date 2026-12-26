@@ -226,6 +226,7 @@ export function createRenderer(canvas) {
     onStatus(f) { status = typeof f === 'function' ? f : null; },
     onContextLost(f) { if (typeof f === 'function') lostCbs.push(f); },
     onContextRestored(f) { if (typeof f === 'function') restoredCbs.push(f); },
+    muzzle() { const r = shown ? real : classic; return r && r.muzzle ? r.muzzle() : null; },
     real: () => real,
     pace: () => pace
   };

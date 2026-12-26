@@ -331,6 +331,7 @@ export function createReal(canvas, tier) {
 
   return {
     load, render, tier, cfg, meter,
+    muzzle: () => gun ? gun.muzzle() : null,
     get ready() { return ready; },
     get scale() { return scale; },
     setScale(v) { scale = v; },

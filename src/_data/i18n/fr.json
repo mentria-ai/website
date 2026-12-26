@@ -7458,6 +7458,7 @@
         "room": "salon : {room}",
         "error": "erreur",
         "attach": "envoyer un fichier",
+        "attach_game": "envoyer une photo ou un fichier, ou lancer une partie",
         "msg_placeholder": "message",
         "send": "envoyer",
         "share_room": "partager le lien de ce salon",

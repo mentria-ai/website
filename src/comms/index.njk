@@ -3128,6 +3128,7 @@ document.getElementById('comms-hist-reset').addEventListener('click', async () =
 const setupChatPersistence = async (roomName, topic) => {
   chatTopic = topic || null;
   chatPersist = !!(chatTopic && chatKey);
+  paintAttachLabel();
   seenCmids = new Set();
   if (attach) attach.setOpenThread(keepsHistory(roomName) ? tidOf(roomName) : null);
   document.getElementById('comms-media-btn').hidden = !keepsHistory(roomName);
@@ -4260,6 +4261,11 @@ const sendFiles = async (fileList) => {
 
 els.drop.addEventListener('drop', (e) => { sendFiles(e.dataTransfer.files); });
 const gamesHere = () => !!(chatKey && chatPersist && currentRoomName && games.games.length && !inSelf() && !(agentView && agentView.isOpen()) && !(aiView && aiView.isOpen()));
+const paintAttachLabel = () => {
+  const clip = document.querySelector('.comms__attach');
+  clip.title = gamesHere() ? T.chat.attach_game : T.chat.attach;
+  clip.setAttribute('aria-label', clip.title);
+};
 const sendGame = async (g) => {
   const room = currentRoomName;
   const contact = currentDmContact;

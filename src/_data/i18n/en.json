@@ -7458,6 +7458,7 @@
         "room": "room: {room}",
         "error": "error",
         "attach": "send a file",
+        "attach_game": "send a photo or file, or start a game",
         "msg_placeholder": "message",
         "send": "send",
         "share_room": "share this room's link",

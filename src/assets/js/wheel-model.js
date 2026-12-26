@@ -14,6 +14,7 @@
   const BREAKS = /\r\n|[\n\r\u000b\u000c\u0085\u2028\u2029]/;
   const HIDDEN = /[\u0000-\u0008\u000e-\u001f\u007f-\u0084\u0086-\u009f\u00ad\u180e\u200b\u200e\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/g;
   const UNSEEN = /^[\s\u115f\u1160\u200c\u200d\u2800\u3164\ufe0e\ufe0f\uffa0]*$/;
+  const BULLET = /^\s*(?:[\u2022\u2023\u2043\u25e6\u2219\u25cf\u25cb\u25a0\u25a1\u25aa\u25ab\u00b7\u30fb\u2610\u2611]\s*|[-*\u2013\u2014\u2212]\s+)(?=\S)/;
   const HEADING = /^(first ?name|full ?name|last ?name|names?|student|pupil|player|nombres?|apellidos?|alumn[oa]s?|nomes?|alun[oa]s?|pr[ée]noms?|noms?|[ée]l[èe]ves?|名前|氏名|生徒|名)$/i;
 
   const mod = (x) => ((x % 360) + 360) % 360;
@@ -120,7 +121,10 @@
   }
 
   function digest(raw, { csv = false } = {}) {
-    const text = String(raw).replace(/\ufeff/g, '').split(BREAKS).join('\n');
+    const given = String(raw).replace(/\ufeff/g, '').split(BREAKS);
+    const said = given.filter((l) => clip(l));
+    const listed = said.length > 1 && HEADING.test(clip(said[0])) ? said.slice(1) : said;
+    const text = (listed.length && listed.every((l) => BULLET.test(l)) ? given.map((l) => l.replace(BULLET, '')) : given).join('\n');
     const full = text.split('\n').filter((l) => clip(l));
     if (full.length === 1) {
       const sep = ['\t', ';', '、', ',', '，'].find((s) => full[0].includes(s));
@@ -135,7 +139,8 @@
       const named = rows[0].findIndex((c) => HEADING.test(c));
       const wordy = Array.from({ length: width }, (_, i) => rows.slice(1).filter((r) => /\p{L}{2}/u.test(r[i] || '')).length);
       const pick = named >= 0 ? named : Math.max(0, wordy.findIndex((w) => w >= rows.length / 2));
-      return { rows, sep, width, heading: named >= 0, pick };
+      const both = wordy.flatMap((w, i) => (w >= rows.length / 2 ? [i] : []));
+      return { rows, sep, width, heading: named >= 0, pick, pair: both.length > 1 ? both.slice(0, 2) : null };
     }
     const list = csv ? cells(text, '').map((r) => r[0]) : full;
     if (list.length > 1 && HEADING.test(clip(list[0]))) list.shift();
@@ -145,7 +150,7 @@
   }
   function column({ rows, sep }, i, heading) {
     const body = heading ? rows.slice(1) : rows;
-    return gather(body.map((r) => (i < 0 ? r.filter(Boolean).join(sep === '\t' ? ' ' : `${sep} `) : r[i] || '')));
+    return gather(body.map((r) => (Array.isArray(i) ? i.map((c) => r[c]).filter(Boolean).join(' ') : i < 0 ? r.filter(Boolean).join(sep === '\t' ? ' ' : `${sep} `) : r[i] || '')));
   }
 
   function numbers(from, to) {
@@ -295,6 +300,14 @@
     return items.length ? { name: word(raw.name), items, at: Number.isFinite(raw.at) ? raw.at : 0 } : null;
   }
   const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+  const fold = (name) => key(name).toLocaleLowerCase();
+  const named = (lists, name, but = null) => lists.find((l) => l.id !== but && fold(l.name) === fold(name)) || null;
+  function another(lists, name) {
+    for (let n = 2; ; n++) {
+      const next = `${[...name].slice(0, LONG - String(n).length - 1).join('').trim()} ${n}`;
+      if (!named(lists, next)) return next;
+    }
+  }
   function losable(state, lists) {
     if (state.won.length) return true;
     if (!state.items.length || state.kind !== 'own') return false;
@@ -373,6 +386,6 @@
 
   window.WheelModel = {
     MOST, LONG, HUES, TURNS, SAFE, mod, draw, spot, rest, under, edges, turn, tint, clip, lines, digest, column, numbers, repeats,
-    fresh, retype, replaces, order, drawn, keep, take, back, away, backAll, whole, clearWon, read, readList, losable, oldOptions, pack, unpack, oldLink, fromHash
+    fresh, retype, replaces, order, drawn, keep, take, back, away, backAll, whole, clearWon, read, readList, named, another, losable, oldOptions, pack, unpack, oldLink, fromHash
   };
 })();

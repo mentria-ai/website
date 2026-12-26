@@ -164,6 +164,14 @@ module.exports = function(eleventyConfig) {
     return str == null ? key : str;
   });
 
+  eleventyConfig.addFilter("opener", function (text) {
+    const parts = String(text == null ? "" : text).split(/(?<=[.!?])\s+|(?<=[。！？])/);
+    const enough = /[。！？]/.test(text) ? 12 : 24;
+    let out = parts.shift() || "";
+    while (out.length < enough && parts.length) out += (/[。！？]$/.test(out) ? "" : " ") + parts.shift();
+    return out;
+  });
+
   eleventyConfig.addFilter("tsub", function (prefix) {
     const lang = (this.ctx && this.ctx.lang) || DEFAULT_LANG;
     const merge = (a, b) => {

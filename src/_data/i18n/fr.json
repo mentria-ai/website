@@ -283,7 +283,6 @@
     "storage_blocked": "Échec de l’enregistrement — votre navigateur bloque le stockage pour ce site, vos modifications ne seront donc pas conservées quand vous quitterez cette page.",
     "copy_failed": "Échec de copie — utilisez Ctrl+C manuellement.",
     "tool_info": "À propos de cet outil",
-    "toggle_fullscreen": "Basculer en plein écran",
     "back": "Retour",
     "skip_to_content": "Aller au contenu",
     "gamepad_connected": "🎮 manette connectée",
@@ -304,16 +303,17 @@
       "paused": "En pause",
       "steps": "{n} pas",
       "tap_resume": "Touchez pour continuer à compter",
-      "still_running": "Le minuteur continue et sonnera à la fin."
+      "still_running": "Le minuteur continue et sonnera à la fin.",
+      "minimized": "{name} est maintenant en pastille flottante"
     },
     "window": {
       "label": "Commandes de la fenêtre",
       "close_hint": "Revenir là où vous étiez",
       "minimize": "Réduire",
       "minimize_hint": "Gardez-le en pastille pendant que vous naviguez",
-      "fullscreen": "Plein écran",
+      "fullscreen": "Remplir la fenêtre",
       "fullscreen_hint": "Masquer l’en-tête du site",
-      "exit_fullscreen": "Quitter le plein écran",
+      "exit_fullscreen": "Afficher en fenêtre",
       "exit_fullscreen_hint": "Réafficher l’en-tête du site"
     },
     "close_tool": "Fermer l’outil",
@@ -402,7 +402,7 @@
   },
   "pwa": {
     "banner_title": "Installer Mentria",
-    "banner_desc": "Ajouter à l’écran d’accueil — fonctionne hors ligne.",
+    "banner_desc": "Installez Mentria comme une appli",
     "install_btn": "Installer",
     "dismiss": "Fermer",
     "sheet_title_ios": "Installer Mentria sur iPhone",
@@ -427,7 +427,8 @@
     "update_btn": "Mettre à jour",
     "update_whats_new": "Nouveautés",
     "update_later": "Plus tard",
-    "notif_games": "Du nouveau dans une de vos parties."
+    "notif_games": "Du nouveau dans une de vos parties.",
+    "menu_hint": "Pour l’ouvrir comme une appli"
   },
   "lang_switcher": {
     "label": "Langue",
@@ -440,7 +441,8 @@
       "lede": "Ternary Bonsai 2 et Bonsai 27B de PrismML, fonctionnant localement dans votre navigateur. Pas de serveur, pas de clés API. Prend en charge la vision.",
       "tldr": "AI Chat exécute Ternary Bonsai 2 de PrismML, basé sur Qwen3.5, localement dans votre navigateur via WebGPU, et Bonsai 27B sur les ordinateurs qui ont assez de mémoire. Vos messages et vos images sont traités sur votre appareil, et vos données restent privées — pas de serveur, pas de clé API, pas de compte. Prend en charge l’entrée visuelle. Le modèle se charge au premier clic ; les visites suivantes démarrent instantanément depuis le cache local.",
       "seo_title": "Chat IA privé qui tourne dans votre navigateur",
-      "seo_description": "Discutez avec une IA qui tourne en local dans votre navigateur grâce à WebGPU. Sans compte ni clé API, elle lit aussi les images, et vos chats restent privés."
+      "seo_description": "Discutez avec une IA qui tourne en local dans votre navigateur grâce à WebGPU. Sans compte ni clé API, elle lit aussi les images, et vos chats restent privés.",
+      "purpose": "Discutez avec une IA qui tourne sur votre propre appareil."
     },
     "base64-codec": {
       "title": "Codec Base64",
@@ -468,7 +470,8 @@
       "lede": "Choisissez n’importe quelle couleur, voyez ses valeurs HEX / RGB / HSL, et générez des palettes harmonieuses. Fonctionne hors ligne.",
       "tldr": "Choisissez, prélevez et sauvegardez des couleurs entièrement dans votre navigateur. Sortie en HEX, RGB et HSL côte à côte. Les nuanciers enregistrés sont conservés dans le localStorage de ce navigateur. Cliquez dans le sélecteur, copiez n’importe quelle valeur dans le presse-papiers ou composez une petite palette pour le design ou le code. Fonctionne hors ligne.",
       "seo_title": "Sélecteur de couleurs : HEX, RGB, HSL et palettes",
-      "seo_description": "Choisissez une couleur, copiez sa valeur HEX, RGB ou HSL, puis créez des palettes assorties. Sélecteur de couleurs gratuit, dans le navigateur et hors ligne."
+      "seo_description": "Choisissez une couleur, copiez sa valeur HEX, RGB ou HSL, puis créez des palettes assorties. Sélecteur de couleurs gratuit, dans le navigateur et hors ligne.",
+      "purpose": "Choisissez une couleur, copiez ses valeurs et composez une palette."
     },
     "countdown-timer": {
       "title": "Compte à rebours",
@@ -491,21 +494,24 @@
       "lede": "Une seule touche et la vraie physique des cerfs-volants. Tirez le fil, laissez-le filer et coupez celui du rival avant qu’il ne coupe le vôtre. Huit leçons forment la main. Se joue dans le navigateur, même hors ligne.",
       "tldr": "Windthread est un jeu de combat de cerfs-volants à une seule touche, au-dessus des toits au crépuscule. Maintenez pour tirer le fil, relâchez pour en donner. Avant chaque combat, vous choisissez un toit : au vent, votre fil se pose sur le sien, alors vous le laissez filer ; sous le vent, il arrive par-dessous, alors vous tirez. Le fil qui reste immobile est celui qui casse. Les cerfs-volants, les fils, le vent et l’usure sont simulés en unités réelles, et la technique s’inspire de la façon dont les vrais pilotes combattent. Gagner des combats et finir des leçons ouvre d’autres formes, fils et saisons. Jouez au doigt, à la souris, au clavier ou à la manette, de côté ou derrière le pilote.",
       "seo_title": "Combat de cerfs-volants, jeu gratuit : Windthread",
-      "seo_description": "Combattez en cerf-volant au-dessus des toits, d’une seule touche. Vent, fil et technique réels, dix formes, neuf fils et huit leçons. Gratuit, en ligne."
+      "seo_description": "Combattez en cerf-volant au-dessus des toits, d’une seule touche. Vent, fil et technique réels, dix formes, neuf fils et huit leçons. Gratuit, en ligne.",
+      "purpose": "Un duel de cerfs-volants : coupez le fil adverse avant qu’il ne coupe le vôtre."
     },
     "invoice": {
       "title": "Générateur de factures",
       "lede": "Créez une facture professionnelle dans votre navigateur, dans la devise de votre choix, avec taxes, remises et votre logo. Imprimez-la ou enregistrez-la en PDF.",
       "tldr": "Un générateur de factures gratuit pour les indépendants et les petites entreprises de tous les pays. Ajoutez vos lignes, choisissez la devise et définissez la TVA ou toute autre taxe, pour toute la facture ou ligne par ligne, ajoutée aux prix ou déjà comprise. Ajoutez une remise, la livraison, une date d’échéance, des notes, des conditions, vos informations de paiement et votre logo. La page s’adapte au format A4 ou Lettre, prête à imprimer ou à enregistrer en PDF. Les numéros de facture avancent tout seuls, et vous pouvez garder clients et articles pour la prochaine fois. Sans compte ; vos factures sont enregistrées dans ce navigateur et vous pouvez les exporter dans un fichier.",
       "seo_title": "Générateur de factures gratuit : TVA, devises, PDF",
-      "seo_description": "Générateur de factures gratuit pour tous les pays et devises. TVA ou autre taxe, remises, échéance et logo ; imprimez ou enregistrez en PDF. Sans inscription."
+      "seo_description": "Générateur de factures gratuit pour tous les pays et devises. TVA ou autre taxe, remises, échéance et logo ; imprimez ou enregistrez en PDF. Sans inscription.",
+      "purpose": "Créez une facture dans la devise de votre choix, puis imprimez-la ou enregistrez-la en PDF."
     },
     "markdown-pdf": {
       "title": "Markdown → PDF",
       "lede": "Écrivez du markdown, voyez un aperçu en direct, et téléchargez un PDF professionnel et propre. Sauvegarde automatique dans votre navigateur. Vos documents restent privés.",
       "tldr": "Un éditeur markdown avec aperçu en direct et export PDF en un clic via la boîte de dialogue d’impression du navigateur. Importe et exporte des fichiers .md, sauvegarde les brouillons localement, prend en charge le markdown GitHub-flavored avec tableaux et listes de tâches. Aucun compte nécessaire : tout fonctionne en JavaScript côté client, même hors ligne, et vos documents restent privés.",
       "seo_title": "Convertir Markdown en PDF avec aperçu en direct",
-      "seo_description": "Écrivez en Markdown, voyez l’aperçu en direct, téléchargez un PDF net et professionnel. Le texte s’enregistre dans le navigateur. Vos documents restent privés."
+      "seo_description": "Écrivez en Markdown, voyez l’aperçu en direct, téléchargez un PDF net et professionnel. Le texte s’enregistre dans le navigateur. Vos documents restent privés.",
+      "purpose": "Écrivez en Markdown et enregistrez un PDF soigné."
     },
     "pdf": {
       "title": "Lecteur et éditeur PDF",
@@ -513,7 +519,8 @@
       "lede": "Ouvrez, lisez et modifiez des PDF sur votre appareil : recherche, surlignage, notes et signatures, formulaires, et fusion, découpage ou réorganisation des pages.",
       "tldr": "Ouvrez un PDF et lisez-le avec le zoom, les miniatures des pages, le sommaire du document, la recherche et un mode de lecture sombre. Passez en mode Modifier pour surligner du texte, ajouter des notes, dessiner, placer des images ou signer ; les champs de formulaire se remplissent directement sur la page. Pages affiche chaque page sous forme de carte : faites-les glisser pour les réorganiser, faites-les pivoter, supprimez-les, extrayez-les ou découpez le document, ajoutez un autre PDF pour les fusionner, ou enregistrez des pages en images. Votre PDF s’ouvre dans le navigateur sans être envoyé en ligne, et après votre première visite l’outil fonctionne aussi hors connexion.",
       "seo_title": "Éditeur PDF en ligne : signer, fusionner, découper",
-      "seo_description": "Modifiez vos PDF dans le navigateur : recherche, surlignage, notes, signatures, formulaires, fusion, découpage, tri des pages. Vos fichiers ne sont pas envoyés."
+      "seo_description": "Modifiez vos PDF dans le navigateur : recherche, surlignage, notes, signatures, formulaires, fusion, découpage, tri des pages. Vos fichiers ne sont pas envoyés.",
+      "purpose": "Lisez, annotez, signez, fusionnez et divisez des fichiers PDF."
     },
     "daily": {
       "title": "Défis du jour",
@@ -542,7 +549,8 @@
       "lede": "Tapez ou collez un texte pour voir sa longueur : caractères avec et sans espaces, mots, lignes et octets. Fixez une limite pour savoir ce qu’il vous reste.",
       "tldr": "Un compteur qui se met à jour pendant que vous écrivez. Le grand nombre est celui des caractères, espaces compris ; à côté se trouvent le nombre sans espaces, les mots, les lignes, les paragraphes et les octets. Choisissez une limite, ou fixez la vôtre, pour voir la place qui reste et la partie en trop. Il peut aussi présenter le texte sur du papier quadrillé japonais. Votre texte est conservé sur cet appareil et vous le retrouvez à la prochaine visite.",
       "seo_title": "Compteur de caractères et de mots en ligne",
-      "seo_description": "Comptez les caractères, mots, lignes et octets en écrivant, espaces compris ou non. Fixez une limite et voyez ce qu’il reste pour un devoir ou un SMS."
+      "seo_description": "Comptez les caractères, mots, lignes et octets en écrivant, espaces compris ou non. Fixez une limite et voyez ce qu’il reste pour un devoir ou un SMS.",
+      "purpose": "Tapez ou collez un texte pour voir sa longueur."
     },
     "fancy-text": {
       "title": "Texte stylé",
@@ -673,7 +681,8 @@
       "lede": "Comptez vos pas en marchant, directement dans le navigateur. Utilise le capteur de mouvement de votre téléphone, et vos pas restent privés.",
       "tldr": "Un podomètre par session qui lit l’accéléromètre de votre téléphone via l’API DeviceMotion et compte les pas par détection de pics sur l’appareil. Lancez une session et marchez avec l’écran allumé — il suit les pas, la distance, le rythme et un anneau d’objectif quotidien. Les pas sont comptés dans le navigateur, sans compte et sans suivi en arrière-plan. Les appareils sans capteur de mouvement affichent un état désactivé. Les totaux quotidiens restent sur cet appareil, avec un graphique sur 7 jours et des séries d’objectifs. Le mode poche garde l’écran allumé mais tout noir (idéal sur OLED) pour continuer à compter dans la poche ; les courtes interruptions écran verrouillé sont comblées d’après votre cadence et marquées comme estimations.",
       "seo_title": "Compteur de pas en ligne : podomètre sans appli",
-      "seo_description": "Comptez vos pas en marchant, dans le navigateur, via le capteur de mouvement du téléphone. Objectif, série et 7 jours d’historique. Vos pas restent privés."
+      "seo_description": "Comptez vos pas en marchant, dans le navigateur, via le capteur de mouvement du téléphone. Objectif, série et 7 jours d’historique. Vos pas restent privés.",
+      "purpose": "Compte vos pas quand vous marchez avec votre téléphone."
     },
     "qr-scanner": {
       "title": "Scanner et générateur de QR codes et codes-barres",
@@ -681,7 +690,8 @@
       "lede": "Scannez des QR codes et des codes-barres, ou générez un QR code à partir de n’importe quel lien ou texte — directement sur votre appareil.",
       "tldr": "Deux outils en un, entièrement en local. Le mode scan lit les QR codes et codes-barres depuis la caméra ou une image : il utilise l’API native BarcodeDetector quand elle est disponible (Chromium, avec la meilleure prise en charge des formats) et bascule sur un décodeur JavaScript intégré ailleurs, donc le scan des QR fonctionne aussi sur Safari et Firefox. Le mode génération transforme un lien ou un texte en QR code grâce à un encodeur intégré. Les images de la caméra et les fichiers ne sont pas envoyés, et il n’y a aucun aller-retour serveur : les résultats lus peuvent être copiés ou ouverts, et les codes générés téléchargés en PNG, copiés ou partagés.",
       "seo_title": "Scanner et générateur de QR codes en ligne",
-      "seo_description": "Scannez QR codes et codes-barres avec la caméra ou une photo, ou créez un QR code depuis un lien ou un texte. Scanner et générateur gratuit, sur votre appareil."
+      "seo_description": "Scannez QR codes et codes-barres avec la caméra ou une photo, ou créez un QR code depuis un lien ou un texte. Scanner et générateur gratuit, sur votre appareil.",
+      "purpose": "Scannez un QR code ou un code-barres, ou créez votre propre QR code."
     },
     "ringbreak": {
       "title": "Ringbreak",
@@ -697,20 +707,23 @@
       "lede": "Codes de connexion à double authentification (2FA), comme une application d’authentification. Des codes TOTP standard, avec vos secrets stockés chiffrés dans ce navigateur.",
       "tldr": "TOTP conforme au standard (RFC 6238) entièrement dans votre navigateur. Les secrets sont chiffrés au repos avec AES-GCM-256 ; une clé maître est protégée par une phrase secrète (PBKDF2-SHA256 × 600k) et optionnellement par une clé dérivée de WebAuthn PRF pour le déverrouillage de votre appareil par visage, empreinte ou code PIN. Sauvegarde chiffrée JSON obligatoire avant le premier enregistrement — perdre votre unique authentificateur signifie verrouillage sinon. Fonctionne hors ligne. Sans compte ; la synchronisation entre appareils est chiffrée de bout en bout.",
       "seo_title": "Authentificateur 2FA en ligne : générateur de codes TOTP",
-      "seo_description": "Codes de connexion 2FA dans le navigateur, comme une appli d’authentification. Codes TOTP standard, secrets chiffrés sur cet appareil et sauvegarde chiffrée."
+      "seo_description": "Codes de connexion 2FA dans le navigateur, comme une appli d’authentification. Codes TOTP standard, secrets chiffrés sur cet appareil et sauvegarde chiffrée.",
+      "purpose": "Codes 2FA pour vous connecter, comme une appli d’authentification."
     },
     "exif": {
       "title": "Inspecteur EXIF",
       "lede": "Découvrez ce qu’une photo transporte en secret — détails de l’appareil, horodatages, position GPS — et téléchargez une copie propre, tout retiré. Vos photos ne sont pas envoyées.",
       "tldr": "Lit les métadonnées EXIF, XMP, IPTC et autres intégrées aux images JPEG, PNG et WebP, entièrement dans votre navigateur : modèle d’appareil, date de prise de vue et la position GPS que beaucoup de téléphones ajoutent sans le dire. En un appui, vous obtenez une copie nettoyée au niveau des octets — pixels intacts, profil colorimétrique conservé — et la copie est réanalysée pour vérifier qu’elle est propre avant le téléchargement. Vos photos ne sont pas envoyées.",
-      "seo_title": "Inspecteur EXIF : voir et effacer les métadonnées"
+      "seo_title": "Inspecteur EXIF : voir et effacer les métadonnées",
+      "purpose": "Voyez ce qu’une photo cache et enregistrez-en une copie nettoyée."
     },
     "sudoku": {
       "title": "Sudoku",
       "lede": "Des sudokus de facile à expert, classés selon la façon dont ils se résolvent. Une seule solution, jamais besoin de deviner. Fonctionne dans votre navigateur, même hors ligne.",
       "tldr": "Le sudoku 9×9 classique, en quatre niveaux. Le niveau dépend du raisonnement que demande la grille, pas du nombre de chiffres de départ. Facile : un chiffre à la fois. Moyen : des paires, et des chiffres alignés dans un bloc. Difficile : des triplets, ou un X-Wing et ses cousins. Expert : un XY-Wing, un Swordfish ou une chaîne. Chaque grille a exactement une solution et ne demande jamais de deviner. Prenez des notes, annulez vos coups, utilisez jusqu’à trois indices et choisissez si les erreurs s’affichent en jouant, à la vérification ou jamais. Votre partie et vos records sont enregistrés sur votre appareil. Jouez au doigt, à la souris, au clavier ou à la manette. Une fois la page chargée, tout marche aussi hors ligne.",
       "seo_title": "Sudoku en ligne gratuit : de facile à expert",
-      "seo_description": "Sudoku gratuit en ligne, de facile à expert. Chaque grille a une seule solution et se résout sans deviner. Notes, indices et records, même hors ligne."
+      "seo_description": "Sudoku gratuit en ligne, de facile à expert. Chaque grille a une seule solution et se résout sans deviner. Notes, indices et records, même hors ligne.",
+      "purpose": "Des sudokus, de facile à expert."
     },
     "ludo": {
       "title": "Ludo",
@@ -725,7 +738,8 @@
       "lede": "Jouez aux dames classiques contre l’ordinateur à quatre niveaux, ou passez la main à un ami sur le même appareil. Les règles internationales sont à portée de doigt.",
       "tldr": "Le jeu de dames se joue ici sur les 32 cases foncées d’un damier de 8×8. Les pions avancent et prennent vers l’avant, la prise est obligatoire et le pion qui atteint la dernière rangée devient dame. Affrontez l’ordinateur à l’un des quatre niveaux, ou partagez l’écran avec un second joueur. Les règles internationales changent trois choses : les dames vont aussi loin qu’elles veulent en diagonale, les pions peuvent prendre en arrière et il faut prendre le plus de pièces possible. Indices, annulation, liste des coups et partie enregistrée sont inclus. Le jeu se joue au doigt, à la souris, au clavier ou à la manette, même hors ligne une fois la page chargée.",
       "seo_title": "Jeu de dames en ligne : ordinateur ou à deux",
-      "seo_description": "Jouez gratuitement aux dames dans votre navigateur : quatre niveaux, partie à deux sur un appareil, règles classiques ou internationales, indices."
+      "seo_description": "Jouez gratuitement aux dames dans votre navigateur : quatre niveaux, partie à deux sur un appareil, règles classiques ou internationales, indices.",
+      "purpose": "Jouez aux dames contre l’ordinateur ou avec quelqu’un à côté de vous."
     },
     "reversi": {
       "title": "Reversi",
@@ -741,7 +755,8 @@
       "lede": "Lâchez vos jetons et soyez le premier à en aligner quatre, à l’horizontale, à la verticale ou en diagonale. Jouez contre l’ordinateur à quatre niveaux, ou avec un ami sur le même appareil.",
       "tldr": "Quatre à la suite s’apprend vite, et on a du mal à s’arrêter. À tour de rôle, chacun lâche un jeton dans l’une des sept colonnes, et il tombe aussi bas que possible. Le premier qui aligne quatre jetons à l’horizontale, à la verticale ou en diagonale gagne. La colonne du milieu vaut la peine qu’on se batte pour elle, et deux menaces à la fois décident souvent de la partie. Affrontez l’ordinateur à l’un des quatre niveaux, ou partagez l’écran avec un second joueur. L’annulation, les indices et la liste des coups aident à voir où tout a basculé, et la partie est enregistrée quand vous fermez la page. Le jeu fonctionne aussi hors ligne une fois la page chargée.",
       "seo_title": "Quatre à la suite en ligne : ordinateur ou à deux",
-      "seo_description": "Jouez gratuitement à Quatre à la suite dans votre navigateur. Alignez quatre jetons contre l’ordinateur à quatre niveaux, ou à deux sur un appareil."
+      "seo_description": "Jouez gratuitement à Quatre à la suite dans votre navigateur. Alignez quatre jetons contre l’ordinateur à quatre niveaux, ou à deux sur un appareil.",
+      "purpose": "Lâchez vos jetons et alignez-en quatre le premier."
     },
     "backgammon": {
       "title": "Backgammon",
@@ -757,14 +772,16 @@
       "lede": "Accordez les chiffres, posez tous vos dominos le premier et marquez ce qui reste aux autres. Avec pioche ou blocage, de deux à quatre joueurs, contre l’ordinateur ou sur un seul appareil.",
       "tldr": "Les dominos se jouent avec vingt-huit pièces, du double blanc au double six. À tour de rôle, on pose un domino dont un chiffre correspond à l’un des bouts de la ligne. Le premier qui n’a plus de dominos marque tous les points restés dans les autres mains, et si plus personne ne peut jouer, la main la plus faible gagne la manche. Avec la pioche, vous tirez des dominos jusqu’à ce que l’un convienne. En blocage, il n’y a pas de pioche, alors chaque domino compte. On joue à deux, trois ou quatre, contre l’ordinateur à l’un des trois niveaux ou en se passant un appareil, avec un écran de passage entre les tours pour que personne ne voie vos dominos. Le premier à 50, 100 ou 150 points gagne. Les indices, l’annulation contre l’ordinateur et la partie enregistrée sont inclus, et tout fonctionne aussi sans connexion une fois la page chargée.",
       "seo_title": "Dominos en ligne : pioche, blocage, 2 à 4 joueurs",
-      "seo_description": "Jouez gratuitement aux dominos dans votre navigateur. Pioche ou blocage, deux à quatre joueurs, contre l’ordinateur à trois niveaux ou sur un appareil."
+      "seo_description": "Jouez gratuitement aux dominos dans votre navigateur. Pioche ou blocage, deux à quatre joueurs, contre l’ordinateur à trois niveaux ou sur un appareil.",
+      "purpose": "Accordez les chiffres et posez tous vos dominos le premier."
     },
     "chess": {
       "title": "Échecs",
       "lede": "Jouez aux échecs contre l’ordinateur à quatre niveaux, à deux sur le même appareil, ou avec un ami par lien, tout de suite ou sur quelques jours. Règles complètes, barre d’évaluation et indices.",
-      "tldr": "Un jeu d’échecs complet qui tourne entièrement dans votre navigateur. Toutes les règles y sont : roque, prise en passant, promotion, échec, mat et pat, et les parties nulles (règle des 50 coups, matériel insuffisant, triple répétition), avec les coups écrits en notation SAN. Jouez à deux sur un appareil, ou contre l’ordinateur à quatre niveaux, de Débutant à Brutal, avec une barre d’évaluation en direct, ses meilleures suites de coups et des indices. Vous pouvez aussi jouer contre un ami par lien, en direct ou sur quelques jours. Touchez une pièce ou faites-la glisser, parcourez les coups, retournez l’échiquier, annulez ou abandonnez. Sans compte, sans scripts d’analyse, et le jeu fonctionne hors ligne.",
+      "tldr": "Jouez aux échecs contre l’ordinateur à quatre niveaux, de Débutant à Brutal, à deux sur le même appareil, ou avec un ami par lien, en direct ou sur quelques jours. Faites glisser une pièce ou touchez-la pour la déplacer. Les indices, la barre d’évaluation et les meilleures suites de coups montrent où en est la partie. Vous pouvez revoir les coups, retourner l’échiquier, annuler ou abandonner. Toutes les règles y sont : roque, prise en passant, promotion, et parties nulles par pat, répétition, règle des 50 coups ou matériel insuffisant. Les coups sont écrits en notation standard. L’ordinateur est un moteur alpha-bêta qui tourne dans votre navigateur : le jeu fonctionne donc aussi hors ligne. Aucun compte n’est nécessaire.",
       "seo_title": "Échecs en ligne : contre l’ordinateur ou un ami",
-      "seo_description": "Jouez aux échecs gratuitement contre l’ordinateur, à quatre niveaux, ou avec un ami, sur le même appareil ou par lien. Règles complètes, indices et évaluation."
+      "seo_description": "Jouez aux échecs gratuitement contre l’ordinateur, à quatre niveaux, ou avec un ami, sur le même appareil ou par lien. Règles complètes, indices et évaluation.",
+      "purpose": "Jouez contre l’ordinateur, à deux sur l’appareil ou avec un ami par lien."
     },
     "solitaire": {
       "title": "Solitaire",
@@ -788,21 +805,24 @@
       "lede": "Toutes les cartes sont visibles dès le départ et vous n’avez que quatre cellules libres. Choisissez une donne par son numéro et réfléchissez bien.",
       "tldr": "Le FreeCell ne cache rien : les 52 cartes sont face visible, et c’est la réflexion qui compte, pas la chance. Formez des colonnes décroissantes en alternant rouge et noir, mettez des cartes de côté dans les quatre cellules et montez chaque couleur de l’as au roi. Les donnes portent les numéros classiques : la donne 617 est ici la même que partout ailleurs. Presque toutes peuvent être gagnées, et Nouveau jeu évite la seule, de 1 à 32000, qui ne peut pas l’être. Annulation, indices, montée automatique et parties enregistrées sont inclus.",
       "seo_title": "FreeCell gratuit en ligne, donnes numérotées",
-      "seo_description": "Jouez gratuitement au FreeCell dans votre navigateur. Ouvrez une donne classique par son numéro, avec annulation illimitée, indices et parties enregistrées."
+      "seo_description": "Jouez gratuitement au FreeCell dans votre navigateur. Ouvrez une donne classique par son numéro, avec annulation illimitée, indices et parties enregistrées.",
+      "purpose": "Toutes les cartes sont visibles : anticipez, avec quatre cellules libres."
     },
     "annotate-image": {
       "title": "Annoter une image",
       "lede": "Importez une image et obtenez en un toucher une description IA, un texte alternatif, le texte qu’elle contient ou des étiquettes. S’exécute localement dans votre navigateur, et l’image reste sur votre appareil.",
       "tldr": "Le compagnon d’AI Chat pour les images : déposez-en une et un prompt testé s’exécute automatiquement, sans rien à écrire. Passez de Décrire à Lire le texte (OCR), Texte alternatif ou Objets/étiquettes en un toucher. Il utilise le même modèle local qu’AI Chat, avec sa partie vision (cache partagé — si vous avez déjà montré une image à AI Chat, aucun téléchargement supplémentaire), entièrement dans votre navigateur via WebGPU. L’image est traitée sur votre appareil, et vos données restent privées. Glissez-déposez une image, collez-la, choisissez un fichier, ou passez par « ouvrir avec » dans votre gestionnaire de fichiers une fois l’outil installé. Copiez ou téléchargez le résultat. WebGPU requis (Chrome/Edge récent, ou Safari 26+). La lecture de texte marche mieux avec de grands caractères nets : vérifiez les chiffres et les petits caractères.",
       "seo_title": "Annotation d’images par IA : texte alternatif et OCR",
-      "seo_description": "Décrivez une image, écrivez son texte alternatif, lisez son texte ou listez ce qu’elle montre, avec une IA dans votre navigateur. L’image reste sur l’appareil."
+      "seo_description": "Décrivez une image, écrivez son texte alternatif, lisez son texte ou listez ce qu’elle montre, avec une IA dans votre navigateur. L’image reste sur l’appareil.",
+      "purpose": "Laissez l’IA décrire une image, rédiger son texte alternatif ou lire ce qui y est écrit."
     },
     "files": {
       "title": "Fichiers",
       "lede": "Parcourez, exportez et supprimez les données que les outils Mentria stockent sur cet appareil. Vos données restent privées.",
       "tldr": "Un inspecteur du stockage local pour tout ce que les outils Mentria conservent sur cet appareil. Il liste l’espace de noms de chaque application — notes, coffre de l’Authentificateur 2FA, états de jeu, données d’extensions et clés héritées — avec la taille de chaque élément et sa date de modification. Consultez n’importe quelle valeur en JSON formaté, exportez un élément précis ou supprimez-le (les suppressions demandent toujours confirmation). Exportez une seule sauvegarde chiffrée de vos données enregistrées, y compris les packs d’apprentissage, le livre de comptes Finances et les bases de données des extensions, avec une phrase secrète (PBKDF2-SHA256 × 600k + AES-GCM). L’outil travaille sur les données de ce navigateur et n’écrit dans le stockage que lorsque vous confirmez une suppression.",
       "seo_title": "Fichiers : gérez les données des outils Mentria",
-      "seo_description": "Voyez, exportez et effacez ce que les outils Mentria stockent sur cet appareil : notes, coffre 2FA, parties, extensions. Téléchargez-en une sauvegarde chiffrée."
+      "seo_description": "Voyez, exportez et effacez ce que les outils Mentria stockent sur cet appareil : notes, coffre 2FA, parties, extensions. Téléchargez-en une sauvegarde chiffrée.",
+      "purpose": "Voyez, exportez ou supprimez ce que les outils gardent sur cet appareil."
     },
     "extensions-sdk": {
       "title": "SDK des extensions",
@@ -821,14 +841,16 @@
       "lede": "Transformez votre téléphone en niveau à bulle en ligne : un vrai niveau sans installer d’application, précis à 0,1° et utilisable hors ligne.",
       "tldr": "Posez le téléphone sur une étagère : l’outil lit l’inclinaison directement depuis l’accéléromètre. À plat, vous obtenez une bulle ronde à deux axes ; posé sur la tranche, une fiole de niveau de menuisier. Vos mesures restent privées, et un simple appui corrige le biais propre au téléphone.",
       "seo_title": "Niveau à bulle en ligne pour votre téléphone",
-      "seo_description": "Transformez votre téléphone en niveau à bulle sans application. Bulle sur deux axes à plat, niveau de menuisier sur la tranche, précis à 0,1°, même hors ligne."
+      "seo_description": "Transformez votre téléphone en niveau à bulle sans application. Bulle sur deux axes à plat, niveau de menuisier sur la tranche, précis à 0,1°, même hors ligne.",
+      "purpose": "Vérifiez avec votre téléphone si quelque chose est de niveau."
     },
     "decibel-meter": {
       "title": "Sonomètre",
       "lede": "Un sonomètre en ligne dans votre navigateur : mesurez le bruit en dB avec le micro de votre téléphone ou de votre ordinateur, sans installer d’application.",
       "tldr": "Dirigez le micro de votre téléphone ou de votre ordinateur vers ce qui fait du bruit : le niveau s’affiche en décibels en temps réel, avec le minimum, la moyenne et le pic de la session, plus une échelle de sons du quotidien pour situer la mesure. Les micros de téléphone ne sont pas des instruments étalonnés : ces chiffres sont de bonnes estimations pour comparer deux pièces ou deux moments, pas des mesures légales. Rien n’est enregistré : le son est analysé sur votre appareil, au fur et à mesure, et n’est pas envoyé.",
       "seo_title": "Sonomètre en ligne : mesurez le bruit en dB",
-      "seo_description": "Mesurez le bruit en dB avec le micro du téléphone ou du PC, sans appli. Niveau en direct, pic maintenu, min, moyenne et max. Le son n’est pas enregistré."
+      "seo_description": "Mesurez le bruit en dB avec le micro du téléphone ou du PC, sans appli. Niveau en direct, pic maintenu, min, moyenne et max. Le son n’est pas enregistré.",
+      "purpose": "Voyez le niveau sonore autour de vous, en décibels."
     },
     "hearing-test": {
       "title": "Test de l’âge des oreilles",
@@ -843,14 +865,16 @@
       "lede": "Une boussole en ligne sans application à installer : ouvrez-la dans le navigateur et lisez votre cap magnétique directement depuis le capteur du téléphone.",
       "tldr": "Pointez votre téléphone et lisez le cap. Cette boussole fonctionne entièrement dans votre navigateur grâce au magnétomètre du téléphone : rien à installer, aucun compte, et les mesures ne sont pas envoyées. La rose tourne pour que votre cap reste toujours sous le repère du haut, et une simple pression fige le cap que vous voulez garder. Elle indique le nord magnétique, qui s’écarte du nord géographique selon la déclinaison locale.",
       "seo_title": "Boussole en ligne dans le navigateur du téléphone",
-      "seo_description": "Une boussole en ligne sans application à installer. Dans le navigateur du téléphone, lisez votre cap magnétique via le capteur, fixez un azimut et suivez-le."
+      "seo_description": "Une boussole en ligne sans application à installer. Dans le navigateur du téléphone, lisez votre cap magnétique via le capteur, fixez un azimut et suivez-le.",
+      "purpose": "Trouvez le nord et voyez dans quelle direction vous regardez."
     },
     "speedometer": {
       "title": "Compteur de vitesse GPS",
       "lede": "Un compteur de vitesse en ligne par GPS, sans installer d’application. Votre vitesse en direct en km/h, mph ou nœuds, avec la distance du trajet, calculée sur votre appareil.",
       "tldr": "Transformez n’importe quel téléphone en compteur de vitesse : l’outil lit le GPS de l’appareil via le navigateur et affiche votre vitesse en direct sur un grand cadran, en km/h, mph ou nœuds. Il suit aussi votre trajet — distance, temps en mouvement, moyenne et vitesse maximale — et le conserve après un rechargement. Votre position n’est pas envoyée, et aucun compte n’est nécessaire.",
       "seo_title": "Compteur de vitesse GPS en ligne : km/h ou mph",
-      "seo_description": "Compteur de vitesse GPS en ligne, sans appli. Vitesse en direct en km/h, mph ou nœuds sur un grand cadran, avec distance, temps en mouvement, moyenne et max."
+      "seo_description": "Compteur de vitesse GPS en ligne, sans appli. Vitesse en direct en km/h, mph ou nœuds sur un grand cadran, avec distance, temps en mouvement, moyenne et max.",
+      "purpose": "Voyez votre vitesse et la distance parcourue grâce au GPS du téléphone."
     },
     "ruler": {
       "title": "Règle en ligne",
@@ -858,7 +882,8 @@
       "lede": "Une règle en ligne à taille réelle : mesurez en cm, mm et pouces directement à l’écran, et calibrez-la avec une carte bancaire pour que les millimètres soient justes.",
       "tldr": "Une règle dessinée directement sur votre écran, avec les centimètres et les millimètres sur un bord et les pouces jusqu’au 1/16 sur l’autre. Aucun navigateur ne peut connaître la taille réelle de votre écran : vous calibrez donc une fois en ajustant un contour sur une carte bancaire, ou en saisissant une longueur que vous connaissez déjà, et les graduations deviennent fidèles. Faites glisser les deux repères pour mesurer ce que vous posez sur la vitre ; tout fonctionne hors ligne et le calibrage reste sur cet appareil.",
       "seo_title": "Règle en ligne taille réelle (cm et mm)",
-      "seo_description": "Une règle graduée en ligne à taille réelle en cm, mm et pouces. Calibrez-la une fois avec une carte bancaire pour des graduations justes, puis mesurez tout."
+      "seo_description": "Une règle graduée en ligne à taille réelle en cm, mm et pouces. Calibrez-la une fois avec une carte bancaire pour des graduations justes, puis mesurez tout.",
+      "purpose": "Mesurez de petits objets sur votre écran, en cm, mm et pouces."
     },
     "controller-test": {
       "title": "Test de manette",
@@ -874,7 +899,8 @@
       "lede": "Vérifiez que votre micro fonctionne, à quel volume on vous entend et comment les autres vous entendent.",
       "tldr": "Touchez Commencer, autorisez le micro et parlez à votre volume habituel. Une barre montre votre niveau et une phrase claire dit si votre voix passe bien, trop bas ou trop fort. Enregistrez cinq secondes et écoutez-vous. Recommencez comme dans un appel et comparez les deux.",
       "seo_title": "Test micro en ligne : enregistrez et écoutez",
-      "seo_description": "Testez votre micro dans le navigateur : voyez votre niveau, enregistrez cinq secondes, écoutez-vous et comparez avec un appel. Le résultat est en mots."
+      "seo_description": "Testez votre micro dans le navigateur : voyez votre niveau, enregistrez cinq secondes, écoutez-vous et comparez avec un appel. Le résultat est en mots.",
+      "purpose": "Vérifiez que votre micro fonctionne et écoutez votre voix."
     },
     "phosphor": {
       "title": "PHOSPHOR",
@@ -909,12 +935,14 @@
       "lede": "Discutez avec le modèle local pendant qu’il utilise les apps Mentria sur un écran de téléphone partagé — ou laissez-le jouer un utilisateur test et rapporter ce qu’il trouve.",
       "tldr": "La Console place un écran Mentria au format téléphone à côté d’un chat. Demandez au modèle 27B local de faire quelque chose (« lance un minuteur de 5 minutes ») : il ouvre l’app et la manipule sous vos yeux — chaque action est visible et il doit citer l’écran pour déclarer la tâche terminée. Lancez une session test : il explore une app comme une personne fictive, puis rédige un rapport de bugs à transformer en issues. Vos conversations restent privées.",
       "seo_title": "Console IA : un modèle local qui utilise des apps",
-      "seo_description": "Discutez avec une IA locale qui ouvre et utilise les apps Mentria sur un écran de téléphone partagé, ou faites-en un testeur qui rapporte ce qu’il trouve."
+      "seo_description": "Discutez avec une IA locale qui ouvre et utilise les apps Mentria sur un écran de téléphone partagé, ou faites-en un testeur qui rapporte ce qu’il trouve.",
+      "purpose": "Demandez à une IA d’agir dans les applis de Mentria et regardez-la faire."
     },
     "forge": {
       "title": "Forge",
       "lede": "Décrivez une scène 3D : le modèle 27B sur votre appareil l’écrit en three.js, la rend dans un bac à sable, la vérifie et la répare une fois. Vos prompts restent privés.",
-      "tldr": "Forge transforme une phrase en scène three.js vivante. Le modèle 27B qui tourne dans votre navigateur n’écrit que le corps d’un module ES ; la page possède le renderer, la caméra et la boucle de rendu, exécute le corps dans un cadre isolé, lit les pixels et le graphe de scène pour vérifier que quelque chose est visible et bouge sans erreur, et si une vérification échoue elle renvoie le problème exact au modèle pour une réparation. Vous obtenez la scène en marche, le code et un HTML autonome. Tout tourne sur votre appareil."
+      "tldr": "Forge transforme une phrase en scène three.js vivante. Le modèle 27B qui tourne dans votre navigateur n’écrit que le corps d’un module ES ; la page possède le renderer, la caméra et la boucle de rendu, exécute le corps dans un cadre isolé, lit les pixels et le graphe de scène pour vérifier que quelque chose est visible et bouge sans erreur, et si une vérification échoue elle renvoie le problème exact au modèle pour une réparation. Vous obtenez la scène en marche, le code et un HTML autonome. Tout tourne sur votre appareil.",
+      "purpose": "Décrivez une scène 3D et l’IA la crée sur votre appareil."
     },
     "unit-converter": {
       "title": "Convertisseur d’unités",
@@ -922,14 +950,16 @@
       "lede": "Un convertisseur d’unités en ligne, sans application à installer : longueur, poids, température, volume, données, consommation de carburant et plus encore, calculés sur votre appareil.",
       "tldr": "Saisissez un nombre d’un côté ou de l’autre : l’autre côté se met à jour pendant la frappe, dans douze catégories qui vont des centimètres et des livres aux gibioctets, aux psi et aux miles par gallon. Les facteurs suivent les définitions officielles exactes (un pouce vaut exactement 25,4 mm, un gallon US exactement 3,785411784 litres), et une ligne sous les champs affiche le facteur ou la formule de la paire choisie. La température et la consommation de carburant ne sont pas de simples multiplications : elles utilisent les bonnes formules, y compris le passage réciproque des L/100 km aux mpg. Tout fonctionne dans votre navigateur, même hors ligne ; ce que vous saisissez n’est pas envoyé, et seules votre dernière catégorie et vos unités sont mémorisées sur cet appareil.",
       "seo_title": "Convertisseur d’unités en ligne : longueur, poids",
-      "seo_description": "Longueur, poids, température, volume, surface, vitesse, données, pression, énergie, consommation : tapez dans un champ, voyez la formule, même hors ligne."
+      "seo_description": "Longueur, poids, température, volume, surface, vitesse, données, pression, énergie, consommation : tapez dans un champ, voyez la formule, même hors ligne.",
+      "purpose": "Convertissez longueurs, poids, températures et plus pendant la saisie."
     },
     "world-clock": {
       "title": "Horloge mondiale",
       "lede": "Une horloge mondiale en ligne sans application à installer : l’heure de n’importe quelle ville et la conversion d’un horaire entre fuseaux, heure d’été comprise, le tout sur votre appareil.",
       "tldr": "Gardez une liste de villes et regardez leur heure défiler à côté de la vôtre, avec la date, le décalage UTC et le jour ou la nuit d’un coup d’œil. Choisissez une date et une heure dans l’une de vos villes et toutes les horloges passent à ce même instant ; les changements d’heure sont pris en compte, et quand une heure est sautée ou se répète, l’outil vous dit ce qu’il affiche. Les fuseaux et leurs décalages viennent des données intégrées à votre navigateur : tout fonctionne hors ligne. Votre liste et le format 12 h ou 24 h sont enregistrés sur cet appareil.",
       "seo_title": "Horloge mondiale et conversion de fuseaux horaires",
-      "seo_description": "L’heure des villes du monde entier et la conversion d’un horaire entre fuseaux, heure d’été comprise. Format 12 ou 24 heures, et ça fonctionne aussi hors ligne."
+      "seo_description": "L’heure des villes du monde entier et la conversion d’un horaire entre fuseaux, heure d’été comprise. Format 12 ou 24 heures, et ça fonctionne aussi hors ligne.",
+      "purpose": "Voyez l’heure dans n’importe quelle ville et comparez les fuseaux horaires."
     },
     "password-generator": {
       "title": "Générateur de mots de passe",
@@ -938,46 +968,53 @@
       "lede": "Un générateur de mots de passe en ligne, sans application à installer : créez des mots de passe aléatoires robustes ou des phrases de passe faciles à taper, directement sur votre appareil, sans enregistrer les mots de passe.",
       "tldr": "Choisissez la longueur et les types de caractères voulus, ou passez en mode phrase de passe pour obtenir quelques mots tirés au hasard dans la liste courte de l’EFF. Chaque caractère et chaque mot est tiré sans biais par le générateur de nombres aléatoires cryptographique de votre navigateur, et chaque mot de passe contient forcément au moins un caractère de chaque jeu activé. L’indicateur d’entropie montre combien de tentatives vos réglages imposent à un attaquant : vous voyez ainsi ce que rapporte un peu plus de longueur ou un mot supplémentaire. Tout se passe sur votre appareil : seuls vos réglages sont mémorisés, et les mots de passe générés ne sont ni enregistrés ni envoyés.",
       "seo_title": "Générateur de mot de passe fort et phrase de passe",
-      "seo_description": "Créez des mots de passe forts et aléatoires en ligne, sans appli : longueur, symboles et chiffres au choix, ou phrase de passe. Aucun n’est enregistré."
+      "seo_description": "Créez des mots de passe forts et aléatoires en ligne, sans appli : longueur, symboles et chiffres au choix, ou phrase de passe. Aucun n’est enregistré.",
+      "purpose": "Créez un mot de passe aléatoire et solide, ou une phrase facile à taper."
     },
     "image-compressor": {
       "title": "Compresseur d’images",
       "lede": "Compressez vos images en ligne sans application à installer : réduisez vos fichiers JPEG, PNG et WebP, redimensionnez-les et changez leur format directement dans le navigateur. Vos images ne sont pas envoyées.",
       "tldr": "Déposez des photos ou des captures d’écran et obtenez des copies plus légères en quelques secondes. Choisissez JPEG, WebP ou PNG, réglez la qualité et, si besoin, limitez la largeur et la hauteur ou réduisez par pourcentage : les proportions sont conservées et rien n’est jamais agrandi. Chaque image est décodée puis réencodée par votre propre navigateur : vos images ne sont pas envoyées et l’outil fonctionne même hors ligne. Le réencodage supprime aussi les métadonnées EXIF, comme la position GPS et les informations sur l’appareil photo. Comparez l’avant et l’après avec un curseur, puis téléchargez une image ou toutes à la fois.",
-      "seo_title": "Compresseur d’images en ligne : JPEG, PNG, WebP"
+      "seo_title": "Compresseur d’images en ligne : JPEG, PNG, WebP",
+      "purpose": "Réduisez la taille de vos photos et images, ou changez leur format."
     },
     "calculator": {
       "title": "Calculatrice",
       "lede": "Une calculatrice en ligne sans application à installer : tapez ou touchez une opération et voyez le résultat au fil de la saisie, avec des fonctions scientifiques. Vos calculs ne sont pas envoyés.",
       "tldr": "Une calculatrice qui fonctionne entièrement dans votre navigateur : rien à installer, aucun compte, et vos calculs ne sont pas envoyés. Saisissez une opération au clavier ou touchez le pavé, et le résultat s’affiche au fur et à mesure ; appuyez sur = ou Entrée pour la garder dans l’historique, puis choisissez un calcul précédent pour le réutiliser. Elle gère les parenthèses, les puissances, les racines carrées, sin, cos et tan en degrés ou en radians, ln, log, π et e, et comprend 2π ou 2(3+4) comme vous les écririez sur papier. Le pourcentage fonctionne comme sur une calculatrice de bureau (200 + 10 % donne 220, alors que 10 % seul vaut 0,1) et les résultats sont arrondis à 12 chiffres significatifs, donc 0,1 + 0,2 affiche 0,3.",
-      "seo_title": "Calculatrice en ligne avec fonctions scientifiques"
+      "seo_title": "Calculatrice en ligne avec fonctions scientifiques",
+      "purpose": "Tapez un calcul et voyez le résultat au fur et à mesure."
     },
     "json-formatter": {
       "title": "Formateur et validateur JSON",
       "short": "Formateur JSON",
       "lede": "Un formateur et validateur JSON en ligne, sans rien installer : indentez, minifiez ou triez les clés, et voyez la ligne et la colonne exactes où un JSON invalide casse. Tout se passe sur votre appareil : votre JSON n’est pas envoyé.",
       "tldr": "Collez du JSON, déposez un fichier ou ouvrez-en un : il est vérifié pendant la saisie, et en cas d’erreur vous obtenez la ligne et la colonne exactes ainsi que l’extrait fautif, avec un ^ sous l’erreur. Indentez-le avec 2 espaces, 4 espaces ou des tabulations, minifiez-le ou triez les clés de chaque objet, puis copiez le résultat ou téléchargez-le en fichier .json. La vue en arbre ouvre les gros documents niveau par niveau et copie le chemin de n’importe quelle valeur, comme $.items[3].name. Les nombres trop grands ou trop précis pour JavaScript sont signalés et conservés chiffre pour chiffre au lieu d’être arrondis en silence. Tout fonctionne dans votre navigateur : votre JSON n’est pas envoyé.",
-      "seo_title": "Formateur et validateur JSON en ligne"
+      "seo_title": "Formateur et validateur JSON en ligne",
+      "purpose": "Vérifiez un JSON, mettez-le en forme et voyez où il coince."
     },
     "video-player": {
       "title": "Lecteur vidéo",
       "lede": "Lisez les vidéos de votre téléphone ou de votre ordinateur, avec reprise, vitesse, sous-titres et image dans l’image. Vos fichiers ne sont pas envoyés.",
       "tldr": "Ouvrez quelques vidéos ou un dossier entier : ils deviennent une liste de lecture avec miniatures. Mentria retient où vous vous êtes arrêté dans chacune pour reprendre plus tard, et sur un ordinateur ou un téléphone Android il peut aussi retenir le dossier. Réglez la vitesse de 0,25× à 3×, sautez de 10 secondes, chargez des sous-titres .srt ou .vtt et ajustez leur synchronisation, ou détachez la vidéo en image dans l’image. Vos vidéos ne sont pas envoyées : le lecteur lit les fichiers directement depuis votre appareil et vous prévient quand un fichier utilise un format que votre navigateur ne sait pas lire.",
       "seo_title": "Lecteur vidéo en ligne pour vos fichiers",
-      "seo_description": "Lisez dans le navigateur les vidéos de votre téléphone ou ordinateur : dossier entier, reprise où vous en étiez, vitesse, sous-titres et image dans l’image."
+      "seo_description": "Lisez dans le navigateur les vidéos de votre téléphone ou ordinateur : dossier entier, reprise où vous en étiez, vitesse, sous-titres et image dans l’image.",
+      "purpose": "Lisez les vidéos de votre appareil, avec sous-titres et réglage de la vitesse."
     },
     "gallery": {
       "title": "Galerie",
       "lede": "Parcourez les photos et vidéos de votre téléphone ou de votre ordinateur dans une grille rapide classée par mois, avec zoom, diaporama et détails de chaque photo. Vos fichiers ne sont pas envoyés.",
       "tldr": "Ouvrez un dossier, ou choisissez quelques photos et vidéos : elles s’affichent dans une grille classée par mois de prise de vue. Touchez-en une pour la voir en plein écran : balayez d’une photo à l’autre, pincez ou touchez deux fois pour zoomer, lisez les vidéos sur place ou lancez un diaporama qui garde l’écran allumé. Détails affiche l’appareil, l’objectif, l’exposition et le lieu enregistrés dans la photo. Sur un ordinateur ou un téléphone Android, Mentria peut retenir vos dossiers ; ailleurs, il garde les miniatures et les dates, pour que les mêmes photos s’ouvrent plus vite la fois suivante. Vos photos ne sont pas envoyées : la galerie lit les fichiers directement depuis votre appareil.",
-      "seo_title": "Galerie photo et visionneuse d’images"
+      "seo_title": "Galerie photo et visionneuse d’images",
+      "purpose": "Parcourez les photos et vidéos de votre appareil, mois par mois."
     },
     "music-player": {
       "title": "Lecteur de musique",
       "lede": "Écoutez la musique de votre téléphone ou de votre ordinateur avec albums, artistes, playlists, lecture aléatoire et minuterie de veille. Vos fichiers ne sont pas envoyés.",
       "tldr": "Ouvrez quelques morceaux ou un dossier entier : Mentria crée une bibliothèque à partir de leurs tags, avec morceaux, albums illustrés et artistes, et une recherche. Lisez dans l’ordre ou en aléatoire, répétez, mettez des morceaux en file d’attente et gardez des playlists exportables en M3U. Les commandes de l’écran verrouillé et des écouteurs fonctionnent, la minuterie baisse la musique jusqu’à l’arrêt et, sur un ordinateur, un mini-lecteur peut flotter au-dessus des autres fenêtres. Il lit le MP3, l’AAC, le FLAC, l’Ogg, l’Opus et le WAV ; l’Apple Lossless et l’AIFF se lisent sur les appareils Apple. Votre musique n’est pas envoyée : le lecteur lit les fichiers directement depuis votre appareil.",
       "seo_title": "Lecteur de musique en ligne pour vos fichiers",
-      "seo_description": "Votre musique sur mobile ou PC : albums, artistes, playlists et export M3U, aléatoire, écran verrouillé, minuterie de veille. Vos fichiers ne sont pas envoyés."
+      "seo_description": "Votre musique sur mobile ou PC : albums, artistes, playlists et export M3U, aléatoire, écran verrouillé, minuterie de veille. Vos fichiers ne sont pas envoyés.",
+      "purpose": "Écoutez la musique de votre appareil par album, artiste ou playlist."
     },
     "fpv-drone": {
       "title": "SKYRUSH FPV",
@@ -1013,7 +1050,7 @@
       "btn_spin": "Tourner",
       "btn_turning": "La roue tourne…",
       "fair": "Chaque ligne a la même chance.",
-      "keys": "Espace fait tourner, R retire le gagnant, F présente.",
+      "keys": "Espace lance, R retire le gagnant, F plein écran.",
       "empty": "Ajoutez un prénom pour faire tourner la roue.",
       "spin_none": "Faire tourner la roue",
       "spin_one": "Faire tourner la roue, 1 nom",
@@ -1100,7 +1137,7 @@
       "turn_normal": "Normal",
       "turn_long": "Long",
       "sound": "Son",
-      "present": "Présenter",
+      "present": "Plein écran",
       "exit": "Quitter",
       "share_title": "Partager cette roue",
       "share_note": "Les noms sont dans le lien : toute personne qui l’a peut les lire.",
@@ -1128,7 +1165,7 @@
       "q_twice": "Comment éviter qu’un nom sorte deux fois ?",
       "a_twice": "Après un tour, choisissez « Retirer et relancer », ou activez « Retirer les gagnants automatiquement » dans Gagnants. Les noms tirés y restent dans l’ordre, et vous pouvez en remettre un ou tous.",
       "q_class": "Comment l’utiliser en classe ?",
-      "a_class": "Collez la liste de la classe, un prénom par ligne, ou ouvrez un fichier texte ou CSV. Enregistrez-la une fois et rouvrez-la la semaine suivante. « Présenter » remplit l’écran, et le gagnant se lit du fond de la salle."
+      "a_class": "Collez la liste de la classe, un prénom par ligne, ou ouvrez un fichier texte ou CSV. Enregistrez-la une fois et rouvrez-la la semaine suivante. En « Plein écran », le gagnant se lit du fond de la salle."
     },
     "coin-flip": {
       "aria_flip": "Lancer la pièce",
@@ -8209,8 +8246,6 @@
     "no_results": "Aucun résultat",
     "recents": "Récents",
     "pages": "Pages",
-    "open": "Ouvrir la palette de commandes (⌘K)",
-    "open_ctrl": "Ouvrir la palette de commandes (Ctrl+K)",
     "app_bar": "Navigation de l’application",
     "extensions": "Extensions",
     "actions": "Actions",

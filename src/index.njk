@@ -79,8 +79,8 @@ eleventyComputed:
       <div class="stream-chip stream-chip--{{ pack.collection }}">{% if pack.collection == "source" %}Source{% else %}Deep Cuts{% endif %}</div>
       <div class="feed-card__info">
         <p class="feed-card__caption">{% if pack.collection == "source" %}Source{% else %}Deep Cuts{% endif %} · {{ (("learn.cards_n_one" if pack.cards.length == 1 else "learn.cards_n") | t) | replace("{n}", pack.cards.length) }} · {{ ("learn.minutes_n" | t) | replace("{n}", pack.minutes) }}</p>
-        <h2 class="feed-card__title">{{ pack.title | tloc(locale.code) }}</h2>
-        <a class="pack-btn pack-btn--primary stream-card__cta" href="{{ locale.pathPrefix }}/feed/{{ pack.collection }}/{{ pack.id.slice(pack.collection.length + 1) }}/">{{ "stream.open" | t }}</a>
+        <h2 class="feed-card__title" id="sc-t-{{ pack.id }}">{{ pack.title | tloc(locale.code) }}</h2>
+        <a class="pack-btn pack-btn--primary stream-card__cta" id="sc-a-{{ pack.id }}" aria-labelledby="sc-a-{{ pack.id }} sc-t-{{ pack.id }}" href="{{ locale.pathPrefix }}/feed/{{ pack.collection }}/{{ pack.id.slice(pack.collection.length + 1) }}/">{{ "stream.open" | t }}</a>
       </div>
     </section>
     {% endfor %}

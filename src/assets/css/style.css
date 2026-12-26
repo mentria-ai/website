@@ -224,7 +224,8 @@ a:hover { color: #67e8f9; }
 .skip-link:focus { top: 0; }
 body:has(.deck) .site-header { display: none; }
 #main-content:focus { outline: none; }
-html:not(.is-fullscreen-tool):has(.pwa-install-banner--visible) { scroll-padding-bottom: 110px; }
+html.has-install-bar:not(.is-fullscreen-tool) { scroll-padding-bottom: calc(var(--install-bar-h, 62px) + 24px + var(--sab)); }
+html.has-install-bar:not(.is-fullscreen-tool) body { padding-bottom: calc(var(--install-bar-h, 62px) + 24px + var(--sab)); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto !important; }
 }
@@ -234,11 +235,11 @@ main:has(.terminal-frame) { max-width: var(--wide); }
 main:has(.terminal-frame) .hero { max-width: 912px; margin-inline: auto; }
 
 .site-header { background: var(--term-bg-raised); border-bottom: 1px solid var(--term-border); }
-.m-mini-dock { --mini-base: calc(12px + var(--sab)); position: fixed; right: 12px; bottom: min(calc(var(--mini-base) + var(--mini-y, 0px)), calc(100vh - 128px)); bottom: min(calc(var(--mini-base) + var(--mini-y, 0px)), calc(100dvh - 128px)); z-index: 9999; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: min(78vw, 320px); pointer-events: none; touch-action: none; -webkit-user-select: none; user-select: none; }
+.m-mini-dock { --mini-base: calc(12px + var(--sab)); position: fixed; right: 12px; bottom: min(calc(var(--mini-base) + var(--mini-y, 0px)), calc(100vh - 128px)); bottom: min(calc(var(--mini-base) + var(--mini-y, 0px)), calc(100dvh - 128px)); z-index: 10000; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: min(78vw, 320px); pointer-events: none; touch-action: none; -webkit-user-select: none; user-select: none; }
 .m-mini-dock > * { pointer-events: auto; }
 .m-mini-dock.is-left { right: auto; left: 12px; align-items: flex-start; }
 .m-mini-dock.is-dragging { cursor: grabbing; opacity: 0.92; }
-html.is-standalone .app-bar ~ .m-mini-dock { --mini-base: calc(var(--app-bar-h, 52px) + 12px); }
+html.is-standalone .m-mini-dock.has-bar { --mini-base: calc(var(--app-bar-h, 52px) + 12px); }
 @media (max-width: 1100px) {
   html:not(.is-fullscreen-tool):has(.pwa-install-banner--visible) .m-mini-dock,
   html.m-update-on .m-mini-dock,
@@ -271,16 +272,13 @@ html.is-standalone .app-bar ~ .m-mini-dock { --mini-base: calc(var(--app-bar-h, 
 .m-mini__label[hidden] { display: none; }
 .m-mini__close { flex: 0 0 auto; padding: 0 0.8rem; border: none; border-left: 1px solid var(--term-border-strong); background: transparent; color: var(--term-muted); font-size: 1rem; cursor: pointer; }
 .m-mini__close:hover { color: var(--term-fg); }
+.m-mini__open:focus-visible, .m-mini__close:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: -5px; border-radius: 999px; }
 @keyframes m-mini-pulse { 50% { box-shadow: 0 0 0 4px rgba(242, 95, 168, 0.25); } }
 @media (prefers-reduced-motion: reduce) { .m-mini.is-done { animation: none; } }
 .terminal-frame__dot--mini { position: relative; z-index: 1; padding: 0; border: none; cursor: pointer; transition: filter 0.15s ease, transform 0.15s ease; }
 .terminal-frame__dot--mini::after { content: ''; position: absolute; inset: -8px -3px; }
 .terminal-frame__dot--mini:hover { filter: brightness(1.2); transform: scale(1.15); }
 .terminal-frame__dot--mini:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
-@media (pointer: coarse) {
-  .terminal-frame__dots { position: relative; cursor: pointer; }
-  .terminal-frame__dots::before { content: ''; position: absolute; inset: -17px -14px; z-index: 2; }
-}
 .m-wmenu { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: flex-end; justify-content: center; }
 .m-wmenu[hidden] { display: none; }
 .m-wmenu__scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); }
@@ -298,6 +296,8 @@ html.is-standalone .app-bar ~ .m-mini-dock { --mini-base: calc(var(--app-bar-h, 
 .m-wmenu__dot--red { background: #ff5f57; }
 .m-wmenu__dot--yellow { background: #febc2e; }
 .m-wmenu__dot--green { background: #28c840; }
+.m-wmenu__dot--install { width: 18px; height: 18px; margin: 0 -3px; border-radius: 0; color: var(--accent); }
+.m-wmenu__dot--install svg { display: block; width: 18px; height: 18px; }
 .m-wmenu__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .m-wmenu__label { font-family: var(--font-body); font-weight: 600; font-size: 0.95rem; color: var(--term-fg-strong); }
 .m-wmenu__hint { font-family: var(--font-body); font-size: 0.8rem; color: var(--term-muted); }
@@ -981,12 +981,12 @@ html.app-chrome body:has(.terminal-frame) .terminal-frame { margin-top: 0; }
    transform-centered, and a transform makes it the containing block for
    position:fixed descendants — a pseudo on the peek would be clipped to
    the box instead of covering the viewport. */
-html.app-chrome.hero-peek-on body > .site-header,
-html.app-chrome.hero-peek-on main > :not(.hero):not(.hero-peek-path),
-html.app-chrome.hero-peek-on main .hero-peek-path > :not(.hero):not(.hero-peek-path) {
+html.hero-peek-on body > .site-header,
+html.hero-peek-on main > :not(.hero):not(.hero-peek-path),
+html.hero-peek-on main .hero-peek-path > :not(.hero):not(.hero-peek-path) {
   filter: blur(3px) brightness(0.45);
 }
-html.app-chrome body:has(.terminal-frame) .hero.hero--peek {
+html.hero-peek-on body:has(.terminal-frame) .hero.hero--peek {
   display: block;
   position: fixed;
   z-index: 10000;
@@ -1008,13 +1008,45 @@ html.app-chrome body:has(.terminal-frame) .hero.hero--peek {
   box-shadow: var(--elev-3);
   text-align: left;
 }
-html.app-chrome body:has(.terminal-frame) .hero.hero--peek:focus { outline: none; }
-html.app-chrome .hero-scrim {
+html.hero-peek-on body:has(.terminal-frame) .hero.hero--peek:focus { outline: none; }
+html.hero-peek-on body .hero.hero--peek { padding-top: 0 !important; }
+html.hero-peek-on .hero--peek .eyebrow--crumbs { display: none; }
+html.hero-peek-on .hero--peek h1,
+html.hero-peek-on .hero--peek .xs-head { margin-top: 1rem; }
+html.hero-peek-on .hero--peek .xs-head h1 { margin-top: 0; }
+html.hero-peek-on .hero--peek p,
+html.hero-peek-on .hero--peek .tldr { max-width: none; margin-left: 0; margin-right: 0; }
+html.hero-peek-on .hero--peek .tldr__summary { margin: 0 0 0 -0.5rem; }
+html.hero-peek-on .hero--peek .tldr__panel { padding: 0; border: 0; background: none; }
+.hero-peek-x { display: none; }
+.hero--peek .hero-peek-x {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 1;
+  float: right;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0.5rem calc(0.5rem - var(--space-5)) 0 0.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--term-bg-raised);
+  color: var(--term-muted);
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+.hero--peek .hero-peek-x:hover,
+.hero--peek .hero-peek-x:focus-visible { color: var(--syn-cyan); }
+.hero--peek .hero-peek-x:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: -4px; }
+.hero-scrim {
   position: fixed;
   inset: 0;
   z-index: 10000;
   -webkit-tap-highlight-color: transparent;
 }
+html:not(.app-chrome):not(.is-fullscreen-tool) .terminal-frame__info { display: none; }
 .terminal-frame__info {
   margin-left: var(--space-2);
   height: 24px;
@@ -1026,25 +1058,6 @@ html.app-chrome .hero-scrim {
   line-height: 1;
   border-radius: var(--radius-sm);
 }
-
-.terminal-frame__install {
-  margin-left: var(--space-2);
-  height: 24px;
-  padding: 0 10px;
-  display: inline-flex;
-  align-items: center;
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  line-height: 1;
-  white-space: nowrap;
-  color: var(--accent);
-  background: rgba(110, 243, 197, 0.08);
-  border: 1px solid rgba(110, 243, 197, 0.45);
-  border-radius: 999px;
-  cursor: pointer;
-}
-.terminal-frame__install:hover,
-.terminal-frame__install:focus-visible { background: rgba(110, 243, 197, 0.16); }
 
 .terminal-frame__access {
   flex: none;
@@ -1086,10 +1099,9 @@ html.app-chrome .hero-scrim {
   color: var(--syn-cyan);
   border-color: var(--syn-cyan);
 }
-.terminal-frame__expand[aria-pressed="true"] {
-  color: var(--syn-cyan);
-  border-color: var(--syn-cyan);
-}
+.terminal-frame__expand svg { width: 14px; height: 14px; }
+.terminal-frame--fullscreen .terminal-frame__fill,
+.terminal-frame:not(.terminal-frame--fullscreen) .terminal-frame__shrink { display: none; }
 
 /* iOS Safari auto-zooms when a focused text field has computed
    font-size < 16px. Even with user-scalable=no on the viewport this
@@ -1144,7 +1156,8 @@ html.app-chrome .hero-scrim {
   transform: translateY(calc(100% + 24px));
   opacity: 0;
   transition: transform 0.32s var(--ease-out), opacity 0.24s ease;
-  max-width: 420px;
+  width: fit-content;
+  max-width: min(540px, calc(100vw - 24px));
   margin: 0 auto;
   /* Don't intercept taps until visible. */
   pointer-events: none;
@@ -1165,45 +1178,16 @@ html.app-chrome .hero-scrim {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 
-.pwa-install-banner__body {
-  flex: 1;
+.pwa-install-banner__text {
+  flex: 1 1 auto;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  line-height: 1.25;
-}
-
-.pwa-install-banner__title {
-  font-size: 13px;
-  font-weight: 700;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
   color: var(--term-fg-strong);
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.pwa-install-banner__desc {
-  font-size: 11.5px;
-  color: var(--term-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.pwa-install-banner__desc-inner { display: inline-block; white-space: nowrap; will-change: transform; }
-.pwa-install-banner__desc.is-marquee { text-overflow: clip; }
-.pwa-install-banner__desc.is-marquee .pwa-install-banner__desc-inner {
-  animation: pwa-desc-marquee var(--marquee-duration, 10s) ease-in-out infinite;
-}
-@keyframes pwa-desc-marquee {
-  0%, 15% { transform: translateX(0); }
-  50%, 65% { transform: translateX(var(--marquee-shift, 0px)); }
-  100% { transform: translateX(0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pwa-install-banner__desc.is-marquee { white-space: normal; overflow: visible; text-overflow: clip; }
-  .pwa-install-banner__desc.is-marquee .pwa-install-banner__desc-inner { white-space: normal; animation: none; }
+  text-wrap: balance;
 }
 
 .pwa-install-banner__cta {
@@ -1394,8 +1378,7 @@ body.pwa-sheet-open { overflow: hidden; }
 @media (max-width: 380px) {
   .pwa-install-banner { gap: 8px; padding: 8px 8px 8px 10px; }
   .pwa-install-banner__cta { padding: 7px 11px; font-size: 12px; }
-  .pwa-install-banner__title { font-size: 12.5px; }
-  .pwa-install-banner__desc { font-size: 11px; }
+  .pwa-install-banner__text { font-size: 13px; }
 }
 
 .launcher__pinned .launch-tile,

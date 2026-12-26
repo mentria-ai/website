@@ -23,10 +23,8 @@ try {
   var ls = null;
   try { ls = window.localStorage; ls.getItem('__probe__'); } catch (_) { ls = null; }
 
-  if (ls && ls.getItem(INSTALLED_KEY)) return;
-
   var dismissed = ls ? parseInt(ls.getItem(DISMISS_KEY), 10) : 0;
-  if (dismissed && (Date.now() - dismissed) < DISMISS_MS) return;
+  var quiet = !!(dismissed && (Date.now() - dismissed) < DISMISS_MS);
 
   var ua = navigator.userAgent;
   var isIos = (/iPad|iPhone|iPod/.test(ua) && !window.MSStream) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -53,49 +51,44 @@ try {
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferredPrompt = e;
+    if (ls) { try { ls.removeItem(INSTALLED_KEY); } catch (_) {} }
+    paintEntries();
   });
 
-  window.addEventListener('appinstalled', function () {
+  function settled() {
+    deferredPrompt = null;
     banner.hidden = true;
     banner.classList.remove('pwa-install-banner--visible');
+    room(false);
     closeSheet();
-    removeChip();
+    markMenu(false);
+    paintEntries();
+  }
+
+  window.addEventListener('appinstalled', function () {
     if (ls) { try { ls.setItem(INSTALLED_KEY, String(Date.now())); ls.setItem(DISMISS_KEY, String(Date.now())); } catch (_) {} }
+    settled();
   });
 
   if (navigator.getInstalledRelatedApps) {
     navigator.getInstalledRelatedApps().then(function (apps) {
       if (apps && apps.length) {
         if (ls) { try { ls.setItem(INSTALLED_KEY, String(Date.now())); } catch (_) {} }
-        banner.hidden = true;
-        banner.classList.remove('pwa-install-banner--visible');
-        closeSheet();
-        removeChip();
+        settled();
       }
     }).catch(function () {});
   }
 
-  var bannerDesc = banner.querySelector('.pwa-install-banner__desc');
-  var bannerDescInner = banner.querySelector('.pwa-install-banner__desc-inner');
-  function setupDescMarquee() {
-    if (!bannerDesc || !bannerDescInner || banner.hidden) return;
-    bannerDesc.classList.remove('is-marquee');
-    var overflow = bannerDescInner.scrollWidth - bannerDesc.clientWidth;
-    if (overflow > 2) {
-      bannerDesc.style.setProperty('--marquee-shift', (-overflow) + 'px');
-      bannerDesc.style.setProperty('--marquee-duration', Math.min(16, Math.max(7, 5 + overflow / 16)).toFixed(1) + 's');
-      bannerDesc.classList.add('is-marquee');
-    }
+  function room(on) {
+    var root = document.documentElement;
+    root.classList.toggle('has-install-bar', on);
+    if (on) root.style.setProperty('--install-bar-h', banner.offsetHeight + 'px');
   }
-  if (window.ResizeObserver) {
-    var descRO = new ResizeObserver(function () { setupDescMarquee(); });
-    if (bannerDesc) descRO.observe(bannerDesc);
-    if (bannerDescInner) descRO.observe(bannerDescInner);
-  }
+  if (window.ResizeObserver) new ResizeObserver(function () { if (!banner.hidden) room(banner.classList.contains('pwa-install-banner--visible')); }).observe(banner);
 
   function showBanner() {
-    if (document.querySelector('[data-install-quiet]')) return;
-    if (ls && ls.getItem(INSTALLED_KEY)) return;
+    if (document.querySelector('[data-install-quiet], [data-install-nobar]')) return;
+    if (!available()) return;
     var root = document.documentElement;
     if (root.classList.contains('is-fullscreen-tool')) {
       if (!window.MutationObserver) return;
@@ -105,6 +98,11 @@ try {
         showBanner();
       });
       wait.observe(root, { attributes: true, attributeFilter: ['class'] });
+      return;
+    }
+    var at = document.activeElement;
+    if (at && at.matches && at.matches('input, textarea, select, [contenteditable]')) {
+      document.addEventListener('focusout', function () { setTimeout(showBanner, 400); }, { once: true });
       return;
     }
     if (ls) {
@@ -119,7 +117,7 @@ try {
     banner.hidden = false;
     void banner.offsetHeight;
     banner.classList.add('pwa-install-banner--visible');
-    setupDescMarquee();
+    room(true);
   }
 
   function dismissBanner() {
@@ -128,6 +126,7 @@ try {
       try { ls.setItem(DISMISS_KEY, String(Date.now())); } catch (_) {}
     }
     banner.classList.remove('pwa-install-banner--visible');
+    room(false);
     setTimeout(function () { banner.hidden = true; }, 280);
   }
 
@@ -147,6 +146,10 @@ try {
     else if (!sheet.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
   }
 
+  function cover(on) {
+    if (window.MentriaUI && window.MentriaUI.overlay) window.MentriaUI.overlay(on, 'install');
+  }
+
   var sheetBackHandle = null;
   function openSheet() {
     sheetOpener = document.activeElement;
@@ -162,9 +165,11 @@ try {
     if (!sheetVideo.hidden && !noMotion) {
       sheetVideo.play().catch(function () {});
     }
+    cover(true);
   }
 
   function closeSheet() {
+    if (!sheet.classList.contains('pwa-install-sheet--open')) return;
     if (sheetBackHandle) { sheetBackHandle.release(); sheetBackHandle = null; }
     sheet.classList.remove('pwa-install-sheet--open');
     sheet.setAttribute('aria-hidden', 'true');
@@ -173,6 +178,7 @@ try {
     try { sheetVideo.pause(); } catch (_) {}
     if (sheetOpener && document.contains(sheetOpener)) { try { sheetOpener.focus(); } catch (_) {} }
     sheetOpener = null;
+    cover(false);
   }
 
   var SHARE_SVG =
@@ -194,9 +200,7 @@ try {
     macosStep3:  {{ ("pwa.macos_step3"| t) | dump | safe }},
     chromeStep1: {{ ("pwa.chrome_step1"| t) | dump | safe }},
     chromeStep2: {{ ("pwa.chrome_step2"| t) | dump | safe }},
-    note:        {{ ("pwa.note"       | t) | dump | safe }},
-    installBtn:  {{ ("pwa.install_btn"  | t) | dump | safe }},
-    installLabel: {{ ("pwa.banner_title" | t) | dump | safe }}
+    note:        {{ ("pwa.note"       | t) | dump | safe }}
   };
 
   function withIcon(step, icon) {
@@ -244,11 +248,15 @@ try {
   }
 
   var manifestClosed = false;
+  var manifestCheck = null;
   function checkManifest() {
-    if (!isApplePlatform) return;
-    fetch('/manifest.json?v=' + Date.now(), { credentials: 'omit', cache: 'no-store' })
-      .then(function (r) { manifestClosed = !r.ok; })
-      .catch(function () {});
+    if (!isApplePlatform) return Promise.resolve();
+    if (!manifestCheck) {
+      manifestCheck = fetch('/manifest.json?v=' + Date.now(), { credentials: 'omit', cache: 'no-store' })
+        .then(function (r) { manifestClosed = !r.ok; })
+        .catch(function () { manifestCheck = null; });
+    }
+    return manifestCheck;
   }
 
   function goHomeForGuide() {
@@ -257,40 +265,72 @@ try {
     return true;
   }
 
-  function install() {
-    if (ls) ls.removeItem(SEEN_KEY);
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      deferredPrompt.userChoice.then(function (result) {
-        deferredPrompt = null;
-        if (result.outcome === 'accepted') { dismissBanner(); removeChip(); }
-      });
-      return;
-    }
+  function guide() {
     if (manifestClosed && goHomeForGuide()) return;
     populateSheet();
     openSheet();
   }
+
+  function install() {
+    if (ls) ls.removeItem(SEEN_KEY);
+    if (deferredPrompt) {
+      var asked = deferredPrompt;
+      cover(true);
+      asked.prompt();
+      asked.userChoice.then(function (result) {
+        if (deferredPrompt === asked) deferredPrompt = null;
+        if (result.outcome === 'accepted') { dismissBanner(); markMenu(false); }
+        cover(false);
+      }, function () { cover(false); });
+      return;
+    }
+    var gone = false;
+    var go = function () {
+      if (gone) return;
+      gone = true;
+      guide();
+    };
+    checkManifest().then(go);
+    setTimeout(go, 1200);
+  }
   bannerBtn.addEventListener('click', install);
 
-  var chip = null;
-  function showChip() {
-    var bar = document.querySelector('.terminal-frame--fullscreen .terminal-frame__titlebar');
-    if (!bar) return false;
-    chip = document.createElement('button');
-    chip.type = 'button';
-    chip.className = 'terminal-frame__install';
-    chip.textContent = COPY.installBtn;
-    chip.title = COPY.installLabel;
-    chip.setAttribute('aria-label', COPY.installLabel);
-    chip.addEventListener('click', install);
-    bar.insertBefore(chip, bar.querySelector('.terminal-frame__expand'));
+  function available() {
+    return !!deferredPrompt || !(ls && ls.getItem(INSTALLED_KEY));
+  }
+
+  function paintEntries() {
+    var on = available();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-install-open]'), function (el) { el.hidden = !on; });
+  }
+
+  function markMenu(on) {
+    var more = document.querySelector('.terminal-frame__more');
+    if (!more) return false;
+    if (on && !more.getClientRects().length) return false;
+    more.classList.toggle('has-offer', on);
     return true;
   }
-  function removeChip() {
-    if (chip) chip.remove();
-    chip = null;
-  }
+
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('[data-install-open]')) install();
+  });
+
+  window.MentriaInstall = {
+    ready: function () {
+      if (!available()) return false;
+      checkManifest();
+      return true;
+    },
+    seen: function () {
+      var more = document.querySelector('.terminal-frame__more.has-offer');
+      if (!more) return;
+      markMenu(false);
+      if (ls) { try { ls.setItem(DISMISS_KEY, String(Date.now())); } catch (_) {} }
+    },
+    open: install
+  };
+  paintEntries();
 
   bannerClose.addEventListener('click', dismissBanner);
 
@@ -309,12 +349,13 @@ try {
 
   var offered = false;
   function offer() {
-    if (offered || document.querySelector('[data-install-quiet]')) return;
-    if (ls && ls.getItem(INSTALLED_KEY)) return;
+    if (offered || quiet || !available() || document.querySelector('[data-install-quiet]')) return;
     offered = true;
     checkManifest();
-    if (document.documentElement.classList.contains('is-fullscreen-tool') && showChip()) return;
-    showBanner();
+    var full = document.documentElement.classList.contains('is-fullscreen-tool');
+    var plain = !document.querySelector('.game-page, [data-install-nobar]');
+    if ((full || !plain) && markMenu(true)) return;
+    if (plain) showBanner();
   }
   if (guided) {
     populateSheet();
@@ -322,7 +363,7 @@ try {
   } else {
     window.addEventListener('mentria:success', offer);
   }
-  if (returning && !guided) {
+  if (returning && !guided && !quiet) {
     var engagedSpent = 0, engagedFrom = 0, engagedTimer = 0;
     var armEngaged = function () {
       clearTimeout(engagedTimer);
@@ -346,11 +387,9 @@ try {
       iosTitle: 'pwa.sheet_title_ios', ipadTitle: 'pwa.sheet_title_ipad', macosTitle: 'pwa.sheet_title_macos', chromeTitle: 'pwa.sheet_title_chrome',
       iosStep1: 'pwa.ios_step1', iosStep2: 'pwa.ios_step2', iosStep3: 'pwa.ios_step3', ipadStep1: 'pwa.ipad_step1',
       macosStep1: 'pwa.macos_step1', macosStep2: 'pwa.macos_step2', macosStep3: 'pwa.macos_step3',
-      chromeStep1: 'pwa.chrome_step1', chromeStep2: 'pwa.chrome_step2', note: 'pwa.note',
-      installBtn: 'pwa.install_btn', installLabel: 'pwa.banner_title'
+      chromeStep1: 'pwa.chrome_step1', chromeStep2: 'pwa.chrome_step2', note: 'pwa.note'
     };
     for (var k in map) { var v = t(map[k]); if (v != null) COPY[k] = v; }
-    if (chip) { chip.textContent = COPY.installBtn; chip.title = COPY.installLabel; chip.setAttribute('aria-label', COPY.installLabel); }
     if (sheet.classList.contains('pwa-install-sheet--open')) populateSheet();
   });
 })();
@@ -387,7 +426,7 @@ try {
         var checkBox = document.getElementById('m-dialog-check-box');
         var checkText = document.getElementById('m-dialog-check-text');
         var okLabel = {{ ("common.dialog.ok" | t) | dump | safe }};
-        window.MentriaUICopy = { undo: {{ ("common.undo" | t) | dump | safe }}, sendTo: {{ ("common.send_to" | t) | dump | safe }}, sendLabel: {{ ("common.send_to_label" | t) | dump | safe }}, sendNamed: {{ ("common.send_named" | t) | dump | safe }}, sendFailed: {{ ("common.send_failed" | t) | dump | safe }}, windowLabel: {{ ("common.window.label" | t) | dump | safe }}, windowClose: {{ ("common.close_tool" | t) | dump | safe }}, windowCloseHint: {{ ("common.window.close_hint" | t) | dump | safe }}, windowMinimize: {{ ("common.window.minimize" | t) | dump | safe }}, windowMinimizeHint: {{ ("common.window.minimize_hint" | t) | dump | safe }}, windowFull: {{ ("common.window.fullscreen" | t) | dump | safe }}, windowFullHint: {{ ("common.window.fullscreen_hint" | t) | dump | safe }}, windowExitFull: {{ ("common.window.exit_fullscreen" | t) | dump | safe }}, windowExitFullHint: {{ ("common.window.exit_fullscreen_hint" | t) | dump | safe }}, windowCancel: {{ ("common.dialog.cancel" | t) | dump | safe }} };
+        window.MentriaUICopy = { undo: {{ ("common.undo" | t) | dump | safe }}, sendTo: {{ ("common.send_to" | t) | dump | safe }}, sendLabel: {{ ("common.send_to_label" | t) | dump | safe }}, sendNamed: {{ ("common.send_named" | t) | dump | safe }}, sendFailed: {{ ("common.send_failed" | t) | dump | safe }}, windowLabel: {{ ("common.window.label" | t) | dump | safe }}, windowClose: {{ ("common.close_tool" | t) | dump | safe }}, windowCloseHint: {{ ("common.window.close_hint" | t) | dump | safe }}, windowMinimize: {{ ("common.window.minimize" | t) | dump | safe }}, windowMinimizeHint: {{ ("common.window.minimize_hint" | t) | dump | safe }}, windowFull: {{ ("common.window.fullscreen" | t) | dump | safe }}, windowFullHint: {{ ("common.window.fullscreen_hint" | t) | dump | safe }}, windowExitFull: {{ ("common.window.exit_fullscreen" | t) | dump | safe }}, windowExitFullHint: {{ ("common.window.exit_fullscreen_hint" | t) | dump | safe }}, windowCancel: {{ ("common.dialog.cancel" | t) | dump | safe }}, install: {{ ("pwa.banner_title" | t) | dump | safe }}, installHint: {{ ("pwa.menu_hint" | t) | dump | safe }} };
         var confirmLabel = {{ ("common.dialog.confirm" | t) | dump | safe }};
         var resolver = null;
         var opener = null;
@@ -989,10 +1028,20 @@ try {
           if (!slug || !window.MentriaStore || typeof window.MentriaStore.set !== 'function') return;
           window.MentriaStore.set('ui', 'fullscreen.' + slug, state);
         }
+        var SIZE = { true: {{ ("common.window.exit_fullscreen" | t) | dump | safe }}, false: {{ ("common.window.fullscreen" | t) | dump | safe }} };
         function syncPressed(frame, state) {
           if (!frame) return;
+          var key = state ? 'common.window.exit_fullscreen' : 'common.window.fullscreen';
+          var live = window.MentriaI18n && window.MentriaI18n.t ? window.MentriaI18n.t(key) : null;
+          var label = live || SIZE[!!state];
           var btns = frame.querySelectorAll('[data-action="toggle-fullscreen"]');
-          for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', state ? 'true' : 'false');
+          for (var i = 0; i < btns.length; i++) {
+            var named = btns[i].hasAttribute('aria-label');
+            if (btns[i].hasAttribute('aria-pressed')) btns[i].setAttribute('aria-pressed', state ? 'true' : 'false');
+            if (named) btns[i].setAttribute('aria-label', label);
+            btns[i].title = label;
+            btns[i].setAttribute('data-i18na', (named ? 'aria-label=' + key + ';' : '') + 'title=' + key);
+          }
         }
         function exit(skipPersist) {
           var frame = activeFrame();
@@ -1088,7 +1137,6 @@ try {
 } catch (e) { console.error(e); }
 try {
       document.addEventListener('DOMContentLoaded', function () {
-        if (!document.documentElement.classList.contains('app-chrome')) return;
         var frame = document.querySelector('.terminal-frame');
         var hero = document.querySelector('.hero');
         if (!frame || !hero) return;
@@ -1112,6 +1160,14 @@ try {
         scrim.className = 'hero-scrim';
         scrim.setAttribute('aria-hidden', 'true');
         scrim.addEventListener('click', function () { close(); });
+        var shut = document.createElement('button');
+        shut.type = 'button';
+        shut.className = 'hero-peek-x';
+        shut.innerHTML = {% set closeIcon %}{% include "icon-x.njk" %}{% endset %}{{ closeIcon | trim | dump | safe }};
+        shut.setAttribute('aria-label', {{ ("common.close" | t) | dump | safe }});
+        shut.setAttribute('data-i18na', 'aria-label=common.close');
+        shut.addEventListener('click', function () { close(); });
+        hero.insertBefore(shut, hero.firstChild);
         function isOpen() { return hero.classList.contains('hero--peek'); }
         function signal(on) {
           if (window.MentriaUI && window.MentriaUI.overlay) window.MentriaUI.overlay(on, 'info');
@@ -1230,6 +1286,7 @@ try {
         steps: {{ ("common.mini.steps" | t) | dump | safe }},
         tapResume: {{ ("common.mini.tap_resume" | t) | dump | safe }},
         stillRunning: {{ ("common.mini.still_running" | t) | dump | safe }},
+        minimized: {{ ("common.mini.minimized" | t) | dump | safe }},
         timerTool: {{ ("tools.countdown-timer.title" | t) | dump | safe }},
         stepsTool: {{ ("tools.step-counter.title" | t) | dump | safe }}
       };

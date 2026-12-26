@@ -52,7 +52,7 @@ export const ask = async (text, act, keep) => {
 
 export const why = (P, e) => P.why[(e && e.code) || ''] || P.why.offline;
 
-export const askRemove = (P, t) => (t.status === 'invited' ? ask(P.panel.confirm_take_back, 'take_back', 'keep_invite') : ask(t.name ? fill(P.list.confirm_remove_friend, { name: t.name }) : P.list.confirm_remove, 'remove'));
+export const askRemove = (P, t) => (t.host && t.status === 'invited' && !t.news ? ask(P.panel.confirm_take_back, 'take_back', 'keep_invite') : ask(t.name ? fill(P.list.confirm_remove_friend, { name: t.name }) : P.list.confirm_remove, 'remove'));
 
 export const friendOf = (table) => {
   const list = table.seats.filter((s) => s.kind === 'friend');

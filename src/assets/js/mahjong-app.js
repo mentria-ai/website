@@ -77,15 +77,18 @@
     $('mj-live').textContent = text;
   }
   let quiet = 0;
+  let warned = false;
   function rest() {
     clearTimeout(quiet);
     quiet = 0;
+    warned = false;
     app.classList.remove('is-saying');
-    const idle = S.method === 'gamepad' ? T.idle_pad : coarse.matches ? (view.roomy() ? T.idle_pinch : T.idle_touch) : S.method === 'keyboard' ? T.idle_keys : T.idle_mouse;
+    const idle = S.method === 'gamepad' ? T.idle_pad : coarse.matches ? T.idle_pinch : S.method === 'keyboard' ? T.idle_keys : T.idle_mouse;
     write('hint', S.over || filming ? '' : idle);
   }
   function say(text, ms = 2800) {
     clearTimeout(quiet);
+    warned = false;
     write('hint', text);
     app.classList.add('is-saying');
     tell(text);
@@ -244,9 +247,11 @@
     if (!board.free(tile)) {
       board.refuse(tile);
       say(Model.covered(S.layout, board.at, tile.slot) ? T.covered : T.held);
+      warned = true;
       names();
       return;
     }
+    if (warned) rest();
     if (S.picked === tile) { putBack(); return; }
     if (S.picked && Model.same(S.faces, S.picked.id, tile.id)) { take(S.picked, tile); return; }
     if (!board.shown || !board.shown.includes(tile)) board.unpoint();
@@ -637,8 +642,8 @@
         else if (tile) act(tile);
       } else if (n === 'b') putBack();
       else if (n === 'y') hint();
-      else if (n === 'x') shuffle();
-      else if (n === 'lb' || n === 'back') undo();
+      else if (n === 'rb') shuffle();
+      else if (n === 'x' || n === 'lb' || n === 'back') undo();
     });
   }
 

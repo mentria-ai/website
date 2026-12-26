@@ -2699,6 +2699,10 @@ const OWN_LIST_MAX = 60000;
 const stillMine = (list) => !!myDev && DEV.isIn(list, myDev.sign.sigFp);
 const ownMe = async () => { await (devReady || Promise.resolve()).catch(() => {}); return myDev ? { spub: myDev.sign.spub, signKey: myDev.sign.signKey } : null; };
 const ownTrusted = (spub) => { const trust = devTrust(); return stillMine(trust) && DEV.hasDevice(trust, spub); };
+const ownParting = async (spub) => {
+  const trust = devTrust();
+  return stillMine(trust) && (trust.removed || []).includes(await sigFingerprint(spub)) ? { devices: trust } : null;
+};
 const ownIntro = async () => { await ownMe(); const trust = devTrust(); return { size: DEV.trustedFps(trust).length, since: trust && trust.devices[0] ? trust.devices[0].added : 0 }; };
 const ownAsk = async (spub, d) => {
   if (!myDev) return null;
@@ -3069,7 +3073,7 @@ const startFiles = async (st) => {
   }
   if (!historySync) historySync = new HistorySync({ store: st, onChange: () => { refreshHomeThreads(); } });
   else historySync.setStore(st);
-  if (!ownSync) ownSync = new OwnSync({ me: ownMe, binding: bindingIn, trusted: ownTrusted, intro: ownIntro, onIntro: ownAsk, onJoin: ownJoin, read: ownRead, take: ownTake });
+  if (!ownSync) ownSync = new OwnSync({ me: ownMe, binding: bindingIn, trusted: ownTrusted, parting: ownParting, intro: ownIntro, onIntro: ownAsk, onJoin: ownJoin, read: ownRead, take: ownTake });
   if (!attach) attach = createAttach({ joinFilesRoom, threadInfo: threadInfoFor, knock: knockThread, onChange: onFileChange, device: myDevice, pinned: [SELF_THREAD], onRoom: (tid, r) => { if (tid === SELF_THREAD) { historySync.bind(r); ownSync.bind(r); aiClient.bind(r); if (aiHost) { aiHost.bind(r, { ownsPeers: false }); aiTakeLock(); } } }, onHello: (tid, peerId) => { if (tid === SELF_THREAD) { historySync.hello(peerId).catch(() => {}); ownSync.hello(peerId).catch(() => {}); if (aiHost) aiHost.peerJoined(peerId); } }, canServe: () => true, askRelay: (rec) => relayAsk({ self: rec.threadId === 'self', viaRelay: true, size: rec.size }) });
   if (!persistAsked && matchMedia('(display-mode: standalone)').matches && navigator.storage && navigator.storage.persist) { persistAsked = true; navigator.storage.persist().catch(() => {}); }
   try {

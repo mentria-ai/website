@@ -14,8 +14,8 @@ const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const newPeer = () => ({ mine: newNonce(), theirs: null, greeted: false, out: 0, in: 0, spub: null, got: false });
 
 export class OwnSync {
-  constructor({ me, binding, trusted, intro, onIntro, onJoin, read, take } = {}) {
-    this._o = { me, binding, trusted, intro, onIntro, onJoin, read, take };
+  constructor({ me, binding, trusted, parting, intro, onIntro, onJoin, read, take } = {}) {
+    this._o = { me, binding, trusted, parting, intro, onIntro, onJoin, read, take };
     this._act = null;
     this._room = null;
     this._peers = new Map();
@@ -132,6 +132,8 @@ export class OwnSync {
     if (!s) return;
     const trusted = !!this._o.trusted(s.spub);
     if (b.k === 'intro') {
+      const bye = !trusted && this._o.parting ? await this._o.parting(s.spub) : null;
+      if (bye) { await this._say(peerId, 'data', bye); return; }
       const join = trusted ? null : await this._o.onIntro(s.spub, b.d);
       if (join) await this._say(peerId, 'join', { join });
       await this._give(peerId);

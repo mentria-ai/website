@@ -1964,6 +1964,15 @@ check('own-sync: a new device can ask to join, but only for the key it proved', 
   h2.link(a2, x2); await h2.settle();
   eq(a2.joins.length, 0);
 });
+check('own-sync: a removed device that comes back is told, and only that', async () => {
+  const [A, B, X] = await ownTrio();
+  const h = ownHub(); const bye = { devices: { ver: 7, removed: ['x'] } };
+  const a = h.add('a', A, [B], { parting: async (spub) => (spub.x === X.entry.spub.x ? bye : null) }), x = h.add('x', X, [A]);
+  h.link(a, x); await h.settle();
+  deepEq(x.got.map((g) => g.d), [bye]); eq(x.got[0].trusted, true);
+  a.sync.push(); await new Promise((r) => setTimeout(r, 500)); await h.settle();
+  eq(x.got.length, 1); no(JSON.stringify(h.wires).includes('from a')); eq(a.intros.length, 0);
+});
 check('own-sync: a peer that starts again is heard again', async () => {
   const [A, B] = await ownTrio();
   const h = ownHub(); const a = h.add('a', A, [B]); let b = h.add('b', B, [A]);

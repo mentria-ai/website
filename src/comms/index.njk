@@ -91,6 +91,7 @@ unlockTool: true
       <p class="comms__onboard-p">{{ 'tool.comms.onboard.intro_body' | t }}</p>
       <p class="comms__onboard-p" id="comms-onboard-from" hidden></p>
       <button class="comms__btn comms__btn--big" id="comms-onboard-start" type="button">{{ 'tool.comms.onboard.start' | t }}</button>
+      <a class="comms__btn comms__btn--ghost comms__btn--big" id="comms-onboard-other" href="{{ locale.pathPrefix }}/about/#join-device">{{ 'tool.comms.onboard.other_device' | t }}</a>
       <p class="comms__onboard-fine">{{ 'tool.comms.onboard.intro_fine' | t }}</p>
     </div>
     <div class="comms__onboard-step" id="comms-onboard-form" hidden>
@@ -157,6 +158,7 @@ unlockTool: true
           <span class="comms__lbl">{{ 'tool.comms.devices.title' | t }}</span>
           <ul class="comms__devs" id="comms-devs-list"></ul>
           <p class="comms__id-note" id="comms-devs-note">{{ 'tool.comms.devices.keys_note' | t }}</p>
+          <a class="comms__btn comms__btn--ghost" id="comms-dev-add" href="{{ locale.pathPrefix }}/about/#add-device">{{ 'tool.comms.devices.add_device' | t }}</a>
         </div>
         <div class="comms__adv-sec">
           <span class="comms__lbl">{{ 'tool.comms.adv.room' | t }}</span>
@@ -192,7 +194,7 @@ unlockTool: true
           <button class="comms__btn comms__btn--ghost" id="comms-attach-ext" type="button">{{ 'tool.comms.adv.attach_ext' | t }}</button>
           <button class="comms__btn comms__btn--ghost" id="comms-attach-pack" type="button">{{ 'tool.comms.adv.attach_pack' | t }}</button>
           <button class="comms__btn comms__btn--ghost" id="comms-pk-settings" type="button" hidden>{{ 'tool.comms.passkey.add' | t }}</button>
-          <a class="comms__btn comms__btn--ghost" href="{{ locale.pathPrefix }}/about/">{{ 'tool.comms.adv.identity' | t }}</a>
+          <a class="comms__btn comms__btn--ghost" href="{{ locale.pathPrefix }}/about/#identity">{{ 'tool.comms.adv.identity' | t }}</a>
         </div>
       </div>
 
@@ -325,6 +327,10 @@ unlockTool: true
       <div class="comms__chatbody" id="comms-drop">
         <div class="comms__media" id="comms-media" hidden></div>
         <div class="comms__peerlist" id="comms-peerlist" hidden></div>
+        <div class="comms__upgrade comms__selfbar" id="comms-self-bar" hidden>
+          <span class="comms__upgrade-text">{{ 'tool.comms.devices.add_hint' | t }}</span>
+          <div class="comms__upgrade-actions"><a class="comms__btn" id="comms-self-add" href="{{ locale.pathPrefix }}/about/#add-device">{{ 'tool.comms.devices.add_device' | t }}</a></div>
+        </div>
         <div class="comms__upgrade comms__histbar" id="comms-hist-bar" role="status" hidden>
           <span class="comms__upgrade-text" id="comms-hist-text"></span>
           <div class="comms__upgrade-actions"><button class="comms__btn comms__btn--ghost" id="comms-hist-reset" type="button" hidden>{{ 'tool.comms.history.start_over' | t }}</button></div>
@@ -402,7 +408,7 @@ body:has(#comms-app)>main{flex:1;min-height:0;width:100%;max-width:none;margin:0
 .comms__onboard-fine{margin:0;color:var(--term-subtle);font-size:var(--text-xs);line-height:1.5}
 .comms__onboard-err,.comms__add-err{margin:0;color:var(--syn-pink);font-size:var(--text-xs);line-height:1.5}
 .comms__onboard-actions{display:flex;gap:var(--space-2);flex-wrap:wrap;justify-content:center;max-width:100%}
-.comms__onboard-actions .comms__btn{max-width:100%;min-height:44px;white-space:normal}
+.comms__onboard-actions .comms__btn,.comms__onboard-step>.comms__btn{max-width:100%;min-height:44px;white-space:normal}
 .comms__recovery{display:block;width:100%;max-width:24rem;padding:var(--space-3);background:var(--term-bg);border:1px dashed var(--term-border-strong);border-radius:var(--radius-md);color:var(--term-fg-strong);font-family:var(--font-mono);font-size:.95rem;letter-spacing:.12em;line-height:1.6;word-break:break-all}
 .comms__lock-h{margin:0;color:var(--term-fg);font-size:var(--text-sm)}
 .comms__lock-waiting{margin:0;color:var(--syn-cyan);font-size:var(--text-xs)}
@@ -483,6 +489,7 @@ body:has(#comms-app)>main{flex:1;min-height:0;width:100%;max-width:none;margin:0
 .comms__upgrade-actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 .comms__notif .comms__btn--icon{width:32px;height:32px;padding:0}
 .comms__link .comms__card-slot{flex:1 1 100%}
+.comms__selfbar{margin-top:var(--space-2)}
 .comms__histbar{margin:var(--space-2) var(--space-3) 0;background:var(--amber-8);border-color:var(--amber-30)}
 .comms__app--chat .comms__histbar{display:flex}
 .comms__app--chat .comms__histbar[hidden],.comms__histbar[hidden]{display:none}
@@ -2407,6 +2414,7 @@ const paintDevices = (list) => {
     return li;
   }));
   note.textContent = (list.removed || []).includes(fp) ? T.devices.removed_here : mine ? T.devices.keys_note : T.devices.waiting;
+  paintSelfBar();
   const bar = document.getElementById('comms-devjoin');
   const ask = mine && devAsk && !devHidden.has(devAsk.sigFp) ? devAsk : null;
   bar.hidden = !ask && !devAdopt;
@@ -2642,7 +2650,8 @@ const checkSelfWeek = async () => {
 };
 const inSelf = () => !!currentRoomName && tidOf(currentRoomName) === SELF_THREAD;
 const selfStatus = () => [fmt(T.devices.this_one, { device: myDevice.name })].concat(presence.list(myDevice.id).filter((d) => !d.me).map((d) => fmt(d.online ? T.devices.online : T.devices.asleep, { device: d.name }))).join(', ');
-const refreshSelfHeader = () => { if (inSelf()) els.status.textContent = selfStatus() || fmt(T.devices.this_one, { device: myDevice.name }); };
+const paintSelfBar = () => { document.getElementById('comms-self-bar').hidden = !inSelf() || presence.list(myDevice.id).some((d) => !d.me) || DEV.trustedFps(devTrust()).length > 1; };
+const refreshSelfHeader = () => { paintSelfBar(); if (inSelf()) els.status.textContent = selfStatus() || fmt(T.devices.this_one, { device: myDevice.name }); };
 const devicesLine = (rec) => {
   const others = presence.list(myDevice.id).filter((d) => !d.me);
   if (!others.length || !rec) return '';
@@ -3454,6 +3463,7 @@ const joinNew = async (roomName, b64Key = null, opts = {}) => {
   if (aiView && aiView.isOpen()) aiView.close();
   if (agentView && agentView.isOpen()) agentView.close();
   document.getElementById('comms-media-btn').hidden = true;
+  document.getElementById('comms-self-bar').hidden = true;
   if (attach) attach.setOpenThread(null);
   fileLines.clear();
   albumCards.clear();

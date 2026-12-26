@@ -172,7 +172,7 @@ localeReload: true
       <span class="about-advanced__badge" id="about-advanced-badge" hidden></span>
     </summary>
     <div class="about-advanced__body">
-  <section class="reveal about-data">
+  <section class="reveal about-data" id="about-data">
     <h2 class="about-section-h">{{ "about.data_section_title" | t }}</h2>
     <p class="about-tagline" style="margin-bottom: 20px;">{{ "about.data_section_lede" | t }}</p>
 
@@ -261,11 +261,11 @@ localeReload: true
     </div>
   </section>
 
-  <section class="reveal about-sync">
+  <section class="reveal about-sync" id="about-sync">
     <h2 class="about-section-h">{{ "about.sync_section_title" | t }}</h2>
     <p class="about-tagline" style="margin-bottom: 20px;">{{ "about.sync_section_lede" | t }}</p>
 
-    <div class="about-identity-card">
+    <div class="about-identity-card" id="about-identity-card">
       <div class="about-identity-card__head">
         <h3 class="about-data-card__h">{{ "about.identity_title" | t }}</h3>
         <span class="about-identity-status" id="about-identity-status">—</span>
@@ -329,7 +329,7 @@ localeReload: true
     </div>
 
     <div class="about-data-grid">
-      <div class="about-data-card">
+      <div class="about-data-card" id="about-pair-card">
         <h3 class="about-data-card__h">{{ "about.sync_pair_title" | t }}</h3>
         <p class="about-data-card__p">{{ "about.sync_pair_lede" | t }}</p>
         <button type="button" class="about-data-btn" id="about-sync-start-btn">{{ "about.sync_pair_button" | t }}</button>
@@ -340,7 +340,7 @@ localeReload: true
         </div>
       </div>
 
-      <div class="about-data-card">
+      <div class="about-data-card" id="about-join-card">
         <h3 class="about-data-card__h">{{ "about.sync_join_title" | t }}</h3>
         <p class="about-data-card__p">{{ "about.sync_join_lede" | t }}</p>
         <button type="button" class="about-data-btn about-data-btn--ghost about-reveal-btn" data-reveal="about-join-form">{{ "about.sync_join_button" | t }}…</button>
@@ -355,6 +355,7 @@ localeReload: true
             <span>{{ "about.sync_join_label" | t }}</span>
             <input type="text" id="about-sync-code-input" autocomplete="off" spellcheck="false" lang="en" dir="ltr" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX">
           </label>
+          <p class="about-data-card__p" id="about-sync-link-note" hidden>{{ "about.sync_link_note" | t }}</p>
           <button type="button" class="about-data-btn about-data-btn--ghost" id="about-sync-join-btn">{{ "about.sync_join_button" | t }}</button>
         </div>
       </div>
@@ -485,6 +486,7 @@ localeReload: true
   .about-contact-link:hover { border-color: var(--syn-cyan); box-shadow: var(--glow-cyan-soft); }
 
   .about-advanced { margin-top: 60px; border: 1px solid var(--term-border); border-radius: 10px; background: var(--term-bg-raised); }
+  #about-advanced, #about-data, #about-sync, #about-identity-card, #about-pair-card, #about-join-card { scroll-margin-top: 88px; }
   .about-advanced__summary { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 20px; cursor: pointer; list-style: none; font-family: var(--font-mono); }
   .about-advanced__summary::-webkit-details-marker { display: none; }
   .about-advanced__summary:hover .about-advanced__title { color: var(--syn-cyan); }
@@ -560,7 +562,7 @@ localeReload: true
   .about-identity-passkeys li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; font-family: var(--font-mono); font-size: 12px; color: var(--term-fg); }
   .about-identity-passkeys li span { min-width: 0; overflow-wrap: anywhere; }
   .about-identity-passkeys li .about-data-btn { margin-top: 0; flex: 0 0 auto; }
-  .about-sync-code { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+  .about-sync-code { margin-top: 8px; scroll-margin-bottom: 24px; display: flex; flex-direction: column; gap: 6px; align-items: center; }
   .about-sync-qr { width: 100%; max-width: 220px; height: auto; image-rendering: pixelated; background: #fff; border-radius: 6px; padding: 8px; box-sizing: border-box; }
   .about-sync-code__label { font-family: var(--font-mono); font-size: 10px; color: var(--term-subtle); letter-spacing: 0.1em; align-self: stretch; }
   .about-sync-code__value { font-family: var(--font-mono); font-size: 16px; letter-spacing: 0.08em; color: var(--syn-cyan); padding: 8px 12px; background: var(--term-bg); border: 1px solid var(--syn-cyan); border-radius: 5px; word-break: break-all; user-select: all; align-self: stretch; text-align: center; }
@@ -570,6 +572,7 @@ localeReload: true
   .about-data-field input[type="text"] { background: var(--term-bg); border: 1px solid var(--term-border); color: var(--term-fg); padding: 7px 9px; border-radius: 5px; font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.05em; }
   .about-data-field input[type="text"]:focus { outline: none; border-color: var(--syn-cyan); }
   .about-sync-status { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 22px; padding: 12px 18px; border: 1px dashed var(--term-border); border-radius: 8px; }
+  .about-sync-status__go { scroll-margin-bottom: 96px; }
   .about-sync-status__label { font-family: var(--font-mono); font-size: 12px; color: var(--term-muted); }
   .about-sync-status__label[data-tone="connected"] { color: var(--syn-green, #34c46a); }
   .about-sync-status__label[data-tone="pairing"]   { color: var(--syn-amber, #f7b015); }
@@ -1686,8 +1689,9 @@ localeReload: true
           await writeDeviceInvite();
           var code = await window.MentriaSync.start();
           codeValue.textContent = code;
-          renderQR('mentria-sync://' + code);
+          renderQR(location.origin + location.pathname + '#pair=mentria-sync://' + code);
           codeBox.hidden = false;
+          codeBox.scrollIntoView({ block: 'nearest' });
         } catch (err) {
           setStatus(COPY.statusError + ': ' + (err && err.message || err), 'err');
           startBtn.disabled = false;
@@ -1722,6 +1726,7 @@ localeReload: true
         try {
           await window.MentriaSync.joinWithCode(raw);
           codeInput.value = '';
+          document.getElementById('about-sync-link-note').hidden = true;
         } catch (err) {
           setStatus(COPY.statusError + ': ' + (err && err.message || err), 'err');
           startBtn.disabled = false;
@@ -1736,16 +1741,43 @@ localeReload: true
       });
     });
 
-    if (/^#(advanced|sync|data|backup|identity)$/.test(location.hash)) {
-      var advEl = document.getElementById('about-advanced');
-      if (advEl) { advEl.open = true; advEl.scrollIntoView({ block: 'start' }); }
+    function unfold(b) {
+      var box = document.getElementById(b.getAttribute('data-reveal'));
+      if (!box) return null;
+      box.hidden = false;
+      b.hidden = true;
+      return box;
     }
+
+    var SPOTS = { advanced: 'about-advanced', data: 'about-data', backup: 'about-data', sync: 'about-sync', identity: 'about-identity-card', 'add-device': 'about-pair-card', 'join-device': 'about-join-card' };
+    function goTo(hash) {
+      var link = /^#pair=(?:mentria-sync:\/\/)?([A-Za-z2-7-]{16,24})$/.exec(hash);
+      var name = link ? 'join-device' : hash.slice(1);
+      var spot = Object.prototype.hasOwnProperty.call(SPOTS, name) ? document.getElementById(SPOTS[name]) : null;
+      if (!spot) return;
+      document.getElementById('about-advanced').open = true;
+      if (name === 'join-device') unfold(document.querySelector('[data-reveal="about-join-form"]'));
+      if (link) {
+        codeInput.value = formatSyncCode(link[1]);
+        document.getElementById('about-sync-link-note').hidden = false;
+        history.replaceState(history.state, '', location.pathname + location.search);
+      }
+      var show = function () { spot.scrollIntoView({ block: 'start' }); };
+      show();
+      if (typeof ResizeObserver !== 'function') return;
+      var settle = new ResizeObserver(show);
+      var stop = function () { settle.disconnect(); };
+      settle.observe(document.getElementById('about-advanced'));
+      setTimeout(stop, 2500);
+      ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (n) { window.addEventListener(n, stop, { once: true, passive: true }); });
+    }
+    goTo(location.hash);
+    window.addEventListener('hashchange', function () { goTo(location.hash); });
+
     document.querySelectorAll('.about-reveal-btn').forEach(function (b) {
       b.addEventListener('click', function () {
-        var box = document.getElementById(b.getAttribute('data-reveal'));
+        var box = unfold(b);
         if (!box) return;
-        box.hidden = false;
-        b.hidden = true;
         var f = box.querySelector('input, button');
         if (f) { try { f.focus({ preventScroll: true }); } catch (_) {} }
       });

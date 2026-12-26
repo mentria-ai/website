@@ -18,6 +18,8 @@
         },
         nav: [
           { id: "home", title: {{ ("nav.home" | t) | dump | safe }}, href: "/" },
+          { id: "add-device", title: {{ ("about.find_device_title" | t) | dump | safe }}, href: "/about/#add-device", keywords: [{{ ("about.find_device_words" | t) | dump | safe }}], quiet: true },
+          { id: "backup", title: {{ ("about.find_backup_title" | t) | dump | safe }}, href: "/about/#backup", keywords: [{{ ("about.find_backup_words" | t) | dump | safe }}], quiet: true },
           { id: "tools", title: {{ ("nav.tools" | t) | dump | safe }}, href: "/tools/" },
           { id: "learn", title: {{ ("learn.title" | t) | dump | safe }}, href: "/learn/" },
           { id: "about", title: {{ ("about.title" | t) | dump | safe }}, href: "/about/" }

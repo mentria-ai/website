@@ -614,7 +614,7 @@ html.is-standalone .m-mini-dock.has-bar { --mini-base: calc(var(--app-bar-h, 52p
 @media (hover: none) { .launch-pin { opacity: 0.55; } .launch-pin.is-pinned { opacity: 1; } }
 @media (pointer: coarse) {
   .launch-pin::after,
-  .launch-edit::after { content: ''; position: absolute; top: -17px; right: -14px; width: 44px; height: 44px; }
+  .launch-edit::after { content: ''; position: absolute; top: -17px; right: -13px; width: 44px; height: 44px; }
 }
 @media (pointer: coarse) and (min-width: 641px) {
   .launch-pin::after,

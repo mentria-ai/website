@@ -8804,7 +8804,7 @@
   },
   "play": {
     "title": "Jugar juntos",
-    "lede": "Tus partidas con amigos. Abre una, escribe un código o trae una partida de otro dispositivo.",
+    "lede": "Tus partidas con amigos. Abre una, escanea o pega una invitación, o trae una partida de otro dispositivo.",
     "privacy": "Las jugadas pasan por el servidor de Mentria, selladas antes en tu dispositivo. Una copia sellada espera allí hasta 7 días después de la última jugada. El servidor sí ve las direcciones IP, qué jugadores comparten partida, y cuándo y cuánto envían. También puede saber que las partidas y los chats abiertos en un dispositivo son de la misma persona.",
     "panel": {
       "your_name": "Tu nombre",
@@ -8833,6 +8833,7 @@
       "copied": "Copiado",
       "copy_failed": "No se pudo copiar",
       "qr": "Código QR",
+      "qr_note": "Se escanea con la cámara del teléfono. En otro dispositivo, abre mentria.ai/play y elige Escanear una invitación.",
       "show_code": "Mostrar un código",
       "code_note": "En el otro dispositivo, abre mentria.ai/play y escríbelo antes de 15 minutos. La página de tu amigo debe estar actualizada.",
       "move_first": "Ya puedes hacer la primera jugada. Tu amigo la verá.",
@@ -8848,6 +8849,7 @@
       "not_here_yet": "{name} no está ahora.",
       "not_sent": "Aún sin enviar",
       "not_sent_offline": "Aún sin enviar. Saldrá cuando recuperes la conexión.",
+      "offline": "Estás sin conexión. La partida sigue cuando la recuperes.",
       "reconnecting": "Reconectando…",
       "looking": "Buscando esta partida. Podrás jugar cuando aparezca.",
       "over": "Partida terminada",
@@ -8929,14 +8931,24 @@
       "bad_link": "Este enlace no está completo. Pide a tu amigo que lo envíe otra vez.",
       "update": "Actualizar y jugar",
       "updating": "Actualizando…",
-      "home_tip": "¿Tienes Mentria en la pantalla de inicio? Copia este enlace y ábrelo allí para que la partida quede en la app.",
+      "home_tip": "¿Tienes Mentria en la pantalla de inicio? Copia este enlace, abre {game} allí, elige {mode} y luego Pegar un enlace o código. Así la partida queda en la app.",
       "meta": "{game}: abre una invitación y juega con un amigo, ahora o a lo largo de unos días. Sin registro.",
       "see_all": "Ver todas tus partidas"
     },
-    "code": {
-      "title": "¿Tienes un código?",
-      "label": "Código de diez caracteres",
-      "open": "Abrir"
+    "join": {
+      "title": "¿Recibiste una invitación?",
+      "scan": "Escanear una invitación",
+      "paste": "Pegar un enlace o código",
+      "field": "Enlace o código de diez caracteres",
+      "open": "Abrir",
+      "stop": "Detener la cámara",
+      "starting": "Iniciando la cámara…",
+      "aim": "Apunta la cámara al código QR.",
+      "other": "Ese código QR no es una invitación a una partida.",
+      "bad": "Eso no es un enlace de invitación ni un código.",
+      "denied": "La cámara está bloqueada para este sitio. Permítela en los ajustes del navegador o usa el enlace o el código.",
+      "none": "No se encontró ninguna cámara. Usa el enlace o el código.",
+      "broken": "No se pudo iniciar la cámara. Usa el enlace o el código."
     },
     "move": {
       "title": "Seguir en otro dispositivo",
@@ -8974,6 +8986,7 @@
     },
     "bar": {
       "away": "Ausente",
+      "offline": "Sin conexión",
       "draw": "Tablas"
     }
   }

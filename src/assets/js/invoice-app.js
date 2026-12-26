@@ -789,6 +789,17 @@
     unask(n);
     amounts.set(n, 'plus' in n.dataset ? canon.replace('-', '') : canon);
   };
+  let held = false;
+  window.addEventListener('pointerdown', () => { held = true; }, true);
+  ['pointerup', 'pointercancel'].forEach((type) => window.addEventListener(type, () => { held = false; }, true));
+  const afterPress = (act) => {
+    if (!held) { setTimeout(act, 0); return; }
+    const go = () => {
+      ['pointerup', 'pointercancel'].forEach((type) => window.removeEventListener(type, go, true));
+      setTimeout(act, 0);
+    };
+    ['pointerup', 'pointercancel'].forEach((type) => window.addEventListener(type, go, true));
+  };
   const ask = (n, other) => {
     unask(n);
     if (!other) return;
@@ -837,18 +848,20 @@
     if (n === logoFile) return;
     if (!isAmount(n)) {
       if (n.id === 'currencyInp') unaskAll();
-      if (n.id === 'invnoInp') checkNumber();
+      if (n.id === 'invnoInp') afterPress(checkNumber);
       touch();
       return;
     }
     let canon = readAmount(n) || (n.value.trim() && !isOptional(n) ? '0' : '');
     const other = isMoney(n) ? num.doubt(n.value, style()) : '';
     if (isMoney(n)) canon = M.neat(canon, M.digitsOf(code()));
+    if ('plus' in n.dataset) canon = canon.replace('-', '');
     if (canon !== amounts.get(n) || num.show(canon) !== n.value) {
       setAmount(n, canon);
       touch();
     }
-    ask(n, 'plus' in n.dataset ? other.replace('-', '') : other);
+    unask(n);
+    if (other) afterPress(() => { if (n.isConnected && amounts.get(n) === canon) ask(n, 'plus' in n.dataset ? other.replace('-', '') : other); });
   });
 
   rowsBody.addEventListener('click', (e) => {

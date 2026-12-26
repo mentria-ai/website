@@ -1846,8 +1846,7 @@
       "progress_aria": "Position de lecture",
       "retry": "Réessayer",
       "err_format": "Ce navigateur ne peut pas lire le format audio de la radio. Sur iPhone et iPad, il faut iOS 18.4 ou plus récent.",
-      "source": "Piste originale",
-      "made_with_ai": "créée avec l’IA"
+      "source": "Piste originale"
     },
     "ai-chat": {
       "tldr_heading": "Qu’est-ce que AI Chat ?",

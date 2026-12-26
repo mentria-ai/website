@@ -83,7 +83,6 @@
       <button type="button" data-mode="computer">{{ "tool.tables.mode_computer" | t }}</button>
       {%- if gammon %}
       <button type="button" data-mode="pair" aria-label="{{ 'tool.tables.mode_pair_long' | t }}">{{ "tool.tables.mode_pair" | t }}</button>
-      <span class="tb-soon"><span class="tb-soon__long">{{ "tool.tables.mode_friend" | t }}</span><span class="tb-soon__short" aria-hidden="true">{{ "tool.tables.mode_friend_short" | t }}</span> <em>{{ "tool.tables.soon" | t }}</em></span>
       {%- else %}
       <button type="button" data-mode="pair" aria-label="{{ 'tool.tables.mode_pass_long' | t }}">{{ "tool.tables.mode_pass" | t }}</button>
       {%- endif %}
@@ -219,9 +218,6 @@
   .tb-tabs button { min-height: 32px; padding: 0 0.7rem; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--term-muted); font-size: 0.8rem; white-space: nowrap; cursor: pointer; transition: color 140ms var(--ease-in-out), background-color 140ms var(--ease-in-out); }
   .tb-tabs button:hover { color: var(--term-fg-strong); }
   .tb-tabs button.is-on { color: var(--syn-cyan); background: var(--cyan-8); }
-  .tb-soon { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0 0.7rem; color: var(--term-muted); white-space: nowrap; cursor: default; }
-  .tb-soon em { padding: 0.12rem 0.45rem; border: 1px solid var(--term-border-strong); border-radius: 999px; font-style: normal; font-size: 0.68rem; line-height: 1.3; }
-  .tb-soon__short { display: none; }
   .tb-tabs--sub { padding-left: 1.1rem; border-left: 1px solid var(--term-border-strong); }
   .tb-tabs--sub button { font-size: 0.75rem; padding: 0 0.5rem; }
   .tb-tabs--box { border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); gap: 0; overflow: hidden; }
@@ -356,8 +352,6 @@
   html.is-fullscreen-tool .tb-app[data-game="dominoes"] .tb-grid { --room: calc(100svh - 206px); }
 
   @media (max-width: 1100px) {
-    .tb-soon__long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .tb-soon__short { display: inline; }
   }
   @media (max-width: 960px) {
     .tb-ask { gap: 0.4rem; padding: 0 0.4rem; font-size: min(0.86rem, 3.6cqw); line-height: 1.2; }
@@ -387,8 +381,6 @@
     .tb-top .tb-tabs { flex: 1; min-width: 0; }
     .tb-top .tb-tabs button { min-height: 40px; padding: 0 clamp(0.28rem, 2cqw, 0.7rem); font-size: clamp(0.6rem, calc(4cqw - 3.2px), 0.8rem); }
     .tb-top button:focus-visible { outline-offset: -2px; }
-    .tb-soon { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; min-width: 0; padding: 0 clamp(0.25rem, 1.6cqw, 0.6rem); font-size: clamp(0.56rem, calc(3.7cqw - 3px), 0.74rem); line-height: 1.25; }
-    .tb-soon em { padding: 0; border: 0; font-size: clamp(0.54rem, calc(3.3cqw - 2.4px), 0.66rem); color: var(--term-subtle); }
     .tb-tool { flex: none; min-width: 44px; min-height: 42px; justify-content: center; padding: 0; }
     .tb-tool span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .tb-app .tb-tool svg, .tb-app .tb-acts svg { width: 21px; height: 21px; }
@@ -455,8 +447,6 @@
     .tb-top { grid-area: top; min-height: 36px; gap: 0.3rem; padding: 0; }
     .tb-top .tb-tabs { min-width: 0; }
     .tb-top .tb-tabs button { min-height: 36px; padding: 0 clamp(0.2rem, 0.75cqw, 0.5rem); font-size: clamp(0.62rem, 1.45cqw, 0.76rem); }
-    .tb-soon { flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; padding: 0 0.25rem; font-size: clamp(0.58rem, 1.3cqw, 0.7rem); line-height: 1.25; }
-    .tb-soon em { padding: 0; border: 0; font-size: clamp(0.56rem, 1.2cqw, 0.64rem); color: var(--term-subtle); }
     .tb-tool { flex: none; min-width: 40px; justify-content: center; padding: 0; }
     .tb-tool span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .tb-app[data-game="dominoes"] .tb-top .tb-tabs button { padding: 0 0.25rem; font-size: clamp(0.56rem, 1.25cqw, 0.68rem); }
@@ -483,7 +473,6 @@
   }
 
   @media (max-height: 500px) and (min-width: 560px) and (max-width: 700px) and (orientation: landscape) {
-    .tb-soon { display: none; }
   }
 
   @media (prefers-reduced-motion: reduce) {

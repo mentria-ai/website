@@ -54,6 +54,18 @@ module.exports = function () {
         requires: tool.requires
       });
     }
+    items.push({
+      type: "tool",
+      lang: loc.code,
+      slug: "play",
+      url: `${loc.pathPrefix}/play/`,
+      title: t("play.title"),
+      description: t("play.lede"),
+      tldr: "",
+      category: "Game",
+      keywords: words("play", true),
+      tags: tags(["category.Game", "home.launcher.games"])
+    });
     for (const ext of extensions) {
       const game = ext.schemaCategory === "GameApplication";
       items.push({

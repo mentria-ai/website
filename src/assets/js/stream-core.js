@@ -201,6 +201,13 @@
     box.innerHTML = html;
     box.classList.toggle('stream-hero--back', returning);
     guardOffline(box);
+    renderGames();
+  }
+
+  function renderGames() {
+    var box = heroCard && heroCard.querySelector('.stream-hero');
+    if (!box || !T.play || !S.list('play').some(function (k) { return k.slice(0, 2) === 'k_'; })) return;
+    import('/assets/js/play/home.js').then(function (m) { m.show(box, T.play, prefix); }).catch(function () {});
   }
 
   function mount() {

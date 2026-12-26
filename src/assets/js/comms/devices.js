@@ -199,3 +199,24 @@ export const canAdopt = async (current, candidate, myFp) => {
   if (!(await verifyList(candidate)) || candidate.by === myFp || !trustedFps(candidate).includes(myFp)) return null;
   return clean(candidate.devices.find((d) => d.sigFp === candidate.by));
 };
+
+const deviceIn = (list, sigFp) => (trustedFps(list).includes(sigFp) ? list.devices.find((d) => d.sigFp === sigFp) : null);
+export const hasDevice = (list, spub) => trustedFps(list).some((fp) => samePub(deviceIn(list, fp).spub, spub));
+export const isIn = (list, sigFp) => !!deviceIn(list, sigFp);
+
+export const familyOf = async (list, myFp) => (isObj(list) && list.by !== myFp && (await verifyList(list)) ? list : null);
+
+export const asksToJoin = (trust, family, myFp, them) => {
+  if (!isIn(trust, myFp) || trust.devices.length !== 1 || (trust.removed || []).length) return false;
+  if (family) return !(family.removed || []).includes(myFp) && hasDevice(family, them.spub);
+  const mine = trust.devices[0].added;
+  const since = Number(them.since) || 0;
+  return Number(them.size) > 1 || since < mine || (since === mine && String(them.sigFp) < myFp);
+};
+
+export const takesList = async (trust, family, list, myFp, { trusted, spub } = {}) => {
+  if (!isIn(trust, myFp) || !(await verifyList(list))) return false;
+  if (trusted) return isIn(trust, list.by);
+  const signer = await canAdopt(trust, list, myFp);
+  return !!signer && samePub(signer.spub, spub) && (!family || hasDevice(family, spub));
+};

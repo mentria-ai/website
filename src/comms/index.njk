@@ -2689,25 +2689,16 @@ let historySync = null;
 let ownSync = null;
 const OWN_KEYS = ['contacts', 'contacts_gone', 'devices', 'devtrust'];
 const OWN_LIST_MAX = 60000;
-const deviceIn = (list, sigFp) => (DEV.trustedFps(list).includes(sigFp) ? list.devices.find((d) => d.sigFp === sigFp) : null);
-const hasDevice = (list, spub) => DEV.trustedFps(list).some((fp) => samePubOf(deviceIn(list, fp).spub, spub));
-const stillMine = (list) => !!myDev && !!deviceIn(list, myDev.sign.sigFp);
+const stillMine = (list) => !!myDev && DEV.isIn(list, myDev.sign.sigFp);
 const ownMe = async () => { await (devReady || Promise.resolve()).catch(() => {}); return myDev ? { spub: myDev.sign.spub, signKey: myDev.sign.signKey } : null; };
-const ownTrusted = (spub) => { const trust = devTrust(); return stillMine(trust) && hasDevice(trust, spub); };
+const ownTrusted = (spub) => { const trust = devTrust(); return stillMine(trust) && DEV.hasDevice(trust, spub); };
 const ownIntro = async () => { await ownMe(); const trust = devTrust(); return { size: DEV.trustedFps(trust).length, since: trust && trust.devices[0] ? trust.devices[0].added : 0 }; };
-const ownFamily = async () => { const list = devGet('devices'); return list && myDev && list.by !== myDev.sign.sigFp && (await DEV.verifyList(list)) ? list : null; };
 const ownAsk = async (spub, d) => {
+  if (!myDev) return null;
   const trust = devTrust();
-  if (!stillMine(trust) || trust.devices.length !== 1 || (trust.removed || []).length) return null;
   const fp = myDev.sign.sigFp;
-  const family = await ownFamily();
-  if (family && ((family.removed || []).includes(fp) || !hasDevice(family, spub))) return null;
-  if (!family) {
-    const since = Number(d.since) || 0;
-    const mine = trust.devices[0].added;
-    const theirs = await sigFingerprint(spub);
-    if (!(Number(d.size) > 1 || since < mine || (since === mine && theirs < fp))) return null;
-  }
+  const them = { spub, sigFp: await sigFingerprint(spub), size: d.size, since: d.since };
+  if (!DEV.asksToJoin(trust, await DEV.familyOf(devGet('devices'), fp), fp, them)) return null;
   const joins = devGet('devjoin') || {};
   if (joins[fp] && Date.now() - joins[fp].ts < DAY_MS) return joins[fp];
   const invite = devGet('devinvite');
@@ -2721,16 +2712,10 @@ const ownJoin = async (spub, join) => {
   const next = DEV.mergeJoins(cur, { [join.entry.sigFp]: join });
   if (JSON.stringify(next) !== JSON.stringify(cur)) { try { MentriaStore.set('comms', 'devjoin', next, { remote: true, mtime: Date.now() }); } catch (_) {} }
 };
-const ownDevices = async (list, { trusted, spub }) => {
-  if (!list || typeof list !== 'object' || JSON.stringify(list).length > OWN_LIST_MAX || !(await DEV.verifyList(list))) return;
-  const trust = devTrust();
-  if (trusted) {
-    if (!deviceIn(trust, list.by)) return;
-  } else {
-    const signer = stillMine(trust) ? await DEV.canAdopt(trust, list, myDev.sign.sigFp) : null;
-    const family = signer ? await ownFamily() : null;
-    if (!signer || !samePubOf(signer.spub, spub) || (family && !hasDevice(family, spub))) return;
-  }
+const ownDevices = async (list, from) => {
+  if (!list || typeof list !== 'object' || JSON.stringify(list).length > OWN_LIST_MAX) return;
+  const fp = myDev.sign.sigFp;
+  if (!(await DEV.takesList(devTrust(), await DEV.familyOf(devGet('devices'), fp), list, fp, from))) return;
   const cur = devGet('devices');
   const next = DEV.mergeDeviceRecords(cur, list);
   if (JSON.stringify(next) !== JSON.stringify(cur)) { try { MentriaStore.set('comms', 'devices', next, { remote: true, mtime: Date.now() }); } catch (_) {} }

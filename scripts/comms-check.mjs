@@ -1980,6 +1980,49 @@ check('own-sync: the last word to a removed device carries only what it is given
   eq(b.got.length, n + 1); deepEq(b.got[n].d, { devices: { ver: 9 } });
 });
 
+check('devices: only a device from the family I was paired with can bring me its list', async () => {
+  fakeIdentity({ unlocked: true });
+  const A = await newDevice('Mac', 'mac'), X = await newDevice('Lost', 'android'), N = await newDevice('New', 'iphone');
+  const mine = N.entry.sigFp;
+  const solo = await DV.makeGenesis(N.me, N.entry);
+  const paired = await DV.withoutDevice(await DV.withDevice(await DV.makeGenesis(A.me, A.entry), A.me, X.entry), A.me, X.entry.sigFp);
+  const family = await DV.familyOf(paired, mine);
+  ok(family); eq(await DV.familyOf(solo, mine), null); eq(await DV.familyOf(Object.assign({}, paired, { ver: 9 }), mine), null);
+  const real = await DV.withDevice(paired, A.me, N.entry);
+  const fake = await DV.signList(X.me, 40, [X.entry, N.entry], []);
+  const from = (d, trusted = false) => ({ trusted, spub: d.entry.spub });
+  eq(await DV.takesList(solo, family, real, mine, from(A)), true);
+  eq(await DV.takesList(solo, family, fake, mine, from(X)), false);
+  eq(await DV.takesList(solo, family, real, mine, from(X)), false);
+  eq(await DV.takesList(solo, family, fake, mine, from(A)), false);
+  eq(await DV.takesList(solo, null, Object.assign({}, real, { ver: 5 }), mine, from(A)), false);
+  eq(await DV.takesList(real, null, fake, A.entry.sigFp, from(X)), false);
+  const byN = await DV.signList(N.me, real.ver + 1, real.devices, real.removed);
+  eq(await DV.takesList(real, null, byN, A.entry.sigFp, from(N, true)), true);
+  eq(await DV.takesList(real, null, fake, A.entry.sigFp, from(N, true)), false);
+  const cut = await DV.withoutDevice(real, A.me, mine);
+  eq(await DV.takesList(cut, null, real, mine, from(A)), false);
+});
+check('devices: who asks to join whom', async () => {
+  fakeIdentity({ unlocked: true });
+  const A = await newDevice('Mac', 'mac'), X = await newDevice('Lost', 'android'), N = await newDevice('New', 'iphone');
+  const at = (d, added) => Object.assign({}, d.entry, { added });
+  const old = await DV.makeGenesis(A.me, at(A, 100)), solo = await DV.makeGenesis(N.me, at(N, 200));
+  const family = await DV.familyOf(old, N.entry.sigFp);
+  const say = (trust, fam, me, them, d) => DV.asksToJoin(trust, fam, me.entry.sigFp, { spub: them.entry.spub, sigFp: them.entry.sigFp, size: 1, since: 100, ...d });
+  eq(say(solo, family, N, A), true);
+  eq(say(solo, family, N, X, { size: 5, since: 1 }), false);
+  eq(say(solo, null, N, A), true);
+  eq(say(old, null, A, N, { since: 200 }), false);
+  eq(say(old, null, A, N, { since: 200, size: 2 }), true);
+  const two = await DV.withDevice(old, A.me, N.entry);
+  eq(say(two, null, A, X, { size: 9, since: 1 }), false);
+  const cut = await DV.withoutDevice(two, A.me, N.entry.sigFp);
+  eq(say(cut, null, A, X, { size: 9, since: 1 }), false);
+  eq(say(cut, null, N, A), false);
+  const gone = await DV.familyOf(cut, N.entry.sigFp);
+  eq(say(solo, gone, N, A), false);
+});
 check('devices: one pairing invite admits one device, the way the page loops over joins', async () => {
   fakeIdentity({ unlocked: true });
   const A = await newDevice('Mac', 'mac'), B = await newDevice('iPhone', 'iphone'), X = await newDevice('Old phone', 'android');

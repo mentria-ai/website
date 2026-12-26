@@ -1353,7 +1353,7 @@
       "copy_name": "Copiar: {name}",
       "copied": "Copiado: {name}",
       "copy_failed": "No se pudo copiar. El texto está seleccionado para que lo copies tú.",
-      "same": "Estos estilos están hechos para las letras de la A a la Z, así que casi todos dejan este texto igual.",
+      "same": "Estos estilos están hechos para las letras de la A a la Z, así que este texto puede quedarse igual.",
       "covers": "La mayoría de los estilos cambian de la A a la Z y algunos también los números. Los emojis y otros caracteres quedan como los escribiste.",
       "s_bold": "Negrita",
       "s_italic": "Cursiva",

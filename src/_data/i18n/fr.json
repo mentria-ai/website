@@ -1353,7 +1353,7 @@
       "copy_name": "Copier : {name}",
       "copied": "Copié : {name}",
       "copy_failed": "Copie impossible. Le texte est sélectionné, vous pouvez le copier vous-même.",
-      "same": "Ces styles sont faits pour les lettres de A à Z : la plupart laissent donc ce texte tel quel.",
+      "same": "Ces styles sont faits pour les lettres de A à Z : ce texte peut donc rester tel quel.",
       "covers": "La plupart des styles changent les lettres de A à Z, et certains aussi les chiffres. Les emojis et les autres caractères restent tels que vous les avez tapés.",
       "s_bold": "Gras",
       "s_italic": "Italique",

@@ -57,7 +57,7 @@
   const byId = new Map(STYLES.map((s) => [s.id, s]));
 
   const EMOJI = /\p{Emoji_Presentation}|\p{Regional_Indicator}|[\uFE0F\u20E3]/u;
-  const SEEN = /[\p{L}\p{N}\p{P}\p{S}]/u;
+  const LINED = /^[!-~\u00A1-\u00AC\u00AE-\u02AF\u0384-\u03CE\u0400-\u0481\u048A-\u0513\u1E00-\u1E9B\u1EA0-\u1EF9\u1F00-\u1FFF\u2010-\u2027\u2030-\u203A\u20A0-\u20BF]/;
   const BY_HAND = /\r\n|\p{Regional_Indicator}{2}|\P{M}[\p{M}\p{Emoji_Modifier}]*(?:\u200D\p{Extended_Pictographic}[\p{M}\p{Emoji_Modifier}]*)*|\p{M}+/gsu;
   const cutter = typeof Intl === 'object' && typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('en', { granularity: 'grapheme' }) : null;
 
@@ -90,7 +90,7 @@
     }
     return changed ? out.normalize('NFC') : cluster;
   }
-  const mark = (cluster, line) => (SEEN.test(cluster) && !EMOJI.test(cluster) ? cluster + line : cluster);
+  const mark = (cluster, line) => (LINED.test(cluster) && !EMOJI.test(cluster) ? cluster + line : cluster);
 
   function draw(style, parts) {
     const out = parts.map((c) => (style.mark ? mark(c, style.mark) : swap(c, style)));

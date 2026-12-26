@@ -1353,7 +1353,7 @@
       "copy_name": "Copy: {name}",
       "copied": "Copied: {name}",
       "copy_failed": "Couldn’t copy. The text is selected now, so you can copy it yourself.",
-      "same": "These styles are made for the letters A to Z, so most of them leave this text as it is.",
+      "same": "These styles are made for the letters A to Z, so this text may stay as it is.",
       "covers": "Most styles change A to Z, and some change digits too. Emoji and other characters stay as you typed them.",
       "s_bold": "Bold",
       "s_italic": "Italic",

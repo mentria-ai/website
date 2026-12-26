@@ -122,6 +122,9 @@ let sim = null;
 let audio = null;
 let input = null;
 let settingsUi = null;
+let shownMethod = '';
+let pauseWhy = '';
+let holdPress = false;
 let plain = null;
 let runTuned = false;
 let devPanel = null;
@@ -247,11 +250,13 @@ function grabDom() {
   dom.detailPause = $('ph-detail-pause');
   dom.lookNote = $('ph-look-note');
   dom.set = $('ph-set');
+  dom.selectHint = $('ph-select-hint');
   dom.setOpen = $('ph-set-open');
   dom.setPause = $('ph-set-pause');
   dom.lookNoteDone = $('ph-look-note-done');
   dom.readyClickText = dom.readyClick ? dom.readyClick.textContent : '';
   dom.readyStartText = dom.readyStart ? dom.readyStart.textContent : '';
+  dom.selectHintText = dom.selectHint ? dom.selectHint.textContent : '';
   dom.pauseNoteDefault = dom.pauseNote ? dom.pauseNote.textContent : '';
   dom.gyroLabel = dom.gyro ? dom.gyro.textContent : '';
 }
@@ -644,7 +649,7 @@ function updateHud(st, now) {
     }
   }
   if (dom.targets) {
-    const s = Math.max(0, targetTotal - downCount) + '/' + targetTotal;
+    const s = Math.min(targetTotal, downCount) + '/' + targetTotal;
     if (s !== hudCache.targets) {
       hudCache.targets = s;
       dom.targets.textContent = s;
@@ -657,8 +662,9 @@ function updateHud(st, now) {
       dom.fps.textContent = s;
     }
   }
+  const m = (input && call(input, 'method')) || 'mnk';
+  if (m !== shownMethod) showMethod(m);
   if (dom.method) {
-    const m = input ? call(input, 'method') : 'mnk';
     const s = m === 'pad' ? COPY.methodPad : m === 'touch' ? COPY.methodTouch : COPY.methodMnk;
     const label = s || String(m || 'mnk');
     if (label !== hudCache.method) {
@@ -707,6 +713,44 @@ function updateHud(st, now) {
   }
 }
 
+function showMethod(m) {
+  shownMethod = m;
+  const pad = m === 'pad';
+  if (dom.stage) dom.stage.dataset.method = m;
+  if (dom.selectHint) dom.selectHint.textContent = pad ? COPY.selectHintPad || '' : dom.selectHintText;
+  updateStartText();
+  updatePauseText();
+  showBinds();
+}
+
+function showBinds() {
+  if (!settingsUi || !dom.stage) return;
+  dom.stage.querySelectorAll('[data-key]').forEach((el) => {
+    el.textContent = settingsUi.nameOf(el.dataset.key);
+  });
+}
+
+function updateStartText() {
+  const busy = lookBusy();
+  const text = busy ? (COPY.lookLoading || '').split('{n}').join(String(Math.round(gfxState.progress * 100))) : '';
+  if (dom.readyClick) dom.readyClick.textContent = busy ? text : shownMethod === 'pad' ? COPY.readyPad || '' : dom.readyClickText;
+  if (dom.readyStart) {
+    dom.readyStart.textContent = busy ? text : dom.readyStartText;
+    dom.readyStart.disabled = busy;
+  }
+  [dom.lookNote, dom.lookNoteDone].forEach((n) => {
+    if (!n) return;
+    n.textContent = text;
+    n.hidden = !busy;
+  });
+}
+
+function updatePauseText() {
+  if (!dom.pauseNote) return;
+  const pad = shownMethod === 'pad' && COPY.pausedHintPad && settingsUi;
+  dom.pauseNote.textContent = pauseWhy || (pad ? COPY.pausedHintPad.split('{b}').join(settingsUi.nameOf('pause')) : dom.pauseNoteDefault || '');
+}
+
 function showOverlays() {
   if (dom.boot) dom.boot.hidden = state !== 'boot';
   if (dom.ready) dom.ready.hidden = state !== 'ready';
@@ -724,7 +768,7 @@ function setState(next) {
   menuAxis = 2;
   call(renderer, 'setPlaying', next === 'playing');
   if (next === 'playing') call(renderer, 'keep');
-  if (next !== 'paused') setPadFocus(null);
+  setPadFocus(null);
   showOverlays();
 }
 
@@ -873,17 +917,7 @@ function onLook(next) {
   if (dom.stage) dom.stage.classList.toggle('is-gfx-realistic', settings.gfx === 'realistic');
   updateGfxBtns();
   const busy = lookBusy();
-  const text = busy ? (COPY.lookLoading || '').split('{n}').join(String(Math.round(gfxState.progress * 100))) : '';
-  if (dom.readyClick) dom.readyClick.textContent = busy ? text : dom.readyClickText;
-  if (dom.readyStart) {
-    dom.readyStart.textContent = busy ? text : dom.readyStartText;
-    dom.readyStart.disabled = busy;
-  }
-  [dom.lookNote, dom.lookNoteDone].forEach((n) => {
-    if (!n) return;
-    n.textContent = text;
-    n.hidden = !busy;
-  });
+  updateStartText();
   if (dom.resume) dom.resume.disabled = busy;
   if (dom.pauseRestart) dom.pauseRestart.disabled = busy;
   if (runWaiting && !busy) resetRun();
@@ -989,8 +1023,13 @@ function menuAxisOf(it) {
   return v > MENU_DEAD ? 1 : v < -MENU_DEAD ? -1 : 0;
 }
 
-function menuStep(it) {
-  const ax = menuAxisOf(it);
+function menuSideOf(it) {
+  return Math.abs(it.strafe) > MENU_DEAD ? Math.sign(it.strafe) : it.navX;
+}
+
+function menuStep(it, sideways) {
+  const side = sideways ? menuSideOf(it) : 0;
+  const ax = menuAxisOf(it) || -side;
   if (menuAxis === 2) {
     if (ax === 0) menuAxis = 0;
     return 0;
@@ -1006,9 +1045,9 @@ function menuNav(it) {
   else if (ax === -1) moveSel(1);
 }
 
-function pauseButtons() {
-  if (!dom.pause || dom.pause.hidden) return [];
-  return Array.prototype.filter.call(dom.pause.querySelectorAll('.ph-stack .ph-btn'), (b) => !b.hidden && !b.disabled && b.getClientRects().length > 0);
+function menuButtons() {
+  const from = state === 'paused' ? dom.pause.querySelectorAll('.ph-stack .ph-btn') : dom.complete.querySelectorAll('.ph-btn');
+  return Array.prototype.filter.call(from, (b) => !b.hidden && !b.disabled && b.getClientRects().length > 0);
 }
 
 function setPadFocus(btn) {
@@ -1019,22 +1058,28 @@ function setPadFocus(btn) {
   try { padFocus.focus({ preventScroll: true }); } catch (_) {}
 }
 
-function pauseNav(it) {
-  const list = pauseButtons();
+function buttonNav(it, first) {
+  const list = menuButtons();
   if (!list.length) return;
-  const ax = menuStep(it);
+  const ax = menuStep(it, state === 'complete');
   if (ax !== 0) {
     const at = list.indexOf(padFocus);
-    const cur = at >= 0 ? at : Math.max(0, list.indexOf(dom.resume));
+    const cur = at >= 0 ? at : Math.max(0, list.indexOf(first));
     setPadFocus(list[(cur + (ax === 1 ? -1 : 1) + list.length) % list.length]);
   }
   if (it.padA) {
     it.jumpPressed = false;
-    const target = list.indexOf(padFocus) >= 0 ? padFocus : (dom.resume || list[0]);
+    const target = list.indexOf(padFocus) >= 0 ? padFocus : (first || list[0]);
     if (target) target.click();
-  } else if (it.padB) {
+  } else if (it.padB && state === 'paused') {
     resumeGame();
   }
+}
+
+function resultNav(it) {
+  if (!resultOpen || shownMethod !== 'pad') return;
+  if (menuButtons().indexOf(padFocus) < 0) setPadFocus(dom.completeRestart);
+  buttonNav(it, dom.completeRestart);
 }
 
 function setCourseError(on) {
@@ -1175,7 +1220,8 @@ function backToSelect() {
 
 function pauseGame(note) {
   if (state !== 'playing') return;
-  if (dom.pauseNote) dom.pauseNote.textContent = note || dom.pauseNoteDefault || '';
+  pauseWhy = note || '';
+  updatePauseText();
   setState('paused');
   call(input, 'exitPointerLock');
   call(audio, 'stopAmbient');
@@ -1212,6 +1258,7 @@ function firstGesture() {
   }
   resetRunCore();
   setState('playing');
+  holdPress = !qaDrive;
 }
 
 function buildParTable(finalMs) {
@@ -1872,7 +1919,11 @@ function buildSettings() {
       pushSens();
       savePadMap();
     },
-    onMap: savePadMap,
+    onMap: () => {
+      savePadMap();
+      showBinds();
+      updatePauseText();
+    },
     onChange: () => {
       applyPrefs();
       pushSens();
@@ -2126,7 +2177,7 @@ function frame(now) {
 
   if (settingsOpen()) {
     it.menuY = menuAxisOf(it);
-    it.menuX = Math.abs(it.strafe) > MENU_DEAD ? Math.sign(it.strafe) : it.navX;
+    it.menuX = menuSideOf(it);
     if (it.pausePressed) settingsUi.close();
     else if (call(input, 'method') === 'pad') settingsUi.nav(it, now);
     copyIntents(null);
@@ -2140,8 +2191,14 @@ function frame(now) {
     firstGesture();
     startedNow = state === 'playing';
   }
+  if (holdPress && state === 'playing') {
+    it.jumpPressed = false;
+    if (it.fireHeld) it.fireHeld = false;
+    else holdPress = false;
+  }
   if (state === 'ready' && !startedNow) menuNav(it);
-  else if (state === 'paused' && !devOpen) pauseNav(it);
+  else if (state === 'paused' && !devOpen) buttonNav(it, dom.resume);
+  else if (state === 'complete') resultNav(it);
   else if (state !== 'ready') menuAxis = 0;
 
   watchResult(now);
@@ -2450,13 +2507,17 @@ function boot() {
     call(renderer, 'onContextLost', () => {
       contextLost = true;
       if (state === 'playing') pauseGame(COPY.contextLost || null);
-      else if (dom.pauseNote) dom.pauseNote.textContent = COPY.contextLost || '';
+      else {
+        pauseWhy = COPY.contextLost || '';
+        updatePauseText();
+      }
     });
   }
   if (isFn(renderer.onContextRestored)) {
     call(renderer, 'onContextRestored', () => {
       contextLost = false;
-      if (dom.pauseNote) dom.pauseNote.textContent = dom.pauseNoteDefault || '';
+      pauseWhy = '';
+      updatePauseText();
       hudCache.gap = -1;
       onResize();
       if (world) call(renderer, 'compileWorld', world, courseId);

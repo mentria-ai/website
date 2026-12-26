@@ -3087,6 +3087,8 @@
     },
     "annotate-image": {
       "status_idle": "drop an image to start",
+      "lead": "Get a description, the text or tags for a picture.",
+      "lead_size": "It needs an AI model: one download, from {size}.",
       "status_loading": "loading vision model…",
       "status_ready": "ready",
       "status_generating": "reading the image…",
@@ -3100,6 +3102,7 @@
       "copied": "copied",
       "download": "download",
       "new_image": "new image",
+      "change_picture": "Change picture",
       "drop_title": "drop, paste, or choose an image",
       "drop_sub": "png · jpg · webp · gif — stays on your device",
       "mode_describe": "Describe",

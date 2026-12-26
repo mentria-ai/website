@@ -491,6 +491,7 @@ function runApp(MentriaEngine, Tiers) {
   let saveChain = Promise.resolve();
   let modelState = 'loading';
   let modelComing = '';
+  let smallLeft = '';
   let loadBusy = false;
   let sendWhenReady = false;
   let legacyShown = null;
@@ -1062,6 +1063,7 @@ function runApp(MentriaEngine, Tiers) {
     if (emptyShown() && !more) hideNotice('postponed');
     else showNotice('postponed', 'noModelNotice', null, 'btnChooseModel', () => loadModel(true), more);
     renderEmpty();
+    Tiers.missingLabel(Tiers.SMALL_TIER, { vision: true }).then((label) => { smallLeft = label; renderEmpty(); });
   }
 
   function showQueued() {
@@ -1875,7 +1877,7 @@ function runApp(MentriaEngine, Tiers) {
   function renderEmpty() {
     if (unsupported) return;
     const small = Tiers.SMALL_TIER;
-    const sub = modelState === 'none' ? COPY.emptyChoose.replace('{size}', sizeText(sizes[small] || Tiers.TIERS[small].sizeLabel))
+    const sub = modelState === 'none' ? COPY.emptyChoose.replace('{size}', sizeText(smallLeft || sizes[small] || Tiers.TIERS[small].sizeLabel))
       : modelState === 'loading' ? (modelComing ? COPY[modelComing] : '') : '';
     emptyMain.textContent = modelState === 'ready' ? COPY.emptyMsg : COPY.emptyAsk;
     emptySub.textContent = sub;
@@ -1922,22 +1924,22 @@ function runApp(MentriaEngine, Tiers) {
     engine = null;
     prefixCache = null;
     pageHost.refresh();
-    loadModel();
+    loadModel(false, false, true);
   });
 
   /* ── Load engine + model ─────────────────────────── */
-  async function loadModel(choose, auto) {
+  async function loadModel(choose, auto, picked) {
     if (loadBusy) return false;
     loadBusy = true;
     tierSel.disabled = true;
-    try { return await openModel(choose, auto); }
+    try { return await openModel(choose, auto, picked); }
     finally {
       loadBusy = false;
       tierSel.disabled = generating;
     }
   }
 
-  async function openModel(choose, auto) {
+  async function openModel(choose, auto, picked) {
     deviceLost = false;
     inputEl.disabled = false;
     sendBtn.disabled = false;
@@ -1962,6 +1964,7 @@ function runApp(MentriaEngine, Tiers) {
         guardReload: true,
         choose: choose === true,
         auto: auto === true,
+        picked: picked === true,
         onProgress: onEngineProgress,
         onTier: (info) => {
           strip.setTier(info);

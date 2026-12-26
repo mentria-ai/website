@@ -3087,6 +3087,8 @@
     },
     "annotate-image": {
       "status_idle": "dépose une image pour commencer",
+      "lead": "Obtenez une description, le texte ou des mots-clés pour une image.",
+      "lead_size": "Il faut un modèle d’IA : un seul téléchargement, à partir de {size}.",
       "status_loading": "chargement du modèle de vision…",
       "status_ready": "prêt",
       "status_generating": "lecture de l’image…",
@@ -3100,6 +3102,7 @@
       "copied": "copié",
       "download": "télécharger",
       "new_image": "nouvelle image",
+      "change_picture": "Changer d’image",
       "drop_title": "déposez, collez ou choisissez une image",
       "drop_sub": "png · jpg · webp · gif — reste sur votre appareil",
       "mode_describe": "Décrire",

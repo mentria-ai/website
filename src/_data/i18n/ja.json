@@ -3087,6 +3087,8 @@
     },
     "annotate-image": {
       "status_idle": "画像をドロップして開始",
+      "lead": "画像の説明、書かれている文字、タグを取り出せます。",
+      "lead_size": "AIモデルが必要です。ダウンロードは一度だけで、{size}からです。",
       "status_loading": "ビジョンモデルを読み込み中…",
       "status_ready": "準備完了",
       "status_generating": "画像を読み取り中…",
@@ -3100,6 +3102,7 @@
       "copied": "コピーしました",
       "download": "ダウンロード",
       "new_image": "新しい画像",
+      "change_picture": "画像を変える",
       "drop_title": "画像をドロップ・貼り付け・選択",
       "drop_sub": "png · jpg · webp · gif — デバイス内に留まります",
       "mode_describe": "説明",

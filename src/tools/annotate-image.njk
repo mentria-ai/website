@@ -29,6 +29,7 @@ eleventyComputed:
     <button type="button" class="an-mini-btn" id="an-delete" style="display:none">{{ "tool.annotate-image.delete_model" | t }}</button>
   </div>
   <div class="an-activity" id="an-activity"></div>
+  <p class="an-lead">{{ "tool.annotate-image.lead" | t }} <span id="an-lead-size" hidden>{% tvar "tool.annotate-image.lead_size", "size", (modelTiers.smallSize | sizeLabel) %}</span></p>
 
   <div class="an-drop" id="an-drop">
     <input type="file" id="an-file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden>
@@ -38,6 +39,7 @@ eleventyComputed:
       <span class="an-drop__sub">{{ "tool.annotate-image.drop_sub" | t }}</span>
     </button>
     <img class="an-drop__preview" id="an-preview" alt="" hidden>
+    <button type="button" class="an-drop__change" id="an-change">{{ "tool.annotate-image.change_picture" | t }}</button>
   </div>
 
   <div class="an-modes" id="an-modes" hidden>
@@ -46,6 +48,8 @@ eleventyComputed:
     <button class="an-mode" data-mode="alt">{{ "tool.annotate-image.mode_alt" | t }}</button>
     <button class="an-mode" data-mode="tags">{{ "tool.annotate-image.mode_tags" | t }}</button>
   </div>
+
+  <button type="button" class="m-btn m-btn--primary m-btn--pill an-choose" id="an-choose" hidden>{{ "tool.ai-chat.btn_choose_model" | t }}</button>
 
   <div class="an-result-wrap" id="an-result-wrap" hidden>
     <div class="an-result-head">
@@ -92,7 +96,12 @@ eleventyComputed:
   .an-drop__title { display: block; font-family: var(--font-mono); font-size: 14px; color: var(--term-fg); margin: 0 0 4px; }
   .an-drop__sub { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--term-muted); margin: 0; }
   .an-drop__preview { max-width: 100%; max-height: 420px; display: block; object-fit: contain; }
-  .an-drop.has-image { min-height: 0; border-style: solid; cursor: default; background: #050507; }
+  .an-drop.has-image { min-height: 0; border-style: solid; background: #050507; }
+  .an-drop__change { display: none; position: absolute; right: 10px; bottom: 10px; min-height: 36px; padding: 6px 14px; border: 1px solid var(--term-border-strong); border-radius: 999px; background: rgba(5, 5, 7, 0.82); color: var(--term-fg-strong); font-family: var(--font-mono); font-size: 12px; cursor: pointer; }
+  .an-drop.has-image .an-drop__change { display: block; }
+  .an-drop__change:hover { border-color: var(--syn-cyan); color: var(--syn-cyan); }
+  .an-lead { margin: 0; font-size: 13px; line-height: 1.5; color: var(--term-muted); }
+  .an-choose { align-self: flex-start; min-height: 44px; }
 
   .an-modes { display: flex; gap: 8px; flex-wrap: wrap; }
   .an-mode { background: transparent; border: 1px solid var(--term-border); color: var(--term-muted); font-family: var(--font-mono); font-weight: 600; font-size: 12px; padding: 8px 14px; border-radius: var(--radius-md); cursor: pointer; transition: all 120ms; }
@@ -153,6 +162,7 @@ eleventyComputed:
 
   const COPY = {
     statusIdle:       {{ ("tool.annotate-image.status_idle"       | t) | dump | safe }},
+    leadSize:         {{ ("tool.annotate-image.lead_size"         | t) | dump | safe }},
     statusLoading:    {{ ("tool.annotate-image.status_loading"    | t) | dump | safe }},
     statusReady:      {{ ("tool.annotate-image.status_ready"      | t) | dump | safe }},
     statusGenerating: {{ ("tool.annotate-image.status_generating" | t) | dump | safe }},
@@ -211,6 +221,8 @@ eleventyComputed:
   const resultLabel = document.getElementById('an-result-label');
   const noteEl = document.getElementById('an-note');
   const deleteBtn = document.getElementById('an-delete');
+  const chooseBtn = document.getElementById('an-choose');
+  const leadSize = document.getElementById('an-lead-size');
 
   function setStatus(state, text){ dot.className = 'an-status-dot an-status-dot--' + state; statusText.textContent = text; }
 
@@ -220,7 +232,7 @@ eleventyComputed:
     const shown = statusText.textContent;
     const before = Object.assign({}, COPY);
     const pick = (key) => { const v = i18n.t('tool.annotate-image.' + key); return typeof v === 'string' ? v : null; };
-    ['status_idle', 'status_loading', 'status_ready', 'status_generating', 'err_no_webgpu', 'err_load', 'err_device_lost', 'empty_response', 'copy', 'copied', 'bad_file', 'sys_prompt', 'save_setup', 'save_setup_btn', 'save_unlock', 'save_unlock_btn', 'save_lost'].forEach((key) => {
+    ['status_idle', 'lead_size', 'status_loading', 'status_ready', 'status_generating', 'err_no_webgpu', 'err_load', 'err_device_lost', 'empty_response', 'copy', 'copied', 'bad_file', 'sys_prompt', 'save_setup', 'save_setup_btn', 'save_unlock', 'save_unlock_btn', 'save_lost'].forEach((key) => {
       const v = pick(key);
       if (v != null) COPY[key.replace(/_([a-z])/g, (m, c) => c.toUpperCase())] = v;
     });
@@ -236,6 +248,7 @@ eleventyComputed:
     });
     const was = Object.keys(before).find((key) => typeof before[key] === 'string' && before[key] === shown);
     if (was) statusText.textContent = COPY[was];
+    if (navigator.gpu) showSize().catch(() => {});
     const mode = resultLabel.getAttribute('data-mode');
     if (mode && COPY.labels[mode]) resultLabel.textContent = COPY.labels[mode];
     if (!saveBar.hidden) renderSaveBar();
@@ -247,6 +260,7 @@ eleventyComputed:
   const saveBarMain = document.getElementById('an-savebar-main');
   const saveBarLost = document.getElementById('an-savebar-lost');
   const saveBarBtn = document.getElementById('an-savebar-btn');
+  let loaded = false;
   let histMods = null;
   let anStore = null;
   let imageSeq = 0;
@@ -434,7 +448,7 @@ eleventyComputed:
 
   if (!navigator.gpu){ setStatus('error', COPY.errNoWebgpu); dropInner.disabled = true; drop.style.pointerEvents = 'none'; drop.style.opacity = '0.5'; return; }
 
-  let MentriaEngine = null, engine = null, loaded = false, loadingPromise = null, busy = false;
+  let MentriaEngine = null, engine = null, loadingPromise = null, busy = false;
   let stripThink = (s) => s;
   let curImage = null, curMode = 'describe', curName = 'image';
   let runSeq = 0, running = null, loadSeq = 0;
@@ -486,12 +500,21 @@ eleventyComputed:
     return { rgbHwc, h, w, previewBlob };
   }
 
+  async function showSize(){
+    const Tiers = await import('/assets/js/mentria-tiers.js');
+    const saved = loaded || !!(await Tiers.effectiveTier({ cachedOnly: true, vision: true }));
+    const left = saved ? '' : await Tiers.missingLabel(Tiers.SMALL_TIER, { vision: true });
+    if (left) leadSize.textContent = COPY.leadSize.replace('{size}', window.MentriaUI && MentriaUI.sizeLabel ? MentriaUI.sizeLabel(left) : left);
+    leadSize.hidden = saved;
+  }
+
   function onProgress(p){ if (strip) strip.onProgress(p); }
 
   async function ensureModel(){
     if (loaded) return true;
     if (loadingPromise) return loadingPromise;
     loadingPromise = (async () => {
+      chooseBtn.hidden = true;
       setStatus('loading', COPY.statusLoading); await ensureStrip();
       try {
         if (!MentriaEngine) ({ MentriaEngine } = await import(MENTRIA_DIST_BASE + 'mentria.mjs'));
@@ -518,11 +541,11 @@ eleventyComputed:
         });
         engine = res.engine;
         strip.done({ prime: COPY.statusReady, linger: 1200 });
-        loaded = true; deleteBtn.style.display = '';
+        loaded = true; deleteBtn.style.display = ''; leadSize.hidden = true;
         return true;
       } catch (err){
         if (strip) strip.hide();
-        if (err && err.message === 'download-postponed') setStatus('idle', COPY.downloadPostponed);
+        if (err && err.message === 'download-postponed'){ setStatus('idle', COPY.downloadPostponed); chooseBtn.hidden = !curImage; }
         else if (err && (err.message === 'no-webgpu' || err.name === 'NoWebGpuError' || err.name === 'WebGPUUnsupportedError')) setStatus('error', COPY.errNoWebgpu);
         else setStatus('error', COPY.errLoad + (err && err.message || err));
         if (!err || err.message !== 'download-postponed') console.error('annotate model load error:', err);
@@ -649,7 +672,7 @@ eleventyComputed:
     cancelRun();
     if (curUrl){ try { URL.revokeObjectURL(curUrl); } catch(_){} curUrl = null; }
     curImage = null; preview.hidden = true; preview.removeAttribute('src'); dropInner.style.display = '';
-    drop.classList.remove('has-image'); modesEl.hidden = true; resultWrap.hidden = true; resultEl.innerHTML = '';
+    drop.classList.remove('has-image'); modesEl.hidden = true; chooseBtn.hidden = true; resultWrap.hidden = true; resultEl.innerHTML = '';
   }
 
   async function loadImage(file){
@@ -684,7 +707,8 @@ eleventyComputed:
   // upload interactions
   fileInput.addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (f) loadImage(f); fileInput.value = ''; });
   dropInner.addEventListener('click', () => fileInput.click());
-  preview.addEventListener('click', () => fileInput.click());
+  drop.addEventListener('click', (e) => { if (drop.classList.contains('has-image') && !dropInner.contains(e.target)) fileInput.click(); });
+  chooseBtn.addEventListener('click', () => run(curMode));
   drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('dragover'); });
   drop.addEventListener('dragleave', () => drop.classList.remove('dragover'));
   drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('dragover'); const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) loadImage(f); });
@@ -722,6 +746,7 @@ eleventyComputed:
   });
 
   setStatus('idle', COPY.statusIdle);
+  showSize().catch(() => {});
 
   // "open with" — PWA file handler
   if (window.MentriaUI && MentriaUI.consumeShared) MentriaUI.consumeShared(loadImage);

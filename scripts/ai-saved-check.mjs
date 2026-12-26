@@ -122,6 +122,24 @@ test('a complete model from before the change of models still opens', async () =
   assert.deepEqual(missing(), []);
 });
 
+test('a bigger model picked earlier but never saved is not fetched while a saved one can answer', async () => {
+  keep(SMALL, true);
+  localStorage.setItem('mentria-tier', 'b2-4b');
+  localStorage.setItem('mentria-tier-validated', SMALL);
+  assert.equal(await ask({ vision: true, offerUpgrade: true }), SMALL);
+  assert.deepEqual(missing(), []);
+});
+
+test('what is left to download counts only the files that are missing', async () => {
+  assert.equal(await Tiers.missingLabel(SMALL, { vision: true }), await Tiers.downloadLabel(SMALL, { vision: true }));
+  keep(SMALL, false);
+  assert.equal(await Tiers.missingLabel(SMALL, { vision: true }), await Tiers.visionLabel(SMALL));
+  keep(SMALL, true);
+  assert.equal(await Tiers.missingLabel(SMALL, { vision: true }), '');
+  saved.set(Tiers.TIERS['27b'].base + Tiers.TIERS['27b'].shards[0] + '?mentria_seg=meta', true);
+  assert.equal(await Tiers.missingLabel('27b'), '1.9 GB');
+});
+
 let failed = 0;
 for (const [name, fn] of tests) {
   saved.clear();

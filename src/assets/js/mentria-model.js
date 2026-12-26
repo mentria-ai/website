@@ -682,13 +682,18 @@ async function loadModelFor(engineFactory, opts) {
     }
   }
 
+  const picked = opts.picked === true || upgradeRequested();
   let ask = choose;
-  if (!auto && !choose && Tiers.downloadsHeld()) {
+  if (!auto && !choose && !picked && offerUpgrade) {
     const want = await Tiers.effectiveTier();
-    ask = !!want && !(await Tiers.isTierCached(want, { vision }));
+    if (want && !(await Tiers.isTierCached(want, { vision }))) {
+      candidate = await Tiers.effectiveTier({ cachedOnly: true, vision });
+      if (candidate && Tiers.isLegacyTier(candidate)) candidate = null;
+      ask = !candidate;
+    }
   }
 
-  if (!auto && offerUpgrade && (ask || !Tiers.getUserTier())) {
+  if (!auto && offerUpgrade && !candidate && (ask || (!picked && !Tiers.getUserTier()))) {
     const choices = await tierChoices();
     if (choices.length > 1 || (choices.length === 1 && !(await Tiers.isTierCached(choices[0], { vision })))) {
       const pick = await offerTiers(choices, vision);
@@ -840,7 +845,7 @@ async function loadModelFor(engineFactory, opts) {
       ], () => t('tryAgain'));
       hide();
       if (again !== 'postpone' && !only) Tiers.setUserTier(again);
-      if (again !== 'postpone') return ensureModel(engineFactory, Object.assign({}, opts, { choose: false, auto: false }));
+      if (again !== 'postpone') return ensureModel(engineFactory, Object.assign({}, opts, { choose: false, auto: false, picked: true }));
       Tiers.holdDownloads();
       throw new Error('download-postponed');
     }
@@ -858,7 +863,7 @@ async function loadModelFor(engineFactory, opts) {
     if (pick && pick !== 'postpone') {
       if (!only) Tiers.setUserTier(pick);
       hide();
-      return ensureModel(engineFactory, Object.assign({}, opts, { choose: false, auto: false }));
+      return ensureModel(engineFactory, Object.assign({}, opts, { choose: false, auto: false, picked: true }));
     }
     hide();
     throw wasStopped ? new Error('download-postponed') : e;

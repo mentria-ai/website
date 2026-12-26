@@ -266,6 +266,7 @@
     const enc = await encryptWith(wrapKey, state.secret);
     const fresh = loadVault();
     if (!fresh) throw new Error('no-vault');
+    if (fresh.kcv && fresh.kcv !== await kcvOf(state.secret)) throw new Error('kcv-mismatch');
     fresh.prf = {
       credId: b64uEnc(credId),
       prfSalt: b64uEnc(prfSalt),
@@ -382,6 +383,10 @@
     } finally {
       if (secret) secret.fill(0);
     }
+  }
+
+  async function isMine() {
+    return !!state.secret && !!(await matchesVault(state.secret));
   }
 
   function copies(candidates) {
@@ -538,6 +543,7 @@
     db.close();
     const fresh = loadVault();
     if (!fresh) throw new Error('no-vault');
+    if (fresh.kcv && fresh.kcv !== await kcvOf(state.secret)) throw new Error('kcv-mismatch');
     fresh.device = { iv: enc.iv, ct: enc.ct, created: new Date().toISOString() };
     if (!fresh.kcv) fresh.kcv = await kcvOf(state.secret);
     fresh.v = 2;
@@ -567,6 +573,6 @@
     setup, isUnsaved, markSaved, dropUnsaved, unlock, lock, isSetUp, isUnlocked, getSecret, clearVault,
     passkeySupport, hasPasskey, hasPassphrase, enrollPasskey, unlockWithPasskey, removePasskey,
     hasDeviceUnlock, setDeviceUnlock, tryDeviceUnlock, deviceUnlockHere, takeLocal,
-    createLinked, saveLinked, openLinked, rebuildLinked, matchesVault, retireLegacy, legacyPasskeyId
+    createLinked, saveLinked, openLinked, rebuildLinked, matchesVault, isMine, retireLegacy, legacyPasskeyId
   };
 })(typeof window !== 'undefined' ? window : globalThis);

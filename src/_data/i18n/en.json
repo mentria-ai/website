@@ -7454,6 +7454,7 @@
         "start_over": "start over on this device",
         "start_over_confirm": "Start over on this device? The identity you just made here is removed, and you get a new recovery code.",
         "start_over_ok": "Start over",
+        "other_tab": "Setup was started again in another tab, so the code shown here no longer works.",
         "unlock": "unlock",
         "use_code": "use my recovery code instead",
         "old_unlock": "or unlock the old way",

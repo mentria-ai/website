@@ -7454,6 +7454,7 @@
         "start_over": "recommencer sur cet appareil",
         "start_over_confirm": "Recommencer sur cet appareil ? L’identité que vous venez de créer ici est supprimée, et vous recevez un nouveau code de récupération.",
         "start_over_ok": "Recommencer",
+        "other_tab": "La configuration a été recommencée dans un autre onglet : le code affiché ici ne fonctionne plus.",
         "unlock": "déverrouiller",
         "use_code": "utiliser plutôt mon code de récupération",
         "old_unlock": "ou déverrouiller comme avant",

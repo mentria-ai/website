@@ -6940,13 +6940,31 @@ els.obCreate.addEventListener('click', async () => {
   }
 });
 
+const keepsVault = async () => {
+  const I = window.MentriaIdentity;
+  if (await I.isMine()) return true;
+  I.lock();
+  els.obCode.textContent = '';
+  notice(T.lock.other_tab);
+  if (I.isSetUp()) {
+    onboardDone = true;
+    onboardActive = false;
+    refreshIdUI();
+  } else {
+    showOnboardStep('form');
+    els.obName.focus();
+  }
+  return false;
+};
+
 els.obPasskey.addEventListener('click', async () => {
   els.obPasskey.disabled = true;
   try {
     await window.MentriaIdentity.enrollPasskey();
     setOnboardMethod('ok');
   } catch (err) {
-    setOnboardMethod(err && err.message === 'prf-unsupported' ? 'none' : 'failed');
+    if (err && err.message === 'kcv-mismatch') await keepsVault();
+    else setOnboardMethod(err && err.message === 'prf-unsupported' ? 'none' : 'failed');
   } finally {
     els.obPasskey.disabled = false;
   }
@@ -6961,7 +6979,7 @@ els.obCopy.addEventListener('click', async () => {
 });
 
 els.obContinue.addEventListener('click', async () => {
-  if (!window.MentriaIdentity.isSetUp()) { window.MentriaIdentity.lock(); showOnboardStep('form'); return; }
+  if (!(await keepsVault())) return;
   els.obContinue.disabled = true;
   window.MentriaIdentity.markSaved();
   onboardDone = true;
@@ -6973,7 +6991,8 @@ els.obContinue.addEventListener('click', async () => {
 
 els.lockOver.addEventListener('click', async () => {
   const ok = await (typeof mentriaConfirm === 'function' ? mentriaConfirm(T.lock.start_over_confirm, { ok: T.lock.start_over_ok, danger: true }) : Promise.resolve(false));
-  if (!ok || !window.MentriaIdentity.dropUnsaved()) return;
+  if (!ok) return;
+  if (!window.MentriaIdentity.dropUnsaved()) { refreshIdUI(); return; }
   krDeclined = false;
   onboardDone = false;
   onboardActive = true;

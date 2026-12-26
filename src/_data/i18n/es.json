@@ -7454,6 +7454,7 @@
         "start_over": "empezar de nuevo en este dispositivo",
         "start_over_confirm": "¿Empezar de nuevo en este dispositivo? Se quita la identidad que acabas de crear aquí y recibes un código de recuperación nuevo.",
         "start_over_ok": "Empezar de nuevo",
+        "other_tab": "La configuración se empezó de nuevo en otra pestaña, así que el código que se mostraba aquí ya no sirve.",
         "unlock": "desbloquear",
         "use_code": "usar mi código de recuperación",
         "old_unlock": "o desbloquear como antes",

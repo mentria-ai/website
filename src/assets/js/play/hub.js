@@ -5,7 +5,7 @@ import { Ledger, cleanStart, cleanName, termsOf, MOVE, entriesOf } from './log.j
 import { Table } from './table.js';
 import { Line, blankCopy } from './line.js';
 import { ask } from './channel.js';
-import { INVITE_DAYS, makeToken, readToken, inviteLink, newSeat, cleanInvite, peek, makeClaim, readClaim, hostMark, hostSure, seatMark, readSeat, newestOf, inviteEvent, newCode, putCode, hexOf } from './invite.js';
+import { INVITE_DAYS, makeToken, readToken, inviteLink, newSeat, cleanInvite, peek, makeClaim, readClaim, hostMark, hostSure, seatMark, readSeat, newestOf, inviteEvent, newCode, putCode, hexOf, inviteIn, readCode } from './invite.js';
 
 export const NS = 'play';
 export const MOST_OPEN = 20;
@@ -93,6 +93,21 @@ export class Hub extends Events {
   }
 
   peek(token) { return peek(this.channel, token); }
+
+  async find(text) {
+    const got = inviteIn(text);
+    if (!got || got.old) return { no: got ? 'old' : 'bad' };
+    let { token } = got;
+    if (!token) {
+      const read = await readCode(this.channel, got.code);
+      if (read.status !== 'found') return { no: read.status === 'offline' ? 'offline' : 'code' };
+      token = read.token;
+    }
+    const mine = this.ids().map((id) => this.get('k', id)).find((k) => k && !k.lost && (k.tk === token || (k.claim && k.claim.u === token)));
+    if (mine) return { id: mine.id, game: mine.g };
+    const seen = await this.peek(token);
+    return seen.status === 'found' ? { token, game: seen.invite.a.g } : { no: seen.status };
+  }
 
   async claim(token, { name, contact } = {}) {
     const again = this.ids().map((id) => this.get('k', id)).find((k) => k && k.claim && k.claim.u === token && !k.lost);
@@ -369,7 +384,7 @@ export class PlayTable extends Events {
     this.guests = [];
     this.found = [];
     this.linkState = hub.channel.state === 'on' ? 'on' : 'connecting';
-    this.offState = hub.channel.onState((s) => { this.linkState = s; if (!this.core) this.tell('link', { link: s, unsent: false }); });
+    this.offState = hub.channel.onState((s) => { const same = s === this.linkState; this.linkState = s; if (!this.core || same) this.tell('link', { link: s, unsent: this.unsent }); });
   }
 
   save() { return !this.holding || this.hub.set('l', this.id, { v: 1, ...this.l, dev: this.hub.device }); }
@@ -536,6 +551,7 @@ export class PlayTable extends Events {
   get phase() { return this.k.lost ? 'lost' : this.core ? (this.core.over ? 'over' : 'playing') : this.k.role === 'host' && this.k.plan.length > 2 ? 'lobby' : 'waiting'; }
   get mine() { return this.core ? this.core.mine : this.k.me; }
   get link() { return this.core ? this.core.link : this.linkState; }
+  get cut() { const { cut, down } = this.hub.channel; return !cut ? '' : down ? 'offline' : 'lost'; }
   get due() { return this.core ? this.core.version > this.core.sentVersion : this.unsent; }
   get unsent() { return this.core ? this.core.unsent : !!this.l.opDue; }
   get held() { return this.core ? this.core.held : !!this.l.opDue; }

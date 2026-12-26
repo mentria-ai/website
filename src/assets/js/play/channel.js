@@ -11,6 +11,7 @@ const PER_SECOND = { [RECORD_KIND]: 4, [LIVE_KIND]: 12 };
 const NOTE_AGE = 1200;
 const NOTES_HELD = 60;
 const UNSURE = 10000;
+const CUT = 3000;
 const KINDS = [RECORD_KIND, LIVE_KIND];
 const NAMES = { [RECORD_KIND]: 'r', [LIVE_KIND]: 'l' };
 
@@ -42,6 +43,9 @@ export class Channel {
     this.rates = new Map();
     this.states = new Set();
     this.state = 'connecting';
+    this.cut = false;
+    this.down = false;
+    this.since = null;
     this.tries = 0;
     this.serial = 0;
     this.offset = 0;
@@ -62,7 +66,28 @@ export class Channel {
   setState(state) {
     if (this.state === state) return;
     this.state = state;
-    for (const fn of [...this.states]) fn(state);
+    this.env.cancel(this.cutting);
+    if (state === 'on') this.down = false;
+    if (state === 'lost' && this.since === null) this.since = this.env.now();
+    const left = state === 'lost' ? Math.min(CUT, CUT - (this.env.now() - this.since)) : 0;
+    this.cut = state === 'lost' && (this.down || left <= 0);
+    if (left > 0 && !this.cut) this.cutting = this.env.later(left, () => { if (this.closed || this.cut || this.state !== 'lost') return; this.cut = true; this.tellState(); });
+    this.tellState();
+  }
+
+  tellState() { for (const fn of [...this.states]) fn(this.state); }
+
+  sleep() {
+    if (this.closed || this.down) return;
+    this.down = true;
+    const was = this.state;
+    if (this.ws) this.drop();
+    if (was === 'lost') { this.cut = true; this.tellState(); }
+  }
+
+  back() {
+    if (this.down) { this.down = false; if (this.cut) this.tellState(); }
+    this.wake();
   }
 
   open() {
@@ -82,9 +107,9 @@ export class Channel {
     });
     ws.addEventListener('message', (e) => { if (this.ws === ws) this.message(e.data); });
     ws.addEventListener('close', () => this.lost(ws));
-    ws.addEventListener('error', () => { try { ws.close(); } catch (_) { this.lost(ws); } });
+    ws.addEventListener('error', () => this.drop(ws));
     this.env.cancel(this.giveUp);
-    this.giveUp = this.env.later(12000, () => { if (this.ws === ws && ws.readyState === 0) this.drop(ws); });
+    this.giveUp = this.env.later(12000, () => { if (this.ws === ws && ws.readyState !== 1) this.drop(ws); });
   }
 
   askTime() {
@@ -114,8 +139,11 @@ export class Channel {
     this.retry = this.env.later(base * (0.8 + this.env.random() * 0.4), () => this.open());
   }
 
+  dead() { return !!this.ws && this.ws.readyState > 1; }
+
   wake() {
     if (this.closed) return;
+    if (this.dead()) this.drop();
     if (!this.ws) { this.tries = 0; this.open(); return; }
     if (this.ws.readyState === 1) this.probe();
   }
@@ -188,6 +216,7 @@ export class Channel {
     if (typeof data !== 'string' || data.length > 70000) return;
     try { m = JSON.parse(data); } catch (_) { return; }
     if (!Array.isArray(m)) return;
+    this.since = null;
     if (m[0] === 'OK') { this.answered(m); return; }
     if (m[0] === 'EVENT') {
       const ask = this.asks.get(m[1]);
@@ -262,6 +291,7 @@ export class Channel {
   }
 
   publish(ev) {
+    if (this.dead()) this.drop();
     if (!this.ws || this.ws.readyState !== 1) return Promise.resolve({ ok: false, reason: 'offline' });
     const ws = this.ws;
     return new Promise((resolve) => {
@@ -324,6 +354,7 @@ export class Channel {
     this.closed = true;
     this.env.cancel(this.retry);
     this.env.cancel(this.giveUp);
+    this.env.cancel(this.cutting);
     this.feeds.clear();
     for (const ask of [...this.asks.values()]) ask.end();
     const ws = this.ws;

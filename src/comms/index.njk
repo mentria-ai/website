@@ -361,7 +361,8 @@ unlockTool: true
       </div>
       <p class="comms__agent-signed" id="comms-agent-signed" hidden>{{ 'tool.comms.agent.signed' | t }}</p>
       <form class="comms__send" id="comms-send" autocomplete="off">
-        <label class="comms__attach" title="{{ 'tool.comms.chat.attach' | t }}" aria-label="{{ 'tool.comms.chat.attach' | t }}"><input type="file" id="comms-file" multiple hidden><svg class="comms__i" aria-hidden="true"><use href="#ci-clip"></use></svg></label>
+        <button type="button" class="comms__attach" id="comms-clip" title="{{ 'tool.comms.chat.attach' | t }}" aria-label="{{ 'tool.comms.chat.attach' | t }}"><svg class="comms__i" aria-hidden="true"><use href="#ci-clip"></use></svg></button>
+        <input type="file" id="comms-file" multiple hidden>
         <textarea class="comms__input comms__input--msg" id="comms-msg" rows="1" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" placeholder="{{ 'tool.comms.chat.msg_placeholder' | t }}" disabled></textarea>
         <button class="comms__btn comms__btn--send" id="comms-go" type="submit" disabled title="{{ 'tool.comms.chat.send' | t }}" aria-label="{{ 'tool.comms.chat.send' | t }}"><svg class="comms__i" aria-hidden="true"><use href="#ci-send"></use></svg></button>
         <div class="comms__at" id="comms-room-at" role="listbox" aria-label="{{ 'tool.comms.rooms.sessions' | t }}" hidden></div>
@@ -742,7 +743,8 @@ body:has(#comms-app)>main{flex:1;min-height:0;width:100%;max-width:none;margin:0
 .comms__send{position:relative;flex:none;display:flex;align-items:flex-end;gap:var(--space-1);margin:var(--space-2) max(var(--space-3),calc((100% - 760px) / 2)) var(--space-3);padding:var(--space-1);background:var(--term-surface-2);border:1px solid var(--term-border-strong);border-radius:var(--radius-lg)}
 .comms__send:focus-within{border-color:var(--syn-cyan)}
 .comms__send--offline{opacity:.55}
-.comms__attach{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:var(--radius-md);color:var(--term-muted);cursor:pointer;transition:color .15s}
+.comms__attach{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:var(--radius-md);color:var(--term-muted);cursor:pointer;transition:color .15s;padding:0;background:none;border:0}
+.comms__attach:focus-visible{outline:2px solid var(--syn-cyan);outline-offset:-2px}
 .comms__attach .comms__i{width:18px;height:18px}
 .comms__input--msg{flex:1;min-width:0;padding:var(--space-2);background:transparent;border:0;color:var(--term-fg-strong);font-family:var(--font-body);font-size:.95rem}
 textarea.comms__input--msg{display:block;resize:none;line-height:1.4;max-height:calc(1.4em * 6 + var(--space-2) * 2);overflow-y:hidden;overflow-wrap:anywhere;align-self:center}
@@ -4331,7 +4333,7 @@ const sendFiles = async (fileList) => {
 els.drop.addEventListener('drop', (e) => { sendFiles(e.dataTransfer.files); });
 const gamesHere = () => !!(chatKey && chatPersist && currentRoomName && games.games.length && !inSelf() && !(agentView && agentView.isOpen()) && !(aiView && aiView.isOpen()));
 const paintAttachLabel = () => {
-  const clip = document.querySelector('.comms__attach');
+  const clip = $('comms-clip');
   clip.title = gamesHere() ? T.chat.attach_game : T.chat.attach;
   clip.setAttribute('aria-label', clip.title);
 };
@@ -4353,9 +4355,8 @@ const sendGame = async (g) => {
     maybeRingContact();
   } catch (err) { sys(PLAY.strings.why[err && err.code] || PLAY.strings.why.offline); }
 };
-els.file.parentNode.addEventListener('click', async (e) => {
-  if (e.target === els.file || !gamesHere()) return;
-  e.preventDefault();
+$('comms-clip').addEventListener('click', async () => {
+  if (!gamesHere()) { els.file.click(); return; }
   const picked = await pickItem(PLAY.strings.card.attach, [{ id: 'file', name: PLAY.strings.card.file }].concat(games.games.map((g) => ({ id: g, name: fmt(PLAY.strings.card.preview, { game: PLAY.names[g] }) }))));
   if (picked && picked.id === 'file') els.file.click();
   else if (picked) sendGame(picked.id);

@@ -198,6 +198,7 @@
           '</div>';
       }
     }
+    html += '<div class="stream-hero__quick"><a class="stream-hero__tool" href="' + esc(prefix + '/tools/?shelf=games') + '">' + esc(t('play_game')) + '</a><a class="stream-hero__tool" href="' + esc(prefix + '/tools/ai-chat/') + '">' + esc(t('try_chat')) + '</a></div>';
     box.innerHTML = html;
     box.classList.toggle('stream-hero--back', returning);
     guardOffline(box);

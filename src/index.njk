@@ -39,6 +39,8 @@ eleventyComputed:
     minutes_n: {{ ("learn.minutes_n" | t) | dump | safe }},
     progress_n: {{ ("learn.progress_n" | t) | dump | safe }},
     browse: {{ ("stream.browse" | t) | dump | safe }},
+    play_game: {{ ("stream.play_game" | t) | dump | safe }},
+    try_chat: {{ ("stream.try_chat" | t) | dump | safe }},
     start_today: {{ ("stream.start_today" | t) | dump | safe }},
     welcome_back: {{ ("stream.welcome_back" | t) | dump | safe }},
     continue: {{ ("stream.continue" | t) | dump | safe }},
@@ -63,6 +65,10 @@ eleventyComputed:
       <p class="stream-hero__lede">{{ "stream.hero_lede" | t }}</p>
       <div class="stream-hero__actions">
         <a class="pack-btn pack-btn--primary" href="{{ locale.pathPrefix }}/learn/">{{ "stream.browse" | t }}</a>
+      </div>
+      <div class="stream-hero__quick">
+        <a class="stream-hero__tool" href="{{ locale.pathPrefix }}/tools/?shelf=games">{{ "stream.play_game" | t }}</a>
+        <a class="stream-hero__tool" href="{{ locale.pathPrefix }}/tools/ai-chat/">{{ "stream.try_chat" | t }}</a>
       </div>
     </div>
     <p class="stream-hero__hint" aria-hidden="true">{{ "stream.scroll_hint" | t }} ↓</p>

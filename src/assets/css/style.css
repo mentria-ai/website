@@ -1755,9 +1755,16 @@ html:not(.is-fullscreen-tool):has(.pwa-install-banner--visible).m-update-on .m-u
 .tools-popup__close { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--term-border-strong); border-radius: 12px; background: transparent; color: var(--term-muted); cursor: pointer; }
 .tools-popup__close:hover, .tools-popup__close:focus-visible { color: var(--term-fg); border-color: var(--term-fg); }
 .tools-popup .launcher { margin: 0 auto; }
-.tools-popup .launcher__head { position: sticky; top: var(--tp-bar-h); z-index: 1; margin: 0 0 0.5rem; padding: 0.8rem 0 0.55rem; background: var(--term-bg-raised); }
+.launcher__bar { position: sticky; top: var(--tp-bar-h); z-index: 2; display: flex; align-items: center; gap: 0.5rem; height: 48px; margin-bottom: -1rem; background: var(--term-bg-raised); }
+.launcher__filters { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 0.4rem; height: 100%; overflow-x: auto; scrollbar-width: none; }
+.launcher__filters::-webkit-scrollbar { display: none; }
+.launcher__filter { flex: 0 0 auto; min-height: 34px; padding: 0 0.85rem; border: 1px solid var(--term-border); border-radius: 999px; background: transparent; color: var(--term-muted); font-family: var(--font-mono); font-size: 0.8rem; cursor: pointer; transition: color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out); }
+.launcher__filter:hover { color: var(--term-fg); border-color: var(--term-border-strong); }
+.launcher__filter.is-active { color: var(--syn-cyan); border-color: var(--syn-cyan); background: var(--cyan-8); }
+.launcher__filter:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
+.tools-popup .launcher__head { position: sticky; top: calc(var(--tp-bar-h) + 48px); z-index: 1; margin: 0 0 0.5rem; padding: 0.8rem 0 0.55rem; background: var(--term-bg-raised); }
 .tools-popup .launcher__widgets { justify-content: flex-start; }
-.tools-popup .launcher.is-searching .launcher__pinned, .tools-popup .launcher.is-searching .launcher__recents, .tools-popup .launcher.is-searching .launcher__widgets:not([hidden]) { display: none; }
+.tools-popup .launcher:is(.is-searching, .is-filtered) :is(.launcher__pinned, .launcher__recents, .launcher__widgets:not([hidden])) { display: none; }
 body.is-tools-open { overflow: hidden; }
 @media (max-width: 640px) {
   body.is-tools-open { background: var(--term-bg-raised); }

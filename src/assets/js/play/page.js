@@ -74,7 +74,8 @@ const wire = () => {
   document.addEventListener('visibilitychange', () => one.show(seen()));
   window.addEventListener('pageshow', (e) => { one.show(seen()); if (e.persisted) one.regain(); });
   window.addEventListener('pagehide', () => { one.show(false); });
-  window.addEventListener('online', () => one.channel.wake());
+  window.addEventListener('online', () => one.channel.back());
+  window.addEventListener('offline', () => one.channel.sleep());
   window.addEventListener('storage', (e) => { const m = /^mentria\.store\.play\.k_([A-Za-z0-9_-]{22})$/.exec(e.key || ''); if (m && e.newValue === null) one.vanished(m[1]); });
   if (navigator.serviceWorker) {
     navigator.serviceWorker.addEventListener('message', (e) => {
@@ -98,6 +99,7 @@ export const hub = () => {
   };
   one = new Hub({ store, channel, env, device: deviceId(), locks: pageLocks(), origin: location.origin, name, contact: play.contactOf, alerts: ALERTS_ON ? pageAlerts(env) : null });
   one.visible = document.visibilityState === 'visible';
+  if (navigator.onLine === false) channel.sleep();
   wire();
   if (one.alerts) one.alerts.sweep();
   return one;

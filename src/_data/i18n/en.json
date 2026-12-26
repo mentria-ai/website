@@ -438,8 +438,8 @@
   "tools": {
     "ai-chat": {
       "title": "AI Chat",
-      "lede": "Ternary Bonsai 2 and Bonsai 27B by PrismML, running locally in your browser. No server, no API keys. Supports vision.",
-      "tldr": "AI Chat runs Ternary Bonsai 2 by PrismML, built on Qwen3.5, locally in your browser via WebGPU, with Bonsai 27B on computers that can hold it. Your messages and images are processed on your device, and your data stays private — no server, no API key, no account. Supports vision input. The model loads on first click; subsequent visits start instantly from local cache.",
+      "lede": "Ask questions, get help with writing, or show a picture. The AI runs in your browser on this device, with no account.",
+      "tldr": "AI Chat answers questions, helps with writing and describes pictures. The first time, you choose a model and download it once; after that it opens from this device and works offline. Bigger models answer better but need a stronger computer. Your messages and pictures are processed on this device, and your data stays private. The models are Ternary Bonsai 2 (built on Qwen3.5) and Bonsai 27B, both by PrismML, and they need a recent browser with WebGPU.",
       "seo_title": "Private AI Chat That Runs in Your Browser",
       "seo_description": "Chat with an AI model that runs locally in your browser with WebGPU. No account and no API key, it reads images too, and your chats stay private on your device."
     },
@@ -1919,7 +1919,10 @@
       "unanswered": "No answer was saved for this message.",
       "input_placeholder": "Message…",
       "empty_msg": "Send a message or attach an image to begin.",
-      "empty_sub": "~{size} model download on first use, cached after.",
+      "empty_ask": "Ask questions or show a picture.",
+      "empty_choose": "First choose a model: one download, from {size}.",
+      "empty_loading": "The model is getting ready. You can write your message now.",
+      "empty_downloading": "The model is downloading. Keep this page open: if you leave, the download starts again. You can write your message now.",
       "img_alt_attached": "Attached image",
       "img_alt_attached_short": "Attached",
       "label_you": "you",
@@ -1931,6 +1934,8 @@
       "gpu_lost_notice": "The GPU was reset, so the model stopped. Your chat is kept. Reload the model to continue.",
       "btn_reload_model": "Reload model",
       "no_model_notice": "Choose a model to start chatting. It downloads once, then runs on this device.",
+      "queued_notice": "Your message is sent as soon as the model is ready.",
+      "btn_dont_send": "Don’t send yet",
       "load_cut_notice": "Last time the page restarted while the model was loading. So it doesn't start over and over, it won't load on its own this time.",
       "btn_choose_model": "Choose a model",
       "shared_notice": "The text you shared is in the message box. Add a question under it, then send.",

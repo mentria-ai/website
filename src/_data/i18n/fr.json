@@ -438,8 +438,8 @@
   "tools": {
     "ai-chat": {
       "title": "Chat IA",
-      "lede": "Ternary Bonsai 2 et Bonsai 27B de PrismML, fonctionnant localement dans votre navigateur. Pas de serveur, pas de clés API. Prend en charge la vision.",
-      "tldr": "AI Chat exécute Ternary Bonsai 2 de PrismML, basé sur Qwen3.5, localement dans votre navigateur via WebGPU, et Bonsai 27B sur les ordinateurs qui ont assez de mémoire. Vos messages et vos images sont traités sur votre appareil, et vos données restent privées — pas de serveur, pas de clé API, pas de compte. Prend en charge l’entrée visuelle. Le modèle se charge au premier clic ; les visites suivantes démarrent instantanément depuis le cache local.",
+      "lede": "Posez des questions, faites-vous aider pour écrire ou montrez une image. L’IA fonctionne dans votre navigateur, sur cet appareil et sans compte.",
+      "tldr": "Chat IA répond aux questions, aide à écrire et décrit les images. La première fois, vous choisissez un modèle et le téléchargez une seule fois ; ensuite, il s’ouvre depuis cet appareil et fonctionne hors ligne. Les plus grands modèles répondent mieux, mais demandent un ordinateur plus puissant. Vos messages et vos images sont traités sur cet appareil, et vos données restent privées. Les modèles sont Ternary Bonsai 2 (basé sur Qwen3.5) et Bonsai 27B, tous deux de PrismML, et demandent un navigateur récent avec WebGPU.",
       "seo_title": "Chat IA privé qui tourne dans votre navigateur",
       "seo_description": "Discutez avec une IA qui tourne en local dans votre navigateur grâce à WebGPU. Sans compte ni clé API, elle lit aussi les images, et vos chats restent privés."
     },
@@ -1919,7 +1919,10 @@
       "unanswered": "Aucune réponse n’a été enregistrée pour ce message.",
       "input_placeholder": "Message…",
       "empty_msg": "Envoyez un message ou joignez une image pour commencer.",
-      "empty_sub": "Téléchargement du modèle de ~{size} à la première utilisation, ensuite en cache.",
+      "empty_ask": "Posez des questions ou montrez une image.",
+      "empty_choose": "Choisissez d’abord un modèle : un seul téléchargement, à partir de {size}.",
+      "empty_loading": "Le modèle se prépare. Vous pouvez déjà écrire votre message.",
+      "empty_downloading": "Le modèle se télécharge. Gardez cette page ouverte : si vous la quittez, le téléchargement recommence. Vous pouvez déjà écrire votre message.",
       "img_alt_attached": "Image jointe",
       "img_alt_attached_short": "Jointe",
       "label_you": "vous",
@@ -1931,6 +1934,8 @@
       "gpu_lost_notice": "Le GPU a été réinitialisé et le modèle s’est arrêté. Votre discussion est conservée. Rechargez le modèle pour continuer.",
       "btn_reload_model": "Recharger le modèle",
       "no_model_notice": "Choisissez un modèle pour commencer à discuter. Il se télécharge une fois, puis fonctionne sur cet appareil.",
+      "queued_notice": "Votre message part dès que le modèle est prêt.",
+      "btn_dont_send": "Ne pas envoyer",
       "load_cut_notice": "La dernière fois, la page a redémarré pendant le chargement du modèle. Pour éviter que cela recommence en boucle, il ne se charge pas tout seul cette fois.",
       "btn_choose_model": "Choisir un modèle",
       "shared_notice": "Le texte partagé est dans la zone de message. Ajoutez une question en dessous, puis envoyez.",

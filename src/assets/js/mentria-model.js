@@ -728,7 +728,8 @@ async function loadModelFor(engineFactory, opts) {
       const el = document.getElementById('mm-gate');
       if (el) el.hidden = true;
       release();
-      if (fetching && window.MentriaUI && MentriaUI.toast) MentriaUI.toast(t('keepOpen'), { duration: 7000 });
+      const told = typeof opts.onBackground === 'function' && opts.onBackground();
+      if (fetching && !told && window.MentriaUI && MentriaUI.toast) MentriaUI.toast(t('keepOpen'), { duration: 7000 });
     },
     ask: async () => {
       if (fetching && typeof window.mentriaConfirm === 'function') {

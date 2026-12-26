@@ -76,6 +76,13 @@
     "fr": "compteur, compteur de mots, compter les mots, nombre de mots, nombre de caractères, compter les lettres, limite de caractères, longueur du texte, sms, rédaction",
     "ja": "文字数, 文字カウント, 字数, 文字数計算, 文字数制限, 原稿用紙, 原稿用紙 何枚, バイト数, 全角, 半角, 全角換算, レポート, 作文, 志望動機"
   },
+  "fancy-text": {
+    "en": "fancy text, fancy letters, fancy font, font generator, cool text, cool fonts, bold text, italic text, cursive, cursive text, bubble letters, old english, gothic, small caps, upside down text, strikethrough, underline, unicode text, bio, username, nickname",
+    "es": "letras para copiar y pegar, letras, generador de letras, tipos de letra, fuentes, texto en negrita, cursiva, letra cursiva, caligrafía, letras góticas, burbujas, texto al revés, tachado, subrayado, bio, nombre de usuario, apodo",
+    "pt-BR": "letras para copiar e colar, letras bonitas, gerador de letras, fontes, texto em negrito, itálico, letra cursiva, letras góticas, bolhas, texto de cabeça para baixo, riscado, tachado, sublinhado, bio, nome de usuário, apelido, nick",
+    "fr": "écriture stylée, police d’écriture, polices, générateur de police, texte en gras, italique, cursive, gothique, bulles, petites capitales, texte à l’envers, barré, souligné, bio, pseudo",
+    "ja": "特殊文字, 装飾文字, 飾り文字, フォント変換, 文字変換, 太字, 斜体, 筆記体, 丸文字, 囲み文字, 全角, 逆さ文字, 取り消し線, 下線, プロフィール, ユーザー名"
+  },
   "base64-codec": {
     "en": "encode, decode, encoder, decoder, base 64, data url, text to base64",
     "es": "codificar, decodificar, codificador, decodificador, base 64, texto a base64",

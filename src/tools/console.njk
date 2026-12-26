@@ -25,7 +25,13 @@ eleventyComputed:
   <div class="cs__chat">
     <div class="cs__status" id="cs-status"><span class="cs__dot" id="cs-dot"></span><span id="cs-status-text">{{ "tool.console.status_idle" | t }}</span></div>
     <div class="cs__activity" id="cs-activity"></div>
-    <div class="cs__log" id="cs-log" role="log" aria-live="polite"></div>
+    <div class="cs__log" id="cs-log" role="log" aria-live="polite">
+      <div class="cs__intro" id="cs-intro">
+        <p id="cs-needs" hidden>{% tvar "tool.console.needs", "size", (modelTiers.consoleSize | sizeLabel) %}</p>
+        <button type="button" class="m-btn m-btn--primary m-btn--pill cs__get" id="cs-get" hidden></button>
+        <p>{{ "tool.console.session_hint" | t }}</p>
+      </div>
+    </div>
     <form class="cs__form" id="cs-form">
       <textarea id="cs-input" rows="2" placeholder="{{ 'tool.console.input_placeholder' | t }}" aria-label="{{ 'tool.console.input_placeholder' | t }}"></textarea>
       <div class="cs__actions">
@@ -56,6 +62,8 @@ eleventyComputed:
 (() => {
   const COPY = {
     statusIdle:    {{ ("tool.console.status_idle"    | t) | dump | safe }},
+    statusNone:    {{ ("tool.console.status_none"    | t) | dump | safe }},
+    downloadSize:  {{ ("common.download_size"        | t) | dump | safe }},
     statusLoading: {{ ("tool.console.status_loading" | t) | dump | safe }},
     statusReady:   {{ ("tool.console.status_ready"   | t) | dump | safe }},
     adapterOn: {{ ("tool.console.adapter_on" | t) | dump | safe }},
@@ -325,19 +333,62 @@ eleventyComputed:
     const decision = await Tiers.decideTier();
     return decision.tier === '27b' || (decision.eligible || []).includes('27b');
   }
-  async function loadModel() {
+  const needsEl = $('cs-needs'), getBtn = $('cs-get');
+  const sizeText = (label) => (window.MentriaUI && window.MentriaUI.sizeLabel ? window.MentriaUI.sizeLabel(label) : label);
+  let missing = null;
+  function getButton(btn, size) {
+    btn.textContent = COPY.downloadSize.replace('{size}', size);
+    btn.addEventListener('click', () => { loadModel(true).catch(tellMiss); });
+    return btn;
+  }
+  async function showNeeds() {
+    if (!navigator.gpu) { setStatus('error', COPY.noWebgpu); return; }
+    const Tiers = await import('/assets/js/mentria-tiers.js');
+    if (engine || loading || await Tiers.isTierCached('27b')) return;
+    const able = await canRun27b(Tiers);
+    if (engine || loading) return;
+    needsEl.hidden = false;
+    if (!able) { setStatus('error', COPY.notSupported); return; }
+    getButton(getBtn, sizeText(await Tiers.missingLabel('27b')));
+    getBtn.hidden = !!(engine || loading);
+    setStatus('idle', COPY.statusNone);
+  }
+  function dropMissing() {
+    if (missing) missing.remove();
+    missing = null;
+  }
+  async function tellMiss(err) {
+    const text = String(err && err.message || err);
+    dropMissing();
+    const body = addMsg('model', text);
+    if (text !== COPY.postponed27b) { setStatus('error', text); return; }
+    missing = body.parentNode;
+    setStatus('idle', COPY.statusNone);
+    const Tiers = await import('/assets/js/mentria-tiers.js');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'm-btn m-btn--primary m-btn--pill cs__get';
+    body.appendChild(getButton(btn, sizeText(await Tiers.missingLabel('27b'))));
+    getBtn.hidden = true;
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  async function loadModel(agreed) {
     if (engine) return engine;
     if (loading) return loading;
     loading = (async () => {
       if (!navigator.gpu) throw new Error(COPY.noWebgpu);
       const Tiers = await import('/assets/js/mentria-tiers.js');
-      if (!(await Tiers.isTierCached('27b'))) {
+      const pref = Tiers.getUserTier();
+      const saved = await Tiers.isTierCached('27b');
+      if (!saved) {
         if (!(await canRun27b(Tiers)) || typeof window.mentriaConfirm !== 'function') throw new Error(COPY.notSupported);
-        const okDl = await window.mentriaConfirm(COPY.offer27b);
-        if (!okDl) throw new Error(COPY.postponed27b);
+        const size = sizeText(await Tiers.missingLabel('27b'));
+        if (agreed !== true && !(await window.mentriaConfirm(COPY.offer27b.replace('{size}', size), { download: true, ok: COPY.downloadSize.replace('{size}', size) }))) throw new Error(COPY.postponed27b);
         Tiers.setUserTier('27b');
-        if ((await Tiers.effectiveTier()) !== '27b') throw new Error(COPY.notSupported);
+        if ((await Tiers.effectiveTier()) !== '27b') { Tiers.setUserTier(pref); throw new Error(COPY.notSupported); }
       }
+      dropMissing();
+      getBtn.hidden = true;
       setStatus('loading', COPY.statusLoading);
       if (!csStrip) { const Activity = await import('/assets/js/mentria-activity.js'); csStrip = Activity.createActivityStrip($('cs-activity')); }
       const parked = frame.src;
@@ -350,15 +401,21 @@ eleventyComputed:
       const { ensureModel } = await import('/assets/js/mentria-model.js');
       if (await Tiers.isTierCached('27b')) { try { Tiers.setUserTier('27b'); } catch (_) {} }
       res = await ensureModel(() => { const e = new MentriaEngine(MENTRIA_DIST_BASE + 'worker.mjs'); if (window.mentriaWrapEngine) window.mentriaWrapEngine(e); return e; }, {
-        vision: false, offerUpgrade: false,
-        onProgress: (p) => { if (!p) return; if (csStrip) csStrip.onProgress(p); const pct = p.loaded != null && p.total > 0 ? ' ' + Math.round(Math.min(1, p.loaded / p.total) * 100) + '%' : ''; setStatus('loading', (p.message || COPY.statusLoading) + pct); },
+        vision: false, offerUpgrade: false, only: '27b',
+        onProgress: (p) => { if (p && csStrip) csStrip.onProgress(p); },
         onTier: (info) => { if (csStrip) csStrip.setTier(info); },
+        onStop: (fn) => { if (csStrip) csStrip.setStop(fn); },
         onDeviceLost: () => { engine = null; setStatus('error', COPY.notSupported); }
       });
       if (res.tier !== '27b') { try { if (res.engine.terminate) res.engine.terminate(); else if (res.engine.unload) res.engine.unload(); } catch (_) {} throw new Error(COPY.notSupported); }
       } catch (err) {
         try { frame.src = parkedRoute; } catch (_) {}
         if (csStrip) csStrip.hide();
+        if (!(await Tiers.isTierCached('27b'))) {
+          Tiers.setUserTier(pref);
+          Tiers.holdDownloads();
+          getBtn.hidden = needsEl.hidden;
+        }
         throw err && err.message === 'download-postponed' ? new Error(COPY.postponed27b) : err;
       }
       engine = res.engine; engineCtx = res.maxSeq || 2048;
@@ -390,6 +447,7 @@ eleventyComputed:
       await back;
       if (csStrip) csStrip.done({ prime: COPY.statusReady, linger: 1200 });
       setStatus('ready', COPY.statusReady);
+      needsEl.hidden = true;
       return engine;
     })();
     try { return await loading; } finally { loading = null; }
@@ -614,6 +672,8 @@ eleventyComputed:
 
   formEl.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!inputEl.value.trim() || busy || loading) return;
+    try { await loadModel(); } catch (err) { tellMiss(err); return; }
     const text = inputEl.value.trim();
     if (!text || busy) return;
     inputEl.value = '';
@@ -728,7 +788,13 @@ eleventyComputed:
         await loadModel();
         started = Date.now();
       } else if (!engine && !(await Tiers.isTierCached('27b'))) {
-        throw new Error(await canRun27b(Tiers) ? COPY.postponed27b : COPY.notSupported);
+        if (!(await canRun27b(Tiers))) throw new Error(COPY.notSupported);
+        if (!o.fromAgent) throw new Error(COPY.postponed27b);
+        const Ask = await import('/assets/js/mentria-local-ask.js');
+        const work = Ask.askToDownload('27B', sizeText(await Tiers.missingLabel('27b'))).then(() => loadModel(true));
+        work.catch((err) => { if (!err || !err.consent) tellMiss(err); });
+        await Ask.orStillWaiting(work);
+        started = Date.now();
       }
       const deadline = started + (Number(o.budgetMs) || TEST_BUDGET_MS);
       const persona = resolvePersona(o.persona);
@@ -787,10 +853,10 @@ eleventyComputed:
     return 'App: ' + app.title + ' (' + app.summary + ')\n' + (persona ? 'Persona: ' + persona + '\n' : '') + 'TASK: ' + task + '\nWhat you did:\n' + (r.steps.length ? r.steps.map((s, i) => (i + 1) + '. ' + s).join('\n') : '(nothing — no action was taken)') + '\n' + effectLine + qtyLine + 'What you told the person: ' + (r.final || '(nothing)') + '\nFinal screen:\n' + snapshot().text;
   }
   async function runSession() {
-    if (busy || testing) return;
+    if (busy || testing || loading) return;
     const slug = appSel.value || APPS[Math.floor(Math.random() * APPS.length)].slug;
     const task = SESSION_TASKS[Math.floor(Math.random() * SESSION_TASKS.length)];
-    try { await testSession({ task, persona: 'random', app: slug, byHand: true }); } catch (err) { if (!engine) setStatus('idle', COPY.statusIdle); addMsg('model', String(err && err.message || err)); }
+    try { await testSession({ task, persona: 'random', app: slug, byHand: true }); } catch (err) { if (engine) addMsg('model', String(err && err.message || err)); else tellMiss(err); }
   }
   function renderVerdict(app, persona, v, raw, steps) {
     const body = addMsg('model', '');
@@ -813,9 +879,15 @@ eleventyComputed:
     logEl.scrollTop = logEl.scrollHeight;
   }
   sessionBtn.addEventListener('click', runSession);
+  showNeeds().catch(() => {});
   import('/assets/js/mentria-bus.js').then(({ MentriaBus }) => {
-    MentriaBus.provide('console.test', (args) => testSession({ task: (args || {}).task, persona: (args || {}).persona, app: (args || {}).app, uiOnly: (args || {}).uiOnly === true ? true : undefined }), {
-      description: 'Commission a QA test of a Mentria app. The 27B model running on this device opens the app and tries to carry out the task the way a person would, then reports what worked, what was awkward, and any bugs, with steps to reproduce. Takes one to five minutes and needs the 27B tier.',
+    MentriaBus.provide('console.test', async (args) => {
+      const a = args || {};
+      try { return await testSession({ task: a.task, persona: a.persona, app: a.app, uiOnly: a.uiOnly === true ? true : undefined, fromAgent: true }); } catch (err) {
+        return (await import('/assets/js/mentria-local-ask.js')).agentResult(err);
+      }
+    }, {
+      description: 'Commission a QA test of a Mentria app. The 27B model running on this device opens the app and tries to carry out the task the way a person would, then reports what worked, what was awkward, and any bugs, with steps to reproduce. Takes one to five minutes and needs the 27B tier. If that model is not on this device yet, the person is asked on the page before it is downloaded.',
       parameters: { type: 'object', properties: {
         task: { type: 'string', description: 'What the test user should try to do, in plain language, naming the app — for example "Set a 5 minute countdown timer and start it".' },
         persona: { type: 'string', description: 'Optional test user: newcomer, busy, careful, power, random, or a sentence describing one.' },
@@ -840,6 +912,10 @@ eleventyComputed:
 .cs__dot--error { background: var(--syn-pink, #f472b6); }
 @keyframes cs-pulse { from { opacity: 0.4; } to { opacity: 1; } }
 .cs__log { flex: 1; min-height: 320px; max-height: 560px; overflow: auto; border: 1px solid var(--term-border, #2a3138); border-radius: 8px; padding: 0.7rem; display: flex; flex-direction: column; gap: 0.55rem; }
+.cs__intro { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; font-size: 0.78rem; line-height: 1.5; color: var(--term-muted); }
+.cs__intro p { margin: 0; }
+.cs__intro [hidden], .cs__get[hidden] { display: none; }
+.cs__msg .cs__get { display: block; margin-top: 0.5rem; }
 .cs__msg { font-size: 0.82rem; line-height: 1.45; }
 .cs__msg--user .cs__body { color: var(--term-fg); }
 .cs__msg--model .cs__body { color: var(--term-fg); border-left: 2px solid var(--accent, #6ef3c5); padding-left: 0.6rem; }

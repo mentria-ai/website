@@ -88,6 +88,17 @@ localeReload: true
 </section>
 <script>if (window.MentriaLearnProgress) window.MentriaLearnProgress.boot();</script>
 
+<section class="learn-shelf learn-start" id="learn-start" aria-labelledby="learn-start-h">
+    <div class="learn-section-head">
+        <h2 id="learn-start-h">{{ "learn.start_shelf" | t }}</h2>
+        <p class="learn-section-lede">{{ "learn.start_lede" | t }}</p>
+    </div>
+    <ul class="learn-grid learn-grid--row learn-grid--native" data-collection="start">
+        {% for pick in learnStart %}{% for pack in packs %}{% if pack.id == pick.id %}{% set tileSay = pick.say %}{% set tileLevel = "" %}{% include "learn-tile.njk" %}{% endif %}{% endfor %}{% endfor %}
+    </ul>
+    <script>document.querySelectorAll('[data-collection="start"] > [data-pack-id] > a').forEach(function (a) { a.setAttribute('href', {{ (locale.pathPrefix + "/learn/") | dump | safe }} + a.parentNode.getAttribute('data-pack-id') + '/'); });</script>
+</section>
+
 <section class="learn-mine" id="learn-mine" aria-labelledby="learn-mine-h">
     <div class="learn-section-head">
         <h2 id="learn-mine-h">{{ "learn.your_packs" | t }}</h2>
@@ -130,7 +141,7 @@ localeReload: true
         <p class="learn-section-lede">{{ g.lede }}</p>
     </div>
     <ul class="learn-grid learn-grid--native" data-collection="{{ g.key }}">
-        {% for pack in shelfPacks %}{% set tileExtra = rowMode and loop.index0 >= 12 %}{% include "learn-tile.njk" %}{% endfor %}
+        {% for pack in shelfPacks %}{% set tileExtra = rowMode and loop.index0 >= 12 %}{% set tileSay = "" %}{% set tileLevel = packLevels[pack.id] %}{% include "learn-tile.njk" %}{% endfor %}
     </ul>
     <script>document.querySelectorAll('[data-collection="{{ g.key }}"] > [data-pack-id] > a').forEach(function (a) { a.setAttribute('href', {{ (locale.pathPrefix + "/learn/") | dump | safe }} + a.parentNode.getAttribute('data-pack-id') + '/'); });</script>
 </section>

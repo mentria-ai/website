@@ -1,5 +1,5 @@
 import { MentriaBus } from '/assets/js/mentria-bus.js';
-import { askLocal, modelInfo } from '/assets/js/mentria-local-ask.js';
+import { askLocal, agentModel, agentResult } from '/assets/js/mentria-local-ask.js';
 
 const mc = document.modelContext;
 const registered = new Set();
@@ -159,6 +159,7 @@ async function start() {
 
 const PANEL_ID = 'mentria-localask-panel';
 let panelTimer = 0;
+let panelClosed = false;
 
 function tr(key, fallback) {
   try {
@@ -205,7 +206,7 @@ function showPanel(prompt) {
   close.type = 'button';
   close.textContent = '×';
   close.setAttribute('aria-label', tr('webmcp.panel_close', 'Dismiss'));
-  close.addEventListener('click', () => { clearTimeout(panelTimer); el.remove(); });
+  close.addEventListener('click', () => { panelClosed = true; clearTimeout(panelTimer); el.remove(); });
   head.appendChild(dot); head.appendChild(title); head.appendChild(close);
   const q = document.createElement('p');
   q.className = 'lap-q';
@@ -228,19 +229,26 @@ function panelStream(_t, full) {
 window.addEventListener('mentria:localask', (ev) => {
   const d = ev.detail || {};
   if (d.source !== 'agent') return;
-  if (d.phase === 'start') { showPanel(d.prompt); return; }
+  if (d.phase === 'start') { panelClosed = false; showPanel(d.prompt); return; }
+  if (!document.getElementById(PANEL_ID) && d.phase === 'progress' && !panelClosed) showPanel(d.prompt);
   const el = document.getElementById(PANEL_ID);
   if (!el) return;
-  if (d.phase === 'progress') {
+  if (d.phase === 'progress' || d.phase === 'waiting') {
     const pa = el.querySelector('.lap-a');
-    if (pa) pa.textContent = d.message;
+    if (!pa) return;
+    clearTimeout(panelTimer);
+    if (d.phase === 'waiting') pa.textContent = tr('webmcp.panel_waiting', 'Waiting for your answer about the download.');
+    else if (d.model && /^download/.test(d.stage)) pa.textContent = tr('tools.model.downloading', 'Downloading the {name} model').replace('{name}', d.model) + (d.pct == null ? '' : ' · ' + d.pct + '%');
+    else pa.textContent = d.message;
     return;
   }
+  if (d.phase === 'loaded' && d.asked) return;
   const dot = el.querySelector('.lap-dot');
   if (dot) dot.classList.add('is-done');
   const a = el.querySelector('.lap-a');
   if (d.phase === 'answer' && a) a.textContent = d.answer;
-  if (d.phase === 'error' && a) a.textContent = d.message === 'host-busy' ? tr('webmcp.panel_busy', 'The on-device model is busy in another tab. Try again in a moment.') : tr('webmcp.panel_error', 'The local model could not answer: ') + (d.message || '');
+  if (d.phase === 'loaded' && a) a.textContent = tr('tools.model.ready', '✓ {name} ready').replace('{name}', d.model);
+  if (d.phase === 'error' && a) a.textContent = d.consent === 'declined' ? tr('webmcp.panel_declined', 'Not downloaded. The agent was told no.') : d.consent ? tr('webmcp.panel_waiting', 'Waiting for your answer about the download.') : d.message === 'host-busy' ? tr('webmcp.panel_busy', 'The on-device model is busy in another tab. Try again in a moment.') : tr('webmcp.panel_error', 'The local model could not answer: ') + (d.message || '');
   clearTimeout(panelTimer);
   panelTimer = setTimeout(() => {
     const p = document.getElementById(PANEL_ID);
@@ -248,29 +256,35 @@ window.addEventListener('mentria:localask', (ev) => {
   }, d.phase === 'answer' ? 14000 : 9000);
 });
 
+async function onDevice(run) {
+  try { return await run(); } catch (e) { return agentResult(e); }
+}
+
 async function registerLocalAi() {
   if (!navigator.gpu) return;
   await safeRegister({
     name: 'local_ai__status',
     title: 'On-device AI status',
-    description: 'Report whether this device can run the local model and whether it is already downloaded.',
+    description: 'Report whether this device can run the local model, whether it is already downloaded, and where a download stands: ready, not downloaded, waiting for the person to approve a download, downloading, or declined.',
     inputSchema: { type: 'object', properties: {} },
     annotations: { readOnlyHint: true },
     execute: () => tracked('local_ai__status', {}, async () => {
-      const info = await modelInfo();
-      return { webgpu: true, tier: info.tier, size: info.sizeLabel, downloaded: info.cached, note: info.cached ? 'ready to run locally' : 'first call downloads the model to this device' };
+      const info = await agentModel();
+      return Object.assign({ webgpu: true }, info, { note: info.downloaded ? 'ready to run locally' : 'the person is asked on the page before anything is downloaded' });
     })
   });
   await safeRegister({
     name: 'local_ai__ask',
     title: 'Ask the on-device model',
-    description: 'Run a prompt on the language model that executes on this device\u2019s GPU. First use may download the model to this device.',
+    description: 'Run a prompt on the language model that executes on this device\u2019s GPU. If the model is not on this device yet, the person is asked on the page before it is downloaded, and the call answers with status "declined" if they say no, or "waiting for the person to approve a download" if nobody answers in a minute.',
     inputSchema: { type: 'object', properties: { prompt: { type: 'string' } }, required: ['prompt'] },
     execute: (args) => tracked('local_ai__ask', args, async () => {
       const prompt = String((args || {}).prompt || '').slice(0, 4000);
       if (!prompt.trim()) throw new Error('prompt is required');
-      const answer = await askLocal('You are the on-device assistant of mentria.ai, a privacy-first site that runs AI and tools in the browser: built-in tools (quick notes, timers, QR codes, unit converter, color picker, base64, rulers and levels), games (chess, sudoku, ludo, ringbreak, windthread, a retro FPS), P2P comms chat, Story Studio decks, and an AI-learning feed. You are a language model running on this device via WebGPU. When asked what is available or possible here, list items from that inventory. If asked about the person\'s notes, say that the notes__summarize_private tool reads and summarizes them on this device. Answer briefly and plainly.', prompt, { maxTokens: 220, source: 'agent', onToken: panelStream });
-      return { answer, ranOn: 'this device' };
+      return onDevice(async () => {
+        const answer = await askLocal('You are the on-device assistant of mentria.ai, a privacy-first site that runs AI and tools in the browser: built-in tools (quick notes, timers, QR codes, unit converter, color picker, base64, rulers and levels), games (chess, sudoku, ludo, ringbreak, windthread, a retro FPS), P2P comms chat, Story Studio decks, and an AI-learning feed. You are a language model running on this device via WebGPU. When asked what is available or possible here, list items from that inventory. If asked about the person\'s notes, say that the notes__summarize_private tool reads and summarizes them on this device. Answer briefly and plainly.', prompt, { maxTokens: 220, source: 'agent', onToken: panelStream });
+        return { answer, ranOn: 'this device' };
+      });
     })
   });
 }
@@ -294,11 +308,13 @@ function registerSummarize() {
         if (text.length + chunk.length > 6000) break;
         text += chunk + '\n';
       }
-      const summary = await askLocal(
-        'You turn personal notes into a short plain summary.',
-        'NOTES:\n' + text + '\nWrite a two or three sentence summary of these notes:',
-        { maxTokens: 160, source: 'agent', display: tr('webmcp.panel_summarize', 'Summarizing your saved notes privately'), onToken: panelStream });
-      return { summary, notesSeen: notes.length, privacy: 'notes were read and summarized on this device, not uploaded' };
+      return onDevice(async () => {
+        const summary = await askLocal(
+          'You turn personal notes into a short plain summary.',
+          'NOTES:\n' + text + '\nWrite a two or three sentence summary of these notes:',
+          { maxTokens: 160, source: 'agent', display: tr('webmcp.panel_summarize', 'Summarizing your saved notes privately'), onToken: panelStream });
+        return { summary, notesSeen: notes.length, privacy: 'notes were read and summarized on this device, not uploaded' };
+      });
     })
   }).catch(() => { registered.delete('notes__summarize_private'); });
 }

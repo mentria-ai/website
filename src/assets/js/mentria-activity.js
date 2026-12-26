@@ -18,6 +18,7 @@ const DEFAULT_COPY = {
   shardOf: 'shard {n} of {m}',
   mb: '{done} MB',
   mbOf: '{done} / {total} MB',
+  gbOf: '{done} / {total} GB',
   mbps: '{rate} MB/s',
   tensorsOf: '{done} / {total} tensors',
   gbpsToGpu: '{rate} GB/s to gpu',
@@ -143,6 +144,7 @@ const PHASES = {
 const lang = () => (document.documentElement.lang || undefined);
 const fmtInt = (v) => Number(v).toLocaleString(lang());
 const fmt1 = (v) => Number(v).toLocaleString(lang(), { maximumFractionDigits: 1 });
+const fmtFixed = (v, digits) => Number(v).toLocaleString(lang(), { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const fmtMb = (bytes) => (bytes < 1e7 ? fmt1(bytes / 1e6) : fmtInt(Math.round(bytes / 1e6)));
 const fmtPct = (frac) => Number(frac).toLocaleString(lang(), { style: 'percent', maximumFractionDigits: 0 });
 let stripSeq = 0;
@@ -177,6 +179,31 @@ export function gpuLabel(info) {
   if (info.description) return info.description;
   if (info.device) return info.device;
   return [info.vendor, info.architecture].filter(Boolean).join(' · ');
+}
+
+const addUp = (list) => list.reduce((n, v) => n + v, 0);
+
+function filledBytes(files, units) {
+  const i = Math.max(0, Math.min(files.length, Math.floor(units)));
+  return addUp(files.slice(0, i)) + (files[i] || 0) * Math.max(0, units - i);
+}
+
+function labelBytes(label) {
+  const m = /([\d.]+)\s*(GB|MB)/i.exec(label || '');
+  return m ? Math.round(parseFloat(m[1]) * (m[2].toUpperCase() === 'GB' ? 1e9 : 1e6)) : null;
+}
+
+export function downloadPlan(tier, pictures) {
+  const t = tier || {};
+  const text = t.files && t.files.length ? t.files : (t.bytes ? [t.bytes] : []);
+  const pics = t.visionFiles || [];
+  const files = pictures ? pics : text;
+  const saved = !!(pictures ? t.visionCached : t.cached);
+  if (pics.length && !!t.cached !== !!t.visionCached) {
+    const shown = pictures ? Math.round(addUp(pics) / 1e7) * 1e7 : t.bytes;
+    return { files, before: 0, sum: addUp(files), shown, saved };
+  }
+  return { files, before: pictures ? addUp(text) : 0, sum: addUp(text) + addUp(pics), shown: pics.length ? labelBytes(t.sizeLabel) : t.bytes, saved };
 }
 
 export function createActivityStrip(host, opts = {}) {
@@ -288,20 +315,22 @@ export function createActivityStrip(host, opts = {}) {
     return rate;
   }
 
-  function onDownload(p) {
+  function onDownload(p, pictures) {
     beginPhase('downloading');
     const total = p.total > 0 ? p.total : 1;
-    let frac = typeof p.progress === 'number' ? p.progress : (p.loaded != null ? p.loaded / total : 0);
+    const plan = downloadPlan(state.tier, pictures);
+    const share = typeof p.progress === 'number' ? p.progress : (p.loaded != null ? p.loaded / total : 0);
+    let frac = plan.sum ? (plan.before + filledBytes(plan.files, plan.files.length === total ? share * total : share * plan.files.length)) / plan.sum : share;
     frac = Math.max(0, Math.min(1, frac), state.maxFrac || 0);
     state.maxFrac = frac;
     const shards = p.total > 1 ? p.total : null;
-    const shard = shards ? Math.min(shards, Math.floor(frac * shards) + 1) : null;
+    const shard = shards ? Math.min(shards, Math.floor(share * shards) + 1) : null;
     const m = typeof p.message === 'string' ? p.message.match(/(\d+)\/(\d+)\s*MB/) : null;
     let prime, bits = [], time = '';
-    const tierBytes = state.tier && state.tier.bytes;
-    const fromCache = !!(state.tier && state.tier.cached);
+    const tierBytes = plan.shown;
+    const fromCache = plan.saved;
     if (tierBytes) {
-      prime = tr('mbOf', { done: fmtInt(Math.round(tierBytes * frac / 1e6)), total: fmtInt(Math.round(tierBytes / 1e6)) });
+      prime = sizeOf(tierBytes * frac, tierBytes);
     } else if (m) {
       prime = tr('mbOf', { done: fmtInt(m[1]), total: fmtInt(m[2]) });
     } else {
@@ -373,12 +402,17 @@ export function createActivityStrip(host, opts = {}) {
     render(tr('reading'), tr('tokensOf', { done: fmtInt(p.loaded), total: fmtInt(p.total) }), bits, more, '', time);
   }
 
+  const sizeOf = (done, total) => (total >= 1e9
+    ? tr('gbOf', { done: fmtFixed(done / 1e9, 2), total: fmtFixed(total / 1e9, 1) })
+    : tr('mbOf', { done: fmtInt(Math.round(done / 1e6)), total: fmtInt(Math.round(total / 1e6)) }));
+
   const api = {
     el,
     onProgress(p) {
       if (!p) return;
       const st = p.stage;
       if (st === 'download' && (p.adapter || p.total >= 4096)) onBytes(p, p.adapter || null);
+      else if (st === 'download-vision') onDownload(p, true);
       else if (st === 'download' || (typeof p.progress === 'number' && !st)) onDownload(p);
       else if (st === 'upload') onUpload(p);
       else if (st === 'init') onInit(p);
@@ -534,7 +568,5 @@ export function createActivityStrip(host, opts = {}) {
 
 export function tierInfo(t, id) {
   if (!t) return { name: id || '', sizeLabel: '', bytes: null };
-  const m = /([\d.]+)\s*(GB|MB)/i.exec(t.sizeLabel || '');
-  const bytes = m ? Math.round(parseFloat(m[1]) * (m[2].toUpperCase() === 'GB' ? 1e9 : 1e6)) : null;
-  return { name: t.name || id || '', sizeLabel: t.sizeLabel || '', bytes };
+  return { name: t.name || id || '', sizeLabel: t.sizeLabel || '', bytes: labelBytes(t.sizeLabel) };
 }

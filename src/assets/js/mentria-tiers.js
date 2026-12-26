@@ -201,14 +201,38 @@ export async function downloadLabel(id, opts) {
 }
 
 export async function missingLabel(id, { vision = false } = {}) {
-  if (vision && !(await isTierCached(id, { vision })) && await isTierCached(id)) return visionLabel(id);
-  return downloadLabel(id, { vision });
+  const t = TIERS[id];
+  if (!t) return '';
+  if (await isTierCached(id, { vision })) return '';
+  const files = t.shards.concat(vision ? t.visionShards || [] : []);
+  const base = await cachedBaseFor(t, cdnBaseFor(t));
+  const left = [];
+  for (const file of files) if (!base || !(await isFileSaved(base + file))) left.push(file);
+  if (left.length === files.length) return downloadLabel(id, { vision });
+  const manifest = await modelManifest();
+  const bytes = left.reduce((n, file) => n + ((manifest[file] && manifest[file].bytes) || 0), 0);
+  return bytes ? byteLabel(bytes) : downloadLabel(id, { vision });
 }
 
 export async function visionLabel(id) {
   const manifest = await modelManifest();
   const bytes = sizeFromManifest(manifest, id, { vision: true }) - sizeFromManifest(manifest, id);
   return bytes > 0 ? byteLabel(bytes) : '';
+}
+
+export async function fileSizes(id, { vision = false } = {}) {
+  const t = TIERS[id];
+  const manifest = await modelManifest();
+  const sizes = (files) => {
+    const out = (files || []).map((file) => (manifest[file] && manifest[file].bytes) || 0);
+    return out.every((n) => n > 0) ? out : [];
+  };
+  return { files: sizes(t && t.shards), visionFiles: sizes(vision && t ? t.visionShards : []) };
+}
+
+async function isFileSaved(url) {
+  const sep = url.includes('?') ? '&' : '?';
+  return !!((await caches.match(url + sep + 'mentria_seg=meta')) || (await caches.match(url + sep + 'mentria_seg=mig')) || (await caches.match(url)));
 }
 
 export function isLegacyTier(id) { return !!(TIERS[id] && TIERS[id].legacy); }
@@ -407,9 +431,7 @@ export async function isTierCached(id, { vision = false } = {}) {
     for (const b of bases) {
       let all = true;
       for (const shard of files) {
-        const u = b + shard;
-        const sep = u.includes('?') ? '&' : '?';
-        if (!((await caches.match(u + sep + 'mentria_seg=meta')) || (await caches.match(u + sep + 'mentria_seg=mig')) || (await caches.match(u)))) { all = false; break; }
+        if (!(await isFileSaved(b + shard))) { all = false; break; }
       }
       if (all) return true;
     }

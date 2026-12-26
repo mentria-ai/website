@@ -50,19 +50,26 @@ const DEFAULT_COPY = {
   degrade: '{from} isn’t supported on this device — using {to}',
   failed: 'Couldn’t run an on-device model on this device.',
   chooseTitle: 'Choose your AI model',
-  chooseHint: 'Your device can run up to {name}. Bigger models are smarter but download more.',
+  chooseHint: 'The number is the model’s size. Bigger ones answer better but take longer to download. This device can run all of these, and you can switch later in AI Chat.',
   chooseTitleOne: 'Download the AI model?',
   chooseHintOne: 'The {name} model is the one that fits this device.',
   choosePitch: 'Runs on your device — free, works offline after the one-time download, and your data stays private.',
-  chooseSample: 'Ask things like “explain quantum computing simply” and the answer is generated on your own hardware.',
   descSmall: 'The smallest and quickest to start. Good for short questions, drafts and simple pictures.',
   descMid: 'A step up: clearer answers and fewer mistakes, for a longer download.',
   descLarge: 'Strong at longer and harder questions. Best on a recent computer.',
   descTop: 'The most capable one. Needs a computer with a strong graphics chip and 16 GB of memory or more.',
+  chooseStart: 'Start here',
+  chooseSaved: 'On this device',
+  chooseGet: 'Download {name} · {size}',
+  chooseUse: 'Use {name}',
+  wordSmall: 'quick',
+  wordMid: 'better',
+  wordLarge: 'strong',
+  wordTop: 'strongest',
   chooseNotNow: 'Not now',
   continueBg: 'Continue in background',
   stop: 'Stop',
-  visionPart: 'The part that reads pictures comes last: {size} more.',
+  visionPart: 'That includes {size} for the part that reads pictures, which comes last.',
   stoppedTitle: 'Stopped',
   stoppedHint: 'Try a smaller model, or come back later.',
   stoppedHintLater: 'You can start again later.',
@@ -106,7 +113,7 @@ const SAID = new Map();
 const SIZES = new Map();
 
 function t(key, vars) {
-  const out = say(key, vars);
+  const out = say(key, vars && vars.size ? Object.assign({}, vars, { size: sizeText(vars.size) }) : vars);
   SAID.set(out, { key, vars });
   return out;
 }
@@ -156,16 +163,16 @@ function plainTrouble(e) {
 }
 
 function tierName(id) { return (Tiers.TIERS[id] && Tiers.TIERS[id].name) || id; }
-function tierDesc(id) {
-  const key = ['descTop', 'descLarge', 'descMid', 'descSmall'][Tiers.TIER_CHAIN.indexOf(id)];
-  return key ? t(key) : '';
+function tierSay(id, kind) {
+  const slot = ['Top', 'Large', 'Mid', 'Small'][Tiers.TIER_CHAIN.indexOf(id)];
+  return slot ? t(kind + slot) : '';
 }
 
 function ensureOverlayStyle() {
   if (document.getElementById('mm-gate-style')) return;
   const st = document.createElement('style');
   st.id = 'mm-gate-style';
-  st.textContent = '.mm-gate{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);font-family:var(--font-mono,monospace)}.mm-gate[hidden]{display:none}.mm-gate__card{position:relative;background:var(--term-bg-raised,#0d1014);border:1px solid var(--term-border-strong,#2a3138);border-radius:var(--radius-md,10px);padding:1.1rem 1.25rem 1.15rem;width:100%;max-width:24rem;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:.7rem}.mm-gate__title{font-size:.9rem;color:var(--accent,#6ef3c5)}.mm-gate__strip{display:flex;flex-direction:column}.mm-gate__strip:empty{display:none}.mm-gate__strip .es{border-bottom:0;padding:.2rem 0 .3rem}.mm-gate__detail{font-size:.75rem;color:var(--term-muted,#9ba6b1);display:flex;flex-direction:column;gap:.45rem}.mm-gate__detail:empty{display:none}.mm-gate__hint-line{font-size:.72rem;color:var(--term-subtle,var(--term-muted,#9ba6b1));line-height:1.5}.mm-gate__hint-line[hidden]{display:none}.mm-gate__actions{display:flex;flex-direction:column;gap:.5rem;margin-top:.2rem}.mm-gate__actions[hidden]{display:none}.mm-gate__actions--row{flex-direction:row;align-items:stretch}.mm-gate__actions--row .mm-gate__btn{flex:1 1 auto;align-items:center;justify-content:center;text-align:center;line-height:1.35;padding:.55rem .7rem}.mm-gate__actions--row .mm-gate__btn--stop{flex:0 0 auto;min-width:5.5rem}.mm-gate__btn{font:inherit;font-size:.8rem;text-align:left;background:var(--term-bg,#0a0d10);border:1px solid var(--term-border-strong,#2a3138);color:var(--term-fg-strong,#e6edf3);padding:.6rem .8rem;border-radius:var(--radius-sm,8px);cursor:pointer;display:flex;justify-content:space-between;gap:1rem}.mm-gate__btn:hover{border-color:var(--accent,#6ef3c5);color:var(--accent,#6ef3c5)}.mm-gate__btn-size{color:var(--term-muted,#9ba6b1);font-size:.78rem;white-space:nowrap}.mm-gate__btn--tier{flex-wrap:wrap;gap:.2rem 1rem}.mm-gate__btn-desc{flex:1 0 100%;font-size:.72rem;line-height:1.45;color:var(--term-muted,#9ba6b1)}.mm-gate__btn--stop{color:var(--syn-pink,#f472b6);border-color:rgba(244,114,182,.5)}.mm-gate__btn--stop:hover{border-color:var(--syn-pink,#f472b6);color:var(--syn-pink,#f472b6)}.mm-gate__pitch{color:var(--term-fg-strong,#e6edf3)}.mm-gate__sample{color:var(--term-muted,#9ba6b1);font-style:italic}.mm-gate__hint{color:var(--term-muted,#9ba6b1)}.mm-gate__btn--ghost{justify-content:center;color:var(--term-muted,#9ba6b1);border-style:dashed}.mm-gate__btn:focus{outline:2px solid var(--accent,#6ef3c5);outline-offset:2px}';
+  st.textContent = '.mm-gate{position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);font-family:var(--font-mono,monospace)}.mm-gate[hidden]{display:none}.mm-gate__card{position:relative;background:var(--term-bg-raised,#0d1014);border:1px solid var(--term-border-strong,#2a3138);border-radius:var(--radius-md,10px);padding:1.1rem 1.25rem 1.15rem;width:100%;max-width:24rem;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:.7rem}.mm-gate__title{font-size:.9rem;color:var(--accent,#6ef3c5)}.mm-gate__strip{display:flex;flex-direction:column}.mm-gate__strip:empty{display:none}.mm-gate__strip .es{border-bottom:0;padding:.2rem 0 .3rem}.mm-gate__detail{font-size:.75rem;color:var(--term-muted,#9ba6b1);display:flex;flex-direction:column;gap:.45rem}.mm-gate__detail:empty{display:none}.mm-gate__hint-line{font-size:.72rem;color:var(--term-subtle,var(--term-muted,#9ba6b1));line-height:1.5}.mm-gate__hint-line[hidden]{display:none}.mm-gate__actions{display:flex;flex-direction:column;gap:.5rem;margin-top:.2rem}.mm-gate__actions[hidden]{display:none}.mm-gate__actions--row{flex-direction:row;align-items:stretch}.mm-gate__actions--row .mm-gate__btn{flex:1 1 auto;align-items:center;justify-content:center;text-align:center;line-height:1.35;padding:.55rem .7rem}.mm-gate__actions--row .mm-gate__btn--stop{flex:0 0 auto;min-width:5.5rem}.mm-gate__btn{font:inherit;font-size:.8rem;text-align:left;background:var(--term-bg,#0a0d10);border:1px solid var(--term-border-strong,#2a3138);color:var(--term-fg-strong,#e6edf3);padding:.6rem .8rem;border-radius:var(--radius-sm,8px);cursor:pointer;display:flex;justify-content:space-between;gap:1rem}.mm-gate__btn:hover{border-color:var(--accent,#6ef3c5);color:var(--accent,#6ef3c5)}.mm-gate__btn-size{color:var(--term-muted,#9ba6b1);font-size:.78rem;white-space:nowrap}.mm-gate__btn--tier{flex-wrap:wrap;gap:.2rem 1rem}.mm-gate__btn-desc{flex:1 0 100%;font-size:.72rem;line-height:1.45;color:var(--term-muted,#9ba6b1)}.mm-gate__tiers{display:flex;flex-direction:column;gap:.4rem}.mm-gate__tier{align-items:baseline;gap:.2rem .5rem}.mm-gate__tier .mm-gate__btn-size{margin-left:auto}.mm-gate__tier .mm-gate__btn-desc{padding-left:1.35rem}.mm-gate__dot{flex:0 0 auto;align-self:center;box-sizing:border-box;width:.85rem;height:.85rem;border:1.5px solid var(--term-muted,#9ba6b1);border-radius:50%}.mm-gate__tier[aria-checked=true]{border-color:var(--accent,#6ef3c5);background:rgba(110,243,197,.07);color:var(--term-fg-strong,#e6edf3)}.mm-gate__tier[aria-checked=true] .mm-gate__dot{border:.27rem solid var(--accent,#6ef3c5)}.mm-gate__tier--one{cursor:default}.mm-gate__tier--one:hover{border-color:var(--term-border-strong,#2a3138);color:var(--term-fg-strong,#e6edf3)}.mm-gate__tier--one .mm-gate__btn-desc{padding-left:0}.mm-gate__word{color:var(--term-muted,#9ba6b1)}.mm-gate__start{font-size:.66rem;line-height:1.3;padding:.1rem .45rem;border-radius:999px;background:var(--accent,#6ef3c5);color:#062018;font-weight:600;white-space:nowrap}.mm-gate__btn--go{justify-content:center;text-align:center;font-weight:600;background:var(--accent,#6ef3c5);border-color:var(--accent,#6ef3c5);color:#062018}.mm-gate__btn--go:hover{color:#062018;background:#8ff7d3}.mm-gate__foot{position:sticky;bottom:-1.15rem;display:flex;flex-direction:column;gap:.5rem;margin:0 -1.25rem -1.15rem;padding:.35rem 1.25rem 1.15rem;background:var(--term-bg-raised,#0d1014)}.mm-gate__btn--stop{color:var(--syn-pink,#f472b6);border-color:rgba(244,114,182,.5)}.mm-gate__btn--stop:hover{border-color:var(--syn-pink,#f472b6);color:var(--syn-pink,#f472b6)}.mm-gate__pitch{color:var(--term-fg-strong,#e6edf3)}.mm-gate__hint{color:var(--term-muted,#9ba6b1)}.mm-gate__btn--ghost{justify-content:center;color:var(--term-muted,#9ba6b1);border-style:dashed}.mm-gate__btn:focus{outline:2px solid var(--accent,#6ef3c5);outline-offset:2px}';
   document.head.appendChild(st);
 }
 
@@ -241,7 +248,7 @@ function trapFocus(el, actions, onDismiss) {
   const onKey = (e) => {
     if (e.key === 'Escape') { e.preventDefault(); onDismiss(); return; }
     if (e.key === 'Tab') {
-      const btns = Array.prototype.slice.call(actions.querySelectorAll('button'));
+      const btns = Array.prototype.slice.call(actions.querySelectorAll('button')).filter((b) => b.tabIndex >= 0);
       if (!btns.length) return;
       const first = btns[0], last = btns[btns.length - 1];
       if (!actions.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
@@ -263,12 +270,12 @@ function trapFocus(el, actions, onDismiss) {
   };
 }
 
-function showCheck(candidate, ctl, cached) {
+function showCheck(candidate, ctl, info) {
   const el = overlay();
   setTitle(el, t('checking'));
   setDetail(el, t('testing', { name: tierName(candidate) }));
   setHint(el, '');
-  gateStrip.setTier(Object.assign(tierInfo(Tiers.TIERS[candidate], candidate), { cached: !!cached }));
+  gateStrip.setTier(info);
   gateStrip.phase('testing', { name: tierName(candidate) });
   const actions = clearActions(el);
   actions.classList.add('mm-gate__actions--row');
@@ -289,7 +296,83 @@ async function sizesOf(ids, vision) {
   return out;
 }
 
-function offerChoice(choices, sizes, titleText, detailNodes, labelFor, focusId) {
+const PRESS_GUARD_MS = 500;
+
+function deliberate(run) {
+  const from = performance.now() + PRESS_GUARD_MS;
+  return () => { if (performance.now() >= from) run(); };
+}
+
+function pickTier(choices, sizes, titleText, detailNodes, startId) {
+  const el = openChoice(titleText, detailNodes);
+  const actions = clearActions(el);
+  actions.hidden = false;
+  el.hidden = false;
+  const one = choices.length === 1;
+  return new Promise((resolve) => {
+    let done = false;
+    let picked = startId;
+    const finish = (id) => {
+      if (done) return;
+      done = true;
+      actions.hidden = true;
+      release();
+      resolve(id);
+    };
+    const release = trapFocus(el, actions, () => finish('postpone'));
+    const list = document.createElement('div');
+    list.className = 'mm-gate__tiers';
+    if (!one) {
+      list.setAttribute('role', 'radiogroup');
+      list.setAttribute('aria-labelledby', 'mm-gate-title');
+    }
+    const go = button('', 'mm-gate__btn--go', deliberate(() => finish(picked)));
+    const rows = choices.map((id) => {
+      const row = document.createElement(one ? 'div' : 'button');
+      row.className = 'mm-gate__btn mm-gate__btn--tier mm-gate__tier' + (one ? ' mm-gate__tier--one' : '');
+      if (!one) {
+        row.type = 'button';
+        row.setAttribute('role', 'radio');
+        row.append(span('mm-gate__dot', ''));
+      }
+      row.append(span('mm-gate__name', tierName(id)), span('mm-gate__word', tierSay(id, 'word')));
+      if (!one && id === Tiers.SMALL_TIER) row.append(span('mm-gate__start', t('chooseStart')));
+      row.append(span('mm-gate__btn-size', sizes[id] ? sizeText(sizes[id]) : t('chooseSaved')), span('mm-gate__btn-desc', tierSay(id, 'desc')));
+      return row;
+    });
+    const choose = (at, focus) => {
+      picked = choices[at];
+      rows.forEach((row, i) => {
+        if (one) return;
+        row.setAttribute('aria-checked', String(i === at));
+        row.tabIndex = i === at ? 0 : -1;
+      });
+      go.textContent = sizes[picked] ? t('chooseGet', { name: tierName(picked), size: sizes[picked] }) : t('chooseUse', { name: tierName(picked) });
+      if (focus) rows[at].focus();
+    };
+    rows.forEach((row, i) => {
+      if (one) return;
+      row.addEventListener('click', () => choose(i));
+      row.addEventListener('keydown', (e) => {
+        const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        choose((i + step + rows.length) % rows.length, true);
+      });
+    });
+    list.append(...rows);
+    const later = button(t('chooseNotNow'), 'mm-gate__btn--ghost', () => finish('postpone'));
+    const foot = document.createElement('div');
+    foot.className = 'mm-gate__foot';
+    foot.append(go, later);
+    actions.append(list, foot);
+    const at = Math.max(0, choices.indexOf(startId));
+    choose(at);
+    (one ? later : rows[at]).focus();
+  });
+}
+
+function openChoice(titleText, detailNodes) {
   const el = overlay();
   setTitle(el, titleText);
   setHint(el, '');
@@ -297,6 +380,11 @@ function offerChoice(choices, sizes, titleText, detailNodes, labelFor, focusId) 
   const detail = el.querySelector('.mm-gate__detail');
   detail.textContent = '';
   detailNodes.forEach((n) => detail.appendChild(n));
+  return el;
+}
+
+function offerChoice(choices, sizes, titleText, detailNodes, labelFor) {
+  const el = openChoice(titleText, detailNodes);
   const actions = clearActions(el);
   actions.hidden = false;
   el.hidden = false;
@@ -311,28 +399,14 @@ function offerChoice(choices, sizes, titleText, detailNodes, labelFor, focusId) 
       resolve(id);
     };
     release = trapFocus(el, actions, () => finish('postpone'));
-    let focusBtn = null;
     choices.forEach((id) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'mm-gate__btn';
-      const nm = document.createElement('span');
-      nm.textContent = labelFor ? labelFor(id) : tierName(id);
-      const sz = document.createElement('span');
-      sz.className = 'mm-gate__btn-size';
-      sz.textContent = sizeText(sizes[id] || '');
-      b.append(nm, sz);
-      if (!labelFor) {
-        b.className += ' mm-gate__btn--tier';
-        b.appendChild(span('mm-gate__btn-desc', tierDesc(id)));
-      }
-      b.addEventListener('click', () => finish(id));
+      const b = button('', '', deliberate(() => finish(id)));
+      b.append(span('', labelFor(id)), span('mm-gate__btn-size', sizes[id] ? sizeText(sizes[id]) : t('chooseSaved')));
       actions.appendChild(b);
-      if (id === focusId) focusBtn = b;
     });
-    actions.appendChild(button(t('chooseNotNow'), 'mm-gate__btn--ghost', () => finish('postpone')));
-    const target = focusBtn || actions.querySelector('button');
-    if (target) target.focus();
+    const later = button(t('chooseNotNow'), 'mm-gate__btn--ghost', () => finish('postpone'));
+    actions.appendChild(later);
+    later.focus();
   });
 }
 
@@ -385,11 +459,11 @@ async function offerUpgradeBar(id, vision) {
 async function offerTiers(choices, vision) {
   const pref = Tiers.getUserTier();
   const one = choices.length === 1;
-  return offerChoice(choices, await sizesOf(choices, vision), t(one ? 'chooseTitleOne' : 'chooseTitle'), [
+  const smallestFirst = choices.slice().reverse();
+  return pickTier(smallestFirst, await sizesOf(choices, vision), t(one ? 'chooseTitleOne' : 'chooseTitle'), [
     span('mm-gate__pitch', t('choosePitch')),
-    span('mm-gate__sample', t('chooseSample')),
     span('mm-gate__hint', t(one ? 'chooseHintOne' : 'chooseHint', { name: tierName(choices[0]) }))
-  ], null, choices.indexOf(pref) >= 0 ? pref : choices[choices.length - 1]);
+  ], choices.indexOf(pref) >= 0 ? pref : smallestFirst[0]);
 }
 
 async function tierChoices() {
@@ -497,8 +571,15 @@ async function loadModelFor(engineFactory, opts) {
   const onDeviceLost = opts.onDeviceLost || null;
   const onTier = typeof opts.onTier === 'function' ? opts.onTier : null;
   const labels = {};
-  const infoFor = (id, cached) => Object.assign(tierInfo(Tiers.TIERS[id], id), { cached: !!cached }, labels[id] ? { sizeLabel: labels[id] } : {});
-  const tellTier = (id, cached) => { if (onTier) { try { onTier(infoFor(id, cached), id); } catch (_) {} } };
+  const infoFor = async (id) => {
+    const [cached, visionCached, sizes] = await Promise.all([Tiers.isTierCached(id), Tiers.isTierCached(id, { vision }), Tiers.fileSizes(id, { vision })]);
+    return Object.assign(tierInfo(Tiers.TIERS[id], id), sizes, { cached, visionCached }, labels[id] ? { sizeLabel: labels[id] } : {});
+  };
+  const tellTier = async (id) => {
+    const info = await infoFor(id);
+    if (onTier) { try { onTier(info, id); } catch (_) {} }
+    return info;
+  };
   const offerUpgrade = !!opts.offerUpgrade;
   const choose = !!opts.choose;
   const cachedOnly = !!opts.cachedOnly;
@@ -540,8 +621,8 @@ async function loadModelFor(engineFactory, opts) {
   };
 
   const loadCached = async (c) => {
-    tellTier(c, true);
-    const res = await Tiers.loadWithFallback(makeEngine, c, { vision, onlyCached: true, onFallback: (from, to) => tellTier(to, true) });
+    await tellTier(c);
+    const res = await Tiers.loadWithFallback(makeEngine, c, { vision, onlyCached: true, onFallback: (from, to) => { tellTier(to); } });
     return { engine: attachDeviceLost(res.engine, res.tier), tier: res.tier, maxSeq: res.maxSeq, decodeRoute: res.decodeRoute || null };
   };
 
@@ -596,14 +677,13 @@ async function loadModelFor(engineFactory, opts) {
 
   const validated = Tiers.getValidatedTier();
   const proven = validated && Tiers.TIERS[candidate].order <= Tiers.TIERS[validated].order;
-  const textCached = await Tiers.isTierCached(candidate);
-  const cached = await Tiers.isTierCached(candidate, { vision });
-  tellTier(candidate, textCached);
+  const info = await tellTier(candidate);
+  const cached = info.visionCached;
 
   if (proven && cached) {
     hide();
     requestPersistentStorage();
-    const res = await Tiers.loadWithFallback(makeEngine, candidate, { vision, onlyCached: auto, onFallback: (from, to) => { Tiers.isTierCached(to).then((c) => tellTier(to, c), () => tellTier(to, false)); } });
+    const res = await Tiers.loadWithFallback(makeEngine, candidate, { vision, onlyCached: auto, onFallback: (from, to) => { tellTier(to); } });
     if (res.tier !== candidate) Tiers.clearValidatedTier();
     return { engine: attachDeviceLost(res.engine, res.tier), tier: res.tier, maxSeq: res.maxSeq, decodeRoute: res.decodeRoute || null };
   }
@@ -627,11 +707,11 @@ async function loadModelFor(engineFactory, opts) {
     const ok = await window.mentriaConfirmHeavyDownload();
     if (!ok) { Tiers.holdDownloads(); hide(); throw new Error('download-postponed'); }
   }
-  release = showCheck(candidate, ctl, textCached);
-  if (vision && !cached) {
+  release = showCheck(candidate, ctl, info);
+  if (vision && !info.cached) {
     const more = await Tiers.visionLabel(candidate);
     const el = document.getElementById('mm-gate');
-    if (more && el) setHint(el, t('visionPart', { size: sizeText(more) }));
+    if (more && el) setHint(el, t('visionPart', { size: more }));
   }
   requestPersistentStorage();
   try {
@@ -639,7 +719,11 @@ async function loadModelFor(engineFactory, opts) {
     peers = P2P;
     if (stopped) throw new Error('stopped');
     await Promise.race([
-      P2P.prefetchTier(Tiers, candidate, { vision, onStatus: (st) => { if (gateStrip) gateStrip.onProgress({ stage: 'download', progress: st.progress || 0, downSpeed: st.downSpeed }); } }),
+      P2P.prefetchTier(Tiers, candidate, { vision, onStatus: (st) => {
+        const p = { stage: st.pictures ? 'download-vision' : 'download', loaded: st.loaded, total: st.total, downSpeed: st.downSpeed };
+        if (gateStrip) gateStrip.onProgress(p);
+        if (onProgress) onProgress(p);
+      } }),
       new Promise((r) => setTimeout(r, P2P.PREFETCH_MS)),
       stopSignal
     ]);
@@ -657,8 +741,8 @@ async function loadModelFor(engineFactory, opts) {
         onFallback: (from, to) => {
           const el = document.getElementById('mm-gate');
           if (el) { setDetail(el, t('degrade', { from: tierName(from), to: tierName(to) })); setHint(el, ''); }
-          Tiers.isTierCached(to).then((c) => tellTier(to, c), () => tellTier(to, false));
-          if (gateStrip) { Tiers.isTierCached(to).then((c) => gateStrip.setTier(Object.assign(tierInfo(Tiers.TIERS[to], to), { cached: !!c })), () => {}); gateStrip.phase('testing', { name: tierName(to) }); }
+          tellTier(to).then((next) => { if (gateStrip) gateStrip.setTier(next); });
+          if (gateStrip) gateStrip.phase('testing', { name: tierName(to) });
         }
       }),
       stopSignal

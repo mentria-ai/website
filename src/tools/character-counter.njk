@@ -42,6 +42,7 @@ clearView: true
     <div class="cc__under">
       <span class="cc__also"><span id="cc-also-a-name"></span> <b id="cc-also-a">0</b></span>
       <span class="cc__also"><span id="cc-also-b-name"></span> <b id="cc-also-b">0</b></span>
+      <span class="cc__also" id="cc-also-paper" hidden><span>{{ "tool.character-counter.row_paper" | t }}</span> <b id="cc-also-paper-n">0</b></span>
       <button type="button" class="cc__where" id="cc-where" hidden>{{ "tool.character-counter.show_where" | t }}</button>
     </div>
     <p class="cc__say" id="cc-say" hidden></p>
@@ -91,7 +92,7 @@ clearView: true
 
   <section class="cc__paper" id="cc-paper" aria-labelledby="cc-paper-title" tabindex="-1" hidden>
     <div class="cc__phead">
-      <h2 class="cc__h" id="cc-paper-title">{{ "tool.character-counter.paper_title" | t }}</h2>
+      <div class="cc__ptop"><h2 class="cc__h" id="cc-paper-title">{{ "tool.character-counter.paper_title" | t }}</h2><button type="button" class="cc__clear" id="cc-paper-hide">{{ "tool.character-counter.paper_hide" | t }}</button></div>
       <p class="cc__psum"><b id="cc-sheets"></b> <span id="cc-grid"></span></p>
       <p class="cc__small" id="cc-simple"></p>
     </div>
@@ -104,6 +105,7 @@ clearView: true
         <button type="button" data-value="400">{{ "tool.character-counter.size_400" | t }}</button>
         <button type="button" data-value="200">{{ "tool.character-counter.size_200" | t }}</button>
       </div>
+      <label class="cc__check" id="cc-large-row" hidden><input type="checkbox" id="cc-large"><span>{{ "tool.character-counter.squares_big" | t }}</span></label>
       <label class="cc__check"><input type="checkbox" id="cc-pair"><span>{{ "tool.character-counter.pair" | t }}</span></label>
     </div>
     <p class="cc__small cc__pempty" id="cc-paper-empty">{{ "tool.character-counter.paper_empty" | t }}</p>
@@ -142,7 +144,7 @@ clearView: true
     </form>
     {% set jp %}
     <h3 class="cc__g">{{ "tool.character-counter.g_jp" | t }}</h3>
-    <div class="cc__chips">{% for n in [200, 400, 800, 1200, 2000, 4000] %}<button type="button" class="cc__chip" data-limit="chars-{{ n }}-jp"></button>{% endfor %}</div>
+    <div class="cc__chips">{% for n in [200, 400, 800, 1200, 2000, 4000] %}<button type="button" class="cc__chip" data-limit="chars-{{ n }}-jp"></button>{% endfor %}<button type="button" class="cc__chip" data-limit="sheets-1">{{ "tool.character-counter.p_sheet" | t }}</button></div>
     <p class="cc__small">{{ "tool.character-counter.marks_note" | t }}</p>
     {% endset %}
     {% set essay %}
@@ -205,6 +207,7 @@ clearView: true
 .is-late .cc__big, .is-late .cc__room, .is-late .cc__rows { opacity: 0.5; }
 .cc__under { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 1rem; min-height: 1.75rem; margin-top: 0.35rem; color: var(--term-muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 .cc__under b { color: var(--term-fg); font-weight: 600; }
+.cc__under .is-more b { color: var(--syn-amber); }
 .cc__where { position: relative; margin-inline-start: auto; padding: 0.15rem 0.7rem; min-height: 1.75rem; border: 1px solid var(--syn-pink); border-radius: 999px; background: transparent; color: var(--syn-pink); font-size: 0.8rem; font-weight: 600; cursor: pointer; }
 .cc__where::after { content: ''; position: absolute; inset: -9px -4px; }
 .cc__where:hover { background: var(--pink-10); }
@@ -245,7 +248,8 @@ clearView: true
 
 .cc__paper { scroll-margin: 0.5rem; }
 .cc__paper:focus { outline: none; }
-.cc__psum { margin: 0.3rem 0 0; font-size: 0.95rem; color: var(--term-muted); }
+.cc__ptop { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.cc__psum { margin: 0; font-size: 0.95rem; color: var(--term-muted); }
 .cc__psum b { font-size: 1.3rem; font-weight: 600; color: var(--term-fg-strong); }
 .cc__pset { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin: 0.6rem 0; }
 .cc__seg > button { min-height: 2.75rem; padding: 0 0.9rem; font-family: var(--font-body); font-size: 0.88rem; }
@@ -335,6 +339,6 @@ clearView: true
   .cc__fill { transition: transform 160ms var(--ease-out); }
 }
 @media print {
-  .cc__acts, .cc__foot, .cc__earlier, .cc__pset, .cc__turn, .cc__limits { display: none !important; }
+  .cc__acts, .cc__foot, .cc__earlier, .cc__ptop .cc__clear, .cc__pset, .cc__turn, .cc__limits { display: none !important; }
 }
 </style>

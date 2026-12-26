@@ -57,13 +57,13 @@ export const share = async (title, text, url) => {
   try { await navigator.share({ title, text, url }); return 'shared'; } catch (e) { return e && e.name === 'AbortError' ? 'closed' : 'none'; }
 };
 
-export const ask = async (text, danger, ok) => {
+export const ask = async (text, act, more) => {
   if (!window.mentriaConfirm) return true;
-  try { return await window.mentriaConfirm(text, { danger, ok }); } catch (_) { return false; }
+  try { return await window.mentriaConfirm(text, { danger: true, act, ...more }); } catch (_) { return false; }
 };
 
-export const askTakeBack = (P) => ask(P.panel.confirm_take_back, true, P.panel.take_back);
-export const askRemove = (P, t) => (t.host && t.status === 'invited' && !t.news ? askTakeBack(P) : ask(P.list.confirm_remove, true, P.list.remove));
+export const askTakeBack = (P) => ask(P.panel.confirm_take_back, '', { ok: P.panel.take_back, keep: 'keep_invite' });
+export const askRemove = (P, t) => (t.host && t.status === 'invited' && !t.news ? askTakeBack(P) : ask(t.name ? fill(P.list.confirm_remove_friend, { name: t.name }) : P.list.confirm_remove, 'remove', { ok: P.list.remove }));
 
 export const why = (P, e) => P.why[(e && e.code) || ''] || P.why.offline;
 
@@ -346,7 +346,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
       if (ALERTS_ON && !f.here && table.log.length && !table.l.al && !table.l.noAlerts) parts.push(h('div', { className: 'pt-bar' }, h('span', { text: fill(P.alerts.ask, { name }) }), button(P.alerts.on, () => run('', async () => { const r = await table.alerts(true); if (r !== 'on') failed = P.alerts[r] || ''; }), { main: true }), button(P.alerts.not_now, () => { table.l = { ...table.l, noAlerts: true }; table.save(); draw(); }, { quiet: true })));
       if (ALERTS_ON && table.l.al) parts.push(button(P.alerts.mute, () => run('', () => table.alerts(false)), { quiet: true }));
       if (inSafariTab() && Date.now() - table.k.at > 86400000 && table.log.length) parts.push(h('p', { className: 'pt-note', text: S.safari_note }));
-      if (table.quietFor >= 7 * 86400000) parts.push(h('p', { className: 'pt-note', text: fill(S.quiet_note, { name }) }), button(S.end_game, async () => { if (await ask(S.confirm_end, true, S.end_game)) { table.end(); draw(); } }, { warn: true }));
+      if (table.quietFor >= 7 * 86400000) parts.push(h('p', { className: 'pt-note', text: fill(S.quiet_note, { name }) }), button(S.end_game, async () => { if (await ask(S.confirm_end, 'end_game', { ok: S.end_game })) { table.end(); draw(); } }, { warn: true }));
       parts.push(...chatParts(f));
       if (f.gone && f.contact) parts.push(button(fill(S.chat_comms, { name }), () => { sessionStorage.setItem('mentria.play.dm', f.contact); location.href = `${prefix}/comms/`; }, { quiet: true }));
       if (table.log.length && (f.gone || (extra === 'again' && !f.here))) parts.push(extra === 'again' && invite ? h('div', {}, h('p', { className: 'pt-note', text: fill(S.invite_again_note, { name }) }), h('div', { className: 'pt-acts' }, navigator.share ? button(S.share, () => share(gameName, fill(P.card.text_plain, { game: gameName }), invite.url), { main: true }) : null, button(S.copy, async (e) => { const b = e.currentTarget; flash(b, (await copy(invite.url)) ? S.copied : S.copy_failed); }))) : button(S.invite_again, () => run(S.making, async () => { invite = await table.invite(f.seat); extra = 'again'; }), { quiet: true }));

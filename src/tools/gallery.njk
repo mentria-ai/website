@@ -159,7 +159,7 @@ function num(n) { try { return new Intl.NumberFormat(lang()).format(n); } catch 
 function when(e) { return e.taken || e.lastModified || 0; }
 function monthOf(t) { const d = new Date(t); return d.getFullYear() * 12 + d.getMonth(); }
 function progress(text) { progressEl.textContent = text || ''; progressEl.hidden = !text; }
-function confirmDanger(text) { return typeof window.mentriaConfirm === 'function' ? window.mentriaConfirm(text, { danger: true }) : Promise.resolve(false); }
+function confirmDanger(text) { return typeof window.mentriaConfirm === 'function' ? window.mentriaConfirm(text, { danger: true, act: 'forget' }) : Promise.resolve(false); }
 
 async function refreshSaved() {
   saved = new Set((await M.listFolders()).map((f) => f.id));

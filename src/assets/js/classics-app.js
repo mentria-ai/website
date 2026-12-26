@@ -656,11 +656,11 @@
   }
 
   let asking = false;
-  async function sure(text) {
+  async function sure(text, act = 'new_game') {
     if (asking) return false;
     if (typeof window.mentriaConfirm !== 'function') return true;
     asking = true;
-    try { return !!(await window.mentriaConfirm(text, { danger: true })); } catch (e) { return false; } finally { asking = false; }
+    try { return !!(await window.mentriaConfirm(text, { danger: true, act })); } catch (e) { return false; } finally { asking = false; }
   }
   async function requestNew() { if (!begun() || await sure(T.ask_new)) newGame(); }
   async function setHuman(side) {
@@ -677,7 +677,8 @@
     newGame();
   }
   async function resign() {
-    if (!begun() || !(await sure(T.ask_resign)) || !begun()) return;
+    const text = S.mode === 'pair' ? fill(T.ask_resign_as, { color: NAMES[live().side] }) : T.ask_resign;
+    if (!begun() || !(await sure(text, 'resign')) || !begun()) return;
     const loser = S.mode === 'pair' ? live().side : S.human;
     halt();
     hold(false);

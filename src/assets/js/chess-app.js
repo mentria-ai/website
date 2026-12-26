@@ -840,11 +840,11 @@
   }
 
   let asking = false;
-  async function sure(text, danger, words) {
+  async function sure(text, act, words) {
     if (asking) return false;
     if (!window.mentriaConfirm) return true;
     asking = true;
-    try { return await window.mentriaConfirm(text, { danger, ...words }); } catch (e) { return false; } finally { asking = false; }
+    try { return await window.mentriaConfirm(text, { danger: true, act, ...words }); } catch (e) { return false; } finally { asking = false; }
   }
   const inProgress = () => State.history.length > 0 && !State.over;
 
@@ -853,17 +853,23 @@
       const t = Friend.table;
       if (t && !State.over && !t.result && ['waiting', 'playing'].includes(t.phase)) {
         const name = t.phase === 'playing' ? Friend.friendName() : t.invited;
-        if (!(await sure(name ? say(P.ask.kept, { name }) : P.ask.kept_plain, true, { ok: P.ask.another, cancel: P.ask.keep })) || Friend.table !== t) return;
+        if (!(await sure(name ? say(P.ask.kept, { name }) : P.ask.kept_plain, '', { ok: P.ask.another, cancel: P.ask.keep })) || Friend.table !== t) return;
       }
       Friend.leave();
       return;
     }
-    if (inProgress() && !(await sure(T.confirm_new, true))) return;
+    if (inProgress() && !(await sure(T.confirm_new, 'new_game'))) return;
     newGame();
   }
 
+  function resignText() {
+    if (State.mode === 'hotseat') return T.confirm_resign_as.replace('{color}', colorWord(playerColor()));
+    const friend = State.mode === 'online' ? Friend.other() : null;
+    return friend && friend.name ? say(T.confirm_resign_friend, { name: friend.name }) : T.confirm_resign;
+  }
+
   async function resign() {
-    if (!inProgress() || !(await sure(T.confirm_resign, true)) || !inProgress()) return;
+    if (!inProgress() || !(await sure(resignText(), 'resign')) || !inProgress()) return;
     if (State.mode === 'online') { await Friend.table.resign(); return; }
     const loser = playerColor();
     stopEngine();
@@ -880,7 +886,7 @@
 
   async function setHuman(color) {
     if (color === State.humanColor) return;
-    if (inProgress() && !(await sure(T.confirm_new_color.replace('{color}', colorWord(color)), true))) return;
+    if (inProgress() && !(await sure(T.confirm_new_color.replace('{color}', colorWord(color)), 'new_game'))) return;
     State.humanColor = color;
     State.flipped = color === 'b';
     newGame();

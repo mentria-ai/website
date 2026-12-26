@@ -334,7 +334,7 @@
     if (asking) return false;
     if (typeof window.mentriaConfirm !== 'function') return true;
     asking = true;
-    try { return !!(await window.mentriaConfirm(text, { danger: true })); } catch (e) { return false; } finally { asking = false; }
+    try { return !!(await window.mentriaConfirm(text, { danger: true, act: 'new_match' })); } catch (e) { return false; } finally { asking = false; }
   }
 
   function hold(on) {

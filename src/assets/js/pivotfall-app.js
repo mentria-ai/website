@@ -430,7 +430,7 @@
       pause(true);
       asking = true;
       let sure = false;
-      try { sure = await window.mentriaConfirm(T.confirm_new, { danger: true }); } catch (e) { sure = false; } finally { asking = false; }
+      try { sure = await window.mentriaConfirm(T.confirm_new, { danger: true, act: 'new_game' }); } catch (e) { sure = false; } finally { asking = false; }
       if (!sure) return;
     }
     start();

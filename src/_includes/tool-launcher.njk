@@ -10,7 +10,7 @@
   {%- set groupLabel = (groupKey | traw) if groupKey else "" -%}
   {%- set catLabel = ("category." + tool.category) | traw -%}
   {%- set ledeKey = "tools." + tool.slug + ".lede" -%}
-  <a class="launch-tile" data-slug="{{ tool.slug }}" data-group="{{ tool.group }}" data-cat="{{ tool.category }}"
+  <a class="launch-tile" data-slug="{{ tool.slug }}" data-group="{{ tool.group }}" data-cat="{{ tool.category }}" data-shelf="{{ "games" if tool.category == "Game" else ("ai" if tool.category == "AI" else "tools") }}"
      {%- if tool.requires %} data-requires="{{ tool.requires }}"{% endif %}
      {%- if hasShort %} data-name="{{ titleKey | t }}" data-i18na="data-name={{ titleKey }}"{% endif %}
      data-search="{{ tool.summary }} {{ tool.category }} {{ tool.group }} {{ tool.slug }}{% if groupLabel and groupLabel != tool.group %} {{ groupLabel }}{% endif %}{% if catLabel != tool.category and catLabel != groupLabel %} {{ catLabel }}{% endif %}{% if lang != 'en' and (ledeKey | hasKey) %} {{ ledeKey | traw }}{% endif %}"
@@ -26,6 +26,29 @@
 {%- endmacro -%}
 {{ toolIconsSvg | safe }}
 <section class="launcher reveal" id="tools-preview" aria-label="{{ 'home.tools_heading' | t }}">
+  <div class="launcher__bar">
+    <div class="launcher__filters" id="launcher-filters" role="group" aria-label="{{ 'home.tools_heading' | t }}">
+      <button type="button" class="launcher__filter is-active" data-shelf="all" aria-pressed="true">{{ "tool.search.type_all" | t }}</button>
+      <button type="button" class="launcher__filter" data-shelf="tools" aria-pressed="false">{{ "about.shelf_tools" | t }}</button>
+      <button type="button" class="launcher__filter" data-shelf="games" aria-pressed="false">{{ "about.shelf_games" | t }}</button>
+      <button type="button" class="launcher__filter" data-shelf="ai" aria-pressed="false">{{ "about.shelf_ai" | t }}</button>
+    </div>
+    <a class="launcher__list" href="{{ '/tools/' | localeUrl(lang) }}">{{ "tools_page.related_all" | t }}</a>
+    <div class="launcher__manage" id="launcher-manage" hidden
+         data-label-manage="{{ 'home.launcher.manage_short' | t }}"
+         data-label-done="{{ 'home.launcher.manage_done' | t }}"
+         data-label-remove="{{ 'home.launcher.remove_action' | t }}"
+         data-label-add="{{ 'home.launcher.add_action' | t }}"
+         data-label-added="{{ 'home.launcher.added' | t }}"
+         data-label-removed="{{ 'home.launcher.removed' | t }}"
+         data-label-ext-failed="{{ 'store.install_failed' | t }}"
+         data-label-ext-full="{{ 'store.install_full' | t }}"
+         data-label-ext-blocked="{{ 'store.install_blocked' | t }}"
+         data-label-ext-mismatch="{{ 'tool.extensions.err_mismatch' | t }}">
+      <button type="button" class="launcher__manage-btn" aria-pressed="false" title="{{ 'home.launcher.manage' | t }}">{{ "home.launcher.manage_short" | t }}</button>
+    </div>
+  </div>
+  <p class="launcher__all launcher__all--top"><a href="{{ '/tools/' | localeUrl(lang) }}">{{ "tools_page.related_all" | t }}</a></p>
   <div class="launcher__pinned" id="launcher-pinned" hidden
        data-label-pin="{{ 'home.launcher.pin_action' | t }}"
        data-label-unpin="{{ 'home.launcher.unpin_action' | t }}">
@@ -54,7 +77,7 @@
       <div class="launcher__grid" id="launcher-more-row">
         {%- for e in extensions %}
         {%- set isGame = e.schemaCategory == "GameApplication" %}
-        <a class="launch-tile" data-slug="ext-{{ e.id }}" data-store="{{ e.id }}" data-group="Extensions"
+        <a class="launch-tile" data-slug="ext-{{ e.id }}" data-store="{{ e.id }}" data-group="Extensions" data-shelf="{{ "games" if isGame else "tools" }}"
            data-search="{{ e.name }} {{ e.id }} {{ e.manifest.description }} {{ ('tool.ext_gallery.desc.' + e.id) | traw }} Extension{% if kindLabel != 'Extension' %} {{ kindLabel }}{% endif %}{% if isGame %} Game Games{% if gamesLabel != 'Games' %} {{ gamesLabel }}{% endif %}{% if gameLabel != 'Game' and gameLabel != gamesLabel %} {{ gameLabel }}{% endif %}{% endif %}"
            data-kw="{{ toolWords["ext:" + e.id] | searchWords(lang) }}" data-words="tool.ext_gallery.desc.{{ e.id }};store.kind{% if isGame %};home.launcher.games;category.Game{% endif %}"
            href="{{ ('/extensions/' + e.id + '/') | localeUrl(lang) }}">
@@ -73,19 +96,6 @@
     <div class="launcher__head"><h2 class="launcher__label">{{ "tools_page.closest" | t }}</h2></div>
     <div class="launcher__grid" id="launcher-near-row"></div>
     <p class="launcher__all"><a id="launcher-near-search" href="{{ '/tools/search/' | localeUrl(lang) }}"></a></p>
-  </div>
-  <div class="launcher__manage" id="launcher-manage" hidden
-       data-label-manage="{{ 'home.launcher.manage' | t }}"
-       data-label-done="{{ 'home.launcher.manage_done' | t }}"
-       data-label-remove="{{ 'home.launcher.remove_action' | t }}"
-       data-label-add="{{ 'home.launcher.add_action' | t }}"
-       data-label-added="{{ 'home.launcher.added' | t }}"
-       data-label-removed="{{ 'home.launcher.removed' | t }}"
-       data-label-ext-failed="{{ 'store.install_failed' | t }}"
-       data-label-ext-full="{{ 'store.install_full' | t }}"
-       data-label-ext-blocked="{{ 'store.install_blocked' | t }}"
-       data-label-ext-mismatch="{{ 'tool.extensions.err_mismatch' | t }}">
-    <button type="button" class="launcher__manage-btn" aria-pressed="false">{{ "home.launcher.manage" | t }}</button>
   </div>
   <div class="launcher__widgets" id="launcher-widgets" hidden
        data-label-steps="{{ 'widgets.steps_label' | t }}"

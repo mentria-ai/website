@@ -25,13 +25,45 @@
     </button>
     <div class="pwa-install-sheet__body">
       <h2 class="pwa-install-sheet__title" id="pwaInstallSheetTitle">{{ "pwa.banner_title" | t }}</h2>
-      <video class="pwa-install-sheet__video" id="pwaInstallSheetVideo"
-             width="720" height="720"
-             data-poster="/assets/videos/mentria-install-poster.jpg"
-             muted playsinline loop controls preload="none" hidden>
-        <source src="/assets/videos/mentria-install.mp4" type="video/mp4">
-        <source src="/assets/videos/mentria-install.webm" type="video/webm">
-      </video>
+      <svg class="pwa-install-sheet__pics" id="pwaInstallSheetPics" viewBox="0 0 348 142" aria-hidden="true" focusable="false" hidden>
+        <g transform="translate(2 0)">
+          <rect class="pics-phone" x=".5" y="22.5" width="79" height="118" rx="11"/>
+          <path class="pics-page" d="M12 40h38"/><path class="pics-page" d="M12 50h56"/><path class="pics-page" d="M12 60h46"/>
+          <path class="pics-line" d="M1 116h78"/>
+          <path class="pics-dim" d="m15 125-3.5 3.5L15 132M25 125l3.5 3.5L25 132M53 124.5h9v8h-9zM67 126.500h7v7h-7z"/>
+          <circle class="pics-hit" cx="40" cy="128.500" r="9.500"/><g class="pics-on" transform="translate(40 128.500)"><path d="M-3.6 -.8h-1.6v6.6h10.4v-6.6h-1.6M0 2.4v-8.6M-2.8 -3.6 0 -6.4l2.8 2.8"/></g>
+          <text class="pics-n" x="40" y="13">1</text>
+        </g>
+        <g transform="translate(90 0)">
+          <rect class="pics-phone" x=".5" y="22.5" width="79" height="118" rx="11"/>
+          <path class="pics-page" d="M12 40h38"/><path class="pics-page" d="M12 50h56"/>
+          <rect class="pics-menu" x="20" y="64" width="54" height="44" rx="8"/>
+          <rect class="pics-row" x="23" y="67" width="48" height="15" rx="5"/><g class="pics-on" transform="translate(32 75) scale(.8)"><path d="M-3.6 -.8h-1.6v6.6h10.4v-6.6h-1.6M0 2.4v-8.6M-2.8 -3.6 0 -6.4l2.8 2.8"/></g><path class="pics-text" d="M42 75h20"/>
+          <path class="pics-page" d="M29 89.500h5M42 89.500h22M29 99.500h5M42 99.500h16"/>
+          <rect class="pics-pill" x="20" y="118" width="38" height="15" rx="7.500"/><circle class="pics-pill" cx="11.500" cy="125.500" r="6.500"/>
+          <circle class="pics-hit" cx="68" cy="125.500" r="7.500"/><path class="pics-dots" d="M64.500 125.500h.01M68 125.500h.01M71.500 125.500h.01"/>
+          <text class="pics-n" x="40" y="13">1</text>
+        </g>
+        <g transform="translate(178 0)">
+          <rect class="pics-phone" x=".5" y="22.5" width="79" height="118" rx="11"/>
+          <rect class="pics-menu" x="6" y="44" width="68" height="91" rx="9"/>
+          <path class="pics-page" d="M14 55h28M14 64h18"/>
+          <path class="pics-line" d="M12 73h56"/><path class="pics-page" d="M14 82h34"/><path class="pics-dim" d="M60 79h6v6h-6z"/>
+          <rect class="pics-row" x="9" y="90" width="62" height="17" rx="5"/><path class="pics-text" d="M14 98.500h34"/><path class="pics-on" d="M58 93.500h10v10H58zM63 96v5M60.500 98.500h5"/>
+          <path class="pics-page" d="M14 116h26M14 126h32"/>
+          <text class="pics-n" x="40" y="13">2</text>
+        </g>
+        <g transform="translate(266 0)">
+          <rect class="pics-phone" x=".5" y="22.5" width="79" height="118" rx="11"/>
+          <rect class="pics-menu" x="6" y="36" width="68" height="99" rx="9"/>
+          <path class="pics-page" d="M13 47h12"/>
+          <rect class="pics-add" x="47" y="40.500" width="22" height="13" rx="6.500"/><path class="pics-check" d="M53 47h10"/>
+          <path class="pics-line" d="M7 60h66"/>
+          <rect class="pics-icon" x="14" y="69" width="22" height="22" rx="6"/><path class="pics-mark" d="M19.500 85v-9.500l5.500 6 5.500-6V85"/>
+          <path class="pics-page" d="M43 76h24M43 85h16"/>
+          <text class="pics-n" x="40" y="13">3</text>
+        </g>
+      </svg>
       <ol class="pwa-install-sheet__steps" id="pwaInstallSheetSteps"></ol>
       <p class="pwa-install-sheet__note" id="pwaInstallSheetNote"></p>
     </div>

@@ -2274,7 +2274,7 @@ const paintComputers = () => {
   }));
 };
 const disconnectOne = async (rec) => {
-  const ok = await (typeof mentriaConfirm === 'function' ? mentriaConfirm(fmt(T.cc.disconnect_confirm, { name: rec.name || T.cc.computer }), { danger: true }) : Promise.resolve(false));
+  const ok = await (typeof mentriaConfirm === 'function' ? mentriaConfirm(fmt(T.cc.disconnect_confirm, { name: rec.name || T.cc.computer }), { danger: true, act: 'disconnect' }) : Promise.resolve(false));
   if (!ok) return;
   const e = ccClients.get(rec.cid);
   await disconnectComputer({ cid: rec.cid, client: e ? e.client : null, me: myDev });
@@ -2453,7 +2453,7 @@ const refreshDevices = () => {
   return devBusy;
 };
 const removeDevice = async (d) => {
-  const ok = await (typeof mentriaConfirm === 'function' ? mentriaConfirm(fmt(T.devices.remove_confirm, { name: devLabel(d) }), { danger: true }) : Promise.resolve(false));
+  const ok = await (typeof mentriaConfirm === 'function' ? mentriaConfirm(fmt(T.devices.remove_confirm, { name: devLabel(d) }), { danger: true, act: 'remove' }) : Promise.resolve(false));
   if (!ok) return;
   await refreshDevices();
   const trust = devTrust();
@@ -2793,7 +2793,7 @@ const openMediaGrid = async () => {
       media, usage, T,
       onOpen: (ref) => { dlg.close(); openMediaItem(ref, media.filter((m) => /^(image|video)\//i.test(m.mime || '')).map((m) => ({ ref: m.id, type: /^video\//i.test(m.mime || '') ? 'video' : 'image' }))); },
       onFree: async () => {
-        const ok = await (typeof mentriaConfirm === 'function' ? mentriaConfirm(T.files.free_confirm, { danger: true }) : Promise.resolve(false));
+        const ok = await (typeof mentriaConfirm === 'function' ? mentriaConfirm(T.files.free_confirm, { danger: true, act: 'remove' }) : Promise.resolve(false));
         if (!ok) return;
         await freeUp(threadId);
         paint();
@@ -3001,7 +3001,7 @@ const openThreadHistory = async (roomName, seq) => {
 
 document.getElementById('comms-hist-reset').addEventListener('click', async () => {
   if (!commsStore) return;
-  const ok = await (typeof mentriaConfirm === 'function' ? mentriaConfirm(T.history.start_over_confirm, { danger: true }) : Promise.resolve(false));
+  const ok = await (typeof mentriaConfirm === 'function' ? mentriaConfirm(T.history.start_over_confirm, { danger: true, act: 'start_over' }) : Promise.resolve(false));
   if (!ok) return;
   try {
     if (attach) await attach.wipeAll();
@@ -3102,7 +3102,7 @@ const keyConflict = (roomName, key) => {
   return e && e.key && e.key !== key ? e : null;
 };
 const confirmReplaceKey = async (entry) => {
-  try { return !!(await mentriaConfirm(fmt(T.invite.replace_key, { label: entry.label || entry.room }), { danger: true })); } catch (_) { return false; }
+  try { return !!(await mentriaConfirm(fmt(T.invite.replace_key, { label: entry.label || entry.room }), { danger: true, act: 'switch_key' })); } catch (_) { return false; }
 };
 const importRoomLink = (target) => {
   if (keyConflict(target.room, target.key)) {
@@ -6164,7 +6164,7 @@ const contactRow = (c, info, missedMap) => {
   rm.innerHTML = '<svg class="comms__i" aria-hidden="true"><use href="#ci-trash"></use></svg>';
   rm.addEventListener('click', async (e) => {
     e.stopPropagation();
-    const ok = await (typeof mentriaConfirm === 'function' ? mentriaConfirm(fmt(T.people.confirm_remove, { name: c.name || c.fp }), { danger: true }) : Promise.resolve(true));
+    const ok = await (typeof mentriaConfirm === 'function' ? mentriaConfirm(fmt(T.people.confirm_remove, { name: c.name || c.fp }), { danger: true, act: 'remove' }) : Promise.resolve(true));
     if (!ok) return;
     CID.removeContact(c.fp);
     dropStoredThreads((t) => t.kind === 'dm' && t.meta && t.meta.fp === c.fp);
@@ -6235,7 +6235,7 @@ const roomRow = (r, info) => {
   rm.innerHTML = '<svg class="comms__i" aria-hidden="true"><use href="#ci-trash"></use></svg>';
   rm.addEventListener('click', async (e) => {
     e.stopPropagation();
-    const ok = await (typeof mentriaConfirm === 'function' ? mentriaConfirm(T.rooms.confirm_forget, { danger: true }) : Promise.resolve(true));
+    const ok = await (typeof mentriaConfirm === 'function' ? mentriaConfirm(T.rooms.confirm_forget, { danger: true, act: 'forget' }) : Promise.resolve(true));
     if (!ok) return;
     forgetRoom(r.room);
     dropStoredThreads((t) => t.id === r.room);

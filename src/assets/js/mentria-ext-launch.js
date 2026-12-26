@@ -96,11 +96,13 @@
 
   function addExtension(X, id, box) {
     var entry = null;
+    var tag = box.querySelector('.launch-tile__label');
+    var name = tag ? tag.textContent.trim() : id;
     try { entry = X.getEntry(id); } catch (_) {}
     if (entry) {
       if (entry.enabled) return;
       X.setEnabled(id, true);
-      undoBar(label('added'), function () { X.setEnabled(id, false); });
+      undoBar(label('added').replace('{name}', name), function () { X.setEnabled(id, false); });
       return;
     }
     var edit = box.querySelector('.launch-edit');
@@ -109,7 +111,7 @@
     if (edit) edit.disabled = true;
     var h = own(hashes, id);
     X.addFromCatalog(id, h && h.sha256 ? h.sha256 : '', { extra: [prefix + '/extensions/' + id + '/'] }).then(function () {
-      undoBar(label('added'), function () { X.uninstall(id); });
+      undoBar(label('added').replace('{name}', name), function () { X.uninstall(id); });
     }, function (e) {
       var UI = window.MentriaUI;
       var msg = failText(e);

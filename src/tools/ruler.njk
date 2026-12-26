@@ -23,15 +23,232 @@ relatedInFrame: true
 
 <script>
 (function () {
-  var nav = navigator;
-  window.rulerModel = null;
-  var page = document.documentElement.classList;
-  if ((nav.maxTouchPoints || 0) > 0 && Math.min(screen.width, screen.height) <= 500) {
-    page.add('rl-checking');
-    setTimeout(function () { page.remove('rl-checking'); }, 3000);
+  function screenKit() {
+    var INCH = 25.4;
+    var SHAPE_TOL = 0.015;
+    var PHONE_MAX_CSS = 500;
+    var PHONE_GUESS_MM = 66;
+    var APPLE_MM = {
+      '360x780x3': 57.6, '375x667x2': 58.4, '414x736x3': 68.4, '375x812x2': 64.5,
+      '414x896x2': 64.5, '414x896x3': 68.9, '390x844x3': 64.6, '393x852x3': 65.1,
+      '402x874x3': 66.6, '420x912x3': 69.6, '428x926x3': 71.2, '430x932x3': 71.2,
+      '440x956x3': 72.9, '744x1133x2': 115.9, '810x1080x2': 155.9, '820x1180x2': 157.8,
+      '834x1194x2': 160.5, '834x1210x2': 160.5, '1024x1366x2': 197, '1032x1376x2': 198.6
+    };
+    var ANDROID = [
+      ['Galaxy S10', 155.1, 1440, 3040, 'SM-G973'],
+      ['Galaxy S20', 158.3, 1440, 3200, 'SM-G980', 'SM-G981'],
+      ['Galaxy S20+', 170.2, 1440, 3200, 'SM-G985', 'SM-G986'],
+      ['Galaxy S20 Ultra', 175.3, 1440, 3200, 'SM-G988'],
+      ['Galaxy S20 FE', 164, 1080, 2400, 'SM-G780', 'SM-G781'],
+      ['Galaxy S21', 158.4, 1080, 2400, 'SM-G991'],
+      ['Galaxy S21+', 170.2, 1080, 2400, 'SM-G996'],
+      ['Galaxy S21 Ultra', 172.7, 1440, 3200, 'SM-G998'],
+      ['Galaxy S21 FE', 162.9, 1080, 2340, 'SM-G990'],
+      ['Galaxy S22', 153.9, 1080, 2340, 'SM-S901'],
+      ['Galaxy S22+', 167.6, 1080, 2340, 'SM-S906'],
+      ['Galaxy S22 Ultra', 173.1, 1440, 3088, 'SM-S908'],
+      ['Galaxy S23', 153.9, 1080, 2340, 'SM-S911'],
+      ['Galaxy S23+', 167.6, 1080, 2340, 'SM-S916'],
+      ['Galaxy S23 Ultra', 173.1, 1440, 3088, 'SM-S918'],
+      ['Galaxy S23 FE', 162.6, 1080, 2340, 'SM-S711'],
+      ['Galaxy S24', 156.4, 1080, 2340, 'SM-S921'],
+      ['Galaxy S24+', 169.1, 1440, 3120, 'SM-S926'],
+      ['Galaxy S24 Ultra', 172.5, 1440, 3120, 'SM-S928'],
+      ['Galaxy S24 FE', 170.2, 1080, 2340, 'SM-S721'],
+      ['Galaxy S25', 156.4, 1080, 2340, 'SM-S931'],
+      ['Galaxy S25+', 169.1, 1440, 3120, 'SM-S936'],
+      ['Galaxy S25 Ultra', 174.2, 1440, 3120, 'SM-S938'],
+      ['Galaxy S25 Edge', 170.2, 1440, 3120, 'SM-S937'],
+      ['Galaxy S25 FE', 170.2, 1080, 2340, 'SM-S731'],
+      ['Galaxy S26', 159.3, 1080, 2340, 'SM-S942'],
+      ['Galaxy S26+', 169.1, 1440, 3120, 'SM-S947'],
+      ['Galaxy S26 Ultra', 175, 1440, 3120, 'SM-S948'],
+      ['Galaxy A05', 171.3, 720, 1600, 'SM-A055'],
+      ['Galaxy A05s', 170.8, 1080, 2400, 'SM-A057'],
+      ['Galaxy A06', 170.2, 720, 1600, 'SM-A065', 'SM-A066'],
+      ['Galaxy A12', 165.5, 720, 1600, 'SM-A125', 'SM-A127'],
+      ['Galaxy A13', 167.2, 1080, 2408, 'SM-A135', 'SM-A137'],
+      ['Galaxy A13 5G', 165.1, 720, 1600, 'SM-A136'],
+      ['Galaxy A14', 167, 1080, 2408, 'SM-A145', 'SM-A146'],
+      ['Galaxy A15', 163.9, 1080, 2340, 'SM-A155', 'SM-A156'],
+      ['Galaxy A16', 169.1, 1080, 2340, 'SM-A165', 'SM-A166'],
+      ['Galaxy A17', 170.2, 1080, 2340, 'SM-A175', 'SM-A176'],
+      ['Galaxy A21s', 165.1, 720, 1600, 'SM-A217'],
+      ['Galaxy A22', 162.6, 720, 1600, 'SM-A225'],
+      ['Galaxy A22 5G', 167.6, 1080, 2400, 'SM-A226'],
+      ['Galaxy A23', 167.6, 1080, 2408, 'SM-A235', 'SM-A236'],
+      ['Galaxy A24', 164.2, 1080, 2340, 'SM-A245'],
+      ['Galaxy A25 5G', 164.2, 1080, 2340, 'SM-A256'],
+      ['Galaxy A26 5G', 169.1, 1080, 2340, 'SM-A266'],
+      ['Galaxy A32', 162.6, 1080, 2400, 'SM-A325'],
+      ['Galaxy A32 5G', 165.1, 720, 1600, 'SM-A326'],
+      ['Galaxy A33 5G', 162.6, 1080, 2400, 'SM-A336'],
+      ['Galaxy A34 5G', 166.5, 1080, 2340, 'SM-A346'],
+      ['Galaxy A35 5G', 167.6, 1080, 2340, 'SM-A356'],
+      ['Galaxy A36 5G', 170.1, 1080, 2340, 'SM-A366'],
+      ['Galaxy A51', 164, 1080, 2400, 'SM-A515'],
+      ['Galaxy A52', 165.1, 1080, 2400, 'SM-A525', 'SM-A526', 'SM-A528'],
+      ['Galaxy A53 5G', 164, 1080, 2400, 'SM-A536'],
+      ['Galaxy A54 5G', 163.1, 1080, 2340, 'SM-A546'],
+      ['Galaxy A55 5G', 168.3, 1080, 2340, 'SM-A556'],
+      ['Galaxy A56 5G', 170.1, 1080, 2340, 'SM-A566'],
+      ['Pixel 4a', 147.6, 1080, 2340, 'Pixel 4a'],
+      ['Pixel 5', 152.4, 1080, 2340, 'Pixel 5'],
+      ['Pixel 6', 163, 1080, 2400, 'Pixel 6'],
+      ['Pixel 6 Pro', 170, 1440, 3120, 'Pixel 6 Pro'],
+      ['Pixel 6a', 155.8, 1080, 2400, 'Pixel 6a'],
+      ['Pixel 7', 160.5, 1080, 2400, 'Pixel 7'],
+      ['Pixel 7 Pro', 170, 1440, 3120, 'Pixel 7 Pro'],
+      ['Pixel 7a', 155, 1080, 2400, 'Pixel 7a'],
+      ['Pixel 8', 157, 1080, 2400, 'Pixel 8'],
+      ['Pixel 8 Pro', 170, 1344, 2992, 'Pixel 8 Pro'],
+      ['Pixel 8a', 155.5, 1080, 2400, 'Pixel 8a'],
+      ['Pixel 9', 160, 1080, 2424, 'Pixel 9'],
+      ['Pixel 9 Pro', 161, 1280, 2856, 'Pixel 9 Pro'],
+      ['Pixel 9 Pro XL', 171, 1344, 2992, 'Pixel 9 Pro XL'],
+      ['Pixel 9a', 160, 1080, 2424, 'Pixel 9a'],
+      ['Pixel 10', 160, 1080, 2424, 'Pixel 10'],
+      ['Pixel 10 Pro', 161, 1280, 2856, 'Pixel 10 Pro'],
+      ['Pixel 10 Pro XL', 171, 1344, 2992, 'Pixel 10 Pro XL'],
+      ['Pixel 10a', 160, 1080, 2424, 'Pixel 10a'],
+      ['Pixel 11', 160, 1080, 2424, 'Pixel 11'],
+      ['Pixel 11 Pro', 161, 1280, 2856, 'Pixel 11 Pro'],
+      ['Pixel 11 Pro XL', 171, 1344, 2992, 'Pixel 11 Pro XL'],
+      ['Redmi Note 8', 160, 1080, 2340, 'Redmi Note 8'],
+      ['Redmi Note 9', 165.9, 1080, 2340, 'M2003J15SC', 'M2003J15SS', 'M2003J15SI', 'M2003J15SG'],
+      ['Redmi Note 10', 163.3, 1080, 2400, 'M2101K7AG', 'M2101K7AI'],
+      ['Redmi Note 10S', 163.3, 1080, 2400, 'M2101K7BG', 'M2101K7BI', 'M2101K7BL', 'M2101K7BNY'],
+      ['Redmi Note 10 Pro', 169.4, 1080, 2400, 'M2101K6G', 'M2101K6P'],
+      ['Redmi Note 11', 163.3, 1080, 2400, '2201117TG', '2201117TI', '2201117TL', '2201117TY'],
+      ['Redmi Note 12', 169.4, 1080, 2400, '23021RAAEG', '23021RAA2Y', '23027RAD4I', '23028RA60L'],
+      ['Redmi Note 13', 169.4, 1080, 2400, '23129RA5FL', '23129RAA4G', '23124RA7EO'],
+      ['Redmi Note 14', 169.4, 1080, 2400, '24117RN76E', '24117RN76G', '24117RN76L', '24117RN76O'],
+      ['Redmi 9', 165.9, 1080, 2340, 'M2004J19G', 'M2004J19C'],
+      ['Redmi 9A', 165.9, 720, 1600, 'M2006C3LG', 'M2006C3LI', 'M2006C3LC'],
+      ['Redmi 10', 165.1, 1080, 2400, '21061119DG', '22011119UY'],
+      ['Redmi 12', 172.5, 1080, 2460, '23053RN02A', '23053RN02I', '23053RN02L', '23053RN02Y'],
+      ['Redmi 12C', 170.4, 720, 1650, '22126RN91Y', '22120RN86G', '22120RN86I', '2212ARNC4L'],
+      ['Redmi 13', 172.5, 1080, 2460, '24040RN64Y', '24049RN28L', '2404ARN45A'],
+      ['Redmi 13C', 171.2, 720, 1600, '23100RN82L', '23106RN0DA', '2311DRN14I', '23108RN04Y'],
+      ['Redmi A3', 170.4, 720, 1650, '23129RN51H', '23129RN51X', '2312CRNCCL'],
+      ['POCO X3', 169.4, 1080, 2400, 'M2007J20CG', 'M2102J20SG', 'M2102J20SI'],
+      ['POCO F3', 169.4, 1080, 2400, 'M2012K11AG'],
+      ['moto g04', 166.6, 720, 1612, 'moto g04', 'moto g04s'],
+      ['moto g14', 165, 1080, 2400, 'moto g14'],
+      ['moto g24', 166.6, 720, 1612, 'moto g24', 'moto g24 power'],
+      ['moto g32', 165.1, 1080, 2400, 'moto g32'],
+      ['moto g34 5G', 165.1, 720, 1600, 'moto g34 5G'],
+      ['moto g60', 172.2, 1080, 2460, 'moto g(60)'],
+      ['moto g84 5G', 166.4, 1080, 2400, 'moto g84 5G'],
+      ['moto g85 5G', 169.4, 1080, 2400, 'moto g85 5G'],
+      ['moto e13', 165, 720, 1600, 'moto e13'],
+      ['moto e22', 165.1, 720, 1600, 'moto e22'],
+      ['moto g power (2022)', 165.8, 720, 1600, 'moto g power (2022)'],
+      ['motorola edge 40', 166.4, 1080, 2400, 'motorola edge 40']
+    ];
+
+    function sides(scr) {
+      var a = Math.round(Number(scr && scr.width) || 0);
+      var b = Math.round(Number(scr && scr.height) || 0);
+      return a > 0 && b > 0 ? { short: Math.min(a, b), long: Math.max(a, b) } : null;
+    }
+
+    function shortMm(diagonal, w, h) {
+      return diagonal * w / Math.sqrt(w * w + h * h);
+    }
+
+    function apple(scr, dpr) {
+      var s = sides(scr);
+      if (!s) return null;
+      var mm = APPLE_MM[s.short + 'x' + s.long + 'x' + (Math.round(dpr * 100) / 100)];
+      return mm ? { ppm: s.short / mm, label: s.short <= PHONE_MAX_CSS ? 'iPhone' : 'iPad' } : null;
+    }
+
+    function findAndroid(model) {
+      var m = String(model == null ? '' : model).trim().toLowerCase();
+      if (!m) return null;
+      for (var i = 0; i < ANDROID.length; i++) {
+        for (var j = 4; j < ANDROID[i].length; j++) {
+          var code = ANDROID[i][j].toLowerCase();
+          if (m === code || (code.indexOf('sm-') === 0 && m.indexOf(code) === 0)) return ANDROID[i];
+        }
+      }
+      return null;
+    }
+
+    function android(model, scr) {
+      var row = findAndroid(model);
+      var s = sides(scr);
+      if (!row || !s) return null;
+      var shape = row[3] / row[2];
+      if (Math.abs(s.long / s.short / shape - 1) > SHAPE_TOL) return null;
+      return { ppm: s.short / shortMm(row[1], row[2], row[3]), label: row[0] };
+    }
+
+    function modelFromUA(ua) {
+      var start = ua.indexOf('Android');
+      if (start === -1) return '';
+      var close = ua.indexOf(') AppleWebKit', start);
+      if (close === -1) close = ua.indexOf(')', start);
+      if (close === -1) return '';
+      var parts = ua.slice(start, close).split(';');
+      if (parts.length < 2) return '';
+      var last = parts[parts.length - 1].trim();
+      var b = last.indexOf(' Build/');
+      if (b !== -1) last = last.slice(0, b).trim();
+      return last;
+    }
+
+    function guess(scr, touchPoints) {
+      var s = sides(scr);
+      if (s && s.short <= PHONE_MAX_CSS && touchPoints > 0) return s.short / PHONE_GUESS_MM;
+      return 96 / INCH;
+    }
+
+    return { ANDROID: ANDROID, APPLE_MM: APPLE_MM, apple: apple, android: android, findAndroid: findAndroid, shortMm: shortMm, modelFromUA: modelFromUA, guess: guess };
   }
-  if (nav.userAgent.indexOf('Android') === -1 || !nav.userAgentData || !nav.userAgentData.getHighEntropyValues) return;
-  nav.userAgentData.getHighEntropyValues(['model']).then(function (v) { window.rulerModel = (v && v.model) || ''; }, function () { window.rulerModel = ''; });
+
+  var nav = navigator;
+  var ua = nav.userAgent || '';
+  var scr = window.screen || {};
+  var page = document.documentElement.classList;
+  var kit = screenKit();
+  var apple = /iPhone|iPad|iPod/.test(ua) || ((nav.platform || '').indexOf('Mac') !== -1 && (nav.maxTouchPoints || 0) > 1);
+  var phone = (nav.maxTouchPoints || 0) > 0 && Math.min(scr.width || 0, scr.height || 0) <= 500;
+  var early = { kit: kit, phone: phone, found: null, ready: false, tell: null, settle: settle };
+  window.rulerScreen = early;
+
+  var rec = null;
+  try { rec = JSON.parse(localStorage.getItem('mentria.store.tools.ruler_calibration') || 'null'); } catch (e) {}
+  if (!rec || typeof rec.ppm !== 'number' || !(rec.ppm >= 1 && rec.ppm <= 40)) rec = null;
+  var own = !!rec && rec.source !== 'diagonal';
+  var moved = !!rec && typeof rec.dpr === 'number' && Math.abs(rec.dpr - (window.devicePixelRatio || 1)) > 0.01;
+
+  function settle(found) {
+    early.found = found || early.found;
+    if (!early.ready) {
+      early.ready = true;
+      page.remove('rl-checking');
+      if (rec) page.add('rl-saved');
+      if (rec && (own || !found)) page.add(moved ? 'rl-stale' : 'rl-own');
+      else if (found) page.add('rl-known');
+      else if (phone) page.add('rl-ask');
+    }
+    if (early.tell) early.tell();
+  }
+
+  if (ua.indexOf('Android') === -1) { settle(apple ? kit.apple(scr, window.devicePixelRatio) : null); return; }
+  var named = function (model) { settle(kit.android(model || kit.modelFromUA(ua), scr)); };
+  if (!nav.userAgentData || typeof nav.userAgentData.getHighEntropyValues !== 'function') { named(''); return; }
+  if (own) settle(null);
+  else {
+    page.add('rl-checking');
+    setTimeout(function () { if (!early.ready) settle(null); }, 300);
+  }
+  try {
+    nav.userAgentData.getHighEntropyValues(['model']).then(function (v) { named(v && v.model); }, function () { named(''); });
+  } catch (e) { named(''); }
 })();
 </script>
 
@@ -48,7 +265,12 @@ relatedInFrame: true
   <p class="rl__zoom" id="rl-zoom" hidden>{{ "tool.ruler.zoom_warn" | t }}</p>
   <div class="rl__sizes" id="rl-sizes" hidden>
     <p class="rl__sizes-text" id="rl-sizes-text" role="status">{{ "tool.ruler.estimate_line" | t }}</p>
-    <div class="rl-ov__chips rl__sizes-chips" id="rl-page-chips" role="group" aria-label="{{ 'tool.ruler.diagonal_label' | t }}"></div>
+    <div class="rl-ov__chips rl__sizes-chips" id="rl-page-chips" role="group" aria-label="{{ 'tool.ruler.diagonal_label' | t }}">
+      {%- set point = "." if locale.code == "en" or locale.code == "ja" else "," %}
+      {%- for size in ["4", "4.7", "5", "5.4", "5.8", "6.1", "6.3", "6.5", "6.7", "6.9"] %}
+      <button type="button" class="rl-ov__chip-btn" data-diag="{{ size }}" aria-pressed="false">{{ size | replace(".", point) }}</button>
+      {%- endfor %}
+    </div>
   </div>
   <p class="rl__lead" id="rl-lead"><span id="rl-lead-alt" hidden>{{ "tool.ruler.lead_alt" | t }} </span>{{ "tool.ruler.card_lead" | t }}</p>
   <p class="rl__detected" id="rl-detected" hidden>{{ "tool.ruler.detected_hint" | t }}</p>
@@ -203,6 +425,34 @@ relatedInFrame: true
 }
 .rl-checking .rl > :not(.rl__bar),
 .rl-checking .related-tools { display: none; }
+.rl-ask #rl-sizes[hidden] { display: flex; }
+.rl-ask #rl-lead-alt[hidden] { display: inline; }
+.rl-stale #rl-stale[hidden],
+.rl-known #rl-detected[hidden] { display: block; }
+.rl-known #rl-lead,
+.rl-known #rl-honesty,
+.rl-own #rl-lead { display: none; }
+.rl-saved #rl-clear-btn[hidden] { display: inline-block; }
+.rl-known #rl-chip,
+.rl-own #rl-chip,
+.rl-stale #rl-chip { max-width: 10em; overflow: hidden; white-space: nowrap; visibility: hidden; }
+.rl-known #rl-open,
+.rl-own #rl-open {
+  order: -1;
+  border-color: transparent;
+  background: var(--syn-cyan);
+  color: #041016;
+}
+.rl-known #rl-cal-btn,
+.rl-own #rl-cal-btn {
+  width: auto;
+  padding: var(--space-2) var(--space-4);
+  border-color: var(--term-border);
+  background: transparent;
+  color: var(--term-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
 
 .rl__bar {
   display: flex;
@@ -334,12 +584,12 @@ relatedInFrame: true
   gap: var(--space-2);
 }
 .rl__controls button[hidden] { display: none; }
+.rl__controls .m-btn { min-height: 48px; }
 .rl__controls .m-btn--primary,
 .rl__controls #rl-open {
   font-size: var(--text-base);
   padding: var(--space-3) var(--space-6);
   font-weight: 700;
-  min-height: 48px;
 }
 .rl__controls #rl-open.m-btn--ghost {
   border-color: var(--syn-cyan);
@@ -830,6 +1080,7 @@ html.rl-ov-on { overflow: hidden; }
 html.rl-ov-on .app-bar { display: none !important; }
 
 @media (max-width: 560px) {
+  .rl__bar-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .rl__intro { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-4); }
   .rl__intro-body { display: contents; }
   .rl__controls { grid-column: 1 / -1; }
@@ -857,8 +1108,6 @@ html.rl-ov-on .app-bar { display: none !important; }
   'use strict';
 
   var COPY = {
-    btnCal:        {{ ("tool.ruler.btn_calibrate"      | t) | dump | safe }},
-    btnCalCard:    {{ ("tool.ruler.btn_calibrate_card" | t) | dump | safe }},
     stateUncal:    {{ ("tool.ruler.state_uncalibrated" | t) | dump | safe }},
     stateCal:      {{ ("tool.ruler.state_calibrated"   | t) | dump | safe }},
     stateZoomed:   {{ ("tool.ruler.state_zoomed"       | t) | dump | safe }},
@@ -1012,248 +1261,41 @@ html.rl-ov-on .app-bar { display: none !important; }
   var bMoved = false;
   var ovBack = null;
   var calBack = null;
+  var choseHere = false;
   var sizePicked = false;
   var detecting = false;
   var notes = [];
 
-  function screenKit() {
-    var INCH = 25.4;
-    var SHAPE_TOL = 0.015;
-    var PHONE_MAX_CSS = 500;
-    var PHONE_GUESS_MM = 66;
-    var APPLE_MM = {
-      '360x780x3': 57.6, '375x667x2': 58.4, '414x736x3': 68.4, '375x812x2': 64.5,
-      '414x896x2': 64.5, '414x896x3': 68.9, '390x844x3': 64.6, '393x852x3': 65.1,
-      '402x874x3': 66.6, '420x912x3': 69.6, '428x926x3': 71.2, '430x932x3': 71.2,
-      '440x956x3': 72.9, '744x1133x2': 115.9, '810x1080x2': 155.9, '820x1180x2': 157.8,
-      '834x1194x2': 160.5, '834x1210x2': 160.5, '1024x1366x2': 197, '1032x1376x2': 198.6
-    };
-    var ANDROID = [
-      ['Galaxy S10', 155.1, 1440, 3040, 'SM-G973'],
-      ['Galaxy S20', 158.3, 1440, 3200, 'SM-G980', 'SM-G981'],
-      ['Galaxy S20+', 170.2, 1440, 3200, 'SM-G985', 'SM-G986'],
-      ['Galaxy S20 Ultra', 175.3, 1440, 3200, 'SM-G988'],
-      ['Galaxy S20 FE', 164, 1080, 2400, 'SM-G780', 'SM-G781'],
-      ['Galaxy S21', 158.4, 1080, 2400, 'SM-G991'],
-      ['Galaxy S21+', 170.2, 1080, 2400, 'SM-G996'],
-      ['Galaxy S21 Ultra', 172.7, 1440, 3200, 'SM-G998'],
-      ['Galaxy S21 FE', 162.9, 1080, 2340, 'SM-G990'],
-      ['Galaxy S22', 153.9, 1080, 2340, 'SM-S901'],
-      ['Galaxy S22+', 167.6, 1080, 2340, 'SM-S906'],
-      ['Galaxy S22 Ultra', 173.1, 1440, 3088, 'SM-S908'],
-      ['Galaxy S23', 153.9, 1080, 2340, 'SM-S911'],
-      ['Galaxy S23+', 167.6, 1080, 2340, 'SM-S916'],
-      ['Galaxy S23 Ultra', 173.1, 1440, 3088, 'SM-S918'],
-      ['Galaxy S23 FE', 162.6, 1080, 2340, 'SM-S711'],
-      ['Galaxy S24', 156.4, 1080, 2340, 'SM-S921'],
-      ['Galaxy S24+', 169.1, 1440, 3120, 'SM-S926'],
-      ['Galaxy S24 Ultra', 172.5, 1440, 3120, 'SM-S928'],
-      ['Galaxy S24 FE', 170.2, 1080, 2340, 'SM-S721'],
-      ['Galaxy S25', 156.4, 1080, 2340, 'SM-S931'],
-      ['Galaxy S25+', 169.1, 1440, 3120, 'SM-S936'],
-      ['Galaxy S25 Ultra', 174.2, 1440, 3120, 'SM-S938'],
-      ['Galaxy S25 Edge', 170.2, 1440, 3120, 'SM-S937'],
-      ['Galaxy S25 FE', 170.2, 1080, 2340, 'SM-S731'],
-      ['Galaxy S26', 159.3, 1080, 2340, 'SM-S942'],
-      ['Galaxy S26+', 169.1, 1440, 3120, 'SM-S947'],
-      ['Galaxy S26 Ultra', 175, 1440, 3120, 'SM-S948'],
-      ['Galaxy A05', 171.3, 720, 1600, 'SM-A055'],
-      ['Galaxy A05s', 170.8, 1080, 2400, 'SM-A057'],
-      ['Galaxy A06', 170.2, 720, 1600, 'SM-A065', 'SM-A066'],
-      ['Galaxy A12', 165.5, 720, 1600, 'SM-A125', 'SM-A127'],
-      ['Galaxy A13', 167.2, 1080, 2408, 'SM-A135', 'SM-A137'],
-      ['Galaxy A13 5G', 165.1, 720, 1600, 'SM-A136'],
-      ['Galaxy A14', 167, 1080, 2408, 'SM-A145', 'SM-A146'],
-      ['Galaxy A15', 163.9, 1080, 2340, 'SM-A155', 'SM-A156'],
-      ['Galaxy A16', 169.1, 1080, 2340, 'SM-A165', 'SM-A166'],
-      ['Galaxy A17', 170.2, 1080, 2340, 'SM-A175', 'SM-A176'],
-      ['Galaxy A21s', 165.1, 720, 1600, 'SM-A217'],
-      ['Galaxy A22', 162.6, 720, 1600, 'SM-A225'],
-      ['Galaxy A22 5G', 167.6, 1080, 2400, 'SM-A226'],
-      ['Galaxy A23', 167.6, 1080, 2408, 'SM-A235', 'SM-A236'],
-      ['Galaxy A24', 164.2, 1080, 2340, 'SM-A245'],
-      ['Galaxy A25 5G', 164.2, 1080, 2340, 'SM-A256'],
-      ['Galaxy A26 5G', 169.1, 1080, 2340, 'SM-A266'],
-      ['Galaxy A32', 162.6, 1080, 2400, 'SM-A325'],
-      ['Galaxy A32 5G', 165.1, 720, 1600, 'SM-A326'],
-      ['Galaxy A33 5G', 162.6, 1080, 2400, 'SM-A336'],
-      ['Galaxy A34 5G', 166.5, 1080, 2340, 'SM-A346'],
-      ['Galaxy A35 5G', 167.6, 1080, 2340, 'SM-A356'],
-      ['Galaxy A36 5G', 170.1, 1080, 2340, 'SM-A366'],
-      ['Galaxy A51', 164, 1080, 2400, 'SM-A515'],
-      ['Galaxy A52', 165.1, 1080, 2400, 'SM-A525', 'SM-A526', 'SM-A528'],
-      ['Galaxy A53 5G', 164, 1080, 2400, 'SM-A536'],
-      ['Galaxy A54 5G', 163.1, 1080, 2340, 'SM-A546'],
-      ['Galaxy A55 5G', 168.3, 1080, 2340, 'SM-A556'],
-      ['Galaxy A56 5G', 170.1, 1080, 2340, 'SM-A566'],
-      ['Pixel 4a', 147.6, 1080, 2340, 'Pixel 4a'],
-      ['Pixel 5', 152.4, 1080, 2340, 'Pixel 5'],
-      ['Pixel 6', 163, 1080, 2400, 'Pixel 6'],
-      ['Pixel 6 Pro', 170, 1440, 3120, 'Pixel 6 Pro'],
-      ['Pixel 6a', 155.8, 1080, 2400, 'Pixel 6a'],
-      ['Pixel 7', 160.5, 1080, 2400, 'Pixel 7'],
-      ['Pixel 7 Pro', 170, 1440, 3120, 'Pixel 7 Pro'],
-      ['Pixel 7a', 155, 1080, 2400, 'Pixel 7a'],
-      ['Pixel 8', 157, 1080, 2400, 'Pixel 8'],
-      ['Pixel 8 Pro', 170, 1344, 2992, 'Pixel 8 Pro'],
-      ['Pixel 8a', 155.5, 1080, 2400, 'Pixel 8a'],
-      ['Pixel 9', 160, 1080, 2424, 'Pixel 9'],
-      ['Pixel 9 Pro', 161, 1280, 2856, 'Pixel 9 Pro'],
-      ['Pixel 9 Pro XL', 171, 1344, 2992, 'Pixel 9 Pro XL'],
-      ['Pixel 9a', 160, 1080, 2424, 'Pixel 9a'],
-      ['Pixel 10', 160, 1080, 2424, 'Pixel 10'],
-      ['Pixel 10 Pro', 161, 1280, 2856, 'Pixel 10 Pro'],
-      ['Pixel 10 Pro XL', 171, 1344, 2992, 'Pixel 10 Pro XL'],
-      ['Pixel 10a', 160, 1080, 2424, 'Pixel 10a'],
-      ['Pixel 11', 160, 1080, 2424, 'Pixel 11'],
-      ['Pixel 11 Pro', 161, 1280, 2856, 'Pixel 11 Pro'],
-      ['Pixel 11 Pro XL', 171, 1344, 2992, 'Pixel 11 Pro XL'],
-      ['Redmi Note 8', 160, 1080, 2340, 'Redmi Note 8'],
-      ['Redmi Note 9', 165.9, 1080, 2340, 'M2003J15SC', 'M2003J15SS', 'M2003J15SI', 'M2003J15SG'],
-      ['Redmi Note 10', 163.3, 1080, 2400, 'M2101K7AG', 'M2101K7AI'],
-      ['Redmi Note 10S', 163.3, 1080, 2400, 'M2101K7BG', 'M2101K7BI', 'M2101K7BL', 'M2101K7BNY'],
-      ['Redmi Note 10 Pro', 169.4, 1080, 2400, 'M2101K6G', 'M2101K6P'],
-      ['Redmi Note 11', 163.3, 1080, 2400, '2201117TG', '2201117TI', '2201117TL', '2201117TY'],
-      ['Redmi Note 12', 169.4, 1080, 2400, '23021RAAEG', '23021RAA2Y', '23027RAD4I', '23028RA60L'],
-      ['Redmi Note 13', 169.4, 1080, 2400, '23129RA5FL', '23129RAA4G', '23124RA7EO'],
-      ['Redmi Note 14', 169.4, 1080, 2400, '24117RN76E', '24117RN76G', '24117RN76L', '24117RN76O'],
-      ['Redmi 9', 165.9, 1080, 2340, 'M2004J19G', 'M2004J19C'],
-      ['Redmi 9A', 165.9, 720, 1600, 'M2006C3LG', 'M2006C3LI', 'M2006C3LC'],
-      ['Redmi 10', 165.1, 1080, 2400, '21061119DG', '22011119UY'],
-      ['Redmi 12', 172.5, 1080, 2460, '23053RN02A', '23053RN02I', '23053RN02L', '23053RN02Y'],
-      ['Redmi 12C', 170.4, 720, 1650, '22126RN91Y', '22120RN86G', '22120RN86I', '2212ARNC4L'],
-      ['Redmi 13', 172.5, 1080, 2460, '24040RN64Y', '24049RN28L', '2404ARN45A'],
-      ['Redmi 13C', 171.2, 720, 1600, '23100RN82L', '23106RN0DA', '2311DRN14I', '23108RN04Y'],
-      ['Redmi A3', 170.4, 720, 1650, '23129RN51H', '23129RN51X', '2312CRNCCL'],
-      ['POCO X3', 169.4, 1080, 2400, 'M2007J20CG', 'M2102J20SG', 'M2102J20SI'],
-      ['POCO F3', 169.4, 1080, 2400, 'M2012K11AG'],
-      ['moto g04', 166.6, 720, 1612, 'moto g04', 'moto g04s'],
-      ['moto g14', 165, 1080, 2400, 'moto g14'],
-      ['moto g24', 166.6, 720, 1612, 'moto g24', 'moto g24 power'],
-      ['moto g32', 165.1, 1080, 2400, 'moto g32'],
-      ['moto g34 5G', 165.1, 720, 1600, 'moto g34 5G'],
-      ['moto g60', 172.2, 1080, 2460, 'moto g(60)'],
-      ['moto g84 5G', 166.4, 1080, 2400, 'moto g84 5G'],
-      ['moto g85 5G', 169.4, 1080, 2400, 'moto g85 5G'],
-      ['moto e13', 165, 720, 1600, 'moto e13'],
-      ['moto e22', 165.1, 720, 1600, 'moto e22'],
-      ['moto g power (2022)', 165.8, 720, 1600, 'moto g power (2022)'],
-      ['motorola edge 40', 166.4, 1080, 2400, 'motorola edge 40']
-    ];
-
-    function sides(scr) {
-      var a = Math.round(Number(scr && scr.width) || 0);
-      var b = Math.round(Number(scr && scr.height) || 0);
-      return a > 0 && b > 0 ? { short: Math.min(a, b), long: Math.max(a, b) } : null;
-    }
-
-    function shortMm(diagonal, w, h) {
-      return diagonal * w / Math.sqrt(w * w + h * h);
-    }
-
-    function apple(scr, dpr) {
-      var s = sides(scr);
-      if (!s) return null;
-      var mm = APPLE_MM[s.short + 'x' + s.long + 'x' + (Math.round(dpr * 100) / 100)];
-      return mm ? { ppm: s.short / mm, label: s.short <= PHONE_MAX_CSS ? 'iPhone' : 'iPad' } : null;
-    }
-
-    function findAndroid(model) {
-      var m = String(model == null ? '' : model).trim().toLowerCase();
-      if (!m) return null;
-      for (var i = 0; i < ANDROID.length; i++) {
-        for (var j = 4; j < ANDROID[i].length; j++) {
-          var code = ANDROID[i][j].toLowerCase();
-          if (m === code || (code.indexOf('sm-') === 0 && m.indexOf(code) === 0)) return ANDROID[i];
-        }
-      }
-      return null;
-    }
-
-    function android(model, scr) {
-      var row = findAndroid(model);
-      var s = sides(scr);
-      if (!row || !s) return null;
-      var shape = row[3] / row[2];
-      if (Math.abs(s.long / s.short / shape - 1) > SHAPE_TOL) return null;
-      return { ppm: s.short / shortMm(row[1], row[2], row[3]), label: row[0] };
-    }
-
-    function modelFromUA(ua) {
-      var start = ua.indexOf('Android');
-      if (start === -1) return '';
-      var close = ua.indexOf(') AppleWebKit', start);
-      if (close === -1) close = ua.indexOf(')', start);
-      if (close === -1) return '';
-      var parts = ua.slice(start, close).split(';');
-      if (parts.length < 2) return '';
-      var last = parts[parts.length - 1].trim();
-      var b = last.indexOf(' Build/');
-      if (b !== -1) last = last.slice(0, b).trim();
-      return last;
-    }
-
-    function guess(scr, touchPoints) {
-      var s = sides(scr);
-      if (s && s.short <= PHONE_MAX_CSS && touchPoints > 0) return s.short / PHONE_GUESS_MM;
-      return 96 / INCH;
-    }
-
-    return { ANDROID: ANDROID, APPLE_MM: APPLE_MM, apple: apple, android: android, findAndroid: findAndroid, shortMm: shortMm, modelFromUA: modelFromUA, guess: guess };
-  }
-
   var DIAGONALS = [11.6, 13.3, 14, 15.6, 16, 21.5, 24, 27, 32];
-  var PHONE_DIAGONALS = [4, 4.7, 5, 5.4, 5.8, 6.1, 6.3, 6.5, 6.7, 6.9];
-
-  function isAppleMobile() {
-    var ua = navigator.userAgent || '';
-    if (ua.indexOf('iPhone') !== -1 || ua.indexOf('iPad') !== -1 || ua.indexOf('iPod') !== -1) return true;
-    var plat = navigator.platform || '';
-    return plat.indexOf('Mac') !== -1 && (navigator.maxTouchPoints || 0) > 1;
-  }
-
-  var SK = screenKit();
-
-  function detectApple() {
-    return isAppleMobile() && window.screen ? SK.apple(window.screen, window.devicePixelRatio) : null;
-  }
+  var early = window.rulerScreen;
+  var SK = early.kit;
 
   function reveal() {
-    if (!detecting) document.documentElement.classList.remove('rl-checking');
+    if (detecting) return;
+    document.documentElement.classList.remove('rl-ask', 'rl-known', 'rl-own', 'rl-stale', 'rl-saved');
   }
 
-  function applyAndroidModel(model) {
-    detecting = false;
-    detected = window.screen ? SK.android(model, window.screen) : null;
-    if (detected) resolve();
+  function useFound() {
+    if (!early.found || detected || !calPanel.hidden || (choseHere && stored)) return;
+    detected = early.found;
+    resolve();
     renderStatus();
-    reveal();
     if (isOpen()) renderAll();
   }
 
-  function detectAndroid() {
-    var ua = navigator.userAgent || '';
-    if (ua.indexOf('Android') === -1) return;
-    var uad = navigator.userAgentData;
-    if (typeof window.rulerModel !== 'string' && uad && typeof uad.getHighEntropyValues === 'function') {
-      try {
-        var settle = function (model) { if (detecting) applyAndroidModel(model || SK.modelFromUA(ua)); };
-        detecting = true;
-        uad.getHighEntropyValues(['model']).then(function (v) { settle(v && v.model); }, function () { settle(''); });
-        setTimeout(function () { settle(''); }, 600);
-        return;
-      } catch (e) {}
-    }
-    applyAndroidModel(window.rulerModel || SK.modelFromUA(ua));
-  }
+  early.tell = function () {
+    detecting = !early.ready;
+    useFound();
+    renderStatus();
+    reveal();
+  };
 
   function hasTouch() {
     return (navigator.maxTouchPoints || 0) > 0;
   }
 
   function isPhone() {
-    var scr = window.screen || {};
-    return hasTouch() && Math.min(scr.width || 0, scr.height || 0) <= 500;
+    return early.phone;
   }
 
   function zoomKind() {
@@ -1351,7 +1393,8 @@ html.rl-ov-on .app-bar { display: none !important; }
     }
     var units = storeGet('ruler_units');
     if (units && units.order === 'imperial') state.units = 'imperial';
-    detected = detectApple();
+    detecting = !early.ready;
+    detected = early.found;
     resolve();
   }
 
@@ -1361,6 +1404,7 @@ html.rl-ov-on .app-bar { display: none !important; }
     if (typeof value === 'number' && isFinite(value)) rec.value = value;
     stored = { ppm: ppm, dpr: rec.dpr, source: source, value: rec.value || null };
     storeSet('ruler_calibration', rec);
+    choseHere = true;
     resolve();
     return true;
   }
@@ -1369,6 +1413,7 @@ html.rl-ov-on .app-bar { display: none !important; }
     stored = null;
     storeRemove('ruler_calibration');
     resolve();
+    useFound();
   }
 
   var laidSize = '';
@@ -1499,7 +1544,6 @@ html.rl-ov-on .app-bar { display: none !important; }
     main.classList.remove('m-btn--ghost');
     other.classList.add('m-btn--ghost');
     other.classList.remove('m-btn--primary');
-    pageCalBtn.textContent = cardFirst ? COPY.btnCalCard : COPY.btnCal;
   }
 
   function renderSizes() {
@@ -1507,7 +1551,6 @@ html.rl-ov-on .app-bar { display: none !important; }
     sizesEl.hidden = !offer;
     leadAlt.hidden = !offer;
     if (!offer) return;
-    buildChips(pageChips, pickSize);
     var text = state.source === 'diagonal' ? COPY.sizeSet : COPY.estimateLine;
     if (sizesText.textContent !== text) sizesText.textContent = text;
     pressChips(pageChips, state.source === 'diagonal' ? stored.value : null);
@@ -1568,9 +1611,20 @@ html.rl-ov-on .app-bar { display: none !important; }
     catch (e) { return String(value); }
   }
 
-  function buildChips(into, onPick) {
-    if (into.firstChild) return;
-    var sizes = isPhone() ? PHONE_DIAGONALS : DIAGONALS;
+  function phoneSizes() {
+    return Array.prototype.map.call(pageChips.querySelectorAll('[data-diag]'), function (b) { return parseFloat(b.getAttribute('data-diag')); });
+  }
+
+  function onChip(into, onPick) {
+    into.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('[data-diag]') : null;
+      if (btn) onPick(parseFloat(btn.getAttribute('data-diag')));
+    });
+  }
+
+  function buildDiagChips() {
+    if (diagChips.firstChild) return;
+    var sizes = isPhone() ? phoneSizes() : DIAGONALS;
     for (var i = 0; i < sizes.length; i++) {
       var b = document.createElement('button');
       b.type = 'button';
@@ -1578,12 +1632,8 @@ html.rl-ov-on .app-bar { display: none !important; }
       b.setAttribute('data-diag', String(sizes[i]));
       b.setAttribute('aria-pressed', 'false');
       b.textContent = numFlex(sizes[i]);
-      into.appendChild(b);
+      diagChips.appendChild(b);
     }
-    into.addEventListener('click', function (e) {
-      var btn = e.target && e.target.closest ? e.target.closest('[data-diag]') : null;
-      if (btn) onPick(parseFloat(btn.getAttribute('data-diag')));
-    });
   }
 
   function pressChips(into, v) {
@@ -1934,11 +1984,12 @@ html.rl-ov-on .app-bar { display: none !important; }
     if (!open) {
       calBack = null;
       if (held) held.release();
+      useFound();
       return;
     }
     if (!held) calBack = catchBack(function () { openCal(false); });
     calPanel.classList.toggle('is-full', calMode === 'card');
-    buildChips(diagChips, fillDiag);
+    buildDiagChips();
     cardMoved = false;
     setCardLong(state.ppm * CARD_LONG_MM);
     renderApply();
@@ -2098,8 +2149,10 @@ html.rl-ov-on .app-bar { display: none !important; }
     cardEl.insertBefore(cardIntro, cardGrip);
   }
 
+  onChip(pageChips, pickSize);
+  onChip(diagChips, fillDiag);
   loadState();
-  detectAndroid();
+  if (detecting) setTimeout(function () { if (!early.ready) early.settle(null); }, 600);
   if (modesCtl) modesCtl.set('card');
   renderStatus();
   renderUnitsBtn();

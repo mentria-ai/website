@@ -1,9 +1,9 @@
-.pips { position: relative; display: inline-flex; align-items: center; gap: 7px; }
+.pips { position: relative; display: inline-flex; align-items: center; gap: 4px; }
 .sk-read > .pips { flex: none; overflow: visible; }
-.pip { position: relative; display: block; width: 12px; height: 12px; }
+.pip { position: relative; display: block; width: 10px; height: 10px; }
 .pip b, .pip u { position: absolute; inset: 0; border-radius: 3px; }
-.pip b { border: 1.5px solid var(--syn-cyan-soft); background: rgba(34, 211, 238, 0.24); }
-.pip u { inset: 3.5px; border-radius: 2px; background: var(--syn-pink); opacity: 0; text-decoration: none; }
+.pip b { border: 1.5px solid var(--term-border-strong); }
+.pip u { background: var(--syn-pink); opacity: 0; text-decoration: none; }
 .pip.is-used b { opacity: 0; }
 .pip.is-used u { opacity: 0.55; }
 .pips-fx { position: absolute; left: -24px; top: -24px; z-index: 6; width: calc(100% + 48px); height: calc(100% + 48px); pointer-events: none; display: none; }

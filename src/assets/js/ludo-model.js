@@ -140,6 +140,14 @@
     return at;
   }
 
+  function back(g) {
+    const cut = g.log.search(/\d\D*$/);
+    if (cut < 0) return null;
+    const log = g.log.slice(0, cut);
+    const at = walk({ ...g, log });
+    return at && { game: { ...at, base: g.base, log }, die: Number(g.log[cut]) };
+  }
+
   function history(g) {
     const out = [];
     walk(g, out);
@@ -227,5 +235,5 @@
     steps: [{ roll: 6, t: 1 }, { roll: 5, t: 0 }, { roll: 3, t: 2 }]
   };
 
-  window.LudoModel = { TRACK, LANE, SLOTS, YARD, REST, WEDGE, SAFE, STARTS, SEATS, HOME, LAST, spot, point, facing, isSafe, create, seated, current, goal, homeCount, begun, moves, choices, apply, history, rebase, pick, standing, step, encodeSave, decodeSave, REPLAY };
+  window.LudoModel = { TRACK, LANE, SLOTS, YARD, REST, WEDGE, SAFE, STARTS, SEATS, HOME, LAST, spot, point, facing, isSafe, create, seated, current, goal, homeCount, begun, moves, choices, apply, back, history, rebase, pick, standing, step, encodeSave, decodeSave, REPLAY };
 })();

@@ -93,7 +93,8 @@
     progress,
     same: (raw) => raw.pieces >= origin.pieces && raw.score >= origin.score,
     ready: () => !asking,
-    show: adopt
+    show: adopt,
+    rest: (on, here) => { if (on || here) pause(on); }
   });
   const save = saved.keep;
   function forget() {
@@ -533,7 +534,7 @@
 
   function helpOpen() { try { return help.matches(':popover-open'); } catch (e) { return false; } }
   function blocked() {
-    if (asking || covered) return true;
+    if (asking || covered || saved.away()) return true;
     const dialog = $('m-dialog');
     if (!dialog) return false;
     if (dialog.hasAttribute('data-open')) return true;

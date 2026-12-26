@@ -76,7 +76,8 @@
     progress: Model.progress,
     same: (raw) => Model.sameBoard(State.game, raw),
     ready: () => !asking,
-    show: (raw) => open(raw, true)
+    show: (raw) => open(raw, true),
+    rest: (on, here) => { if (on || here) setPaused(on); }
   });
   const save = saved.keep;
   const forget = saved.drop;
@@ -470,7 +471,7 @@
   const flipMode = () => useMode(State.mode === 'dig' ? 'flag' : 'dig');
 
   function blocked() {
-    if (asking || covered) return true;
+    if (asking || covered || saved.away()) return true;
     const dialog = $('m-dialog');
     if (!dialog) return false;
     if (dialog.hasAttribute('data-open')) return true;

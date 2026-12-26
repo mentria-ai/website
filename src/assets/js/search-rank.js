@@ -1,6 +1,6 @@
 (function (root) {
   var STOP = {
-    en: "a an the i i'm im me my we our you your it its is are was be been am do does did can could would should will may to of in on at for from with without by and or but if so as that this these those there here what which who whom when where why how want wants wanted need needs like please help find get got give make making made use using used show tell let some any all more most very just also about into out up down not no one two thing things something someone way best good free online app apps tool tools website site browser know many much too while today tonight tomorrow now going goes really around new",
+    en: "a an the i i'm im me my we our you your it its is are was be been am do does did can could would should will may to of in on at for from with without by and or but if so as that this these those there here what which who whom when where why how want wants wanted need needs like please help find get got give make making made use using used show tell let some any all more most very just also about into out up down not no one two thing things something someone way best good free online app apps tool tools website site browser know many much too while today tonight tomorrow now go going goes really around new",
     es: "a al de del el la los las lo un una unos unas y e o u que qué como cómo con sin entre por para en es son ser estar está mi mis tu tus su sus me se te yo quiero quisiera querría necesito puedo puede podría hay cual cuál cuales donde dónde cuando cuándo hacer hago haz crear algo alguna algún más muy ver usar gratis online linea línea app aplicación herramienta herramientas web página sitio navegador saber cuánto cuántos cuánta cuántas he ha hoy ahora mucho muchos demasiado pasar mientras nuevo nueva",
     fr: "a à au aux de des du d le la les l un une et ou que qu qui quoi quel quelle comment avec sans entre par pour en dans sur est sont être mon ma mes ton ta tes son sa ses me se te je j tu il elle on nous vous veux voudrais voudrait besoin ai peux peut puis faire fais créer c ce cet cette ces plus très y où quand n ne pas gratuit gratuite ligne appli application outil outils site web navigateur savoir combien aujourd'hui maintenant trop beaucoup chez pendant nouveau nouvelle",
     'pt-BR': "a à ao aos as às o os de do da dos das um uma uns umas e ou que como com sem entre por para pra em no na nos nas é são ser estar está meu minha meus minhas seu sua se me te eu quero queria gostaria preciso posso pode há qual quais onde quando fazer faço criar algo alguma algum mais muito ver usar grátis gratis online app aplicativo ferramenta ferramentas web página site navegador saber quanto quantos quanta quantas hoje agora demais enquanto passar novo nova",
@@ -11,6 +11,11 @@
   var WORDS = /[\p{Script=Latin}\p{N}]+(?:['\u2019][\p{Script=Latin}]+)?|[^\p{Script=Latin}\p{N}\p{P}\p{S}\s]+/gu;
   var FIELDS = [['title', 10], ['keywords', 9], ['slug', 6], ['tags', 4], ['category', 2], ['description', 3], ['tldr', 1.2]];
   var STRONG = { title: 1, keywords: 1, slug: 1, tags: 1 };
+  var ENDING = /^(?:e?s|x|ing|e?d|'s)$/;
+  var HIRAGANA = /^[\u3041-\u3096\u30fc]{3,}$/;
+  var SURE = 0.45;
+  var WEAK = 0.4;
+  var NEAR = 3;
   var stopSets = {};
   var prepared = typeof WeakMap === 'function' ? new WeakMap() : null;
 
@@ -96,6 +101,7 @@
 
   function near(a, b, limit) {
     if (Math.abs(a.length - b.length) > limit) return false;
+    var before = [];
     var prev = [];
     for (var j = 0; j <= b.length; j++) prev.push(j);
     for (var i = 1; i <= a.length; i++) {
@@ -103,21 +109,27 @@
       var low = i;
       for (var k = 1; k <= b.length; k++) {
         cur.push(Math.min(prev[k] + 1, cur[k - 1] + 1, prev[k - 1] + (a[i - 1] === b[k - 1] ? 0 : 1)));
+        if (i > 1 && k > 1 && a[i - 1] === b[k - 2] && a[i - 2] === b[k - 1]) cur[k] = Math.min(cur[k], before[k - 2] + 1);
         if (cur[k] < low) low = cur[k];
       }
       if (low > limit) return false;
+      before = prev;
       prev = cur;
     }
     return prev[b.length] <= limit;
   }
 
+  function typo(term, word) {
+    return term.length >= 5 && word.length >= 5 && term[0] === word[0] && near(term, word, Math.min(term.length, word.length) < 8 ? 1 : 2);
+  }
+
   function wordMatch(term, word, inside) {
     if (term === word) return 1;
     if (term.length >= 2 && word.indexOf(term) === 0) return term.length >= 3 ? 0.45 + 0.35 * term.length / word.length : 0.5;
-    if (word.length >= 4 && term.indexOf(word) === 0 && term.length - word.length <= 3) return 0.75;
+    if (word.length >= 4 && term.indexOf(word) === 0 && term.length - word.length <= 3) return ENDING.test(term.slice(word.length)) ? 0.75 : WEAK;
     var n = shared(term, word);
-    if (n >= 5 && n >= 0.7 * Math.max(term.length, word.length)) return 0.6;
-    if (inside && term.length >= 4 && word.indexOf(term) > 0) return 0.45;
+    if (n >= 5 && n >= 0.7 * Math.max(term.length, word.length)) return WEAK;
+    if (inside && term.length >= 4 && word.indexOf(term) > 0) return WEAK;
     return 0;
   }
 
@@ -126,59 +138,67 @@
     var best = 0;
     for (var i = 0; i < field.words.length && best < 1; i++) {
       var q = wordMatch(term, field.words[i], STRONG[field.name]);
-      if (!q && loose && term.length >= 5 && STRONG[field.name] && near(term, field.words[i], term.length >= 8 ? 2 : 1)) q = 0.5;
+      if (term.length === 1 && field.name === 'title' && field.words[i].indexOf(term) === 0) q = 0.5;
+      if (!q && loose && STRONG[field.name] && typo(term, field.words[i])) q = WEAK;
       if (q > best) best = q;
     }
     return best;
   }
 
-  function matchAll(term, pool, loose) {
+  function matchAll(term, pool, loose, phrase) {
     var df = 0;
+    var lone = CJK.test(term) && term.length === 1 && term !== phrase;
     var hits = pool.map(function (fields) {
       var score = 0;
       var best = 0;
       var named = 0;
+      var listed = 0;
       fields.forEach(function (f) {
         var q = fieldMatch(term, f, loose);
         if (!q) return;
+        if (STRONG[f.name] && !lone) listed = Math.max(listed, q);
         if (STRONG[f.name] && f.name !== 'tags') named = Math.max(named, q);
         best = Math.max(best, f.name === 'tldr' ? 0.5 * q : q);
         score = Math.max(score, f.weight * q) + 0.08 * Math.min(score, f.weight * q);
       });
       if (score) df++;
-      return { score: score, best: best, named: named };
+      return { score: score, best: best, named: named, listed: listed };
     });
-    return { df: df, hits: hits };
+    return { df: df, hits: hits, loose: loose };
   }
 
   function isTool(entry) {
-    return entry.type === 'tool' || entry.type === 'extension';
+    return entry.type !== 'post' && entry.type !== 'chapter';
   }
 
-  function rank(query, entries, code) {
-    var phrase = fold(query).trim().replace(/\s+/g, ' ');
-    if (/^[\u3041-\u3096\u30fc]{3,}$/.test(phrase)) {
-      var loud = rankPhrase(toKatakana(phrase), entries, code);
-      if (loud.results.length) return loud;
-    }
-    return rankPhrase(phrase, entries, code);
+  function readings(phrase, code) {
+    if (!HIRAGANA.test(phrase)) return [{ phrase: phrase, list: typed(phrase, code) }];
+    var loud = toKatakana(phrase);
+    return [{ phrase: phrase, list: [phrase] }, { phrase: loud, list: typed(loud, code) }, { phrase: phrase, list: typed(phrase, code).filter(function (t) { return t.length > 2; }) }];
   }
 
-  function rankPhrase(phrase, entries, code) {
+  function clean(query) {
+    return fold(query).trim().replace(/\s+/g, ' ');
+  }
+
+  function typed(phrase, code) {
     var list = terms(phrase, code);
-    if (!phrase || !list.length) return { results: [], close: true };
+    return list.length > 1 && /(?:^|\s)[a-z]$/.test(phrase) ? list.filter(function (t) { return t.length > 1; }) : list;
+  }
+
+  function weigh(phrase, list, entries, code) {
     var pool = entries.map(function (e) { return prep(e, code); });
     var per = list.map(function (t) {
-      var m = matchAll(t, pool, false);
-      return m.df ? m : matchAll(t, pool, true);
+      var m = matchAll(t, pool, false, phrase);
+      return m.df ? m : matchAll(t, pool, true, phrase);
     }).filter(function (m) { return m.df; });
-    if (!per.length) return { results: [], close: list.length === 1 };
     var rarity = per.map(function (m) { return Math.log(1 + pool.length / m.df); });
-    var total = rarity.reduce(function (a, b) { return a + b; }, 0);
-    var scored = [];
+    var total = rarity.reduce(function (a, b) { return a + b; }, 0) || 1;
+    var rows = [];
     entries.forEach(function (entry, i) {
       var score = 0;
       var covered = 0;
+      var listed = 0;
       var count = 0;
       var named = 0;
       per.forEach(function (m, t) {
@@ -186,28 +206,121 @@
         if (!h.score) return;
         score += h.score * rarity[t];
         covered += rarity[t] * Math.min(1, h.best + 0.2);
-        if (h.best >= 0.45) count++;
+        if (h.best >= SURE) count++;
+        if (h.listed >= SURE) listed += rarity[t];
         if (h.named) named = Math.max(named, h.named);
       });
-      if (!score) return;
       var title = pool[i][0].text;
-      var cover = covered / total;
+      var keys = ', ' + pool[i][1].text + ',';
+      var exact = keys.indexOf(', ' + phrase + ',') >= 0;
+      var opens = list.length > 1 && keys.indexOf(', ' + phrase) >= 0;
+      var titled = list.every(function (t) { return fieldMatch(t, pool[i][0], false) >= SURE; });
+      if (!score && !exact && !opens) return;
+      var cover = Math.max(covered / total, exact ? 1 : 0);
       if (title === phrase) score += 200;
-      else if (title.indexOf(phrase) === 0) score += (', ' + pool[i][1].text + ',').indexOf(', ' + phrase + ',') >= 0 ? 63 : 60;
+      else if (title.indexOf(phrase) === 0) score += exact ? 63 : 60;
+      else if (isTool(entry) && (' ' + title + ' ').indexOf(' ' + phrase + ' ') >= 0) score += 30;
       else if (list.length > 1 && title.indexOf(phrase) >= 0) score += 30;
-      if (isTool(entry)) score *= 1.5;
-      scored.push({ entry: entry, score: score * (0.35 + 0.65 * cover), cover: cover, count: count, named: named });
+      if (exact && title !== phrase) score += 25 - Math.min(10, keys.slice(0, keys.indexOf(', ' + phrase + ',')).split(',').length);
+      else if (opens) score += 12;
+      if (isTool(entry) && (named >= SURE || exact || opens)) score *= 1.5;
+      rows.push({ entry: entry, score: score * (0.35 + 0.65 * cover), cover: cover, count: count, named: named, listed: listed / total, titled: titled, said: exact || opens || (phrase.length > 1 && title.indexOf(phrase) === 0) });
     });
-    scored.sort(function (a, b) { return b.score - a.score; });
-    var known = per.length;
+    rows.sort(function (a, b) {
+      return b.score - a.score || String(a.entry.title).length - String(b.entry.title).length || (String(a.entry.slug) < String(b.entry.slug) ? -1 : 1);
+    });
+    return { rows: rows, known: per.length, loose: per.some(function (m) { return m.loose; }) };
+  }
+
+  function apart(rows, list, code) {
+    if (list.length < 2) return rows;
+    var picked = rows.slice(0, 1);
+    list.forEach(function (t) {
+      var own = rows.find(function (r) { return prep(r.entry, code).some(function (f) { return STRONG[f.name] && fieldMatch(t, f, false) >= SURE; }); });
+      if (own && picked.indexOf(own) === -1) picked.push(own);
+    });
+    return picked.concat(rows.filter(function (r) { return picked.indexOf(r) === -1; }));
+  }
+
+  function sort(phrase, list, entries, code) {
+    var got = weigh(phrase, list, entries, code);
+    var size = list.length;
+    var miss = size > 5 ? 2 : size > 3 ? 1 : 0;
+    var filler = stopSet(code);
+    var idle = list.every(function (t) { return filler.has(t); });
+    var hits = [];
+    var rest = [];
+    got.rows.forEach(function (r) {
+      if (r.said || (idle ? r.titled : size - r.count <= miss && r.listed >= 0.5)) hits.push(r);
+      else if (!idle && r.cover >= 0.3) rest.push(r);
+    });
+    var own = function (r) { return r.entry; };
+    return { hits: hits.map(own), near: apart(rest, list, code).slice(0, NEAR).map(own) };
+  }
+
+  function find(query, entries, code) {
+    var phrase = clean(query);
+    var best = { hits: [], near: [] };
+    if (!phrase) return best;
+    var tools = entries.filter(isTool);
+    readings(phrase, code).some(function (r) {
+      if (!r.list.length) return false;
+      var got = sort(r.phrase, r.list, tools, code);
+      if (got.hits.length || !best.near.length) best = got;
+      return got.hits.length > 0;
+    });
+    return best;
+  }
+
+  function rank(query, entries, code) {
+    var phrase = clean(query);
+    var tools = find(phrase, entries, code);
+    if (phrase.length === 1 && !CJK.test(phrase)) return { results: tools.hits, close: true };
+    var got = { results: [], close: true };
+    var size = 0;
+    readings(phrase, code).some(function (r) {
+      var next = rankPhrase(r.phrase, r.list, entries, code);
+      if (next.results.length || !got.results.length) { got = next; size = r.list.length; }
+      return next.close === true && next.results.length > 0;
+    });
+    var sure = tools.hits;
+    if (got.close !== true) {
+      if (sure.length) return { results: sure, close: true };
+      if (tools.near.length) return { results: tools.near, close: 'near' };
+      return got;
+    }
+    var found = got.results.filter(isTool);
+    var posts = got.results.length > found.length;
+    var known = sure.concat(tools.near.filter(function (e) { return found.indexOf(e) !== -1; }));
+    var weak = known.slice(sure.length).concat(found.filter(function (e) { return size > 1 && known.indexOf(e) === -1; }));
+    if (!sure.length && !posts) return { results: weak, close: weak.length ? 'near' : got.close };
+    var queue = size === 1 ? sure.slice() : sure.concat(weak);
+    var out = [];
+    var last = 0;
+    got.results.forEach(function (e) {
+      if (!isTool(e)) { out.push(e); return; }
+      if (!queue.length) return;
+      out.push(queue.shift());
+      last = out.length;
+    });
+    out.splice.apply(out, [last, 0].concat(queue));
+    return { results: size === 1 ? out.concat(weak) : out, close: true };
+  }
+
+  function rankPhrase(phrase, list, entries, code) {
+    if (!phrase || !list.length) return { results: [], close: true };
+    var got = weigh(phrase, list, entries, code);
+    var scored = got.rows;
+    if (!scored.length) return { results: [], close: list.length === 1 };
+    var known = got.known;
     var partial = known * 2 <= list.length;
     var need = Math.ceil(known / 2);
     var good = partial && list.length > 2 ? [] : scored.filter(function (s) {
-      return s.count >= need && (list.length < 3 || (s.cover >= 0.4 && (s.named || s.count === known)));
+      return s.count >= need && s.count && (list.length < 3 || (s.cover >= 0.4 && (s.named || s.count === known)));
     });
     if (!good.length || (list.length > 2 && good[0].count * 2 < list.length)) {
-      var near = scored.filter(function (s) { return isTool(s.entry) && s.named >= 0.6; }).slice(0, 3);
-      return { results: near.map(function (s) { return s.entry; }), close: near.length ? 'near' : false };
+      var close = scored.filter(function (s) { return isTool(s.entry) && s.named >= WEAK; }).slice(0, NEAR);
+      return { results: close.map(function (s) { return s.entry; }), close: close.length ? 'near' : false };
     }
     var top = good[0].score;
     var mostly = known > 1 && good.some(function (s) { return s.count === known; });
@@ -215,7 +328,7 @@
     return { results: kept.map(function (s) { return s.entry; }), close: partial ? 'near' : true };
   }
 
-  var api = { rank: rank, terms: terms, fold: fold };
+  var api = { find: find, rank: rank, terms: terms, fold: fold };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.MentriaSearchRank = api;
 })(typeof window !== 'undefined' ? window : globalThis);

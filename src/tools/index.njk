@@ -52,7 +52,7 @@ localeReload: true
     <div class="tools-grid">
         {% for tool in members %}
         {% set shelf = "games" if tool.category == "Game" else ("ai" if tool.category == "AI" else "tools") %}
-        <a class="tool-tile" data-slug="{{ tool.slug }}" data-shelf="{{ shelf }}" data-search="{{ tool.summary }} {{ tool.slug }}" data-kw="{{ toolWords[tool.slug] | searchWords(lang) }}"{% if tool.requires %} data-requires="{{ tool.requires }}"{% endif %} href="{% if tool.url %}{{ tool.url | localeUrl(lang) }}{% else %}{{ ('/tools/' + tool.slug + '/') | localeUrl(lang) }}{% endif %}">
+        <a class="tool-tile" data-slug="{{ tool.slug }}" data-shelf="{{ shelf }}"{% if tool.requires %} data-requires="{{ tool.requires }}"{% endif %} href="{% if tool.url %}{{ tool.url | localeUrl(lang) }}{% else %}{{ ('/tools/' + tool.slug + '/') | localeUrl(lang) }}{% endif %}">
             <span class="tool-tile__icon" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><use href="#tool-{{ tool.slug }}"></use></svg></span>
             <span class="tool-tile__text">
                 <span class="tool-tile__name">{{ ("tools." + tool.slug + ".title") | t }}{% if tool.added | isNew %}<span class="tool-tile__new">{{ "home.launcher.new_badge" | t }}</span>{% endif %}</span>
@@ -70,7 +70,7 @@ localeReload: true
     <h2 class="tools-group__h" id="tools-g-extensions"><a class="tools-group__link" href="{{ locale.pathPrefix }}/extensions/">{{ "tool.ext_gallery.title" | t }}</a></h2>
     <div class="tools-grid">
         {% for e in extensions %}
-        <a class="tool-tile" data-slug="ext-{{ e.id }}" data-shelf="{{ 'games' if e.schemaCategory == 'GameApplication' else 'tools' }}" data-search="{{ e.manifest.description }} {{ e.id }}" data-kw="{{ toolWords["ext:" + e.id] | searchWords(lang) }}" href="{{ locale.pathPrefix }}/extensions/{{ e.id }}/">
+        <a class="tool-tile" data-slug="ext-{{ e.id }}" data-shelf="{{ 'games' if e.schemaCategory == 'GameApplication' else 'tools' }}" href="{{ locale.pathPrefix }}/extensions/{{ e.id }}/">
             <span class="tool-tile__icon{% if not e.iconIsImage %} tool-tile__icon--emoji{% endif %}" aria-hidden="true">{% if e.iconIsImage %}<img src="{{ e.icon }}" alt="" width="40" height="40">{% else %}{{ e.icon }}{% endif %}</span>
             <span class="tool-tile__text">
                 <span class="tool-tile__name">{{ e.name }}</span>
@@ -174,15 +174,13 @@ localeReload: true
   var SEARCH_SITE = {{ ("palette.search_site" | t) | dump | safe }};
   var valid = { all: 1, tools: 1, games: 1, ai: 1 };
   var shelf = 'all';
-  var labels = {};
-  Array.prototype.forEach.call(filters.querySelectorAll('[data-shelf]'), function (b) { labels[b.getAttribute('data-shelf')] = b.textContent; });
-  var items = tiles.map(function (t) {
-    var g = t.closest('.tools-group');
-    var h = g && g.querySelector('.tools-group__h');
-    var nameEl = t.querySelector('.tool-tile__name');
-    var name = '';
-    if (nameEl) Array.prototype.forEach.call(nameEl.childNodes, function (n) { if (!(n.classList && n.classList.contains('tool-tile__new'))) name += n.textContent; });
-    return [name, [t.textContent, h ? h.textContent : '', labels[t.getAttribute('data-shelf')] || '', t.getAttribute('data-search') || ''].join(' '), t.getAttribute('data-kw') || ''];
+  var DATA = window.MENTRIA_PALETTE_DATA || {};
+  var bySlug = {};
+  (DATA.tools || []).forEach(function (e) { bySlug[e.slug] = e; });
+  (DATA.gallery || []).forEach(function (e) { bySlug['ext-' + e.slug] = e; });
+  var entries = tiles.map(function (t) {
+    var slug = t.getAttribute('data-slug');
+    return bySlug[slug] || { type: 'tool', slug: slug, title: slug };
   });
   var needs = tiles.map(function (t) { return t.getAttribute('data-requires'); });
   function lacks(need) { return !!need && root.classList.contains('mentria-no-' + need); }
@@ -212,12 +210,11 @@ localeReload: true
   }
   buildRecent();
 
-  function offerNear(raw, scores) {
+  function offerNear(raw, found) {
     nearGrid.textContent = '';
     if (!raw) return;
-    var picks = tiles.map(function (t, i) { return i; }).filter(function (i) { return scores[i] > 0; }).sort(function (a, b) { return scores[b] - scores[a] || a - b; });
-    window.MentriaUI.searchClosest(raw, items, 4).forEach(function (i) { if (picks.indexOf(i) === -1) picks.push(i); });
-    picks.slice(0, 4).forEach(function (i) {
+    found.hits.concat(found.near).slice(0, 3).forEach(function (e) {
+      var i = entries.indexOf(e);
       var c = tiles[i].cloneNode(true);
       c.hidden = false;
       c.style.order = '';
@@ -230,31 +227,31 @@ localeReload: true
   }
 
   function apply() {
-    var UI = window.MentriaUI;
+    var Rank = window.MentriaSearchRank;
     var raw = q.value.trim();
-    var scores = raw && UI && UI.searchRank ? UI.searchRank(raw, items) : null;
-    var v = !!scores;
+    var v = !!raw && !!Rank;
+    var found = v ? Rank.find(raw, entries, DATA.locale || root.lang) : { hits: [], near: [] };
     var hits = 0;
-    tiles.forEach(function (t, i) {
-      var score = scores ? scores[i] : 1;
-      var ok = (v || !lacks(needs[i])) && (shelf === 'all' || t.getAttribute('data-shelf') === shelf) && score > 0;
-      phoneOnly(t, needs[i], ok && lacks(needs[i]));
-      t.hidden = !ok;
-      t.style.order = v && ok ? String(4 - score) : '';
-      if (ok) hits++;
+    var places = tiles.map(function (t, i) {
+      var place = v ? found.hits.indexOf(entries[i]) : (lacks(needs[i]) ? -1 : 0);
+      if (shelf !== 'all' && t.getAttribute('data-shelf') !== shelf) place = -1;
+      phoneOnly(t, needs[i], place !== -1 && lacks(needs[i]));
+      t.hidden = place === -1;
+      t.style.order = v && place !== -1 ? String(place) : '';
+      if (place !== -1) hits++;
+      return place;
     });
     groups.forEach(function (g) {
-      var bestScore = 0;
-      tiles.forEach(function (t, i) { if (!t.hidden && g.contains(t)) bestScore = Math.max(bestScore, scores ? scores[i] : 1); });
-      g.hidden = !bestScore;
-      g.style.order = v && bestScore ? String(4 - bestScore) : '';
+      var own = places.filter(function (place, i) { return place !== -1 && g.contains(tiles[i]); });
+      g.hidden = !own.length;
+      g.style.order = v && own.length ? String(Math.min.apply(null, own)) : '';
     });
     Array.prototype.forEach.call(recentGrid.children, function (t) { t.hidden = !usable(t); });
-    recent.hidden = !!v || shelf !== 'all' || !recentGrid.querySelector('.tool-tile:not([hidden])');
+    recent.hidden = v || shelf !== 'all' || !recentGrid.querySelector('.tool-tile:not([hidden])');
     none.hidden = !v || hits > 0;
-    none.textContent = none.hidden ? '' : NO_MATCH.split('{q}').join(q.value.trim());
+    none.textContent = none.hidden ? '' : NO_MATCH.split('{q}').join(raw);
     near.hidden = none.hidden;
-    offerNear(near.hidden ? '' : raw, scores);
+    offerNear(near.hidden ? '' : raw, found);
     Array.prototype.forEach.call(filters.querySelectorAll('[data-shelf]'), function (b) {
       var on = b.getAttribute('data-shelf') === shelf;
       b.classList.toggle('is-active', on);

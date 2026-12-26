@@ -47,10 +47,10 @@ module.exports = function () {
         url: tool.url ? loc.pathPrefix + tool.url : `${loc.pathPrefix}/tools/${tool.slug}/`,
         title: t(`tools.${tool.slug}.title`) || tool.title,
         description: t(`tools.${tool.slug}.lede`) || tool.summary,
-        tldr: t(`tools.${tool.slug}.tldr`) || "",
         category: tool.category,
         keywords: words(tool.slug, tool.category === "Game"),
         tags: tags([`category.${tool.category}`, `home.launcher.${String(tool.group || "").toLowerCase()}`]),
+        path: tool.url,
         requires: tool.requires
       });
     }
@@ -63,7 +63,6 @@ module.exports = function () {
         url: `${loc.pathPrefix}/extensions/${ext.id}/`,
         title: ext.name,
         description: t(`tool.ext_gallery.desc.${ext.id}`) || ext.manifest.description || "",
-        tldr: "",
         category: game ? "Game" : "Extension",
         keywords: words("ext:" + ext.id, game),
         tags: tags(["store.kind", "home.launcher.extensions"].concat(game ? ["category.Game", "home.launcher.games"] : []))

@@ -226,7 +226,10 @@ eleventyComputed:
   function findApp(q) {
     q = String(q || '').toLowerCase().trim();
     if (!q || q === 'home' || q === '/') return home;
-    return APPS.find((a) => a.slug === q) || APPS.find((a) => a.title.toLowerCase() === q) || APPS.find((a) => a.slug.includes(q) || a.title.toLowerCase().includes(q)) || APPS.find((a) => q.includes(a.slug) || q.includes(a.title.toLowerCase())) || null;
+    const data = window.MENTRIA_PALETTE_DATA || {};
+    const found = window.MentriaSearchRank ? window.MentriaSearchRank.find(q, data.tools || [], data.locale) : { hits: [], near: [] };
+    const best = found.hits.concat(found.near)[0];
+    return APPS.find((a) => a.slug === q) || APPS.find((a) => a.title.toLowerCase() === q) || APPS.find((a) => q.includes(a.slug) || q.includes(a.title.toLowerCase())) || APPS.find((a) => best && a.slug === best.slug) || null;
   }
   function loaded() { return new Promise((res) => { const t = setTimeout(res, 4000); frame.addEventListener('load', () => { clearTimeout(t); setTimeout(res, 500); }, { once: true }); }); }
   async function execute(a, refs) {

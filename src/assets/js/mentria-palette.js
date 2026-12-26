@@ -33,12 +33,6 @@
     return chars.length > n ? chars.slice(0, n).join('') + (more || '') : String(s);
   }
 
-  function kwString(kw) {
-    if (kw == null) return '';
-    if (Object.prototype.toString.call(kw) === '[object Array]') return kw.join(' ');
-    return String(kw);
-  }
-
   function usageMap() {
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch (_) { return {}; }
   }
@@ -72,9 +66,7 @@
             title: c.name + ' · ' + name,
             hint: clip(desc, 80),
             href: prefix + '/tools/extensions/run/?id=' + encodeURIComponent(id) + '#cmd=' + encodeURIComponent(c.name),
-            titleN: norm(c.name + ' ' + name),
-            hayN: norm(c.name + ' ' + name + ' ' + desc),
-            usage: 0
+            entry: { type: 'command', title: c.name + ' ' + name, description: desc }
           });
         }
       }
@@ -91,15 +83,12 @@
     var kind = labels.extKind || '';
     for (var i = 0; i < list.length; i++) {
       var g = list[i];
-      if (!g || typeof g.id !== 'string') continue;
-      var title = g.title || g.id;
+      if (!g || typeof g.slug !== 'string') continue;
       out.push({
-        title: title,
+        title: g.title || g.slug,
         hint: kind || extLabel(),
-        href: prefix + '/extensions/' + g.id + '/',
-        titleN: norm(title),
-        hayN: norm(title + ' ' + g.id + ' ' + kwString(g.keywords) + ' ' + (g.group || '') + ' ' + kind + ' ' + extLabel()),
-        usage: 0
+        href: prefix + '/extensions/' + g.slug + '/',
+        entry: g
       });
     }
     return out;
@@ -118,7 +107,7 @@
   function quickEntry(id, title, kw, fn) {
     var t = norm(title).trim();
     while (t && (t.slice(-1) === '\u2026' || t.slice(-1) === '.')) t = t.slice(0, -1);
-    return { id: id, title: title, hint: labels.actions || 'Actions', titleN: t.trim(), kw: kw, action: fn, usage: 0, quick: true };
+    return { id: id, title: title, hint: labels.actions || 'Actions', titleN: t.trim(), kw: kw, action: fn };
   }
 
   function buildModel() {
@@ -137,15 +126,13 @@
       if (!t || !t.slug) continue;
       var phone = t.requires === 'motion' && !!window.MentriaCaps && window.MentriaCaps.motion === false;
       var title = t.title || t.slug;
-      var cat = t.category || '';
+      var kind = t.hint || '';
       var entry = {
         title: title,
-        hint: phone ? labels.onPhone || cat : cat,
+        hint: phone ? labels.onPhone || kind : kind,
         phone: phone,
         href: prefix + (t.url || '/tools/' + t.slug + '/'),
-        titleN: norm(title),
-        hayN: norm(title + ' ' + t.slug + ' ' + kwString(t.keywords) + ' ' + cat + ' ' + (t.group || '')),
-        usage: usageScore(usage[t.slug])
+        entry: t
       };
       normTools.push(entry);
       if (!phone) bySlug[t.slug] = entry;
@@ -160,8 +147,7 @@
         title: navTitle,
         hint: '',
         href: (n.raw ? '' : prefix) + n.href,
-        titleN: norm(navTitle),
-        usage: 0
+        entry: n
       });
     }
 
@@ -276,35 +262,15 @@
     }
   }
 
-  function tierOf(hayTitleIndex, hasFullMatch) {
-    if (hayTitleIndex === 0) return 0;
-    if (hayTitleIndex > 0) return 1;
-    if (hasFullMatch) return 2;
-    return -1;
-  }
-
-  function subseqSpan(hay, q) {
-    var best = -1;
-    for (var st = hay.indexOf(q.charAt(0)); st !== -1; st = hay.indexOf(q.charAt(0), st + 1)) {
-      var j = 1, i = st + 1;
-      for (; i < hay.length && j < q.length; i++) if (hay.charAt(i) === q.charAt(j)) j++;
-      if (j === q.length && (best < 0 || i - st < best)) best = i - st;
-    }
-    return best;
-  }
-
-  function fuzzyResults(qN) {
-    var qS = qN.replace(/\s+/g, '');
-    var out = [];
-    if (qS.length < 3) return out;
-    var pools = [model.tools, model.nav, model.gallery, model.extensions];
-    for (var p = 0; p < pools.length; p++) {
-      for (var i = 0; i < pools[p].length; i++) {
-        var span = subseqSpan(pools[p][i].titleN.replace(/\s+/g, ''), qS);
-        if (span > 0 && span <= qS.length * 2) out.push({ e: pools[p][i], tier: span });
-      }
-    }
-    return out;
+  function lookFor(query, list) {
+    var Rank = window.MentriaSearchRank;
+    if (!Rank) return { hits: [], near: [] };
+    var d = data();
+    var found = Rank.find(query, list.map(function (x) { return x.entry; }), (d && d.locale) || 'en');
+    var rows = function (entries) {
+      return entries.map(function (e) { return list.filter(function (x) { return x.entry === e; })[0]; });
+    };
+    return { hits: rows(found.hits), near: rows(found.near) };
   }
 
   function keyHit(kw, qN) {
@@ -314,44 +280,15 @@
     return false;
   }
 
-  function renderResults(qN, skip) {
-    var out = [];
-    var i, e, idx, tier;
-    for (i = 0; i < model.quick.length; i++) {
-      e = model.quick[i];
-      if (skip.indexOf(e.id) !== -1) continue;
-      idx = e.titleN.indexOf(qN);
-      if (idx === 0) tier = 0;
-      else if ((idx > 0 && qN.length >= 2) || keyHit(e.kw, qN)) tier = 3;
-      else continue;
-      out.push({ e: e, tier: tier });
-    }
-    var pools = [model.tools, model.gallery, model.extensions];
-    for (var p = 0; p < pools.length; p++) {
-      for (i = 0; i < pools[p].length; i++) {
-        e = pools[p][i];
-        tier = tierOf(e.titleN.indexOf(qN), e.hayN.indexOf(qN) !== -1);
-        if (tier < 0) continue;
-        out.push({ e: e, tier: tier });
-      }
-    }
-    for (i = 0; i < model.nav.length; i++) {
-      e = model.nav[i];
-      idx = e.titleN.indexOf(qN);
-      tier = tierOf(idx, false);
-      if (tier < 0) continue;
-      out.push({ e: e, tier: tier });
-    }
-    var fuzzy = !out.length;
-    if (fuzzy) out = fuzzyResults(qN);
-    out.sort(function (a, b) {
-      if (a.tier !== b.tier) return a.tier - b.tier;
-      if (!a.e.quick !== !b.e.quick) return a.e.quick ? 1 : -1;
-      if (b.e.usage !== a.e.usage) return b.e.usage - a.e.usage;
-      return a.e.titleN < b.e.titleN ? -1 : (a.e.titleN > b.e.titleN ? 1 : 0);
-    });
-    if (fuzzy) out = out.slice(0, 6);
-    for (i = 0; i < out.length; i++) listEl.appendChild(makeOption(out[i].e));
+  function matches(query, qN, skip) {
+    var tools = lookFor(query, model.tools.concat(model.gallery));
+    var others = lookFor(query, model.nav).hits.concat(lookFor(query, model.extensions).hits, model.quick.filter(function (e) {
+      return skip.indexOf(e.id) === -1 && (e.titleN.indexOf(qN) === 0 || (e.titleN.indexOf(' ' + qN) > 0 && qN.length >= 2) || keyHit(e.kw, qN));
+    }));
+    var opens = function (x) { return norm(x.title).indexOf(qN) === 0; };
+    var first = tools.hits.length && opens(tools.hits[0]) ? [] : others.filter(opens);
+    var hits = first.concat(tools.hits, others.filter(function (x) { return first.indexOf(x) === -1; }));
+    return { hits: hits, near: hits.length ? [] : tools.near };
   }
 
   function setStatus(msg) {
@@ -380,7 +317,8 @@
       return;
     }
     if (qN) {
-      renderResults(qN, used);
+      var found = matches(query, qN, used);
+      for (var fi = 0; fi < found.hits.length; fi++) listEl.appendChild(makeOption(found.hits[fi]));
       var sq = String(query || '').trim();
       var shown = clip(sq, 40, '…');
       listEl.appendChild(makeOption({
@@ -388,6 +326,11 @@
         hint: '',
         href: ((data() && data().prefix) || '') + '/tools/search/?q=' + encodeURIComponent(sq)
       }));
+      if (found.near.length) {
+        var closest = makeGroup(labels.closest || '');
+        found.near.forEach(function (e) { closest.appendChild(makeOption(e)); });
+        listEl.appendChild(closest);
+      }
     } else {
       renderEmptyState();
     }

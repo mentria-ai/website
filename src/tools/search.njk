@@ -53,7 +53,6 @@ localeReload: true
 {% include "terminal-frame-close.njk" %}
 {% include "tool-schema.njk" %}
 
-<script src="/assets/js/search-rank.js?v={{ buildHash }}"></script>
 <script>
 (() => {
   const Rank = window.MentriaSearchRank;
@@ -65,6 +64,7 @@ localeReload: true
     noClose:        {{ ("tool.search.no_close_match"    | t) | dump | safe }},
     closest:        {{ ("tool.search.closest_match"     | t) | dump | safe }},
     noResultsType:  {{ ("tool.search.no_results_filter" | t) | dump | safe }},
+    onPhone:        {{ ("tools_page.on_phone"         | t) | dump | safe }},
     emptyHint:      {{ ("tool.search.empty_hint"        | t) | dump | safe }},
     aiThinking:     {{ ("tool.search.ai_thinking"       | t) | dump | safe }},
     aiUnavailable:  {{ ("tool.search.ai_unavailable"    | t) | dump | safe }}
@@ -161,8 +161,7 @@ localeReload: true
 
   function search(query) {
     if (!query.trim()) return { results: [], close: true };
-    const pool = INDEX.filter((entry) => entry.lang === LANG && !(entry.requires === 'motion' && window.MentriaCaps && window.MentriaCaps.motion === false));
-    return Rank.rank(query, pool, LANG);
+    return Rank.rank(query, INDEX.filter((entry) => entry.lang === LANG), LANG);
   }
 
   function snippet(text, qNorm) {
@@ -199,12 +198,16 @@ localeReload: true
     return (n === 1 ? COPY.countOne : COPY.countMany).replace('{n}', n);
   }
 
+  function onPhone(r) {
+    return r.requires === 'motion' && !!window.MentriaCaps && window.MentriaCaps.motion === false;
+  }
+
   function resultItem(r, qNorm) {
     const li = document.createElement('li');
     li.className = 'sx__result';
     li.innerHTML =
       '<a class="sx__result-link" href="' + escape(r.url) + '">' +
-        '<span class="sx__result-type">' + escape(TYPE_LABEL[r.type] || r.type) + '</span>' +
+        '<span class="sx__result-type">' + escape(TYPE_LABEL[r.type] || r.type) + (onPhone(r) ? '<span class="sx__result-phone">' + escape(COPY.onPhone) + '</span>' : '') + '</span>' +
         '<h2 class="sx__result-title">' + highlight(r.title, qNorm) + '</h2>' +
         (r.description ? '<p class="sx__result-desc">' + highlight(snippet(r.description, qNorm), qNorm) + '</p>' : '') +
       '</a>';
@@ -569,6 +572,7 @@ localeReload: true
   color: var(--syn-cyan);
   margin-bottom: 0.3rem;
 }
+.sx__result-phone { margin-left: 0.75em; color: var(--term-muted); }
 .sx__result-title {
   font-family: var(--font-mono); font-size: 1rem;
   margin: 0 0 0.25rem; color: var(--term-fg);

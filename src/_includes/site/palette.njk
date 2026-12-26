@@ -2,14 +2,14 @@
         locale: {{ (lang | default('en')) | dump | safe }},
         prefix: {{ localePrefix | dump | safe }},
         tools: [
-          {%- for tool in tools %}
-          { slug: {{ tool.slug | dump | safe }}, title: {{ (("tools." + tool.slug + ".title") | t) | dump | safe }}, category: {{ (("category." + tool.category) | t) | dump | safe }}{% if tool.group %}, group: {{ (("home.launcher." + (tool.group | lower)) | t) | dump | safe }}{% endif %}, keywords: [{{ (("tools." + tool.slug + ".lede") | t) | dump | safe }}, {{ toolWords[tool.slug] | searchWords(lang) | dump | safe }}]{% if tool.url %}, url: {{ tool.url | dump | safe }}{% endif %}{% if tool.requires %}, requires: {{ tool.requires | dump | safe }}{% endif %} }{% if not loop.last %},{% endif %}
-          {%- endfor %}
+          {%- for e in searchIndex[lang | default('en')] %}{% if e.type == "tool" %}
+          {{ { type: e.type, slug: e.slug, url: e.path, title: e.title, category: e.category, hint: (("category." + e.category) | traw), description: e.description, keywords: e.keywords, tags: e.tags, requires: e.requires } | dump | safe }},
+          {%- endif %}{% endfor %}
         ],
         gallery: [
-          {%- for ext in extensions %}
-          { id: {{ ext.id | dump | safe }}, title: {{ ext.name | dump | safe }}, keywords: [{{ (("tool.ext_gallery.desc." + ext.id) | t) | dump | safe }}, {{ toolWords["ext:" + ext.id] | searchWords(lang) | dump | safe }}]{% if ext.schemaCategory == "GameApplication" %}, group: {{ ("home.launcher.games" | t) | dump | safe }}{% endif %} }{% if not loop.last %},{% endif %}
-          {%- endfor %}
+          {%- for e in searchIndex[lang | default('en')] %}{% if e.type == "extension" %}
+          {{ { type: e.type, slug: e.slug, title: e.title, category: e.category, description: e.description, keywords: e.keywords, tags: e.tags } | dump | safe }},
+          {%- endif %}{% endfor %}
         ],
         extCmds: {
           {%- for ext in extensions %}{% if ext.manifest.mounts and ext.manifest.mounts.commands %}{% for c in ext.manifest.mounts.commands %}{% set cmdKey = "tool.ext_gallery.cmd." + ext.id + "." + c.name %}{% if cmdKey | hasKey %}
@@ -34,6 +34,7 @@
           pages: {{ ("palette.pages" | t) | dump | safe }},
           extensions: {{ ("palette.extensions" | t) | dump | safe }},
           extKind: {{ ("store.kind" | t) | dump | safe }},
+          closest: {{ ("tools_page.closest" | t) | dump | safe }},
           onPhone: {{ ("tools_page.on_phone" | t) | dump | safe }},
           actions: {{ ("palette.actions" | t) | dump | safe }},
           actNote: {{ ("palette.act_note" | t) | dump | safe }},

@@ -490,7 +490,7 @@
       "h1": "Windthread : un jeu de combat de cerfs-volants aux vraies techniques",
       "lede": "Une seule touche et la vraie physique des cerfs-volants. Tirez le fil, laissez-le filer et coupez celui du rival avant qu’il ne coupe le vôtre. Huit leçons forment la main. Se joue dans le navigateur, même hors ligne.",
       "tldr": "Windthread est un jeu de combat de cerfs-volants à une seule touche, au-dessus des toits au crépuscule. Maintenez pour tirer le fil, relâchez pour en donner. Avant chaque combat, vous choisissez un toit : au vent, votre fil se pose sur le sien, alors vous le laissez filer ; sous le vent, il arrive par-dessous, alors vous tirez. Le fil qui reste immobile est celui qui casse. Les cerfs-volants, les fils, le vent et l’usure sont simulés en unités réelles, et la technique s’inspire de la façon dont les vrais pilotes combattent. Gagner des combats et finir des leçons ouvre d’autres formes, fils et saisons. Jouez au doigt, à la souris, au clavier ou à la manette, de côté ou derrière le pilote.",
-      "seo_title": "Windthread : combat de cerfs-volants en ligne",
+      "seo_title": "Combat de cerfs-volants, jeu gratuit : Windthread",
       "seo_description": "Combattez en cerf-volant au-dessus des toits, d’une seule touche. Vent, fil et technique réels, dix formes, neuf fils et huit leçons. Gratuit, en ligne."
     },
     "invoice": {
@@ -831,6 +831,7 @@
     },
     "compass": {
       "title": "Boussole",
+      "h1": "Boussole",
       "lede": "Une boussole en ligne sans application à installer : ouvrez-la dans le navigateur et lisez votre cap magnétique directement depuis le capteur du téléphone.",
       "tldr": "Pointez votre téléphone et lisez le cap. Cette boussole fonctionne entièrement dans votre navigateur grâce au magnétomètre du téléphone : rien à installer, aucun compte, et les mesures ne sont pas envoyées. La rose tourne pour que votre cap reste toujours sous le repère du haut, et une simple pression fige le cap que vous voulez garder. Elle indique le nord magnétique, qui s’écarte du nord géographique selon la déclinaison locale.",
       "seo_title": "Boussole en ligne dans le navigateur du téléphone",

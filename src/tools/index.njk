@@ -51,14 +51,15 @@ localeReload: true
     <h2 class="tools-group__h" id="tools-g-{{ g[0] | lower }}">{{ g[1] | t }}</h2>
     <div class="tools-grid">
         {% for tool in members %}
+        {% set cardLine = "tools." + tool.slug + ".card" %}
         {% set shortName = "tools." + tool.slug + ".short" %}
         {% set shelf = "games" if tool.category == "Game" else ("ai" if tool.category == "AI" else "tools") %}
-        <a class="tool-tile" data-slug="{{ tool.slug }}" data-shelf="{{ shelf }}" data-search="{{ tool.summary }} {{ tool.slug }}{% if shortName | hasKey %} {{ ("tools." + tool.slug + ".title") | traw }}{% endif %}" data-kw="{{ toolWords[tool.slug] | searchWords(lang) }}"{% if tool.requires %} data-requires="{{ tool.requires }}"{% endif %} href="{% if tool.url %}{{ tool.url | localeUrl(lang) }}{% else %}{{ ('/tools/' + tool.slug + '/') | localeUrl(lang) }}{% endif %}">
+        <a class="tool-tile" data-slug="{{ tool.slug }}" data-shelf="{{ shelf }}" data-search="{{ tool.summary }} {{ tool.slug }}{% if shortName | hasKey %} {{ ("tools." + tool.slug + ".title") | traw }}{% endif %}{% if cardLine | hasKey %} {{ ("tools." + tool.slug + ".lede") | traw }}{% endif %}" data-kw="{{ toolWords[tool.slug] | searchWords(lang) }}"{% if tool.requires %} data-requires="{{ tool.requires }}"{% endif %} href="{% if tool.url %}{{ tool.url | localeUrl(lang) }}{% else %}{{ ('/tools/' + tool.slug + '/') | localeUrl(lang) }}{% endif %}">
             <span class="tool-tile__icon" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><use href="#tool-{{ tool.slug }}"></use></svg></span>
             <span class="tool-tile__text">
                 <span class="tool-tile__name">{{ (shortName if (shortName | hasKey) else ("tools." + tool.slug + ".title")) | t }}{% if tool.added | isNew %}<span class="tool-tile__new">{{ "home.launcher.new_badge" | t }}</span>{% endif %}</span>
                 <span class="tool-tile__cat">{{ ("category." + tool.category) | t }}</span>
-                <span class="tool-tile__sum">{{ ("tools." + tool.slug + ".lede") | t }}</span>
+                <span class="tool-tile__sum">{{ (cardLine if (cardLine | hasKey) else ("tools." + tool.slug + ".lede")) | t }}</span>
             </span>
         </a>
         {% endfor %}

@@ -690,6 +690,7 @@
       "title": "Compteur de pas",
       "h1": "Compteur de pas",
       "lede": "Comptez vos pas en marchant, directement dans le navigateur. Utilise le capteur de mouvement de votre téléphone, et vos pas restent privés.",
+      "card": "Comptez vos pas pendant une marche avec votre téléphone et fixez-vous un objectif pour la journée.",
       "tldr": "Un podomètre par session qui lit l’accéléromètre de votre téléphone via l’API DeviceMotion et compte les pas par détection de pics sur l’appareil. Lancez une session et marchez avec l’écran allumé — il suit les pas, la distance, le rythme et un anneau d’objectif quotidien. Les pas sont comptés dans le navigateur, sans compte et sans suivi en arrière-plan. Les appareils sans capteur de mouvement affichent un état désactivé. Les totaux quotidiens restent sur cet appareil, avec un graphique sur 7 jours et des séries d’objectifs. Le mode poche garde l’écran allumé mais tout noir (idéal sur OLED) pour continuer à compter dans la poche ; les courtes interruptions écran verrouillé sont comblées d’après votre cadence et marquées comme estimations.",
       "seo_title": "Compteur de pas en ligne : podomètre sans appli",
       "seo_description": "Comptez vos pas en marchant, dans le navigateur, via le capteur de mouvement du téléphone. Objectif, série et 7 jours d’historique. Vos pas restent privés."
@@ -819,7 +820,7 @@
     "files": {
       "title": "Fichiers",
       "lede": "Parcourez, exportez et supprimez les données que les outils Mentria stockent sur cet appareil. Vos données restent privées.",
-      "tldr": "Un inspecteur du stockage local pour tout ce que les outils Mentria conservent sur cet appareil. Il liste l’espace de noms de chaque application — notes, coffre de l’Authentificateur 2FA, états de jeu, données d’extensions et clés héritées — avec la taille de chaque élément et sa date de modification. Consultez n’importe quelle valeur en JSON formaté, exportez un élément précis ou supprimez-le (les suppressions demandent toujours confirmation). Exportez une seule sauvegarde chiffrée de vos données enregistrées, y compris les packs d’apprentissage, le livre de comptes Finances et les bases de données des extensions, avec une phrase secrète (PBKDF2-SHA256 × 600k + AES-GCM). L’outil travaille sur les données de ce navigateur et n’écrit dans le stockage que lorsque vous confirmez une suppression.",
+      "tldr": "Un inspecteur du stockage local pour tout ce que les outils Mentria conservent sur cet appareil. Il liste ce que chaque outil a enregistré — notes, coffre de l’Authentificateur 2FA, états de jeu, données d’extensions et données plus anciennes — avec la taille de chaque élément et sa date de modification. Consultez n’importe quelle valeur en JSON formaté, exportez un élément précis ou supprimez-le (les suppressions demandent toujours confirmation). Exportez une seule sauvegarde chiffrée de vos données enregistrées, y compris les packs d’apprentissage, le livre de comptes Finances et les bases de données des extensions, avec une phrase secrète (PBKDF2-SHA256 × 600k + AES-GCM). L’outil travaille sur les données de ce navigateur et n’écrit dans le stockage que lorsque vous confirmez une suppression.",
       "seo_title": "Fichiers : gérez les données des outils Mentria",
       "seo_description": "Voyez, exportez et effacez ce que les outils Mentria stockent sur cet appareil : notes, coffre 2FA, parties, extensions. Téléchargez-en une sauvegarde chiffrée."
     },
@@ -838,6 +839,7 @@
     "bubble-level": {
       "title": "Niveau à bulle",
       "lede": "Transformez votre téléphone en niveau à bulle en ligne : un vrai niveau sans installer d’application, précis à 0,1° et utilisable hors ligne.",
+      "card": "Posez votre téléphone sur une étagère ou une table et voyez si elle est de niveau, par pas de 0,1°.",
       "tldr": "Posez le téléphone sur une étagère : l’outil lit l’inclinaison directement depuis l’accéléromètre. À plat, vous obtenez une bulle ronde à deux axes ; posé sur la tranche, une fiole de niveau de menuisier. Vos mesures restent privées, et un simple appui corrige le biais propre au téléphone.",
       "seo_title": "Niveau à bulle en ligne pour votre téléphone",
       "seo_description": "Transformez votre téléphone en niveau à bulle sans application. Bulle sur deux axes à plat, niveau de menuisier sur la tranche, précis à 0,1°, même hors ligne."
@@ -845,6 +847,7 @@
     "decibel-meter": {
       "title": "Sonomètre",
       "lede": "Un sonomètre en ligne dans votre navigateur : mesurez le bruit en dB avec le micro de votre téléphone ou de votre ordinateur, sans installer d’application.",
+      "card": "Voyez le niveau sonore autour de vous, en décibels, avec le micro.",
       "tldr": "Dirigez le micro de votre téléphone ou de votre ordinateur vers ce qui fait du bruit : le niveau s’affiche en décibels en temps réel, avec le minimum, la moyenne et le pic de la session, plus une échelle de sons du quotidien pour situer la mesure. Les micros de téléphone ne sont pas des instruments étalonnés : ces chiffres sont de bonnes estimations pour comparer deux pièces ou deux moments, pas des mesures légales. Rien n’est enregistré : le son est analysé sur votre appareil, au fur et à mesure, et n’est pas envoyé.",
       "seo_title": "Sonomètre en ligne : mesurez le bruit en dB",
       "seo_description": "Mesurez le bruit en dB avec le micro du téléphone ou du PC, sans appli. Niveau en direct, pic maintenu, min, moyenne et max. Le son n’est pas enregistré."
@@ -860,6 +863,7 @@
       "title": "Boussole",
       "h1": "Boussole",
       "lede": "Une boussole en ligne sans application à installer : ouvrez-la dans le navigateur et lisez votre cap magnétique directement depuis le capteur du téléphone.",
+      "card": "Voyez dans quelle direction vous regardez, grâce au capteur de votre téléphone.",
       "tldr": "Pointez votre téléphone et lisez le cap. Cette boussole fonctionne entièrement dans votre navigateur grâce au magnétomètre du téléphone : rien à installer, aucun compte, et les mesures ne sont pas envoyées. La rose tourne pour que votre cap reste toujours sous le repère du haut, et une simple pression fige le cap que vous voulez garder. Elle indique le nord magnétique, qui s’écarte du nord géographique selon la déclinaison locale.",
       "seo_title": "Boussole en ligne dans le navigateur du téléphone",
       "seo_description": "Une boussole en ligne sans application à installer. Dans le navigateur du téléphone, lisez votre cap magnétique via le capteur, fixez un azimut et suivez-le."
@@ -867,6 +871,7 @@
     "speedometer": {
       "title": "Compteur de vitesse GPS",
       "lede": "Un compteur de vitesse en ligne par GPS, sans installer d’application. Votre vitesse en direct en km/h, mph ou nœuds, avec la distance du trajet, calculée sur votre appareil.",
+      "card": "Votre vitesse en km/h, mph ou nœuds et la distance parcourue, par GPS.",
       "tldr": "Transformez n’importe quel téléphone en compteur de vitesse : l’outil lit le GPS de l’appareil via le navigateur et affiche votre vitesse en direct sur un grand cadran, en km/h, mph ou nœuds. Il suit aussi votre trajet — distance, temps en mouvement, moyenne et vitesse maximale — et le conserve après un rechargement. Votre position n’est pas envoyée, et aucun compte n’est nécessaire.",
       "seo_title": "Compteur de vitesse GPS en ligne : km/h ou mph",
       "seo_description": "Compteur de vitesse GPS en ligne, sans appli. Vitesse en direct en km/h, mph ou nœuds sur un grand cadran, avec distance, temps en mouvement, moyenne et max."
@@ -939,6 +944,7 @@
       "title": "Convertisseur d’unités",
       "short": "Conversion d’unités",
       "lede": "Un convertisseur d’unités en ligne, sans application à installer : longueur, poids, température, volume, données, consommation de carburant et plus encore, calculés sur votre appareil.",
+      "card": "Convertissez longueurs, poids, températures, volumes, données, consommation de carburant et plus.",
       "tldr": "Saisissez un nombre d’un côté ou de l’autre : l’autre côté se met à jour pendant la frappe, dans douze catégories qui vont des centimètres et des livres aux gibioctets, aux psi et aux miles par gallon. Les facteurs suivent les définitions officielles exactes (un pouce vaut exactement 25,4 mm, un gallon US exactement 3,785411784 litres), et une ligne sous les champs affiche le facteur ou la formule de la paire choisie. La température et la consommation de carburant ne sont pas de simples multiplications : elles utilisent les bonnes formules, y compris le passage réciproque des L/100 km aux mpg. Tout fonctionne dans votre navigateur, même hors ligne ; ce que vous saisissez n’est pas envoyé, et seules votre dernière catégorie et vos unités sont mémorisées sur cet appareil.",
       "seo_title": "Convertisseur d’unités en ligne : longueur, poids",
       "seo_description": "Longueur, poids, température, volume, surface, vitesse, données, pression, énergie, consommation : tapez dans un champ, voyez la formule, même hors ligne."
@@ -946,6 +952,7 @@
     "world-clock": {
       "title": "Horloge mondiale",
       "lede": "Une horloge mondiale en ligne sans application à installer : l’heure de n’importe quelle ville et la conversion d’un horaire entre fuseaux, heure d’été comprise, le tout sur votre appareil.",
+      "card": "Voyez l’heure dans n’importe quelle ville et convertissez une heure d’un fuseau à l’autre.",
       "tldr": "Gardez une liste de villes et regardez leur heure défiler à côté de la vôtre, avec la date, le décalage UTC et le jour ou la nuit d’un coup d’œil. Choisissez une date et une heure dans l’une de vos villes et toutes les horloges passent à ce même instant ; les changements d’heure sont pris en compte, et quand une heure est sautée ou se répète, l’outil vous dit ce qu’il affiche. Les fuseaux et leurs décalages viennent des données intégrées à votre navigateur : tout fonctionne hors ligne. Votre liste et le format 12 h ou 24 h sont enregistrés sur cet appareil.",
       "seo_title": "Horloge mondiale et conversion de fuseaux horaires",
       "seo_description": "L’heure des villes du monde entier et la conversion d’un horaire entre fuseaux, heure d’été comprise. Format 12 ou 24 heures, et ça fonctionne aussi hors ligne."
@@ -955,6 +962,7 @@
       "h1": "Générateur de mots de passe",
       "short": "Mots de passe",
       "lede": "Un générateur de mots de passe en ligne, sans application à installer : créez des mots de passe aléatoires robustes ou des phrases de passe faciles à taper, directement sur votre appareil, sans enregistrer les mots de passe.",
+      "card": "Créez des mots de passe aléatoires solides ou des phrases faciles à taper. Ils ne sont pas enregistrés.",
       "tldr": "Choisissez la longueur et les types de caractères voulus, ou passez en mode phrase de passe pour obtenir quelques mots tirés au hasard dans la liste courte de l’EFF. Chaque caractère et chaque mot est tiré sans biais par le générateur de nombres aléatoires cryptographique de votre navigateur, et chaque mot de passe contient forcément au moins un caractère de chaque jeu activé. L’indicateur d’entropie montre combien de tentatives vos réglages imposent à un attaquant : vous voyez ainsi ce que rapporte un peu plus de longueur ou un mot supplémentaire. Tout se passe sur votre appareil : seuls vos réglages sont mémorisés, et les mots de passe générés ne sont ni enregistrés ni envoyés.",
       "seo_title": "Générateur de mot de passe fort et phrase de passe",
       "seo_description": "Créez des mots de passe forts et aléatoires en ligne, sans appli : longueur, symboles et chiffres au choix, ou phrase de passe. Aucun n’est enregistré."
@@ -962,12 +970,14 @@
     "image-compressor": {
       "title": "Compresseur d’images",
       "lede": "Compressez vos images en ligne sans application à installer : réduisez vos fichiers JPEG, PNG et WebP, redimensionnez-les et changez leur format directement dans le navigateur. Vos images ne sont pas envoyées.",
+      "card": "Allégez vos fichiers JPEG, PNG et WebP, redimensionnez-les ou changez de format. Vos images ne sont pas envoyées.",
       "tldr": "Déposez des photos ou des captures d’écran et obtenez des copies plus légères en quelques secondes. Choisissez JPEG, WebP ou PNG, réglez la qualité et, si besoin, limitez la largeur et la hauteur ou réduisez par pourcentage : les proportions sont conservées et rien n’est jamais agrandi. Chaque image est décodée puis réencodée par votre propre navigateur : vos images ne sont pas envoyées et l’outil fonctionne même hors ligne. Le réencodage supprime aussi les métadonnées EXIF, comme la position GPS et les informations sur l’appareil photo. Comparez l’avant et l’après avec un curseur, puis téléchargez une image ou toutes à la fois.",
       "seo_title": "Compresseur d’images en ligne : JPEG, PNG, WebP"
     },
     "calculator": {
       "title": "Calculatrice",
       "lede": "Une calculatrice en ligne sans application à installer : tapez ou touchez une opération et voyez le résultat au fil de la saisie, avec des fonctions scientifiques. Vos calculs ne sont pas envoyés.",
+      "card": "Tapez un calcul et voyez le résultat au fur et à mesure. Fonctions scientifiques comprises.",
       "tldr": "Une calculatrice qui fonctionne entièrement dans votre navigateur : rien à installer, aucun compte, et vos calculs ne sont pas envoyés. Saisissez une opération au clavier ou touchez le pavé, et le résultat s’affiche au fur et à mesure ; appuyez sur = ou Entrée pour la garder dans l’historique, puis choisissez un calcul précédent pour le réutiliser. Elle gère les parenthèses, les puissances, les racines carrées, sin, cos et tan en degrés ou en radians, ln, log, π et e, et comprend 2π ou 2(3+4) comme vous les écririez sur papier. Le pourcentage fonctionne comme sur une calculatrice de bureau (200 + 10 % donne 220, alors que 10 % seul vaut 0,1) et les résultats sont arrondis à 12 chiffres significatifs, donc 0,1 + 0,2 affiche 0,3.",
       "seo_title": "Calculatrice en ligne avec fonctions scientifiques"
     },
@@ -975,6 +985,7 @@
       "title": "Formateur et validateur JSON",
       "short": "Formateur JSON",
       "lede": "Un formateur et validateur JSON en ligne, sans rien installer : indentez, minifiez ou triez les clés, et voyez la ligne et la colonne exactes où un JSON invalide casse. Tout se passe sur votre appareil : votre JSON n’est pas envoyé.",
+      "card": "Mettez en forme, réduisez ou triez du JSON, et voyez la ligne et la colonne où il casse.",
       "tldr": "Collez du JSON, déposez un fichier ou ouvrez-en un : il est vérifié pendant la saisie, et en cas d’erreur vous obtenez la ligne et la colonne exactes ainsi que l’extrait fautif, avec un ^ sous l’erreur. Indentez-le avec 2 espaces, 4 espaces ou des tabulations, minifiez-le ou triez les clés de chaque objet, puis copiez le résultat ou téléchargez-le en fichier .json. La vue en arbre ouvre les gros documents niveau par niveau et copie le chemin de n’importe quelle valeur, comme $.items[3].name. Les nombres trop grands ou trop précis pour JavaScript sont signalés et conservés chiffre pour chiffre au lieu d’être arrondis en silence. Tout fonctionne dans votre navigateur : votre JSON n’est pas envoyé.",
       "seo_title": "Formateur et validateur JSON en ligne"
     },
@@ -1990,9 +2001,9 @@
     },
     "extensions": {
       "install_heading": "Installer une extension",
-      "drop_hint": "déposez un fichier d’extension ici ou cliquez pour choisir",
-      "paste_hint": "ou colle la source de l’extension",
-      "btn_install": "installer",
+      "drop_hint": "Déposez un fichier d’extension ici ou cliquez pour choisir",
+      "paste_hint": "Ou colle la source de l’extension",
+      "btn_install": "Installer",
       "installed_heading": "Installées",
       "empty_list": "Aucune extension installée pour l’instant.",
       "toggle_label": "Activer {name}",
@@ -2002,12 +2013,12 @@
       "run_manager_link": "le gestionnaire",
       "run_gone": "{name} n’est pas installée sur cet appareil.",
       "run_store_link": "Ouvrez sa page pour la réinstaller",
-      "btn_open": "ouvrir",
-      "btn_export": "exporter",
-      "btn_remove": "supprimer",
-      "btn_share": "partager",
-      "share_ok": "envoyé à {n} pair(s)",
-      "share_open_comms": "ouverture de comms — utilisez « joindre une extension » pour envoyer",
+      "btn_open": "Ouvrir",
+      "btn_export": "Exporter",
+      "btn_remove": "Supprimer",
+      "btn_share": "Partager",
+      "share_ok": "Envoyé à {n} pair(s)",
+      "share_open_comms": "Ouverture de comms — utilisez « joindre une extension » pour envoyer",
       "confirm_remove": "Supprimer {name} ? Sa source et ses données seront effacées de cet appareil.",
       "trust_prompt": "Installer {name} v{version} ? Elle s’exécute avec un accès complet à tout ce que Mentria conserve sur cet appareil, y compris ce qui est verrouillé tant que c’est ouvert. N’installez que des fichiers de personnes de confiance. Permissions : {perms}",
       "update_prompt": "Mettre à jour {name} {old} → {new} ? Les données sont conservées.",
@@ -2022,8 +2033,8 @@
       "installed_where": "{name} installée. Ouvrez-la à tout moment depuis le menu Outils.",
       "updated_to": "{name} a été mise à jour vers la version {version}.",
       "sample_heading": "Essayez l’exemple",
-      "sample_install": "installer hello-world",
-      "sample_download": "télécharger le fichier",
+      "sample_install": "Installer hello-world",
+      "sample_download": "Télécharger le fichier",
       "err_prefix": "échec de l’installation :",
       "err_no_manifest": "ce fichier n’a pas de manifeste d’extension (script#mentria-ext).",
       "err_bad_json": "le manifeste n’est pas un JSON valide.",
@@ -3131,6 +3142,7 @@
     "files": {
       "db_group": "Bases de données",
       "cache_models": "Modèles d’IA sur l’appareil",
+      "cache_engine": "Fichiers du programme d’IA sur l’appareil",
       "cache_app": "Fichiers de l’appli pour le hors-ligne",
       "cache_decks": "Decks enregistrés",
       "cache_art": "Images des decks",
@@ -3148,6 +3160,7 @@
       "confirm_delete_identity": "Supprimer la clé d’appareil Comms ? Pour déverrouiller Comms sur cet appareil, il faudra ensuite votre code de récupération ou votre clé d’accès.",
       "confirm_delete_packs": "Supprimer tous les packs d’apprentissage importés de cet appareil ? Ceux que vous avez encore en fichier pourront être réimportés.",
       "records_n": "{n} enregistrements",
+      "record_one": "1 enregistrement",
       "db_blocked": "Un autre onglet Mentria utilise encore cette base. Fermez-le, puis réessayez.",
       "models_share": "dont {n} de modèles d’IA téléchargés",
       "erase_button": "Effacer cet appareil…",
@@ -3164,7 +3177,7 @@
       "tree_label": "Données stockées",
       "caches_group": "Caches du navigateur",
       "caches_share": "caches {n}",
-      "select_prompt": "Sélectionnez un espace de noms pour voir ses éléments.",
+      "select_prompt": "Choisissez un outil pour voir ce qu’il a enregistré.",
       "items_caption": "Éléments stockés",
       "col_key": "Clé",
       "col_size": "Taille",
@@ -3185,11 +3198,11 @@
       "ns_identity": "Identité",
       "ns_ext": "Extensions",
       "ns_extdata": "Extension : {id}",
-      "ns_ui": "Interface",
+      "ns_ui": "Réglages du site",
       "ns_packs": "Packs d’apprentissage",
       "ns_feed": "Progression du fil",
-      "ns_handoff": "Transfert entre outils",
-      "ns_legacy": "Clés héritées",
+      "ns_handoff": "Envoyé entre outils",
+      "ns_legacy": "Données plus anciennes",
       "tree_item_label": "{name} — {n} éléments",
       "view": "Voir",
       "export": "Exporter",
@@ -3201,7 +3214,7 @@
       "redaction_notice": "Ceci est un coffre de clés chiffré. Son contenu reste masqué ici volontairement ; exportez-le si vous avez besoin d’une sauvegarde.",
       "truncated_note": "Valeur tronquée — affichage des 50 premiers KB sur {size}.",
       "empty_store": "Rien de stocké pour l’instant. Les données que les outils Mentria enregistrent sur cet appareil apparaîtront ici.",
-      "empty_ns": "Cet espace de noms est vide.",
+      "empty_ns": "Rien n’est enregistré ici.",
       "storage_summary": "{used} sur {quota} utilisés",
       "storage_unknown": "L’utilisation du stockage n’est pas disponible dans ce navigateur.",
       "status_deleted": "« {name} » supprimé.",
@@ -3233,7 +3246,6 @@
     },
     "ext_gallery": {
       "title": "Galerie d’extensions",
-      "lede": "Des extensions créées par Mentria. Installez-en une en un clic : elle obtient une tuile dans votre lanceur et son propre stockage sur cet appareil, et s’ouvre même hors ligne.",
       "btn_install": "Installer",
       "btn_update": "Mettre à jour vers v{v}",
       "installed": "Installée",

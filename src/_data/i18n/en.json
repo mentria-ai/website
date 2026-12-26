@@ -704,6 +704,7 @@
       "title": "Step Counter",
       "h1": "Online Step Counter",
       "lede": "An online step counter and pedometer for your phone's browser: count your steps on a walk with no app to install, and your steps stay private.",
+      "card": "Count your steps on a walk with your phone, and set a goal for the day.",
       "tldr": "A session-based pedometer that reads your phone's accelerometer through the DeviceMotion API and counts steps with on-device peak detection. Start a session and walk with the screen on — it tracks steps, distance, pace, and a daily goal ring. Steps are counted in the browser, with no account and no background tracking. Desktops and devices without a motion sensor show a disabled state. Daily totals persist on this device, with a 7-day chart and goal streaks. Pocket mode keeps the screen on but pure black (best on OLED) so steps keep counting in your pocket; short locked-screen gaps are filled from your walking pace and labeled as estimates.",
       "seo_title": "Step Counter Online: Pedometer with No App",
       "seo_description": "A free online step counter and pedometer that runs in your phone's browser, no app needed. Count steps on a walk, set a goal and see 7 days of history."
@@ -819,7 +820,7 @@
     "files": {
       "title": "Files",
       "lede": "Browse, export, and delete the data Mentria tools store on this device. Your data stays private.",
-      "tldr": "A local storage inspector for everything Mentria tools keep on this device. It lists each app's namespace — notes, 2FA Authenticator vault, game state, extension data, and legacy keys — with item sizes and modified dates. View any value as pretty-printed JSON, export a single item, or delete it (deletes always ask first). Export one encrypted backup of your saved data, including learning packs, the Finance ledger and extension databases, with a passphrase (PBKDF2-SHA256 × 600k + AES-GCM). The tool works on the data in this browser and only writes to storage when you confirm a delete.",
+      "tldr": "A local storage inspector for everything Mentria tools keep on this device. It lists what each tool saved — notes, 2FA Authenticator vault, game state, extension data, and older data — with item sizes and modified dates. View any value as pretty-printed JSON, export a single item, or delete it (deletes always ask first). Export one encrypted backup of your saved data, including learning packs, the Finance ledger and extension databases, with a passphrase (PBKDF2-SHA256 × 600k + AES-GCM). The tool works on the data in this browser and only writes to storage when you confirm a delete.",
       "seo_title": "Files: See and Manage Data Saved by Mentria Tools",
       "seo_description": "Browse, export and delete what Mentria tools store on this device: notes, the 2FA vault, game state and extension data. Download an encrypted backup of it all."
     },
@@ -838,6 +839,7 @@
     "bubble-level": {
       "title": "Bubble Level",
       "lede": "Turn your phone into a spirit level online — a bubble level online with no app needed, accurate to 0.1°, that works offline.",
+      "card": "Put your phone on a shelf or a table and see if it is level, in steps of 0.1°.",
       "tldr": "Rest your phone on a shelf and this reads the tilt straight from its accelerometer. Lay it flat for a round two-axis bubble, or stand it on an edge for a carpenter's vial. Your readings stay private, and one tap calibrates out your phone's own bias.",
       "seo_title": "Bubble Level Online: Spirit Level for Your Phone",
       "seo_description": "Turn your phone into a spirit level with no app to install. A two-axis bubble lying flat, a carpenter's level on its edge, 0.1° readings, and it works offline."
@@ -845,6 +847,7 @@
     "decibel-meter": {
       "title": "Decibel Meter",
       "lede": "A sound level meter in your browser — measure noise in dB with your phone or laptop mic, no app to install.",
+      "card": "See how loud it is around you, in decibels, using the microphone.",
       "tldr": "Point your phone or laptop mic at whatever is making noise and this reads the level in decibels, live — with a session min, average and peak, plus a ladder of everyday sounds for context. Phone microphones aren't calibrated instruments, so the numbers are good estimates for comparing rooms, not legal measurements. Nothing is recorded: the sound is analysed on your device, frame by frame, and isn't uploaded.",
       "seo_title": "Decibel Meter Online: Measure Noise in dB",
       "seo_description": "Measure noise in decibels with your phone or laptop mic, no app to install. Live dB level, peak hold and session min, average and peak. Audio is never recorded."
@@ -860,6 +863,7 @@
       "title": "Compass",
       "h1": "Online Compass",
       "lede": "A compass online with no app to install — open it in your browser and read your magnetic heading straight from your phone's sensor.",
+      "card": "See which way you are facing, straight from your phone’s sensor.",
       "tldr": "Point your phone and read the heading. This compass runs entirely in your browser on your phone's built-in magnetometer, so there is nothing to install, no account, and the readings aren't uploaded. The dial turns so your heading always sits under the top marker, and a tap freezes a bearing you want to keep. It reads magnetic north, which differs from true north by your local declination.",
       "seo_title": "Online Compass: Find North and Your Direction",
       "seo_description": "Free online compass with no app. Open it on your phone to find north, read your direction in degrees and lock a bearing to follow. Uses the phone's sensor."
@@ -867,6 +871,7 @@
     "speedometer": {
       "title": "GPS Speedometer",
       "lede": "A GPS speedometer online — no app to install. Live speed in km/h, mph or knots, plus trip distance, all computed on your device.",
+      "card": "Live speed in km/h, mph or knots, and how far you have gone, from GPS.",
       "tldr": "Turn any phone into a speedometer: this reads your device's GPS through the browser and shows your live speed on a big dial, in km/h, mph or knots. It also keeps a running trip — distance, moving time, average and top speed — that survives a reload. Your position isn't uploaded, and there's no account.",
       "seo_title": "GPS Speedometer Online: How Fast Am I Going?",
       "seo_description": "See how fast you are going right now. A GPS speedometer online with live speed in mph, km/h or knots, trip distance, average and top speed. No app needed."
@@ -939,6 +944,7 @@
       "title": "Unit Converter",
       "short": "Unit Converter",
       "lede": "A unit converter online with no app to install — length, weight, temperature, volume, data, fuel economy and more, converted on your device.",
+      "card": "Convert length, weight, temperature, volume, data, fuel economy and more.",
       "tldr": "Type a number on either side and the other side updates as you type, across twelve categories from centimetres and pounds to gibibytes, psi and miles per gallon. Factors follow the exact official definitions (an inch is exactly 25.4 mm, a US gallon exactly 3.785411784 litres), and a line under the fields shows the factor or formula for the pair you picked. Temperature and fuel economy aren't simple multiplications, so they use the proper formulas, including the reciprocal jump from L/100 km to mpg. Everything runs in your browser and works offline; what you type isn't uploaded, and only your last category and units are remembered on this device.",
       "seo_title": "Unit Converter Online: Length, Weight, Temperature",
       "seo_description": "Convert length, weight, temperature, volume, area, speed, data, pressure, energy and fuel economy. Type in either box, see the formula, and it works offline too."
@@ -946,6 +952,7 @@
     "world-clock": {
       "title": "World Clock",
       "lede": "A world clock online with no app to install — see the time in any city and convert a time between time zones with daylight saving handled, all on your device.",
+      "card": "See the time in any city, and convert a time from one time zone to another.",
       "tldr": "Keep a list of cities and watch their local time tick alongside yours, with the date, the UTC offset and whether it is day or night there. Pick a date and time in any of your cities and every clock switches to that same moment; daylight-saving changes are handled, and when a time is skipped or happens twice, the tool tells you what it is showing. Time zones and offsets come from the time zone data built into your browser, so it works offline. Your list and your 12- or 24-hour choice are saved on this device.",
       "seo_title": "World Clock and Time Zone Converter",
       "seo_description": "See the time in cities around the world and convert any time between time zones, with daylight saving handled. 12 or 24-hour format, and it works offline too."
@@ -955,6 +962,7 @@
       "h1": "Password Generator",
       "short": "Password Generator",
       "lede": "A password generator online with no app to install — make strong random passwords or easy-to-type passphrases right on your device, without saving the passwords.",
+      "card": "Make strong random passwords, or passphrases that are easy to type. They aren’t saved.",
       "tldr": "Pick a length and the kinds of characters you want, or switch to passphrase mode for a few random words from EFF's short wordlist. Every character and word is drawn without bias from your browser's cryptographic random number generator, and each password is guaranteed to include every character set you switch on. The entropy readout shows how much guessing your settings demand, so you can see what extra length or one more word buys you. It all runs on your device: only your settings are remembered, and generated passwords aren't saved or uploaded.",
       "seo_title": "Password Generator: Strong Passwords, Passphrases",
       "seo_description": "Make strong random passwords online, free and with no app: pick the length, symbols and numbers, or make an easy-to-type passphrase. Passwords aren't saved."
@@ -962,12 +970,14 @@
     "image-compressor": {
       "title": "Image Compressor",
       "lede": "Compress images online with no app to install — shrink JPEG, PNG and WebP files, resize them and convert formats right in your browser. Your images aren't uploaded.",
+      "card": "Make JPEG, PNG and WebP files smaller, resize them or change the format. Your images aren’t uploaded.",
       "tldr": "Drop in photos or screenshots and get smaller copies in seconds. Pick JPEG, WebP or PNG, set the quality, and optionally cap the width and height or scale by a percentage — the aspect ratio is kept and nothing is ever enlarged. Every image is decoded and re-encoded by your own browser, so your images aren't uploaded and it keeps working offline. Re-encoding also strips EXIF metadata such as GPS location and camera details. Compare before and after with a slider, then download one image or all of them.",
       "seo_title": "Image Compressor Online: Shrink JPEG, PNG, WebP"
     },
     "calculator": {
       "title": "Calculator",
       "lede": "A calculator online with no app to install — type or tap an expression and see the answer as you go, with scientific functions. Your calculations aren't uploaded.",
+      "card": "Type or tap a sum and see the answer as you go. Scientific functions included.",
       "tldr": "A calculator that runs entirely in your browser: nothing to install, no account, and your calculations aren't uploaded. Type an expression on your keyboard or tap the keypad and the answer appears as you go; press = or Enter to keep it in the history, and pick any past calculation to use it again. It handles brackets, powers, square roots, sin, cos and tan in degrees or radians, ln, log, π and e, and reads 2π or 2(3+4) the way you would write them on paper. Percent works like a desk calculator — 200 + 10% is 220, while 10% on its own is 0.1 — and answers are rounded to 12 significant digits, so 0.1 + 0.2 shows 0.3.",
       "seo_title": "Online Calculator with Scientific Functions"
     },
@@ -975,6 +985,7 @@
       "title": "JSON Formatter & Validator",
       "short": "JSON Formatter",
       "lede": "A JSON formatter and validator online with no app to install — pretty-print, minify or sort keys, and see the exact line and column where invalid JSON breaks. It runs on your device, so your JSON isn't uploaded.",
+      "card": "Pretty-print, minify or sort JSON, and see the line and column where it breaks.",
       "tldr": "Paste JSON, drop a file or open one, and it is checked as you type: invalid input gets the exact line and column plus the offending snippet with a caret under the mistake. Format it with 2 spaces, 4 spaces or tabs, minify it, or sort every object's keys, then copy the result or download it as a .json file. The tree view opens large documents one level at a time and copies the path of any value, like $.items[3].name. Numbers too big or too precise for JavaScript are flagged and kept digit for digit instead of being silently rounded. Everything runs in your browser, so your JSON isn't uploaded.",
       "seo_title": "JSON Formatter and Validator Online"
     },
@@ -1990,9 +2001,9 @@
     },
     "extensions": {
       "install_heading": "Install an extension",
-      "drop_hint": "drop an extension file here, or click to choose",
-      "paste_hint": "or paste the extension source",
-      "btn_install": "install",
+      "drop_hint": "Drop an extension file here, or click to choose",
+      "paste_hint": "Or paste the extension source",
+      "btn_install": "Install",
       "installed_heading": "Installed",
       "empty_list": "No extensions installed yet.",
       "toggle_label": "Enable {name}",
@@ -2002,12 +2013,12 @@
       "run_manager_link": "the manager",
       "run_gone": "{name} isn’t installed on this device.",
       "run_store_link": "Open its page to install it again",
-      "btn_open": "open",
-      "btn_export": "export",
-      "btn_remove": "remove",
-      "btn_share": "share",
-      "share_ok": "shared to {n} peer(s)",
-      "share_open_comms": "opening comms — use \"attach extension\" there to send",
+      "btn_open": "Open",
+      "btn_export": "Export",
+      "btn_remove": "Remove",
+      "btn_share": "Share",
+      "share_ok": "Shared to {n} peer(s)",
+      "share_open_comms": "Opening comms — use \"attach extension\" there to send",
       "confirm_remove": "Remove {name}? Its source and saved data are deleted from this device.",
       "trust_prompt": "Install {name} v{version}? It runs with full access to everything Mentria keeps on this device, including locked things while they are open. Only install files from people you trust. Permissions: {perms}",
       "update_prompt": "Update {name} {old} → {new}? Saved data is kept.",
@@ -2022,8 +2033,8 @@
       "installed_where": "{name} installed. Open it any time from the Tools menu.",
       "updated_to": "{name} updated to {version}.",
       "sample_heading": "Try the sample",
-      "sample_install": "install hello-world",
-      "sample_download": "download the file",
+      "sample_install": "Install hello-world",
+      "sample_download": "Download the file",
       "err_prefix": "install failed:",
       "err_no_manifest": "this file has no extension manifest (script#mentria-ext).",
       "err_bad_json": "the manifest isn't valid JSON.",
@@ -3131,6 +3142,7 @@
     "files": {
       "db_group": "Databases",
       "cache_models": "On-device AI models",
+      "cache_engine": "Program files for on-device AI",
       "cache_app": "App files for offline use",
       "cache_decks": "Saved decks",
       "cache_art": "Deck images",
@@ -3148,6 +3160,7 @@
       "confirm_delete_identity": "Delete the comms device key? Unlocking comms on this device will then need your recovery code or passkey.",
       "confirm_delete_packs": "Delete every imported learning pack from this device? Packs you still have as files can be imported again.",
       "records_n": "{n} records",
+      "record_one": "1 record",
       "db_blocked": "Another Mentria tab is still using this database. Close it, then try again.",
       "models_share": "includes {n} of downloaded AI models",
       "erase_button": "Erase this device…",
@@ -3164,7 +3177,7 @@
       "tree_label": "Stored data",
       "caches_group": "Browser caches",
       "caches_share": "caches {n}",
-      "select_prompt": "Select a namespace to view its items.",
+      "select_prompt": "Pick a tool to see what it saved.",
       "items_caption": "Stored items",
       "col_key": "Key",
       "col_size": "Size",
@@ -3185,11 +3198,11 @@
       "ns_identity": "Identity",
       "ns_ext": "Extensions",
       "ns_extdata": "Extension: {id}",
-      "ns_ui": "Shell",
+      "ns_ui": "Site settings",
       "ns_packs": "Learning packs",
       "ns_feed": "Feed progress",
-      "ns_handoff": "Tool hand-off",
-      "ns_legacy": "Legacy keys",
+      "ns_handoff": "Sent between tools",
+      "ns_legacy": "Older data",
       "tree_item_label": "{name} — {n} items",
       "view": "View",
       "export": "Export",
@@ -3201,7 +3214,7 @@
       "redaction_notice": "This is an encrypted key vault. Its contents stay hidden here on purpose — export it if you need a backup.",
       "truncated_note": "Value truncated — showing the first 50 KB of {size}.",
       "empty_store": "Nothing stored yet. Data that Mentria tools save on this device will show up here.",
-      "empty_ns": "This namespace is empty.",
+      "empty_ns": "Nothing is saved here.",
       "storage_summary": "{used} of {quota} used",
       "storage_unknown": "Storage usage isn't available in this browser.",
       "status_deleted": "Deleted “{name}”.",
@@ -3233,7 +3246,6 @@
     },
     "ext_gallery": {
       "title": "Extension Gallery",
-      "lede": "Extensions made by Mentria. Install one in a click: it gets a launcher tile and its own storage on this device, and it opens even when you're offline.",
       "btn_install": "Install",
       "btn_update": "Update to v{v}",
       "installed": "Installed",

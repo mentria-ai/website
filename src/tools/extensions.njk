@@ -25,7 +25,7 @@ localeReload: true
 {% include "terminal-frame-open.njk" %}
 <section class="xt">
   <h2 class="xt__heading">{{ "tool.ext_gallery.title" | t }}</h2>
-  <p class="xt__lede">{{ "tool.ext_gallery.lede" | t }}</p>
+  <p class="xt__lede">{{ "store.lede" | t }}</p>
   <div class="exg" id="exg-grid">
     {%- for e in extensions %}
     <article class="exg__card" data-id="{{ e.id }}">
@@ -604,7 +604,7 @@ render();
 
 <style>
 .xt { font-family: var(--font-mono); padding: 1rem 0.75rem; }
-.xt__heading { font-size: 0.85rem; text-transform: lowercase; letter-spacing: 0.08em; color: var(--term-muted); margin: 1.2rem 0 0.6rem; }
+.xt__heading { font-size: 0.85rem; letter-spacing: 0.02em; color: var(--term-muted); margin: 1.2rem 0 0.6rem; }
 .xt__drop { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; border: 1px dashed var(--term-border-strong, #2a3138); border-radius: 8px; padding: 1.2rem; text-align: center; color: var(--term-muted); cursor: pointer; font-size: 0.85rem; transition: border-color 0.15s, color 0.15s; }
 .xt__drop-hint { margin: 0; }
 .xt__drop--hot, .xt__drop:hover { border-color: var(--accent, #6ef3c5); color: var(--accent, #6ef3c5); }

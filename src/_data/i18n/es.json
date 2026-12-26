@@ -690,6 +690,7 @@
       "title": "Contador de pasos",
       "h1": "Contador de pasos",
       "lede": "Cuenta tus pasos al caminar, directamente en el navegador. Usa el sensor de movimiento de tu teléfono, y tus pasos se mantienen privados.",
+      "card": "Cuenta tus pasos en un paseo con el móvil y ponte una meta para el día.",
       "tldr": "Un podómetro por sesión que lee el acelerómetro de tu teléfono mediante la API DeviceMotion y cuenta pasos con detección de picos en el dispositivo. Inicia una sesión y camina con la pantalla encendida — registra pasos, distancia, ritmo y un anillo de meta diaria. Los pasos se cuentan en el navegador, sin cuenta y sin seguimiento en segundo plano. Los equipos sin sensor de movimiento muestran un estado desactivado. Los totales diarios se guardan en este dispositivo, con un gráfico de 7 días y rachas de objetivo. El modo bolsillo mantiene la pantalla encendida pero en negro puro (ideal en OLED) para seguir contando en el bolsillo; los huecos cortos con pantalla bloqueada se rellenan según tu ritmo y se marcan como estimaciones.",
       "seo_title": "Contador de pasos online: podómetro sin app",
       "seo_description": "Cuenta tus pasos al caminar en el navegador con el sensor del móvil. Ponte una meta, mantén la racha y ve 7 días de historial. Tus pasos se mantienen privados."
@@ -819,7 +820,7 @@
     "files": {
       "title": "Archivos",
       "lede": "Explora, exporta y elimina los datos que las herramientas de Mentria guardan en este dispositivo. Tus datos se mantienen privados.",
-      "tldr": "Un inspector del almacenamiento local para todo lo que las herramientas de Mentria guardan en este dispositivo. Muestra el espacio de nombres de cada aplicación — notas, bóveda del Autenticador 2FA, estado de los juegos, datos de extensiones y claves heredadas — con el tamaño de cada elemento y su fecha de modificación. Consulta cualquier valor como JSON con formato, exporta un elemento concreto o elimínalo (las eliminaciones siempre piden confirmación). Exporta una única copia de seguridad cifrada de tus datos guardados, incluidos los paquetes de aprendizaje, el libro de cuentas de Finanzas y las bases de datos de las extensiones, con una contraseña (PBKDF2-SHA256 × 600k + AES-GCM). La herramienta trabaja con los datos de este navegador y solo escribe en el almacenamiento cuando confirmas una eliminación.",
+      "tldr": "Un inspector del almacenamiento local para todo lo que las herramientas de Mentria guardan en este dispositivo. Muestra lo que guardó cada herramienta — notas, bóveda del Autenticador 2FA, estado de los juegos, datos de extensiones y datos antiguos — con el tamaño de cada elemento y su fecha de modificación. Consulta cualquier valor como JSON con formato, exporta un elemento concreto o elimínalo (las eliminaciones siempre piden confirmación). Exporta una única copia de seguridad cifrada de tus datos guardados, incluidos los paquetes de aprendizaje, el libro de cuentas de Finanzas y las bases de datos de las extensiones, con una contraseña (PBKDF2-SHA256 × 600k + AES-GCM). La herramienta trabaja con los datos de este navegador y solo escribe en el almacenamiento cuando confirmas una eliminación.",
       "seo_title": "Archivos: ve y gestiona lo que guarda Mentria",
       "seo_description": "Explora, exporta y borra lo que Mentria guarda en este dispositivo: notas, bóveda 2FA, partidas y datos de extensiones. Descarga una copia de seguridad cifrada."
     },
@@ -838,6 +839,7 @@
     "bubble-level": {
       "title": "Nivel de burbuja",
       "lede": "Convierte tu móvil en un nivel de burbuja online: un nivel de albañil sin instalar ninguna app, con precisión de 0,1° y que funciona sin conexión.",
+      "card": "Apoya el móvil en un estante o una mesa y mira si está nivelado, en pasos de 0,1°.",
       "tldr": "Apoya el móvil en una estantería y la herramienta lee la inclinación directamente del acelerómetro. Túmbalo en plano para ver una burbuja circular de dos ejes, o ponlo de canto para usar el tubo de un nivel de carpintero. Tus mediciones se mantienen privadas, y con un toque corriges el sesgo del propio móvil.",
       "seo_title": "Nivel de burbuja online para tu móvil",
       "seo_description": "Convierte tu móvil en un nivel de burbuja sin instalar apps. Burbuja de dos ejes en plano, nivel de albañil de canto, lecturas de 0,1° y funciona sin conexión."
@@ -845,6 +847,7 @@
     "decibel-meter": {
       "title": "Medidor de decibelios",
       "lede": "Un medidor de sonido en el navegador: mide el ruido en dB con el micrófono del móvil o del portátil, sin instalar ninguna app.",
+      "card": "Mira cuánto ruido hay a tu alrededor, en decibelios, con el micrófono.",
       "tldr": "Apunta el micrófono del móvil o del portátil hacia lo que hace ruido y verás el nivel en decibelios en tiempo real, con el mínimo, la media y el pico de la sesión y una escala de sonidos cotidianos como referencia. Los micrófonos de los teléfonos no son instrumentos calibrados, así que los números son buenas estimaciones para comparar espacios, no mediciones legales. No se graba nada: el sonido se analiza en tu dispositivo, fragmento a fragmento, y no se sube.",
       "seo_title": "Medidor de decibelios online: mide el ruido en dB",
       "seo_description": "Mide el ruido en decibelios con el micro del móvil o portátil, sin app. dB en vivo, pico retenido y mínimo, media y pico de la sesión. El audio nunca se graba."
@@ -860,6 +863,7 @@
       "title": "Brújula",
       "h1": "Brújula online",
       "lede": "Una brújula online sin app que instalar: ábrela en el navegador y lee tu rumbo magnético directamente desde el sensor del móvil.",
+      "card": "Mira hacia dónde apuntas, directamente del sensor del móvil.",
       "tldr": "Apunta con el móvil y lee el rumbo. Esta brújula funciona por completo en tu navegador con el magnetómetro del teléfono, así que no hay nada que instalar ni cuenta que crear, y las lecturas no se suben. La rosa gira para que tu rumbo quede siempre bajo la marca superior, y con un toque puedes fijar el rumbo que quieras conservar. Marca el norte magnético, que se aparta del norte geográfico según la declinación de tu zona.",
       "seo_title": "Brújula online gratis: norte y grados en el móvil",
       "seo_description": "Brújula online gratis y sin app. Ábrela en el móvil o celular para encontrar el norte, ver tu dirección en grados y fijar un rumbo que seguir."
@@ -867,6 +871,7 @@
     "speedometer": {
       "title": "Velocímetro GPS",
       "lede": "Un velocímetro online por GPS, sin instalar ninguna app. Velocidad en tiempo real en km/h, mph o nudos, con la distancia del trayecto, todo calculado en tu dispositivo.",
+      "card": "Velocidad en km/h, mph o nudos y la distancia recorrida, por GPS.",
       "tldr": "Convierte cualquier móvil en un velocímetro: lee el GPS del dispositivo a través del navegador y muestra tu velocidad en directo en una esfera grande, en km/h, mph o nudos. Además lleva la cuenta del trayecto —distancia, tiempo en marcha, media y velocidad máxima— y la conserva aunque recargues la página. Tu posición no se sube, y no necesitas cuenta.",
       "seo_title": "Velocímetro GPS online: velocidad en km/h o mph",
       "seo_description": "Velocímetro GPS online sin instalar apps. Velocidad en vivo en km/h, mph o nudos en un dial grande, con distancia, tiempo en marcha, velocidad media y máxima."
@@ -939,6 +944,7 @@
       "title": "Conversor de unidades",
       "short": "Conversor de unidades",
       "lede": "Un conversor de unidades online sin instalar ninguna app: longitud, peso, temperatura, volumen, datos, consumo de combustible y más, calculado en tu dispositivo.",
+      "card": "Convierte longitud, peso, temperatura, volumen, datos, consumo de combustible y más.",
       "tldr": "Escribe un número en cualquiera de los dos lados y el otro se actualiza mientras escribes, en doce categorías que van de centímetros y libras a gibibytes, psi y millas por galón. Los factores siguen las definiciones oficiales exactas (una pulgada son exactamente 25,4 mm y un galón estadounidense, exactamente 3,785411784 litros), y bajo los campos una línea muestra el factor o la fórmula del par elegido. La temperatura y el consumo de combustible no son simples multiplicaciones, así que usan las fórmulas correctas, incluido el salto recíproco de L/100 km a mpg. Todo funciona en tu navegador y sin conexión: lo que escribes no se sube y en este dispositivo solo se recuerdan la última categoría y las unidades.",
       "seo_title": "Conversor de unidades: longitud, peso, temperatura",
       "seo_description": "Convierte longitud, peso, temperatura, volumen, área, velocidad, datos, presión, energía y consumo de combustible en ambos sentidos, con fórmula y sin conexión."
@@ -946,6 +952,7 @@
     "world-clock": {
       "title": "Reloj mundial",
       "lede": "Un reloj mundial online sin instalar ninguna app: consulta la hora de cualquier ciudad y convierte una hora entre zonas horarias con el horario de verano ya resuelto, todo en tu dispositivo.",
+      "card": "Mira la hora en cualquier ciudad y convierte una hora de un huso horario a otro.",
       "tldr": "Guarda una lista de ciudades y mira cómo avanza su hora junto a la tuya, con la fecha, la diferencia con UTC y si allí es de día o de noche. Elige una fecha y una hora en cualquiera de tus ciudades y todos los relojes pasan a ese mismo instante; los cambios de horario de verano se tienen en cuenta y, si una hora no existe o se repite, la herramienta te explica qué está mostrando. Las zonas horarias y sus diferencias salen de los datos que ya incluye tu navegador, así que funciona sin conexión. Tu lista y el formato de 12 o 24 horas se guardan en este dispositivo.",
       "seo_title": "Reloj mundial y conversor de zonas horarias",
       "seo_description": "Mira la hora en ciudades del mundo y convierte horas entre zonas horarias, con el horario de verano incluido. Formato de 12 o 24 horas y funciona sin conexión."
@@ -955,6 +962,7 @@
       "h1": "Generador de contraseñas seguras",
       "short": "Generador de contraseñas",
       "lede": "Un generador de contraseñas online sin app que instalar: crea contraseñas aleatorias robustas o frases de contraseña fáciles de teclear en tu propio dispositivo, sin guardar las contraseñas.",
+      "card": "Crea contraseñas aleatorias seguras o frases fáciles de escribir. No se guardan.",
       "tldr": "Elige la longitud y los tipos de caracteres que quieras, o cambia al modo frase de contraseña para obtener unas cuantas palabras al azar de la lista corta de la EFF. Cada carácter y cada palabra se eligen sin sesgo con el generador criptográfico de números aleatorios de tu navegador, y cada contraseña incluye siempre al menos un carácter de cada conjunto que actives. El indicador de entropía muestra lo difícil que sería adivinar una contraseña con tus ajustes, para que veas qué ganas con un poco más de longitud o con una palabra extra. Todo funciona en tu dispositivo: solo se recuerdan tus ajustes, y las contraseñas generadas no se guardan ni se suben.",
       "seo_title": "Generador de contraseñas seguras y aleatorias",
       "seo_description": "Crea contraseñas seguras y aleatorias online, gratis y sin app: elige longitud, símbolos y números, o genera frases de contraseña. No se guardan."
@@ -962,12 +970,14 @@
     "image-compressor": {
       "title": "Compresor de imágenes",
       "lede": "Comprime imágenes online sin instalar ninguna app: reduce archivos JPEG, PNG y WebP, cámbiales el tamaño y conviértelos de formato en el propio navegador. Tus imágenes no se suben.",
+      "card": "Reduce el peso de archivos JPEG, PNG y WebP, cambia su tamaño o su formato. Tus imágenes no se suben.",
       "tldr": "Arrastra fotos o capturas de pantalla y obtén copias más ligeras en segundos. Elige JPEG, WebP o PNG, ajusta la calidad y, si quieres, limita el ancho y el alto o escala por porcentaje: la proporción se mantiene y nunca se amplía nada. Cada imagen se decodifica y se vuelve a codificar en tu propio navegador, así que tus imágenes no se suben y sigue funcionando sin conexión. Al recodificar también se eliminan los metadatos EXIF, como la ubicación GPS y los datos de la cámara. Compara el antes y el después con un deslizador y descarga una imagen o todas a la vez.",
       "seo_title": "Compresor de imágenes online: JPEG, PNG y WebP"
     },
     "calculator": {
       "title": "Calculadora",
       "lede": "Una calculadora online sin app que instalar: escribe o toca una operación y mira el resultado al instante, con funciones científicas. Tus cálculos no se suben.",
+      "card": "Escribe o toca una cuenta y mira el resultado al momento. Incluye funciones científicas.",
       "tldr": "Una calculadora que funciona por completo en tu navegador: nada que instalar, ninguna cuenta que crear, y tus cálculos no se suben. Escribe la operación con el teclado o tócala en las teclas de la pantalla y el resultado aparece sobre la marcha; pulsa = o Intro para guardarla en el historial y elige cualquier cálculo anterior para volver a usarlo. Admite paréntesis, potencias, raíces cuadradas, seno, coseno y tangente en grados o radianes, ln, log, π y e, y entiende 2π o 2(3+4) tal como los escribirías en papel. El porcentaje funciona como en una calculadora de oficina (200 + 10% da 220, mientras que 10% solo es 0,1) y los resultados se redondean a 12 cifras significativas, así que 0,1 + 0,2 da 0,3.",
       "seo_title": "Calculadora online con funciones científicas"
     },
@@ -975,6 +985,7 @@
       "title": "Formateador y validador de JSON",
       "short": "Formateador JSON",
       "lede": "Un formateador y validador de JSON online sin instalar nada: embellece, minifica u ordena las claves, y ve la línea y la columna exactas donde falla un JSON no válido. Funciona en tu dispositivo, así que tu JSON no se sube.",
+      "card": "Da formato, minifica u ordena JSON y mira la línea y la columna donde falla.",
       "tldr": "Pega JSON, suelta un archivo o ábrelo, y se valida mientras escribes: si algo falla, verás la línea y la columna exactas junto al fragmento problemático, con un ^ bajo el error. Formatéalo con 2 espacios, 4 espacios o tabulaciones, minifícalo u ordena las claves de cada objeto, y luego copia el resultado o descárgalo como archivo .json. La vista de árbol abre los documentos grandes nivel a nivel y copia la ruta de cualquier valor, como $.items[3].name. Los números demasiado grandes o precisos para JavaScript se señalan y se conservan cifra a cifra en lugar de redondearse en silencio. Todo ocurre en tu navegador, así que tu JSON no se sube.",
       "seo_title": "Formateador y validador de JSON online"
     },
@@ -1990,9 +2001,9 @@
     },
     "extensions": {
       "install_heading": "Instalar una extensión",
-      "drop_hint": "suelta un archivo de extensión aquí o haz clic para elegir",
-      "paste_hint": "o pega el código de la extensión",
-      "btn_install": "instalar",
+      "drop_hint": "Suelta un archivo de extensión aquí o haz clic para elegir",
+      "paste_hint": "O pega el código de la extensión",
+      "btn_install": "Instalar",
       "installed_heading": "Instaladas",
       "empty_list": "Aún no hay extensiones instaladas.",
       "toggle_label": "Activar {name}",
@@ -2002,12 +2013,12 @@
       "run_manager_link": "el gestor",
       "run_gone": "{name} no está instalada en este dispositivo.",
       "run_store_link": "Abre su página para volver a instalarla",
-      "btn_open": "abrir",
-      "btn_export": "exportar",
-      "btn_remove": "eliminar",
-      "btn_share": "compartir",
-      "share_ok": "enviado a {n} contacto(s)",
-      "share_open_comms": "abriendo comms — usa \"adjuntar extensión\" allí para enviar",
+      "btn_open": "Abrir",
+      "btn_export": "Exportar",
+      "btn_remove": "Quitar",
+      "btn_share": "Compartir",
+      "share_ok": "Enviado a {n} contacto(s)",
+      "share_open_comms": "Abriendo comms — usa \"adjuntar extensión\" allí para enviar",
       "confirm_remove": "¿Eliminar {name}? Su código y datos guardados se borrarán de este dispositivo.",
       "trust_prompt": "¿Instalar {name} v{version}? Se ejecuta con acceso total a todo lo que Mentria guarda en este dispositivo, incluido lo bloqueado mientras está abierto. Instala solo archivos de personas de confianza. Permisos: {perms}",
       "update_prompt": "¿Actualizar {name} {old} → {new}? Los datos guardados se conservan.",
@@ -2022,8 +2033,8 @@
       "installed_where": "{name} instalada. Ábrela cuando quieras desde el menú Herramientas.",
       "updated_to": "{name} se actualizó a la versión {version}.",
       "sample_heading": "Prueba el ejemplo",
-      "sample_install": "instalar hello-world",
-      "sample_download": "descargar el archivo",
+      "sample_install": "Instalar hello-world",
+      "sample_download": "Descargar el archivo",
       "err_prefix": "error al instalar:",
       "err_no_manifest": "este archivo no tiene manifiesto de extensión (script#mentria-ext).",
       "err_bad_json": "el manifiesto no es un JSON válido.",
@@ -3131,6 +3142,7 @@
     "files": {
       "db_group": "Bases de datos",
       "cache_models": "Modelos de IA en el dispositivo",
+      "cache_engine": "Archivos de programa de la IA en el dispositivo",
       "cache_app": "Archivos de la app para usar sin conexión",
       "cache_decks": "Presentaciones guardadas",
       "cache_art": "Imágenes de presentaciones",
@@ -3148,6 +3160,7 @@
       "confirm_delete_identity": "¿Eliminar la clave de dispositivo de Comms? Para desbloquear Comms en este dispositivo necesitarás tu código de recuperación o tu llave de acceso.",
       "confirm_delete_packs": "¿Eliminar todos los paquetes de aprendizaje importados de este dispositivo? Los que aún tengas como archivo se pueden volver a importar.",
       "records_n": "{n} registros",
+      "record_one": "1 registro",
       "db_blocked": "Otra pestaña de Mentria sigue usando esta base de datos. Ciérrala y vuelve a intentarlo.",
       "models_share": "incluye {n} de modelos de IA descargados",
       "erase_button": "Borrar este dispositivo…",
@@ -3164,7 +3177,7 @@
       "tree_label": "Datos guardados",
       "caches_group": "Cachés del navegador",
       "caches_share": "cachés {n}",
-      "select_prompt": "Selecciona un espacio de nombres para ver sus elementos.",
+      "select_prompt": "Elige una herramienta para ver lo que guardó.",
       "items_caption": "Elementos guardados",
       "col_key": "Clave",
       "col_size": "Tamaño",
@@ -3185,11 +3198,11 @@
       "ns_identity": "Identidad",
       "ns_ext": "Extensiones",
       "ns_extdata": "Extensión: {id}",
-      "ns_ui": "Interfaz",
+      "ns_ui": "Ajustes del sitio",
       "ns_packs": "Paquetes de aprendizaje",
       "ns_feed": "Progreso del feed",
-      "ns_handoff": "Traspaso entre herramientas",
-      "ns_legacy": "Claves heredadas",
+      "ns_handoff": "Enviado entre herramientas",
+      "ns_legacy": "Datos antiguos",
       "tree_item_label": "{name} — {n} elementos",
       "view": "Ver",
       "export": "Exportar",
@@ -3201,7 +3214,7 @@
       "redaction_notice": "Esta es una bóveda de claves cifrada. Su contenido permanece oculto aquí a propósito; expórtalo si necesitas una copia de seguridad.",
       "truncated_note": "Valor truncado: se muestran los primeros 50 KB de {size}.",
       "empty_store": "Aún no hay nada guardado. Los datos que las herramientas de Mentria guarden en este dispositivo aparecerán aquí.",
-      "empty_ns": "Este espacio de nombres está vacío.",
+      "empty_ns": "Aquí no hay nada guardado.",
       "storage_summary": "{used} de {quota} usados",
       "storage_unknown": "El uso de almacenamiento no está disponible en este navegador.",
       "status_deleted": "«{name}» eliminado.",
@@ -3233,7 +3246,6 @@
     },
     "ext_gallery": {
       "title": "Galería de extensiones",
-      "lede": "Extensiones hechas por Mentria. Instala una con un clic: obtiene un icono en tu lanzador y su propio almacenamiento en este dispositivo, y se abre aunque no tengas conexión.",
       "btn_install": "Instalar",
       "btn_update": "Actualizar a v{v}",
       "installed": "Instalada",

@@ -28,6 +28,8 @@
 .xs-card__icon { flex: 0 0 auto; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 28%; border: 1px solid var(--term-border-strong); background: var(--term-bg); font-size: 30px; line-height: 1; }
 .xs-card__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .xs-card__name { font-weight: 600; color: var(--syn-cyan); }
+.xs-card__state { margin-left: 8px; padding: 1px 7px; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); font-family: var(--font-mono); font-size: 0.65rem; font-weight: 500; white-space: nowrap; vertical-align: 1px; }
+.xs-card__state[hidden] { display: none; }
 .xs-card__desc { font-size: 0.85rem; line-height: 1.45; color: var(--term-muted); }
 .xs-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 2rem 0 0; font-family: var(--font-mono); font-size: 0.85rem; }
 @media (max-width: 560px) {

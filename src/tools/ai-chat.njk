@@ -68,8 +68,9 @@ eleventyComputed:
   <div class="ac__messages" id="ac-messages" role="log" aria-live="polite" aria-relevant="additions">
     <div class="ac__empty" id="ac-empty">
       <div class="ac__empty-icon">&#9670;</div>
-      <p>{{ "tool.ai-chat.empty_msg" | t }}</p>
-      <p class="ac__empty-sub">{% tvar "tool.ai-chat.empty_sub", "size", (modelTiers.smallSize | sizeLabel) %}</p>
+      <p id="ac-empty-main">{{ "tool.ai-chat.empty_ask" | t }}</p>
+      <p class="ac__empty-sub" id="ac-empty-sub"></p>
+      <button type="button" class="m-btn m-btn--primary m-btn--pill ac__empty-btn" id="ac-empty-btn" hidden></button>
     </div>
   </div>
 
@@ -101,8 +102,8 @@ eleventyComputed:
     <button class="ac__think-btn" id="ac-search-toggle" title="{{ 'tool.ai-chat.search_toggle' | t }}" aria-label="{{ 'tool.ai-chat.search_toggle' | t }}" aria-pressed="false" hidden>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18"/></svg>
     </button>
-    <textarea class="ac__input" id="ac-input" rows="1" enterkeyhint="send" placeholder="{{ 'tool.ai-chat.input_placeholder' | t }}" aria-label="{{ 'tool.ai-chat.input_placeholder' | t }}" disabled></textarea>
-    <button class="ac__send-btn" id="ac-send" title="{{ 'tool.ai-chat.btn_send' | t }}" disabled>
+    <textarea class="ac__input" id="ac-input" rows="1" enterkeyhint="send" placeholder="{{ 'tool.ai-chat.input_placeholder' | t }}" aria-label="{{ 'tool.ai-chat.input_placeholder' | t }}"></textarea>
+    <button class="ac__send-btn" id="ac-send" title="{{ 'tool.ai-chat.btn_send' | t }}">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
     </button>
   </div>
@@ -156,13 +157,20 @@ eleventyComputed:
   sharedNotice:           "tool.ai-chat.shared_notice",
   btnSaveNote:            "tool.ai-chat.btn_save_note",
   tierLabel:              "tool.ai-chat.tier_label",
-  tierFast:               "tool.ai-chat.tier_fast",
-  tierBetter:             "tool.ai-chat.tier_better",
-  tierBest:               "tool.ai-chat.tier_best",
-  tierMax:                "tool.ai-chat.tier_max",
+  tierFast:               "tools.model.wordSmall",
+  tierBetter:             "tools.model.wordMid",
+  tierBest:               "tools.model.wordLarge",
+  tierMax:                "tools.model.wordTop",
   tierOld:                "tool.ai-chat.tier_old",
-  emptySub:               "tool.ai-chat.empty_sub",
+  emptyMsg:               "tool.ai-chat.empty_msg",
+  emptyAsk:               "tool.ai-chat.empty_ask",
+  emptyChoose:            "tool.ai-chat.empty_choose",
+  emptyLoading:           "tool.ai-chat.empty_loading",
+  emptyDownloading:       "tool.ai-chat.empty_downloading",
+  queuedNotice:           "tool.ai-chat.queued_notice",
+  btnDontSend:            "tool.ai-chat.btn_dont_send",
   tierConfirm:            "tool.ai-chat.tier_confirm",
+  downloadSize:           "common.download_size",
   tierFallback:           "tool.ai-chat.tier_fallback",
   btnSend:                "tool.ai-chat.btn_send",
   btnStop:                "tool.ai-chat.btn_stop",
@@ -397,6 +405,9 @@ function runApp(MentriaEngine, Tiers) {
   const activityHost  = document.getElementById('ac-activity');
   const messagesEl    = document.getElementById('ac-messages');
   const emptyEl       = document.getElementById('ac-empty');
+  const emptyMain     = document.getElementById('ac-empty-main');
+  const emptySub      = document.getElementById('ac-empty-sub');
+  const emptyBtn      = document.getElementById('ac-empty-btn');
   const imgPreview    = document.getElementById('ac-img-preview');
   const imgThumb      = document.getElementById('ac-img-thumb');
   const imgRemoveBtn  = document.getElementById('ac-img-remove');
@@ -478,7 +489,11 @@ function runApp(MentriaEngine, Tiers) {
   let reuseIndex = null;
   let lastSavedTs = 0;
   let saveChain = Promise.resolve();
-  let handoffText = null;
+  let modelState = 'loading';
+  let modelComing = '';
+  let smallLeft = '';
+  let loadBusy = false;
+  let sendWhenReady = false;
   let legacyShown = null;
   let migratedId = null;
   let historyProblem = null;
@@ -686,6 +701,7 @@ function runApp(MentriaEngine, Tiers) {
       emptyEl.style.display = '';
     }
     clearChatBtn.style.display = 'none';
+    if (modelState === 'none') askForModel();
     warmSystemPrompt();
   }
 
@@ -790,7 +806,7 @@ function runApp(MentriaEngine, Tiers) {
       const h = JSON.parse(sessionStorage.getItem(HANDOFF_KEY) || 'null');
       sessionStorage.removeItem(HANDOFF_KEY);
       if (h && typeof h.text === 'string' && h.text.trim() && Date.now() - Number(h.at) < 60000) {
-        handoffText = h.text;
+        sendWhenReady = true;
         inputEl.value = h.text;
         autoResize();
       }
@@ -1036,9 +1052,29 @@ function runApp(MentriaEngine, Tiers) {
     noticeMore.hidden = true;
   }
 
+  function emptyShown() {
+    return !!emptyEl && emptyEl.isConnected && emptyEl.style.display !== 'none';
+  }
+
   function askForModel() {
+    modelState = 'none';
+    syncTierSelector();
     const more = sharedPending() ? { key: 'btnSaveNote', action: saveSharedNote } : null;
-    showNotice('postponed', 'noModelNotice', null, 'btnChooseModel', () => loadModel(true), more);
+    if (emptyShown() && !more) hideNotice('postponed');
+    else showNotice('postponed', 'noModelNotice', null, 'btnChooseModel', () => loadModel(true), more);
+    renderEmpty();
+    Tiers.missingLabel(Tiers.SMALL_TIER, { vision: true }).then((label) => { smallLeft = label; renderEmpty(); });
+  }
+
+  function showQueued() {
+    showNotice('queued', 'queuedNotice', null, 'btnDontSend', () => { sendWhenReady = false; hideNotice('queued'); inputEl.focus(); });
+  }
+
+  function holdSend() {
+    if (!inputEl.value.trim() && !attachedImage) return;
+    sendWhenReady = true;
+    if (loadBusy) showQueued();
+    else loadModel(modelState === 'none');
   }
 
   noticeBtn.addEventListener('click', () => { if (notice && notice.action) notice.action(); });
@@ -1728,6 +1764,7 @@ function runApp(MentriaEngine, Tiers) {
   grip.addEventListener('contextmenu', (e) => e.preventDefault());
 
   function sendGesture() {
+    if (!engine) return;
     if (engine && currentTier === '27b' && !adaptersPanel.hidden) {
       closeAdapters();
       gripOn = !gripOn;
@@ -1834,17 +1871,21 @@ function runApp(MentriaEngine, Tiers) {
   });
 
 
-  const emptySubEl = document.querySelector('.ac__empty-sub');
   const sizeText = (label) => (window.MentriaUI && window.MentriaUI.sizeLabel ? window.MentriaUI.sizeLabel(label) : label);
   const sizes = {};
   const sizesReady = Promise.all(Tiers.TIER_CHAIN.map(async (id) => { sizes[id] = await Tiers.downloadLabel(id, { vision: true }); }));
-  function updateEmptySub(id) {
-    if (!emptySubEl) return;
-    const tier = Tiers.TIERS[id || currentTier || (tierDecision && tierDecision.tier) || Tiers.SMALL_TIER];
-    if (!tier) return;
-    emptySubEl.textContent = COPY.emptySub.replace('{size}', sizeText(sizes[tier.id] || tier.sizeLabel));
+  function renderEmpty() {
+    if (unsupported) return;
+    const small = Tiers.SMALL_TIER;
+    const sub = modelState === 'none' ? COPY.emptyChoose.replace('{size}', sizeText(smallLeft || sizes[small] || Tiers.TIERS[small].sizeLabel))
+      : modelState === 'loading' ? (modelComing ? COPY[modelComing] : '') : '';
+    emptyMain.textContent = modelState === 'ready' ? COPY.emptyMsg : COPY.emptyAsk;
+    emptySub.textContent = sub;
+    emptySub.hidden = !sub;
+    emptyBtn.textContent = COPY.btnChooseModel;
+    emptyBtn.hidden = modelState !== 'none' || !!(notice && notice.kind === 'postponed');
   }
-  sizesReady.then(() => updateEmptySub(currentTier || Tiers.getUserTier() || Tiers.SMALL_TIER));
+  emptyBtn.addEventListener('click', () => loadModel(true));
 
   function tierOptionLabel(id) {
     const t = Tiers.TIERS[id];
@@ -1857,7 +1898,7 @@ function runApp(MentriaEngine, Tiers) {
   function syncTierSelector() {
     if (!tierDecision || !tierDecision.tier) return;
     const ids = (currentTier && Tiers.isLegacyTier(currentTier) ? [currentTier] : []).concat([Tiers.SMALL_TIER], tierDecision.eligible);
-    if (ids.length < 2) { tierSel.hidden = true; return; }
+    if (ids.length < 2 || (!currentTier && modelState !== 'error')) { tierSel.hidden = true; return; }
     tierSel.innerHTML = '';
     for (const id of ids) {
       const opt = document.createElement('option');
@@ -1872,26 +1913,41 @@ function runApp(MentriaEngine, Tiers) {
   tierSel.addEventListener('change', async () => {
     const id = tierSel.value;
     if (id === currentTier || generating || recovering) { tierSel.value = currentTier || tierDecision.tier; return; }
-    if (id !== Tiers.SMALL_TIER && !(await Tiers.isTierCached(id))) {
-      const ok = await window.mentriaConfirm(COPY.tierConfirm.replace('{size}', sizeText(sizes[id] || Tiers.TIERS[id].sizeLabel)));
+    if (!(await Tiers.isTierCached(id, { vision: true }))) {
+      const size = sizeText(await Tiers.missingLabel(id, { vision: true }));
+      const ok = await window.mentriaConfirm(COPY.tierConfirm.replace('{size}', size), { download: true, ok: COPY.downloadSize.replace('{size}', size) });
       if (!ok) { tierSel.value = currentTier || tierDecision.tier; return; }
     }
     Tiers.setUserTier(id);
     tierDecision = await Tiers.decideTier();
-    updateEmptySub(id);
     try { engine?.terminate(); } catch (_) {}
     engine = null;
     prefixCache = null;
     pageHost.refresh();
-    inputEl.disabled = true; sendBtn.disabled = true;
-    loadModel();
+    loadModel(false, false, true);
   });
 
   /* ── Load engine + model ─────────────────────────── */
-  async function loadModel(choose, auto) {
+  async function loadModel(choose, auto, picked) {
+    if (loadBusy) return false;
+    loadBusy = true;
+    tierSel.disabled = true;
+    try { return await openModel(choose, auto, picked); }
+    finally {
+      loadBusy = false;
+      tierSel.disabled = generating;
+    }
+  }
+
+  async function openModel(choose, auto, picked) {
     deviceLost = false;
+    inputEl.disabled = false;
+    sendBtn.disabled = false;
+    modelState = 'loading';
+    modelComing = '';
     hideNotice('lost');
     hideNotice('postponed');
+    renderEmpty();
     setStatus('loading', 'statusLoadingModel');
     pageHost.loading();
     await ensureStrip();
@@ -1908,8 +1964,16 @@ function runApp(MentriaEngine, Tiers) {
         guardReload: true,
         choose: choose === true,
         auto: auto === true,
+        picked: picked === true,
         onProgress: onEngineProgress,
-        onTier: (info) => strip.setTier(info),
+        onTier: (info) => {
+          strip.setTier(info);
+          modelComing = info.visionCached ? 'emptyLoading' : 'emptyDownloading';
+          renderEmpty();
+          if (sendWhenReady) showQueued();
+        },
+        onBackground: emptyShown,
+        onStop: (fn) => strip.setStop(fn),
         onDeviceLost: (info) => {
           console.error('WebGPU device lost:', info);
           markDeviceLost();
@@ -1938,21 +2002,18 @@ function runApp(MentriaEngine, Tiers) {
       syncThinkToggle();
       syncSearchToggle();
       syncTierSelector();
-      updateEmptySub();
+      modelState = 'ready';
+      hideNotice('queued');
+      renderEmpty();
       strip.done({ tokens: 0, prime: COPY.statusReady, linger: 1200 });
       setStatus('ready', 'statusReady');
       pageHost.refresh();
       deleteBtn.style.display = '';
-      inputEl.disabled = false;
-      sendBtn.disabled = false;
       inputEl.focus();
       warmSystemPrompt();
       if (sharedPending()) showNotice('shared', 'sharedNotice', null, 'btnSaveNote', saveSharedNote);
-      if (handoffText) {
-        const text = handoffText;
-        handoffText = null;
-        inputEl.value = text;
-        autoResize();
+      if (sendWhenReady) {
+        sendWhenReady = false;
         generate();
       }
       if (regenAsked) {
@@ -1967,6 +2028,12 @@ function runApp(MentriaEngine, Tiers) {
       return true;
     } catch (err) {
       pageHost.stop();
+      const waited = sendWhenReady;
+      if (!auto) sendWhenReady = false;
+      modelState = 'error';
+      hideNotice('queued');
+      syncTierSelector();
+      renderEmpty();
       if (err && err.message === 'load-cut-short') {
         if (strip) strip.hide();
         setStatus('idle', 'statusNoModel');
@@ -1978,11 +2045,11 @@ function runApp(MentriaEngine, Tiers) {
         if (strip) strip.hide();
         setStatus('idle', 'statusNoModel');
         askForModel();
-        if (!auto) noticeBtn.focus({ preventScroll: true });
+        if (!auto) (waited ? inputEl : emptyBtn.hidden ? noticeBtn : emptyBtn).focus({ preventScroll: true });
         return false;
       }
       console.error('Model load error:', err);
-      if (strip) strip.error(String(err && err.message || err), { phase: strip.phaseName || 'loading', onRetry: () => { inputEl.disabled = true; sendBtn.disabled = true; loadModel(); } });
+      if (strip) strip.error(String(err && err.message || err), { phase: strip.phaseName || 'loading', onRetry: () => loadModel() });
       if (navigator.onLine === false) setStatus('error', 'modelOffline');
       else setStatus('error', 'errLoadPrefix', (err && err.message) || err);
       return false;
@@ -2074,7 +2141,8 @@ function runApp(MentriaEngine, Tiers) {
 
   /* ── Generate ────────────────────────────────────── */
   async function generate() {
-    if (generating || sending || deviceLost || !engine) return;
+    if (generating || sending || deviceLost) return;
+    if (!engine) { holdSend(); return; }
     const text = inputEl.value.trim();
     if (!text && !attachedImage) return;
 
@@ -2622,15 +2690,15 @@ function runApp(MentriaEngine, Tiers) {
         emptyEl.style.display = '';
       }
       deleteBtn.style.display = 'none';
-      inputEl.disabled = true;
-      sendBtn.disabled = true;
+      inputEl.disabled = false;
+      sendBtn.disabled = false;
       deviceLost = false;
       hideNotice('lost');
       currentTier = null;
       syncThinkToggle();
       setStatus('idle', 'statusModelDeleted');
       askForModel();
-      noticeBtn.focus({ preventScroll: true });
+      emptyBtn.focus({ preventScroll: true });
     } catch (err) {
       console.error('Delete error:', err);
       mentriaAlert(COPY.errDeletePrefix + err.message);
@@ -2722,8 +2790,8 @@ function runApp(MentriaEngine, Tiers) {
     syncTierSelector();
     if (currentTier) { syncThinkToggle(); syncSearchToggle(); }
     if (!adaptersPanel.hidden) renderAdapters();
-    updateEmptySub();
     renderNotice();
+    renderEmpty();
   });
 
   if (askLink !== null) placeShared(askLink);
@@ -2741,7 +2809,7 @@ function runApp(MentriaEngine, Tiers) {
       return;
     }
     syncTierSelector();
-    updateEmptySub();
+    historyReady.then(() => { if (modelState === 'none') askForModel(); });
     loadModel(false, true);
   })();
 }
@@ -2881,9 +2949,15 @@ function runApp(MentriaEngine, Tiers) {
   margin-bottom: 0.5rem;
 }
 .ac__empty-sub {
-  font-size: 0.65rem;
-  color: var(--term-subtle);
+  max-width: 34rem;
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--term-muted);
 }
+.ac__empty-sub[hidden],
+.ac__empty-btn[hidden] { display: none; }
+.ac__empty-btn { min-height: 44px; margin-top: 0.9rem; padding-inline: 1.4rem; font-size: 0.85rem; }
 
 /* ── Message bubble ─────────────────────────────── */
 .ac__msg {
@@ -3102,6 +3176,7 @@ function runApp(MentriaEngine, Tiers) {
 }
 .ac__notice[hidden] { display: none; }
 .ac__notice[data-kind="postponed"],
+.ac__notice[data-kind="queued"],
 .ac__notice[data-kind="shared"] { color: var(--term-fg); }
 .ac__notice-text { flex: 1 1 16rem; min-width: 0; }
 .ac__notice-btn {

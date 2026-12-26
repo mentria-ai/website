@@ -73,7 +73,8 @@ localeReload: true
     tool:      {{ ("tool.search.label_tool"    | t) | dump | safe }},
     extension: {{ ("store.kind"                | t) | dump | safe }},
     post:      {{ ("tool.search.label_post"    | t) | dump | safe }},
-    chapter:   {{ ("tool.search.label_chapter" | t) | dump | safe }}
+    chapter:   {{ ("tool.search.label_chapter" | t) | dump | safe }},
+    page:      {{ ("tool.search.label_page"    | t) | dump | safe }}
   };
   const TYPE_FILTER = { extension: 'tool' };
   const PAGE_SIZE = 30;

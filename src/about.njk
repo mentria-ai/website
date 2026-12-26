@@ -1724,10 +1724,16 @@ localeReload: true
       });
     });
 
-    if (/^#(advanced|sync|data|backup|identity)$/.test(location.hash)) {
+    function openPart() {
+      var part = /^#(advanced|sync|data|backup|identity)$/.exec(location.hash);
       var advEl = document.getElementById('about-advanced');
-      if (advEl) { advEl.open = true; advEl.scrollIntoView({ block: 'start' }); }
+      if (!part || !advEl) return;
+      advEl.open = true;
+      var spot = part[1] === 'sync' ? advEl.querySelector('.about-sync') : null;
+      (spot || advEl).scrollIntoView({ block: 'start' });
     }
+    openPart();
+    window.addEventListener('hashchange', openPart);
     document.querySelectorAll('.about-reveal-btn').forEach(function (b) {
       b.addEventListener('click', function () {
         var box = document.getElementById(b.getAttribute('data-reveal'));

@@ -2032,6 +2032,7 @@
       "label_tool": "ツール",
       "label_post": "投稿",
       "label_chapter": "チャプター",
+      "label_page": "ページ",
       "no_close_match": "近いものは見つかりませんでした。「タイマー」や「PDF」のように、1〜2語でお試しください。",
       "closest_match": "完全に一致するものはありませんでした。近いものはこちらです。"
     },
@@ -8342,7 +8343,7 @@
     "finish_stats_read": "{total} 枚中 {seen} 枚を読みました",
     "progress_unsaved": "このブラウザーでは進捗を保存できなかったため、このページを離れるまでしか残りません。",
     "search_label": "パックを検索",
-    "search_placeholder": "タイトルでパックを検索",
+    "search_placeholder": "パックを検索",
     "no_match": "「{q}」に一致するパックはありません。",
     "see_all": "すべて見る（{n}）",
     "show_less": "折りたたむ",

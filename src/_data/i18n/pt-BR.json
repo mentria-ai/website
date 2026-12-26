@@ -2032,6 +2032,7 @@
       "label_tool": "Ferramenta",
       "label_post": "Post",
       "label_chapter": "Capítulo",
+      "label_page": "Página",
       "no_close_match": "Não encontramos nada parecido. Tente uma ou duas palavras, como “timer” ou “PDF”.",
       "closest_match": "Nenhum resultado exato. Estes são os mais próximos."
     },
@@ -8342,7 +8343,7 @@
     "finish_stats_read": "{seen} de {total} cartões lidos",
     "progress_unsaved": "Não foi possível salvar seu progresso neste navegador, então ele só fica até você sair desta página.",
     "search_label": "Buscar pacotes",
-    "search_placeholder": "Busque pacotes pelo título",
+    "search_placeholder": "Busque pacotes",
     "no_match": "Nenhum pacote corresponde a “{q}”.",
     "see_all": "Ver todos os {n}",
     "show_less": "Ver menos",

@@ -168,7 +168,7 @@
   }
 
   function isTool(entry) {
-    return entry.type !== 'post' && entry.type !== 'chapter';
+    return entry.type === 'tool' || entry.type === 'extension';
   }
 
   function readings(phrase, code) {
@@ -219,11 +219,11 @@
       var cover = Math.max(covered / total, exact ? 1 : 0);
       if (title === phrase) score += 200;
       else if (title.indexOf(phrase) === 0) score += exact ? 63 : 60;
-      else if (isTool(entry) && (' ' + title + ' ').indexOf(' ' + phrase + ' ') >= 0) score += 30;
+      else if (entry.type !== 'post' && (' ' + title + ' ').indexOf(' ' + phrase + ' ') >= 0) score += 30;
       else if (list.length > 1 && title.indexOf(phrase) >= 0) score += 30;
       if (exact && title !== phrase) score += 25 - Math.min(10, keys.slice(0, keys.indexOf(', ' + phrase + ',')).split(',').length);
       else if (opens) score += 12;
-      if (isTool(entry) && (named >= SURE || exact || opens)) score *= 1.5;
+      if ((isTool(entry) || entry.type === 'page') && (named >= SURE || exact || opens)) score *= 1.5;
       rows.push({ entry: entry, score: score * (0.35 + 0.65 * cover), cover: cover, count: count, named: named, listed: listed / total, titled: titled, said: exact || opens || (phrase.length > 1 && title.indexOf(phrase) === 0) });
     });
     rows.sort(function (a, b) {
@@ -262,20 +262,41 @@
     var phrase = clean(query);
     var best = { hits: [], near: [] };
     if (!phrase) return best;
-    var tools = entries.filter(isTool);
     readings(phrase, code).some(function (r) {
       if (!r.list.length) return false;
-      var got = sort(r.phrase, r.list, tools, code);
+      var got = sort(r.phrase, r.list, entries, code);
       if (got.hits.length || !best.near.length) best = got;
       return got.hits.length > 0;
     });
     return best;
   }
 
-  function rank(query, entries, code) {
+  function opens(entry, phrase) {
+    return fold(entry.title).indexOf(phrase) === 0;
+  }
+
+  function join(query, tools, others) {
     var phrase = clean(query);
-    var tools = find(phrase, entries, code);
-    if (phrase.length === 1 && !CJK.test(phrase)) return { results: tools.hits, close: true };
+    var first = tools.length && opens(tools[0], phrase) ? [] : others.filter(function (e) { return opens(e, phrase); });
+    return { first: first, last: others.filter(function (e) { return first.indexOf(e) === -1; }) };
+  }
+
+  function rank(query, entries, code) {
+    var pages = entries.filter(function (e) { return e.type === 'page'; });
+    var rest = pages.length ? entries.filter(function (e) { return e.type !== 'page'; }) : entries;
+    var pool = rest.filter(isTool);
+    var tools = pool.length ? find(query, pool, code) : { hits: [], near: [] };
+    var got = mixed(clean(query), rest, tools, code);
+    var found = pages.length ? find(query, pages, code).hits : [];
+    if (!found.length) return got;
+    var place = join(query, tools.hits, found);
+    var at = got.results.lastIndexOf(tools.hits[tools.hits.length - 1]) + 1;
+    var results = got.close === true ? got.results : [];
+    return { results: place.first.concat(results.slice(0, at), place.last, results.slice(at)), close: true };
+  }
+
+  function mixed(phrase, entries, tools, code) {
+    if (phrase.length === 1 && !CJK.test(phrase)) return { results: entries.some(isTool) ? tools.hits : find(phrase, entries, code).hits, close: true };
     var got = { results: [], close: true };
     var size = 0;
     readings(phrase, code).some(function (r) {
@@ -319,7 +340,8 @@
       return s.count >= need && s.count && (list.length < 3 || (s.cover >= 0.4 && (s.named || s.count === known)));
     });
     if (!good.length || (list.length > 2 && good[0].count * 2 < list.length)) {
-      var close = scored.filter(function (s) { return isTool(s.entry) && s.named >= WEAK; }).slice(0, NEAR);
+      var only = entries.some(isTool);
+      var close = scored.filter(function (s) { return (!only || isTool(s.entry)) && s.named >= WEAK; }).slice(0, NEAR);
       return { results: close.map(function (s) { return s.entry; }), close: close.length ? 'near' : false };
     }
     var top = good[0].score;

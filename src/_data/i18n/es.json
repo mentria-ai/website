@@ -2032,6 +2032,7 @@
       "label_tool": "Herramienta",
       "label_post": "Entrada",
       "label_chapter": "Capítulo",
+      "label_page": "Página",
       "no_close_match": "No hay nada parecido a eso. Prueba con una o dos palabras, como «temporizador» o «PDF».",
       "closest_match": "No hay una coincidencia exacta. Esto es lo más parecido."
     },
@@ -8342,7 +8343,7 @@
     "finish_stats_read": "{seen} de {total} tarjetas leídas",
     "progress_unsaved": "Tu progreso no se pudo guardar en este navegador, así que solo dura hasta que salgas de esta página.",
     "search_label": "Buscar paquetes",
-    "search_placeholder": "Busca paquetes por título",
+    "search_placeholder": "Busca paquetes",
     "no_match": "Ningún paquete coincide con «{q}».",
     "see_all": "Ver los {n}",
     "show_less": "Ver menos",

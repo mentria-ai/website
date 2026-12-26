@@ -86,6 +86,7 @@ localeReload: true
 <section class="tools-near" id="tools-near" aria-labelledby="tools-near-h" hidden>
     <h2 class="tools-group__h" id="tools-near-h">{{ "tools_page.closest" | t }}</h2>
     <div class="tools-grid" id="tools-near-grid"></div>
+    <p class="tools-near__all" id="tools-near-pages" hidden></p>
     <p class="tools-near__all"><a id="tools-near-search" href="{{ '/tools/search/' | localeUrl(lang) }}"></a></p>
 </section>
 </div>
@@ -213,7 +214,8 @@ localeReload: true
   function offerNear(raw, found) {
     nearGrid.textContent = '';
     if (!raw) return;
-    found.hits.concat(found.near).slice(0, 3).forEach(function (e) {
+    var pages = window.MentriaUI.pageLinks(document.getElementById('tools-near-pages'), raw);
+    found.hits.concat(pages ? [] : found.near).slice(0, 3).forEach(function (e) {
       var i = entries.indexOf(e);
       var c = tiles[i].cloneNode(true);
       c.hidden = false;

@@ -11,7 +11,7 @@
     "es": "podómetro, cuentapasos, pasos, caminar, andar",
     "pt-BR": "podômetro, contador de passos, passos, caminhada, andar",
     "fr": "podomètre, compteur de pas, pas, marche, marcher",
-    "ja": "歩数計, 万歩計, 歩数, ウォーキング, 散歩"
+    "ja": "歩数計, 万歩計, 歩数, ウォーキング, 散歩, ほすう, ほすうけい, まんぽけい, さんぽ"
   },
   "qr-scanner": {
     "en": "qr code, qr reader, qr maker, make qr, scan code, barcode reader, wifi qr",
@@ -21,18 +21,18 @@
     "ja": "QRコード, QR読み取り, QR作成, バーコード, 読み取り, スキャン"
   },
   "decision-wheel": {
-    "en": "spin the wheel, wheel spinner, spinner, random name picker, name wheel, names on a wheel, decision wheel, yes or no wheel, random picker, random choice, pick a student, roulette, raffle, draw, winner",
-    "es": "ruleta, girar la ruleta, ruleta de nombres, ruleta aleatoria, rueda de decisiones, sí o no, sorteo, sortear, ganador, elegir al azar, aleatorio, azar",
-    "pt-BR": "roleta, girar a roleta, roleta de nomes, sorteador, sorteador de nomes, roda de decisões, sim ou não, sorteio, sortear, ganhador, escolher ao acaso, aleatório",
-    "fr": "roulette, roue, tourner la roue, roue des prénoms, roue de décision, oui ou non, tirage au sort, tombola, gagnant, choix au hasard, aléatoire",
-    "ja": "ルーレット, 抽選, くじ引き, くじ, ランダム, 選ぶ, 名前ルーレット, 決定の輪, 当選, 席決め, 順番決め, 決める"
+    "en": "spin the wheel, wheel spinner, spinner, random name picker, name wheel, names on a wheel, decision wheel, yes or no wheel, random picker, random choice, pick a student, roulette, raffle, draw, winner, pupil, pupils, student, students, teacher, teachers, classroom, class, school",
+    "es": "ruleta, girar la ruleta, ruleta de nombres, ruleta aleatoria, rueda de decisiones, sí o no, sorteo, sortear, ganador, elegir al azar, aleatorio, azar, alumno, alumnos, estudiante, profesor, profesora, maestra, clase, aula, escuela",
+    "pt-BR": "roleta, girar a roleta, roleta de nomes, sorteador, sorteador de nomes, roda de decisões, sim ou não, sorteio, sortear, ganhador, escolher ao acaso, aleatório, aluno, alunos, estudante, professor, professora, turma, sala de aula, escola",
+    "fr": "roulette, roue, tourner la roue, roue des prénoms, roue de décision, oui ou non, tirage au sort, tombola, gagnant, choix au hasard, aléatoire, élève, élèves, étudiant, professeur, enseignant, classe, école",
+    "ja": "ルーレット, 抽選, くじ引き, くじ, ランダム, 選ぶ, 名前ルーレット, 決定の輪, 当選, 席決め, 順番決め, 決める, 生徒, 児童, 学生, 先生, 教師, クラス, 授業, 学校, 指名, ちゅうせん"
   },
   "countdown-timer": {
-    "en": "stopwatch, stop watch, timer, alarm, kitchen timer, egg timer, chronometer, countdown, count down, minutes, seconds",
-    "es": "cronómetro, temporizador, cuenta atrás, cuenta regresiva, alarma, minutos, segundos, reloj",
-    "pt-BR": "cronômetro, temporizador, contagem regressiva, alarme, minutos, segundos, relógio",
-    "fr": "chronomètre, chrono, minuteur, compte à rebours, alarme, minutes, secondes",
-    "ja": "ストップウォッチ, タイマー, カウントダウン, アラーム, キッチンタイマー, 時間, 秒"
+    "en": "stopwatch, stop watch, timer, alarm, kitchen timer, egg timer, chronometer, countdown, count down, minutes, seconds, 5 min timer, minute timer",
+    "es": "cronómetro, temporizador, cuenta atrás, cuenta regresiva, alarma, minutos, segundos, reloj, temporizador de 5 min, temporizador de minutos",
+    "pt-BR": "cronômetro, temporizador, contagem regressiva, alarme, minutos, segundos, relógio, timer de 5 min, cronometrar",
+    "fr": "chronomètre, chrono, minuteur, compte à rebours, alarme, minutes, secondes, minuteur 5 min, minuterie",
+    "ja": "ストップウォッチ, タイマー, カウントダウン, アラーム, キッチンタイマー, 時間, 秒, 5分タイマー, 分, 3分タイマー"
   },
   "coin-flip": {
     "en": "heads or tails, coin toss, flip a coin, toss, random, yes or no",
@@ -46,35 +46,35 @@
     "es": "calcular, cuentas, matemáticas, sumar, restar, multiplicar, dividir, porcentaje, científica, dividir la cuenta, propina",
     "pt-BR": "calcular, conta, matemática, somar, subtrair, multiplicar, dividir, porcentagem, científica, dividir a conta, gorjeta",
     "fr": "calculette, calculer, maths, addition, soustraction, multiplier, diviser, pourcentage, scientifique, partager l'addition, pourboire",
-    "ja": "計算機, 電卓, 計算, 足し算, 引き算, 掛け算, 割り算, パーセント, 関数電卓, 割り勘, チップ"
+    "ja": "計算機, 電卓, 計算, 足し算, 引き算, 掛け算, 割り算, パーセント, 関数電卓, 割り勘, チップ, でんたく, けいさん, けいさんき, わりかん"
   },
   "unit-converter": {
     "en": "convert, conversion, units, metric, imperial, cm to inches, kg to lbs, miles to km, celsius to fahrenheit, length, weight, temperature",
     "es": "convertir, conversión, unidades, medidas, cm a pulgadas, kg a libras, millas a km, longitud, peso, temperatura",
     "pt-BR": "converter, conversão, unidades, medidas, cm para polegadas, kg para libras, milhas para km, comprimento, peso, temperatura",
     "fr": "convertir, conversion, unités, mesures, cm en pouces, kg en livres, miles en km, longueur, poids, température",
-    "ja": "変換, 換算, 単位, 長さ, 重さ, 温度, インチ, ポンド, マイル, センチ"
+    "ja": "変換, 換算, 単位, 長さ, 重さ, 温度, インチ, ポンド, マイル, センチ, へんかん, かんさん, たんい"
   },
   "world-clock": {
     "en": "time zone, timezone, time difference, current time, what time is it, gmt, utc, meeting planner",
     "es": "huso horario, zona horaria, diferencia horaria, hora actual, qué hora es, reloj, reloj mundial",
     "pt-BR": "fuso horário, diferença de horário, hora atual, que horas são, relógio, horário mundial",
     "fr": "fuseau horaire, décalage horaire, heure actuelle, quelle heure, horloge, heure dans le monde",
-    "ja": "時差, タイムゾーン, 現在時刻, 今何時, 世界の時間, 時計"
+    "ja": "時差, タイムゾーン, 現在時刻, 今何時, 世界の時間, 時計, じさ, とけい, いまなんじ"
   },
   "quick-notes": {
     "en": "notepad, notes, memo, todo, to-do list, scratchpad, sticky notes, text editor, write",
     "es": "bloc de notas, notas, apuntes, lista de tareas, tareas, recordatorio, escribir, editor de texto",
     "pt-BR": "bloco de notas, notas, anotações, lista de tarefas, tarefas, lembrete, escrever, editor de texto",
     "fr": "bloc-notes, bloc notes, notes, mémo, liste de tâches, tâches, pense-bête, écrire, éditeur de texte",
-    "ja": "メモ, メモ帳, ノート, やることリスト, 付箋, 書く, テキスト"
+    "ja": "メモ, メモ帳, ノート, やることリスト, 付箋, 書く, テキスト, めも, めもちょう"
   },
   "character-counter": {
-    "en": "word counter, word count, letter count, count characters, character limit, text length, how many words, bytes, sms length, essay",
-    "es": "contador de palabras, contar palabras, contar letras, contar caracteres, límite de caracteres, longitud del texto, cuántas palabras, sms, redacción",
-    "pt-BR": "contador de palavras, contar palavras, contar letras, contar caracteres, limite de caracteres, tamanho do texto, quantas palavras, sms, redação",
-    "fr": "compteur, compteur de mots, compter les mots, nombre de mots, nombre de caractères, compter les lettres, limite de caractères, longueur du texte, sms, rédaction",
-    "ja": "文字数, 文字カウント, 字数, 文字数計算, 文字数制限, 原稿用紙, 原稿用紙 何枚, バイト数, 全角, 半角, 全角換算, レポート, 作文, 志望動機"
+    "en": "word counter, word count, letter count, count characters, character limit, text length, how many words, bytes, sms length, essay, count words, 280 characters",
+    "es": "contador de palabras, contar palabras, contar letras, contar caracteres, límite de caracteres, longitud del texto, cuántas palabras, sms, redacción, contador, 280 caracteres",
+    "pt-BR": "contador de palavras, contar palavras, contar letras, contar caracteres, limite de caracteres, tamanho do texto, quantas palavras, sms, redação, contador, 280 caracteres",
+    "fr": "compteur, compteur de mots, compter les mots, nombre de mots, nombre de caractères, compter les lettres, limite de caractères, longueur du texte, sms, rédaction, 280 caractères",
+    "ja": "文字数, 文字カウント, 字数, 文字数計算, 文字数制限, 原稿用紙, 原稿用紙 何枚, バイト数, 全角, 半角, 全角換算, レポート, 作文, 志望動機, 小論文, 400字, 800字, 400字詰め, 字数カウント, もじすう, じすう, さくぶん, しょうろんぶん, げんこうようし"
   },
   "base64-codec": {
     "en": "encode, decode, encoder, decoder, base 64, data url, text to base64",
@@ -95,42 +95,42 @@
     "es": "2fa, dos pasos, verificación en dos pasos, doble factor, código de verificación, autenticador, otp",
     "pt-BR": "2fa, duas etapas, verificação em duas etapas, dois fatores, código de verificação, autenticador, otp",
     "fr": "2fa, double authentification, deux facteurs, code de vérification, authentificateur, otp, a2f",
-    "ja": "2段階認証, 二段階認証, 認証コード, ワンタイムパスワード, 認証アプリ, 確認コード"
+    "ja": "2段階認証, 二段階認証, 認証コード, ワンタイムパスワード, 認証アプリ, 確認コード, にんしょう, にだんかいにんしょう"
   },
   "password-generator": {
     "en": "random password, strong password, secure password, passphrase, password maker, pin, passcode",
     "es": "contraseña segura, contraseña aleatoria, generar contraseña, clave, frase de contraseña, pin",
     "pt-BR": "senha forte, senha segura, senha aleatória, gerar senha, criar senha, frase secreta, pin",
     "fr": "mot de passe fort, mot de passe sécurisé, mot de passe aléatoire, créer un mot de passe, phrase secrète, code pin",
-    "ja": "パスワード作成, パスワード生成, 強いパスワード, ランダム, パスフレーズ, 暗証番号"
+    "ja": "パスワード作成, パスワード生成, 強いパスワード, ランダム, パスフレーズ, 暗証番号, あんしょうばんごう"
   },
   "exif": {
     "en": "photo metadata, remove metadata, strip exif, photo location, gps, image info, camera info, photo privacy",
     "es": "metadatos, quitar metadatos, borrar metadatos, ubicación de la foto, gps, datos de la foto, información de imagen",
     "pt-BR": "metadados, remover metadados, apagar metadados, localização da foto, gps, dados da foto, informações da imagem",
     "fr": "métadonnées, supprimer les métadonnées, position de la photo, gps, infos de la photo, données exif",
-    "ja": "メタデータ, 位置情報, 写真の情報, 位置情報 削除, 撮影場所, GPS"
+    "ja": "メタデータ, 位置情報, 写真の情報, 位置情報 削除, 撮影場所, GPS, いちじょうほう"
   },
   "color-picker": {
     "en": "colour, colour picker, hex, rgb, hsl, palette, color code, color palette, shades, eyedropper",
     "es": "colores, selector de color, paleta, código de color, hexadecimal, rgb, tonos, cuentagotas",
     "pt-BR": "cores, seletor de cor, paleta, código de cor, hexadecimal, rgb, tons, conta-gotas",
     "fr": "couleurs, sélecteur de couleur, palette, code couleur, hexadécimal, rvb, nuances, pipette",
-    "ja": "カラーコード, 色, 配色, パレット, カラーパレット, 色見本, スポイト"
+    "ja": "カラーコード, 色, 配色, パレット, カラーパレット, 色見本, スポイト, いろ, はいしょく"
   },
   "image-compressor": {
     "en": "compress jpg, compress photo, reduce image size, resize image, shrink photo, png to jpg, jpg to png, webp to jpg, convert image",
     "es": "comprimir imagen, comprimir foto, reducir tamaño, redimensionar, cambiar tamaño, png a jpg, jpg a png, convertir imagen",
     "pt-BR": "comprimir imagem, comprimir foto, reduzir tamanho, redimensionar, diminuir foto, png para jpg, jpg para png, converter imagem",
     "fr": "compresser une image, compresser une photo, réduire la taille, redimensionner, png en jpg, jpg en png, convertir une image",
-    "ja": "画像圧縮, 写真 圧縮, サイズ変更, リサイズ, 容量を減らす, PNG JPG 変換, 画像変換, 縮小"
+    "ja": "画像圧縮, 写真 圧縮, サイズ変更, リサイズ, 容量を減らす, PNG JPG 変換, 画像変換, 縮小, がぞうあっしゅく, しゅくしょう"
   },
   "annotate-image": {
     "en": "describe image, alt text, caption, image to text, ocr, read text from photo, photo description, picture, read text",
     "es": "describir imagen, texto alternativo, imagen a texto, ocr, leer texto de una foto, descripción de foto, foto, leer texto",
     "pt-BR": "descrever imagem, texto alternativo, imagem para texto, ocr, ler texto de foto, descrição de foto, foto, ler texto",
     "fr": "décrire une image, texte alternatif, image en texte, ocr, lire le texte d'une photo, légende, photo, lire du texte",
-    "ja": "画像の説明, 代替テキスト, 文字起こし, OCR, 画像からテキスト, キャプション, 写真, 文字を読む"
+    "ja": "画像の説明, 代替テキスト, 文字起こし, OCR, 画像からテキスト, キャプション, 写真, 文字を読む, もじおこし"
   },
   "ai-chat": {
     "en": "chatbot, assistant, ask ai, talk to ai, local ai, offline ai, llm, questions",
@@ -165,21 +165,21 @@
     "es": "frases, frase del día, frases motivadoras, inspiración, motivación, citas",
     "pt-BR": "frases, frase do dia, frases motivacionais, inspiração, motivação, citações",
     "fr": "citation, citation du jour, inspiration, motivation, phrases inspirantes",
-    "ja": "名言, 格言, 今日の言葉, やる気, モチベーション, 励まし"
+    "ja": "名言, 格言, 今日の言葉, やる気, モチベーション, 励まし, めいげん, かくげん"
   },
   "radio": {
     "en": "music, background music, focus music, study music, ambient, soundtrack, stream",
     "es": "música, música de fondo, música para concentrarse, música para estudiar, ambiente, banda sonora",
     "pt-BR": "música, música de fundo, música para concentrar, música para estudar, ambiente, trilha sonora",
     "fr": "musique, musique de fond, musique pour se concentrer, musique pour étudier, ambiance, bande-son",
-    "ja": "音楽, BGM, 作業用BGM, 集中, 勉強用, 環境音"
+    "ja": "音楽, BGM, 作業用BGM, 集中, 勉強用, 環境音, おんがく"
   },
   "invoice": {
     "en": "bill, billing, receipt, invoice maker, estimate, freelance, tax invoice, vat invoice, gst invoice, invoice template",
     "es": "factura, facturación, recibo, hacer factura, presupuesto, autónomo, cobro, factura con iva, plantilla de factura",
     "pt-BR": "fatura, nota, recibo, fazer fatura, orçamento, autônomo, cobrança, cobrar, modelo de fatura, invoice",
     "fr": "facture, facturation, reçu, faire une facture, devis, indépendant, freelance, facture tva, modèle de facture",
-    "ja": "請求書, 領収書, 見積書, 請求書作成, フリーランス, 消費税, 請求書テンプレート"
+    "ja": "請求書, 領収書, 見積書, 請求書作成, フリーランス, 消費税, 請求書テンプレート, せいきゅうしょ, りょうしゅうしょ, みつもりしょ"
   },
   "markdown-pdf": {
     "en": "md to pdf, markdown editor, convert markdown, document, export pdf, text to pdf",
@@ -211,80 +211,80 @@
   },
   "windthread": {
     "en": "kite, kites, kite fighting, kite flying, string, wind, one button, arcade",
-    "es": "cometa, cometas, papalote, barrilete, pelea de cometas, hilo, viento, arcade",
+    "es": "cometa, cometas, papalote, barrilete, pelea de cometas, hilo, viento, arcade, papalotes",
     "pt-BR": "pipa, pipas, luta de pipa, empinar pipa, linha, vento, arcade",
     "fr": "cerf-volant, cerfs-volants, combat de cerfs-volants, fil, vent, une touche, arcade",
-    "ja": "凧, 凧揚げ, けんか凧, たこ, 糸, 風, ワンボタン, アーケード"
+    "ja": "凧, 凧揚げ, けんか凧, たこ, 糸, 風, ワンボタン, アーケード, たこあげ"
   },
   "daily": {
     "en": "daily puzzle, puzzle of the day, streak, brain game, checkmate problem",
     "es": "reto del día, puzle diario, racha, juego mental, problema de ajedrez",
     "pt-BR": "desafio do dia, quebra-cabeça diário, sequência, jogo mental, problema de xadrez",
     "fr": "énigme du jour, casse-tête quotidien, série, jeu de réflexion, problème d’échecs",
-    "ja": "今日のパズル, 毎日, 日替わり, 連続記録, 脳トレ, 詰めチェス"
+    "ja": "今日のパズル, 毎日, 日替わり, 連続記録, 脳トレ, 詰めチェス, まいにち, ひがわり, のうとれ"
   },
   "minesweeper": {
     "en": "mines, bombs, logic puzzle, puzzle",
     "es": "minas, bombas, puzle de lógica, rompecabezas",
     "pt-BR": "minas, bombas, campo minado, quebra-cabeça de lógica",
     "fr": "mines, bombes, jeu de logique, puzzle",
-    "ja": "マインスイーパー, 地雷, 爆弾, パズル, 論理"
+    "ja": "マインスイーパー, 地雷, 爆弾, パズル, 論理, じらい"
   },
   "sudoku": {
     "en": "number puzzle, logic puzzle, brain game, 9x9",
     "es": "puzle de números, lógica, juego mental, rompecabezas",
     "pt-BR": "quebra-cabeça de números, lógica, jogo mental, passatempo",
     "fr": "puzzle de chiffres, logique, casse-tête, jeu de réflexion",
-    "ja": "数独, ナンプレ, 数字パズル, 脳トレ, ロジック"
+    "ja": "数独, ナンプレ, 数字パズル, 脳トレ, ロジック, すうどく, なんぷれ"
   },
   "ludo": {
-    "en": "board game, dice, pachisi, family game, two players",
-    "es": "juego de mesa, dados, parchís, juego en familia, dos jugadores",
-    "pt-BR": "jogo de tabuleiro, dados, jogo em família, dois jogadores",
-    "fr": "jeu de société, petits chevaux, dés, jeu en famille, deux joueurs",
-    "ja": "ボードゲーム, すごろく, サイコロ, 家族, 二人用"
+    "en": "board game, dice, pachisi, family game, two players, play with a friend",
+    "es": "juego de mesa, dados, parchís, juego en familia, dos jugadores, jugar con un amigo",
+    "pt-BR": "jogo de tabuleiro, dados, jogo em família, dois jogadores, jogar com um amigo",
+    "fr": "jeu de société, petits chevaux, dés, jeu en famille, deux joueurs, jouer avec un ami",
+    "ja": "ボードゲーム, すごろく, サイコロ, 家族, 二人用, 友達と遊ぶ"
   },
   "checkers": {
-    "en": "draughts, board game, two players, kings, jump, play against computer",
-    "es": "damas, juego de damas, juego de mesa, dos jugadores, contra el ordenador",
-    "pt-BR": "dama, jogo de damas, jogo de tabuleiro, dois jogadores, contra o computador",
-    "fr": "jeu de dames, dames, jeu de société, deux joueurs, contre l'ordinateur",
-    "ja": "チェッカー, ドラフツ, ボードゲーム, 二人用, 対戦"
+    "en": "draughts, board game, two players, kings, jump, play against computer, play with a friend",
+    "es": "damas, juego de damas, juego de mesa, dos jugadores, contra el ordenador, jugar con un amigo",
+    "pt-BR": "dama, jogo de damas, jogo de tabuleiro, dois jogadores, contra o computador, jogar com um amigo",
+    "fr": "jeu de dames, dames, jeu de société, deux joueurs, contre l'ordinateur, jouer avec un ami",
+    "ja": "チェッカー, ドラフツ, ボードゲーム, 二人用, 対戦, 友達と遊ぶ"
   },
   "reversi": {
-    "en": "discs, flip, turn over, board game, two players, play against computer",
-    "es": "fichas, dar la vuelta, juego de mesa, dos jugadores, contra el ordenador",
-    "pt-BR": "discos, virar, jogo de tabuleiro, dois jogadores, contra o computador",
-    "fr": "pions, retourner, jeu de société, deux joueurs, contre l'ordinateur",
-    "ja": "リバーシ, 石, 裏返す, ボードゲーム, 二人用, 対戦"
+    "en": "discs, flip, turn over, board game, two players, play against computer, play with a friend",
+    "es": "fichas, dar la vuelta, juego de mesa, dos jugadores, contra el ordenador, jugar con un amigo",
+    "pt-BR": "discos, virar, jogo de tabuleiro, dois jogadores, contra o computador, jogar com um amigo",
+    "fr": "pions, retourner, jeu de société, deux joueurs, contre l'ordinateur, jouer avec un ami",
+    "ja": "リバーシ, 石, 裏返す, ボードゲーム, 二人用, 対戦, 友達と遊ぶ"
   },
   "four-in-a-row": {
-    "en": "4 in a row, four in a line, drop discs, board game, two players",
-    "es": "4 en raya, cuatro en línea, 4 en línea, fichas, juego de mesa, dos jugadores",
-    "pt-BR": "4 em linha, quatro em fila, discos, jogo de tabuleiro, dois jogadores",
-    "fr": "4 à la suite, quatre alignés, jetons, jeu de société, deux joueurs",
-    "ja": "四目並べ, 4つ並べ, 四つ並べ, ボードゲーム, 二人用, 対戦"
+    "en": "4 in a row, four in a line, drop discs, board game, two players, play with a friend, connect four, connect 4, four in a row",
+    "es": "4 en raya, cuatro en línea, 4 en línea, fichas, juego de mesa, dos jugadores, jugar con un amigo, conecta 4, conecta cuatro",
+    "pt-BR": "4 em linha, quatro em fila, discos, jogo de tabuleiro, dois jogadores, jogar com um amigo, lig 4, ligue 4, liga 4, 4 em fila",
+    "fr": "4 à la suite, quatre alignés, jetons, jeu de société, deux joueurs, jouer avec un ami, puissance 4, puissance quatre, 4 en ligne, ligue 4",
+    "ja": "四目並べ, 4つ並べ, 四つ並べ, ボードゲーム, 二人用, 対戦, 友達と遊ぶ, よんもくならべ, しもくならべ"
   },
   "backgammon": {
-    "en": "tables, tavla, board game, dice, checkers, doubling cube, two players, play against computer",
-    "es": "tablas reales, chaquete, juego de mesa, dados, fichas, dos jugadores, contra el ordenador",
-    "pt-BR": "backgammon, gamao, jogo de tabuleiro, dados, peças, dois jogadores, contra o computador",
-    "fr": "trictrac, jacquet, jeu de plateau, dés, pions, videau, deux joueurs, contre l'ordinateur",
-    "ja": "ギャモン, 西洋すごろく, 盤双六, サイコロ, ボードゲーム, 二人用, 対戦"
+    "en": "tables, tavla, board game, dice, checkers, doubling cube, two players, play against computer, play with a friend",
+    "es": "tablas reales, chaquete, juego de mesa, dados, fichas, dos jugadores, contra el ordenador, jugar con un amigo",
+    "pt-BR": "backgammon, gamao, jogo de tabuleiro, dados, peças, dois jogadores, contra o computador, jogar com um amigo",
+    "fr": "trictrac, jacquet, jeu de plateau, dés, pions, videau, deux joueurs, contre l'ordinateur, jouer avec un ami",
+    "ja": "ギャモン, 西洋すごろく, 盤双六, サイコロ, ボードゲーム, 二人用, 対戦, 友達と遊ぶ"
   },
   "dominoes": {
-    "en": "domino, dominos, tiles, bones, draw, block, board game, family game, two to four players",
-    "es": "domino, dominó, fichas, juego de mesa, robar, bloqueo, en familia, dos a cuatro jugadores",
-    "pt-BR": "domino, dominó, pedras, peças, jogo de mesa, comprar, bloqueio, em família",
-    "fr": "domino, jeu de dominos, pioche, blocage, jeu de société, en famille, deux à quatre joueurs",
-    "ja": "ドミノ, 牌, ボードゲーム, テーブルゲーム, ドローゲーム, 家族, 対戦"
+    "en": "domino, dominos, tiles, bones, draw, block, board game, family game, two to four players, play with a friend",
+    "es": "domino, dominó, fichas, juego de mesa, robar, bloqueo, en familia, dos a cuatro jugadores, jugar con un amigo",
+    "pt-BR": "domino, dominó, pedras, peças, jogo de mesa, comprar, bloqueio, em família, jogar com um amigo",
+    "fr": "domino, jeu de dominos, pioche, blocage, jeu de société, en famille, deux à quatre joueurs, jouer avec un ami",
+    "ja": "ドミノ, 牌, ボードゲーム, テーブルゲーム, ドローゲーム, 家族, 対戦, 友達と遊ぶ"
   },
   "chess": {
-    "en": "board game, checkmate, strategy, two players, play against computer",
-    "es": "juego de mesa, jaque mate, estrategia, dos jugadores, contra el ordenador",
-    "pt-BR": "jogo de tabuleiro, xeque-mate, estratégia, dois jogadores, contra o computador",
-    "fr": "jeu de société, échec et mat, stratégie, deux joueurs, contre l'ordinateur",
-    "ja": "チェス, ボードゲーム, 二人用, 対戦, コンピュータ対戦"
+    "en": "board game, play with a friend, checkmate, strategy, two players, play against computer, online chess, play chess online, chess with a friend, online game",
+    "es": "juego de mesa, jugar con un amigo, jaque mate, estrategia, dos jugadores, contra el ordenador, ajedrez online, ajedrez en línea, jugar online",
+    "pt-BR": "jogo de tabuleiro, jogar com um amigo, xeque-mate, estratégia, dois jogadores, contra o computador, xadrez online, xadrez com um amigo, jogar online",
+    "fr": "jeu de société, jouer avec un ami, échec et mat, stratégie, deux joueurs, contre l'ordinateur, échecs en ligne, jouer en ligne",
+    "ja": "チェス, 友達と遊ぶ, ボードゲーム, 二人用, 対戦, コンピュータ対戦, オンラインチェス, オンライン対戦, 友達と対戦, 友だちと対戦, たいせん"
   },
   "solitaire": {
     "en": "klondike, patience, card game, cards",
@@ -312,7 +312,7 @@
     "es": "mah jong, majong, solitario mahjong, emparejar fichas, juego de fichas, parejas, tortuga",
     "pt-BR": "paciência mahjong, mahjong solitário, mah jong, combinar peças, jogo de peças, pares, tartaruga",
     "fr": "mah-jong, majong, patience, associer les tuiles, jeu de tuiles, paires, tortue",
-    "ja": "麻雀, マージャン, 牌, 絵合わせ, パズル, 一人遊び"
+    "ja": "麻雀, マージャン, 牌, 絵合わせ, パズル, 一人遊び, まーじゃん"
   },
   "phosphor": {
     "en": "shooter, fps, speedrun, parkour, action, first person",
@@ -340,91 +340,91 @@
     "es": "almacenamiento, exportar, copia de seguridad, borrar datos, mis datos, archivos guardados",
     "pt-BR": "armazenamento, exportar, backup, apagar dados, meus dados, arquivos salvos",
     "fr": "stockage, exporter, sauvegarde, supprimer les données, mes données, fichiers enregistrés",
-    "ja": "保存データ, ストレージ, 書き出し, バックアップ, データ削除, ファイル管理"
+    "ja": "保存データ, ストレージ, 書き出し, バックアップ, データ削除, ファイル管理, ほぞんでーた"
   },
   "comms": {
     "en": "chat, message, messenger, video call, voice call, group call, send files, share files, file transfer",
     "es": "chat, mensajes, mensajería, videollamada, llamada, enviar archivos, compartir archivos, transferir archivos",
     "pt-BR": "chat, mensagens, videochamada, chamada, ligação, enviar arquivos, compartilhar arquivos, transferir arquivos",
     "fr": "chat, messages, messagerie, appel vidéo, visio, appel, envoyer des fichiers, partager des fichiers, transfert",
-    "ja": "チャット, メッセージ, ビデオ通話, 音声通話, 通話, ファイル送信, ファイル共有"
+    "ja": "チャット, メッセージ, ビデオ通話, 音声通話, 通話, ファイル送信, ファイル共有, つうわ, びでおつうわ"
   },
   "bubble-level": {
-    "en": "spirit level, level, tilt, angle, inclinometer, straight, hang a picture",
-    "es": "nivel, nivel de burbuja, inclinación, ángulo, inclinómetro, recto, colgar un cuadro",
-    "pt-BR": "nível, nível de bolha, prumo, inclinação, ângulo, inclinômetro, reto, pendurar quadro",
-    "fr": "niveau, niveau à bulle, inclinaison, angle, inclinomètre, droit, accrocher un cadre",
-    "ja": "水準器, 水平器, 傾き, 角度, 水平, まっすぐ"
+    "en": "spirit level, level, tilt, angle, inclinometer, straight, hang a picture, shelf, is it level, hang a shelf",
+    "es": "nivel, nivel de burbuja, inclinación, ángulo, inclinómetro, recto, colgar un cuadro, estante, repisa, balda",
+    "pt-BR": "nível, nível de bolha, prumo, inclinação, ângulo, inclinômetro, reto, pendurar quadro, prateleira",
+    "fr": "niveau, niveau à bulle, inclinaison, angle, inclinomètre, droit, accrocher un cadre, étagère",
+    "ja": "水準器, 水平器, 傾き, 角度, 水平, まっすぐ, 棚, すいへい, すいへいき, すいじゅんき, かたむき"
   },
   "decibel-meter": {
     "en": "sound level meter, sound meter, noise meter, noise, loudness, db, how loud, measure noise",
     "es": "sonómetro, medidor de ruido, medidor de sonido, ruido, volumen, db, decibelios, medir ruido",
     "pt-BR": "sonômetro, decibelímetro, medidor de ruído, medidor de som, ruído, barulho, volume, db, medir barulho",
     "fr": "sonomètre, mesure du bruit, bruit, volume, niveau sonore, db, décibels, mesurer le bruit",
-    "ja": "騒音計, 騒音測定, 音量, デシベル, うるさい, 音の大きさ, dB, 騒音を測る"
+    "ja": "騒音計, 騒音測定, 音量, デシベル, うるさい, 音の大きさ, dB, 騒音を測る, そうおん, そうおんけい, おんりょう"
   },
   "hearing-test": {
     "en": "hearing test, how old are my ears, ear age, high frequency, high pitch, hertz, hz, tone, headphones, sound test",
     "es": "test auditivo, prueba de audición, edad del oído, frecuencias, agudos, hercios, hz, tono, auriculares",
     "pt-BR": "teste de audição, idade do ouvido, teste auditivo, frequência, agudos, hertz, hz, tom, fones",
     "fr": "test auditif, test d'audition, âge des oreilles, fréquence, aigus, hertz, hz, son, casque",
-    "ja": "モスキート音, 耳年齢, 年齢チェック, 聴力, 高い音, 高周波, 周波数, ヘルツ, Hz, イヤホン"
+    "ja": "モスキート音, 耳年齢, 年齢チェック, 聴力, 高い音, 高周波, 周波数, ヘルツ, Hz, イヤホン, ちょうりょく, みみねんれい"
   },
   "compass": {
     "en": "north, direction, heading, bearing, navigation, azimuth",
     "es": "norte, dirección, rumbo, orientación, navegación, acimut",
     "pt-BR": "norte, direção, rumo, orientação, navegação, azimute",
     "fr": "nord, direction, cap, orientation, navigation, azimut",
-    "ja": "方位磁石, コンパス, 方角, 北, 方位, 方向"
+    "ja": "方位磁石, コンパス, 方角, 北, 方位, 方向, ほういじしゃく, ほうがく, ほうい"
   },
   "speedometer": {
     "en": "speed, how fast, kmh, mph, gps speed, driving, trip distance",
     "es": "velocidad, a qué velocidad, kmh, gps, conducir, distancia, cuentakilómetros",
     "pt-BR": "velocidade, quão rápido, kmh, gps, dirigir, distância, velocímetro gps",
     "fr": "vitesse, à quelle vitesse, kmh, gps, conduire, distance, compteur de vitesse",
-    "ja": "速度計, スピードメーター, 時速, 速さ, GPS, 走行距離"
+    "ja": "速度計, スピードメーター, 時速, 速さ, GPS, 走行距離, そくど, そくどけい, じそく"
   },
   "ruler": {
     "en": "measure, measuring, cm, mm, inches, actual size, screen ruler, length, tape measure",
     "es": "regla, medir, medida, cm, mm, pulgadas, tamaño real, longitud, cinta métrica",
     "pt-BR": "régua, medir, medida, cm, mm, polegadas, tamanho real, comprimento, trena, fita métrica",
     "fr": "règle, mesurer, mesure, cm, mm, pouces, taille réelle, longueur, mètre ruban",
-    "ja": "定規, ものさし, 物差し, 測る, 長さ, 実寸, センチ, ミリ, メジャー"
+    "ja": "定規, ものさし, 物差し, 測る, 長さ, 実寸, センチ, ミリ, メジャー, じょうぎ, ながさ, はかる"
   },
   "controller-test": {
-    "en": "gamepad test, gamepad tester, joystick test, stick drift, drift test, dead zone, deadzone, button test, trigger, vibration, rumble, circularity, joypad",
-    "es": "probar mando, probar control, gamepad, joystick, palanca, drift, deriva, zona muerta, botones, gatillos, vibración, circularidad",
-    "pt-BR": "testar controle, gamepad, joystick, manete, drift, analógico, zona morta, botões, gatilhos, vibração, circularidade",
-    "fr": "tester manette, gamepad, joystick, joypad, drift, dérive du stick, zone morte, boutons, gâchettes, vibration, circularité",
-    "ja": "ゲームパッド, ジョイスティック, パッド, スティック, ドリフト, デッドゾーン, ボタン, トリガー, 振動, 真円度, 動作確認"
+    "en": "gamepad test, gamepad tester, joystick test, stick drift, drift test, dead zone, deadzone, button test, trigger, vibration, rumble, circularity, joypad, controller, game controller, xbox controller, ps5 controller, ps4 controller, playstation controller, switch controller, dualsense, joycon",
+    "es": "probar mando, probar control, gamepad, joystick, palanca, drift, deriva, zona muerta, botones, gatillos, vibración, circularidad, mando, mando de xbox, mando xbox, mando de ps5, mando ps5, mando ps4, control de xbox, control de ps5",
+    "pt-BR": "testar controle, gamepad, joystick, manete, drift, analógico, zona morta, botões, gatilhos, vibração, circularidade, controle, controle de xbox, controle xbox, controle de ps5, controle ps5, controle ps4",
+    "fr": "tester manette, gamepad, joystick, joypad, drift, dérive du stick, zone morte, boutons, gâchettes, vibration, circularité, manette, manette xbox, manette de xbox, manette ps5, manette de ps5, manette ps4",
+    "ja": "ゲームパッド, ジョイスティック, パッド, スティック, ドリフト, デッドゾーン, ボタン, トリガー, 振動, 真円度, 動作確認, コントローラー, xbox コントローラー, ps5 コントローラー, ps4 コントローラー, switch コントローラー, プロコン"
   },
   "mic-test": {
     "en": "microphone test, mic check, test my mic, record voice, hear myself, voice recorder, headset, mic not working, input level, voice call",
     "es": "probar micrófono, micro, grabar voz, escucharme, auriculares, diadema, no funciona el micrófono, nivel de entrada, llamada",
     "pt-BR": "testar microfone, microfone não funciona, gravar voz, ouvir minha voz, fone, headset, nível de entrada, chamada",
     "fr": "tester micro, microphone, enregistrer sa voix, s'entendre, casque, micro ne marche pas, niveau d'entrée, appel",
-    "ja": "マイク, マイクチェック, 録音, 自分の声, ヘッドセット, イヤホン, 音が入らない, 入力レベル, 通話"
+    "ja": "マイク, マイクチェック, 録音, 自分の声, ヘッドセット, イヤホン, 音が入らない, 入力レベル, 通話, ろくおん"
   },
   "gallery": {
     "en": "photos, pictures, images, photo viewer, album, slideshow",
     "es": "fotos, imágenes, visor de fotos, álbum, presentación",
     "pt-BR": "fotos, imagens, visualizador de fotos, álbum, apresentação",
     "fr": "photos, images, visionneuse, album, diaporama",
-    "ja": "写真, 画像, アルバム, スライドショー, 写真ビューアー"
+    "ja": "写真, 画像, アルバム, スライドショー, 写真ビューアー, しゃしん, がぞう"
   },
   "video-player": {
     "en": "mp4, movie, film, watch video, media player, subtitles, srt, webm",
     "es": "mp4, película, ver vídeo, ver video, reproductor multimedia, subtítulos, srt",
     "pt-BR": "mp4, filme, assistir vídeo, reprodutor de vídeo, tocador, legendas, srt",
     "fr": "mp4, film, regarder une vidéo, lecteur multimédia, sous-titres, srt",
-    "ja": "動画再生, 動画, 映画, MP4, 字幕, プレーヤー"
+    "ja": "動画再生, 動画, 映画, MP4, 字幕, プレーヤー, どうが"
   },
   "music-player": {
     "en": "mp3, songs, audio player, playlist, listen, flac, albums",
     "es": "mp3, canciones, reproductor de audio, lista de reproducción, escuchar, flac, álbumes",
     "pt-BR": "mp3, músicas, reprodutor de áudio, tocador de música, playlist, ouvir, flac",
     "fr": "mp3, chansons, lecteur audio, playlist, liste de lecture, écouter, flac",
-    "ja": "MP3, 曲, 音楽再生, オーディオ, プレイリスト, 聴く"
+    "ja": "MP3, 曲, 音楽再生, オーディオ, プレイリスト, 聴く, おんがくさいせい"
   },
   "ext:pomodoro-timer": {
     "en": "focus timer, study timer, work timer, break, stopwatch, productivity",
@@ -459,14 +459,14 @@
     "es": "recetas, comida, lista de la compra, lista de compras, menú semanal, dieta, nutrición, calorías, cocinar",
     "pt-BR": "receitas, comida, lista de compras, cardápio, dieta, nutrição, calorias, cozinhar",
     "fr": "recettes, repas, liste de courses, menu de la semaine, régime, nutrition, calories, cuisiner",
-    "ja": "献立, レシピ, 買い物リスト, 料理, 食事, 栄養, カロリー, メニュー"
+    "ja": "献立, レシピ, 買い物リスト, 料理, 食事, 栄養, カロリー, メニュー, こんだて, かいものりすと"
   },
   "ext:scanner": {
     "en": "scan to pdf, scan document, camera scanner, photo to pdf, scan receipt, paper, scan",
     "es": "escanear, escanear documento, escáner, foto a pdf, escanear a pdf, papel, recibo",
     "pt-BR": "escanear, digitalizar documento, scanner, foto para pdf, escanear para pdf, papel, recibo",
     "fr": "scanner, numériser, numériser un document, photo en pdf, scan, papier, reçu",
-    "ja": "スキャン, 書類スキャン, スキャナー, 写真をPDFに, 紙, レシート"
+    "ja": "スキャン, 書類スキャン, スキャナー, 写真をPDFに, 紙, レシート, しょるい"
   },
   "ext:fpv-drone": {
     "en": "drone, quadcopter, fpv, flying, racing, simulator",
@@ -487,6 +487,6 @@
     "es": "presupuesto, gastos, control de gastos, dinero, ahorro, inversiones, impuestos, facturas, finanzas",
     "pt-BR": "orçamento, gastos, controle de gastos, despesas, dinheiro, economia, investimentos, impostos, contas, finanças",
     "fr": "budget, dépenses, suivi des dépenses, argent, épargne, placements, impôts, factures, finances",
-    "ja": "家計簿, 予算, 支出, お金, 貯金, 節約, 投資, 税金, 支払い"
+    "ja": "家計簿, 予算, 支出, お金, 貯金, 節約, 投資, 税金, 支払い, かけいぼ"
   }
 }

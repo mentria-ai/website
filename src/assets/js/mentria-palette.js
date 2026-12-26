@@ -398,7 +398,8 @@
 
   function parseDuration(raw) {
     var s = String(raw || '').trim().toLowerCase().replace(/[\uff10-\uff19]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xfee0); }).replace(',', '.');
-    var m = s.match(/^(\d+(?:\.\d+)?)\s*([hms][a-z\u00e0-\u00ff]*|\u6642\u9593|\u5206|\u79d2)?$/);
+    s = s.replace(/^(?:for|of|de|para|por|pour|\u00e0)\s+/, '').replace(/\s*\u306e$/, '');
+    var m = s.match(/^(\d+(?:\.\d+)?)[\s-]*([hms][a-z\u00e0-\u00ff]*|\u6642\u9593|\u5206|\u79d2)?$/);
     if (!m) return null;
     var n = parseFloat(m[1]);
     if (!isFinite(n) || n <= 0) return null;
@@ -426,6 +427,15 @@
     return null;
   }
 
+  function beforeWord(q, kws) {
+    var t = q.trim();
+    for (var i = 0; i < kws.length; i++) {
+      var k = kws[i], at = t.length - (k || '').length;
+      if (k && at > 0 && norm(t.slice(at)) === k) return t.slice(0, at);
+    }
+    return '';
+  }
+
   function pathOf(q) {
     var d = data();
     var t = String(q || '').trim();
@@ -448,6 +458,8 @@
     if (rest !== null) {
       cmd.timer = trimSep(rest).trim();
       if (!cmd.timer && rest) cmd.staged = 'timer';
+    } else {
+      cmd.timer = beforeWord(q, model.kwTimer).trim();
     }
     return cmd;
   }
@@ -508,7 +520,14 @@
       if (a.action) { a.action(); return; }
     }
     var href = el.getAttribute('data-href');
-    if (href) window.location.href = href;
+    if (!href) return;
+    var to = new URL(href, location.href);
+    if (to.hash && to.pathname === location.pathname && to.search === location.search) {
+      close();
+      setTimeout(function () { location.hash = to.hash; }, 60);
+      return;
+    }
+    window.location.href = href;
   }
 
   function activateCurrent() {

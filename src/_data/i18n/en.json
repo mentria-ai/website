@@ -2032,6 +2032,7 @@
       "label_tool": "Tool",
       "label_post": "Post",
       "label_chapter": "Chapter",
+      "label_page": "Page",
       "no_close_match": "No close match for that. Try one or two words, like “timer” or “PDF”.",
       "closest_match": "No exact match. These come closest."
     },
@@ -8342,7 +8343,7 @@
     "finish_stats_read": "{seen} of {total} cards read",
     "progress_unsaved": "Your progress couldn't be saved in this browser, so it lasts only until you leave this page.",
     "search_label": "Search packs",
-    "search_placeholder": "Search packs by title",
+    "search_placeholder": "Search packs",
     "no_match": "No packs match “{q}”.",
     "see_all": "See all {n}",
     "show_less": "Show less",

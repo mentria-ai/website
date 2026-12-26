@@ -2032,6 +2032,7 @@
       "label_tool": "Outil",
       "label_post": "Publication",
       "label_chapter": "Chapitre",
+      "label_page": "Page",
       "no_close_match": "Rien d’assez proche. Essayez un ou deux mots, comme « minuteur » ou « PDF ».",
       "closest_match": "Pas de résultat exact. Voici ce qui s’en rapproche le plus."
     },
@@ -8342,7 +8343,7 @@
     "finish_stats_read": "{seen} cartes lues sur {total}",
     "progress_unsaved": "Votre progression n’a pas pu être enregistrée dans ce navigateur : elle ne dure que jusqu’à ce que vous quittiez cette page.",
     "search_label": "Rechercher des packs",
-    "search_placeholder": "Rechercher un pack par titre",
+    "search_placeholder": "Rechercher un pack",
     "no_match": "Aucun pack ne correspond à « {q} ».",
     "see_all": "Voir les {n}",
     "show_less": "Voir moins",

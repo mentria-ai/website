@@ -214,6 +214,7 @@
   var near = document.getElementById('launcher-near');
   var nearRow = document.getElementById('launcher-near-row');
   var nearSearch = document.getElementById('launcher-near-search');
+  var nearPages = document.getElementById('launcher-near-pages');
   function say(key, attr) {
     var I = window.MentriaI18n;
     return (I && typeof I.t === 'function' && I.t(key)) || near.getAttribute(attr) || '';
@@ -238,7 +239,8 @@
     near.hidden = !raw;
     nearRow.innerHTML = '';
     if (!raw) return;
-    tiles.forEach(function (from) {
+    var found = window.MentriaUI.pageLinks(nearPages, raw);
+    if (!found) tiles.forEach(function (from) {
       var tile = from.cloneNode(true);
       tile.style.viewTransitionName = 'none';
       phoneOnly(tile, tile, gated(tile));

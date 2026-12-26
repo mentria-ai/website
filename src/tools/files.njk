@@ -192,6 +192,7 @@ localeReload: true
     backupDone:   {{ ("tool.files.status_backup_done" | t) | dump | safe }},
     dbGroup: {{ ("tool.files.db_group" | t) | dump | safe }},
     cacheModels: {{ ("tool.files.cache_models" | t) | dump | safe }},
+    cacheEngine: {{ ("tool.files.cache_engine" | t) | dump | safe }},
     cacheApp: {{ ("tool.files.cache_app" | t) | dump | safe }},
     cacheDecks: {{ ("tool.files.cache_decks" | t) | dump | safe }},
     cacheArt: {{ ("tool.files.cache_art" | t) | dump | safe }},
@@ -217,6 +218,7 @@ localeReload: true
     confirmDeleteIdentity: {{ ("tool.files.confirm_delete_identity" | t) | dump | safe }},
     confirmDeletePacks: {{ ("tool.files.confirm_delete_packs" | t) | dump | safe }},
     recordsN: {{ ("tool.files.records_n" | t) | dump | safe }},
+    recordOne: {{ ("tool.files.record_one" | t) | dump | safe }},
     dbBlocked: {{ ("tool.files.db_blocked" | t) | dump | safe }},
     modelsShare: {{ ("tool.files.models_share" | t) | dump | safe }},
     eraseType: {{ ("tool.files.erase_type" | t) | dump | safe }},
@@ -302,6 +304,10 @@ localeReload: true
   function allBuckets() { return state.buckets.concat(state.cacheBuckets, state.dbBuckets); }
   const mainActions = $('files-main-actions');
   const KNOWN_DBS = ['mentria-radio', 'mentria-push', 'mentria-packs', 'mentria-identity', 'mentria-media', 'mentria-ext-db'];
+  const isEngineFile = (req) => new URL(req.url).pathname.indexOf('/assets/mentria/dist/') === 0;
+  const inPart = (reqs, part) => (part ? reqs.filter((r) => isEngineFile(r) === (part === 'engine')) : reqs);
+  const records = (n) => (n === 1 ? COPY.recordOne : COPY.recordsN.replace('{n}', n));
+  const bucketLabel = (b) => (b.part === 'engine' ? COPY.cacheEngine : cacheLabel(b.name));
   const isModelCache = (nm) => nm === 'mentria-models' || nm.indexOf('mentria-models-') === 0;
 
   function langName(code) {
@@ -525,7 +531,7 @@ localeReload: true
       btn.appendChild(count);
       treeEl.appendChild(btn);
     });
-    appendGroup(COPY.cachesGroup, state.cacheBuckets, (b) => cacheLabel(b.name));
+    appendGroup(COPY.cachesGroup, state.cacheBuckets, bucketLabel);
     appendGroup(COPY.dbGroup, state.dbBuckets, (b) => dbLabel(b.name));
   }
 
@@ -648,7 +654,13 @@ localeReload: true
       for (const nm of names) {
         const c = await caches.open(nm);
         const reqs = await c.keys();
-        if (isModelCache(nm) && !reqs.length) continue;
+        if (isModelCache(nm)) {
+          ['models', 'engine'].forEach((part) => {
+            const n = inPart(reqs, part).length;
+            if (n) out.push({ id: 'cache:' + nm + (part === 'engine' ? '#engine' : ''), kind: 'cache', name: nm, part, count: n });
+          });
+          continue;
+        }
         out.push({ id: 'cache:' + nm, kind: 'cache', name: nm, count: reqs.length });
       }
       out.sort((a, b) => a.name.localeCompare(b.name));
@@ -674,7 +686,7 @@ localeReload: true
 
   function renderDbMain(bucket) {
     mainTitle.textContent = dbLabel(bucket.name);
-    mainCount.textContent = COPY.recordsN.replace('{n}', bucket.count);
+    mainCount.textContent = records(bucket.count);
     rowsEl.textContent = '';
     state.dbView = bucket;
     headAction(COPY.deleteDb, () => deleteDbBucket(bucket));
@@ -689,7 +701,7 @@ localeReload: true
       keyCell.textContent = st.name;
       const sizeCell = document.createElement('td');
       sizeCell.className = 'files-table__num';
-      sizeCell.textContent = COPY.recordsN.replace('{n}', st.count);
+      sizeCell.textContent = records(st.count);
       const dateCell = document.createElement('td');
       dateCell.className = 'files-table__date';
       const actionCell = document.createElement('td');
@@ -721,7 +733,7 @@ localeReload: true
     const msg = bucket.name === 'mentria-identity' ? COPY.confirmDeleteIdentity
       : bucket.name === 'mentria-packs' ? COPY.confirmDeletePacks
       : COPY.confirmDeleteDb.replace('{name}', label);
-    if (!(await window.mentriaConfirm(msg, { danger: true }))) return;
+    if (!(await window.mentriaConfirm(msg, { danger: true, act: 'delete' }))) return;
     const res = await deleteDb(bucket.name);
     if (res === 'blocked') { status.set(COPY.dbBlocked, 'err'); return; }
     status.set(COPY.statusDeleted.replace('{name}', label), 'ok');
@@ -731,13 +743,13 @@ localeReload: true
 
   async function clearCacheBucket(bucket) {
     if (isModelCache(bucket.name)) {
-      if (!(await window.mentriaConfirm(COPY.confirmDeleteModels, { danger: true }))) return;
+      if (!(await window.mentriaConfirm(COPY.confirmDeleteModels, { danger: true, act: 'delete' }))) return;
       try { const names = await caches.keys(); await Promise.all(names.filter(isModelCache).map((nm) => caches.delete(nm))); } catch (_) {}
       try { (await import('/assets/js/mentria-tiers.js')).holdDownloads(); await (await import('/assets/js/mentria-model-cache.js')).clearMirrorStore(); } catch (_) {}
       status.set(COPY.statusDeleted.replace('{name}', COPY.cacheModels), 'ok');
     } else {
       const label = cacheLabel(bucket.name);
-      if (!(await window.mentriaConfirm(COPY.confirmClearCache.replace('{name}', label), { danger: true }))) return;
+      if (!(await window.mentriaConfirm(COPY.confirmClearCache.replace('{name}', label), { danger: true, act: 'clear' }))) return;
       try { await caches.delete(bucket.name); } catch (_) {}
       status.set(COPY.statusCleared.replace('{name}', label), 'ok');
     }
@@ -751,7 +763,7 @@ localeReload: true
       for (const nm of await caches.keys()) {
         if (!isModelCache(nm)) continue;
         const c = await caches.open(nm);
-        const reqs = await c.keys();
+        const reqs = inPart(await c.keys(), 'models');
         if (reqs.length > 4000) continue;
         for (const req of reqs) {
           const res = await c.match(req);
@@ -765,9 +777,9 @@ localeReload: true
   }
 
   async function renderCacheMain(bucket) {
-    mainTitle.textContent = cacheLabel(bucket.name);
-    if (isModelCache(bucket.name)) headAction(COPY.deleteModels, () => clearCacheBucket(bucket));
-    else if (bucket.name.indexOf('mentria-cache-') !== 0) headAction(COPY.clearCache, () => clearCacheBucket(bucket));
+    mainTitle.textContent = bucketLabel(bucket);
+    if (bucket.part === 'models') headAction(COPY.deleteModels, () => clearCacheBucket(bucket));
+    else if (!bucket.part && bucket.name.indexOf('mentria-cache-') !== 0) headAction(COPY.clearCache, () => clearCacheBucket(bucket));
     mainCount.textContent = bucket.count;
     rowsEl.textContent = '';
     emptyEl.hidden = true;
@@ -775,7 +787,7 @@ localeReload: true
     const token = bucket.id + ':' + Date.now();
     state.cacheView = { token, name: bucket.name, entries: [] };
     const c = await caches.open(bucket.name);
-    const reqs = await c.keys();
+    const reqs = inPart(await c.keys(), bucket.part);
     if (!state.cacheView || state.cacheView.token !== token) return;
     if (!reqs.length) { tableWrap.hidden = true; emptyEl.hidden = false; emptyEl.textContent = COPY.emptyNs; return; }
     const sizeCells = [];
@@ -837,7 +849,7 @@ localeReload: true
       return;
     }
     if (action === 'cdelete') {
-      const ok = await window.mentriaConfirm(COPY.confirmDelete.replace('{name}', en.tail.slice(0, 40)), { danger: true });
+      const ok = await window.mentriaConfirm(COPY.confirmDelete.replace('{name}', en.tail.slice(0, 40)), { danger: true, act: 'delete' });
       if (!ok) return;
       try {
         const c = await caches.open(cv.name);
@@ -945,7 +957,7 @@ localeReload: true
   async function deleteItem(bucket, key) {
     const guarded = bucket.id === 'totp' || bucket.id === 'identity' || bucket.id === 'keyring';
     if (guarded) {
-      if (!(await window.mentriaConfirm(deleteMessage(bucket, key), { danger: true }))) return;
+      if (!(await window.mentriaConfirm(deleteMessage(bucket, key), { danger: true, act: 'delete' }))) return;
     }
     let saved = null;
     if (bucket.kind === 'legacy') {

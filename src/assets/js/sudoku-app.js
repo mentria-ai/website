@@ -421,7 +421,7 @@
     asking = true;
     hold();
     let yes = false;
-    try { yes = !!(await window.mentriaConfirm(T.confirm_new, { danger: true })); } catch (e) { yes = false; } finally { asking = false; }
+    try { yes = !!(await window.mentriaConfirm(T.confirm_new, { danger: true, act: 'new_game' })); } catch (e) { yes = false; } finally { asking = false; }
     if (!yes && ran) go();
     return yes;
   }

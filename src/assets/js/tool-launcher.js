@@ -194,9 +194,7 @@
     try { usage = JSON.parse(localStorage.getItem('mentria_tool_usage')) || {}; } catch (_) {}
     var pinsNow = getPins();
     var slugs = Object.keys(usage).filter(function (s) { return pinsNow.indexOf(s) === -1 && (!Apps || Apps.has(s)); });
-    var now = Date.now(), DAY = 86400000;
-    function score(e) { return (e.count || 0) + 6 / (1 + (now - (e.last || 0)) / DAY); }
-    slugs.sort(function (a, b) { return score(usage[b]) - score(usage[a]); });
+    slugs.sort(function (a, b) { return (usage[b].last || 0) - (usage[a].last || 0); });
     row.innerHTML = '';
     var added = 0;
     slugs.forEach(function (slug) {
@@ -255,6 +253,19 @@
   }
 
   var firstHit = null;
+  var shelf = 'all';
+  var filters = document.getElementById('launcher-filters');
+  function setShelf(name) {
+    if (!filters) return;
+    shelf = name;
+    filters.querySelectorAll('[data-shelf]').forEach(function (b) {
+      var on = b.getAttribute('data-shelf') === shelf;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    launcher.classList.toggle('is-filtered', shelf !== 'all');
+    filter();
+  }
   function tileBox(tile) {
     return tile.parentNode && tile.parentNode.classList.contains('launch-slot') ? tile.parentNode : tile;
   }
@@ -279,6 +290,7 @@
     pages.querySelectorAll('.launcher__cat').forEach(function (cat) { stats.set(cat, { shown: 0, best: 0 }); });
     entries.forEach(function (e, i) {
       var score = q ? scores[i] : (e.phone ? 0 : 1);
+      if (shelf !== 'all' && (e.tile.getAttribute('data-shelf') || 'tools') !== shelf) score = 0;
       var box = tileBox(e.tile);
       phoneOnly(e.tile, box, e.phone && score > 0);
       var st = stats.get(e.cat);
@@ -306,6 +318,18 @@
     if (!q) firstHit = null;
   }
 
+  if (filters) {
+    filters.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-shelf]');
+      if (!b) return;
+      setShelf(b.getAttribute('data-shelf'));
+      var panel = launcher.closest('.tools-popup__panel');
+      if (panel) panel.scrollTop = 0;
+    });
+    document.addEventListener('mentria:overlay', function (e) {
+      if (e.detail && e.detail.open && e.detail.kind === 'tools' && shelf !== 'all') setShelf('all');
+    });
+  }
   if (find) {
     find.addEventListener('input', filter);
     find.addEventListener('keydown', function (e) {
@@ -321,6 +345,15 @@
       }
     });
   }
+  function forget() {
+    if (find && find.value) { find.value = ''; filter(); }
+  }
+  window.addEventListener('pagehide', forget);
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    forget();
+    renderRecents();
+  });
   function labelExtensions() {
     var I = window.MentriaI18n;
     var label = pages.querySelector('.launcher__cat--extensions .launcher__label');

@@ -68,11 +68,13 @@
           var name = m.name || id;
           var desc = typeof c.description === 'string' ? c.description : '';
           if (local && typeof local[id + ' ' + c.name] === 'string') desc = local[id + ' ' + c.name];
+          var plain = clip(desc, 80);
+          var title = plain ? plain.charAt(0).toUpperCase() + plain.slice(1) : c.name;
           out.push({
-            title: c.name + ' · ' + name,
-            hint: clip(desc, 80),
+            title: title,
+            hint: name,
             href: prefix + '/tools/extensions/run/?id=' + encodeURIComponent(id) + '#cmd=' + encodeURIComponent(c.name),
-            titleN: norm(c.name + ' ' + name),
+            titleN: norm(title + ' ' + name),
             hayN: norm(c.name + ' ' + name + ' ' + desc),
             usage: 0
           });

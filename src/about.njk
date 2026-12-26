@@ -364,6 +364,7 @@ localeReload: true
       <span class="about-sync-status__label" id="about-sync-status-label">{{ "about.sync_status_idle" | t }}</span>
       <button type="button" class="about-data-btn about-data-btn--ghost" id="about-sync-disconnect-btn" hidden>{{ "about.sync_disconnect" | t }}</button>
     </div>
+    <div class="about-sync-note" id="about-sync-note" role="status" hidden></div>
   </section>
 
 
@@ -569,6 +570,10 @@ localeReload: true
   .about-data-field input[type="text"] { background: var(--term-bg); border: 1px solid var(--term-border); color: var(--term-fg); padding: 7px 9px; border-radius: 5px; font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.05em; }
   .about-data-field input[type="text"]:focus { outline: none; border-color: var(--syn-cyan); }
   .about-sync-status { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 22px; padding: 12px 18px; border: 1px dashed var(--term-border); border-radius: 8px; }
+  .about-sync-note { margin: 0.75rem 0 0; padding: 0.7rem 0.9rem; border: 1px solid var(--term-border); border-radius: var(--radius-md); color: var(--term-fg); font-size: 0.85rem; line-height: 1.5; }
+  .about-sync-note[hidden] { display: none; }
+  .about-sync-note p { margin: 0; }
+  .about-sync-note p + p { margin-top: 0.35rem; }
   .about-sync-status__label { font-family: var(--font-mono); font-size: 12px; color: var(--term-muted); }
   .about-sync-status__label[data-tone="connected"] { color: var(--syn-green, #34c46a); }
   .about-sync-status__label[data-tone="pairing"]   { color: var(--syn-amber, #f7b015); }
@@ -1075,7 +1080,7 @@ localeReload: true
       if (btn.disabled || asking) return;
       if (navigator.onLine === false) { tell(COPY.offline); return; }
       asking = true;
-      var ok = window.mentriaConfirm ? await window.mentriaConfirm(COPY.confirm, { danger: true }) : false;
+      var ok = window.mentriaConfirm ? await window.mentriaConfirm(COPY.confirm, { danger: true, act: 'clear' }) : false;
       asking = false;
       if (!ok) return;
       btn.disabled = true;
@@ -1502,6 +1507,12 @@ localeReload: true
       rescueConfirm:   {{ ('about.sync_rescue_confirm'   | t) | dump | safe }},
       rescueButton:    {{ ('about.sync_rescue_button'    | t) | dump | safe }},
       rescueDone:      {{ ('about.sync_rescue_done'      | t) | dump | safe }},
+      keepOpen:        {{ ('about.sync_keep_open'        | t) | dump | safe }},
+      took:            {{ ('about.sync_took'             | t) | dump | safe }},
+      stayed:          {{ ('about.sync_stayed'           | t) | dump | safe }},
+      same:            {{ ('about.sync_same'             | t) | dump | safe }},
+      after:           {{ ('about.sync_after'            | t) | dump | safe }},
+      ended:           {{ ('about.sync_ended'            | t) | dump | safe }},
       areas: {{ 'common.data_areas' | tsub | dump | safe }}
     };
     window.MentriaSyncCopy = {
@@ -1510,7 +1521,9 @@ localeReload: true
       'about.sync_vault_keyring':  {{ ('about.sync_vault_keyring'  | t) | dump | safe }},
       'about.sync_vault_keep':     {{ ('about.sync_vault_keep'     | t) | dump | safe }},
       'about.sync_vault_replace':  {{ ('about.sync_vault_replace'  | t) | dump | safe }},
-      'about.sync_confirm_replace': {{ ('about.sync_confirm_replace' | t) | dump | safe }}
+      'about.sync_confirm_replace': {{ ('about.sync_confirm_replace' | t) | dump | safe }},
+      'about.sync_confirm_newer':  {{ ('about.sync_confirm_newer'  | t) | dump | safe }},
+      'about.sync_item':           {{ ('about.sync_item'           | t) | dump | safe }}
     };
     function relabel(key, fallback) {
       var I = window.MentriaI18n;
@@ -1606,8 +1619,56 @@ localeReload: true
       });
     }
 
+    var noteBox = document.getElementById('about-sync-note');
+    var report = null;
+    var stopped = false;
+    var resting = true;
+
+    function setNote(lines) {
+      if (!noteBox) return;
+      noteBox.textContent = '';
+      lines.forEach(function (line) {
+        var p = document.createElement('p');
+        p.textContent = line;
+        noteBox.appendChild(p);
+      });
+      noteBox.hidden = !lines.length;
+    }
+
+    function nameList(suffixes) {
+      var names = window.MentriaSync.itemNames(suffixes);
+      return names.slice(0, 6).join(document.documentElement.lang === 'ja' ? '、' : ', ') + (names.length > 6 ? ' +' + (names.length - 6) : '');
+    }
+
+    function reportLines() {
+      var out = [];
+      if (report.took.length) out.push(COPY.took.replace('{list}', nameList(report.took)));
+      if (report.stayed.length) out.push(COPY.stayed.replace('{list}', nameList(report.stayed)));
+      if (!out.length) out.push(COPY.same);
+      return out;
+    }
+
+    function addReport(d) {
+      if (!d || (!d.summary && !d.item)) return;
+      if (!report) report = { took: [], stayed: [] };
+      var took = d.summary ? d.summary.took : [d.item];
+      took.forEach(function (x) { if (report.took.indexOf(x) < 0) report.took.push(x); });
+      if (d.summary) d.summary.stayed.forEach(function (x) { if (report.stayed.indexOf(x) < 0) report.stayed.push(x); });
+      report.stayed = report.stayed.filter(function (x) { return report.took.indexOf(x) < 0; });
+      setNote(reportLines().concat(COPY.after));
+    }
+
     whenReady(function () {
+      window.MentriaSync.on('synced', addReport);
       window.MentriaSync.on('state', function (st) {
+        if (st.status === 'idle') {
+          if (!resting) setNote(report && !stopped ? reportLines().concat(COPY.ended) : []);
+          resting = true;
+        } else {
+          if (resting) { report = null; stopped = false; }
+          resting = false;
+          if (!report) setNote([COPY.keepOpen]);
+        }
         if (st.status === 'idle') {
           setStatus(COPY.statusIdle, null);
           disconnectBtn.hidden = true;
@@ -1720,6 +1781,7 @@ localeReload: true
 
     disconnectBtn.addEventListener('click', function () {
       whenReady(async function () {
+        stopped = true;
         await window.MentriaSync.disconnect();
       });
     });
@@ -2589,7 +2651,7 @@ localeReload: true
     });
 
     pkRemoveBtn.addEventListener('click', async function () {
-      var ok = await window.mentriaConfirm(COPY.passkeyRemoveConfirm, { danger: true });
+      var ok = await window.mentriaConfirm(COPY.passkeyRemoveConfirm, { danger: true, act: 'remove' });
       if (!ok) return;
       window.MentriaIdentity.removePasskey();
       refresh();
@@ -2666,7 +2728,7 @@ localeReload: true
     });
 
     async function removeKr(id, btn) {
-      var ok = await window.mentriaConfirm(COPY.krRemoveConfirm, { danger: true });
+      var ok = await window.mentriaConfirm(COPY.krRemoveConfirm, { danger: true, act: 'remove' });
       if (!ok) return;
       btn.disabled = true;
       try {
@@ -2681,7 +2743,7 @@ localeReload: true
 
     regenBtn.addEventListener('click', async function () {
       if (!krActive()) return;
-      var ok = await window.mentriaConfirm(COPY.regenConfirm, { danger: true });
+      var ok = await window.mentriaConfirm(COPY.regenConfirm, { danger: true, act: 'new_code' });
       if (!ok) return;
       regenBtn.disabled = true;
       try {

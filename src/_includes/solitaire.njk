@@ -115,7 +115,7 @@
 </div>
 
 <div class="so-app" id="so-app" data-game="{{ cardGame }}">
-  <nav class="so-tabs" aria-label="{{ 'tool.solitaire.tabs_label' | t }}">
+  <nav class="so-tabs" data-sister aria-label="{{ 'tool.solitaire.tabs_label' | t }}">
     {%- for tab in [["klondike", "solitaire"], ["spider", "spider-solitaire"], ["freecell", "freecell"]] %}
     <a href="{{ ('/tools/' + tab[1] + '/') | localeUrl(lang) }}"{% if tab[0] == cardGame %} class="is-active" aria-current="page"{% endif %}>{{ ("tool.solitaire.tab_" + tab[0]) | t }}</a>
     {%- endfor %}

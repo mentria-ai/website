@@ -589,14 +589,14 @@ html.is-standalone .app-bar ~ .m-mini-dock { --mini-base: calc(var(--app-bar-h, 
 .launcher.is-managing .launch-edit { display: flex; }
 .launcher.is-managing .launch-pin,
 .launcher__cat--more .launch-pin { display: none; }
-.launcher__manage { display: flex; justify-content: center; margin: 1.5rem 0 0.25rem; }
+.launcher__manage { flex: 0 0 auto; }
 .launcher__manage[hidden] { display: none; }
 .launcher__manage-btn {
-  min-height: 40px;
-  padding: 0 1.1rem;
+  min-height: 34px;
+  padding: 0 0.85rem;
   font-family: var(--font-mono);
   font-size: 0.8rem;
-  color: var(--term-muted);
+  color: var(--term-fg);
   background: transparent;
   border: 1px solid var(--term-border-strong);
   border-radius: 999px;
@@ -607,7 +607,6 @@ html.is-standalone .app-bar ~ .m-mini-dock { --mini-base: calc(var(--app-bar-h, 
 .launcher__manage-btn:hover,
 .launcher__manage-btn[aria-pressed="true"] { color: var(--term-fg); border-color: var(--term-fg); }
 .launcher__manage-btn:active { background: rgba(255, 255, 255, 0.1); transition-duration: 0s; }
-.launcher.is-searching .launcher__manage { display: none; }
 .launch-slot:hover .launch-pin,
 .launch-slot:focus-within .launch-pin,
 .launch-pin:focus-visible { opacity: 1; }
@@ -810,6 +809,7 @@ html.is-standalone .app-bar ~ .m-mini-dock { --mini-base: calc(var(--app-bar-h, 
 .m-dialog__check input:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
 .m-dialog__actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.6rem;
 }
@@ -835,6 +835,14 @@ html.is-standalone .app-bar ~ .m-mini-dock { --mini-base: calc(var(--app-bar-h, 
   color: var(--term-muted);
 }
 .m-dialog__btn--ghost:hover { color: var(--term-fg); border-color: rgba(255,255,255,0.2); }
+.m-dialog--danger .m-dialog__btn--primary {
+  background: transparent;
+  border-color: var(--syn-pink);
+  color: var(--syn-pink);
+  box-shadow: none;
+}
+.m-dialog--danger .m-dialog__btn--primary:hover { background: var(--pink-10); }
+.m-dialog--danger .m-dialog__btn--ghost { color: var(--term-fg); border-color: rgba(255, 255, 255, 0.28); }
 .m-dialog__btn:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
 .eyebrow--crumbs { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; }
 .hero[style*="text-align: left"] .eyebrow--crumbs,
@@ -1336,28 +1344,24 @@ html.app-chrome .hero-scrim {
   line-height: 1.25;
 }
 
-.pwa-install-sheet__video {
-  display: block;
-  width: 100%;
-  max-width: 320px;
-  /* Square crop — width/height attrs + aspect-ratio lock the box even
-     before metadata loads in Safari. */
-  aspect-ratio: 1 / 1;
-  height: auto;
-  margin: 0 auto 20px;
-  border-radius: 18px;
-  background: #000;
-  object-fit: cover;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), var(--glow-cyan-soft);
-  animation: pwa-sheet-video-in 0.45s var(--ease-out) both;
-}
-@keyframes pwa-sheet-video-in {
-  from { opacity: 0; transform: translateY(14px) scale(0.96); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pwa-install-sheet__video { animation: none; }
-}
+.pwa-install-sheet__pics { display: block; width: 100%; max-width: 400px; height: auto; margin: 0 auto 16px; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.pwa-install-sheet__pics[hidden] { display: none; }
+.pics-phone { fill: var(--term-bg); stroke: rgba(255, 255, 255, 0.28); }
+.pics-page { stroke: rgba(255, 255, 255, 0.16); stroke-width: 3; }
+.pics-line { stroke: rgba(255, 255, 255, 0.14); }
+.pics-dim { stroke: rgba(255, 255, 255, 0.38); stroke-width: 1.2; }
+.pics-pill { fill: rgba(255, 255, 255, 0.08); stroke: rgba(255, 255, 255, 0.16); }
+.pics-menu { fill: #1b1e22; stroke: rgba(255, 255, 255, 0.16); }
+.pics-row { fill: var(--cyan-15, rgba(34, 211, 238, 0.15)); }
+.pics-hit { fill: var(--cyan-15, rgba(34, 211, 238, 0.15)); stroke: var(--syn-cyan); }
+.pics-on { stroke: var(--syn-cyan); stroke-width: 1.3; }
+.pics-text { stroke: var(--term-fg); stroke-width: 2.4; }
+.pics-dots { stroke: var(--syn-cyan); stroke-width: 2.4; }
+.pics-add { fill: var(--syn-cyan); }
+.pics-check { stroke: #041016; stroke-width: 2.4; }
+.pics-icon { fill: #0b0e11; stroke: rgba(255, 255, 255, 0.28); }
+.pics-mark { stroke: #fff; stroke-width: 2.2; }
+.pics-n { fill: var(--syn-cyan); font-family: var(--font-mono); font-size: 13px; font-weight: 700; text-anchor: middle; }
 
 .pwa-install-sheet__steps {
   margin: 0 0 16px;
@@ -1488,6 +1492,7 @@ html.has-dock .app-bar__item {
   display: inline-flex;
 }
 .app-bar__t {
+  line-height: 1.5;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1746,9 +1751,25 @@ html:not(.is-fullscreen-tool):has(.pwa-install-banner--visible).m-update-on .m-u
 .tools-popup__close { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--term-border-strong); border-radius: 12px; background: transparent; color: var(--term-muted); cursor: pointer; }
 .tools-popup__close:hover, .tools-popup__close:focus-visible { color: var(--term-fg); border-color: var(--term-fg); }
 .tools-popup .launcher { margin: 0 auto; }
-.tools-popup .launcher__head { position: sticky; top: var(--tp-bar-h); z-index: 1; margin: 0 0 0.5rem; padding: 0.8rem 0 0.55rem; background: var(--term-bg-raised); }
+.launcher__bar { position: sticky; top: var(--tp-bar-h); z-index: 2; display: flex; align-items: center; gap: 0.5rem; height: 48px; margin-bottom: -1rem; background: var(--term-bg-raised); }
+.launcher__filters { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 0.4rem; height: 100%; overflow-x: auto; scrollbar-width: none; }
+.launcher__filters::-webkit-scrollbar { display: none; }
+.launcher__filter { flex: 0 0 auto; min-height: 34px; padding: 0 0.85rem; border: 1px solid var(--term-border); border-radius: 999px; background: transparent; color: var(--term-muted); font-family: var(--font-mono); font-size: 0.8rem; cursor: pointer; transition: color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out); }
+.launcher__filter:hover { color: var(--term-fg); border-color: var(--term-border-strong); }
+.launcher__filter.is-active { color: var(--syn-cyan); border-color: var(--syn-cyan); background: var(--cyan-8); }
+.launcher__list { flex: 0 0 auto; padding: 0.5rem 0.4rem; color: var(--accent); font-family: var(--font-mono); font-size: 0.8rem; text-decoration: none; white-space: nowrap; }
+.launcher__list::after { content: ' \2192'; }
+.launcher__list:hover, .launcher__list:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 640px) { .launcher__list { display: none; } }
+.launcher__all.launcher__all--top { margin: 0 0 -1.25rem; line-height: 1.6; }
+@media (min-width: 641px) { .launcher__all.launcher__all--top { display: none; } }
+.launcher:is(.is-searching, .is-filtered) .launcher__all--top { display: none; }
+@media (max-width: 640px) { .launcher__filters { padding-right: 18px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); } }
+.launcher__filter:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
+.tools-popup .launcher__grid { isolation: isolate; }
+.tools-popup .launcher__head { position: sticky; top: calc(var(--tp-bar-h) + 48px); z-index: 1; margin: 0 0 0.5rem; padding: 0.8rem 0 0.55rem; background: var(--term-bg-raised); }
 .tools-popup .launcher__widgets { justify-content: flex-start; }
-.tools-popup .launcher.is-searching .launcher__pinned, .tools-popup .launcher.is-searching .launcher__recents, .tools-popup .launcher.is-searching .launcher__widgets:not([hidden]) { display: none; }
+.tools-popup .launcher:is(.is-searching, .is-filtered) :is(.launcher__pinned, .launcher__recents, .launcher__widgets:not([hidden])) { display: none; }
 body.is-tools-open { overflow: hidden; }
 @media (max-width: 640px) {
   body.is-tools-open { background: var(--term-bg-raised); }
@@ -1762,14 +1783,17 @@ body.is-tools-open { overflow: hidden; }
   html.is-standalone .tools-popup__panel { max-height: calc(100dvh - 5.5rem - var(--app-bar-h)); }
 }
 
-.week-ring { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin-right: 0.25rem; border-radius: 50%; color: var(--term-muted); text-decoration: none; }
-.week-ring svg { width: 22px; height: 22px; display: block; transform: rotate(-90deg); }
+.week-ring { position: relative; top: -2px; display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; margin-right: 0.25rem; padding: 0; border: 0; border-radius: 14px; background: none; color: var(--term-muted); cursor: pointer; }
+.week-ring[hidden] { display: none; }
+.week-ring__t { display: none; margin-left: 0.35rem; font-family: var(--font-mono); font-size: 0.72rem; white-space: nowrap; }
+.week-ring svg { flex: 0 0 auto; width: 22px; height: 22px; display: block; transform: rotate(-90deg); }
 .week-ring__seg { fill: none; stroke: rgba(255, 255, 255, 0.14); stroke-width: 3; stroke-dasharray: 6.4 50.1; transition: stroke 0.2s ease; }
 .week-ring__seg.is-on { stroke: var(--accent); }
 .week-ring__seg.is-today:not(.is-on) { stroke: rgba(255, 255, 255, 0.35); }
 .week-ring__seg.is-today.is-on { stroke: var(--syn-cyan); }
 .week-ring:hover .week-ring__seg:not(.is-on) { stroke: rgba(255, 255, 255, 0.25); }
 .week-ring:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (min-width: 360px) and (max-width: 640px), (min-width: 1000px) { .week-ring__t { display: inline; } }
 iframe.xr__frame.xr__frame--full { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 9000; margin: 0; border: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); box-sizing: border-box; background: #000; }
 html.ext-full, html.ext-full body { overflow: hidden; }
 html.ext-full .app-bar, html.ext-full .m-update, html.ext-full .m-mini-dock, html.ext-full .pwa-install-banner, html.ext-full .pwa-install-sheet, html.ext-full .scanlines::after { display: none !important; }

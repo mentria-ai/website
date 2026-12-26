@@ -210,7 +210,7 @@ async function boot(first) {
   running = true;
   booting = false;
   if (added && window.MentriaUI && window.MentriaUI.undoToast) {
-    window.MentriaUI.undoToast(tr('home.launcher.added', (window.XR_COPY || {}).added), () => { X.uninstall(id); });
+    window.MentriaUI.undoToast(String(tr('home.launcher.added', (window.XR_COPY || {}).added)).replace('{name}', m.name), () => { X.uninstall(id); });
   }
   if (app) setTimeout(() => { if (running && navigator.onLine) X.ensureAppPages(id).catch(() => {}); }, 4000);
 }

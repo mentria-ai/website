@@ -1,0 +1,13 @@
+<script>
+(function () {
+  function paint() {
+    var reg = window.MentriaStore ? window.MentriaStore.get('ext', 'registry') : null;
+    var on = Array.isArray(reg) ? reg.map(function (e) { return e && e.enabled && e.manifest ? e.manifest.id : ''; }) : [];
+    document.querySelectorAll('[data-ext-state]').forEach(function (n) { n.hidden = on.indexOf(n.getAttribute('data-ext-state')) === -1; });
+  }
+  paint();
+  window.addEventListener('mentria:write', function (e) { if (!e.detail || !e.detail.ns || e.detail.ns === 'ext') paint(); });
+  window.addEventListener('storage', paint);
+  window.addEventListener('pageshow', function (e) { if (e.persisted) paint(); });
+})();
+</script>

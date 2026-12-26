@@ -837,7 +837,7 @@ function runApp(MentriaEngine, Tiers) {
   }
 
   async function startOver() {
-    const ok = await (typeof mentriaConfirm === 'function' ? mentriaConfirm(COPY.historyStartOverConfirm, { danger: true }) : Promise.resolve(false));
+    const ok = await (typeof mentriaConfirm === 'function' ? mentriaConfirm(COPY.historyStartOverConfirm, { danger: true, act: 'start_over' }) : Promise.resolve(false));
     if (!ok) return;
     saveBarBtn.disabled = true;
     const opened = await openHistory(true);
@@ -2589,7 +2589,7 @@ function runApp(MentriaEngine, Tiers) {
 
   /* ── Delete cached model ─────────────────────────── */
   async function deleteModel() {
-    if (!(await mentriaConfirm(COPY.confirmDelete, { danger: true }))) return;
+    if (!(await mentriaConfirm(COPY.confirmDelete, { danger: true, act: 'delete' }))) return;
     try {
       const keys = await caches.keys();
       for (const key of keys) {

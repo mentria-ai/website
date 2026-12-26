@@ -652,7 +652,7 @@ relatedInFrame: true
     renderCount();
   });
   resetBtn.addEventListener('click', async () => {
-    if (!(await mentriaConfirm(COPY.confirmReset, { danger: true }))) return;
+    if (!(await mentriaConfirm(COPY.confirmReset, { danger: true, act: 'reset' }))) return;
     state.steps = 0;
     state.estSteps = 0;
     stepTimes = [];

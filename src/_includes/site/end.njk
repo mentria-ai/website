@@ -46,7 +46,7 @@ try {
   var sheetTitle   = document.getElementById('pwaInstallSheetTitle');
   var sheetSteps   = document.getElementById('pwaInstallSheetSteps');
   var sheetNote    = document.getElementById('pwaInstallSheetNote');
-  var sheetVideo   = document.getElementById('pwaInstallSheetVideo');
+  var sheetPics    = document.getElementById('pwaInstallSheetPics');
 
   var deferredPrompt = null;
 
@@ -136,7 +136,7 @@ try {
     if (e.key !== 'Tab') return;
     if (!sheet.classList.contains('pwa-install-sheet--open')) return;
     var focusables = Array.prototype.filter.call(
-      sheet.querySelectorAll('button, video[controls], a[href]'),
+      sheet.querySelectorAll('button, a[href]'),
       function (el) { return el.offsetParent; }
     );
     if (!focusables.length) return;
@@ -158,10 +158,6 @@ try {
       ? window.MentriaUI.backDismiss(closeSheet) : null;
     var closeBtn = sheet.querySelector('.pwa-install-sheet__close');
     if (closeBtn) closeBtn.focus();
-    var noMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!sheetVideo.hidden && !noMotion) {
-      sheetVideo.play().catch(function () {});
-    }
   }
 
   function closeSheet() {
@@ -170,7 +166,6 @@ try {
     sheet.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('pwa-sheet-open');
     document.removeEventListener('keydown', sheetTrapTab, true);
-    try { sheetVideo.pause(); } catch (_) {}
     if (sheetOpener && document.contains(sheetOpener)) { try { sheetOpener.focus(); } catch (_) {} }
     sheetOpener = null;
   }
@@ -207,7 +202,6 @@ try {
     var stepsHtml = '';
     var noteHtml  = '';
     var title     = '';
-    var showVideo = true;
 
     if (isIos) {
       title = isIpad ? COPY.ipadTitle : COPY.iosTitle;
@@ -235,12 +229,7 @@ try {
     sheetSteps.innerHTML   = stepsHtml;
     sheetNote.innerHTML    = noteHtml || '';
     sheetNote.hidden       = !noteHtml;
-    sheetVideo.hidden      = !showVideo;
-    if (showVideo) {
-      if (!sheetVideo.getAttribute('poster')) sheetVideo.setAttribute('poster', sheetVideo.dataset.poster);
-      sheetVideo.preload = 'metadata';
-      sheetVideo.load();
-    }
+    if (isIos && !isIpad) sheetPics.removeAttribute('hidden'); else sheetPics.setAttribute('hidden', '');
   }
 
   var manifestClosed = false;
@@ -389,6 +378,8 @@ try {
         var okLabel = {{ ("common.dialog.ok" | t) | dump | safe }};
         window.MentriaUICopy = { undo: {{ ("common.undo" | t) | dump | safe }}, sendTo: {{ ("common.send_to" | t) | dump | safe }}, sendLabel: {{ ("common.send_to_label" | t) | dump | safe }}, sendNamed: {{ ("common.send_named" | t) | dump | safe }}, sendFailed: {{ ("common.send_failed" | t) | dump | safe }}, windowLabel: {{ ("common.window.label" | t) | dump | safe }}, windowClose: {{ ("common.close_tool" | t) | dump | safe }}, windowCloseHint: {{ ("common.window.close_hint" | t) | dump | safe }}, windowMinimize: {{ ("common.window.minimize" | t) | dump | safe }}, windowMinimizeHint: {{ ("common.window.minimize_hint" | t) | dump | safe }}, windowFull: {{ ("common.window.fullscreen" | t) | dump | safe }}, windowFullHint: {{ ("common.window.fullscreen_hint" | t) | dump | safe }}, windowExitFull: {{ ("common.window.exit_fullscreen" | t) | dump | safe }}, windowExitFullHint: {{ ("common.window.exit_fullscreen_hint" | t) | dump | safe }}, windowCancel: {{ ("common.dialog.cancel" | t) | dump | safe }} };
         var confirmLabel = {{ ("common.dialog.confirm" | t) | dump | safe }};
+        var acts = {{ ("common.dialog.act" | tsub) | dump | safe }};
+        var PLAY = ['new_game', 'new_match', 'new_deal', 'open_deal', 'restart', 'resign', 'end_game'];
         var resolver = null;
         var opener = null;
         var backHandle = null;
@@ -415,7 +406,13 @@ try {
         }
         function okText(item) {
           if (!item || item.mode === 'alert') return okLabel;
-          return (item.opts && typeof item.opts.ok === 'string' && item.opts.ok) || confirmLabel;
+          var o = item.opts || {};
+          return (typeof o.ok === 'string' && o.ok) || acts[o.act] || confirmLabel;
+        }
+        function stayText(item) {
+          if (!item || item.mode === 'alert') return '';
+          var o = item.opts || {};
+          return (typeof o.cancel === 'string' && o.cancel) || acts[o.keep] || (PLAY.indexOf(o.act) !== -1 ? acts.keep_playing : '') || '';
         }
         function trapKey(e) {
           if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); settle(false); return; }
@@ -453,8 +450,10 @@ try {
           msgEl.textContent = item.message;
           cancelBtn.hidden = (item.mode === 'alert');
           okBtn.textContent = okText(item);
-          setCancel(item.mode === 'confirm' && item.opts && typeof item.opts.cancel === 'string' ? item.opts.cancel : '');
-          safeBtn = (item.mode === 'confirm' && item.opts && item.opts.danger) ? cancelBtn : okBtn;
+          setCancel(stayText(item));
+          var losing = !!(item.mode === 'confirm' && item.opts && item.opts.danger);
+          dlg.classList.toggle('m-dialog--danger', losing);
+          safeBtn = losing ? cancelBtn : okBtn;
           if (checkRow) {
             var check = item.mode === 'confirm' && item.opts && typeof item.opts.check === 'string' ? item.opts.check : '';
             checkText.textContent = check;
@@ -483,7 +482,8 @@ try {
           var cf = window.MentriaI18n.t('common.dialog.confirm');
           if (ok != null) okLabel = ok;
           if (cf != null) confirmLabel = cf;
-          if (isShown()) okBtn.textContent = okText(current);
+          Object.keys(acts).forEach(function (k) { var v = window.MentriaI18n.t('common.dialog.act.' + k); if (v != null) acts[k] = v; });
+          if (isShown()) { okBtn.textContent = okText(current); setCancel(stayText(current)); }
         });
       })();
 } catch (e) { console.error(e); }
@@ -842,7 +842,23 @@ try {
           } else if (/^\/daily\/?$/.test(p)) {
             slug = 'daily';
           }
-          if (!slug) return;
+          var LATER = 'mentria.added';
+          if (!slug) {
+            var tell = function () {
+              var added = null;
+              try { added = sessionStorage.getItem(LATER); sessionStorage.removeItem(LATER); } catch (_) {}
+              var A = window.MentriaApps, UI = window.MentriaUI;
+              if (!added || !A || !A.has(added) || !UI || !UI.undoToast) return;
+              var all = (window.MENTRIA_PALETTE_DATA && window.MENTRIA_PALETTE_DATA.tools) || [];
+              var hit = all.filter(function (x) { return x.slug === added; })[0];
+              if (!hit) return;
+              var say = (window.MentriaI18n && window.MentriaI18n.t && window.MentriaI18n.t('home.launcher.added')) || {{ ("home.launcher.added" | t) | dump | safe }};
+              UI.undoToast(say.replace('{name}', hit.title), function () { A.remove(added); });
+            };
+            tell();
+            window.addEventListener('pageshow', function (e) { if (e.persisted) tell(); });
+            return;
+          }
           var KEY = 'mentria_tool_usage', u = {};
           try { u = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) {}
           var e = u[slug] || { count: 0, last: 0 };
@@ -850,8 +866,8 @@ try {
           localStorage.setItem(KEY, JSON.stringify(u));
           var A = window.MentriaApps;
           if (!ext && A && !A.has(slug)) {
-            var undo = A.add(slug);
-            if (window.MentriaUI && window.MentriaUI.undoToast) window.MentriaUI.undoToast({{ ("home.launcher.added" | t) | dump | safe }}, undo);
+            A.add(slug);
+            try { sessionStorage.setItem(LATER, slug); } catch (_) {}
           }
         } catch (_) {}
       })();
@@ -966,8 +982,35 @@ try {
           if (!path) return null;
           try { return new URL(location.origin + path); } catch (_) { return null; }
         }
+        var SISTER = 'mentria.sister';
+        var CAME = 'mCameFrom';
+        var came = null;
+        try {
+          var hop = JSON.parse(sessionStorage.getItem(SISTER) || 'null');
+          sessionStorage.removeItem(SISTER);
+          if (hop && hop.to === location.pathname && Date.now() - hop.t < 30000 && navType() === 'navigate') {
+            var kept = {};
+            kept[CAME] = String(hop.from || '');
+            history.replaceState(Object.assign({}, history.state, kept), '');
+          }
+          if (history.state && typeof history.state[CAME] === 'string') came = history.state[CAME];
+        } catch (_) {}
+        document.addEventListener('click', function (e) {
+          var a = e.target.closest && e.target.closest('[data-sister] a[href]');
+          if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || window.self !== window.top) return;
+          if (a.origin !== location.origin || a.pathname === location.pathname) return;
+          var from = window.MentriaNav.from();
+          try { sessionStorage.setItem(SISTER, JSON.stringify({ to: a.pathname, from: from && from.origin === location.origin ? from.pathname + from.search + from.hash : '', t: Date.now() })); } catch (_) { return; }
+          e.preventDefault();
+          var href = a.href;
+          var over = history.state && Number(history.state.mOverlay) || 0;
+          if (!over) { location.replace(href); return; }
+          window.addEventListener('popstate', function () { setTimeout(function () { location.replace(href); }, 0); }, { once: true });
+          history.go(-over);
+        });
         window.MentriaNav = {
           from: function () {
+            if (came !== null) return came ? new URL(location.origin + came) : null;
             var ref = null;
             try { ref = document.referrer ? new URL(document.referrer) : null; } catch (_) { ref = null; }
             return ref || stored();
@@ -1240,6 +1283,12 @@ try {
         if (!ring || !window.MentriaStore) return;
         var segs = ring.querySelectorAll('.week-ring__seg');
         var tipTimer = 0;
+        var count = 0;
+        ring.addEventListener('click', function () {
+          var tip = ring.getAttribute('data-toast');
+          if (!tip || !window.MentriaUI) return;
+          window.MentriaUI.toast(tip.split('{n}').join(String(count)), { duration: 6000 });
+        });
         function pad(n) { return (n < 10 ? '0' : '') + n; }
         function key(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
         function explain(n) {
@@ -1264,6 +1313,10 @@ try {
             segs[i].classList.toggle('is-on', on);
             segs[i].classList.toggle('is-today', k === today);
           }
+          ring.hidden = !Object.keys(days).length;
+          var short = ring.querySelector('.week-ring__t');
+          if (short) short.textContent = (short.getAttribute('data-label') || '').split('{n}').join(String(n));
+          count = n;
           var labelN = ring.getAttribute('data-label-n') || '';
           if (labelN) { var l = labelN.split('{n}').join(String(n)); ring.setAttribute('aria-label', l); ring.setAttribute('title', l); }
           clearTimeout(tipTimer);

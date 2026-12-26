@@ -464,10 +464,11 @@
 <linearGradient id="amchess" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCD661"></stop><stop offset="1" stop-color="#F7B015"></stop></linearGradient>
 <radialGradient id="dkchess" cx="36%" cy="30%" r="80%"><stop offset="0" stop-color="#2a2438"></stop><stop offset="1" stop-color="#100e14"></stop></radialGradient>
 <linearGradient id="glosschess" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".4"></stop><stop offset="1" stop-color="#fff" stop-opacity="0"></stop></linearGradient>
+<clipPath id="clchess"><rect x="6" y="6" width="36" height="36" rx="7"></rect></clipPath>
 <filter id="shchess" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.3" flood-color="#000" flood-opacity="0.32"></feDropShadow></filter>
 </defs><g filter="url(#shchess)">
    <rect x="6" y="6" width="36" height="36" rx="7" fill="url(#dkchess)"></rect>
-   <g fill="url(#cychess)" opacity=".22"><rect x="6" y="6" width="9" height="9"></rect><rect x="24" y="6" width="9" height="9"></rect><rect x="15" y="15" width="9" height="9"></rect><rect x="33" y="15" width="9" height="9"></rect><rect x="6" y="24" width="9" height="9"></rect><rect x="24" y="24" width="9" height="9"></rect><rect x="15" y="33" width="9" height="9"></rect><rect x="33" y="33" width="9" height="9"></rect></g>
+   <g fill="url(#cychess)" opacity=".22" clip-path="url(#clchess)"><rect x="6" y="6" width="9" height="9"></rect><rect x="24" y="6" width="9" height="9"></rect><rect x="15" y="15" width="9" height="9"></rect><rect x="33" y="15" width="9" height="9"></rect><rect x="6" y="24" width="9" height="9"></rect><rect x="24" y="24" width="9" height="9"></rect><rect x="15" y="33" width="9" height="9"></rect><rect x="33" y="33" width="9" height="9"></rect></g>
    <rect x="6" y="6" width="36" height="36" rx="7" fill="none" stroke="url(#cychess)" stroke-width="2.2"></rect>
    <rect x="16.5" y="31.4" width="15" height="3.4" rx="1.5" fill="url(#amchess)"></rect>
    <path d="M19.4 31.4C19.4 27.2 21.8 25.4 21.8 22.6L26.2 22.6C26.2 25.4 28.6 27.2 28.6 31.4Z" fill="url(#amchess)"></path>

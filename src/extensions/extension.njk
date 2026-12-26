@@ -99,6 +99,7 @@ eleventyComputed:
     <li>{% include "extension-card.njk" %}</li>
     {%- endif %}{% endfor %}
   </ul>
+  {% include "extension-states.njk" %}
 </section>
 {%- endif %}
 
@@ -291,7 +292,7 @@ function addFromCatalog() {
 function offerUndo() {
   const UI = window.MentriaUI;
   if (!UI || !UI.undoToast) return;
-  UI.undoToast(C.added, () => {
+  UI.undoToast(C.added.replace('{name}', D.name || document.querySelector('h1').textContent.trim()), () => {
     X.uninstall(D.id);
     showState();
   });

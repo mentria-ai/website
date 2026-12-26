@@ -292,8 +292,10 @@
       bar.classList.toggle('is-friend', !!other && other.kind === 'friend');
       bar.classList.toggle('is-here', !!other && other.here);
       bar.classList.toggle('is-sure', !!other && other.verified);
+      const away = !!other && other.kind === 'friend' && other.gone && !State.over;
       const news = online && color === Friend.color ? Friend.sending() : '';
-      bar.querySelector('.pb-state').textContent = news || (check ? T.a11y_check : !turn ? '' : engineTurn() && State.cursor < 0 ? T.thinking : other && other.kind === 'friend' && !other.here ? P.bar.away : T.to_move);
+      bar.classList.toggle('is-cut', !!news);
+      bar.querySelector('.pb-state').textContent = news || (check ? T.a11y_check : away ? P.bar.away : !turn ? '' : engineTurn() && State.cursor < 0 ? T.thinking : T.to_move);
     }
   }
 
@@ -1121,7 +1123,8 @@
 
     sending() {
       const t = this.table;
-      return t && t.unsent && t.link === 'lost' ? P.panel.not_sent : '';
+      if (t && t.unsent && t.link === 'lost') return P.panel.not_sent;
+      return t && t.cut && !t.result ? (t.cut === 'offline' ? P.bar.offline : P.panel.reconnecting) : '';
     },
 
     async load() {

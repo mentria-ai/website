@@ -1251,6 +1251,12 @@ try {
         if (!ring || !window.MentriaStore) return;
         var segs = ring.querySelectorAll('.week-ring__seg');
         var tipTimer = 0;
+        var count = 0;
+        ring.addEventListener('click', function () {
+          var tip = ring.getAttribute('data-toast');
+          if (!tip || !window.MentriaUI) return;
+          window.MentriaUI.toast(tip.split('{n}').join(String(count)), { duration: 6000 });
+        });
         function pad(n) { return (n < 10 ? '0' : '') + n; }
         function key(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
         function explain(n) {
@@ -1275,6 +1281,10 @@ try {
             segs[i].classList.toggle('is-on', on);
             segs[i].classList.toggle('is-today', k === today);
           }
+          ring.hidden = !Object.keys(days).length;
+          var short = ring.querySelector('.week-ring__t');
+          if (short) short.textContent = (short.getAttribute('data-label') || '').split('{n}').join(String(n));
+          count = n;
           var labelN = ring.getAttribute('data-label-n') || '';
           if (labelN) { var l = labelN.split('{n}').join(String(n)); ring.setAttribute('aria-label', l); ring.setAttribute('title', l); }
           clearTimeout(tipTimer);

@@ -27,6 +27,7 @@
     "about": "概要",
     "week_ring": "今週",
     "week_ring_n": "今週: 7 日中 {n} 日",
+    "week_ring_label": "{n}/7日",
     "week_ring_toast": "ヘッダーのリングは、学習した日ごとに 1 区切りずつ埋まります。今週は 7 日中 {n} 日です。"
   },
   "about": {

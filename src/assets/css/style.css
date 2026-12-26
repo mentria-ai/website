@@ -1778,14 +1778,17 @@ body.is-tools-open { overflow: hidden; }
   html.is-standalone .tools-popup__panel { max-height: calc(100dvh - 5.5rem - var(--app-bar-h)); }
 }
 
-.week-ring { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin-right: 0.25rem; border-radius: 50%; color: var(--term-muted); text-decoration: none; }
-.week-ring svg { width: 22px; height: 22px; display: block; transform: rotate(-90deg); }
+.week-ring { position: relative; top: -2px; display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; margin-right: 0.25rem; padding: 0; border: 0; border-radius: 14px; background: none; color: var(--term-muted); cursor: pointer; }
+.week-ring[hidden] { display: none; }
+.week-ring__t { display: none; margin-left: 0.35rem; font-family: var(--font-mono); font-size: 0.72rem; white-space: nowrap; }
+.week-ring svg { flex: 0 0 auto; width: 22px; height: 22px; display: block; transform: rotate(-90deg); }
 .week-ring__seg { fill: none; stroke: rgba(255, 255, 255, 0.14); stroke-width: 3; stroke-dasharray: 6.4 50.1; transition: stroke 0.2s ease; }
 .week-ring__seg.is-on { stroke: var(--accent); }
 .week-ring__seg.is-today:not(.is-on) { stroke: rgba(255, 255, 255, 0.35); }
 .week-ring__seg.is-today.is-on { stroke: var(--syn-cyan); }
 .week-ring:hover .week-ring__seg:not(.is-on) { stroke: rgba(255, 255, 255, 0.25); }
 .week-ring:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (min-width: 360px) and (max-width: 640px), (min-width: 1000px) { .week-ring__t { display: inline; } }
 iframe.xr__frame.xr__frame--full { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 9000; margin: 0; border: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); box-sizing: border-box; background: #000; }
 html.ext-full, html.ext-full body { overflow: hidden; }
 html.ext-full .app-bar, html.ext-full .m-update, html.ext-full .m-mini-dock, html.ext-full .pwa-install-banner, html.ext-full .pwa-install-sheet, html.ext-full .scanlines::after { display: none !important; }

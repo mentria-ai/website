@@ -27,6 +27,7 @@
     "about": "À propos",
     "week_ring": "Votre semaine",
     "week_ring_n": "Votre semaine : {n} sur 7 jours",
+    "week_ring_label": "{n} sur 7 jours",
     "week_ring_toast": "L’anneau de l’en-tête gagne un segment chaque jour où vous apprenez : {n} sur 7 jours cette semaine."
   },
   "about": {

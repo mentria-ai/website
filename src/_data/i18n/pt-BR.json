@@ -27,6 +27,7 @@
     "about": "Sobre",
     "week_ring": "Sua semana",
     "week_ring_n": "Sua semana: {n} de 7 dias",
+    "week_ring_label": "{n} de 7 dias",
     "week_ring_toast": "O anel do cabeçalho ganha um segmento a cada dia em que você aprende: {n} de 7 nesta semana."
   },
   "about": {

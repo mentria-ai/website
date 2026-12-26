@@ -54,7 +54,7 @@
   function collectionLabel(c) { return c === 'source' ? 'Source' : (c === 'deepcuts' ? 'Deep Cuts' : t('imported')); }
 
   var HERO_BG = 'url("/assets/img/stream-hero.svg")';
-  var heroCard = null, heroIntro = '';
+  var heroCard = null, heroIntro = '', back = false;
   var hero = { pickId: null, contId: null, cont: null };
 
   function toolUsage() {
@@ -138,12 +138,18 @@
     });
   }
 
+  function seenBefore() {
+    var today = P.dayKey(), first = S.get('ui', 'home_day');
+    if (typeof first === 'string') return first < today;
+    S.set('ui', 'home_day', today);
+    return false;
+  }
+
   function renderHero(cont) {
     var box = heroCard && heroCard.querySelector('.stream-hero');
     if (!box) return;
     hero.cont = cont || null;
-    var usage = toolUsage();
-    var returning = !!cont || touchedNative().length > 0 || Object.keys(usage).length > 0 || Object.keys(P.getDays() || {}).length > 0;
+    var returning = !!cont || back || touchedNative().length > 0 || Object.keys(P.getDays() || {}).length > 0;
     var pick = cont ? null : heroPick();
     if (!returning && !pick) return;
     hero.pickId = pick ? pick.id : null;
@@ -209,6 +215,7 @@
       var card = document.querySelector('.stream-card--hero');
       if (!card || heroCard) return;
       heroCard = card;
+      back = seenBefore();
       heroCard.style.setProperty('--feed-card-bg', HERO_BG);
       var box = heroCard.querySelector('.stream-hero');
       heroIntro = box ? ['kicker', 'title', 'lede'].map(function (k) { var n = box.querySelector('.stream-hero__' + k); return n ? n.outerHTML : ''; }).join('') : '';

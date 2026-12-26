@@ -27,6 +27,7 @@
     "about": "Acerca de",
     "week_ring": "Tu semana",
     "week_ring_n": "Tu semana: {n} de 7 días",
+    "week_ring_label": "{n} de 7 días",
     "week_ring_toast": "El anillo del encabezado suma un tramo por cada día que aprendes: {n} de 7 esta semana."
   },
   "about": {

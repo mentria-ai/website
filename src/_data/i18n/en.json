@@ -27,6 +27,7 @@
     "about": "About",
     "week_ring": "Your week",
     "week_ring_n": "Your week: {n} of 7 days",
+    "week_ring_label": "{n} of 7 days",
     "week_ring_toast": "The ring in the header fills a segment for each day you learn: {n} of 7 this week."
   },
   "about": {

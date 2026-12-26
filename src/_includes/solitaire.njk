@@ -19,7 +19,13 @@
   </div>
   <ul class="so-help__rules">
     {%- for n in ["1", "2", "3", "4"] %}
-    <li>{{ ("tool.solitaire.help_" + cardGame + "_" + n) | t }}</li>
+    {%- set rule = "tool.solitaire.help_" + cardGame + "_" + n %}
+    {%- if (rule + "_line") | hasKey %}
+    <li data-help-look="line">{{ (rule + "_line") | t }}</li>
+    <li data-help-look="paper" hidden>{{ rule | t }}</li>
+    {%- else %}
+    <li>{{ rule | t }}</li>
+    {%- endif %}
     {%- endfor %}
   </ul>
   <div class="so-help__methods">

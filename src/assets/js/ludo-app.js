@@ -38,6 +38,7 @@
   let spoken = '';
 
   const fill = (text, values) => Object.entries(values).reduce((s, [k, v]) => s.split(`{${k}}`).join(v), text);
+  const tint = (text, p, more = {}) => fill(text, { ...more, name: text.startsWith('{name}') ? NAMES[p] : NAMES[p].toLocaleLowerCase(root.lang || undefined) });
   const human = (p) => State.who[p] === 'local';
   const you = (p) => State.mode === 'ai' && p === 0;
   const nameOf = (p) => (you(p) ? T.you : NAMES[p]);
@@ -204,13 +205,13 @@
   function reason(p, hits) {
     const { why } = State.g;
     if (human(p)) return { six: T.why_six, home: T.why_home, capture: T.why_capture }[why] || '';
-    if (why === 'capture') return !hits.length ? '' : hits.some((h) => you(h.p)) ? T.bot_capture_you : fill(T.bot_capture, { name: nameOf(hits[0].p) });
+    if (why === 'capture') return !hits.length ? '' : hits.some((h) => you(h.p)) ? T.bot_capture_you : tint(T.bot_capture, hits[0].p);
     return { six: T.bot_six, home: T.bot_home }[why] || '';
   }
 
   function invite(p) {
     const why = reason(p, []);
-    say(p, why || (you(p) ? T.turn_you : fill(T.turn_name, { name: NAMES[p] })), why ? T.roll_again : T.roll);
+    say(p, why || (you(p) ? T.turn_you : tint(T.turn_name, p)), why ? T.roll_again : T.roll);
   }
 
   const Seats = {
@@ -316,7 +317,7 @@
       }
       const { die, sixes } = State.g;
       const moves = Model.moves(State.g);
-      const rolled = you(p) ? fill(T.rolled_you, { n: die }) : fill(T.rolled_name, { name: NAMES[p], n: die });
+      const rolled = you(p) ? fill(T.rolled_you, { n: die }) : tint(T.rolled_name, p, { n: die });
       if (!moves.length) {
         const bust = sixes > 2;
         if (bust) say(p, T.three_sixes, T.three_sixes_end);
@@ -338,7 +339,7 @@
     finish(run, State.g.won);
   }
 
-  const winText = (p) => (you(p) ? T.win_you : fill(T.win_name, { name: NAMES[p] }));
+  const winText = (p) => (you(p) ? T.win_you : tint(T.win_name, p));
 
   async function finish(run, p) {
     const { g } = State;

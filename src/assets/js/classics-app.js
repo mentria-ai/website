@@ -26,6 +26,7 @@
   const filming = params.get('replay') === Match.CLIPS[GAME].name;
   const phone = window.matchMedia('(max-width: 640px), (max-width: 960px) and (orientation: portrait)');
   const fill = (text, values) => Object.entries(values).reduce((s, [k, v]) => s.split(`{${k}}`).join(v), text);
+  const tint = (text, sides) => fill(text, Object.fromEntries(Object.entries(sides).map(([k, side]) => [k, text.startsWith(`{${k}}`) ? NAMES[side] : NAMES[side].toLocaleLowerCase(lang)])));
   const beat = (ms) => new Promise((go) => setTimeout(go, ms));
 
   const S = {
@@ -210,7 +211,7 @@
       }
       if (i < 0) { el.setAttribute('aria-label', T.square_light); return; }
       const v = s.b[i];
-      const piece = v ? fill(REVERSI ? T.disc : Math.abs(v) === 2 ? T.king : T.man, { color: NAMES[Math.sign(v)] }) : T.empty;
+      const piece = v ? tint(REVERSI ? T.disc : Math.abs(v) === 2 ? T.king : T.man, { color: Math.sign(v) }) : T.empty;
       el.setAttribute('aria-label', [placeName(i), piece].concat(open.has(i) ? T.can_move : []).join(', '));
       el.setAttribute('aria-selected', S.selected === i);
     });
@@ -228,7 +229,10 @@
       const now = turn && S.cursor < 0;
       bar.dataset.side = side;
       bar.classList.toggle('is-turn', turn);
-      Art.badge(bar.querySelector('.pb-piece'), KIND, side);
+      const piece = bar.querySelector('.pb-piece');
+      Art.badge(piece, KIND, side);
+      piece.setAttribute('aria-label', NAMES[side]);
+      piece.setAttribute('aria-hidden', S.mode === 'pair');
       bar.querySelector('.pb-name').textContent = who(side);
       const moves = now ? routes() : [];
       const must = CHECKERS && moves.length > 0 && moves[0].caps.length > 0;
@@ -393,9 +397,9 @@
   function report(d, state) {
     if (!d || d.plain) return;
     const lead = d.score * state.side / d.scale;
-    const color = NAMES[lead > 0 ? 1 : -1];
+    const color = lead > 0 ? 1 : -1;
     const far = Math.abs(lead);
-    lean(Math.max(0.02, Math.min(0.98, 0.5 + 0.5 * Math.tanh(lead / 1.6))), far < 0.25 ? T.even : fill(far > 100 ? T.ahead_winning : far > 1 ? T.ahead_well : T.ahead_little, { color }));
+    lean(Math.max(0.02, Math.min(0.98, 0.5 + 0.5 * Math.tanh(lead / 1.6))), far < 0.25 ? T.even : tint(far > 100 ? T.ahead_winning : far > 1 ? T.ahead_well : T.ahead_little, { color }));
     const put = (k, v) => { $('stats').querySelector(`[data-stat="${k}"]`).textContent = v; };
     put('depth', d.depth === 1 ? T.one_move : d.depth ? fill(T.n_moves, { n: d.depth }) : '\u2013');
     put('nodes', d.nodes.toLocaleString(lang));
@@ -505,7 +509,7 @@
     });
     render(false);
     const skip = !e.post.end && e.post.side === side;
-    say(over() ? `${who(side)}: ${spoken(e.text)}. ${endWords().join('. ')}` : `${who(side)}: ${spoken(e.text)}. ${skip ? '' : fill(T.turn_say, { color: NAMES[e.post.side] })}`);
+    say(over() ? `${who(side)}: ${spoken(e.text)}. ${endWords().join('. ')}` : `${who(side)}: ${spoken(e.text)}. ${skip ? '' : tint(T.turn_say, { color: e.post.side })}`);
     if (theirTurn() && !filming) ask(live(), S.level);
     film.then(() => {
       if (id !== run) return;
@@ -513,7 +517,7 @@
       owed[side] = 0;
       render(false);
       if (over()) { finish(id); return; }
-      if (skip) note(S.mode === 'pair' ? fill(T.note_skip, { color: NAMES[-side], other: NAMES[side] }) : side === S.human ? T.note_skip_computer : T.note_skip_you, 3000);
+      if (skip) note(S.mode === 'pair' ? tint(T.note_skip, { color: -side, other: side }) : side === S.human ? T.note_skip_computer : T.note_skip_you, 3000);
       next(id);
     });
     return true;
@@ -582,8 +586,7 @@
 
   function endWords() {
     const o = over();
-    const loser = NAMES[-o.won];
-    const title = !o.won ? T.draw : S.mode === 'pair' ? fill(T.color_wins, { color: NAMES[o.won] }) : o.won === S.human ? T.you_win : T.computer_wins;
+    const title = !o.won ? T.draw : S.mode === 'pair' ? tint(T.color_wins, { color: o.won }) : o.won === S.human ? T.you_win : T.computer_wins;
     if (o.reason === 'four') {
       const line = Board.line(live());
       const step = line[1] - line[0];
@@ -592,7 +595,7 @@
       return [title, fill(!straight ? T.four_more : step === 1 ? T.four_across : step === 7 ? T.four_up : T.four_diagonal, { n })];
     }
     const why = { taken: T.why_taken, blocked: T.why_blocked, quiet: T.why_quiet, repeat: T.why_repeat, resigned: T.why_resigned, stuck: T.why_stuck, full: FOUR ? T.why_full_four : T.why_full }[o.reason];
-    return [title, fill(why, { color: loser })];
+    return [title, o.won ? tint(why, { color: -o.won }) : why];
   }
 
   const card = $('end-card');
@@ -647,6 +650,10 @@
     if (over()) { lean(over().won > 0 ? 0.98 : over().won < 0 ? 0.02 : 0.5, T.over); showCard(); } else next(run);
   }
 
+  function meet() {
+    if (S.mode === 'computer' && !S.match.log.length && !filming) say(tint(S.human > 0 ? T.you_first : T.you_second, { color: S.human }));
+  }
+
   function newGame() {
     halt();
     hold(false);
@@ -658,6 +665,7 @@
     keepSettings();
     start();
     stage.fade();
+    meet();
   }
 
   let asking = false;
@@ -1372,6 +1380,7 @@
     wire();
     greet(kept);
     saved.begin(kept);
+    if (!S.held) meet();
   }
   boot();
 })();

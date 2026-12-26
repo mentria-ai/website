@@ -118,7 +118,7 @@
 
   <div class="cl-stage">
     <div class="cl-field">
-      <div class="cl-bar" id="bar-top"><span class="pb-dot" aria-hidden="true"></span><canvas class="pb-piece" aria-hidden="true"></canvas><span class="pb-name"></span><span class="pb-state"></span><span class="pb-pile" aria-hidden="true"></span><b class="pb-count"></b></div>
+      <div class="cl-bar" id="bar-top"><span class="pb-dot" aria-hidden="true"></span><canvas class="pb-piece" role="img" aria-hidden="true"></canvas><span class="pb-name"></span><span class="pb-state"></span><span class="pb-pile" aria-hidden="true"></span><b class="pb-count"></b></div>
       <div class="cl-eval" id="eval" role="img" aria-label="{{ 'tool.classics.ahead_label' | t }}"><div class="cl-eval-fill"></div></div>
       <div class="cl-board" id="shell">
         <div id="board"></div>
@@ -132,7 +132,7 @@
           <div class="cl-end-row"><button type="button" class="cl-pill cl-pill--on" id="btn-rematch">{{ "tool.classics.rematch" | t }}</button><button type="button" class="cl-pill" id="btn-see-board">{{ "tool.classics.see_board" | t }}</button></div>
         </div>
       </div>
-      <div class="cl-bar" id="bar-bot"><span class="pb-dot" aria-hidden="true"></span><canvas class="pb-piece" aria-hidden="true"></canvas><span class="pb-name"></span><span class="pb-state"></span><span class="pb-pile" aria-hidden="true"></span><b class="pb-count"></b></div>
+      <div class="cl-bar" id="bar-bot"><span class="pb-dot" aria-hidden="true"></span><canvas class="pb-piece" role="img" aria-hidden="true"></canvas><span class="pb-name"></span><span class="pb-state"></span><span class="pb-pile" aria-hidden="true"></span><b class="pb-count"></b></div>
     </div>
     <div class="cl-under">
       <div class="cl-acts cl-quiet" id="actions" role="group" aria-label="{{ 'tool.classics.actions_label' | t }}">
@@ -535,7 +535,7 @@
 
 <script>
   window.CLASSICS_I18N = {
-{%- for key in ["cyan", "pink", "you", "computer", "level_0", "level_1", "level_2", "level_3", "to_move", "thinking", "must_jump", "keep_jumping", "no_moves", "ahead_label", "even", "ahead_little", "ahead_well", "ahead_winning", "over", "n_moves", "one_move", "you_win", "computer_wins", "color_wins", "draw", "why_taken", "why_blocked", "why_quiet", "why_repeat", "why_resigned", "why_stuck", "why_full", "why_full_four", "four_across", "four_up", "four_diagonal", "four_more", "ask_new", "ask_swap", "ask_rules", "ask_resign", "note_full", "note_skip", "note_skip_you", "note_skip_computer", "note_must", "note_must_most", "note_blocked", "note_two_ways", "note_no_trap", "note_taken", "note_chain", "hint_say", "hint_column", "column", "column_full", "board_checkers", "board_reversi", "board_four", "square", "square_light", "empty", "man", "king", "disc", "can_move", "turn_say", "panel_open", "panel_close", "saved"] %}
+{%- for key in ["cyan", "pink", "you", "computer", "level_0", "level_1", "level_2", "level_3", "to_move", "thinking", "must_jump", "keep_jumping", "no_moves", "ahead_label", "even", "ahead_little", "ahead_well", "ahead_winning", "over", "n_moves", "one_move", "you_win", "computer_wins", "color_wins", "draw", "why_taken", "why_blocked", "why_quiet", "why_repeat", "why_resigned", "why_stuck", "why_full", "why_full_four", "four_across", "four_up", "four_diagonal", "four_more", "ask_new", "ask_swap", "ask_rules", "ask_resign", "note_full", "note_skip", "note_skip_you", "note_skip_computer", "note_must", "note_must_most", "note_blocked", "note_two_ways", "note_no_trap", "note_taken", "note_chain", "hint_say", "hint_column", "column", "column_full", "board_checkers", "board_reversi", "board_four", "square", "square_light", "empty", "man", "king", "disc", "can_move", "turn_say", "you_first", "you_second", "you_are", "panel_open", "panel_close", "saved"] %}
     {{ key }}: {{ (("tool.classics." + key) | t) | dump | safe }}{% if not loop.last %},{% endif %}
 {%- endfor %}
   };

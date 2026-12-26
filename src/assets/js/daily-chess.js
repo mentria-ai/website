@@ -101,7 +101,7 @@
         if (i >= 56) el.dataset.file = FILES[sq % 8];
         el.classList.toggle('mine', mine(p) && !State.over);
         el.tabIndex = sq === State.spot ? 0 : -1;
-        el.setAttribute('aria-label', p === ' ' ? sqName(sq) : `${sqName(sq)}${W.say('sep')}${T[colorOf(p)]} ${T[p.toUpperCase()]}`);
+        el.setAttribute('aria-label', p === ' ' ? sqName(sq) : `${sqName(sq)}${W.say('sep')}${T[colorOf(p)].replace('{piece}', T[p.toUpperCase()])}`);
       });
     }
 

@@ -573,12 +573,16 @@ const stopDeclined = async (room) => {
 };
 
 const flushHeld = async () => {
+  const room = state.room;
   const mine = state.waiting;
   const theirs = state.early;
   state.waiting = [];
   state.early = [];
   mine.forEach((e) => { onLocalWrite(e); });
-  for (const [payload, from] of theirs) await handleMessage(payload, from);
+  for (const [payload, from] of theirs) {
+    if (state.room !== room) return;
+    await handleMessage(payload, from);
+  }
 };
 
 const approveReplace = (suffixes) => {

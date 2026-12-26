@@ -153,6 +153,7 @@
       this.aim = this.ring('sol-aim');
       this.spot = this.ring('sol-spot');
       this.pick = this.ring('sol-pick');
+      this.glow = this.ring('sol-hint');
       this.listen();
     }
 
@@ -168,6 +169,7 @@
       this.g = g;
       this.views = {};
       this.gone = false;
+      this.untip();
       this.unpoint();
       const key = g.cards.map((c) => c.s * 13 + c.r).join();
       if (key !== this.key) {
@@ -370,6 +372,7 @@
 
     sync(kind, out = {}) {
       this.letGo();
+      this.untip();
       this.unpoint();
       const goals = this.goals();
       const lead = new Map((out.ids || []).map((id, i) => [id, i]));
@@ -442,6 +445,7 @@
 
     run(out) {
       this.letGo();
+      this.untip();
       this.unpoint();
       const goals = this.goals();
       if (calm()) return this.swap(goals);
@@ -528,7 +532,15 @@
       this.roll = null;
       Fx.drop(this);
       this.light.clear();
+      this.dropCopy();
       this.clearGhosts();
+    }
+
+    dropCopy() {
+      if (!this.copy) return;
+      Fx.drop(this.copy);
+      this.copy.remove();
+      this.copy = null;
     }
 
     clearGhosts() { this.host.querySelectorAll('.sol-ghost').forEach((x) => x.remove()); }
@@ -573,20 +585,33 @@
       el.classList.add('sol-ghost');
     }
 
-    refuse(pile, i) { this.outline('sol-no', this.boxOf(pile, i), 520); }
+    refuse(pile, i) {
+      this.untip();
+      this.outline('sol-no', this.boxOf(pile, i), 520);
+    }
 
-    hint(from, i, to) {
+    untip() {
+      this.tip = null;
+      this.glow.classList.remove('is-on');
+      this.dropCopy();
+    }
+
+    hint(from, at, to) {
+      this.untip();
       this.clearGhosts();
       const { g } = this;
-      if (from === 'stock') { this.outline('sol-hint', this.boxOf('stock', g.piles.stock.length - 1), 1500); return; }
+      const i = from === 'stock' ? g.piles.stock.length - 1 : at;
       if (from[0] === 't') this.reveal(from, i);
+      this.tip = { pile: from, i, card: g.piles[from][i] };
+      this.redraw();
+      if (from === 'stock') return;
       const box = this.boxOf(from, i);
-      this.outline('sol-hint', box, 1700);
       const p = g.piles[to];
       const o = p.length ? this.cards[last(p)].at : this.at[to];
       const goal = { x: o.x, y: o.y + (to[0] === 't' && p.length ? this.strips[to].up : 0) };
       const el = document.createElement('div');
-      el.className = 'sol-ghost sol-copy';
+      el.className = 'sol-copy';
+      this.copy = el;
       el.setAttribute('aria-hidden', 'true');
       g.piles[from].slice(i).forEach((id) => {
         const copy = this.cards[id].el.cloneNode(true);
@@ -597,12 +622,12 @@
       });
       this.host.insertBefore(el, this.light.el);
       el.style.transform = put(goal);
-      if (calm()) play(el, [{ opacity: 0 }, { opacity: 0.7, offset: 0.2 }, { opacity: 0.7, offset: 0.7 }, { opacity: 0 }], { dur: 1300, curve: 'linear', owner: this });
+      if (calm()) play(el, [{ opacity: 0 }, { opacity: 0.7, offset: 0.2 }, { opacity: 0.7, offset: 0.7 }, { opacity: 0 }], { dur: 1300, curve: 'linear', owner: el });
       else {
-        play(el, [{ opacity: 0 }, { opacity: 0.85, offset: 0.12 }, { opacity: 0.85, offset: 0.72 }, { opacity: 0 }], { delay: 260, dur: 1250, curve: 'linear', owner: this });
-        play(el, [{ transform: put(box) }, { transform: put(goal) }], { delay: 330, dur: 700, curve: 'heavy', owner: this });
+        play(el, [{ opacity: 0 }, { opacity: 0.85, offset: 0.12 }, { opacity: 0.85, offset: 0.72 }, { opacity: 0 }], { delay: 260, dur: 1250, curve: 'linear', owner: el });
+        play(el, [{ transform: put(box) }, { transform: put(goal) }], { delay: 330, dur: 700, curve: 'heavy', owner: el });
       }
-      Fx.after(1560, () => el.remove(), this);
+      Fx.after(1560, () => this.dropCopy(), el);
     }
 
     scroll(t, see, glide) {
@@ -662,6 +687,7 @@
     grab(from, i, px, py, touch) {
       const ids = Model.lift(this.g, from, i);
       if (!ids) return false;
+      this.untip();
       this.unpoint();
       const home = this.where(this.cards[ids[0]]);
       const strip = this.strips[from] ? this.strips[from].up : 0;
@@ -761,6 +787,7 @@
 
     point(stop, picked = null) {
       if (!stop) { this.unpoint(); return; }
+      if (picked) this.untip();
       if (stop.pile[0] === 't' && stop.i >= 0) this.reveal(stop.pile, stop.i);
       this.pointed = { stop, picked };
       this.redraw();
@@ -772,7 +799,12 @@
     }
 
     redraw() {
-      const at = this.pointed;
+      const { pointed: at, tip } = this;
+      if (tip && this.g.piles[tip.pile][tip.i] !== tip.card) this.untip();
+      else if (tip && this.at) {
+        this.frame(this.glow, this.boxOf(tip.pile, tip.i));
+        this.glow.classList.add('is-on');
+      }
       this.spot.classList.toggle('is-on', !!at);
       this.pick.classList.toggle('is-on', !!(at && at.picked));
       if (!at || !this.at) return;
@@ -841,7 +873,10 @@
         before = { at: twice ? -1e9 : now, x: was.x, y: was.y };
         if (twice && was.at.pile !== 'stock') return false;
         const f = this.strips[was.at.pile];
-        if (!f || !f.tight[was.at.i]) return opt.tap(was.at.pile, was.at.i);
+        if (!f || !f.tight[was.at.i]) {
+          this.untip();
+          return opt.tap(was.at.pile, was.at.i);
+        }
         this.reveal(was.at.pile, was.at.i);
         return false;
       };

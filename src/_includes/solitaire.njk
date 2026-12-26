@@ -370,7 +370,8 @@ main { max-width: 1180px; }
 .sol-aim { border-color: var(--syn-cyan-soft); z-index: 2500; transition: opacity 120ms var(--ease-in-out); }
 .sol-pick { z-index: 4900; }
 .sol-spot { border-color: var(--syn-cyan); border-width: 3px; box-shadow: 0 0 0 1px #060809, inset 0 0 0 1px #060809; }
-.sol-aim.is-on, .sol-pick.is-on, .sol-spot.is-on { opacity: 1; }
+.sol-aim.is-on, .sol-pick.is-on, .sol-spot.is-on, .sol-hint.is-on { opacity: 1; }
+.sol-hint { transition: opacity 120ms var(--ease-in-out); }
 .sol-no { border-color: var(--syn-amber); }
 .sol-copy { position: absolute; left: 0; top: 0; z-index: 4500; pointer-events: none; opacity: 0; }
 
@@ -466,7 +467,7 @@ html.is-fullscreen-tool .so-stage { height: auto; }
 
 <script>
   window.SOLITAIRE_I18N = {
-{%- for key in ["deal_n", "deal_open", "time", "moves", "best", "new_best", "number_note", "draw_1", "draw_3", "suits_1", "suits_2", "suits_4", "rank_1", "rank_11", "rank_12", "rank_13", "suit_0", "suit_1", "suit_2", "suit_3", "card", "idle_klondike", "idle_spider", "idle_freecell", "idle_keys", "idle_pad", "idle_keys_cells", "idle_pad_cells", "no_runs", "no_one_up", "no_next", "no_cell_one", "no_cell_taken", "no_king_only", "no_room_one", "no_room", "no_king", "no_goes", "no_goes_any", "no_face_down", "no_run_suit", "no_order", "no_top", "no_place", "no_runs_stay", "no_from_top", "no_up_stays", "no_full", "no_gaps", "no_stock", "run_done", "hint_up", "hint_cell", "hint_onto", "hint_gap", "hint_row", "hint_stock", "hint_again", "hint_finish", "hint_looking", "hint_unsure", "hint_lost", "hint_undo", "hint_none", "ask_new", "ask_restart", "ask_change", "ask_deal", "deal_unchecked", "deal_never", "deal_bad", "a11y_stock", "a11y_row", "a11y_again", "a11y_col", "a11y_cell", "a11y_waste", "a11y_found", "a11y_empty_col", "a11y_empty_cell", "a11y_empty_found", "a11y_picked", "a11y_to", "a11y_back", "a11y_undone", "a11y_won", "a11y_new", "sum_col", "sum_down", "sum_empty", "sum_stock", "sum_waste", "sum_cells", "sum_founds", "sum_runs"] %}
+{%- for key in ["deal_n", "deal_open", "time", "moves", "best", "new_best", "number_note", "draw_1", "draw_3", "suits_1", "suits_2", "suits_4", "rank_1", "rank_11", "rank_12", "rank_13", "suit_0", "suit_1", "suit_2", "suit_3", "card", "idle_klondike", "idle_spider", "idle_freecell", "idle_keys", "idle_pad", "idle_keys_cells", "idle_pad_cells", "no_runs", "no_one_up", "no_next", "no_cell_one", "no_cell_taken", "no_king_only", "no_room_one", "no_room", "no_king", "no_goes", "no_goes_any", "no_face_down", "no_run_suit", "no_order", "no_top", "no_place", "no_runs_stay", "no_from_top", "no_up_stays", "no_full", "no_gaps", "no_stock", "run_done", "hint_up", "hint_cell", "hint_onto", "hint_gap", "hint_onto_col", "hint_gap_col", "hint_wait", "hint_row", "hint_stock", "hint_again", "hint_finish", "hint_looking", "hint_unsure", "hint_lost", "hint_undo", "hint_none", "ask_new", "ask_restart", "ask_change", "ask_deal", "deal_unchecked", "deal_never", "deal_bad", "a11y_stock", "a11y_row", "a11y_again", "a11y_col", "a11y_cell", "a11y_waste", "a11y_found", "a11y_empty_col", "a11y_empty_cell", "a11y_empty_found", "a11y_picked", "a11y_to", "a11y_back", "a11y_undone", "a11y_won", "a11y_new", "sum_col", "sum_down", "sum_empty", "sum_stock", "sum_waste", "sum_cells", "sum_founds", "sum_runs"] %}
     {{ key }}: {{ (("tool.solitaire." + key) | t) | dump | safe }}{% if not loop.last %},{% endif %}
 {%- endfor %}
   };

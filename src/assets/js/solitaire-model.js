@@ -453,6 +453,22 @@
     return map;
   }
 
+  function plain(g) {
+    if (g.kind !== 'klondike') return [];
+    const n = g.piles.waste.length;
+    const opens = g.cols.map((from) => ({ from, i: headOf(g, from) })).filter(({ from, i }) => i > 0 && !g.up[g.piles[from][i - 1]]).sort((a, b) => b.i - a.i);
+    return opens.concat(n ? { from: 'waste', i: n - 1 } : []).map((h) => ({ ...h, to: targets(g, h.from, h.i)[0] })).filter((h) => h.to);
+  }
+
+  function after(p, h, auto) {
+    const q = { g: clone(p.g), turns: p.turns.slice(), past: [] };
+    turn(q, token(q.g, h.from, h.i, h.to));
+    for (let t = due(q.g, auto); t; t = due(q.g, auto)) also(q, t);
+    return q;
+  }
+
+  const lead = (g, h, steps, auto) => route(g, [h.from === 'waste' ? { talon: g.piles.waste[h.i], to: h.to } : h, ...steps], auto);
+
   function follow(g, map) {
     const s = map && map.get(whereabouts(g));
     if (!s) return null;
@@ -601,6 +617,6 @@
 
   globalThis.SolitaireModel = {
     KINDS, OPTIONS, NEVER, TOP, random, create, clone, key, keep, put, pile, headOf, lift, room, fits, token, act, refusal, won, targets, tap, due, reachable, plan, moves, hints,
-    route, follow, quiet, begin, turn, also, undo, seen, encode, decode, progress, checked, pick, dealFor, stops, goals, stepTo, fmtTime, red, last
+    route, plain, after, lead, follow, quiet, begin, turn, also, undo, seen, encode, decode, progress, checked, pick, dealFor, stops, goals, stepTo, fmtTime, red, last
   };
 })();

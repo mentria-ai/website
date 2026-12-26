@@ -3,7 +3,7 @@
   const T = window.WINDTHREAD_I18N;
   const { clamp, turn, Body } = window.WindCore;
   const Gear = window.WindGear;
-  const { make, PACE, PLANS } = window.WindModel;
+  const { make, steadyHint, PACE, PLANS } = window.WindModel;
   const { Looks } = window.WindFx;
   const { glyph } = window.WindArt;
   const { View } = window.WindView;
@@ -69,7 +69,7 @@
   let frameId = 0;
   let last = 0;
   let pulse = 0;
-  let cueAt = 0;
+  const tip = steadyHint();
   const costs = [];
   const film = {
     slow: 1, scene: 0,
@@ -115,6 +115,7 @@
 
   function coach(text) {
     const el = $('coach');
+    if (!text) tip.clear();
     if (text && el.textContent !== text) el.textContent = text;
     el.classList.toggle('is-shown', !!text);
   }
@@ -570,10 +571,10 @@
 
   function cue() {
     const lesson = State.mode === 'lesson';
-    if (!State.hints && !lesson) return '';
-    if (lesson && sim.lift === undefined && !sim.over && sim.me.state === 'fly') return lessonCue(sim.me, sim.touching, sim.warn(sim.me) === 'strain');
+    if (!State.hints && !lesson) return ['', false];
+    if (lesson && sim.lift === undefined && !sim.over && sim.me.state === 'fly') return [lessonCue(sim.me, sim.touching, sim.warn(sim.me) === 'strain'), false];
     const key = sim.advice(State.mode !== 'fight' || (sim.view === 'rear' ? State.behind : P.wins) < 3);
-    return key ? T[`cue_${key}`] : '';
+    return [key ? T[`cue_${key}`] : '', sim.urgent(key)];
   }
 
   function lessonCue(k, c, tight) {
@@ -593,13 +594,8 @@
   }
 
   function guide(real) {
-    cueAt -= real;
-    if (cueAt > 0) return;
-    const text = cue();
-    const shown = $('coach').classList.contains('is-shown') ? $('coach').textContent : '';
-    if (text === shown) return;
-    coach(text);
-    cueAt = text ? 0.55 : 0.1;
+    const [text, rush] = cue();
+    coach(tip.say(text, real, rush, State.mode === 'lesson' ? 0.55 : 1.5));
   }
 
   const moving = () => (State.is === 'cut' ? false : State.is === 'paused' || State.panel || (still() && (State.is === 'pick' || State.is === 'ready')) ? stale || view.veil > 0 : true);

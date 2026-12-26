@@ -3957,7 +3957,7 @@
       "of_s": "/ {n} 秒",
       "string": "張り",
       "string_gone": "糸が切れた",
-      "line": "糸",
+      "line": "残りの糸",
       "wind": "風",
       "opened": "道具に追加",
       "done": "できた",

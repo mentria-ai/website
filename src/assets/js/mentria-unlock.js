@@ -27,7 +27,7 @@ const PROBE_MS = 2000;
 const IDB_MS = 4000;
 const IDB_OPEN_MS = 10000;
 
-const mem = { root: null, bytes: null, kcv: null, epoch: null, code: null, codeSalt: null, pending: null, hasDevice: false, prf: 'unknown', launch: null, keyRefused: false };
+const mem = { root: null, bytes: null, kcv: null, epoch: null, code: null, codeSalt: null, pending: null, hasDevice: false, prf: 'unknown', launch: null };
 const diag = { liveOther: null, marker: null, seenAgeMs: null, wasDiscarded: null, mobile: null, navType: null, standalone: null, decision: null };
 const listeners = new Set();
 let lastKey = null;
@@ -731,25 +731,13 @@ export async function create({ code, confirmed, deviceName } = {}) {
 
 export async function unlockWithPasskey() {
   const rec = need();
-  let bytes;
-  try {
-    bytes = await passkeyRoot(rec);
-  } catch (e) {
-    if (e && e.name === 'NotAllowedError') mem.keyRefused = true;
-    throw e;
-  }
+  const bytes = await passkeyRoot(rec);
   await openSession(bytes, rec);
-}
-
-function settleKeys() {
-  if (mem.keyRefused && !keysHere()) noteKeysHere([]);
-  mem.keyRefused = false;
 }
 
 export async function unlockWithCode(code) {
   const rec = need();
   const bytes = await openWithCode(rec.wraps.recovery, String(code == null ? '' : code));
-  settleKeys();
   await openSession(bytes, rec);
 }
 
@@ -757,7 +745,6 @@ export async function unlockWithPassphrase(pass) {
   const rec = need();
   if (!livePass(rec.wraps.pass)) throw new Error('no-pass');
   const bytes = await openWithPassphrase(rec.wraps.pass, pass);
-  settleKeys();
   await openSession(bytes, rec);
 }
 

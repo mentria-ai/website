@@ -8756,7 +8756,7 @@
   "unlock": {
     "card_title": "Unlock Mentria",
     "card_lede": "One unlock opens your locked notes, codes, chats and finances until you close the app.",
-    "card_lede_away": "Your passkey is on another device. Unlock with your recovery code here once, then add this device's own unlock.",
+    "card_lede_away": "Your passkey may be on another device. Unlock with your recovery code here once, then add this device's own unlock.",
     "passkey_button": "Unlock with your device",
     "passkey_gloss": "Uses your device's face, fingerprint or PIN unlock.",
     "passkey_try": "Try a passkey instead",

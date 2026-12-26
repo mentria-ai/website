@@ -5419,8 +5419,8 @@ const krOwnsPasskeys = () => krOpened && krLinked();
 const refreshPasskeyOffer = async (justUnlockedByCode) => {
   if (krOwnsPasskeys()) {
     const s = KR.state();
-    const possible = s.unlocked && s.passkeyHere === false && !krNoPrf && !!window.isSecureContext && (await krPrf()) !== 'no';
-    els.pkSettings.hidden = !possible;
+    const possible = s.unlocked && s.passkeyHere !== true && !krNoPrf && !!window.isSecureContext && (await krPrf()) !== 'no';
+    els.pkSettings.hidden = !(possible && s.passkeyHere === false);
     const dismissed = !!(window.MentriaStore && MentriaStore.get('comms', PK_LATER_KEY));
     els.pkUpgrade.hidden = !(possible && justUnlockedByCode && !dismissed);
     if (!els.pkUpgrade.hidden) { els.pkErr.hidden = true; els.pkErr.textContent = ''; }

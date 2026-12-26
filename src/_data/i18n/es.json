@@ -8756,7 +8756,7 @@
   "unlock": {
     "card_title": "Desbloquear Mentria",
     "card_lede": "Un solo desbloqueo abre tus notas, códigos, chats y finanzas bloqueados hasta que cierres la app.",
-    "card_lede_away": "Tu llave de acceso está en otro dispositivo. Desbloquea aquí una vez con tu código de recuperación y luego añade el desbloqueo de este dispositivo.",
+    "card_lede_away": "Puede que tu llave de acceso esté en otro dispositivo. Desbloquea aquí una vez con tu código de recuperación y luego añade el desbloqueo de este dispositivo.",
     "passkey_button": "Desbloquear con tu dispositivo",
     "passkey_gloss": "Usa el desbloqueo de tu dispositivo con cara, huella o PIN.",
     "passkey_try": "Probar con una llave de acceso",

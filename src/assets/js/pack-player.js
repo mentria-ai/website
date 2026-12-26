@@ -25,6 +25,7 @@
   var localePrefix = here ? here.prefix || '' : (root.dataset.prefix || '');
   var libraryHref = localePrefix + '/learn/';
   var learnTitle = '';
+  var ARROW = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="{d}"/></svg>';
   var DECK_KEYS = { hint_tap_short: 'hint_tap', hint_depth: 'hint_depth', hint_exit: 'hint_exit', share_card: 'share_slide' };
 
   var pack = null, native = false, order = [], byId = {}, sectionOf = {}, current = 0, mode = 'quiz', progress = null;
@@ -173,6 +174,8 @@
     prev.addEventListener('click', function () { go(current - 1); });
     next.addEventListener('click', function () { go(current + 1); });
     root.appendChild(prev); root.appendChild(next);
+    root.appendChild(el('span', 'pack-arrow pack-arrow--prev', ARROW.replace('{d}', '15 5 8 12 15 19')));
+    root.appendChild(el('span', 'pack-arrow pack-arrow--next', ARROW.replace('{d}', '9 5 16 12 9 19')));
 
     stage = el('div', 'pack-stage');
     root.appendChild(stage);
@@ -380,6 +383,7 @@
   function go(i, silent) {
     if (i < 0 || i > order.length) return;
     current = i;
+    root.dataset.at = i === 0 ? 'first' : (i === order.length ? 'last' : 'inside');
     warm(i, true); warm(i + 1); warm(i + 2);
     slides.forEach(function (s, k) { s.classList.toggle('is-active', k === i); });
     var s = slides[i];

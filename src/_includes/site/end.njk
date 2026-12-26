@@ -199,6 +199,10 @@ try {
     installLabel: {{ ("pwa.banner_title" | t) | dump | safe }}
   };
 
+  function withIcon(step, icon) {
+    return step.replace('</strong>', '</strong>&nbsp;' + icon);
+  }
+
   function populateSheet() {
     var stepsHtml = '';
     var noteHtml  = '';
@@ -208,8 +212,8 @@ try {
     if (isIos) {
       title = isIpad ? COPY.ipadTitle : COPY.iosTitle;
       stepsHtml =
-        '<li>' + (isIpad ? COPY.ipadStep1 : COPY.iosStep1) + ' ' + SHARE_SVG + '</li>' +
-        '<li>' + COPY.iosStep2 + ' ' + ADD_SVG + '</li>' +
+        '<li>' + withIcon(isIpad ? COPY.ipadStep1 : COPY.iosStep1, SHARE_SVG) + '</li>' +
+        '<li>' + withIcon(COPY.iosStep2, ADD_SVG) + '</li>' +
         '<li>' + COPY.iosStep3 + '</li>';
       noteHtml = COPY.note;
     } else if (isApplePlatform) {

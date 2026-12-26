@@ -10,6 +10,7 @@
   const KEEP = 'mentria.hearing_result';
   const NEXT_MS = 500;
   const RIGHT_MS = 1100;
+  const RIGHT_SELF_MS = 2200;
   const SAY_MS = 300;
   const AWAY_MS = 60000;
   const SMALL_TOP = 16000;
@@ -26,7 +27,8 @@
     screen: 'start', goal: 'test', from: 'start',
     on: null, set: false, why: '', left: 0, warmed: false, tuning: false,
     t: null, q: null, phase: 'idle', heard: false, replayed: false, run: 0, timer: 0,
-    got: null, pitch: 0
+    got: null, pitch: 0,
+    self: false, chosen: false, begun: false
   };
 
   const plain = new Intl.NumberFormat(LANG);
@@ -144,9 +146,11 @@
   function begin() {
     S.t = M.create({ seed: seed(), pitches: M.pitchesFor(audio.rate), practice: !S.warmed });
     S.q = null;
-    go('test');
+    go('test', { focus: !S.self });
     ask(NEXT_MS);
   }
+
+  const aim = () => (S.self ? $('ht-begin') : $('ht-progress')).focus({ preventScroll: true });
 
   function setPhase(phase) {
     S.phase = phase;
@@ -159,12 +163,14 @@
     });
     off($('ht-none'), !choosing);
     off($('ht-again'), !choosing || S.replayed);
-    show($('ht-acts-ask'), phase !== 'told-wrong' && phase !== 'paused');
+    const mine = phase === 'wait' || (phase === 'play' && S.begun);
+    show($('ht-acts-begin'), mine);
+    show($('ht-acts-ask'), !mine && phase !== 'told-wrong' && phase !== 'paused');
     show($('ht-acts-told'), phase === 'told-wrong');
     show($('ht-acts-paused'), phase === 'paused');
     if (phase === 'told-wrong') test.dataset.phase = 'told';
     const held = document.activeElement;
-    if (test.contains(held) && !held.offsetParent && !test.hidden) $('ht-progress').focus({ preventScroll: true });
+    if (test.contains(held) && !held.offsetParent && !test.hidden) (S.self && choosing ? boxes[0] : $('ht-progress')).focus({ preventScroll: true });
   }
 
   function words(text, tip) {
@@ -183,11 +189,29 @@
     $('ht-progress').textContent = q.practice
       ? put(T.practice_of, { n: q.n, total: M.PRACTICE })
       : put(T.question_of, { n: q.n, total: M.about(q.n) });
+    $('ht-progress').setAttribute('aria-label', number());
     boxes.forEach((b) => b.classList.remove('is-picked', 'is-right'));
+    S.begun = false;
+    if (S.self) { hold(); return; }
     setPhase('ready');
     words(T.listen, tip());
     say('');
     later(wait, listen);
+  }
+
+  const number = () => put(S.q.practice ? T.practice_n : T.question_n, { n: S.q.n });
+
+  function hold() {
+    setPhase('wait');
+    words(T.ready, tip());
+    say('');
+    aim();
+  }
+
+  function start() {
+    if (S.phase !== 'wait') return;
+    S.begun = true;
+    listen();
   }
 
   async function listen() {
@@ -227,7 +251,7 @@
   function choose() {
     setPhase('choose');
     words(T.ask, tip());
-    later(SAY_MS, () => say(T.ask));
+    later(SAY_MS, () => say(S.self ? T.ask : joined([number() + (LANG === 'ja' ? '。' : '.'), T.ask])));
   }
 
   function pick(k) {
@@ -243,8 +267,8 @@
     if (!q.practice) {
       S.warmed = true;
       ask(NEXT_MS);
-      if (inside && S.screen === 'test') $('ht-progress').focus({ preventScroll: true });
-      if (S.phase === 'ready' && k >= 0) boxes[k].classList.add('is-picked');
+      if (inside && S.screen === 'test') aim();
+      if ((S.phase === 'ready' || S.phase === 'wait') && k >= 0) boxes[k].classList.add('is-picked');
       return;
     }
     boxes[q.slot].classList.add('is-right');
@@ -252,13 +276,14 @@
     words(told, right ? '' : T.wrong_hint);
     say(told);
     if (inside) $('ht-progress').focus({ preventScroll: true });
-    if (right) later(RIGHT_MS, () => ask(NEXT_MS));
+    if (right) later(S.self ? RIGHT_SELF_MS : RIGHT_MS, () => ask(NEXT_MS));
     else $('ht-next').focus({ preventScroll: true });
   }
 
   function replay() {
     if (S.phase !== 'choose' || S.replayed) return;
     S.replayed = true;
+    S.begun = false;
     listen();
   }
 
@@ -280,7 +305,8 @@
       return;
     }
     S.replayed = S.heard;
-    listen();
+    S.begun = false;
+    if (S.self) hold(); else listen();
   }
 
   function finish() {
@@ -551,6 +577,7 @@
   function onPad(e) {
     if (S.screen !== 'test' || !e.detail || !e.detail.pressed || covered()) return;
     const name = e.detail.name;
+    if (name === 'a' && S.phase === 'wait') { audio.unlock().catch(() => {}); start(); return; }
     if (name === 'b') pick(-1);
     else if (name === 'x') replay();
     else if (name === 'start' && S.phase !== 'paused') { if (!hush()) pause(T.paused); }
@@ -571,6 +598,7 @@
     b.addEventListener('click', () => pick(k));
   });
   click('ht-none', () => pick(-1));
+  click('ht-begin', start);
   click('ht-again', replay);
   click('ht-stop', () => { if (S.phase !== 'paused') pause(T.paused); });
   click('ht-next', () => onward(() => ask(NEXT_MS)));
@@ -586,6 +614,16 @@
     if (i.checked) S.on = i.value;
     i.addEventListener('change', () => { S.on = i.value; });
   });
+  const pace = $('ht-self');
+  pace.addEventListener('change', () => { S.chosen = true; S.self = pace.checked; });
+  function byKeys(on) {
+    root.toggleAttribute('data-keys', on);
+    if (S.chosen || S.screen === 'test') return;
+    S.self = on;
+    pace.checked = on;
+  }
+  window.addEventListener('keydown', (e) => { if (e.isTrusted && ['Tab', 'Enter', ' '].includes(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) byKeys(true); }, true);
+  window.addEventListener('pointerdown', (e) => { if (e.isTrusted) byKeys(false); }, true);
   window.addEventListener('keydown', onKey);
   window.addEventListener('mentria:gamepad:direction', onStick);
   window.addEventListener('mentria:gamepad:button', onPad);

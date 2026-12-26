@@ -101,8 +101,8 @@
   function boxOf(tile) {
     return tile.parentNode && tile.parentNode.classList.contains('launch-slot') ? tile.parentNode : tile;
   }
-  function firstStoreBox() {
-    var t = moreGrid.querySelector('.launch-tile[data-store]');
+  function firstStoreBox(grid) {
+    var t = grid.querySelector('.launch-tile[data-store], .launch-tile[data-slug^="ext-"]');
     return t ? boxOf(t) : null;
   }
   function placeTiles() {
@@ -114,7 +114,7 @@
       for (var k = 0; k < homes.length; k++) {
         if (homes[k].i > h.i && boxOf(homes[k].tile).parentNode === want) { next = boxOf(homes[k].tile); break; }
       }
-      want.insertBefore(box, next || (want === moreGrid ? firstStoreBox() : null));
+      want.insertBefore(box, next || firstStoreBox(want));
     });
   }
   function setEdit(b, tile, on) {
@@ -141,7 +141,7 @@
     });
   }
   if (Apps && moreGrid && manage && manageBtn && pinnedBand && window.MentriaStore) {
-    pages.querySelectorAll('.launcher__cat:not(.launcher__cat--more) .launch-tile').forEach(function (tile, i) {
+    pages.querySelectorAll('.launcher__cat:not(.launcher__cat--more) .launch-tile:not([data-store])').forEach(function (tile, i) {
       var box = boxOf(tile);
       var h = { tile: tile, slug: tile.getAttribute('data-slug'), grid: box.parentNode, i: i, edit: null };
       if (box !== tile) {

@@ -127,15 +127,18 @@
     undoBar(label('removed').replace('{name}', name), function () { undo(); });
   }
 
+  var inGroup = [];
   function render(X) {
     var registry = [];
     try { registry = X.getRegistry(); } catch (_) { registry = []; }
     var withTool = registry.filter(function (e) { return e.enabled && e.manifest.mounts && e.manifest.mounts.tool; });
     var old = pages.querySelector('.launcher__cat--extensions');
     if (old) old.remove();
+    inGroup.forEach(function (box) { box.remove(); });
+    inGroup = [];
     restoreStoreTiles(withTool.map(function (e) { return e.manifest.id; }));
     withTool.forEach(function (e) { hideStoreTile(e.manifest.id); });
-    recount(moreGrid && moreGrid.closest('.launcher__cat'));
+    pages.querySelectorAll('.launcher__cat').forEach(recount);
     if (!withTool.length) { if (L) L.refresh(); return; }
     var section = document.createElement('section');
     section.className = 'launcher__cat launcher__cat--extensions';
@@ -176,14 +179,18 @@
         access.textContent = accessLabel();
         a.appendChild(access);
       }
-      grid.appendChild(a);
-      if (L) L.adopt(a, { pin: true, add: false, edit: function () { removeExtension(X, m.id, m.name); } });
+      var spot = hiddenStore[m.id];
+      var kept = spot && spot.parent !== moreGrid && spot.parent.isConnected ? spot.parent : null;
+      (kept || grid).appendChild(a);
+      var box = L ? L.adopt(a, { pin: true, add: false, edit: function () { removeExtension(X, m.id, m.name); } }) : a;
+      if (kept) { inGroup.push(box); recount(kept.closest('.launcher__cat')); }
     });
+    if (!grid.children.length) { if (L) L.refresh(); return; }
     var head = document.createElement('div');
     head.className = 'launcher__head';
     var count = document.createElement('span');
     count.className = 'launcher__count';
-    count.textContent = String(withTool.length);
+    count.textContent = String(grid.children.length);
     head.appendChild(heading);
     head.appendChild(count);
     section.appendChild(head);

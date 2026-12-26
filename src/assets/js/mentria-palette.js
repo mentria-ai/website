@@ -86,7 +86,7 @@
       if (!g || typeof g.slug !== 'string') continue;
       out.push({
         title: g.title || g.slug,
-        hint: kind || extLabel(),
+        hint: g.hint || kind || extLabel(),
         href: prefix + '/extensions/' + g.slug + '/',
         entry: g
       });

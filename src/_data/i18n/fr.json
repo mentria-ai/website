@@ -374,6 +374,7 @@
     "search_label": "Rechercher un outil",
     "search_placeholder": "Rechercher un outil",
     "no_match": "Aucun outil ne correspond à « {q} ».",
+    "jump": "Aller à",
     "closest": "Outils proches",
     "on_phone": "Fonctionne sur un téléphone",
     "schema": {

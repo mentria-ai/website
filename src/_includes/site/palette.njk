@@ -8,7 +8,7 @@
         ],
         gallery: [
           {%- for e in searchIndex[lang | default('en')] %}{% if e.type == "extension" %}
-          {{ { type: e.type, slug: e.slug, title: e.title, category: e.category, description: e.description, keywords: e.keywords, tags: e.tags } | dump | safe }},
+          {{ { type: e.type, slug: e.slug, title: e.title, category: e.category, hint: ("category.Game" | traw) if e.category == "Game", description: e.description, keywords: e.keywords, tags: e.tags } | dump | safe }},
           {%- endif %}{% endfor %}
         ],
         extCmds: {

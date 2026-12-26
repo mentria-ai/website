@@ -374,6 +374,7 @@
     "search_label": "Search tools",
     "search_placeholder": "Search tools",
     "no_match": "No tools match “{q}”.",
+    "jump": "Jump to",
     "closest": "Closest tools",
     "on_phone": "Works on a phone",
     "schema": {

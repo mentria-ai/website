@@ -19,6 +19,13 @@
     {%- if tool.added | isNew %}<span class="launch-tile__new">{{ "home.launcher.new_badge" | t }}</span>{% endif %}
   </a>
 {%- endmacro -%}
+{%- macro extTile(e, lang) -%}
+  <a class="launch-tile" data-slug="ext-{{ e.id }}" data-store="{{ e.id }}" data-group="Extensions"
+     href="{{ ('/extensions/' + e.id + '/') | localeUrl(lang) }}">
+    <span class="launch-tile__icon launch-tile__icon--ext" aria-hidden="true">{% if e.iconIsImage %}<img src="{{ e.icon }}" alt="">{% else %}{{ e.icon }}{% endif %}</span>
+    <span class="launch-tile__label">{{ e.name }}</span>
+  </a>
+{%- endmacro -%}
 {{ toolIconsSvg | safe }}
 <section class="launcher reveal" id="tools-preview" aria-label="{{ 'home.tools_heading' | t }}">
   <div class="launcher__pinned" id="launcher-pinned" hidden
@@ -34,22 +41,20 @@
   <div class="launcher__pages" data-label-access="{{ 'store.full_access_badge' | t }}">
     {%- for g in groups %}
     {%- set catTools = (tools | groupby("group"))[g[0]] %}
+    {%- set catExts = (extensions | where("schemaCategory", "GameApplication")) if g[0] == "Games" else [] %}
     <section class="launcher__cat launcher__cat--{{ g[0] | lower }}" data-group="{{ g[0] }}">
-      <div class="launcher__head"><h2 class="launcher__label">{{ g[1] | t }}</h2><span class="launcher__count">{{ catTools | length }}</span></div>
+      <div class="launcher__head"><h2 class="launcher__label">{{ g[1] | t }}</h2><span class="launcher__count">{{ (catTools | length) + (catExts | length) }}</span></div>
       <div class="launcher__grid">
         {%- for tool in catTools %}{{ tile(tool, lang, loop.index0) }}{%- endfor %}
+        {%- for e in catExts %}{{ extTile(e, lang) }}{%- endfor %}
       </div>
     </section>
     {%- endfor %}
     <section class="launcher__cat launcher__cat--more" data-group="More"{% if not extensions.length %} hidden{% endif %}>
-      <div class="launcher__head"><h2 class="launcher__label">{{ "home.launcher.more" | t }}</h2><span class="launcher__count">{{ extensions | length }}</span></div>
+      <div class="launcher__head"><h2 class="launcher__label">{{ "home.launcher.more" | t }}</h2><span class="launcher__count">{{ (extensions | length) - (extensions | where("schemaCategory", "GameApplication") | length) }}</span></div>
       <div class="launcher__grid" id="launcher-more-row">
         {%- for e in extensions %}
-        <a class="launch-tile" data-slug="ext-{{ e.id }}" data-store="{{ e.id }}" data-group="Extensions"
-           href="{{ ('/extensions/' + e.id + '/') | localeUrl(lang) }}">
-          <span class="launch-tile__icon launch-tile__icon--ext" aria-hidden="true">{% if e.iconIsImage %}<img src="{{ e.icon }}" alt="">{% else %}{{ e.icon }}{% endif %}</span>
-          <span class="launch-tile__label">{{ e.name }}</span>
-        </a>
+        {%- if e.schemaCategory != "GameApplication" %}{{ extTile(e, lang) }}{% endif %}
         {%- endfor %}
       </div>
       {%- if extensions.length %}

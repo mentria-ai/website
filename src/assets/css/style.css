@@ -1771,6 +1771,7 @@ html:not(.is-fullscreen-tool):has(.pwa-install-banner--visible).m-update-on .m-u
 .launcher__filter:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
 .tools-popup .launcher__grid { isolation: isolate; }
 .tools-popup .launcher__head { position: sticky; top: calc(var(--tp-bar-h) + 48px); z-index: 1; margin: 0 0 0.5rem; padding: 0.8rem 0 0.55rem; background: var(--term-bg-raised); }
+@media (pointer: coarse) { .tools-popup .launcher__head { margin-bottom: 1.45rem; padding-bottom: 0.25rem; } }
 .tools-popup .launcher__widgets { justify-content: flex-start; }
 .tools-popup .launcher:is(.is-searching, .is-filtered) :is(.launcher__pinned, .launcher__recents, .launcher__widgets:not([hidden])) { display: none; }
 body.is-tools-open { overflow: hidden; }

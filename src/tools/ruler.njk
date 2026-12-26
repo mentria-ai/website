@@ -146,7 +146,7 @@ relatedInFrame: true
     </div>
 
     <div class="rl-ov__pane" id="rl-pane-card">
-      <p class="rl-ov__note">{{ "tool.ruler.card_intro" | t }}</p>
+      <p class="rl-ov__note" id="rl-card-intro">{{ "tool.ruler.card_intro" | t }} <span class="rl-ov__tall" id="rl-tall" hidden>{{ "tool.ruler.card_tall" | t }}</span></p>
       <div class="rl-ov__sizer" id="rl-sizer">
         <button class="m-btn m-btn--ghost m-btn--pill rl-ov__step" type="button" data-step="-10">&minus;10</button>
         <button class="m-btn m-btn--ghost m-btn--pill rl-ov__step" type="button" data-step="-1">&minus;1</button>
@@ -173,16 +173,16 @@ relatedInFrame: true
       <p class="rl-ov__gap" id="rl-gap"></p>
       <div class="m-field rl-ov__known-field">
         <label for="rl-known">{{ "tool.ruler.known_label" | t }}</label>
-        <input class="m-input" id="rl-known" type="number" min="1" max="2000" step="0.1" inputmode="decimal">
+        <input class="m-input" id="rl-known" type="text" inputmode="decimal" autocomplete="off" maxlength="8">
       </div>
     </div>
 
     <div class="rl-ov__pane" id="rl-pane-diagonal" hidden>
-      <p class="rl-ov__note">{{ "tool.ruler.diagonal_intro" | t }}</p>
+      <p class="rl-ov__note" id="rl-diag-intro">{{ "tool.ruler.diagonal_intro" | t }}</p>
       <div class="rl-ov__chips" id="rl-diag-chips" role="group" aria-label="{{ 'tool.ruler.diagonal_label' | t }}"></div>
       <div class="m-field rl-ov__known-field">
         <label for="rl-diag">{{ "tool.ruler.diagonal_label" | t }}</label>
-        <input class="m-input" id="rl-diag" type="number" min="3" max="120" step="0.1" inputmode="decimal">
+        <input class="m-input" id="rl-diag" type="text" inputmode="decimal" autocomplete="off" maxlength="8">
       </div>
       <p class="rl-ov__gap rl-ov__gap--diag" id="rl-diag-result"></p>
     </div>
@@ -648,6 +648,14 @@ relatedInFrame: true
   max-width: 62ch;
 }
 
+.rl-ov__tall { color: var(--syn-amber); }
+.rl-ov__tall[hidden] { display: none; }
+.rl-ov__card > .rl-ov__note {
+  position: absolute;
+  inset: 27% 9% 15%;
+  overflow: hidden;
+}
+
 .rl-ov__sizer {
   position: sticky;
   top: calc(-1 * var(--space-4));
@@ -842,7 +850,12 @@ html.rl-ov-on .app-bar { display: none !important; }
   .rl__controls #rl-open { width: 100%; }
   .rl-ov__modes { max-width: none; }
   .rl-ov__modes > button { min-height: 44px; white-space: normal; line-height: 1.25; }
-  .rl-ov__card-wrap { padding-bottom: var(--space-2); }
+  .rl-ov__cal.is-full { gap: var(--space-2); padding-top: calc(env(safe-area-inset-top, 0px) + var(--space-2)); }
+  .rl-ov__cal.is-full .rl-ov__cal-title { display: none; }
+  .rl-ov__cal.is-full .rl-ov__pane { gap: 0; }
+  .rl-ov__cal.is-full .rl-ov__sizer { top: calc(-1 * var(--space-2)); padding-block: var(--space-1); }
+  .rl-ov__cal.is-full .rl-ov__cal-actions { padding-top: 6px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--space-2)); }
+  .rl-ov__card-wrap { padding-top: var(--space-1); padding-bottom: var(--space-1); }
   .m-input { font-size: 16px; }
   .rl-ov__hint { display: none; }
   .rl-ov__readout-main { font-size: var(--text-lg); }
@@ -862,7 +875,6 @@ html.rl-ov-on .app-bar { display: none !important; }
     zoomWarn:      {{ ("tool.ruler.zoom_warn"          | t) | dump | safe }},
     zoomPinch:     {{ ("tool.ruler.zoom_pinch"         | t) | dump | safe }},
     zoomMenu:      {{ ("tool.ruler.zoom_menu"          | t) | dump | safe }},
-    moveFirst:     {{ ("tool.ruler.move_first"         | t) | dump | safe }},
     zoomFirst:     {{ ("tool.ruler.zoom_first"         | t) | dump | safe }},
     stateStale:    {{ ("tool.ruler.state_stale"        | t) | dump | safe }},
     stateDetected: {{ ("tool.ruler.state_detected"     | t) | dump | safe }},
@@ -875,7 +887,14 @@ html.rl-ov-on .app-bar { display: none !important; }
     confirmClear:  {{ ("tool.ruler.confirm_clear"      | t) | dump | safe }},
     cleared:       {{ ("tool.ruler.cleared"            | t) | dump | safe }},
     applied:       {{ ("tool.ruler.applied"            | t) | dump | safe }},
+    btnApply:      {{ ("tool.ruler.btn_apply"          | t) | dump | safe }},
+    btnMatches:    {{ ("tool.ruler.btn_matches"        | t) | dump | safe }},
+    diagPhone:     {{ ("tool.ruler.diagonal_intro_phone" | t) | dump | safe }},
     errRange:      {{ ("tool.ruler.err_range"          | t) | dump | safe }},
+    errDiagEmpty:  {{ ("tool.ruler.err_diagonal_empty" | t) | dump | safe }},
+    errDiag:       {{ ("tool.ruler.err_diagonal"       | t) | dump | safe }},
+    errKnownEmpty: {{ ("tool.ruler.err_known_empty"    | t) | dump | safe }},
+    errKnown:      {{ ("tool.ruler.err_known"          | t) | dump | safe }},
     cardWide:      {{ ("tool.ruler.card_wide"          | t) | dump | safe }},
     cardSideways:  {{ ("tool.ruler.card_sideways"      | t) | dump | safe }},
     cardSize:      {{ ("tool.ruler.card_size"          | t) | dump | safe }},
@@ -956,6 +975,10 @@ html.rl-ov-on .app-bar { display: none !important; }
   var cardEl = $('rl-card');
   var cardGrip = $('rl-card-grip');
   var cardSizeEl = $('rl-card-size');
+  var cardIntro = $('rl-card-intro');
+  var tallEl = $('rl-tall');
+  var sizerEl = $('rl-sizer');
+  var actionsEl = calPanel.querySelector('.rl-ov__cal-actions');
   var wideEl = $('rl-wide');
   var wideText = $('rl-wide-text');
   var gapEl = $('rl-gap');
@@ -1551,7 +1574,12 @@ html.rl-ov-on .app-bar { display: none !important; }
   }
 
   function parseDecimal(raw) {
-    return parseFloat(String(raw == null ? '' : raw).trim().split(',').join('.'));
+    return parseFloat(String(raw == null ? '' : raw).normalize('NFKC').trim().split(',').join('.'));
+  }
+
+  function typed(value) {
+    try { return value.toLocaleString(LANG, { maximumFractionDigits: 3, useGrouping: false }); }
+    catch (e) { return String(value); }
   }
 
   function buildChips(into, onPick) {
@@ -1580,8 +1608,8 @@ html.rl-ov-on .app-bar { display: none !important; }
   }
 
   function fillDiag(inches) {
-    diagInput.value = String(inches);
-    showError(false);
+    diagInput.value = typed(inches);
+    showError('');
     renderDiag();
   }
 
@@ -1632,8 +1660,27 @@ html.rl-ov-on .app-bar { display: none !important; }
     var before = cardLong;
     setCardLong(px);
     if (cardLong !== before) cardMoved = true;
-    showError(false);
+    showError('');
     renderApply();
+  }
+
+  function tooTall() {
+    if (calPanel.hidden || calMode !== 'card') return 0;
+    var panel = calPanel.getBoundingClientRect();
+    var inset = panel.height - calPanel.clientHeight + (parseFloat(getComputedStyle(calPanel).paddingTop) || 0);
+    var room = panel.height - inset - sizerEl.offsetHeight - actionsEl.offsetHeight;
+    return Math.round(cardLong) + 4 > room;
+  }
+
+  function showOutline() {
+    paneCard.style.paddingBottom = '';
+    calPanel.scrollTop = 0;
+    if (!isPhone() || isSideways() || tooTall()) return;
+    if (cardEl.getBoundingClientRect().bottom + 4 <= actionsEl.getBoundingClientRect().top) return;
+    var stuck = (parseFloat(getComputedStyle(calPanel).paddingTop) || 0) + (parseFloat(getComputedStyle(sizerEl).top) || 0);
+    var by = Math.round(sizerEl.getBoundingClientRect().top - calPanel.getBoundingClientRect().top - stuck);
+    paneCard.style.paddingBottom = Math.max(0, by - (calPanel.scrollHeight - calPanel.clientHeight)) + 'px';
+    calPanel.scrollTop = by;
   }
 
   function renderCard() {
@@ -1643,6 +1690,7 @@ html.rl-ov-on .app-bar { display: none !important; }
     cardGrip.setAttribute('aria-valuenow', String(Math.round(cardLong)));
     cardGrip.setAttribute('aria-valuemax', String(Math.round(cardMaxLong())));
     renderWide();
+    tallEl.hidden = !isPhone() || isSideways() || !tooTall();
     var previewPpm = cardLong / CARD_LONG_MM;
     cardSizeEl.textContent = COPY.cardSize
       .replace('{w}', String(shortPx))
@@ -1656,16 +1704,18 @@ html.rl-ov-on .app-bar { display: none !important; }
 
   function renderApply() {
     var todo = '';
+    var asIs = calMode === 'card' && !cardMoved;
     if (zoomBlocks()) todo = COPY.zoomFirst + ' ' + zoomText();
-    else if (calMode === 'card' && !cardMoved && !isSideways()) todo = COPY.moveFirst;
-    applyBtn.disabled = !!todo || (calMode === 'card' && (!cardMoved || cardIsFull()));
+    applyBtn.disabled = !!todo || (calMode === 'card' && cardIsFull()) || (asIs && isSideways());
+    var label = asIs && !isSideways() ? COPY.btnMatches : COPY.btnApply;
+    if (applyBtn.textContent !== label) applyBtn.textContent = label;
     if (todoEl.textContent !== todo) todoEl.textContent = todo;
     todoEl.hidden = !todo;
   }
 
-  function showError(show) {
-    errEl.hidden = !show;
-    errEl.textContent = show ? COPY.errRange : '';
+  function showError(text) {
+    errEl.hidden = !text;
+    errEl.textContent = text;
   }
 
   function renderAll() {
@@ -1875,7 +1925,8 @@ html.rl-ov-on .app-bar { display: none !important; }
     paneKnown.hidden = calMode !== 'known';
     paneDiag.hidden = calMode !== 'diagonal';
     calPanel.classList.toggle('is-full', calMode === 'card');
-    showError(false);
+    calPanel.scrollTop = 0;
+    showError('');
     if (calMode === 'known') renderKnown();
     else if (calMode === 'diagonal') renderDiag();
     else renderCard();
@@ -1902,16 +1953,16 @@ html.rl-ov-on .app-bar { display: none !important; }
     calPanel.hidden = !open;
     if (!open) return;
     calPanel.classList.toggle('is-full', calMode === 'card');
-    calPanel.scrollTop = 0;
     buildChips(diagChips, fillDiag);
     cardMoved = false;
     setCardLong(state.ppm * CARD_LONG_MM);
     renderApply();
     knownInput.value = '';
-    diagInput.value = stored && stored.source === 'diagonal' && stored.value ? String(stored.value) : '';
-    showError(false);
+    diagInput.value = stored && stored.source === 'diagonal' && stored.value ? typed(stored.value) : '';
+    showError('');
     renderKnown();
     renderDiag();
+    if (calMode === 'card') showOutline();
   }
 
   function startCardCalibration() {
@@ -1979,19 +2030,20 @@ html.rl-ov-on .app-bar { display: none !important; }
     if (calMode === 'known') {
       var mm = parseDecimal(knownInput.value);
       var gap = measuredPx();
-      if (!isFinite(mm) || mm <= 0 || gap < 8) { showError(true); return; }
+      if (!isFinite(mm)) { showError(COPY.errKnownEmpty); return; }
+      if (mm <= 0 || gap < 8) { showError(COPY.errKnown); return; }
       ppm = gap / mm;
       value = mm;
     } else if (calMode === 'diagonal') {
       var inches = parseDecimal(diagInput.value);
+      if (!isFinite(inches)) { showError(COPY.errDiagEmpty); return; }
       ppm = diagonalPpm(inches);
-      if (!ppm) { showError(true); return; }
       value = inches;
     } else {
       ppm = cardLong / CARD_LONG_MM;
     }
-    if (!commitCalibration(ppm, calMode, value)) { showError(true); return; }
-    showError(false);
+    if (!commitCalibration(ppm, calMode, value)) { showError(calMode === 'known' ? COPY.errKnown : calMode === 'diagonal' ? COPY.errDiag : COPY.errRange); return; }
+    showError('');
     openCal(false);
     layoutOverlay();
     renderAll();
@@ -2010,8 +2062,8 @@ html.rl-ov-on .app-bar { display: none !important; }
     });
   });
 
-  knownInput.addEventListener('input', function () { showError(false); });
-  diagInput.addEventListener('input', function () { showError(false); renderDiag(); });
+  knownInput.addEventListener('input', function () { showError(''); });
+  diagInput.addEventListener('input', function () { showError(''); renderDiag(); });
 
   document.addEventListener('keydown', function (e) {
     if (!isOpen() || e.key !== 'Escape') return;
@@ -2051,6 +2103,11 @@ html.rl-ov-on .app-bar { display: none !important; }
       dprQuery = window.matchMedia('(resolution: ' + (window.devicePixelRatio || 1) + 'dppx)');
       if (dprQuery.addEventListener) dprQuery.addEventListener('change', onDprChange);
     } catch (e) { dprQuery = null; }
+  }
+
+  if (isPhone()) {
+    $('rl-diag-intro').textContent = COPY.diagPhone;
+    cardEl.insertBefore(cardIntro, cardGrip);
   }
 
   loadState();

@@ -363,9 +363,22 @@ export const encodeContactCode = (profile, pubJwk, ring, link) => {
   return 'MC1.' + b64uEnc(te.encode(JSON.stringify(payload)));
 };
 
+export const findContactCode = (text) => {
+  const found = String(text == null ? '' : text).match(/MC1\.[A-Za-z0-9_-]*/g) || [];
+  return found.reduce((best, x) => (x.length > best.length ? x : best), '');
+};
+
+export const contactLink = (origin, code) => String(origin || '').replace(/\/+$/, '') + '/comms/#add=' + code;
+
+export const parseContactLink = (hash) => {
+  const m = /^#add=(.+)$/.exec(String(hash || ''));
+  if (!m) return null;
+  return (findContactCode(m[1]) || m[1]).slice(0, 4000);
+};
+
 export const decodeContactCode = (code) => {
-  const raw = String(code || '').trim();
-  if (!raw.startsWith('MC1.')) throw new Error('not a contact code');
+  const raw = findContactCode(code);
+  if (!raw) throw new Error('not a contact code');
   const json = new TextDecoder().decode(b64uDec(raw.slice(4)));
   const payload = JSON.parse(json);
   if (!payload || payload.v !== 1 || !payload.pub) throw new Error('bad contact code');

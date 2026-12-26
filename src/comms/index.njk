@@ -89,6 +89,7 @@ unlockTool: true
     <div class="comms__onboard-step" id="comms-onboard-intro">
       <h2 class="comms__onboard-h">{{ 'tool.comms.onboard.intro_title' | t }}</h2>
       <p class="comms__onboard-p">{{ 'tool.comms.onboard.intro_body' | t }}</p>
+      <p class="comms__onboard-p" id="comms-onboard-from" hidden></p>
       <button class="comms__btn comms__btn--big" id="comms-onboard-start" type="button">{{ 'tool.comms.onboard.start' | t }}</button>
       <p class="comms__onboard-fine">{{ 'tool.comms.onboard.intro_fine' | t }}</p>
     </div>
@@ -278,6 +279,7 @@ unlockTool: true
             <input class="comms__input" id="comms-contact-in" type="text" enterkeyhint="done" placeholder="{{ 'tool.comms.people.paste_placeholder' | t }}" spellcheck="false" autocapitalize="off">
             <button class="comms__btn comms__btn--ghost" id="comms-contact-add" type="button">{{ 'tool.comms.people.add_btn' | t }}</button>
           </div>
+          <p class="comms__id-note" id="comms-add-note" role="status" hidden></p>
           <p class="comms__add-err" id="comms-add-err" role="alert" hidden></p>
         </div>
         <label class="comms__search"><svg class="comms__i" aria-hidden="true"><use href="#ci-search"></use></svg><input class="comms__search-in" id="comms-search" type="search" placeholder="{{ 'tool.comms.home.search' | t }}" aria-label="{{ 'tool.comms.home.search' | t }}" autocomplete="off" spellcheck="false" enterkeyhint="search"></label>
@@ -888,6 +890,18 @@ let ccLink = parseCcLink(window.location.hash);
 if (ccLink) window.history.replaceState(null, '', window.location.pathname + window.location.search);
 if (ccLink && document.getElementById('comms-lock-cc')) document.getElementById('comms-lock-cc').hidden = false;
 
+const ADD_KEY = 'mentria.comms.add';
+let addCode = null;
+const takeContactLink = () => {
+  const code = CID.parseContactLink(window.location.hash);
+  if (!code) return false;
+  window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  addCode = code;
+  try { sessionStorage.setItem(ADD_KEY, code); } catch (_) {}
+  return true;
+};
+if (!takeContactLink()) { try { addCode = sessionStorage.getItem(ADD_KEY) || null; } catch (_) {} }
+
 const loadPacks = () => import('/assets/js/mentria-packs.js').then(() => window.MentriaPacks || null);
 
 const T = {{ "tool.comms" | tsub | dump | safe }};
@@ -932,7 +946,7 @@ const $ = (id) => document.getElementById(id);
 const els = {
   room: $('comms-room'), join: $('comms-join'),
   status: $('comms-status'), peers: $('comms-peers'), mute: $('comms-mute'), eph: $('comms-eph'), enc: $('comms-enc'),
-  share: $('comms-share'), newSaved: $('comms-newsaved'), addErr: $('comms-add-err'),
+  share: $('comms-share'), newSaved: $('comms-newsaved'), addErr: $('comms-add-err'), addNote: $('comms-add-note'),
   peerlist: $('comms-peerlist'),
   log: $('comms-log'), drop: $('comms-drop'), file: $('comms-file'),
   send: $('comms-send'), msg: $('comms-msg'), go: $('comms-go'),
@@ -949,7 +963,7 @@ const els = {
   pkUpgrade: $('comms-pk-upgrade'), pkEnroll: $('comms-pk-enroll'), pkLater: $('comms-pk-later'), pkErr: $('comms-pk-err'), pkSettings: $('comms-pk-settings'),
   onboard: $('comms-onboard'), obPasskey: $('comms-onboard-passkey'), obIntro: $('comms-onboard-intro'), obInsecure: $('comms-onboard-insecure'), obForm: $('comms-onboard-form'), obDone: $('comms-onboard-done'),
   obStart: $('comms-onboard-start'), obName: $('comms-onboard-name'), obCreate: $('comms-onboard-create'),
-  obErr: $('comms-onboard-err'), obHint: $('comms-onboard-hint'), obMethod: $('comms-onboard-method'),
+  obErr: $('comms-onboard-err'), obFrom: $('comms-onboard-from'), obHint: $('comms-onboard-hint'), obMethod: $('comms-onboard-method'),
   obCode: $('comms-onboard-code'), obCopy: $('comms-onboard-copy'), obContinue: $('comms-onboard-continue'),
   setupHere: $('comms-id-setup-here'), lockAlt: $('comms-lock-alt'), lockOld: $('comms-lock-old'),
   leave: $('comms-leave'), peersN: $('comms-peers-n'), shareT: $('comms-id-share-t'),
@@ -4994,6 +5008,9 @@ const refreshIdUI = () => {
   if ((state === 'none' || state === 'unavailable') && !guest && !onboardDone) onboardActive = true;
   els.onboard.hidden = !onboardActive;
   if (onboardActive && !cryptoOk()) showOnboardStep('insecure');
+  const from = onboardActive && addCode ? nameInCode(addCode) : '';
+  els.obFrom.textContent = from ? fmt(T.onboard.from_link, { name: from }) : '';
+  els.obFrom.hidden = !from;
   els.idLocked.hidden = state !== 'locked' || onboardActive || krPending;
   if (state === 'locked' && !onboardActive) updateLockWaiting();
   els.app.hidden = onboardActive || (state === 'locked' && !guest);
@@ -5314,6 +5331,7 @@ const initIdentity = async () => {
     refreshIdUI();
     try { unreadMap = CID.getUnread(); } catch (_) { unreadMap = {}; }
     renderContacts();
+    offerContact();
     syncOsBadge();
     broadcastProfile();
     if (joinedLocked && joinTarget && currentRoomName === joinTarget.room && !isDmRoom(currentRoomName)) {
@@ -5765,7 +5783,7 @@ els.addToggle.addEventListener('click', () => {
   els.addToggleT.textContent = open ? T.people.close : T.people.add;
   syncPeopleScroll();
   if (open) els.contactIn.focus();
-  else { stopScan(); showAddError(''); }
+  else { stopScan(); showAddError(''); showAddNote(''); }
 });
 
 let scanStream = null;
@@ -5864,7 +5882,7 @@ const handleScanned = async (value) => {
   const idx = raw.indexOf('MC1.');
   if (idx === -1) { els.scanNote.textContent = T.people.scan_not_code; return false; }
   stopScan();
-  els.contactIn.value = raw.slice(idx);
+  els.contactIn.value = CID.findContactCode(raw);
   els.contactAdd.click();
   return true;
 };
@@ -5958,7 +5976,7 @@ if (navigator.share) els.idShareOut.hidden = false;
 els.idShareOut.addEventListener('click', async () => {
   const code = els.idCode.textContent || '';
   if (!code) return;
-  const text = fmt(T.people.share_text, { code });
+  const text = fmt(T.people.share_text, { link: CID.contactLink(window.location.origin, code) });
   try {
     const blob = await new Promise((resolve) => {
       try { els.idQr.toBlob(resolve, 'image/png'); } catch (_) { resolve(null); }
@@ -5971,7 +5989,7 @@ els.idShareOut.addEventListener('click', async () => {
     await navigator.share({ text });
   } catch (err) {
     if (err && err.name === 'AbortError') return;
-    try { await navigator.clipboard.writeText(code); notice(T.people.code_copied); } catch (_) {}
+    try { await navigator.clipboard.writeText(text); notice(T.people.code_copied); } catch (_) {}
   }
 });
 
@@ -6569,12 +6587,40 @@ const contactCodeError = (err) => {
   return fmt(T.people.add_failed, { reason: why(err) });
 };
 
+const showAddNote = (text) => {
+  els.addNote.textContent = text || '';
+  els.addNote.hidden = !text;
+  els.contactAdd.classList.toggle('comms__btn--ghost', !text);
+};
+
+const mineOf = (code) => { try { return !!myId && samePubOf(CID.decodeContactCode(code).pub, myId.publicJwk); } catch (_) { return false; } };
+
+const nameInCode = (code) => { try { return String(CID.decodeContactCode(code).name || '').trim().slice(0, 32); } catch (_) { return ''; } };
+
+const offerContact = () => {
+  if (!addCode || !myId) return;
+  const code = addCode;
+  addCode = null;
+  try { sessionStorage.removeItem(ADD_KEY); } catch (_) {}
+  if (inChatView() && !els.contacts.getClientRects().length) leaveRoom();
+  if (els.addBox.hidden) els.addToggle.click();
+  els.contactIn.value = code;
+  let payload = null;
+  try { payload = CID.decodeContactCode(code); } catch (err) { showAddError(contactCodeError(err)); return; }
+  if (mineOf(code)) { els.contactIn.value = ''; showAddError(T.people.code_own); return; }
+  const known = CID.contactByPub(payload.pub);
+  if (known) { els.contactIn.value = ''; els.addToggle.click(); openDmWith(known); return; }
+  showAddNote(fmt(T.people.link_from, { name: nameInCode(code) || T.people.someone }));
+  els.contactAdd.focus();
+};
+
 els.contactAdd.addEventListener('click', async () => {
   showAddError('');
   if (!els.contactIn.value.trim()) { showAddError(T.people.code_empty); els.contactIn.focus(); return; }
   let saved;
   try {
     const payload = CID.decodeContactCode(els.contactIn.value);
+    if (mineOf(els.contactIn.value)) { showAddError(T.people.code_own); return; }
     saved = await CID.addContact(payload);
   } catch (err) {
     showAddError(contactCodeError(err));
@@ -6583,13 +6629,21 @@ els.contactAdd.addEventListener('click', async () => {
   }
   if (saved && saved.fp) CID.dropRequest(saved.fp);
   els.contactIn.value = '';
+  showAddNote('');
   renderContacts();
   subscribeUnread();
   const reached = await announceToContact(saved);
   notice(fmt(reached ? T.people.added_reached : T.people.added, { name: saved.name || saved.fp }));
 });
 els.contactIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); els.contactAdd.click(); } });
-els.contactIn.addEventListener('input', () => { if (!els.addErr.hidden) showAddError(''); });
+els.contactIn.addEventListener('input', () => { if (!els.addErr.hidden) showAddError(''); if (!els.addNote.hidden) showAddNote(''); });
+els.contactIn.addEventListener('paste', (e) => {
+  const code = CID.findContactCode(e.clipboardData ? e.clipboardData.getData('text') : '');
+  if (!code) return;
+  e.preventDefault();
+  els.contactIn.value = code;
+  els.contactIn.dispatchEvent(new Event('input', { bubbles: true }));
+});
 
 const RECOVERY_ALPHA = 'abcdefghjkmnpqrstuvwxyz23456789';
 const makeRecoveryCode = () => {
@@ -6651,7 +6705,7 @@ els.obCreate.addEventListener('click', async () => {
         onboardActive = false;
         await initIdentity();
         refreshIdUI();
-        if (!hasRoomHash()) els.contactIn.focus();
+        if (!hasRoomHash()) (els.addNote.hidden ? els.contactIn : els.contactAdd).focus();
         return;
       }
       if (!krDeclined) return;
@@ -6704,7 +6758,7 @@ els.obContinue.addEventListener('click', () => {
   onboardDone = true;
   onboardActive = false;
   refreshIdUI();
-  if (!hasRoomHash()) els.contactIn.focus();
+  if (!hasRoomHash()) (els.addNote.hidden ? els.contactIn : els.contactAdd).focus();
 });
 
 els.setupHere.addEventListener('click', () => {
@@ -6873,6 +6927,7 @@ if (hasHash) {
 window.addEventListener('hashchange', () => {
   const cc = parseCcLink(window.location.hash);
   if (cc) { window.history.replaceState(null, '', window.location.pathname + window.location.search); ccLink = cc; startCc(); return; }
+  if (takeContactLink()) { offerContact(); refreshIdUI(); return; }
   const invite = parseInvite(window.location.hash);
   if (invite) { openInviteLink(invite); return; }
   const raw = parseHash(window.location.hash);

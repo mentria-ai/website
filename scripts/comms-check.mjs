@@ -1001,6 +1001,26 @@ check('id: a contact code carries the signing key and old codes still read', () 
   eq(CIDM.decodeContactCode(old).spub, undefined);
   eq(CIDM.decodeContactCode(old).ring, 'ring1234567890123456789');
 });
+check('id: a contact code is found inside a whole message', () => {
+  const code = CIDM.encodeContactCode({ name: 'A' }, { x: 'X', y: 'Y' }, null);
+  const link = CIDM.contactLink('https://mentria.ai/', code);
+  eq(link, 'https://mentria.ai/comms/#add=' + code);
+  for (const t of [code, '  ' + code + '\n', 'add me:\n' + link + ' thanks!', 'codes start with MC1. mine is ' + code + ', ok?']) eq(CIDM.decodeContactCode(t).name, 'A', t);
+  eq(CIDM.findContactCode('nothing here'), '');
+  let err = '';
+  try { CIDM.decodeContactCode('nothing here'); } catch (e) { err = e.message; }
+  eq(err, 'not a contact code');
+  err = '';
+  try { CIDM.decodeContactCode(code.slice(0, 30)); } catch (e) { err = e.message; }
+  ok(err && err !== 'not a contact code');
+});
+check('id: a contact link reads back, other addresses do not', () => {
+  const code = CIDM.encodeContactCode({ name: 'A' }, { x: 'X', y: 'Y' }, null);
+  eq(CIDM.parseContactLink('#add=' + code), code);
+  eq(CIDM.parseContactLink('#add=' + code + '.'), code);
+  eq(CIDM.parseContactLink('#add=oops'), 'oops');
+  for (const h of ['', '#', '#room:key', '#:i1.AAAAAAAAAAAAAAAAAAAAAA', '#' + code]) eq(CIDM.parseContactLink(h), null, h);
+});
 check('id: contacts keep a signing key and a newer one replaces it', async () => {
   window.MentriaStore = memStore();
   const P = { x: 'X1', y: 'Y1' };

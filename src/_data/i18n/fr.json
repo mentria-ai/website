@@ -7424,7 +7424,7 @@
         "intro_title": "Un chat privé qui fonctionne sur vos appareils",
         "intro_body": "Messages, appels et fichiers vont directement à l’autre personne — chiffrés de bout en bout. Pas de compte ni de numéro de téléphone ; ce qui passe par le relais reste scellé.",
         "intro_relay": "Le relais est un petit serveur de Mentria : il aide les appareils à se trouver et garde jusqu’à 7 jours une copie scellée des messages pour les personnes hors ligne.",
-        "from_link": "{name} vous a envoyé ce lien. Choisissez d’abord votre nom, puis ajoutez ce contact.",
+        "from_link": "Quelqu’un qui se présente comme {name} vous a envoyé ce lien. Choisissez d’abord votre nom, puis ajoutez ce contact.",
         "from_ios": "Vous utilisez l’app de l’écran d’accueil ? Copiez ce lien et collez-le là-bas, dans « ajouter ».",
         "start": "commencer",
         "other_device": "j’utilise déjà Mentria sur un autre appareil",

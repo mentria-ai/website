@@ -7424,7 +7424,7 @@
         "intro_title": "Private chat that runs on your devices",
         "intro_body": "Messages, calls and files go straight to the other person — encrypted end to end. No account and no phone number; anything that passes through the relay stays sealed.",
         "intro_relay": "The relay is Mentria's own small server: it helps devices find each other, and keeps a sealed copy of messages for up to 7 days for people who are offline.",
-        "from_link": "{name} sent you this link. Choose a name for yourself first, then add them.",
+        "from_link": "Someone who goes by {name} sent you this link. Choose a name for yourself first, then add them.",
         "from_ios": "Using the Home Screen app? Copy this link and paste it there, under “add someone”.",
         "start": "get started",
         "other_device": "I already use Mentria on another device",

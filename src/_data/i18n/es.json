@@ -7424,7 +7424,7 @@
         "intro_title": "Chat privado que funciona en tus dispositivos",
         "intro_body": "Los mensajes, las llamadas y los archivos van directo a la otra persona — cifrados de extremo a extremo. Sin cuenta ni número de teléfono; lo que pasa por el relé va sellado.",
         "intro_relay": "El relé es un pequeño servidor de Mentria: ayuda a los dispositivos a encontrarse y guarda hasta 7 días una copia sellada de los mensajes para quien esté desconectado.",
-        "from_link": "{name} te envió este enlace. Primero elige un nombre para ti y luego añade el contacto.",
+        "from_link": "Alguien que se hace llamar {name} te envió este enlace. Primero elige un nombre para ti y luego añade el contacto.",
         "from_ios": "¿Usas la app de la pantalla de inicio? Copia este enlace y pégalo allí, en «añadir».",
         "start": "empezar",
         "other_device": "ya uso Mentria en otro dispositivo",

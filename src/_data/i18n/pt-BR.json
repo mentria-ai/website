@@ -7424,7 +7424,7 @@
         "intro_title": "Chat privado que roda nos seus aparelhos",
         "intro_body": "Mensagens, chamadas e arquivos vão direto para a outra pessoa — com criptografia de ponta a ponta. Sem conta nem número de telefone; o que passa pelo relay continua selado.",
         "intro_relay": "O relay é um pequeno servidor da Mentria: ele ajuda os aparelhos a se encontrarem e guarda por até 7 dias uma cópia selada das mensagens para quem está offline.",
-        "from_link": "{name} enviou este link para você. Primeiro escolha um nome para si, depois adicione o contato.",
+        "from_link": "Alguém que usa o nome {name} enviou este link para você. Primeiro escolha um nome para si, depois adicione o contato.",
         "from_ios": "Usando o app da tela de início? Copie este link e cole lá, em “incluir”.",
         "start": "começar",
         "other_device": "já uso a Mentria em outro aparelho",

@@ -589,14 +589,14 @@ html.is-standalone .app-bar ~ .m-mini-dock { --mini-base: calc(var(--app-bar-h, 
 .launcher.is-managing .launch-edit { display: flex; }
 .launcher.is-managing .launch-pin,
 .launcher__cat--more .launch-pin { display: none; }
-.launcher__manage { display: flex; justify-content: center; margin: 1.5rem 0 0.25rem; }
+.launcher__manage { flex: 0 0 auto; }
 .launcher__manage[hidden] { display: none; }
 .launcher__manage-btn {
-  min-height: 40px;
-  padding: 0 1.1rem;
+  min-height: 34px;
+  padding: 0 0.85rem;
   font-family: var(--font-mono);
   font-size: 0.8rem;
-  color: var(--term-muted);
+  color: var(--term-fg);
   background: transparent;
   border: 1px solid var(--term-border-strong);
   border-radius: 999px;
@@ -607,7 +607,6 @@ html.is-standalone .app-bar ~ .m-mini-dock { --mini-base: calc(var(--app-bar-h, 
 .launcher__manage-btn:hover,
 .launcher__manage-btn[aria-pressed="true"] { color: var(--term-fg); border-color: var(--term-fg); }
 .launcher__manage-btn:active { background: rgba(255, 255, 255, 0.1); transition-duration: 0s; }
-.launcher.is-searching .launcher__manage { display: none; }
 .launch-slot:hover .launch-pin,
 .launch-slot:focus-within .launch-pin,
 .launch-pin:focus-visible { opacity: 1; }
@@ -1761,6 +1760,14 @@ html:not(.is-fullscreen-tool):has(.pwa-install-banner--visible).m-update-on .m-u
 .launcher__filter { flex: 0 0 auto; min-height: 34px; padding: 0 0.85rem; border: 1px solid var(--term-border); border-radius: 999px; background: transparent; color: var(--term-muted); font-family: var(--font-mono); font-size: 0.8rem; cursor: pointer; transition: color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out); }
 .launcher__filter:hover { color: var(--term-fg); border-color: var(--term-border-strong); }
 .launcher__filter.is-active { color: var(--syn-cyan); border-color: var(--syn-cyan); background: var(--cyan-8); }
+.launcher__list { flex: 0 0 auto; padding: 0.5rem 0.4rem; color: var(--accent); font-family: var(--font-mono); font-size: 0.8rem; text-decoration: none; white-space: nowrap; }
+.launcher__list::after { content: ' \2192'; }
+.launcher__list:hover, .launcher__list:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 640px) { .launcher__list { display: none; } }
+.launcher__all.launcher__all--top { margin: 0 0 -1.25rem; line-height: 1.6; }
+@media (min-width: 641px) { .launcher__all.launcher__all--top { display: none; } }
+.launcher:is(.is-searching, .is-filtered) .launcher__all--top { display: none; }
+@media (max-width: 640px) { .launcher__filters { padding-right: 18px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); } }
 .launcher__filter:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
 .tools-popup .launcher__head { position: sticky; top: calc(var(--tp-bar-h) + 48px); z-index: 1; margin: 0 0 0.5rem; padding: 0.8rem 0 0.55rem; background: var(--term-bg-raised); }
 .tools-popup .launcher__widgets { justify-content: flex-start; }

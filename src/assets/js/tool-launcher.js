@@ -194,9 +194,7 @@
     try { usage = JSON.parse(localStorage.getItem('mentria_tool_usage')) || {}; } catch (_) {}
     var pinsNow = getPins();
     var slugs = Object.keys(usage).filter(function (s) { return pinsNow.indexOf(s) === -1 && (!Apps || Apps.has(s)); });
-    var now = Date.now(), DAY = 86400000;
-    function score(e) { return (e.count || 0) + 6 / (1 + (now - (e.last || 0)) / DAY); }
-    slugs.sort(function (a, b) { return score(usage[b]) - score(usage[a]); });
+    slugs.sort(function (a, b) { return (usage[b].last || 0) - (usage[a].last || 0); });
     row.innerHTML = '';
     var added = 0;
     slugs.forEach(function (slug) {
@@ -347,6 +345,14 @@
       }
     });
   }
+  function forget() {
+    if (find && find.value) { find.value = ''; filter(); }
+  }
+  window.addEventListener('pagehide', forget);
+  window.addEventListener('pageshow', function (e) {
+    forget();
+    if (e.persisted) renderRecents();
+  });
   function labelExtensions() {
     var I = window.MentriaI18n;
     var label = pages.querySelector('.launcher__cat--extensions .launcher__label');

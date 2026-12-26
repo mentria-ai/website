@@ -372,6 +372,7 @@
       "unpin_action": "Desafixar {name}",
       "more": "Mais ferramentas",
       "manage": "Gerenciar ferramentas",
+      "manage_short": "Gerenciar",
       "manage_done": "Concluir",
       "remove_action": "Remover {name} das suas ferramentas",
       "add_action": "Adicionar {name} às suas ferramentas",

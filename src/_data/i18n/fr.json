@@ -372,6 +372,7 @@
       "unpin_action": "Désépingler {name}",
       "more": "Plus d’outils",
       "manage": "Gérer les outils",
+      "manage_short": "Gérer",
       "manage_done": "Terminé",
       "remove_action": "Retirer {name} de vos outils",
       "add_action": "Ajouter {name} à vos outils",

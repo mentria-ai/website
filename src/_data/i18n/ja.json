@@ -372,6 +372,7 @@
       "unpin_action": "{name}のピン留めを外す",
       "more": "その他のツール",
       "manage": "ツールを編集",
+      "manage_short": "編集",
       "manage_done": "完了",
       "remove_action": "{name}をツールから外す",
       "add_action": "{name}をツールに追加",

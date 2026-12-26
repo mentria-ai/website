@@ -372,6 +372,7 @@
       "unpin_action": "Unpin {name}",
       "more": "More tools",
       "manage": "Manage tools",
+      "manage_short": "Manage",
       "manage_done": "Done",
       "remove_action": "Remove {name} from your tools",
       "add_action": "Add {name} to your tools",

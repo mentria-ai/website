@@ -7945,6 +7945,7 @@
         "remove_confirm": "¿Quitar {name}? Ya no podrá leer ni actuar en tus computadoras conectadas.",
         "removed": "{name} quitado.",
         "add_ask": "¿Agregar {name} a tus dispositivos?",
+        "add_ask_twice": "Dos dispositivos usaron el mismo código de emparejamiento. Agrega {name} solo si es el que acabas de emparejar.",
         "add": "Agregar",
         "added": "{name} se agregó a tus dispositivos.",
         "waiting": "Este dispositivo espera a que otro de tus dispositivos lo agregue.",

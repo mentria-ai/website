@@ -976,6 +976,30 @@ const noneHeld = (msg, what) => {
 };
 const sentTo = (r, i) => r.room.sent[i] ? r.room.sent[i].to : undefined;
 
+check('a device invite goes only to the device being paired, never into the identity room', async () => {
+  reset();
+  const INVITE = { v: 1, nonce: 'secret-nonce', exp: Date.now() + 60000, by: 'aaaa-aaaa' };
+  put('comms.devinvite', INVITE);
+  put('tools.a', { a: 1 });
+  const r = await joinRoom();
+  r.room.onPeerJoin('peer-1');
+  await until(async () => lastSnapshot(r, 0));
+  await r.deliver(snapshotOf({ 'tools.b': '{"b":1}' }, { app: RELEASE, keyring: 1, device: { id: 'dev-b', name: 'Phone' } }), 'peer-1');
+  await until(async () => (await r.messages()).find((m) => m.op === 'snapshot-back'));
+  assert.ok(Store.set('comms', 'devinvite', Object.assign({}, INVITE, { exp: INVITE.exp + 1 })));
+  assert.ok(Store.set('tools', 'later', { c: 3 }));
+  await until(async () => (await r.messages()).find((m) => m.op === 'set' && m.key === 'later'));
+  assert.ok(!JSON.stringify(await r.messages()).includes('secret-nonce'), 'nothing in the identity room carries it');
+  await Sync.disconnect();
+  reset();
+  put('comms.devinvite', INVITE);
+  const p = await pairRoom(true);
+  await p.deliver({ op: 'hello', initiator: false, keyring: 1 });
+  const snap = await until(async () => (await p.messages()).find((m) => m.op === 'snapshot'));
+  assert.ok(snap.data.store['comms.devinvite'], 'the device being paired gets it');
+  await Sync.disconnect();
+});
+
 check('a peer that joins after a keyring peer is held until it says keyring', async () => {
   reset();
   await seedNotesLinked();

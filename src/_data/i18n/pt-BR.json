@@ -7945,6 +7945,7 @@
         "remove_confirm": "Remover {name}? Ele não poderá mais ler nem agir nos seus computadores conectados.",
         "removed": "{name} removido.",
         "add_ask": "Adicionar {name} aos seus dispositivos?",
+        "add_ask_twice": "Dois dispositivos usaram o mesmo código de pareamento. Adicione {name} só se for o que você acabou de parear.",
         "add": "Adicionar",
         "added": "{name} foi adicionado aos seus dispositivos.",
         "waiting": "Este dispositivo aguarda que outro dos seus dispositivos o adicione.",

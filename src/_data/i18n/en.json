@@ -7945,6 +7945,7 @@
         "remove_confirm": "Remove {name}? It won't be able to read or act on your connected computers.",
         "removed": "{name} removed.",
         "add_ask": "Add {name} to your devices?",
+        "add_ask_twice": "Two devices used the same pairing code. Add {name} only if it is the one you just paired.",
         "add": "Add",
         "added": "{name} added to your devices.",
         "waiting": "This device waits for one of your other devices to add it.",

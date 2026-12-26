@@ -7945,6 +7945,7 @@
         "remove_confirm": "Retirer {name} ? Il ne pourra plus lire ni agir sur vos ordinateurs connectés.",
         "removed": "{name} retiré.",
         "add_ask": "Ajouter {name} à vos appareils ?",
+        "add_ask_twice": "Deux appareils ont utilisé le même code d’appairage. N’ajoutez {name} que si c’est celui que vous venez d’appairer.",
         "add": "Ajouter",
         "added": "{name} a été ajouté à vos appareils.",
         "waiting": "Cet appareil attend qu’un de vos autres appareils l’ajoute.",

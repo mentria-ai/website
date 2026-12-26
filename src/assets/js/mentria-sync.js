@@ -122,6 +122,7 @@ const getIce = async () => {
 const RESCUE_KEY = 'mentria-sync-rescue';
 const RESCUE_MS = 14 * 24 * 3600 * 1000;
 const VAULTS = ['totp.vault', 'identity.vault', 'keyring.vault'];
+const DEVICE_INVITE = 'comms.devinvite';
 const HELLO_FALLBACK_MS = 4000;
 const KEYRING = 'keyring.vault';
 const KEYRING_LOCAL = 'mentria.keyring.local';
@@ -888,6 +889,7 @@ const mergeV2 = async (msg, isBack) => {
     noteHeld();
     replySuffixes.forEach((suffix) => {
       if (!(suffix in afterStore) || heldFromPeer(suffix, afterStore[suffix])) return;
+      if (!state.code && suffix === DEVICE_INVITE) return;
       const { ns, key } = splitSuffix(suffix);
       replyStore[suffix] = forPeer(suffix, afterStore[suffix]);
       replyMeta[suffix] = localMtimeOf(ns, key);
@@ -1046,6 +1048,7 @@ const onLocalWrite = async (event) => {
   if (!d.ns || !d.key) return;
   if (d.op !== 'set' && d.op !== 'remove') return;
   if (window.MentriaStore.isLocalOnly(d.ns + '.' + d.key)) return;
+  if (!state.code && d.ns + '.' + d.key === DEVICE_INVITE) return;
   if (state.vaultKept.has(d.ns + '.' + d.key)) return;
   if (d.op === 'set' && heldFromPeer(d.ns + '.' + d.key, d.value)) { state.heldSome = true; return; }
   if (d.op === 'set' && holding() && NOTE_LISTS.indexOf(d.ns + '.' + d.key) >= 0) {
@@ -1071,6 +1074,7 @@ const sendSnapshot = async () => {
   if (!state.action || !state.key) return;
   try {
     const snap = window.MentriaStore.exportAll();
+    if (!state.code && snap.store) delete snap.store[DEVICE_INVITE];
     noteHeld();
     if (holding() && snap.store) {
       Object.keys(snap.store).forEach((suffix) => {

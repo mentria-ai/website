@@ -1796,6 +1796,79 @@ check('devices: an invite lasts 15 minutes and is consumed by the join it admits
   const old = await DV.makeInvite(A.me, { ttlMs: 16 * 60 * 1000 });
   eq((await DV.handleJoin(list, await DV.makeJoin(B.entry, old.nonce, B.me), old, A.me)).list, undefined);
 });
+check('devices: one pairing invite admits one device, the way the page loops over joins', async () => {
+  fakeIdentity({ unlocked: true });
+  const A = await newDevice('Mac', 'mac'), B = await newDevice('iPhone', 'iphone'), X = await newDevice('Old phone', 'android');
+  let trust = await DV.makeGenesis(A.me, A.entry);
+  const invite = await DV.makeInvite(A.me);
+  const joins = DV.mergeJoins({ [B.entry.sigFp]: await DV.makeJoin(B.entry, invite.nonce, B.me) }, { [X.entry.sigFp]: await DV.makeJoin(X.entry, invite.nonce, X.me) });
+  let let_in = 0;
+  for (const j of Object.values(joins)) { const r = await DV.handleJoin(trust, j, invite, A.me); if (r.list) { trust = r.list; let_in++; } }
+  eq(let_in, 1);
+});
+check('devices: a join never carries the pairing nonce, and its tag fits one device only', async () => {
+  fakeIdentity({ unlocked: true });
+  const A = await newDevice('Mac', 'mac'), B = await newDevice('iPhone', 'iphone'), X = await newDevice('Old phone', 'android');
+  const trust = await DV.makeGenesis(A.me, A.entry);
+  const invite = await DV.makeInvite(A.me);
+  const join = await DV.makeJoin(B.entry, invite.nonce, B.me);
+  no(JSON.stringify(join).includes(invite.nonce));
+  ok((await DV.handleJoin(trust, join, invite, A.me)).list);
+  const borrowed = await SG.signBody(X.me.sign.signKey, X.me.sign.spub, 'devjoin', X.entry.sigFp, { v: 1, entry: X.entry, tag: join.tag, ts: Date.now() });
+  const r = await DV.handleJoin(trust, borrowed, invite, A.me);
+  eq(r.list, undefined); eq(r.ask.sigFp, X.entry.sigFp);
+  const sameName = Object.assign({}, X.entry, { sigFp: B.entry.sigFp });
+  deepEq(await DV.handleJoin(trust, await SG.signBody(X.me.sign.signKey, X.me.sign.spub, 'devjoin', B.entry.sigFp, { v: 1, entry: sameName, tag: join.tag, ts: Date.now() }), invite, A.me), {});
+});
+check('devices: a join in the old form is asked about, never admitted', async () => {
+  fakeIdentity({ unlocked: true });
+  const A = await newDevice('Mac', 'mac'), B = await newDevice('iPhone', 'iphone');
+  const trust = await DV.makeGenesis(A.me, A.entry);
+  const invite = await DV.makeInvite(A.me);
+  const old = await SG.signBody(B.me.sign.signKey, B.me.sign.spub, 'devjoin', B.entry.sigFp, { v: 1, entry: B.entry, nonce: invite.nonce, ts: Date.now() });
+  const r = await DV.handleJoin(trust, old, invite, A.me);
+  eq(r.list, undefined); eq(r.ask.sigFp, B.entry.sigFp);
+});
+check('devices: only the device that made an invite admits by it', async () => {
+  fakeIdentity({ unlocked: true });
+  const A = await newDevice('Mac', 'mac'), B = await newDevice('iPhone', 'iphone'), C = await newDevice('iPad', 'ipad');
+  const trust = await DV.withDevice(await DV.makeGenesis(A.me, A.entry), A.me, C.entry);
+  const invite = await DV.makeInvite(A.me);
+  const r = await DV.handleJoin(trust, await DV.makeJoin(B.entry, invite.nonce, B.me), invite, C.me);
+  eq(r.list, undefined); eq(r.ask.sigFp, B.entry.sigFp);
+});
+check('devices: two devices on one invite are both asked about, and it is spent', async () => {
+  fakeIdentity({ unlocked: true });
+  const A = await newDevice('Mac', 'mac'), B = await newDevice('iPhone', 'iphone'), X = await newDevice('Old phone', 'android'), C = await newDevice('iPad', 'ipad');
+  const trust = await DV.makeGenesis(A.me, A.entry);
+  const invite = await DV.makeInvite(A.me);
+  const joins = { [B.entry.sigFp]: await DV.makeJoin(B.entry, invite.nonce, B.me), [X.entry.sigFp]: await DV.makeJoin(X.entry, invite.nonce, X.me), [C.entry.sigFp]: await DV.makeJoin(C.entry, '', C.me) };
+  const r = await DV.admitJoins(trust, joins, invite, A.me, []);
+  eq(r.list, null); eq(r.spent, true);
+  deepEq(r.asks.map((a) => [a.entry.sigFp, a.contested]).sort(), [[B.entry.sigFp, true], [X.entry.sigFp, true], [C.entry.sigFp, false]].sort());
+  delete joins[X.entry.sigFp];
+  const later = await DV.admitJoins(trust, joins, invite, A.me, [invite]);
+  eq(later.list, null);
+  deepEq(later.asks.map((a) => a.contested).sort(), [false, true]);
+});
+check('devices: a spent invite admits nobody else, even if it comes back', async () => {
+  fakeIdentity({ unlocked: true });
+  const A = await newDevice('Mac', 'mac'), B = await newDevice('iPhone', 'iphone'), X = await newDevice('Old phone', 'android');
+  const trust = await DV.makeGenesis(A.me, A.entry);
+  const invite = await DV.makeInvite(A.me);
+  const one = await DV.admitJoins(trust, { b: await DV.makeJoin(B.entry, invite.nonce, B.me) }, invite, A.me, []);
+  eq(one.added.sigFp, B.entry.sigFp); eq(one.spent, true); deepEq(one.asks, []);
+  eq(await DV.verifyList(one.list), true);
+  const late = { x: await DV.makeJoin(X.entry, invite.nonce, X.me) };
+  for (const spent of [[invite], []]) {
+    const two = await DV.admitJoins(one.list, late, invite, A.me, spent);
+    eq(two.list, null); eq(two.asks[0].entry.sigFp, X.entry.sigFp); eq(two.asks[0].contested, true);
+  }
+  const cut = await DV.withoutDevice(one.list, A.me, B.entry.sigFp);
+  eq((await DV.admitJoins(cut, late, invite, A.me, [invite])).list, null);
+  no(JSON.stringify(one.list).includes(invite.nonce));
+});
+
 
 let failed = 0;
 for (const [name, fn] of checks) {

@@ -2407,6 +2407,7 @@ let devAdopt = null;
 const devHidden = new Set();
 let devBusy = null;
 let devAgain = false;
+const DAY_MS = 24 * 3600 * 1000;
 const devGet = (k) => { try { return MentriaStore.get('comms', k); } catch (_) { return null; } };
 const devSet = (k, v) => { try { return MentriaStore.set('comms', k, v); } catch (_) { return false; } };
 const devTrust = () => devGet('devtrust');
@@ -2454,7 +2455,7 @@ const paintDevices = (list) => {
     document.getElementById('comms-devjoin-text').textContent = fmt(T.devices.adopt_ask, { name: devLabel(devAdopt.signer), fp: devAdopt.signer.sigFp });
     document.getElementById('comms-devjoin-add').textContent = T.devices.adopt;
   } else if (ask) {
-    document.getElementById('comms-devjoin-text').textContent = fmt(T.devices.add_ask, { name: devLabel(ask) + ' · ' + ask.sigFp });
+    document.getElementById('comms-devjoin-text').textContent = fmt(ask.contested ? T.devices.add_ask_twice : T.devices.add_ask, { name: devLabel(ask) + ' · ' + ask.sigFp });
     document.getElementById('comms-devjoin-add').textContent = T.devices.add;
   }
 };
@@ -2502,26 +2503,35 @@ const refreshDevicesOnce = async () => {
   if (!DEV.trustedFps(family).includes(fp) && !(family.removed || []).includes(fp) && !joins[fp]) {
     const invite = devGet('devinvite');
     devSet('devjoin', DEV.mergeJoins(joins, { [fp]: await DEV.makeJoin(myDevEntry(), invite && invite.nonce, myDev) }));
+    if (invite && invite.by !== fp) MentriaStore.remove('comms', 'devinvite', { remote: true });
   }
   if (DEV.trustedFps(trust).includes(fp)) {
     const invite = devGet('devinvite');
-    let changed = false;
-    for (const j of Object.values(joins)) {
-      if (!j || !j.entry || DEV.trustedFps(trust).includes(j.entry.sigFp)) continue;
-      const r = await DEV.handleJoin(trust, j, invite, myDev);
-      if (r.list) { trust = r.list; changed = true; notice(fmt(T.devices.added, { name: devLabel(j.entry) })); if (r.consumed) MentriaStore.remove('comms', 'devinvite'); }
-      else if (r.ask && !devAsk && !devHidden.has(r.ask.sigFp)) devAsk = r.ask;
+    const spent = (Array.isArray(devGet('devspent')) ? devGet('devspent') : []).filter((x) => x && x.until > Date.now());
+    const r = await DEV.admitJoins(trust, joins, invite, myDev, spent);
+    if (r.spent) {
+      devSet('devspent', spent.concat([{ nonce: invite.nonce, until: Date.now() + DAY_MS }]).slice(-8));
+      MentriaStore.remove('comms', 'devinvite');
     }
-    if (changed) { devSet('devtrust', trust); devSet('devices', trust); bridge.hello().catch(() => {}); }
+    if (r.list) {
+      trust = r.list;
+      devSet('devtrust', trust);
+      devSet('devices', trust);
+      bridge.hello().catch(() => {});
+      notice(fmt(T.devices.added, { name: devLabel(r.added) }));
+    }
+    const asks = r.asks.filter((a) => !devHidden.has(a.entry.sigFp)).map((a) => Object.assign({}, a.entry, { contested: a.contested }));
+    devAsk = (devAsk && asks.find((a) => a.sigFp === devAsk.sigFp)) || asks[0] || devAsk;
     const done = Object.keys(joins).filter((k) => DEV.trustedFps(trust).includes(k) || (trust.removed || []).includes(k));
     if (done.length) { const left = Object.assign({}, joins); done.forEach((k) => delete left[k]); if (Object.keys(left).length) devSet('devjoin', left); else MentriaStore.remove('comms', 'devjoin'); }
     if (devAsk && (DEV.trustedFps(trust).includes(devAsk.sigFp) || (trust.removed || []).includes(devAsk.sigFp))) devAsk = null;
   }
   paintDevices(trust);
 };
+const refreshDevicesAlone = () => (navigator.locks && typeof navigator.locks.request === 'function' ? navigator.locks.request('mentria-comms-devices', refreshDevicesOnce) : refreshDevicesOnce());
 const refreshDevices = () => {
   if (devBusy) { devAgain = true; return devBusy; }
-  devBusy = (async () => { do { devAgain = false; await refreshDevicesOnce(); } while (devAgain); })().catch(() => {}).finally(() => { devBusy = null; });
+  devBusy = (async () => { do { devAgain = false; await refreshDevicesAlone(); } while (devAgain); })().catch(() => {}).finally(() => { devBusy = null; });
   return devBusy;
 };
 const removeDevice = async (d) => {

@@ -28,6 +28,18 @@ export const cleanCode = (v) => {
   return s.length === 10 && [...s].every((c) => LETTERS.includes(c)) ? s : null;
 };
 
+const OLD_LINK = /\/tools\/[a-z0-9-]+\/\?(?:[^#\s]*&)?room=[A-Za-z0-9]/;
+export const inviteIn = (text, { link = false } = {}) => {
+  const s = String(text == null ? '' : text).slice(0, 2000);
+  const token = tokenIn(s);
+  if (token) return { token };
+  if (OLD_LINK.test(s)) return { old: true };
+  if (link) return null;
+  const code = cleanCode(s);
+  if (code) return { code };
+  return /^[A-Za-z0-9]{8}$/.test(s.replace(/[\s-]/g, '')) ? { old: true } : null;
+};
+
 export const newSeat = async (secret, max) => {
   const keys = seatKeys(secret);
   const chain = await chainSlow(keys.dice, chainLength(max));

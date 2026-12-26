@@ -5,7 +5,7 @@ import { Ledger, cleanStart, cleanName, termsOf, MOVE, entriesOf } from './log.j
 import { Table } from './table.js';
 import { Line, blankCopy } from './line.js';
 import { ask } from './channel.js';
-import { INVITE_DAYS, makeToken, readToken, inviteLink, newSeat, cleanInvite, peek, makeClaim, readClaim, hostMark, hostSure, seatMark, readSeat, newestOf, inviteEvent, newCode, putCode, hexOf } from './invite.js';
+import { INVITE_DAYS, makeToken, readToken, inviteLink, newSeat, cleanInvite, peek, makeClaim, readClaim, hostMark, hostSure, seatMark, readSeat, newestOf, inviteEvent, newCode, putCode, hexOf, inviteIn, readCode } from './invite.js';
 
 export const NS = 'play';
 export const MOST_OPEN = 20;
@@ -93,6 +93,21 @@ export class Hub extends Events {
   }
 
   peek(token) { return peek(this.channel, token); }
+
+  async find(text) {
+    const got = inviteIn(text);
+    if (!got || got.old) return { no: got ? 'old' : 'bad' };
+    let { token } = got;
+    if (!token) {
+      const read = await readCode(this.channel, got.code);
+      if (read.status !== 'found') return { no: read.status === 'offline' ? 'offline' : 'code' };
+      token = read.token;
+    }
+    const mine = this.ids().map((id) => this.get('k', id)).find((k) => k && !k.lost && (k.tk === token || (k.claim && k.claim.u === token)));
+    if (mine) return { id: mine.id, game: mine.g };
+    const seen = await this.peek(token);
+    return seen.status === 'found' ? { token, game: seen.invite.a.g } : { no: seen.status };
+  }
 
   async claim(token, { name, contact } = {}) {
     const again = this.ids().map((id) => this.get('k', id)).find((k) => k && k.claim && k.claim.u === token && !k.lost);

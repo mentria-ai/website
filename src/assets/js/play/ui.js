@@ -1,4 +1,6 @@
 import { ALERTS_ON } from './page.js';
+import { inviteIn } from './invite.js';
+import { Scanner } from './scan.js';
 
 export const fill = (text, vars = {}) => String(text == null ? '' : text).replace(/\{(\w+)\}/g, (all, k) => (vars[k] === undefined || vars[k] === null ? all : String(vars[k])));
 
@@ -15,7 +17,17 @@ export const h = (tag, props = {}, ...kids) => {
   return el;
 };
 
-export const button = (text, onClick, more = {}) => h('button', { type: 'button', className: `pt-btn${more.main ? ' pt-btn--on' : ''}${more.quiet ? ' pt-btn--quiet' : ''}`, on: { click: onClick }, ...more.props }, h('span', { text }));
+const ICONS = { camera: 'M2 6.5V4a2 2 0 0 1 2-2h2.5M13.5 2H16a2 2 0 0 1 2 2v2.5M18 13.5V16a2 2 0 0 1-2 2h-2.5M6.5 18H4a2 2 0 0 1-2-2v-2.5M6 10h8' };
+const icon = (name) => {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  for (const [k, v] of [['viewBox', '0 0 20 20'], ['class', 'pt-icon'], ['aria-hidden', 'true'], ['focusable', 'false']]) svg.setAttribute(k, v);
+  path.setAttribute('d', ICONS[name]);
+  svg.append(path);
+  return svg;
+};
+
+export const button = (text, onClick, more = {}) => h('button', { type: 'button', className: `pt-btn${more.main ? ' pt-btn--on' : ''}${more.quiet ? ' pt-btn--quiet' : ''}${more.icon ? ' pt-btn--icon' : ''}`, on: { click: onClick }, ...more.props }, more.icon ? icon(more.icon) : null, h('span', { text }));
 
 const inSafariTab = () => !navigator.standalone && !matchMedia('(display-mode: standalone)').matches && (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
@@ -27,7 +39,7 @@ export const loadScript = (src) => {
 
 export const drawQr = async (canvas, text) => {
   if (typeof window.qrcodegen === 'undefined') await loadScript('/assets/js/qrcode.js');
-  const q = window.qrcodegen.QrCode.encodeText(text, window.qrcodegen.QrCode.Ecc.MEDIUM);
+  const q = window.qrcodegen.QrCode.encodeText(text, window.qrcodegen.QrCode.Ecc.LOW);
   const cell = 5;
   const edge = 4;
   canvas.width = canvas.height = (q.size + edge * 2) * cell;
@@ -73,6 +85,63 @@ export const gameRow = (P, t, { gameName, onOpen, onRemove }) => {
     onRemove ? h('button', { type: 'button', className: 'pt-x', 'aria-label': `${P.list.remove}: ${name}`, title: P.list.remove, on: { click: () => onRemove(t) } }, h('span', { 'aria-hidden': 'true', text: '\u00d7' })) : null);
 };
 
+export const joinBlock = (P, { hub, prefix = '', id = 'pt-invite', field = false }) => {
+  const J = P.join;
+  let mode = '';
+  let busy = false;
+  const video = h('video', { className: 'pt-cam', muted: true, playsInline: true, hidden: true, 'aria-hidden': 'true' });
+  const note = h('p', { className: 'pt-note', role: 'status' });
+  const input = h('input', { className: 'pt-input pt-input--join', id, maxLength: 600, autocomplete: 'off', autocapitalize: 'characters', spellcheck: false, lang: 'en', enterKeyHint: 'go', placeholder: 'ABCDE 23456' });
+  const form = h('form', { className: 'pt-field', on: { submit: (e) => { e.preventDefault(); if (mode === 'camera') show(''); open(input.value); } } }, h('label', { htmlFor: id, text: J.field }), h('div', { className: 'pt-line' }, input, h('button', { type: 'submit', className: 'pt-btn pt-btn--on' }, h('span', { text: J.open }))));
+  const say = (text = '') => { if (note.textContent !== text) note.textContent = text; };
+
+  const open = async (text) => {
+    if (busy) return;
+    busy = true;
+    say(P.panel.working);
+    try {
+      const got = await (await hub()).find(text);
+      if (got.no) say(J[got.no] || P.why[got.no] || P.why.gone);
+      else { say(P.page.checking); location.href = got.id ? `${prefix}/tools/${got.game}/#t=${got.id}` : `${prefix}/play/${got.game}/#p1.${got.token}`; }
+    } catch (_) { say(P.why.offline); }
+    busy = false;
+  };
+
+  const scanner = new Scanner(video, {
+    loadScript,
+    onText: (text) => {
+      if (!inviteIn(text, { link: true })) { say(J.other); return; }
+      show('');
+      if (navigator.vibrate) navigator.vibrate(40);
+      open(text);
+    },
+    onEnd: (code) => { show(code && !field ? 'paste' : ''); say(code ? J[code] : ''); }
+  });
+  const seen = new IntersectionObserver((list) => { if (mode === 'camera' && !list[list.length - 1].isIntersecting) { show(''); say(); } });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) say(); });
+
+  const show = (next) => {
+    const was = mode;
+    mode = next;
+    if (was === 'camera' && next !== 'camera') { scanner.stop(); seen.disconnect(); }
+    video.hidden = next !== 'camera';
+    form.hidden = !field && next !== 'paste';
+    scan.lastChild.textContent = next === 'camera' ? J.stop : J.scan;
+    if (paste) paste.setAttribute('aria-expanded', String(next === 'paste'));
+  };
+  const start = async () => {
+    show('camera');
+    say(J.starting);
+    video.scrollIntoView({ block: 'nearest' });
+    try { if (await scanner.start()) { say(J.aim); seen.observe(video); } } catch (e) { show(field ? '' : 'paste'); say(J[e.code]); }
+  };
+  const scan = button(J.scan, () => { if (mode === 'camera') { show(''); say(); } else start(); }, { icon: 'camera', props: { id: `${id}-scan` } });
+  const paste = field ? null : button(J.paste, () => { show(mode === 'paste' ? '' : 'paste'); say(); if (mode === 'paste') input.focus({ preventScroll: true }); }, { props: { id: `${id}-paste` } });
+  const el = h('div', { className: 'pt-join' }, h('div', { className: 'pt-acts' }, scan, paste), video, note, form);
+  show('');
+  return { el, close: () => { if (mode) show(''); say(); } };
+};
+
 export const mountPanel = (root, { play, game, strings: P, gameName, sides, prefix = '', onTable, onList = () => {}, sideOf }) => {
   const S = P.panel;
   let table = null;
@@ -92,6 +161,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
 
   play.words = (t) => { const f = friendOf(t); return { title: gameName, body: fill(P.alerts.moved, { name: (f && f.name) || S.friend }), url: `${prefix}/tools/${t.k.g}/#t=${t.id}`, id: t.id }; };
 
+  const join = joinBlock(P, { hub: () => play.hub(), prefix });
   const status = h('p', { className: 'pt-status', role: 'status' }, h('i', { className: 'pt-led', 'aria-hidden': 'true' }), h('span'));
   const body = h('div', { className: 'pt-body' });
   root.classList.add('pt');
@@ -174,6 +244,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
     nameField(),
     contactsBlock(),
     button(S.send_link, makeLink, { main: true, props: { disabled: !!busy, id: 'pt-send' } }),
+    h('div', { className: 'pt-invited' }, h('p', { className: 'pt-label', text: P.join.title }), join.el),
     listBlock(),
     h('p', { className: 'pt-note pt-note--small', text: P.privacy })
   ];
@@ -195,9 +266,9 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
       parts.push(h('div', { className: 'pt-acts' },
         navigator.share ? button(S.share, () => share(gameName, said, url), { main: !sentTo }) : null,
         button(S.copy, async (e) => { const b = e.currentTarget; flash(b, (await copy(url)) ? S.copied : S.copy_failed); }, { main: !navigator.share && !sentTo }),
-        button(S.qr, () => { extra = extra === 'qr' ? '' : 'qr'; draw(); }, { props: { 'aria-expanded': String(extra === 'qr') } }),
+        button(S.qr, () => { extra = extra === 'qr' ? '' : 'qr'; draw(); if (extra) root.querySelector('.pt-qr + .pt-note').scrollIntoView({ block: 'nearest' }); }, { props: { 'aria-expanded': String(extra === 'qr') } }),
         button(S.show_code, () => run('', async () => { codeInfo = await table.code(); extra = 'code'; }), { props: { 'aria-expanded': String(extra === 'code') } })));
-      if (extra === 'qr') { const canvas = h('canvas', { className: 'pt-qr', role: 'img', 'aria-label': S.qr }); drawQr(canvas, url); parts.push(canvas); }
+      if (extra === 'qr') { const canvas = h('canvas', { className: 'pt-qr', role: 'img', 'aria-label': S.qr }); drawQr(canvas, url); parts.push(canvas, h('p', { className: 'pt-note', text: S.qr_note })); }
       if (extra === 'code' && codeInfo) parts.push(h('p', { className: 'pt-code', lang: 'en', text: `${codeInfo.code.slice(0, 5)} ${codeInfo.code.slice(5)}` }), h('p', { className: 'pt-note', text: S.code_note }));
     } else parts.push(button(S.show_link, makeLink, { main: true, props: { disabled: !!busy } }));
     if (table.myTurn) parts.push(h('p', { className: 'pt-note', text: S.move_first }));
@@ -293,6 +364,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
     const typed = {};
     for (const i of body.querySelectorAll('input[id]')) typed[i.id] = i.value;
     sig = now;
+    if (view === 'start' && next !== 'start') join.close();
     view = next;
     body.replaceChildren(...(next === 'start' ? startView() : next === 'invite' ? inviteView() : gameView()).filter(Boolean));
     for (const i of body.querySelectorAll('input[id]')) if (i.id in typed) i.value = typed[i.id];
@@ -303,6 +375,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
   const set = (t) => {
     for (const fn of off) fn();
     off = [];
+    join.close();
     table = t;
     invite = null;
     extra = '';

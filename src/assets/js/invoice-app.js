@@ -410,6 +410,32 @@
   const numberOf = (d) => String((d.data.meta || {}).invnoInp || '');
   const nextIn = (docs, n) => M.nextNumber(docs.map(numberOf), n, [today(), ...docs.filter((d) => numberOf(d) === n).map((d) => String(d.data.meta.invoiceDate || ''))].map((d) => d.slice(0, 4)));
   const following = (n) => { const docs = getDocs(); return !n || docs.some((d) => numberOf(d) === n) ? nextIn(docs, n) : n; };
+  const notes = {};
+  const note = (what, id, text, act) => {
+    const box = $(id);
+    notes[what] = text;
+    box.hidden = !text;
+    box.replaceChildren(...(text ? [text, ...(act ? [' ', act] : [])] : []));
+    const onPaper = $('iv-paper-note');
+    onPaper.textContent = Object.values(notes).filter(Boolean).join(' ');
+    onPaper.hidden = !onPaper.textContent;
+  };
+  const checkNumber = () => {
+    const n = $('invnoInp').value.trim();
+    const others = getDocs().filter((d) => d.id !== cur);
+    if (!n || !others.some((d) => numberOf(d).trim() === n)) { note('number', 'iv-number-note', ''); return; }
+    const free = nextIn(others, n);
+    const b = el('button', 'iv__ask-act', fill(COPY.num_use, { n: free }));
+    b.type = 'button';
+    b.addEventListener('click', () => {
+      $('invnoInp').value = free;
+      given = false;
+      touch();
+      checkNumber();
+      $('invnoInp').focus();
+    });
+    note('number', 'iv-number-note', fill(COPY.num_used, { n }), b);
+  };
   const renumber = () => {
     const n = following($('invnoInp').value);
     if (n === $('invnoInp').value) return;
@@ -551,6 +577,7 @@
     const list = $('iv-saved-list');
     const docs = getDocs().sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
     $('iv-saved-count').textContent = docs.length ? String(docs.length) : '';
+    checkNumber();
     if (!docs.length) { empty(list, COPY.saved_empty); return; }
     list.replaceChildren(...docs.map((d) => {
       const p = upgraded(d);
@@ -743,7 +770,10 @@
     } else if (n.tagName === 'TEXTAREA') grow(n);
     if (n.id === 'invoiceDate' && picks.dueTerm) $('dueDate').value = M.addDays(n.value, picks.dueTerm);
     if (n.id === 'dueDate') picks.dueTerm = '';
-    if (n.id === 'invnoInp') given = false;
+    if (n.id === 'invnoInp') {
+      given = false;
+      note('number', 'iv-number-note', '');
+    }
     touch();
   });
   doc.addEventListener('compositionend', (e) => {
@@ -756,6 +786,7 @@
     if (n === logoFile) return;
     if (!isAmount(n)) {
       if (n.id === 'currencyInp') unaskAll();
+      if (n.id === 'invnoInp') checkNumber();
       touch();
       return;
     }
@@ -864,9 +895,10 @@
   const paperLogo = el('img', 'ivp__logo');
   paperLogo.alt = '';
   paperLogo.addEventListener('load', () => drawSoon());
+  const isPicture = (v) => typeof v === 'string' && /^data:image\/(png|jpeg|webp);base64,/.test(v);
   const showLogo = () => {
     const v = load('logo');
-    logo = typeof v === 'string' && /^data:image\/(png|jpeg|webp);base64,/.test(v) ? v : '';
+    logo = isPicture(v) ? v : '';
     const img = $('iv-logo');
     img.hidden = !logo;
     if (logo) img.src = paperLogo.src = logo;
@@ -920,10 +952,50 @@
   });
 
   const isLines = (v) => Array.isArray(v) && v.every((l) => l && typeof l === 'object' && ['Description', 'Quantity', 'Unit Price'].some((k) => k in l));
+  const mergeInto = (key, by, his) => {
+    const all = getList(key);
+    const fresh = his.filter((x, i) => x[by].trim() && !all.some((o) => same(o[by], x[by])) && his.findIndex((o) => same(o[by], x[by])) === i);
+    return fresh.length > 0 && save(key, all.concat(fresh.map((x) => Object.assign({ id: newId() }, x))));
+  };
+  const importAll = (got) => {
+    saveNow();
+    const p = collect(), docs = getDocs(), fresh = [];
+    const bare = !cur && !M.hasContent(p) && !M.FROM.some((id) => p.from[id].trim());
+    got.invoices.forEach((x) => {
+      const data = x && x.data;
+      if (!data || typeof data !== 'object' || !isLines(data.lines)) return;
+      const d = { id: typeof x.id === 'string' && x.id ? x.id : newId(), savedAt: Number(x.savedAt) || Date.now(), data: M.upgrade(data, words) };
+      const at = docs.findIndex((o) => o.id === d.id);
+      if (at >= 0 && (docs[at].savedAt || 0) >= d.savedAt) return;
+      if (at < 0) docs.push(d);
+      else docs[at] = d;
+      fresh.push(d);
+    });
+    if (fresh.length) {
+      if (!save('docs', docs)) return;
+      const book = keptBook();
+      fresh.forEach((d) => { book[d.id] = { d: d.data }; });
+      quiet('kept', book);
+    }
+    const list = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
+    const clients = mergeInto('clients', 'companyNameInp', list(got.clients).map((c) => M.upgrade({ version: 2, billTo: c }, words).billTo));
+    const items = mergeInto('items', 'Description', M.upgrade({ version: 2, lines: list(got.items) }, words).lines);
+    const pic = !load('logo') && isPicture(got.logo) && save('logo', got.logo);
+    const now = fresh.find((d) => d.id === cur) || (bare && fresh.slice().sort((a, b) => b.savedAt - a.savedAt)[0]);
+    if (now) open(now);
+    else if (!cur && given) renumber();
+    showSaved();
+    showClients();
+    showItems();
+    showLogo();
+    drawSoon();
+    toast(fresh.length ? fill(COPY.imported_all, { n: fresh.length }) : clients || items || pic ? COPY.imported_lists : COPY.imported_none);
+  };
   const importText = (text) => {
     let got;
     try { got = JSON.parse(text); }
     catch (_) { mentriaAlert(COPY.alert_invalid_json); return; }
+    if (got && Array.isArray(got.invoices)) { importAll(got); return; }
     if (!isLines(Array.isArray(got) ? got : got && got.lines)) { mentriaAlert(COPY.alert_unknown_format); return; }
     saveNow();
     openAs(Array.isArray(got) ? Object.assign(collect(), { lines: M.upgrade({ lines: got }, words).lines }) : M.upgrade(got, words));
@@ -946,8 +1018,39 @@
     MentriaUI.downloadFile('invoice-' + n + '-' + (p.meta.invoiceDate || today()) + '.json', new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' }));
   });
   $('iv-new').addEventListener('click', startNew);
-  $('iv-clear').addEventListener('click', async () => {
-    if (!(await mentriaConfirm(COPY.confirm_clear, { danger: true }))) return;
+  $('iv-export-all').addEventListener('click', () => {
+    saveNow();
+    const all = { version: 2, kind: 'mentria-invoices', invoices: getDocs().map((d) => ({ id: d.id, savedAt: d.savedAt, data: upgraded(d) })), clients: getList('clients'), items: getList('items'), logo };
+    if (!all.invoices.length && !all.clients.length && !all.items.length && !logo) { toast(COPY.saved_empty); return; }
+    MentriaUI.downloadFile('invoices-' + today() + '.json', new Blob([JSON.stringify(all, null, 2)], { type: 'application/json' }));
+  });
+  $('iv-clear').addEventListener('click', () => {
+    saveNow();
+    const was = collect(), id = cur, auto = given;
+    const put = (p) => {
+      apply(p);
+      given = auto;
+      dirty = true;
+      saveNow();
+      showSaved();
+    };
+    const p = blankFrom(was);
+    p.meta.invnoInp = was.meta.invnoInp;
+    put(p);
+    undo(COPY.cleared, () => {
+      if (cur === id) { put(was); return; }
+      if (!id) return;
+      saveNow();
+      const docs = getDocs(), at = docs.findIndex((d) => d.id === id);
+      const back = { id, savedAt: Date.now(), data: was };
+      if (at < 0) docs.push(back);
+      else docs[at] = back;
+      if (save('docs', docs)) remember(docs, id, was);
+      showSaved();
+    });
+  });
+  $('iv-wipe').addEventListener('click', async () => {
+    if (!(await mentriaConfirm(COPY.confirm_clear, { danger: true, ok: COPY.btn_wipe }))) return;
     clearTimeout(timer);
     dirty = false;
     if (store) store.clear(NS);

@@ -2001,7 +2001,14 @@ html.rl-ov-on .app-bar { display: none !important; }
     return window.MentriaUI && window.MentriaUI.backDismiss ? window.MentriaUI.backDismiss(close) : null;
   }
 
-  function openCal(open) {
+  function onRulerBack() {
+    ovBack = null;
+    if (calPanel.hidden || calBack) { closeOverlay(); return; }
+    openCal(false);
+    ovBack = catchBack(onRulerBack);
+  }
+
+  function openCal(open, sameTap) {
     calPanel.hidden = !open;
     var held = calBack;
     if (!open) {
@@ -2010,7 +2017,7 @@ html.rl-ov-on .app-bar { display: none !important; }
       useFound();
       return;
     }
-    if (!held) calBack = catchBack(function () { openCal(false); });
+    if (!held && !sameTap) calBack = catchBack(function () { openCal(false); });
     calPanel.classList.toggle('is-full', calMode === 'card');
     buildDiagChips();
     cardMoved = false;
@@ -2023,21 +2030,21 @@ html.rl-ov-on .app-bar { display: none !important; }
     if (calMode === 'card') showOutline();
   }
 
-  function startCardCalibration() {
+  function startCardCalibration(sameTap) {
     setCalMode('card');
     if (modesCtl) modesCtl.set('card');
-    openCal(true);
+    openCal(true, sameTap === true);
   }
 
   function openOverlay(withCalibration) {
     ov.hidden = false;
     ov.classList.remove('is-used');
-    if (!ovBack) ovBack = catchBack(closeOverlay);
+    if (!ovBack) ovBack = catchBack(onRulerBack);
     document.documentElement.classList.add('rl-ov-on');
     resolve();
     layoutOverlay();
     renderAll();
-    if (withCalibration) startCardCalibration();
+    if (withCalibration) startCardCalibration(!(ovBack && ovBack.history));
     else openCal(false);
     closeBtn.focus();
   }

@@ -1150,6 +1150,14 @@ try {
         scrim.className = 'hero-scrim';
         scrim.setAttribute('aria-hidden', 'true');
         scrim.addEventListener('click', function () { close(); });
+        var shut = document.createElement('button');
+        shut.type = 'button';
+        shut.className = 'hero-peek-x';
+        shut.innerHTML = {% set closeIcon %}{% include "icon-x.njk" %}{% endset %}{{ closeIcon | trim | dump | safe }};
+        shut.setAttribute('aria-label', {{ ("common.close" | t) | dump | safe }});
+        shut.setAttribute('data-i18na', 'aria-label=common.close');
+        shut.addEventListener('click', function () { close(); });
+        hero.insertBefore(shut, hero.firstChild);
         function isOpen() { return hero.classList.contains('hero--peek'); }
         function signal(on) {
           if (window.MentriaUI && window.MentriaUI.overlay) window.MentriaUI.overlay(on, 'info');

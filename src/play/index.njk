@@ -31,7 +31,7 @@ eleventyComputed:
     <div id="pp-join"></div>
   </div>
   <div class="pp-sec" id="pp-bring"><button type="button" class="pt-btn" id="pp-bring-go"><span>{{ 'play.move.bring' | t }}</span></button><p class="pt-note" id="pp-bring-about">{{ 'play.move.bring_about' | t }}</p><div id="pp-bring-code" hidden><p class="pt-code" lang="en"></p><p class="pt-note">{{ 'play.move.bring_note' | t }}</p></div></div>
-  <p class="pp-foot">{{ 'play.privacy' | t }}</p>
+  <details class="pt-how pp-foot"><summary>{{ 'play.privacy' | t }} <span>{{ 'play.how' | t }}</span></summary><p>{{ 'play.privacy_more' | t }}</p></details>
 </section>
 <script src="/assets/js/mentria-play.js?v={{ buildHash }}"></script>
 <script type="module">

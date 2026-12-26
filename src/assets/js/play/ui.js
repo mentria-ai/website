@@ -145,7 +145,7 @@ export const joinBlock = (P, { hub, prefix = '', id = 'pt-invite', field = false
   return { el, close: () => { if (mode) show(''); say(); } };
 };
 
-export const mountPanel = (root, { play, game, strings: P, gameName, sides, prefix = '', onTable, onList = () => {}, sideOf }) => {
+export const mountPanel = (root, { play, game, strings: P, gameName, sides, prefix = '', board = null, onTable, onList = () => {}, sideOf }) => {
   const S = P.panel;
   let table = null;
   let off = [];
@@ -180,7 +180,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
   };
 
   const nameField = () => {
-    const input = h('input', { className: 'pt-input', id: 'pt-name', maxLength: 24, autocomplete: 'nickname', placeholder: S.name_ph, value: nameNow(), on: { change: () => { store.set('play', 'me', input.value.trim().slice(0, 24)); } } });
+    const input = h('input', { className: 'pt-input', id: 'pt-name', maxLength: 24, autocomplete: 'nickname', placeholder: S.name_ph, value: nameNow(), enterKeyHint: 'go', on: { change: () => { store.set('play', 'me', input.value.trim().slice(0, 24)); }, keydown: (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); makeLink(); } } } });
     return h('div', { className: 'pt-field' }, h('label', { htmlFor: 'pt-name', text: S.your_name }), input);
   };
 
@@ -208,7 +208,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
     const r = await sendCard({ channel: table.hub.channel, contact: C.contact(fp), text, part: { type: 'game', m: 'table', g, tk: token } });
     invite = await table.invite();
     sentTo = r.sent ? name : '';
-    if (!r.sent) failed = P.why.card;
+    if (!r.sent) failed = P.why.card; else if (board) board.show();
   });
 
   const contactsBlock = () => {
@@ -244,11 +244,11 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
   const startView = () => [
     sides ? h('div', { className: 'pt-field' }, h('span', { className: 'pt-label', id: 'pt-side', text: S.you_play }), h('div', { className: 'pt-seg', role: 'group', 'aria-labelledby': 'pt-side' }, sides.map((x) => h('button', { type: 'button', 'aria-pressed': String(side === x.value), className: side === x.value ? 'is-on' : '', on: { click: () => { side = x.value; draw(); } } }, h('span', { text: x.label }))))) : null,
     nameField(),
-    contactsBlock(),
     button(S.send_link, makeLink, { main: true, props: { disabled: !!busy, id: 'pt-send' } }),
+    contactsBlock(),
     h('div', { className: 'pt-invited' }, h('p', { className: 'pt-label', text: P.join.title }), join.el),
     listBlock(),
-    h('p', { className: 'pt-note pt-note--small', text: P.privacy })
+    h('details', { className: 'pt-how' }, h('summary', {}, `${P.privacy} `, h('span', { text: P.how })), h('p', { text: P.privacy_more }))
   ];
 
   const backButton = () => button(S.back, leave, { icon: 'back', props: { id: 'pt-back' } });
@@ -268,14 +268,14 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
       parts.push(h('p', { className: 'pt-note', text: sentTo ? fill(S.sent_note, { name: sentTo }) : S.ready_note }));
       const said = fill(nameNow() ? P.card.text : P.card.text_plain, { game: gameName, name: nameNow() });
       parts.push(h('div', { className: 'pt-acts' },
-        navigator.share ? button(S.share, () => share(gameName, said, url), { main: !sentTo }) : null,
+        navigator.share ? button(S.share, async () => { if ((await share(gameName, said, url)) === 'shared' && board) board.show(); }, { main: !sentTo }) : null,
         button(S.copy, async (e) => { const b = e.currentTarget; flash(b, (await copy(url)) ? S.copied : S.copy_failed); }, { main: !navigator.share && !sentTo }),
         button(S.qr, () => { extra = extra === 'qr' ? '' : 'qr'; draw(); if (extra) root.querySelector('.pt-qr + .pt-note').scrollIntoView({ block: 'nearest' }); }, { props: { 'aria-expanded': String(extra === 'qr') } }),
         button(S.show_code, () => run('', async () => { codeInfo = await table.code(); extra = 'code'; }), { props: { 'aria-expanded': String(extra === 'code') } })));
       if (extra === 'qr') { const canvas = h('canvas', { className: 'pt-qr', role: 'img', 'aria-label': S.qr }); drawQr(canvas, url); parts.push(canvas, h('p', { className: 'pt-note', text: S.qr_note })); }
       if (extra === 'code' && codeInfo) parts.push(h('p', { className: 'pt-code', lang: 'en', text: `${codeInfo.code.slice(0, 5)} ${codeInfo.code.slice(5)}` }), h('p', { className: 'pt-note', text: S.code_note }));
     } else parts.push(button(S.show_link, makeLink, { main: true, props: { disabled: !!busy } }));
-    if (table.myTurn) parts.push(h('p', { className: 'pt-note', text: S.move_first }));
+    if (table.myTurn) parts.push(h('p', { className: 'pt-note', text: S.move_first }), board && button(board.label, () => board.show(), { props: { id: 'pt-board' } }));
     parts.push(backButton(), h('div', { className: 'pt-apart' }, button(S.take_back, async () => { const t = table; if ((await askTakeBack(P)) && table === t && t.phase === 'waiting') run('', async () => { leave(); await t.forget(); }); }, { warn: true })));
     return parts;
   };
@@ -334,7 +334,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
     if (told) return ['live', told];
     if (!table) return ['', ''];
     if (table.phase === 'lost' || table.missing || table.fault || table.givenAway) return ['', ''];
-    if (table.phase === 'waiting') return ['wait', table.cut && !table.unsent ? P.panel[table.cut === 'offline' ? 'offline' : 'reconnecting'] : table.unsent && table.link === 'lost' ? S.not_sent : table.k.role === 'guest' ? S.looking : S.waiting];
+    if (table.phase === 'waiting') return ['wait', table.cut && !table.unsent ? P.panel[table.cut === 'offline' ? 'offline' : 'reconnecting'] : table.unsent && table.link === 'lost' ? S.not_sent : table.k.role === 'guest' ? S.looking : table.invited ? fill(S.waiting_for, { name: table.invited }) : S.waiting];
     const name = friendName();
     if (table.phase === 'over' || table.result) return ['', reasonText(P, table.result, name) || S.over];
     if (table.cut) return ['wait', table.unsent ? S.not_sent_offline : table.cut === 'offline' ? S.offline : S.reconnecting];

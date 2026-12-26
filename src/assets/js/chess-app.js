@@ -685,6 +685,7 @@
 
   function onDown(e) {
     if (e.button || !e.isPrimary) return;
+    if (phone.matches && sheetOpen) { openSheet(false); return; }
     if (State.promo) { cancelPromo(); return; }
     if (State.busy) { settle(); render(); }
     clearHint();
@@ -1120,7 +1121,7 @@
       if (!this.table) return color === 'w' ? T.color_white : T.color_black;
       if (color === this.color) return T.chat_you;
       const o = this.other();
-      return !o || o.kind === 'open' ? P.panel.waiting : o.name || P.panel.friend;
+      return !o || o.kind === 'open' ? (this.table.invited ? say(P.panel.waiting_for, { name: this.table.invited }) : P.panel.waiting) : o.name || P.panel.friend;
     },
 
     sending() {
@@ -1138,7 +1139,8 @@
             sides: [{ value: 'w', label: T.color_white }, { value: 'b', label: T.color_black }, { value: 'r', label: P.panel.random }],
             sideOf: (v) => (v === 'r' ? { first: 'random' } : { first: v === 'w' ? 0 : 1 }),
             onTable: (t) => { if (t) this.show(t); else this.clear(); },
-            onList: () => drawChrome()
+            onList: () => drawChrome(),
+            board: { label: $('btn-see-board').textContent.trim(), show: () => { if (phone.matches) openSheet(false); } }
           });
           return this.panel;
         }, (e) => { this.loading = null; tell(P.why.offline, 5000); throw e; });

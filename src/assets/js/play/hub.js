@@ -556,6 +556,7 @@ export class PlayTable extends Events {
   get phase() { return this.k.lost ? 'lost' : this.core ? (this.core.over ? 'over' : 'playing') : this.k.role === 'host' && this.k.plan.length > 2 ? 'lobby' : 'waiting'; }
   get mine() { return this.core ? this.core.mine : this.k.me; }
   get link() { return this.core ? this.core.link : this.linkState; }
+  get invited() { const c = this.k.con && !this.k.start ? this.hub.contactOf(this.k.con.fp) : null; return (c && c.name) || ''; }
   get cut() { const { cut, down } = this.hub.channel; return !cut ? '' : down ? 'offline' : 'lost'; }
   get due() { return this.core ? this.core.version > this.core.sentVersion : this.unsent; }
   get unsent() { return this.core ? this.core.unsent : !!this.l.opDue; }

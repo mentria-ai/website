@@ -12,6 +12,14 @@
 .pt-note { line-height: 1.45; color: var(--term-muted); }
 .pt-note--small { font-size: 0.78rem; }
 .pt-note a { color: var(--syn-cyan); }
+.pt-how { font-size: 0.78rem; line-height: 1.45; color: var(--term-muted); }
+.pt-how summary { cursor: pointer; list-style: none; }
+.pt-how summary::-webkit-details-marker { display: none; }
+.pt-how summary span { color: var(--syn-cyan); }
+.pt-how p { margin: 0.4rem 0 0; }
+#pt-board { display: none; align-self: flex-start; }
+#pt-board span::first-letter { text-transform: uppercase; }
+#pt-board span { display: inline-block; }
 .pt-ready { font-weight: 600; color: var(--term-fg-strong); }
 .pt-btn { min-height: 38px; padding: 0 0.9rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: transparent; color: var(--term-fg); font-family: var(--font-body); font-size: 0.84rem; cursor: pointer; transition: color 140ms var(--ease-in-out), border-color 140ms var(--ease-in-out); }
 .pt-btn:hover { border-color: var(--cyan-30); color: var(--syn-cyan); }
@@ -84,6 +92,7 @@
 .pp-sec h2, .pp-another h2 { margin: 0 0 0.6rem; font-size: 1rem; color: var(--term-fg-strong); }
 .pp-another { margin-top: 1.4rem; padding-top: 1.1rem; border-top: 1px solid var(--term-divider); }
 @media (max-width: 640px) {
+  #pt-board { display: block; }
   .pt-btn, .pt-input, .pt-seg button { min-height: 42px; }
   .pt-input { font-size: 16px; }
 }

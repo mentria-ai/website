@@ -110,7 +110,8 @@
     box.value = '';
     touched();
     save();
-    if (!touch.matches) box.focus();
+    if (touch.matches) $('ft-list-title').focus({ preventScroll: true });
+    else box.focus();
     UI.undoToast(T.cleared, () => {
       const since = box.value;
       box.value = since ? before + '\n' + since : before;

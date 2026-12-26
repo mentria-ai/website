@@ -46,7 +46,7 @@ clearView: true
   </div>
 
   <div class="ft__pick">
-    <h2 class="ft__h" id="ft-list-title">{{ "tool.fancy-text.list_title" | t }}</h2>
+    <h2 class="ft__h" id="ft-list-title" tabindex="-1">{{ "tool.fancy-text.list_title" | t }}</h2>
     <ul class="ft__list" role="list" aria-labelledby="ft-list-title">
       {% for id in ["bold", "italic", "serif-bold", "serif-italic", "script", "gothic", "outline", "bubble", "square", "small-caps", "wide", "strike", "under", "upside-down"] %}{% set name = (c + "s_" + (id | replace("-", "_"))) | t %}
       <li class="ft__row" data-style="{{ id }}">
@@ -78,6 +78,8 @@ clearView: true
 .ft__write, .ft__pick { min-width: 0; }
 .ft__hide { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ft__h { margin: 0; font-family: var(--font-body); font-size: 1rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--term-fg-strong); }
+
+.ft__h:focus { outline: none; }
 
 .ft__text { display: block; width: 100%; box-sizing: border-box; min-height: 5.2rem; max-height: 40svh; padding: 0.8rem 0.95rem; border: 1px solid var(--field-border); border-radius: var(--radius-md); background: var(--term-bg-raised); color: var(--term-fg); font-family: var(--font-body); font-size: 1.125rem; line-height: 1.6; resize: none; overflow-wrap: anywhere; }
 .ft__text::placeholder { color: var(--term-muted); opacity: 1; }

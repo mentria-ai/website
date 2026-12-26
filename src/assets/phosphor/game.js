@@ -747,6 +747,7 @@ function updateStartText() {
 
 function updatePauseText() {
   if (!dom.pauseNote) return;
+  dom.pauseNote.toggleAttribute('data-why', !!pauseWhy);
   const pad = shownMethod === 'pad' && COPY.pausedHintPad && settingsUi;
   dom.pauseNote.textContent = pauseWhy || (pad ? COPY.pausedHintPad.split('{b}').join(settingsUi.nameOf('pause')) : dom.pauseNoteDefault || '');
 }

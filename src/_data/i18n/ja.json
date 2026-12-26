@@ -427,7 +427,8 @@
     "update_btn": "更新",
     "update_whats_new": "更新内容",
     "update_later": "あとで",
-    "notif_games": "ゲームに動きがありました。"
+    "notif_games": "ゲームに動きがありました。",
+    "menu_hint": "アプリのように開けます"
   },
   "lang_switcher": {
     "label": "言語",

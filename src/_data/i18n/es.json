@@ -427,7 +427,8 @@
     "update_btn": "Actualizar",
     "update_whats_new": "Novedades",
     "update_later": "Más tarde",
-    "notif_games": "Hay novedades en una de tus partidas."
+    "notif_games": "Hay novedades en una de tus partidas.",
+    "menu_hint": "Para abrirla como una app"
   },
   "lang_switcher": {
     "label": "Idioma",

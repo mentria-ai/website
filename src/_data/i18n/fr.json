@@ -427,7 +427,8 @@
     "update_btn": "Mettre à jour",
     "update_whats_new": "Nouveautés",
     "update_later": "Plus tard",
-    "notif_games": "Du nouveau dans une de vos parties."
+    "notif_games": "Du nouveau dans une de vos parties.",
+    "menu_hint": "Pour l’ouvrir comme une appli"
   },
   "lang_switcher": {
     "label": "Langue",

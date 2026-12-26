@@ -298,6 +298,8 @@ html.is-standalone .app-bar ~ .m-mini-dock { --mini-base: calc(var(--app-bar-h, 
 .m-wmenu__dot--red { background: #ff5f57; }
 .m-wmenu__dot--yellow { background: #febc2e; }
 .m-wmenu__dot--green { background: #28c840; }
+.m-wmenu__dot--install { width: 18px; height: 18px; margin: 0 -3px; border-radius: 0; color: var(--accent); }
+.m-wmenu__dot--install svg { display: block; width: 18px; height: 18px; }
 .m-wmenu__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .m-wmenu__label { font-family: var(--font-body); font-weight: 600; font-size: 0.95rem; color: var(--term-fg-strong); }
 .m-wmenu__hint { font-family: var(--font-body); font-size: 0.8rem; color: var(--term-muted); }
@@ -1026,25 +1028,6 @@ html.app-chrome .hero-scrim {
   line-height: 1;
   border-radius: var(--radius-sm);
 }
-
-.terminal-frame__install {
-  margin-left: var(--space-2);
-  height: 24px;
-  padding: 0 10px;
-  display: inline-flex;
-  align-items: center;
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  line-height: 1;
-  white-space: nowrap;
-  color: var(--accent);
-  background: rgba(110, 243, 197, 0.08);
-  border: 1px solid rgba(110, 243, 197, 0.45);
-  border-radius: 999px;
-  cursor: pointer;
-}
-.terminal-frame__install:hover,
-.terminal-frame__install:focus-visible { background: rgba(110, 243, 197, 0.16); }
 
 .terminal-frame__access {
   flex: none;

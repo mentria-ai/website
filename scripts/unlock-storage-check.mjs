@@ -976,6 +976,50 @@ const noneHeld = (msg, what) => {
 };
 const sentTo = (r, i) => r.room.sent[i] ? r.room.sent[i].to : undefined;
 
+const dataSent = (list) => list.filter((m) => m.op === 'snapshot' || m.op === 'snapshot-back' || m.op === 'set' || m.op === 'remove');
+check('saying no to the replace question on a pairing stops it: nothing is sent and nothing changes', async () => {
+  for (const v of [2, 1]) {
+    reset();
+    put('tools.mine', { a: 1 }, 1000);
+    put('tools.shared', { here: 1 }, 1000);
+    const errors = [];
+    const off = Sync.on('error', (e) => errors.push(e && e.code));
+    const p = await pairRoom(false);
+    p.room.onPeerJoin('peer-1');
+    let during = null;
+    answer = () => { assert.ok(Store.set('tools', 'mine', { a: 2 })); during = p.messages(); return false; };
+    const snap = snapshotOf({ 'tools.shared': JSON.stringify({ there: 1 }), 'tools.theirs': '{"b":1}' }, { initiator: true });
+    snap.meta = { 'tools.shared': Date.now() + 1000, 'tools.theirs': Date.now() };
+    if (v === 1) delete snap.v;
+    await p.deliver(snap);
+    await until(() => Sync.status().status === 'idle');
+    assert.equal(asked.length, 1, 'it asked once');
+    assert.ok(Store.set('tools', 'mine', { a: 3 }));
+    await sleep(60);
+    assert.deepEqual(dataSent(await during), [], 'nothing is sent while the question is open');
+    assert.deepEqual(dataSent(await p.messages()), [], 'nothing is sent after a no');
+    assert.equal(raw('tools.shared'), '{"here":1}');
+    assert.equal(raw('tools.theirs'), null, 'and nothing of theirs is kept');
+    assert.deepEqual(errors, ['declined']);
+    off();
+  }
+});
+
+check('a change made while the replace question is open still arrives after a yes', async () => {
+  reset();
+  put('tools.shared', { here: 1 }, 1000);
+  const p = await pairRoom(false);
+  p.room.onPeerJoin('peer-1');
+  answer = () => { assert.ok(Store.set('tools', 'mine', { a: 2 })); return true; };
+  const snap = snapshotOf({ 'tools.shared': JSON.stringify({ there: 1 }) }, { initiator: true });
+  snap.meta = { 'tools.shared': Date.now() + 1000 };
+  await p.deliver(snap);
+  await until(async () => dataSent(await p.messages()).some((m) => (m.data && m.data.store['tools.mine']) || (m.op === 'set' && m.key === 'mine')));
+  assert.ok(Store.set('tools', 'mine', { a: 3 }));
+  await until(async () => (await p.messages()).some((m) => m.op === 'set' && m.key === 'mine' && m.value.a === 3));
+  await Sync.disconnect();
+});
+
 check('a device invite goes only to the device being paired, never into the identity room', async () => {
   reset();
   const INVITE = { v: 1, nonce: 'secret-nonce', exp: Date.now() + 60000, by: 'aaaa-aaaa' };

@@ -152,6 +152,7 @@ const state = {
   syncedSinceConnect: 0,
   partner: null,
   exchanged: false,
+  waiting: [],
   joinTimer: 0,
   helloTimer: 0,
   refused: false,
@@ -555,6 +556,21 @@ const restoreRescue = async () => {
   return { restored };
 };
 
+const joinsByCode = () => !!state.code && !state.isInitiator;
+
+const stopDeclined = async () => {
+  await disconnect();
+  const err = new Error('declined');
+  err.code = 'declined';
+  emit('error', err);
+};
+
+const sendWaiting = () => {
+  const list = state.waiting;
+  state.waiting = [];
+  list.forEach((e) => { onLocalWrite(e); });
+};
+
 const approveReplace = (suffixes) => {
   if (!state.approval) {
     const decision = new Promise((resolve) => {
@@ -808,6 +824,7 @@ const mergeV2 = async (msg, isBack) => {
 
   if (lwwReplace.length && !state.applyApproved) {
     const ok = await approveReplace(lwwReplace.map((x) => x.suffix));
+    if (!ok && joinsByCode()) return 'declined';
     if (!ok) {
       lwwReplace.forEach((x) => { keeps.push(x.suffix); summary.kept++; });
       lwwReplace.length = 0;
@@ -941,8 +958,9 @@ const handleMessage = async (payload, from) => {
     markPeer(msg, from);
     holdEnded(was, msg.op === 'snapshot');
     try {
-      await mergeV2(msg, msg.op === 'snapshot-back');
+      if ((await mergeV2(msg, msg.op === 'snapshot-back')) === 'declined') { await stopDeclined(); return; }
       state.exchanged = true;
+      sendWaiting();
     } catch (err) {
       emit('error', new Error('merge failed: ' + err.message));
     }
@@ -960,12 +978,17 @@ const handleMessage = async (payload, from) => {
       if (oldStore[KEYRING] != null && vaultSkip.indexOf(KEYRING) < 0 && !(await validKeyring(oldStore[KEYRING]))) vaultSkip.push(KEYRING);
       if (oldStore[KEYRING] != null && vaultSkip.indexOf(KEYRING) >= 0 && (await validKeyring(oldStore[KEYRING]))) keepIfOther(coreLoaded, String(oldStore[KEYRING]));
       const others = conflicts.filter((k) => !isVault(k));
-      if (!state.applyApproved && others.length && !(await approveReplace(others))) { emit('synced', { restored: 0, declined: true }); return; }
+      if (!state.applyApproved && others.length && !(await approveReplace(others))) {
+        if (joinsByCode()) { await stopDeclined(); return; }
+        emit('synced', { restored: 0, declined: true });
+        return;
+      }
       state.applyApproved = true;
       saveRescue(others.filter((k) => k.indexOf('mentria_') !== 0));
       const result = window.MentriaStore.importAll(msg.data, { mode: 'merge', skip: vaultSkip });
       state.syncedSinceConnect += result.restored;
       state.exchanged = true;
+      sendWaiting();
       emit('synced', { restored: result.restored });
     } catch (err) {
       emit('error', new Error('snapshot import failed: ' + err.message));
@@ -1047,6 +1070,7 @@ const onLocalWrite = async (event) => {
   if (d.remote) return;
   if (!d.ns || !d.key) return;
   if (d.op !== 'set' && d.op !== 'remove') return;
+  if (joinsByCode() && !state.exchanged) { state.waiting.push(event); return; }
   if (window.MentriaStore.isLocalOnly(d.ns + '.' + d.key)) return;
   if (!state.code && d.ns + '.' + d.key === DEVICE_INVITE) return;
   if (state.vaultKept.has(d.ns + '.' + d.key)) return;
@@ -1097,6 +1121,7 @@ const resetSession = () => {
   state.syncedSinceConnect = 0;
   state.partner = null;
   state.exchanged = false;
+  state.waiting = [];
   state.refused = false;
   state.snapshotSent = false;
   state.oldPeer = false;
@@ -1331,6 +1356,7 @@ const disconnect = async () => {
   state.approval = null;
   state.partner = null;
   state.exchanged = false;
+  state.waiting = [];
   state.snapshotSent = false;
   state.oldPeer = false;
   state.newPeers.clear();

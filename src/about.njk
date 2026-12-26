@@ -355,7 +355,7 @@ localeReload: true
             <span>{{ "about.sync_join_label" | t }}</span>
             <input type="text" id="about-sync-code-input" autocomplete="off" spellcheck="false" lang="en" dir="ltr" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX">
           </label>
-          <p class="about-data-card__p" id="about-sync-link-note" hidden>{{ "about.sync_link_note" | t }}</p>
+          <p class="about-data-card__p about-sync-warn" id="about-sync-link-note" role="alert" hidden>{{ "about.sync_link_note" | t }}</p>
           <p class="about-data-card__p" id="about-sync-link-home" hidden>{{ "about.sync_link_home" | t }}</p>
           <button type="button" class="about-data-btn about-data-btn--ghost" id="about-sync-join-btn">{{ "about.sync_join_button" | t }}</button>
         </div>
@@ -573,6 +573,7 @@ localeReload: true
   .about-data-field input[type="text"] { background: var(--term-bg); border: 1px solid var(--term-border); color: var(--term-fg); padding: 7px 9px; border-radius: 5px; font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.05em; }
   .about-data-field input[type="text"]:focus { outline: none; border-color: var(--syn-cyan); }
   .about-sync-status { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 22px; padding: 12px 18px; border: 1px dashed var(--term-border); border-radius: 8px; }
+  .about-data-card__p.about-sync-warn { padding: 10px 12px; color: var(--term-fg); background: color-mix(in srgb, var(--syn-amber) 12%, transparent); border: 1px solid color-mix(in srgb, var(--syn-amber) 40%, transparent); border-radius: 6px; }
   .about-sync-status__go { scroll-margin-bottom: 96px; }
   .about-sync-status__label { font-family: var(--font-mono); font-size: 12px; color: var(--term-muted); }
   .about-sync-status__label[data-tone="connected"] { color: var(--syn-green, #34c46a); }
@@ -1503,6 +1504,9 @@ localeReload: true
       scanSecureRequired: {{ ('about.sync_scan_secure_required' | t) | dump | safe }},
       noPeer:          {{ ('about.sync_no_peer'          | t) | dump | safe }},
       busy:            {{ ('about.sync_busy'             | t) | dump | safe }},
+      declined:        {{ ('about.sync_declined'         | t) | dump | safe }},
+      linkConfirm:     {{ ('about.sync_link_confirm'     | t) | dump | safe }},
+      linkOk:          {{ ('about.sync_link_ok'          | t) | dump | safe }},
       rescueText:      {{ ('about.sync_rescue_text'      | t) | dump | safe }},
       rescueConfirm:   {{ ('about.sync_rescue_confirm'   | t) | dump | safe }},
       rescueButton:    {{ ('about.sync_rescue_button'    | t) | dump | safe }},
@@ -1642,6 +1646,7 @@ localeReload: true
       });
       window.MentriaSync.on('error', function (err) {
         if (err && err.code === 'no-peer') { setStatus(relabel('about.sync_no_peer', COPY.noPeer), 'err'); return; }
+        if (err && err.code === 'declined') { setStatus(relabel('about.sync_declined', COPY.declined), null); return; }
         if (err && err.code === 'busy') { setStatus(relabel('about.sync_busy', COPY.busy), 'err'); return; }
         setStatus(COPY.statusError + ': ' + (err && err.message || err), 'err');
       });
@@ -1716,17 +1721,26 @@ localeReload: true
       if (codeInput.value !== formatted) codeInput.value = formatted;
     });
 
+    var linkedCode = '';
     joinBtn.addEventListener('click', function () {
       whenReady(async function () {
         var raw = codeInput.value;
         var norm = window.MentriaSync.normalizeCode(raw);
         if (norm.length < 16) { setStatus(COPY.codeInvalid, 'err'); return; }
+        if (norm === linkedCode) {
+          var sure = typeof window.mentriaConfirm === 'function'
+            ? await window.mentriaConfirm(relabel('about.sync_link_confirm', COPY.linkConfirm), { ok: relabel('about.sync_link_ok', COPY.linkOk), danger: true })
+            : false;
+          if (!sure) return;
+        }
         startBtn.disabled = true;
         joinBtn.disabled = true;
         codeBox.hidden = true;
         try {
           await window.MentriaSync.joinWithCode(raw);
           codeInput.value = '';
+          linkedCode = '';
+          joinBtn.removeAttribute('aria-describedby');
           document.getElementById('about-sync-link-note').hidden = true;
           document.getElementById('about-sync-link-home').hidden = true;
         } catch (err) {
@@ -1761,7 +1775,9 @@ localeReload: true
       if (name === 'join-device') unfold(document.querySelector('[data-reveal="about-join-form"]'));
       if (link) {
         codeInput.value = formatSyncCode(link[1]);
+        linkedCode = codeInput.value.toLowerCase().replace(/[^a-z2-7]/g, '');
         document.getElementById('about-sync-link-note').hidden = false;
+        joinBtn.setAttribute('aria-describedby', 'about-sync-link-note');
         document.getElementById('about-sync-link-home').hidden = !(/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) || navigator.standalone === true;
         history.replaceState(history.state, '', location.pathname + location.search);
       }

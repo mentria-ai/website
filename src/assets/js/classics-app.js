@@ -191,6 +191,7 @@
       moves.forEach((m) => own.add(startOf(m)));
       moves.filter((m) => startOf(m) === S.selected).forEach((m) => m.path.slice(done()).forEach((p) => open.add(p)));
     } else moves.forEach((m) => open.add(FOUR ? m.col : m.at));
+    const must = CHECKERS && moves.length > 0 && moves[0].caps.length > 0;
     const cursor = S.method === 'keyboard' || S.method === 'gamepad';
     cells.forEach((el, k) => {
       const i = FOUR ? k : squareAt(k);
@@ -206,7 +207,7 @@
       if (i < 0) { el.setAttribute('aria-label', T.square_light); return; }
       const v = s.b[i];
       const piece = v ? fill(REVERSI ? T.disc : Math.abs(v) === 2 ? T.king : T.man, { color: NAMES[Math.sign(v)] }) : T.empty;
-      el.setAttribute('aria-label', [placeName(i), piece].concat(open.has(i) ? T.can_move : []).join(', '));
+      el.setAttribute('aria-label', [placeName(i), piece].concat(open.has(i) ? T.can_move : [], must && own.has(i) ? T.can_jump : []).join(', '));
       el.setAttribute('aria-selected', S.selected === i);
     });
   }
@@ -323,11 +324,11 @@
   }
 
   let noteTimer = 0;
-  function note(text, ms = 2400) {
+  function note(text, ms = 2400, spoken = text) {
     clearTimeout(noteTimer);
     $('note').textContent = text;
     $('note').classList.add('is-on');
-    say(text);
+    say(spoken);
     noteTimer = setTimeout(quiet, ms);
   }
   function quiet() {
@@ -472,6 +473,14 @@
 
   const spoken = (text) => (FOUR ? fill(T.column, { n: text, k: live().b.filter((v, q) => v && q % 7 === text - 1).length }) : text);
 
+  const either = typeof Intl.ListFormat === 'function' ? new Intl.ListFormat(lang, { type: 'disjunction' }) : { format: (list) => list.join(', ') };
+  function mustSay(from = -1) {
+    if (!CHECKERS || !canMove() || S.hop) return '';
+    const jumps = legal().filter((m) => m.caps.length && (from < 0 || m.from === from));
+    const list = [...new Set(jumps.map((m) => fill(T.jump_to, { a: Board.number(m.from), b: Board.number(lastOf(m)) })))];
+    return list.length ? fill(T.must_say, { list: either.format(list) }) : '';
+  }
+
   function commit(move, o = {}) {
     if (!move) return false;
     const e = Match.add(S.match, Rules.write(move));
@@ -500,7 +509,7 @@
     });
     render(false);
     const skip = !e.post.end && e.post.side === side;
-    say(over() ? `${who(side)}: ${spoken(e.text)}. ${endWords().join('. ')}` : `${who(side)}: ${spoken(e.text)}. ${skip ? '' : fill(T.turn_say, { color: NAMES[e.post.side] })}`);
+    say(over() ? `${who(side)}: ${spoken(e.text)}. ${endWords().join('. ')}` : `${who(side)}: ${spoken(e.text)}. ${[skip ? '' : fill(T.turn_say, { color: NAMES[e.post.side] }), mustSay()].filter(Boolean).join(' ')}`);
     if (theirTurn() && !filming) ask(live(), S.level);
     film.then(() => {
       if (id !== run) return;
@@ -803,15 +812,21 @@
     aimTimer = setTimeout(() => { clearAim(); if (FOUR && mouseCol < 0) stage.hover(-1); drawMarks(true); }, 3200);
   }
 
-  function nudge(i) {
+  function nudge(i, keys) {
     if (!canMove() || FOUR || i < 0) return;
     if (REVERSI) { note(live().b[i] ? T.note_taken : T.note_no_trap); return; }
     const list = routes();
+    const must = list.length > 0 && list[0].caps.length > 0;
     const v = (S.hop ? S.hop.state : live()).b[i];
-    if (v * live().side <= 0) return;
     if (S.hop) note(T.note_chain);
-    else if (list.length && list[0].caps.length) note(S.match.options.rules === 'international' ? T.note_must_most : T.note_must);
-    else note(T.note_blocked, 1600);
+    else if (v * live().side > 0) {
+      if (must) note(S.match.options.rules === 'international' ? T.note_must_most : T.note_must, 2400, mustSay());
+      else note(T.note_blocked, 1600);
+    } else if (S.selected >= 0) {
+      if (must) note(T.note_must_here, 2400, `${T.note_must_here} ${mustSay(S.selected)}`);
+      else note(T.note_not_there, 1600);
+    } else if (v) note(S.mode === 'pair' ? fill(T.turn_say, { color: NAMES[live().side] }) : T.note_not_yours, 1600);
+    else if (keys) note(T.note_pick, 1600);
   }
 
   function select(i) {
@@ -930,6 +945,7 @@
     const spot = carried(e);
     stage.lifted = null;
     if (ok && i >= 0 && i !== d.i && advance(i, spot)) return;
+    if (ok && i !== d.i) nudge(i);
     const film = new Fx.Film();
     const home = stage.spot(d.i);
     film.part(0, Fx.still() ? 1 : 190, (q) => {
@@ -1007,7 +1023,7 @@
     if (REVERSI) { const move = legal().find((m) => m.at === i); if (move) commit(move); else nudge(i); return; }
     if (S.selected >= 0 && S.selected !== i && advance(i)) return;
     if (S.selected === i && deselect()) return;
-    if (!routes().some((m) => startOf(m) === i)) { nudge(i); return; }
+    if (!routes().some((m) => startOf(m) === i)) { nudge(i, true); return; }
     select(i);
     if (jump) goTo(stops()[0]);
   }

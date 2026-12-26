@@ -547,8 +547,13 @@
     return true;
   }
 
+  function shared() {
+    const tiles = storeGet('games', 'mahjong_prefs');
+    return tiles && tiles.look === 'ivory' ? 'paper' : 'line';
+  }
+
   function dress() {
-    const look = storeGet('tools', 'solitaire_cards') === 'paper' && !filming ? 'paper' : 'line';
+    const look = (storeGet('tools', 'solitaire_cards') || shared()) === 'paper' && !filming ? 'paper' : 'line';
     const four = KIND === 'spider' && storeGet('tools', 'spider_colours') === true;
     S.auto = KIND !== 'spider' && (filming || storeGet('tools', 'solitaire_auto') !== false);
     table.host.dataset.look = look;

@@ -238,7 +238,8 @@
   .cl-grid { --side: 300px; --b: clamp(320px, min(100cqw - 48px - var(--side) - 28px - 40px, 100svh - 272px), 840px); position: relative; display: grid; grid-template-columns: calc(var(--b) + 40px) minmax(0, var(--side)); justify-content: center; column-gap: 28px; padding: 0 24px 16px; }
 
   .cl-quiet { transition: opacity 420ms var(--ease-in-out); }
-  .cl-app[data-stepped="1"] .cl-quiet { opacity: 0.5; }
+  .cl-app { --term-subtle: var(--term-muted); }
+  .cl-app[data-stepped="1"] .cl-quiet { opacity: 0.85; }
   .cl-app[data-stepped="1"] :is(.cl-top, .cl-under, .cl-side):is(.is-awake, :focus-within) .cl-quiet { opacity: 1; transition-duration: 160ms; }
   @media (hover: hover) {
     .cl-app[data-stepped="1"] :is(.cl-top, .cl-under, .cl-side):hover .cl-quiet { opacity: 1; transition-duration: 160ms; }

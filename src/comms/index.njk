@@ -722,6 +722,12 @@ textarea.comms__input--msg{display:block;resize:none;line-height:1.4;max-height:
 .comms__input--msg:focus{border:0}
 .comms__btn--send{width:36px;height:36px;flex:none;padding:0;border-radius:var(--radius-md)}
 .comms__btn--send .comms__i{width:18px;height:18px}
+@media (pointer:coarse){
+  .comms__btn{min-height:44px}
+  .comms__btn--icon{min-width:44px}
+  .comms__notif-text{flex-basis:9rem}
+  .comms__profile .comms__btn--icon,.comms__chathead .comms__btn--icon,.comms__notif .comms__btn--icon,.comms__btn--send{width:44px;height:44px}
+}
 
 .comms__picker{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:var(--space-4)}
 .comms__picker-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.6)}

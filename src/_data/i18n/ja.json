@@ -2036,7 +2036,13 @@
       "closest_match": "完全に一致するものはありませんでした。近いものはこちらです。"
     },
     "common": {
-      "controls": "操作"
+      "controls": "操作",
+      "tabs": {
+        "open": "このゲームは別のタブで開いています",
+        "went_on": "別のタブで続きを遊びました",
+        "ended": "このゲームは別のタブで終わりました",
+        "play_here": "ここで遊ぶ"
+      }
     },
     "step-counter": {
       "steps_today": "今日の歩数",

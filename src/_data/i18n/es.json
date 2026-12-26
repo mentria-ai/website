@@ -2036,7 +2036,13 @@
       "closest_match": "No hay una coincidencia exacta. Esto es lo más parecido."
     },
     "common": {
-      "controls": "Controles"
+      "controls": "Controles",
+      "tabs": {
+        "open": "Esta partida está abierta en otra pestaña",
+        "went_on": "Seguiste jugando en otra pestaña",
+        "ended": "Esta partida terminó en otra pestaña",
+        "play_here": "Jugar aquí"
+      }
     },
     "step-counter": {
       "steps_today": "pasos hoy",

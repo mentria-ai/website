@@ -2036,7 +2036,13 @@
       "closest_match": "Nenhum resultado exato. Estes são os mais próximos."
     },
     "common": {
-      "controls": "Controles"
+      "controls": "Controles",
+      "tabs": {
+        "open": "Esta partida está aberta em outra aba",
+        "went_on": "Você continuou jogando em outra aba",
+        "ended": "Esta partida terminou em outra aba",
+        "play_here": "Jogar aqui"
+      }
     },
     "step-counter": {
       "steps_today": "passos hoje",

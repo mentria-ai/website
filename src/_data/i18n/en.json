@@ -2036,7 +2036,13 @@
       "closest_match": "No exact match. These come closest."
     },
     "common": {
-      "controls": "Controls"
+      "controls": "Controls",
+      "tabs": {
+        "open": "This game is open in another tab",
+        "went_on": "You played on in another tab",
+        "ended": "This game ended in another tab",
+        "play_here": "Play here"
+      }
     },
     "step-counter": {
       "steps_today": "steps today",

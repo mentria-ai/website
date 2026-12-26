@@ -88,7 +88,8 @@
       return JSON.stringify(raw.base) === JSON.stringify(base) && (!!base || (n > 0 && theirs.slice(0, n) === log.slice(0, n)));
     },
     ready: () => !asking,
-    show: reopen
+    show: reopen,
+    rest: (on, here) => { if (here) resume(); }
   });
   const save = saver.keep;
   const forget = saver.drop;
@@ -440,7 +441,7 @@
   }
 
   function blocked() {
-    if (asking || covered) return true;
+    if (asking || covered || saver.away()) return true;
     const dialog = $('m-dialog');
     if (!dialog) return false;
     if (dialog.hasAttribute('data-open')) return true;

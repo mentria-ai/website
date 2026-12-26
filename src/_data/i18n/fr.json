@@ -2036,7 +2036,13 @@
       "closest_match": "Pas de résultat exact. Voici ce qui s’en rapproche le plus."
     },
     "common": {
-      "controls": "Commandes"
+      "controls": "Commandes",
+      "tabs": {
+        "open": "Cette partie est ouverte dans un autre onglet",
+        "went_on": "Vous avez continué dans un autre onglet",
+        "ended": "Cette partie s’est terminée dans un autre onglet",
+        "play_here": "Jouer ici"
+      }
     },
     "step-counter": {
       "steps_today": "pas aujourd’hui",

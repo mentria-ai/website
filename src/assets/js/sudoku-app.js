@@ -83,7 +83,8 @@
     progress: Model.progress,
     same: (raw) => String(raw.solution) === String(board.state.sol),
     ready: () => !asking,
-    show: reopen
+    show: reopen,
+    rest: (on, here) => { if (on || here) setPaused(on); }
   });
   const save = saved.keep;
 
@@ -201,7 +202,7 @@
   }
 
   function blocked() {
-    if (asking || covered) return true;
+    if (asking || covered || saved.away()) return true;
     const dialog = $('m-dialog');
     if (!dialog) return false;
     if (dialog.hasAttribute('data-open')) return true;

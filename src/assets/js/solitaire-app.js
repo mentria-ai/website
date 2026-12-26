@@ -76,7 +76,8 @@
     progress: (raw) => Model.progress(KIND, raw),
     same: (raw) => raw.deal === S.play.g.deal && raw.option === S.play.g.option,
     ready: () => !asking,
-    show: (raw) => open(Model.decode(KIND, raw))
+    show: (raw) => open(Model.decode(KIND, raw)),
+    rest: () => beat()
   });
   const save = saved.keep;
 
@@ -125,7 +126,7 @@
   }
 
   function blocked() {
-    if (asking || covered) return true;
+    if (asking || covered || saved.away()) return true;
     const dialog = $('m-dialog');
     if (!dialog) return false;
     if (dialog.hasAttribute('data-open')) return true;

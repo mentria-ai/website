@@ -92,7 +92,12 @@
     idle: ['turned'],
     progress: (raw, mine) => Match.progress(GAME, raw, mine),
     ready: () => !asking,
-    show: reopen
+    show: reopen,
+    rest(on, here) {
+      if (on) { if (theirTurn()) halt(); }
+      else if (here && S.held) resume();
+      else if (!S.held && theirTurn()) start();
+    }
   });
   const save = saved.keep;
   const keepSettings = () => storeSet('tools', SET, { mode: S.mode, level: S.level, human: S.human, rules: S.picked, show: S.show, labels: S.labels });
@@ -1147,7 +1152,7 @@
 
   let covered = false;
   function blocked() {
-    if (asking || covered || filming) return true;
+    if (asking || covered || filming || saved.away()) return true;
     const dialog = $('m-dialog');
     if (!dialog) return false;
     if (dialog.hasAttribute('data-open')) return true;

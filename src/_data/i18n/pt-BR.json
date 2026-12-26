@@ -544,6 +544,14 @@
       "seo_title": "Contador de caracteres e palavras online",
       "seo_description": "Conte caracteres, palavras, linhas e bytes enquanto digita, com ou sem espaços. Defina um limite e veja quanto resta em redações, posts e mensagens."
     },
+    "fancy-text": {
+      "title": "Letras diferentes",
+      "h1": "Gerador de letras diferentes",
+      "lede": "Digite uma vez e veja seu texto em negrito, itálico, cursiva, bolhas e mais. Copie o estilo de que gostar e cole em uma bio, um nome de exibição ou um post.",
+      "tldr": "Uma página que troca letras comuns por caracteres especiais que parecem ter estilo: negrito, itálico, cursiva, gótica, traço duplo, bolhas, quadrados, versalete, largura total, riscado, sublinhado e de cabeça para baixo. São caracteres, não formatação, então dá para colar onde só entra texto comum. Seu texto fica guardado neste aparelho e continua lá quando você volta.",
+      "seo_title": "Letras diferentes para copiar e colar",
+      "seo_description": "Digite seu texto e copie em negrito, itálico, letra cursiva, bolhas, versalete ou de cabeça para baixo. Cole na bio, no nome de exibição ou em um post."
+    },
     "activity": {
       "downloading": "baixando",
       "uploading": "enviando para a gpu",
@@ -1328,6 +1336,39 @@
       "a7": "Duas folhas de 400 quadros se todos forem preenchidos, e quase sempre um pouco mais, porque cada parágrafo novo deixa vazio o resto da linha. Abra “Papel japonês” para ver como fica de verdade. A pontuação e os colchetes de fechamento que começariam uma linha vão para o último quadro da linha anterior, e um colchete de abertura nunca fica no fim de uma linha. Depois de ！ e ？ fica um quadro vazio se vier outra frase. Os kana pequenos, ー, ・, ！ e ？ podem começar uma linha aqui; as convenções variam, e algumas escolas também os levam para a linha anterior. Na vertical, os números costumam ser escritos em kanji, e as regras para as letras latinas variam.",
       "q8": "Onde meu texto fica guardado?",
       "a8": "Neste navegador, neste aparelho, para você continuar depois. Cabem até 100.000 caracteres. Ele não entra nos backups nem na sincronização entre seus aparelhos. Para guardar um texto por muito tempo, passe para Notas rápidas, e toque em Limpar ao terminar em um computador compartilhado."
+    },
+    "fancy-text": {
+      "text_label": "Seu texto",
+      "placeholder": "Digite ou cole seu texto aqui",
+      "kept": "Seu texto fica guardado neste aparelho",
+      "not_kept": "Este texto não está sendo guardado. Copie o que precisar antes de sair.",
+      "clear": "Limpar",
+      "cleared": "Texto apagado",
+      "note_title": "Bom saber",
+      "note": "São caracteres especiais que parecem letras estilizadas, não formatação de verdade. Leitores de tela podem ler essas letras de um jeito estranho ou pular, e alguns aparelhos mostram quadradinhos vazios. Escreva também em letras comuns seu nome, os links e tudo o que for importante.",
+      "list_title": "Estilos",
+      "sample": "Texto bonito",
+      "copy": "Copiar",
+      "done": "Copiado",
+      "copy_name": "Copiar: {name}",
+      "copied": "Copiado: {name}",
+      "copy_failed": "Não foi possível copiar. O texto está selecionado para você copiar.",
+      "same": "Estes estilos são feitos para as letras de A a Z, então este texto pode ficar como está.",
+      "covers": "A maioria dos estilos muda de A a Z, e alguns também os números. Emojis e outros caracteres ficam como você digitou.",
+      "s_bold": "Negrito",
+      "s_italic": "Itálico",
+      "s_serif_bold": "Negrito com serifa",
+      "s_serif_italic": "Itálico com serifa",
+      "s_script": "Letra cursiva",
+      "s_gothic": "Gótica",
+      "s_outline": "Traço duplo",
+      "s_bubble": "Bolhas",
+      "s_square": "Quadrados",
+      "s_small_caps": "Versalete",
+      "s_wide": "Largura total",
+      "s_strike": "Riscado",
+      "s_under": "Sublinhado",
+      "s_upside_down": "De cabeça para baixo"
     },
     "color-picker": {
       "btn_link": "Link",
@@ -8760,7 +8801,7 @@
   },
   "play": {
     "title": "Jogar juntos",
-    "lede": "Suas partidas com amigos. Abra uma, digite um código ou traga uma partida de outro aparelho.",
+    "lede": "Suas partidas com amigos. Abra uma, escaneie ou cole um convite, ou traga uma partida de outro aparelho.",
     "privacy": "Os lances passam pelo servidor da Mentria, lacrados antes no seu aparelho. Uma cópia lacrada fica lá por até 7 dias depois do último lance. O servidor ainda vê os endereços IP, quais jogadores estão na mesma partida, e quando e quanto eles enviam. Ele também consegue saber que as partidas e conversas abertas num aparelho são da mesma pessoa.",
     "panel": {
       "your_name": "Seu nome",
@@ -8789,6 +8830,7 @@
       "copied": "Copiado",
       "copy_failed": "Não deu para copiar",
       "qr": "Código QR",
+      "qr_note": "Dá para escanear com a câmera do celular. Em outro aparelho, abra mentria.ai/play e escolha Escanear um convite.",
       "show_code": "Mostrar um código",
       "code_note": "No outro aparelho, abra mentria.ai/play e digite em até 15 minutos. A página do seu amigo precisa estar atualizada.",
       "move_first": "Você já pode fazer o primeiro lance. Seu amigo vai ver.",
@@ -8804,6 +8846,7 @@
       "not_here_yet": "{name} não está aqui agora.",
       "not_sent": "Ainda não enviado",
       "not_sent_offline": "Ainda não enviado. Sai quando a conexão voltar.",
+      "offline": "Você está sem conexão. A partida continua quando ela voltar.",
       "reconnecting": "Reconectando…",
       "looking": "Procurando esta partida. Você poderá jogar quando ela for encontrada.",
       "over": "Fim de jogo",
@@ -8885,14 +8928,24 @@
       "bad_link": "Este link está incompleto. Peça ao seu amigo que envie de novo.",
       "update": "Atualizar e jogar",
       "updating": "Atualizando…",
-      "home_tip": "Tem a Mentria na tela de início? Copie este link e abra lá, para a partida ficar no app.",
+      "home_tip": "Tem a Mentria na tela de início? Copie este link, abra {game} lá, escolha {mode} e depois Colar um link ou código. Assim a partida fica no app.",
       "meta": "Abra um convite e jogue {game} com um amigo, agora ou ao longo de alguns dias. Sem cadastro.",
       "see_all": "Ver todas as suas partidas"
     },
-    "code": {
-      "title": "Tem um código?",
-      "label": "Código de dez caracteres",
-      "open": "Abrir"
+    "join": {
+      "title": "Recebeu um convite?",
+      "scan": "Escanear um convite",
+      "paste": "Colar um link ou código",
+      "field": "Link ou código de dez caracteres",
+      "open": "Abrir",
+      "stop": "Parar a câmera",
+      "starting": "Iniciando a câmera…",
+      "aim": "Aponte a câmera para o código QR.",
+      "other": "Esse código QR não é um convite para uma partida.",
+      "bad": "Isso não é um link de convite nem um código.",
+      "denied": "A câmera está bloqueada para este site. Permita nas configurações do navegador ou use o link ou o código.",
+      "none": "Nenhuma câmera encontrada. Use o link ou o código.",
+      "broken": "Não foi possível iniciar a câmera. Use o link ou o código."
     },
     "move": {
       "title": "Continuar em outro aparelho",
@@ -8930,6 +8983,7 @@
     },
     "bar": {
       "away": "Ausente",
+      "offline": "Sem conexão",
       "draw": "Empate"
     }
   }

@@ -25,7 +25,8 @@ eleventyComputed:
     <p class="pp-sub" id="pp-sub" role="status">{{ 'play.page.checking' | t }}</p>
     <div class="pt-field" id="pp-name" hidden><label for="pt-name">{{ 'play.panel.your_name' | t }}</label><input class="pt-input" id="pt-name" maxlength="24" autocomplete="nickname" placeholder="{{ 'play.panel.name_ph' | t }}"></div>
     <div class="pp-go" id="pp-go"></div>
-    <p class="pp-foot" id="pp-home" hidden>{{ 'play.page.home_tip' | t }}</p>
+    <div class="pp-another" id="pp-another" hidden><h2>{{ 'play.join.title' | t }}</h2></div>
+    <p class="pp-foot" id="pp-home" hidden>{{ ('play.page.home_tip' | traw) | replace('{game}', titleKey | traw) | replace('{mode}', ('tool.' + pair.slug + '.mode_online') | traw) }}</p>
     <p class="pp-foot">{{ 'play.privacy' | t }}</p>
   </div>
   <p class="pp-foot"><a href="{{ pair.locale.pathPrefix }}/play/">{{ 'play.page.see_all' | t }}</a></p>

@@ -544,6 +544,14 @@
       "seo_title": "Compteur de caractères et de mots en ligne",
       "seo_description": "Comptez les caractères, mots, lignes et octets en écrivant, espaces compris ou non. Fixez une limite et voyez ce qu’il reste pour un devoir ou un SMS."
     },
+    "fancy-text": {
+      "title": "Texte stylé",
+      "h1": "Générateur de texte stylé",
+      "lede": "Tapez une fois et voyez votre texte en gras, en italique, en cursive, en bulles et plus encore. Copiez le style qui vous plaît et collez-le dans une bio, un nom affiché ou un post.",
+      "tldr": "Une page qui remplace les lettres ordinaires par des caractères spéciaux qui semblent stylés : gras, italique, cursive, gothique, double trait, bulles, carrés, petites capitales, pleine chasse, barré, souligné et à l’envers. Ce sont des caractères et non une mise en forme : vous pouvez donc les coller là où seul le texte brut est accepté. Votre texte est conservé sur cet appareil et vous le retrouvez à la prochaine visite.",
+      "seo_title": "Générateur de texte stylé : gras, cursive, bulles",
+      "seo_description": "Tapez votre texte et copiez-le en gras, italique, cursive, bulles, petites capitales ou à l’envers. Collez-le dans une bio, un nom affiché ou un post."
+    },
     "activity": {
       "downloading": "téléchargement",
       "uploading": "envoi vers le gpu",
@@ -1328,6 +1336,39 @@
       "a7": "Deux feuilles de 400 cases si toutes sont remplies, et presque toujours un peu plus, car un nouveau paragraphe laisse vide la fin de sa ligne. Ouvrez « Papier japonais » pour voir la mise en page réelle. La ponctuation et les crochets fermants qui commenceraient une ligne passent dans la dernière case de la ligne précédente, et un crochet ouvrant ne termine jamais une ligne. Une case vide suit ！ et ？ quand une autre phrase vient après. Les petits kana, ー, ・, ！ et ？ peuvent commencer une ligne ici ; les usages varient, et certaines écoles les remontent aussi. À la verticale, les nombres s’écrivent d’habitude en kanji, et les règles pour les lettres latines varient.",
       "q8": "Où mon texte est-il conservé ?",
       "a8": "Dans ce navigateur, sur cet appareil, pour que vous puissiez continuer plus tard. Il peut contenir jusqu’à 100 000 caractères. Il ne fait partie ni des sauvegardes ni de la synchronisation entre vos appareils. Pour garder un texte longtemps, passez-le dans Notes rapides, et appuyez sur Effacer quand vous avez fini sur un ordinateur partagé."
+    },
+    "fancy-text": {
+      "text_label": "Votre texte",
+      "placeholder": "Tapez ou collez votre texte ici",
+      "kept": "Votre texte est conservé sur cet appareil",
+      "not_kept": "Ce texte n’est pas conservé. Copiez ce qu’il vous faut avant de partir.",
+      "clear": "Effacer",
+      "cleared": "Texte effacé",
+      "note_title": "Bon à savoir",
+      "note": "Ce sont des caractères spéciaux qui ressemblent à des lettres stylées, pas une vraie mise en forme. Les lecteurs d’écran peuvent les lire bizarrement ou les sauter, et certains appareils affichent des carrés vides. Écrivez aussi votre nom, les liens et tout ce qui compte en lettres ordinaires.",
+      "list_title": "Styles",
+      "sample": "Joli texte",
+      "copy": "Copier",
+      "done": "Copié",
+      "copy_name": "Copier : {name}",
+      "copied": "Copié : {name}",
+      "copy_failed": "Copie impossible. Le texte est sélectionné, vous pouvez le copier vous-même.",
+      "same": "Ces styles sont faits pour les lettres de A à Z : ce texte peut donc rester tel quel.",
+      "covers": "La plupart des styles changent les lettres de A à Z, et certains aussi les chiffres. Les emojis et les autres caractères restent tels que vous les avez tapés.",
+      "s_bold": "Gras",
+      "s_italic": "Italique",
+      "s_serif_bold": "Gras à empattements",
+      "s_serif_italic": "Italique à empattements",
+      "s_script": "Cursive",
+      "s_gothic": "Gothique",
+      "s_outline": "Double trait",
+      "s_bubble": "Bulles",
+      "s_square": "Carrés",
+      "s_small_caps": "Petites capitales",
+      "s_wide": "Pleine chasse",
+      "s_strike": "Barré",
+      "s_under": "Souligné",
+      "s_upside_down": "À l’envers"
     },
     "color-picker": {
       "btn_link": "Lien",
@@ -8760,7 +8801,7 @@
   },
   "play": {
     "title": "Jouer ensemble",
-    "lede": "Vos parties entre amis. Ouvrez-en une, saisissez un code ou reprenez ici une partie d’un autre appareil.",
+    "lede": "Vos parties entre amis. Ouvrez-en une, scannez ou collez une invitation, ou reprenez ici une partie d’un autre appareil.",
     "privacy": "Les coups passent par le relais de Mentria, scellés d’abord sur votre appareil. Une copie scellée y attend jusqu’à 7 jours après le dernier coup. Le relais voit tout de même les adresses IP, quels joueurs partagent une partie, et quand et combien ils envoient. Il peut aussi savoir que les parties et les chats ouverts sur un appareil sont à la même personne.",
     "panel": {
       "your_name": "Votre nom",
@@ -8789,6 +8830,7 @@
       "copied": "Copié",
       "copy_failed": "Copie impossible",
       "qr": "Code QR",
+      "qr_note": "À scanner avec l’appareil photo d’un téléphone. Sur un autre appareil, ouvrez mentria.ai/play et choisissez Scanner une invitation.",
       "show_code": "Afficher un code",
       "code_note": "Sur l’autre appareil, ouvrez mentria.ai/play et saisissez-le dans les 15 minutes. La page de votre ami doit être à jour.",
       "move_first": "Vous pouvez déjà jouer le premier coup. Votre ami le verra.",
@@ -8804,6 +8846,7 @@
       "not_here_yet": "{name} n’est pas là pour l’instant.",
       "not_sent": "Pas encore envoyé",
       "not_sent_offline": "Pas encore envoyé. L’envoi se fera au retour de la connexion.",
+      "offline": "Vous êtes hors ligne. La partie reprendra au retour de la connexion.",
       "reconnecting": "Reconnexion…",
       "looking": "Recherche de cette partie. Vous pourrez jouer une fois retrouvée.",
       "over": "Partie terminée",
@@ -8885,14 +8928,24 @@
       "bad_link": "Ce lien est incomplet. Demandez à votre ami de le renvoyer.",
       "update": "Mettre à jour et jouer",
       "updating": "Mise à jour…",
-      "home_tip": "Mentria est sur votre écran d’accueil ? Copiez ce lien et ouvrez-le là-bas pour garder la partie dans l’app.",
+      "home_tip": "Mentria est sur votre écran d’accueil ? Copiez ce lien, ouvrez {game} là-bas, choisissez {mode}, puis Coller un lien ou un code. La partie reste ainsi dans l’app.",
       "meta": "{game} : ouvrez une invitation et jouez avec un ami, tout de suite ou sur quelques jours. Sans inscription.",
       "see_all": "Voir toutes vos parties"
     },
-    "code": {
-      "title": "Vous avez un code ?",
-      "label": "Code à dix caractères",
-      "open": "Ouvrir"
+    "join": {
+      "title": "Vous avez une invitation ?",
+      "scan": "Scanner une invitation",
+      "paste": "Coller un lien ou un code",
+      "field": "Lien ou code à dix caractères",
+      "open": "Ouvrir",
+      "stop": "Arrêter la caméra",
+      "starting": "Démarrage de la caméra…",
+      "aim": "Visez le code QR avec la caméra.",
+      "other": "Ce code QR n’est pas une invitation à une partie.",
+      "bad": "Ce n’est ni un lien d’invitation ni un code.",
+      "denied": "La caméra est bloquée pour ce site. Autorisez-la dans les réglages du navigateur, ou utilisez le lien ou le code.",
+      "none": "Aucune caméra trouvée. Utilisez le lien ou le code.",
+      "broken": "La caméra n’a pas pu démarrer. Utilisez le lien ou le code."
     },
     "move": {
       "title": "Continuer sur un autre appareil",
@@ -8930,6 +8983,7 @@
     },
     "bar": {
       "away": "Absent",
+      "offline": "Hors ligne",
       "draw": "Nulle"
     }
   }

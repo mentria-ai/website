@@ -1,5 +1,5 @@
-import { hub as pageHub, readCode, tokenIn, takeOver } from './page.js';
-import { fill, button, gameRow, ask, copy, why } from './ui.js';
+import { hub as pageHub, tokenIn, takeOver } from './page.js';
+import { fill, button, gameRow, askRemove, copy, why, joinBlock } from './ui.js';
 import { rulesFor } from './rules.js';
 
 const $ = (id) => document.getElementById(id);
@@ -29,7 +29,15 @@ export const openInvite = async ({ strings: P, gameName, slug, prefix, lang }) =
   const token = tokenIn(location.hash);
   const sub = $('pp-sub');
   const say = (text, ...acts) => { sub.textContent = text; sub.hidden = !text; $('pp-go').replaceChildren(...acts.filter(Boolean)); };
-  const home = (text) => { $('pp-name').hidden = true; say(text); };
+  let another = null;
+  const home = (text) => {
+    for (const id of ['pp-name', 'pp-home']) $(id).hidden = true;
+    say(text);
+    if (!another) { another = joinBlock(P, { hub: async () => pageHub(), prefix, field: true }); $('pp-another').append(another.el); }
+    $('pp-another').hidden = false;
+  };
+  window.addEventListener('hashchange', () => location.reload());
+  window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
   if (!token) { if (location.hash.length > 4) home(P.page.bad_link); else location.replace(`${prefix}/play/`); return; }
   const h = pageHub();
   const board = `${prefix}/tools/${slug}/`;
@@ -58,7 +66,7 @@ export const openInvite = async ({ strings: P, gameName, slug, prefix, lang }) =
     const join = async () => {
       store.set('play', 'me', $('pt-name').value.trim().slice(0, 24));
       say(P.panel.opening);
-      try { go((await h.claim(token, { name: $('pt-name').value })).id); } catch (e) { say(why(P, e), e.code === 'offline' ? button(P.page.retry, join, { main: true }) : null); }
+      try { go((await h.claim(token, { name: $('pt-name').value })).id); } catch (e) { if (['gone', 'answered'].includes(e.code)) home(why(P, e)); else say(why(P, e), e.code === 'offline' ? button(P.page.retry, join, { main: true }) : null); }
     };
     if (fresh === 'old') {
       say(note || P.why.update, button(P.page.update, async () => { store.set('play', 'me', $('pt-name').value.trim().slice(0, 24)); say(P.page.updating); if (!(await update())) say(P.why.update, button(P.page.retry, () => location.reload(), { main: true })); }, { main: true }), later);
@@ -67,8 +75,6 @@ export const openInvite = async ({ strings: P, gameName, slug, prefix, lang }) =
     const tip = IOS() && !navigator.standalone ? button(P.panel.copy, async (e) => { const s = e.currentTarget.querySelector('span'); s.textContent = (await copy(location.href)) ? P.panel.copied : P.panel.copy_failed; }, { quiet: true }) : null;
     say(note, button(P.page.play, join, { main: true, props: { id: 'pp-play' } }), later, tip);
   };
-  window.addEventListener('hashchange', () => location.reload());
-  window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
   await look();
 };
 
@@ -83,7 +89,7 @@ export const showGames = ({ strings: P, names, prefix }) => {
     $('pp-games').replaceChildren(...all.map((t) => gameRow(P, t, {
       gameName: names[t.game],
       onOpen: () => { location.href = `${prefix}/tools/${t.game}/#t=${t.id}`; },
-      onRemove: async () => { if (await ask(P.list.confirm_remove, true)) { const gone = h.remove(t.id); list(); await gone; } }
+      onRemove: async () => { if (await askRemove(P, t)) { const gone = h.remove(t.id); list(); await gone; } }
     })));
   };
   let sending = false;
@@ -104,17 +110,7 @@ export const showGames = ({ strings: P, names, prefix }) => {
   window.addEventListener('storage', (e) => { if (e.key && e.key.startsWith('mentria.store.play.')) list(); });
   window.addEventListener('pageshow', (e) => { if (e.persisted) fresh(); });
 
-  $('pp-code').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if ($('pp-code-in').value.replace(/[^A-Za-z0-9]/g, '').length === 8) { say(P.why.old); return; }
-    say(P.panel.working);
-    h.channel.open();
-    const got = await readCode(h.channel, $('pp-code-in').value);
-    if (got.status !== 'found') { say(got.status === 'offline' ? P.why.offline : P.why.code); return; }
-    const seen = await h.peek(got.token);
-    if (!seen.invite) { say(P.why[seen.status] || P.why.gone); return; }
-    location.href = `${prefix}/play/${seen.invite.a.g}/#p1.${got.token}`;
-  });
+  $('pp-join').append(joinBlock(P, { hub: async () => h, prefix, id: 'pp-code-in', field: true }).el);
 
   $('pp-bring-go').addEventListener('click', async () => {
     say(P.panel.working);

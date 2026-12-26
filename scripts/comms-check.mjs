@@ -159,6 +159,23 @@ const SRC = {
 check('home: requests stay on top', () => eq(H.homeRows(SRC, { filter: 'all', query: '' })[0].kind, 'request'));
 check('home: newest activity first', () => deepEq(H.homeRows(SRC, { filter: 'people', query: '' }).filter((r) => r.kind !== 'request').map((r) => r.key), ['fp-sam', 'room:trip', 'fp-noor']));
 check('home: the AI filter keeps AI chats only', () => ok(H.homeRows(SRC, { filter: 'ai', query: '' }).every((r) => r.kind === 'ai')));
+const LAST = { home: { last: { photo: 'Photo', photos: '{n} photos', video: 'Video', videos: '{n} videos', file: 'File', files: '{n} files', items: '{n} items', game: '{game} invite' } } };
+check('home: the last message says what it is, in this page\'s words', () => {
+  const line = (parts) => H.messageLine(parts, LAST, { chess: 'Chess' });
+  const pic = { type: 'image', ref: 'a' }, film = { type: 'video', ref: 'b' }, doc = { type: 'file', ref: 'c', name: '2. plan_for_june.txt' };
+  eq(line([doc]), '2. plan_for_june.txt');
+  eq(line([{ type: 'file', ref: 'c' }]), 'File');
+  eq(line([pic]), 'Photo');
+  eq(line([{ type: 'album', aid: 'x', n: 3, items: [pic, pic, pic] }]), '3 photos');
+  eq(line([{ type: 'album', aid: 'x', n: 2, items: [pic, film] }]), '2 items');
+  eq(line([{ type: 'text', text: 'look\nhere' }, pic]), 'Photo · look here');
+  eq(line([{ type: 'game', m: 'table', g: 'chess', tk: 't' }]), 'Chess invite');
+  eq(line([{ type: 'game', m: 'table', g: 'other', tk: 't' }]), '');
+  eq(line([{ type: 'text', text: 'hi' }]), '');
+  eq(line([{ type: 'unknown' }, pic]), '');
+  eq(line(null), '');
+  eq(H.homeRows({ contacts: [{ fp: 'c1', name: 'Sam' }], threads: [{ id: 'dm-1', kind: 'dm', meta: { fp: 'c1' }, updatedAt: 1, preview: 'Sent a file.', said: '2. plan_for_june.txt' }] }, {})[0].preview, '2. plan_for_june.txt');
+});
 check('home: search ignores case and reads previews', () => deepEq(H.homeRows(SRC, { filter: 'all', query: 'TENDON' }).map((r) => r.key), ['ai-1']));
 check('home: previews show plain text', () => eq(H.homeRows({ contacts: [], requests: [], rooms: [], threads: [{ id: 'ai-2', kind: 'model', title: 'T', meta: {}, updatedAt: 1, preview: '## **Bold** and `code`, a [link](https://x.y) and ![pic](https://x.y/p.png)\n- next' }], unread: {} }, { filter: 'all', query: '' })[0].preview, 'Bold and code, a link and pic next'));
 check('home: Annotate chats open in Annotate Image', () => eq(H.aiHref({ id: 'an-1', meta: { tool: 'annotate-image' } }, '/es'), '/es/tools/annotate-image/?thread=an-1'));
@@ -1001,6 +1018,130 @@ check('id: a contact code carries the signing key and old codes still read', () 
   eq(CIDM.decodeContactCode(old).spub, undefined);
   eq(CIDM.decodeContactCode(old).ring, 'ring1234567890123456789');
 });
+check('id: a contact code is found inside a whole message', () => {
+  const code = CIDM.encodeContactCode({ name: 'A' }, { x: 'X', y: 'Y' }, null);
+  const link = CIDM.contactLink('https://mentria.ai/', code);
+  eq(link, 'https://mentria.ai/comms/#add=' + code);
+  for (const t of [code, '  ' + code + '\n', 'add me:\n' + link + ' thanks!', 'codes start with MC1. mine is ' + code + ', ok?']) eq(CIDM.decodeContactCode(t).name, 'A', t);
+  eq(CIDM.findContactCode('nothing here'), '');
+  let err = '';
+  try { CIDM.decodeContactCode('nothing here'); } catch (e) { err = e.message; }
+  eq(err, 'not a contact code');
+  err = '';
+  try { CIDM.decodeContactCode(code.slice(0, 30)); } catch (e) { err = e.message; }
+  ok(err && err !== 'not a contact code');
+});
+check('id: a contact code brings only the fields a contact code has', async () => {
+  window.MentriaStore = memStore();
+  const sam = await pubPair();
+  const raw = { v: 1, name: 'Sam', pub: { ...sam, d: 'x' }, ring: 'r'.repeat(24), annTs: 9e15, waiting: true, keyDiff: true, rev: 99, fp: 'aaaa-aaaa', addedAt: 1 };
+  const code = 'MC1.' + Buffer.from(JSON.stringify(raw)).toString('base64url');
+  const got = CIDM.decodeContactCode(code);
+  deepEq(Object.keys(got).sort(), ['name', 'pub', 'ring', 'v']);
+  deepEq(got.pub, sam);
+  await CIDM.addContact(got);
+  eq(CIDM.contactByPub(sam).annTs, undefined);
+  await CIDM.addContact({ name: 'Sam B', pub: sam, annTs: 50 });
+  eq(CIDM.contactByPub(sam).name, 'Sam B');
+  for (const bad of [{ v: 1, pub: { x: 5, y: 6 } }, { v: 1, name: 'x' }, { v: 2, pub: sam }]) { let err = ''; try { CIDM.decodeContactCode('MC1.' + Buffer.from(JSON.stringify(bad)).toString('base64url')); } catch (e) { err = e.message; } eq(err, 'bad contact code'); }
+});
+check('id: a contact link reads back, other addresses do not', () => {
+  const code = CIDM.encodeContactCode({ name: 'A' }, { x: 'X', y: 'Y' }, null);
+  eq(CIDM.parseContactLink('#add=' + code), code);
+  eq(CIDM.parseContactLink('#add=' + code + '.'), code);
+  eq(CIDM.parseContactLink('#add=oops'), 'oops');
+  for (const h of ['', '#', '#room:key', '#:i1.AAAAAAAAAAAAAAAAAAAAAA', '#' + code]) eq(CIDM.parseContactLink(h), null, h);
+});
+const pubPair = async () => { const kp = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']); const j = await crypto.subtle.exportKey('jwk', kp.publicKey); return { x: j.x, y: j.y }; };
+const onDevice = async (box, fn) => { const was = window.MentriaStore; window.MentriaStore = box; try { return await fn(); } finally { window.MentriaStore = was; } };
+const swap = async (a, b) => { const x = await onDevice(a, () => CIDM.contactsForDevices()); const y = await onDevice(b, () => CIDM.contactsForDevices()); return [await onDevice(a, () => CIDM.takeContacts(JSON.parse(JSON.stringify(y)))), await onDevice(b, () => CIDM.takeContacts(JSON.parse(JSON.stringify(x))))]; };
+const namesOn = (box) => onDevice(box, () => CIDM.getContacts().map((c) => c.name).sort().join());
+check('id: my own devices share accepted contacts, both ways', async () => {
+  const a = memStore(), b = memStore();
+  const sam = await pubPair(), ivy = await pubPair();
+  await onDevice(a, () => CIDM.addContact({ name: 'Sam', pub: sam, ring: 'r'.repeat(24) }));
+  await onDevice(b, async () => { await CIDM.saveRequest({ name: 'Sam', pub: sam }); await CIDM.addContact({ name: 'Ivy', pub: ivy }); });
+  deepEq(await swap(a, b), [true, true]);
+  eq(await namesOn(a), 'Ivy,Sam'); eq(await namesOn(b), 'Ivy,Sam');
+  eq(await onDevice(b, () => CIDM.getRequests().length), 0);
+  eq(await onDevice(b, () => CIDM.contactByPub(sam).ring), 'r'.repeat(24));
+  deepEq(await swap(a, b), [false, false]);
+});
+check('id: a contact removed on one device goes on the other and stays gone, until added again', async () => {
+  const a = memStore(), b = memStore();
+  const sam = await pubPair();
+  const c = await onDevice(a, () => CIDM.addContact({ name: 'Sam', pub: sam }));
+  await swap(a, b);
+  await onDevice(b, () => CIDM.removeContact(c.fp));
+  await swap(a, b); await swap(a, b);
+  eq(await namesOn(a), ''); eq(await namesOn(b), '');
+  await onDevice(a, () => CIDM.addContact({ name: 'Sam', pub: sam }));
+  await swap(a, b); await swap(a, b);
+  eq(await namesOn(a), 'Sam'); eq(await namesOn(b), 'Sam');
+});
+const atClock = async (ms, fn) => { const real = Date.now; Date.now = () => real() + ms; try { return await fn(); } finally { Date.now = real; } };
+check('id: a device with a wrong clock cannot bring back a removed contact, or keep one away', async () => {
+  for (const skew of [3 * 3600000, -3 * 3600000, 400 * 86400000]) {
+    const a = memStore(), b = memStore();
+    const sam = await pubPair();
+    const c = await atClock(skew, () => onDevice(a, () => CIDM.addContact({ name: 'Sam', pub: sam })));
+    await swap(a, b); eq(await namesOn(b), 'Sam');
+    await onDevice(b, () => CIDM.removeContact(c.fp));
+    await atClock(skew, () => swap(a, b)); await swap(a, b);
+    eq(await namesOn(a), ''); eq(await namesOn(b), '');
+    await onDevice(b, () => CIDM.addContact({ name: 'Sam', pub: sam }));
+    await swap(a, b); await atClock(skew, () => swap(a, b));
+    eq(await namesOn(a), 'Sam'); eq(await namesOn(b), 'Sam');
+    await atClock(skew, () => onDevice(a, () => CIDM.removeContact(c.fp)));
+    await swap(a, b); await swap(a, b);
+    eq(await namesOn(a), ''); eq(await namesOn(b), '');
+  }
+});
+check('id: removed here and added again there: the later step wins whatever the order they meet in', async () => {
+  const a = memStore(), b = memStore(), c = memStore();
+  const sam = await pubPair();
+  const s = await onDevice(a, () => CIDM.addContact({ name: 'Sam', pub: sam }));
+  await swap(a, b); await swap(a, c);
+  await onDevice(a, () => CIDM.removeContact(s.fp));
+  await onDevice(b, () => CIDM.removeContact(s.fp));
+  await onDevice(b, () => CIDM.addContact({ name: 'Sam', pub: sam }));
+  await swap(c, a); await swap(c, b); await swap(a, c); await swap(a, b);
+  for (const box of [a, b, c]) eq(await namesOn(box), 'Sam');
+  await onDevice(c, () => CIDM.takeContacts({ list: [], gone: { [sam.x + '|' + sam.y]: Number.MAX_SAFE_INTEGER } }));
+  eq(await namesOn(c), 'Sam');
+});
+check('id: a shared contact never brings an unproven signing key or a bad entry', async () => {
+  window.MentriaStore = memStore();
+  const sam = await pubPair(), ivy = await pubPair();
+  const real = await memberSig(), other = await memberSig();
+  const proof = await SG.signLink(real.key, sam);
+  await CIDM.takeContacts({ list: [
+    { name: 'Sam', pub: sam, spub: other.spub, ssig: proof, addedAt: 5, ring: 'short' },
+    { name: 'Bad', pub: { x: 'nope', y: 'nope' }, addedAt: 5 }, null, 'x',
+    { name: 'Ivy'.repeat(30), pub: ivy, fp: 'aaaa-aaaa', addedAt: Date.now() + 9e9 }
+  ], gone: { junk: 5, __proto__: 4 } });
+  const list = CIDM.getContacts();
+  eq(list.length, 2);
+  eq(CIDM.contactByPub(sam).spub, undefined);
+  eq(CIDM.contactByPub(sam).ring, undefined);
+  eq(CIDM.contactByPub(ivy).fp, await CIDM.fingerprint(ivy));
+  ok(CIDM.contactByPub(ivy).addedAt <= Date.now()); eq(CIDM.contactByPub(ivy).name.length, 32);
+  await CIDM.takeContacts({ list: [{ name: 'Sam', pub: sam, spub: real.spub, ssig: proof, addedAt: 5 }] });
+  deepEq(CIDM.contactByPub(sam).spub, real.spub);
+  eq(await CIDM.takeContacts(null), false); eq(await CIDM.takeContacts({ list: 'x' }), false);
+});
+check('id: waiting ends when either device hears from them', async () => {
+  const a = memStore(), b = memStore();
+  const sam = await pubPair();
+  const c = await onDevice(a, () => CIDM.addContact({ name: 'Sam', pub: sam }));
+  await onDevice(a, () => CIDM.setWaiting(c.fp, true));
+  await swap(a, b);
+  eq(await onDevice(b, () => CIDM.contactByPub(sam).waiting), true);
+  await onDevice(b, () => CIDM.addContact({ name: 'Sammy', pub: sam, annTs: 50 }));
+  eq(await onDevice(b, () => CIDM.contactByPub(sam).waiting), undefined);
+  await swap(a, b);
+  eq(await onDevice(a, () => CIDM.contactByPub(sam).waiting), undefined); eq(await namesOn(a), 'Sammy');
+});
 check('id: contacts keep a signing key and a newer one replaces it', async () => {
   window.MentriaStore = memStore();
   const P = { x: 'X1', y: 'Y1' };
@@ -1700,6 +1841,317 @@ check('devices: an invite lasts 15 minutes and is consumed by the join it admits
   const old = await DV.makeInvite(A.me, { ttlMs: 16 * 60 * 1000 });
   eq((await DV.handleJoin(list, await DV.makeJoin(B.entry, old.nonce, B.me), old, A.me)).list, undefined);
 });
+check('id: a contact shared by my device keeps the signing key that contact itself announced', async () => {
+  window.MentriaStore = memStore();
+  const sam = await pubPair();
+  const samSig = await memberSig(), other = await memberSig();
+  await CIDM.addContact({ name: 'Sam', pub: sam, spub: samSig.spub, ssig: await SG.signLink(samSig.key, sam), annTs: 10 });
+  await CIDM.takeContacts({ list: [{ name: 'Sam', pub: sam, spub: other.spub, ssig: await SG.signLink(other.key, sam), addedAt: 5, annTs: 11 }] });
+  deepEq(CIDM.contactByPub(sam).spub, samSig.spub);
+});
+check('id: a different signing key from another device is flagged, and the contact itself can settle it', async () => {
+  window.MentriaStore = memStore();
+  const sam = await pubPair();
+  const samSig = await memberSig(), other = await memberSig(), next = await memberSig();
+  const from = async (sig, annTs) => ({ name: 'Sam', pub: sam, spub: sig.spub, ssig: await SG.signLink(sig.key, sam), annTs, addedAt: 5 });
+  await CIDM.addContact(await from(samSig, 10));
+  eq(CIDM.contactByPub(sam).keyDiff, undefined);
+  await CIDM.takeContacts({ list: [await from(other, 11)] });
+  eq(CIDM.contactByPub(sam).keyDiff, true);
+  no(JSON.stringify(CIDM.contactsForDevices()).includes('keyDiff'));
+  await CIDM.takeContacts({ list: [await from(samSig, 12)] });
+  eq(CIDM.contactByPub(sam).keyDiff, undefined);
+  await CIDM.takeContacts({ list: [await from(other, 13)] });
+  await CIDM.addContact(await from(next, 99));
+  deepEq(CIDM.contactByPub(sam).spub, next.spub);
+  eq(CIDM.contactByPub(sam).keyDiff, undefined);
+});
+
+const OWN = await need('/assets/js/comms/own-sync.js');
+const ownHub = () => {
+  const nodes = new Map();
+  const wires = [];
+  const settle = async () => { for (let i = 0; i < 400; i++) { await new Promise((r) => setTimeout(r, 1)); if (wires.at !== wires.length) { wires.at = wires.length; i = 370; } } };
+  const add = (id, dev, trusts, over = {}) => {
+    const got = [], joins = [], intros = [];
+    const n = { id, dev, trusts: new Set(trusts.map((x) => x.entry.sigFp)), got, joins, intros, links: new Set(), swap: (d) => d };
+    const act = { onMessage: null, send: async (data, o) => { const to = o && o.target; const list = to ? [to] : [...n.links]; for (const t of list) { const m = JSON.parse(JSON.stringify(n.swap(data, t))); wires.push({ from: id, to: t, data: m }); const peer = nodes.get(t); if (peer && peer.links.has(id) && peer.act.onMessage) setTimeout(() => peer.act.onMessage(m, { peerId: id }), 0); } } };
+    n.act = act;
+    n.sync = new OWN.OwnSync(Object.assign({
+      me: async () => ({ spub: dev.me.sign.spub, signKey: dev.me.sign.signKey }),
+      binding: (_, peerId) => ({ local: 'cert-' + id, remote: 'cert-' + peerId }),
+      trusted: (spub) => [...nodes.values()].some((x) => n.trusts.has(x.dev.entry.sigFp) && x.dev.entry.spub.x === spub.x && x.dev.entry.spub.y === spub.y),
+      intro: async () => ({ size: n.trusts.size + 1 }),
+      onIntro: async (spub, d) => { intros.push({ spub, d }); return n.join || null; },
+      onJoin: async (spub, join) => { joins.push({ spub, join }); },
+      read: () => ({ list: ['from ' + id] }),
+      take: async (d, info) => { got.push({ d, trusted: info.trusted, spub: info.spub }); }
+    }, over));
+    n.sync.bind({ makeAction: () => act });
+    nodes.set(id, n);
+    return n;
+  };
+  const link = (a, b) => { a.links.add(b.id); b.links.add(a.id); a.sync.hello(b.id); b.sync.hello(a.id); };
+  return { nodes, wires, add, link, settle };
+};
+const lists = (n) => n.got.filter((x) => x.trusted).flatMap((x) => x.d.list || []);
+const ownTrio = async () => { fakeIdentity({ unlocked: true }); const out = []; for (const [n, k] of [['Mac', 'mac'], ['iPhone', 'iphone'], ['Lost', 'android']]) out.push(await newDevice(n, k)); return out; };
+check('own-sync: two devices that trust each other share, and a change is pushed', async () => {
+  const [A, B] = await ownTrio();
+  const h = ownHub(); const a = h.add('a', A, [B]), b = h.add('b', B, [A]);
+  h.link(a, b); await h.settle();
+  ok(lists(a).includes('from b')); ok(lists(b).includes('from a'));
+  const n = b.got.length; a.sync.push(); await new Promise((r) => setTimeout(r, 500)); await h.settle();
+  ok(b.got.length > n);
+  ok(h.wires.filter((w) => w.data.t === 'm').every((w) => w.data.b && w.data.b.sg && w.data.b.sg.s));
+  const total = h.wires.length; await h.settle(); eq(h.wires.length, total);
+});
+check('own-sync: a device I do not trust is sent nothing and changes nothing', async () => {
+  const [A, , X] = await ownTrio();
+  const h = ownHub(); const a = h.add('a', A, []), x = h.add('x', X, [A]);
+  h.link(a, x); await h.settle(); a.sync.push(); await new Promise((r) => setTimeout(r, 500)); await h.settle();
+  no(JSON.stringify(h.wires.filter((w) => w.from === 'a')).includes('from a'));
+  deepEq(lists(a), []); deepEq(lists(x), []);
+});
+check('own-sync: removing a device stops it at once, and trusting one later catches up', async () => {
+  const [A, B] = await ownTrio();
+  const h = ownHub(); const a = h.add('a', A, [B]), b = h.add('b', B, [A]);
+  h.link(a, b); await h.settle();
+  a.trusts.clear(); const mark = h.wires.length;
+  a.sync.push(); b.sync.push(); await new Promise((r) => setTimeout(r, 500)); await h.settle();
+  no(JSON.stringify(h.wires.slice(mark).filter((w) => w.from === 'a')).includes('from a'));
+  const before = lists(a).length; eq(a.got.filter((x) => !x.trusted).length > 0, true); eq(lists(a).length, before);
+  a.trusts.add(B.entry.sigFp); a.sync.push(); await new Promise((r) => setTimeout(r, 500)); await h.settle();
+  ok(lists(a).length > before);
+});
+check('own-sync: a middle device cannot pass off another device\'s proof as its own', async () => {
+  const [A, B, X] = await ownTrio();
+  const h = ownHub(); const a = h.add('a', A, [B]), b = h.add('b', B, [A]);
+  const relay = new Map([['a', 'b'], ['b', 'a']]);
+  const x = { id: 'x', dev: X, links: new Set(['a', 'b']), act: { onMessage: (m, c) => { h.wires.push({ from: 'x', to: relay.get(c.peerId), data: m }); h.nodes.get(relay.get(c.peerId)).act.onMessage(m, { peerId: 'x' }); } } };
+  h.nodes.set('x', x); a.links.add('x'); b.links.add('x');
+  a.sync.hello('x'); b.sync.hello('x'); await h.settle();
+  deepEq(a.got, []); deepEq(b.got, []);
+  no(JSON.stringify(h.wires).includes('from a')); no(JSON.stringify(h.wires).includes('from b'));
+});
+check('own-sync: a replayed, altered or re-signed message is dropped', async () => {
+  const [A, B, X] = await ownTrio();
+  const h = ownHub(); const a = h.add('a', A, [B]), b = h.add('b', B, [A]);
+  h.link(a, b); await h.settle();
+  const data = h.wires.filter((w) => w.from === 'b' && w.data.t === 'm' && w.data.b.k === 'data').pop().data;
+  const n = a.got.length; const say = async (m) => { a.act.onMessage(JSON.parse(JSON.stringify(m)), { peerId: 'b' }); await h.settle(); };
+  await say(data); eq(a.got.length, n);
+  await say({ t: 'm', b: Object.assign({}, data.b, { q: data.b.q + 1 }) }); eq(a.got.length, n);
+  await say({ t: 'm', b: Object.assign({}, data.b, { d: { list: ['evil'] } }) }); eq(a.got.length, n);
+  const { sg, ...body } = data.b; const q = data.b.q + 1;
+  await say({ t: 'm', b: await SG.signBody(X.me.sign.signKey, X.me.sign.spub, 'mentria-own-v1', body.n + '|' + q, Object.assign({}, body, { q })) }); eq(a.got.length, n);
+  b.sync.push(); await new Promise((r) => setTimeout(r, 500)); await h.settle(); ok(a.got.length > n);
+});
+check('own-sync: without a way to tie the proof to the connection nothing is shared', async () => {
+  const [A, B] = await ownTrio();
+  const h = ownHub(); const a = h.add('a', A, [B], { binding: () => null }), b = h.add('b', B, [A]);
+  h.link(a, b); await h.settle();
+  deepEq(a.got, []); deepEq(b.got, []);
+});
+check('own-sync: a new device can ask to join, but only for the key it proved', async () => {
+  const [A, B, X] = await ownTrio();
+  const h = ownHub(); const a = h.add('a', A, []), b = h.add('b', B, []);
+  b.join = await DV.makeJoin(B.entry, '', B.me);
+  h.link(a, b); await h.settle();
+  eq(a.joins.length, 1); deepEq(a.joins[0].spub, B.entry.spub);
+  ok(a.joins[0].join.entry.sigFp === B.entry.sigFp);
+  const h2 = ownHub(); const a2 = h2.add('a', A, []), x2 = h2.add('x', X, []); x2.join = b.join;
+  h2.link(a2, x2); await h2.settle();
+  eq(a2.joins.length, 0);
+});
+check('own-sync: a removed device that comes back is told, and only that', async () => {
+  const [A, B, X] = await ownTrio();
+  const h = ownHub(); const bye = { devices: { ver: 7, removed: ['x'] } };
+  const a = h.add('a', A, [B], { parting: async (spub) => (spub.x === X.entry.spub.x ? bye : null) }), x = h.add('x', X, [A]);
+  h.link(a, x); await h.settle();
+  deepEq(x.got.map((g) => g.d), [bye]); eq(x.got[0].trusted, true);
+  a.sync.push(); await new Promise((r) => setTimeout(r, 500)); await h.settle();
+  eq(x.got.length, 1); no(JSON.stringify(h.wires).includes('from a')); eq(a.intros.length, 0);
+});
+check('own-sync: a peer that starts again is heard again', async () => {
+  const [A, B] = await ownTrio();
+  const h = ownHub(); const a = h.add('a', A, [B]); let b = h.add('b', B, [A]);
+  h.link(a, b); await h.settle(); const n = lists(a).length;
+  b = h.add('b', B, [A]); b.links.add('a'); b.sync.hello('a'); await h.settle();
+  ok(lists(a).length > n); ok(lists(b).length > 0);
+  const total = h.wires.length; await h.settle(); eq(h.wires.length, total);
+});
+check('own-sync: the last word to a removed device carries only what it is given', async () => {
+  const [A, B] = await ownTrio();
+  const h = ownHub(); const a = h.add('a', A, [B]), b = h.add('b', B, [A]);
+  h.link(a, b); await h.settle(); a.trusts.clear(); const n = b.got.length;
+  a.sync.tell(B.entry.spub, { devices: { ver: 9 } }); await h.settle();
+  eq(b.got.length, n + 1); deepEq(b.got[n].d, { devices: { ver: 9 } });
+});
+
+check('devices: only a device from the family I was paired with can bring me its list', async () => {
+  fakeIdentity({ unlocked: true });
+  const A = await newDevice('Mac', 'mac'), X = await newDevice('Lost', 'android'), N = await newDevice('New', 'iphone');
+  const mine = N.entry.sigFp;
+  const solo = await DV.makeGenesis(N.me, N.entry);
+  const paired = await DV.withoutDevice(await DV.withDevice(await DV.makeGenesis(A.me, A.entry), A.me, X.entry), A.me, X.entry.sigFp);
+  const family = await DV.familyOf(paired, mine);
+  ok(family); eq(await DV.familyOf(solo, mine), null); eq(await DV.familyOf(Object.assign({}, paired, { ver: 9 }), mine), null);
+  const real = await DV.withDevice(paired, A.me, N.entry);
+  const fake = await DV.signList(X.me, 40, [X.entry, N.entry], []);
+  const from = (d, trusted = false) => ({ trusted, spub: d.entry.spub });
+  eq(await DV.takesList(solo, family, real, mine, from(A)), true);
+  eq(await DV.takesList(solo, family, fake, mine, from(X)), false);
+  eq(await DV.takesList(solo, family, real, mine, from(X)), false);
+  eq(await DV.takesList(solo, family, fake, mine, from(A)), false);
+  eq(await DV.takesList(solo, null, Object.assign({}, real, { ver: 5 }), mine, from(A)), false);
+  eq(await DV.takesList(real, null, fake, A.entry.sigFp, from(X)), false);
+  const byN = await DV.signList(N.me, real.ver + 1, real.devices, real.removed);
+  eq(await DV.takesList(real, null, byN, A.entry.sigFp, from(N, true)), true);
+  eq(await DV.takesList(real, null, fake, A.entry.sigFp, from(N, true)), false);
+  const cut = await DV.withoutDevice(real, A.me, mine);
+  eq(await DV.takesList(cut, null, real, mine, from(A)), false);
+});
+check('devices: my own request to join, made with the pairing code, stays until I am in a shared list', async () => {
+  fakeIdentity({ unlocked: true });
+  const A = await newDevice('Mac', 'mac'), B = await newDevice('iPhone', 'iphone'), C = await newDevice('iPad', 'ipad');
+  const me = B.entry.sigFp;
+  const solo = await DV.makeGenesis(B.me, B.entry), family = await DV.makeGenesis(A.me, A.entry);
+  const invite = await DV.makeInvite(A.me);
+  eq(DV.needsJoin(family, {}, invite, me), true); eq(DV.needsJoin(family, {}, null, me), true);
+  const mine = await DV.makeJoin(B.entry, invite.nonce, B.me), theirs = await DV.makeJoin(C.entry, '', C.me);
+  const joins = { [me]: mine, [C.entry.sigFp]: theirs };
+  eq(DV.needsJoin(family, joins, null, me), false);
+  deepEq(DV.openJoins(joins, solo, me), joins);
+  ok((await DV.admitJoins(family, DV.openJoins(joins, solo, me), invite, A.me, [])).added);
+  eq(DV.needsJoin(family, joins, await DV.makeInvite(A.me), me), true);
+  eq(DV.needsJoin(family, joins, Object.assign({}, invite, { exp: Date.now() - 1 }), me), false);
+  eq(DV.needsJoin(family, joins, Object.assign({}, invite, { by: me }), me), false);
+  const shared = await DV.withDevice(await DV.withDevice(family, A.me, B.entry), A.me, C.entry);
+  eq(DV.needsJoin(shared, {}, invite, me), false);
+  deepEq(DV.openJoins(joins, shared, me), {});
+  const cut = await DV.withoutDevice(shared, A.me, me);
+  eq(DV.needsJoin(cut, {}, invite, me), false); deepEq(DV.openJoins({ [me]: mine }, cut, A.entry.sigFp), {});
+});
+check('devices: a question says whether a pairing code came with it', async () => {
+  fakeIdentity({ unlocked: true });
+  const A = await newDevice('Mac', 'mac'), B = await newDevice('iPhone', 'iphone'), X = await newDevice('Lost', 'android');
+  const trust = await DV.makeGenesis(A.me, A.entry), invite = await DV.makeInvite(A.me), other = await DV.makeInvite(X.me);
+  const r = await DV.admitJoins(trust, [await DV.makeJoin(X.entry, '', X.me), await DV.makeJoin(B.entry, other.nonce, B.me)], invite, A.me, []);
+  deepEq(r.asks.map((a) => [a.entry.sigFp, a.coded, a.contested]), [[X.entry.sigFp, false, false], [B.entry.sigFp, true, false]]);
+});
+check('devices: a removed device is told with the list that removed it, not a newer one', async () => {
+  fakeIdentity({ unlocked: true });
+  const A = await newDevice('Mac', 'mac'), X = await newDevice('Lost', 'android'), D = await newDevice('iPad', 'ipad');
+  const x = X.entry.sigFp;
+  const both = await DV.withDevice(await DV.makeGenesis(A.me, A.entry), A.me, X.entry);
+  deepEq(DV.keepParting(null, null, both), {});
+  const cut = await DV.withoutDevice(both, A.me, x);
+  let kept = DV.keepParting({}, both, cut);
+  deepEq(kept, { [x]: cut });
+  const later = await DV.withDevice(cut, A.me, D.entry);
+  kept = DV.keepParting(kept, cut, later);
+  const newest = await DV.withoutDevice(later, D.me, A.entry.sigFp);
+  kept = DV.keepParting(kept, later, newest);
+  deepEq(kept[x], cut); deepEq(kept[A.entry.sigFp], newest);
+  no(JSON.stringify(kept[x]).includes(D.entry.sigFp));
+  eq(await DV.acceptList(both, newest), false);
+  eq(await DV.acceptList(both, kept[x]), true);
+  deepEq(DV.keepParting({ stranger: cut }, cut, cut), {});
+});
+check('devices: who asks to join whom', async () => {
+  fakeIdentity({ unlocked: true });
+  const A = await newDevice('Mac', 'mac'), X = await newDevice('Lost', 'android'), N = await newDevice('New', 'iphone');
+  const at = (d, added) => Object.assign({}, d.entry, { added });
+  const old = await DV.makeGenesis(A.me, at(A, 100)), solo = await DV.makeGenesis(N.me, at(N, 200));
+  const family = await DV.familyOf(old, N.entry.sigFp);
+  const say = (trust, fam, me, them, d) => DV.asksToJoin(trust, fam, me.entry.sigFp, { spub: them.entry.spub, sigFp: them.entry.sigFp, size: 1, since: 100, ...d });
+  eq(say(solo, family, N, A), true);
+  eq(say(solo, family, N, X, { size: 5, since: 1 }), false);
+  eq(say(solo, null, N, A), true);
+  eq(say(old, null, A, N, { since: 200 }), false);
+  eq(say(old, null, A, N, { since: 200, size: 2 }), true);
+  const two = await DV.withDevice(old, A.me, N.entry);
+  eq(say(two, null, A, X, { size: 9, since: 1 }), false);
+  const cut = await DV.withoutDevice(two, A.me, N.entry.sigFp);
+  eq(say(cut, null, A, X, { size: 9, since: 1 }), false);
+  eq(say(cut, null, N, A), false);
+  const gone = await DV.familyOf(cut, N.entry.sigFp);
+  eq(say(solo, gone, N, A), false);
+});
+check('devices: one pairing invite admits one device, the way the page loops over joins', async () => {
+  fakeIdentity({ unlocked: true });
+  const A = await newDevice('Mac', 'mac'), B = await newDevice('iPhone', 'iphone'), X = await newDevice('Old phone', 'android');
+  let trust = await DV.makeGenesis(A.me, A.entry);
+  const invite = await DV.makeInvite(A.me);
+  const joins = DV.mergeJoins({ [B.entry.sigFp]: await DV.makeJoin(B.entry, invite.nonce, B.me) }, { [X.entry.sigFp]: await DV.makeJoin(X.entry, invite.nonce, X.me) });
+  let let_in = 0;
+  for (const j of Object.values(joins)) { const r = await DV.handleJoin(trust, j, invite, A.me); if (r.list) { trust = r.list; let_in++; } }
+  eq(let_in, 1);
+});
+check('devices: a join never carries the pairing nonce, and its tag fits one device only', async () => {
+  fakeIdentity({ unlocked: true });
+  const A = await newDevice('Mac', 'mac'), B = await newDevice('iPhone', 'iphone'), X = await newDevice('Old phone', 'android');
+  const trust = await DV.makeGenesis(A.me, A.entry);
+  const invite = await DV.makeInvite(A.me);
+  const join = await DV.makeJoin(B.entry, invite.nonce, B.me);
+  no(JSON.stringify(join).includes(invite.nonce));
+  ok((await DV.handleJoin(trust, join, invite, A.me)).list);
+  const borrowed = await SG.signBody(X.me.sign.signKey, X.me.sign.spub, 'devjoin', X.entry.sigFp, { v: 1, entry: X.entry, tag: join.tag, ts: Date.now() });
+  const r = await DV.handleJoin(trust, borrowed, invite, A.me);
+  eq(r.list, undefined); eq(r.ask.sigFp, X.entry.sigFp);
+  const sameName = Object.assign({}, X.entry, { sigFp: B.entry.sigFp });
+  deepEq(await DV.handleJoin(trust, await SG.signBody(X.me.sign.signKey, X.me.sign.spub, 'devjoin', B.entry.sigFp, { v: 1, entry: sameName, tag: join.tag, ts: Date.now() }), invite, A.me), {});
+});
+check('devices: a join in the old form is asked about, never admitted', async () => {
+  fakeIdentity({ unlocked: true });
+  const A = await newDevice('Mac', 'mac'), B = await newDevice('iPhone', 'iphone');
+  const trust = await DV.makeGenesis(A.me, A.entry);
+  const invite = await DV.makeInvite(A.me);
+  const old = await SG.signBody(B.me.sign.signKey, B.me.sign.spub, 'devjoin', B.entry.sigFp, { v: 1, entry: B.entry, nonce: invite.nonce, ts: Date.now() });
+  const r = await DV.handleJoin(trust, old, invite, A.me);
+  eq(r.list, undefined); eq(r.ask.sigFp, B.entry.sigFp);
+});
+check('devices: only the device that made an invite admits by it', async () => {
+  fakeIdentity({ unlocked: true });
+  const A = await newDevice('Mac', 'mac'), B = await newDevice('iPhone', 'iphone'), C = await newDevice('iPad', 'ipad');
+  const trust = await DV.withDevice(await DV.makeGenesis(A.me, A.entry), A.me, C.entry);
+  const invite = await DV.makeInvite(A.me);
+  const r = await DV.handleJoin(trust, await DV.makeJoin(B.entry, invite.nonce, B.me), invite, C.me);
+  eq(r.list, undefined); eq(r.ask.sigFp, B.entry.sigFp);
+});
+check('devices: two devices on one invite are both asked about, and it is spent', async () => {
+  fakeIdentity({ unlocked: true });
+  const A = await newDevice('Mac', 'mac'), B = await newDevice('iPhone', 'iphone'), X = await newDevice('Old phone', 'android'), C = await newDevice('iPad', 'ipad');
+  const trust = await DV.makeGenesis(A.me, A.entry);
+  const invite = await DV.makeInvite(A.me);
+  const joins = { [B.entry.sigFp]: await DV.makeJoin(B.entry, invite.nonce, B.me), [X.entry.sigFp]: await DV.makeJoin(X.entry, invite.nonce, X.me), [C.entry.sigFp]: await DV.makeJoin(C.entry, '', C.me) };
+  const r = await DV.admitJoins(trust, joins, invite, A.me, []);
+  eq(r.list, null); eq(r.spent, true);
+  deepEq(r.asks.map((a) => [a.entry.sigFp, a.contested]).sort(), [[B.entry.sigFp, true], [X.entry.sigFp, true], [C.entry.sigFp, false]].sort());
+  delete joins[X.entry.sigFp];
+  const later = await DV.admitJoins(trust, joins, invite, A.me, [invite]);
+  eq(later.list, null);
+  deepEq(later.asks.map((a) => a.contested).sort(), [false, true]);
+});
+check('devices: a spent invite admits nobody else, even if it comes back', async () => {
+  fakeIdentity({ unlocked: true });
+  const A = await newDevice('Mac', 'mac'), B = await newDevice('iPhone', 'iphone'), X = await newDevice('Old phone', 'android');
+  const trust = await DV.makeGenesis(A.me, A.entry);
+  const invite = await DV.makeInvite(A.me);
+  const one = await DV.admitJoins(trust, { b: await DV.makeJoin(B.entry, invite.nonce, B.me) }, invite, A.me, []);
+  eq(one.added.sigFp, B.entry.sigFp); eq(one.spent, true); deepEq(one.asks, []);
+  eq(await DV.verifyList(one.list), true);
+  const late = { x: await DV.makeJoin(X.entry, invite.nonce, X.me) };
+  for (const spent of [[invite], []]) {
+    const two = await DV.admitJoins(one.list, late, invite, A.me, spent);
+    eq(two.list, null); eq(two.asks[0].entry.sigFp, X.entry.sigFp); eq(two.asks[0].contested, true);
+  }
+  const cut = await DV.withoutDevice(one.list, A.me, B.entry.sigFp);
+  eq((await DV.admitJoins(cut, late, invite, A.me, [invite])).list, null);
+  no(JSON.stringify(one.list).includes(invite.nonce));
+});
+
 
 let failed = 0;
 for (const [name, fn] of checks) {

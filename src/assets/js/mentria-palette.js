@@ -161,6 +161,8 @@
         hint: '',
         href: (n.raw ? '' : prefix) + n.href,
         titleN: norm(navTitle),
+        hayN: norm(kwString(n.keywords)),
+        quiet: !!n.quiet,
         usage: 0
       });
     }
@@ -251,7 +253,7 @@
     listEl.appendChild(qa);
     if (model.nav.length) {
       var ng = makeGroup(labels.pages || 'Pages');
-      for (i = 0; i < model.nav.length; i++) ng.appendChild(makeOption(model.nav[i]));
+      for (i = 0; i < model.nav.length; i++) if (!model.nav[i].quiet) ng.appendChild(makeOption(model.nav[i]));
       listEl.appendChild(ng);
     }
     var order = [];
@@ -338,7 +340,7 @@
     for (i = 0; i < model.nav.length; i++) {
       e = model.nav[i];
       idx = e.titleN.indexOf(qN);
-      tier = tierOf(idx, false);
+      tier = tierOf(idx, e.hayN.indexOf(qN) !== -1);
       if (tier < 0) continue;
       out.push({ e: e, tier: tier });
     }

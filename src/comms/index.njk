@@ -89,7 +89,11 @@ unlockTool: true
     <div class="comms__onboard-step" id="comms-onboard-intro">
       <h2 class="comms__onboard-h">{{ 'tool.comms.onboard.intro_title' | t }}</h2>
       <p class="comms__onboard-p">{{ 'tool.comms.onboard.intro_body' | t }}</p>
+      <p class="comms__onboard-p">{{ 'tool.comms.onboard.intro_relay' | t }}</p>
+      <p class="comms__onboard-p" id="comms-onboard-from" hidden></p>
+      <p class="comms__invite-ios" id="comms-onboard-ios" hidden><span>{{ 'tool.comms.onboard.from_ios' | t }}</span> <button type="button" class="comms__btn comms__btn--ghost" id="comms-onboard-ioscopy">{{ 'tool.comms.invite.copy' | t }}</button></p>
       <button class="comms__btn comms__btn--big" id="comms-onboard-start" type="button">{{ 'tool.comms.onboard.start' | t }}</button>
+      <a class="comms__btn comms__btn--ghost comms__btn--big" id="comms-onboard-other" href="{{ locale.pathPrefix }}/about/#join-device">{{ 'tool.comms.onboard.other_device' | t }}</a>
       <p class="comms__onboard-fine">{{ 'tool.comms.onboard.intro_fine' | t }}</p>
     </div>
     <div class="comms__onboard-step" id="comms-onboard-form" hidden>
@@ -101,13 +105,13 @@ unlockTool: true
       <p class="comms__onboard-err" id="comms-onboard-err" hidden></p>
     </div>
     <div class="comms__onboard-step" id="comms-onboard-done" hidden>
-      <h2 class="comms__onboard-h">{{ 'tool.comms.onboard.done_title' | t }}</h2>
-      <p class="comms__onboard-p" id="comms-onboard-method"></p>
-      <p class="comms__onboard-p">{{ 'tool.comms.onboard.done_body' | t }}</p>
+      <h2 class="comms__onboard-h" id="comms-onboard-done-h" tabindex="-1">{{ 'tool.comms.onboard.done_title' | t }}</h2>
+      <p class="comms__onboard-p" id="comms-onboard-body">{{ 'tool.comms.onboard.done_body_code' | t }}</p>
       <code class="comms__recovery" id="comms-onboard-code"></code>
+      <button class="comms__btn comms__btn--ghost" id="comms-onboard-copy" type="button">{{ 'tool.comms.onboard.copy_code' | t }}</button>
+      <p class="comms__onboard-p" id="comms-onboard-method" role="status"></p>
       <div class="comms__onboard-actions">
-        <button class="comms__btn comms__btn--ghost" id="comms-onboard-copy" type="button">{{ 'tool.comms.onboard.copy_code' | t }}</button>
-        <button class="comms__btn" id="comms-onboard-passkey" type="button" hidden>{{ 'tool.comms.onboard.passkey' | t }}</button>
+        <button class="comms__btn comms__btn--ghost" id="comms-onboard-passkey" type="button" hidden>{{ 'tool.comms.onboard.passkey' | t }}</button>
         <button class="comms__btn comms__btn--big" id="comms-onboard-continue" type="button">{{ 'tool.comms.onboard.continue' | t }}</button>
       </div>
     </div>
@@ -116,19 +120,21 @@ unlockTool: true
   <div class="comms__lock" id="comms-id-locked" hidden>
     <p class="comms__lock-link" id="comms-lock-link" hidden><strong>{{ 'unlock.link_title' | t }}</strong> {{ 'unlock.link_body' | t }}</p>
     <p class="comms__lock-h" id="comms-lock-title">{{ 'tool.comms.lock.title' | t }}</p>
+    <p class="comms__lock-link" id="comms-lock-unfinished" hidden>{{ 'tool.comms.lock.unfinished' | t }}</p>
     <p class="comms__lock-link" id="comms-lock-cc" hidden>{{ 'tool.comms.cc.unlock' | t }}</p>
     <p class="comms__lock-waiting" id="comms-lock-waiting" hidden></p>
     <div class="comms__card-slot" id="comms-id-card-slot" hidden></div>
     <button class="comms__btn comms__btn--ghost" id="comms-lock-old" type="button" aria-expanded="false" aria-controls="comms-id-passkey comms-lock-alt" hidden>{{ 'tool.comms.lock.old_unlock' | t }}</button>
     <button class="comms__btn comms__btn--big" id="comms-id-passkey" type="button" hidden>{{ 'tool.comms.lock.unlock' | t }}</button>
     <details class="comms__lock-alt" id="comms-lock-alt">
-      <summary>{{ 'tool.comms.lock.use_code' | t }}</summary>
+      <summary id="comms-lock-code">{{ 'tool.comms.lock.use_code' | t }}</summary>
       <div class="comms__lock-row">
         <input class="comms__input" id="comms-id-pass" type="password" placeholder="{{ 'tool.comms.lock.code_placeholder' | t }}" autocomplete="current-password">
         <button class="comms__btn" id="comms-id-unlock" type="button">{{ 'tool.comms.lock.unlock' | t }}</button>
       </div>
     </details>
     <span class="comms__id-note" id="comms-id-err"></span>
+    <button class="comms__btn comms__btn--ghost" id="comms-lock-over" type="button" hidden>{{ 'tool.comms.lock.start_over' | t }}</button>
   </div>
 
   <div class="comms__app comms__app--people" id="comms-app" hidden>
@@ -154,6 +160,7 @@ unlockTool: true
           <span class="comms__lbl">{{ 'tool.comms.devices.title' | t }}</span>
           <ul class="comms__devs" id="comms-devs-list"></ul>
           <p class="comms__id-note" id="comms-devs-note">{{ 'tool.comms.devices.keys_note' | t }}</p>
+          <a class="comms__btn comms__btn--ghost" id="comms-dev-add" href="{{ locale.pathPrefix }}/about/#add-device">{{ 'tool.comms.devices.add_device' | t }}</a>
         </div>
         <div class="comms__adv-sec">
           <span class="comms__lbl">{{ 'tool.comms.adv.room' | t }}</span>
@@ -189,7 +196,7 @@ unlockTool: true
           <button class="comms__btn comms__btn--ghost" id="comms-attach-ext" type="button">{{ 'tool.comms.adv.attach_ext' | t }}</button>
           <button class="comms__btn comms__btn--ghost" id="comms-attach-pack" type="button">{{ 'tool.comms.adv.attach_pack' | t }}</button>
           <button class="comms__btn comms__btn--ghost" id="comms-pk-settings" type="button" hidden>{{ 'tool.comms.passkey.add' | t }}</button>
-          <a class="comms__btn comms__btn--ghost" href="{{ locale.pathPrefix }}/about/">{{ 'tool.comms.adv.identity' | t }}</a>
+          <a class="comms__btn comms__btn--ghost" href="{{ locale.pathPrefix }}/about/#identity">{{ 'tool.comms.adv.identity' | t }}</a>
         </div>
       </div>
 
@@ -248,14 +255,15 @@ unlockTool: true
           <button class="comms__btn comms__btn--ghost" id="comms-id-contacts" type="button" aria-expanded="false" hidden>{{ 'tool.comms.people.contacts' | t }}</button>
         </div>
         <div class="comms__id-card" id="comms-id-card" hidden>
+          <div class="comms__id-reqs" id="comms-id-reqs" hidden></div>
           <canvas class="comms__id-qr" id="comms-id-qr" width="0" height="0"></canvas>
           <div class="comms__id-card-side">
             <p class="comms__id-note">{{ 'tool.comms.people.code_note' | t }}</p>
-            <code class="comms__url comms__url--wrap" id="comms-id-code"></code>
+            <code class="comms__url comms__url--wrap" id="comms-id-code" tabindex="0"></code>
             <p class="comms__id-note comms__id-sig" id="comms-id-sig" hidden></p>
             <div class="comms__id-card-actions">
             <button class="comms__btn comms__btn--ghost" id="comms-id-copy" type="button">{{ 'tool.comms.people.copy_code' | t }}</button>
-            <button class="comms__btn comms__btn--ghost comms__btn--icon" id="comms-id-share-out" type="button" hidden><svg class="comms__i" aria-hidden="true"><use href="#ci-share"></use></svg><span class="comms__btn-t">{{ 'tool.comms.people.share' | t }}</span></button>
+            <button class="comms__btn comms__btn--ghost comms__btn--icon" id="comms-id-share-out" type="button" hidden title="{{ 'tool.comms.people.share' | t }}" aria-label="{{ 'tool.comms.people.share' | t }}"><svg class="comms__i" aria-hidden="true"><use href="#ci-share"></use></svg><span class="comms__btn-t">{{ 'tool.comms.people.share' | t }}</span></button>
           </div>
           </div>
         </div>
@@ -277,6 +285,7 @@ unlockTool: true
             <input class="comms__input" id="comms-contact-in" type="text" enterkeyhint="done" placeholder="{{ 'tool.comms.people.paste_placeholder' | t }}" spellcheck="false" autocapitalize="off">
             <button class="comms__btn comms__btn--ghost" id="comms-contact-add" type="button">{{ 'tool.comms.people.add_btn' | t }}</button>
           </div>
+          <p class="comms__id-note" id="comms-add-note" role="status" hidden></p>
           <p class="comms__add-err" id="comms-add-err" role="alert" hidden></p>
         </div>
         <label class="comms__search"><svg class="comms__i" aria-hidden="true"><use href="#ci-search"></use></svg><input class="comms__search-in" id="comms-search" type="search" placeholder="{{ 'tool.comms.home.search' | t }}" aria-label="{{ 'tool.comms.home.search' | t }}" autocomplete="off" spellcheck="false" enterkeyhint="search"></label>
@@ -320,6 +329,10 @@ unlockTool: true
       <div class="comms__chatbody" id="comms-drop">
         <div class="comms__media" id="comms-media" hidden></div>
         <div class="comms__peerlist" id="comms-peerlist" hidden></div>
+        <div class="comms__upgrade comms__selfbar" id="comms-self-bar" hidden>
+          <span class="comms__upgrade-text">{{ 'tool.comms.devices.add_hint' | t }}</span>
+          <div class="comms__upgrade-actions"><a class="comms__btn" id="comms-self-add" href="{{ locale.pathPrefix }}/about/#add-device">{{ 'tool.comms.devices.add_device' | t }}</a></div>
+        </div>
         <div class="comms__upgrade comms__histbar" id="comms-hist-bar" role="status" hidden>
           <span class="comms__upgrade-text" id="comms-hist-text"></span>
           <div class="comms__upgrade-actions"><button class="comms__btn comms__btn--ghost" id="comms-hist-reset" type="button" hidden>{{ 'tool.comms.history.start_over' | t }}</button></div>
@@ -348,7 +361,8 @@ unlockTool: true
       </div>
       <p class="comms__agent-signed" id="comms-agent-signed" hidden>{{ 'tool.comms.agent.signed' | t }}</p>
       <form class="comms__send" id="comms-send" autocomplete="off">
-        <label class="comms__attach" title="{{ 'tool.comms.chat.attach' | t }}" aria-label="{{ 'tool.comms.chat.attach' | t }}"><input type="file" id="comms-file" multiple hidden><svg class="comms__i" aria-hidden="true"><use href="#ci-clip"></use></svg></label>
+        <button type="button" class="comms__attach" id="comms-clip" title="{{ 'tool.comms.chat.attach' | t }}" aria-label="{{ 'tool.comms.chat.attach' | t }}"><svg class="comms__i" aria-hidden="true"><use href="#ci-clip"></use></svg></button>
+        <input type="file" id="comms-file" multiple hidden>
         <textarea class="comms__input comms__input--msg" id="comms-msg" rows="1" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" placeholder="{{ 'tool.comms.chat.msg_placeholder' | t }}" disabled></textarea>
         <button class="comms__btn comms__btn--send" id="comms-go" type="submit" disabled title="{{ 'tool.comms.chat.send' | t }}" aria-label="{{ 'tool.comms.chat.send' | t }}"><svg class="comms__i" aria-hidden="true"><use href="#ci-send"></use></svg></button>
         <div class="comms__at" id="comms-room-at" role="listbox" aria-label="{{ 'tool.comms.rooms.sessions' | t }}" hidden></div>
@@ -392,10 +406,12 @@ body:has(#comms-app)>main{flex:1;min-height:0;width:100%;max-width:none;margin:0
 .comms__lock--card{padding:0;background:none;border:0}
 .comms__onboard-step{display:flex;flex-direction:column;align-items:center;gap:var(--space-3);width:100%}
 .comms__onboard-h{margin:0;font-family:var(--font-mono);font-size:var(--text-base);font-weight:600;line-height:1.4;color:var(--term-fg-strong);text-transform:none;letter-spacing:0}
+.comms__onboard-h:focus{outline:none}
 .comms__onboard-p{margin:0;max-width:26rem;color:var(--term-muted);font-size:var(--text-sm);line-height:1.6}
 .comms__onboard-fine{margin:0;color:var(--term-subtle);font-size:var(--text-xs);line-height:1.5}
 .comms__onboard-err,.comms__add-err{margin:0;color:var(--syn-pink);font-size:var(--text-xs);line-height:1.5}
-.comms__onboard-actions{display:flex;gap:var(--space-2);flex-wrap:wrap;justify-content:center}
+.comms__onboard-actions{display:flex;gap:var(--space-2);flex-wrap:wrap;justify-content:center;max-width:100%}
+.comms__onboard-actions .comms__btn,.comms__onboard-step>.comms__btn{max-width:100%;min-height:44px;white-space:normal}
 .comms__recovery{display:block;width:100%;max-width:24rem;padding:var(--space-3);background:var(--term-bg);border:1px dashed var(--term-border-strong);border-radius:var(--radius-md);color:var(--term-fg-strong);font-family:var(--font-mono);font-size:.95rem;letter-spacing:.12em;line-height:1.6;word-break:break-all}
 .comms__lock-h{margin:0;color:var(--term-fg);font-size:var(--text-sm)}
 .comms__lock-waiting{margin:0;color:var(--syn-cyan);font-size:var(--text-xs)}
@@ -476,6 +492,7 @@ body:has(#comms-app)>main{flex:1;min-height:0;width:100%;max-width:none;margin:0
 .comms__upgrade-actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 .comms__notif .comms__btn--icon{width:32px;height:32px;padding:0}
 .comms__link .comms__card-slot{flex:1 1 100%}
+.comms__selfbar{margin-top:var(--space-2)}
 .comms__histbar{margin:var(--space-2) var(--space-3) 0;background:var(--amber-8);border-color:var(--amber-30)}
 .comms__app--chat .comms__histbar{display:flex}
 .comms__app--chat .comms__histbar[hidden],.comms__histbar[hidden]{display:none}
@@ -483,12 +500,15 @@ body:has(#comms-app)>main{flex:1;min-height:0;width:100%;max-width:none;margin:0
 .comms__adv{flex:none;display:flex;flex-direction:column;gap:var(--space-3);max-height:60%;overflow-y:auto;margin:0 var(--space-3) var(--space-2);padding:var(--space-3);background:var(--term-surface-2);border:1px solid var(--term-border);border-radius:var(--radius-lg)}
 .comms__adv-sec{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
 .comms__adv-sec--col{flex-direction:column;align-items:stretch}
+.comms__adv-sec>*{min-width:0;max-width:100%}
+.comms__adv .comms__btn{white-space:normal;text-align:center}
+.comms__adv .comms__id-note{overflow-wrap:anywhere}
 .comms__cc-code{font-family:var(--font-mono);font-size:var(--text-lg);letter-spacing:.04em;color:var(--accent,#6ef3c5)}
 .comms__devs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-1)}
 .comms__dev{display:flex;align-items:center;gap:var(--space-2);min-height:36px}
 .comms__dev-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .comms__dev-meta{color:var(--term-muted);font-family:var(--font-mono);font-size:var(--text-xs);white-space:nowrap}
-.comms__adv-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.comms__adv-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2)}
 .comms__room,.comms__room-new{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
 .comms__room{flex:1;min-width:12rem}
 .comms__relay{display:flex;align-items:center;gap:var(--space-2);padding:0;background:none;border:0;color:inherit;font:inherit;cursor:pointer}
@@ -507,6 +527,8 @@ body:has(#comms-app)>main{flex:1;min-height:0;width:100%;max-width:none;margin:0
 .comms__contacts-head .comms__lbl{flex:1}
 .comms__contacts-head .comms__btn{padding:var(--space-1) var(--space-2);font-size:var(--text-xs)}
 .comms__contacts-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.comms__contacts--open{overflow-y:auto}
+.comms__contacts--open .comms__contacts-list{flex:none;overflow:visible}
 .comms__contacts-empty{padding:var(--space-3) var(--space-2)}
 .comms__contact{display:flex;align-items:center;gap:var(--space-3);min-height:56px;padding:var(--space-2);border-radius:var(--radius-md);cursor:pointer}
 .comms__contact--req{background:var(--cyan-8);border:1px solid var(--cyan-15);cursor:default}
@@ -539,7 +561,12 @@ body:has(#comms-app)>main{flex:1;min-height:0;width:100%;max-width:none;margin:0
 .comms__filter>button{padding:var(--space-1) var(--space-2)}
 .comms__room-rename{max-width:12rem;padding:var(--space-1) var(--space-2)}
 .comms__id-card{flex:none;display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:var(--space-3);margin:var(--space-1) 0;padding:var(--space-3);background:var(--term-surface-2);border:1px solid var(--term-border);border-radius:var(--radius-lg)}
-.comms__id-qr{flex:none;border-radius:var(--radius-sm)}
+.comms__id-qr{flex:none;max-width:100%;height:auto;border-radius:var(--radius-sm)}
+.comms__id-reqs{flex:1 1 100%;min-width:0;display:flex;flex-direction:column;gap:var(--space-2)}
+.comms__id-reqs .comms__contact{flex-wrap:wrap}
+.comms__id-reqs .comms__contact-mid{flex-basis:calc(100% - 56px)}
+.comms__id-reqs .comms__contact-fp{white-space:normal}
+.comms__id-reqs .comms__btn{flex:1;min-height:40px}
 .comms__id-card-side{flex:1;min-width:12rem;display:flex;flex-direction:column;gap:var(--space-2)}
 .comms__id-card-actions{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 .comms__add{flex:none;display:flex;flex-direction:column;gap:var(--space-2)}
@@ -668,6 +695,7 @@ body:has(#comms-app)>main{flex:1;min-height:0;width:100%;max-width:none;margin:0
 .comms__sheet{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 48px);padding:var(--space-4);color:var(--term-fg);background:var(--term-bg-raised);border:1px solid var(--term-border-strong);border-radius:var(--radius-lg)}
 .comms__sheet::backdrop{background:rgba(0,0,0,.55)}
 .comms__sheet[open]{display:flex;flex-direction:column;gap:var(--space-3);overflow:auto}
+.comms__sheet [hidden]{display:none}
 .comms__sheet-title{margin:0;font-family:var(--font-mono);font-size:var(--text-sm);font-weight:600}
 .comms__sheet-strip{display:flex;gap:var(--space-2);margin:0;padding:0 0 var(--space-1);overflow-x:auto;list-style:none}
 .comms__sheet-item{position:relative;flex:0 0 auto;width:88px}
@@ -715,7 +743,8 @@ body:has(#comms-app)>main{flex:1;min-height:0;width:100%;max-width:none;margin:0
 .comms__send{position:relative;flex:none;display:flex;align-items:flex-end;gap:var(--space-1);margin:var(--space-2) max(var(--space-3),calc((100% - 760px) / 2)) var(--space-3);padding:var(--space-1);background:var(--term-surface-2);border:1px solid var(--term-border-strong);border-radius:var(--radius-lg)}
 .comms__send:focus-within{border-color:var(--syn-cyan)}
 .comms__send--offline{opacity:.55}
-.comms__attach{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:var(--radius-md);color:var(--term-muted);cursor:pointer;transition:color .15s}
+.comms__attach{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:var(--radius-md);color:var(--term-muted);cursor:pointer;transition:color .15s;padding:0;background:none;border:0}
+.comms__attach:focus-visible{outline:2px solid var(--syn-cyan);outline-offset:-2px}
 .comms__attach .comms__i{width:18px;height:18px}
 .comms__input--msg{flex:1;min-width:0;padding:var(--space-2);background:transparent;border:0;color:var(--term-fg-strong);font-family:var(--font-body);font-size:.95rem}
 textarea.comms__input--msg{display:block;resize:none;line-height:1.4;max-height:calc(1.4em * 6 + var(--space-2) * 2);overflow-y:hidden;overflow-wrap:anywhere;align-self:center}
@@ -788,6 +817,7 @@ textarea.comms__input--msg{display:block;resize:none;line-height:1.4;max-height:
 .comms__lock-list label{display:flex;align-items:center;gap:var(--space-2);color:var(--term-fg);font-size:var(--text-sm)}
 .comms__invite-by,.comms__invite-ios{margin:0;color:var(--term-muted);font-size:var(--text-sm);overflow-wrap:anywhere}
 .comms__invite-ios{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
+.comms__onboard .comms__invite-ios{justify-content:center;max-width:26rem}
 
 @media (hover:hover) and (pointer:fine){
   .comms__btn:hover:not(:disabled){background:var(--syn-cyan-soft);box-shadow:var(--glow-cyan-soft)}
@@ -848,7 +878,8 @@ import { renderBody, renderParts, updateParts, addToAlbum } from '/assets/js/com
 import { createGames } from '/assets/js/comms/games.js';
 import { openStore } from '/assets/js/comms/store.js';
 import { secretCopy } from '/assets/js/comms/identity.js';
-import { homeRows, aiHref } from '/assets/js/comms/threads.js';
+import { homeRows, aiHref, messageLine } from '/assets/js/comms/threads.js';
+import { OwnSync } from '/assets/js/comms/own-sync.js';
 import { HANDOFF_KEY, mentionQuery, matchTargets, splitTarget, insertTag } from '/assets/js/comms/mention.js';
 import { createAttach } from '/assets/js/comms/attach.js';
 import { acceptFor, relayAsk, viaRelay, blankedCopy, importPlan, shownState } from '/assets/js/comms/files.js';
@@ -880,11 +911,24 @@ let ccLink = parseCcLink(window.location.hash);
 if (ccLink) window.history.replaceState(null, '', window.location.pathname + window.location.search);
 if (ccLink && document.getElementById('comms-lock-cc')) document.getElementById('comms-lock-cc').hidden = false;
 
+const ADD_KEY = 'mentria.comms.add';
+let addCode = null;
+const takeContactLink = () => {
+  const code = CID.parseContactLink(window.location.hash);
+  if (!code) return false;
+  window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  addCode = code;
+  try { sessionStorage.setItem(ADD_KEY, code); } catch (_) {}
+  return true;
+};
+if (!takeContactLink()) { try { addCode = sessionStorage.getItem(ADD_KEY) || null; } catch (_) {} }
+
 const loadPacks = () => import('/assets/js/mentria-packs.js').then(() => window.MentriaPacks || null);
 
 const T = {{ "tool.comms" | tsub | dump | safe }};
 const TU = {
   passkeyAdded: {{ ('unlock.passkey_added' | t) | dump | safe }},
+  passkeyExists: {{ ('unlock.err_passkey_exists' | t) | dump | safe }},
   other: {{ ('unlock.err_other' | t) | dump | safe }},
   storage: {{ ('unlock.err_storage' | t) | dump | safe }},
   loadFailed: {{ ('unlock.load_failed' | t) | dump | safe }}
@@ -924,14 +968,14 @@ const $ = (id) => document.getElementById(id);
 const els = {
   room: $('comms-room'), join: $('comms-join'),
   status: $('comms-status'), peers: $('comms-peers'), mute: $('comms-mute'), eph: $('comms-eph'), enc: $('comms-enc'),
-  share: $('comms-share'), newSaved: $('comms-newsaved'), addErr: $('comms-add-err'),
+  share: $('comms-share'), newSaved: $('comms-newsaved'), addErr: $('comms-add-err'), addNote: $('comms-add-note'),
   peerlist: $('comms-peerlist'),
   log: $('comms-log'), drop: $('comms-drop'), file: $('comms-file'),
   send: $('comms-send'), msg: $('comms-msg'), go: $('comms-go'),
   idNone: $('comms-id-none'), idLocked: $('comms-id-locked'), idOn: $('comms-id-on'),
   idPass: $('comms-id-pass'), idUnlock: $('comms-id-unlock'), idErr: $('comms-id-err'), idPasskey: $('comms-id-passkey'),
   idName: $('comms-id-name'), idFp: $('comms-id-fp'), idShare: $('comms-id-share'), idContacts: $('comms-id-contacts'),
-  idCard: $('comms-id-card'), idQr: $('comms-id-qr'), idCode: $('comms-id-code'), idSig: $('comms-id-sig'), idCopy: $('comms-id-copy'),
+  idCard: $('comms-id-card'), idReqs: $('comms-id-reqs'), idQr: $('comms-id-qr'), idCode: $('comms-id-code'), idSig: $('comms-id-sig'), idCopy: $('comms-id-copy'),
   idShareOut: $('comms-id-share-out'),
   contacts: $('comms-contacts'), contactIn: $('comms-contact-in'), contactAdd: $('comms-contact-add'), contactList: $('comms-contacts-list'),
   callStart: $('comms-call-start'), callCam: $('comms-call-cam'), callMic: $('comms-call-mic'), callHangup: $('comms-call-hangup'),
@@ -941,9 +985,10 @@ const els = {
   pkUpgrade: $('comms-pk-upgrade'), pkEnroll: $('comms-pk-enroll'), pkLater: $('comms-pk-later'), pkErr: $('comms-pk-err'), pkSettings: $('comms-pk-settings'),
   onboard: $('comms-onboard'), obPasskey: $('comms-onboard-passkey'), obIntro: $('comms-onboard-intro'), obInsecure: $('comms-onboard-insecure'), obForm: $('comms-onboard-form'), obDone: $('comms-onboard-done'),
   obStart: $('comms-onboard-start'), obName: $('comms-onboard-name'), obCreate: $('comms-onboard-create'),
-  obErr: $('comms-onboard-err'), obHint: $('comms-onboard-hint'), obMethod: $('comms-onboard-method'),
+  obErr: $('comms-onboard-err'), obFrom: $('comms-onboard-from'), obHint: $('comms-onboard-hint'), obMethod: $('comms-onboard-method'), obBody: $('comms-onboard-body'),
   obCode: $('comms-onboard-code'), obCopy: $('comms-onboard-copy'), obContinue: $('comms-onboard-continue'),
   setupHere: $('comms-id-setup-here'), lockAlt: $('comms-lock-alt'), lockOld: $('comms-lock-old'),
+  lockOver: $('comms-lock-over'), lockCode: $('comms-lock-code'), lockUnfinished: $('comms-lock-unfinished'),
   leave: $('comms-leave'), peersN: $('comms-peers-n'), shareT: $('comms-id-share-t'),
   addToggle: $('comms-add-toggle'), addToggleT: $('comms-add-toggle-t'), addBox: $('comms-add'),
   scan: $('comms-scan'), scanWrap: $('comms-scan-wrap'), scanVideo: $('comms-scan-video'),
@@ -1212,7 +1257,14 @@ try { if (MentriaStore.get('comms', 'topic_v2_since') != null) MentriaStore.remo
 
 const short = (id) => id ? id.slice(0, 6) : T.unknown;
 
+const deviceAt = (peerId) => {
+  const id = selfPeers.get(peerId);
+  const d = id ? presence.list(myDevice.id).find((x) => x.id === id) : null;
+  return (d && d.name) || (peerProfiles.get(peerId) || {}).announcedAs || '';
+};
+
 const displayName = (peerId) => {
+  if (inSelf()) return deviceAt(peerId) || T.devices.other_one;
   const prof = peerProfiles.get(peerId);
   if (prof && prof.pub && prof.verified) {
     const contact = CID.contactByPub(prof.pub);
@@ -1223,6 +1275,7 @@ const displayName = (peerId) => {
 };
 
 const nameOf = (peerId) => {
+  if (inSelf()) return deviceAt(peerId) || T.devices.other_one;
   const prof = peerProfiles.get(peerId);
   if (prof && prof.pub && prof.verified) {
     const contact = CID.contactByPub(prof.pub);
@@ -1267,7 +1320,7 @@ const renderPeerList = () => {
     chip.textContent = displayName(p);
     const prof = peerProfiles.get(p);
     chip.title = prof && prof.verified && prof.fp ? fmt(T.peers.fp_title, { fp: prof.fp }) : p;
-    if (prof && prof.verified && prof.pub && prof.fp && !CID.contactByPub(prof.pub)) {
+    if (prof && prof.verified && prof.pub && prof.fp && !inSelf() && !CID.contactByPub(prof.pub)) {
       const add = document.createElement('button');
       add.type = 'button';
       add.className = 'comms__chip-add';
@@ -1378,7 +1431,7 @@ const setConnUI = () => {
   els.send.classList.toggle('comms__send--offline', offline);
   els.status.classList.toggle('comms__badge--offline', offline);
   if (currentRoomName) {
-    els.status.textContent = offline ? T.chat.reconnecting : (isDmRoom(currentRoomName) ? T.chat.private : inSelf() ? (selfStatus() || T.devices.title) : fmt(T.chat.room, { room: currentRoomName }));
+    els.status.textContent = offline ? T.chat.reconnecting : (isDmRoom(currentRoomName) ? dmStatus() : inSelf() ? (selfStatus() || T.devices.title) : fmt(T.chat.room, { room: currentRoomName }));
   }
 };
 window.addEventListener('offline', setConnUI);
@@ -1996,6 +2049,22 @@ const signerName = (signer) => {
   return c ? (c.name || null) : null;
 };
 
+const paintDmStatus = () => {
+  if (!currentDmContact || !currentRoomName || !isDmRoom(currentRoomName)) return;
+  els.status.textContent = dmStatus();
+};
+const dmStatus = () => (currentDmContact && currentDmContact.waiting ? T.people.not_yet : T.chat.private);
+const heardFrom = (contact) => {
+  if (!contact || !contact.waiting || !CID.setWaiting(contact.fp, false)) return;
+  if (currentDmContact && currentDmContact.fp === contact.fp) {
+    currentDmContact = freshContact(contact.fp) || currentDmContact;
+    paintDmStatus();
+    sys(fmt(T.people.accepted, { name: whoNow() }));
+  }
+  renderContacts();
+};
+const saidIn = (item) => messageLine(item.parts, T, PLAY.names) || item.text;
+
 const renderRemoteChat = (item, opts = {}) => {
   const files = mediaParts(item.parts).length > 0;
   const card = files || !!gameIn(item.parts);
@@ -2007,7 +2076,7 @@ const renderRemoteChat = (item, opts = {}) => {
     return;
   }
   let who = displayName(item.senderId);
-  if (currentDmContact && sentBy(item, currentDmContact)) who = currentDmContact.name || who;
+  if (currentDmContact && sentBy(item, currentDmContact)) { who = currentDmContact.name || who; if (item.ts > (currentDmContact.addedAt || 0)) heardFrom(currentDmContact); }
   let verified = !!(item.signer && item.signer.fp);
   const signedName = verified ? signerName(item.signer) : null;
   if (signedName) who = signedName;
@@ -2023,7 +2092,7 @@ const renderRemoteChat = (item, opts = {}) => {
   if (!opts.silent) {
     playPing(880);
     const target = notifTargetNow();
-    notifyLocal({ tag: target.tag, title: who, body: item.text, url: target.url });
+    notifyLocal({ tag: target.tag, title: who, body: saidIn(item), url: target.url });
   }
 };
 
@@ -2337,12 +2406,31 @@ const presence = new Presence();
 let myDev = null;
 let devAsk = null;
 let devAdopt = null;
-const devHidden = new Set();
+const HIDE_MS = 7 * 24 * 3600 * 1000;
+const devHiddenNow = () => {
+  const m = devGet('devhidden');
+  const now = Date.now();
+  return Object.entries(m && typeof m === 'object' && !Array.isArray(m) ? m : {}).filter(([, until]) => Number(until) > now && until <= now + HIDE_MS);
+};
+const devHidden = {
+  has: (k) => devHiddenNow().some(([x]) => x === k),
+  add: (k) => { devSet('devhidden', Object.fromEntries(devHiddenNow().filter(([x]) => x !== k).concat([[k, Date.now() + HIDE_MS]]).slice(-40))); }
+};
+const listsHidden = new Set();
+const listKey = (list) => list.by + ':' + list.ver;
+const askKey = (a) => (a.contested ? 'twice:' : '') + a.sigFp;
 let devBusy = null;
 let devAgain = false;
+const DAY_MS = 24 * 3600 * 1000;
 const devGet = (k) => { try { return MentriaStore.get('comms', k); } catch (_) { return null; } };
 const devSet = (k, v) => { try { return MentriaStore.set('comms', k, v); } catch (_) { return false; } };
 const devTrust = () => devGet('devtrust');
+const setTrust = (next) => {
+  const kept = devGet('devparting') || {};
+  const now = DEV.keepParting(kept, devTrust(), next);
+  if (JSON.stringify(now) !== JSON.stringify(kept)) devSet('devparting', now);
+  devSet('devtrust', next);
+};
 const devKind = (k) => (T.devices && T.devices['kind_' + k]) || '';
 const devLabel = (e) => { const k = devKind(e && e.kind); const n = (e && e.name) || ''; return k && n && k !== n ? n + ' (' + k + ')' : (n || k || (e && e.sigFp) || ''); };
 const myDevEntry = () => ({ sigFp: myDev.sign.sigFp, spub: myDev.sign.spub, dh: myDev.dh.pub, name: myDevice.name, kind: myDevice.kind, added: Date.now() });
@@ -2379,16 +2467,27 @@ const paintDevices = (list) => {
     return li;
   }));
   note.textContent = (list.removed || []).includes(fp) ? T.devices.removed_here : mine ? T.devices.keys_note : T.devices.waiting;
+  paintSelfBar();
   const bar = document.getElementById('comms-devjoin');
-  const ask = mine && devAsk && !devHidden.has(devAsk.sigFp) ? devAsk : null;
+  const ask = mine && devAsk && !devHidden.has(askKey(devAsk)) ? devAsk : null;
   bar.hidden = !ask && !devAdopt;
   if (devAdopt) {
     document.getElementById('comms-devjoin-text').textContent = fmt(T.devices.adopt_ask, { name: devLabel(devAdopt.signer), fp: devAdopt.signer.sigFp });
     document.getElementById('comms-devjoin-add').textContent = T.devices.adopt;
   } else if (ask) {
-    document.getElementById('comms-devjoin-text').textContent = fmt(T.devices.add_ask, { name: devLabel(ask) + ' · ' + ask.sigFp });
+    document.getElementById('comms-devjoin-text').textContent = fmt(ask.contested ? T.devices.add_ask_twice : ask.coded ? T.devices.add_ask_unchecked : T.devices.add_ask_uncoded, { name: devLabel(ask) + ' · ' + ask.sigFp });
     document.getElementById('comms-devjoin-add').textContent = T.devices.add;
   }
+};
+const writeOwnJoin = async () => {
+  const fp = myDev.sign.sigFp;
+  const invite = devGet('devinvite');
+  const code = invite && invite.by !== fp && invite.exp > Date.now() ? invite.nonce : '';
+  const join = await DEV.makeJoin(myDevEntry(), code, myDev);
+  const next = Object.assign({}, devGet('devjoin') || {}, { [fp]: join });
+  devSet('devjoin', next);
+  if (invite && invite.by !== fp) MentriaStore.remove('comms', 'devinvite', { remote: true });
+  return next;
 };
 const refreshDevicesOnce = async () => {
   if (!myDev) return;
@@ -2407,49 +2506,59 @@ const refreshDevicesOnce = async () => {
       const keep = DEV.trustedFps(shared);
       gone = trust.devices.filter((d) => !keep.includes(d.sigFp) && d.sigFp !== fp);
       trust = shared;
-      devSet('devtrust', trust);
+      setTrust(trust);
       bridge.hello().catch(() => {});
     } else {
       const folded = shared.ver <= trust.ver ? await DEV.foldLists(trust, shared, myDev) : null;
       if (folded) {
         gone = folded.removed;
         trust = folded.list;
-        devSet('devtrust', trust);
+        setTrust(trust);
         devSet('devices', trust);
         bridge.hello().catch(() => {});
       } else {
         const signer = await DEV.canAdopt(trust, shared, fp);
-        if (signer && !devHidden.has('adopt:' + shared.by + ':' + shared.ver)) devAdopt = { list: shared, signer };
-        else if (!signer && (shared.ver <= trust.ver || !(await DEV.verifyList(shared)))) devSet('devices', trust);
+        if (signer && !listsHidden.has(listKey(shared))) devAdopt = { list: shared, signer };
+        else if (!signer) {
+          const real = await DEV.verifyList(shared);
+          const alone = trust.devices.length === 1 && !DEV.trustedFps(shared).includes(fp);
+          if (!real || (shared.ver <= trust.ver && !alone)) devSet('devices', trust);
+        }
       }
     }
   }
   if (gone.length) notice(fmt(T.devices.removed_elsewhere, { names: gone.map(devLabel).join(', ') }));
-  const joins = devGet('devjoin') || {};
+  let joins = devGet('devjoin') || {};
   const family = shared && (await DEV.verifyList(shared)) ? shared : trust;
-  if (!DEV.trustedFps(family).includes(fp) && !(family.removed || []).includes(fp) && !joins[fp]) {
-    const invite = devGet('devinvite');
-    devSet('devjoin', DEV.mergeJoins(joins, { [fp]: await DEV.makeJoin(myDevEntry(), invite && invite.nonce, myDev) }));
-  }
+  if (DEV.needsJoin(family, joins, devGet('devinvite'), fp)) joins = await writeOwnJoin();
   if (DEV.trustedFps(trust).includes(fp)) {
     const invite = devGet('devinvite');
-    let changed = false;
-    for (const j of Object.values(joins)) {
-      if (!j || !j.entry || DEV.trustedFps(trust).includes(j.entry.sigFp)) continue;
-      const r = await DEV.handleJoin(trust, j, invite, myDev);
-      if (r.list) { trust = r.list; changed = true; notice(fmt(T.devices.added, { name: devLabel(j.entry) })); if (r.consumed) MentriaStore.remove('comms', 'devinvite'); }
-      else if (r.ask && !devAsk && !devHidden.has(r.ask.sigFp)) devAsk = r.ask;
+    const spent = (Array.isArray(devGet('devspent')) ? devGet('devspent') : []).filter((x) => x && x.until > Date.now());
+    const r = await DEV.admitJoins(trust, joins, invite, myDev, spent);
+    if (r.spent) {
+      devSet('devspent', spent.concat([{ nonce: invite.nonce, until: Date.now() + DAY_MS }]).slice(-8));
+      MentriaStore.remove('comms', 'devinvite');
     }
-    if (changed) { devSet('devtrust', trust); devSet('devices', trust); bridge.hello().catch(() => {}); }
-    const done = Object.keys(joins).filter((k) => DEV.trustedFps(trust).includes(k) || (trust.removed || []).includes(k));
-    if (done.length) { const left = Object.assign({}, joins); done.forEach((k) => delete left[k]); if (Object.keys(left).length) devSet('devjoin', left); else MentriaStore.remove('comms', 'devjoin'); }
+    if (r.list) {
+      trust = r.list;
+      devSet('devtrust', trust);
+      devSet('devices', trust);
+      bridge.hello().catch(() => {});
+      notice(fmt(T.devices.added, { name: devLabel(r.added) }));
+    }
+    const asks = r.asks.map((a) => Object.assign({}, a.entry, { contested: a.contested, coded: a.coded })).filter((a) => !devHidden.has(askKey(a)));
+    devAsk = (devAsk && asks.find((a) => a.sigFp === devAsk.sigFp)) || asks[0] || devAsk;
+    const kept = devGet('devjoin') || {};
+    const left = DEV.openJoins(kept, trust, fp);
+    if (Object.keys(left).length !== Object.keys(kept).length) { if (Object.keys(left).length) devSet('devjoin', left); else MentriaStore.remove('comms', 'devjoin'); }
     if (devAsk && (DEV.trustedFps(trust).includes(devAsk.sigFp) || (trust.removed || []).includes(devAsk.sigFp))) devAsk = null;
   }
   paintDevices(trust);
 };
+const refreshDevicesAlone = () => (navigator.locks && typeof navigator.locks.request === 'function' ? navigator.locks.request('mentria-comms-devices', refreshDevicesOnce) : refreshDevicesOnce());
 const refreshDevices = () => {
   if (devBusy) { devAgain = true; return devBusy; }
-  devBusy = (async () => { do { devAgain = false; await refreshDevicesOnce(); } while (devAgain); })().catch(() => {}).finally(() => { devBusy = null; });
+  devBusy = (async () => { do { devAgain = false; await refreshDevicesAlone(); } while (devAgain); })().catch(() => {}).finally(() => { devBusy = null; });
   return devBusy;
 };
 const removeDevice = async (d) => {
@@ -2459,12 +2568,14 @@ const removeDevice = async (d) => {
   const trust = devTrust();
   if (!trust) return;
   const next = await DEV.withoutDevice(trust, myDev, d.sigFp);
-  devSet('devtrust', next);
+  setTrust(next);
   devSet('devices', next);
+  if (ownSync) ownSync.tell(d.spub, { devices: next });
   notice(fmt(T.devices.removed, { name: devLabel(d) }));
   paintDevices(next);
   bridge.hello().catch(() => {});
 };
+let devReady = null;
 const initDevices = async () => {
   myDev = await ensureDeviceKeys();
   await refreshDevices();
@@ -2492,7 +2603,7 @@ document.getElementById('comms-devjoin-add').addEventListener('click', async () 
   } catch (_) {}
   refreshDevices();
 });
-document.getElementById('comms-devjoin-later').addEventListener('click', () => { if (devAdopt) devHidden.add('adopt:' + devAdopt.list.by + ':' + devAdopt.list.ver); else if (devAsk) devHidden.add(devAsk.sigFp); devAdopt = null; devAsk = null; paintDevices(devTrust()); });
+document.getElementById('comms-devjoin-later').addEventListener('click', () => { if (devAdopt) listsHidden.add(listKey(devAdopt.list)); else if (devAsk) devHidden.add(askKey(devAsk)); devAdopt = null; devAsk = null; paintDevices(devTrust()); });
 window.addEventListener('mentria:write', (e) => { const d = e.detail || {}; if (myDev && d.remote && d.ns === 'comms' && (d.key === 'devices' || d.key === 'devjoin' || d.key === 'devinvite')) refreshDevices(); });
 const AI_HOSTING = myDevice.kind !== 'iphone' && myDevice.kind !== 'ipad';
 const aiLocal = AI_HOSTING ? createLocalEngine() : null;
@@ -2598,7 +2709,77 @@ const openAiThread = async (t) => {
   setView('chat');
   await view.open(t);
 };
+const SAVE_OPENS_SHEET = IOS_DEVICE;
 let historySync = null;
+let ownSync = null;
+const OWN_KEYS = ['contacts', 'contacts_gone', 'devices', 'devtrust'];
+const OWN_LIST_MAX = 60000;
+const stillMine = (list) => !!myDev && DEV.isIn(list, myDev.sign.sigFp);
+const ownMe = async () => { await (devReady || Promise.resolve()).catch(() => {}); return myDev ? { spub: myDev.sign.spub, signKey: myDev.sign.signKey } : null; };
+const ownTrusted = (spub) => { const trust = devTrust(); return stillMine(trust) && DEV.hasDevice(trust, spub); };
+const ownParting = async (spub) => {
+  const list = (devGet('devparting') || {})[await sigFingerprint(spub)];
+  return list && stillMine(devTrust()) ? { devices: list } : null;
+};
+const ownIntro = async () => { await ownMe(); const trust = devTrust(); return { size: DEV.trustedFps(trust).length, since: trust && trust.devices[0] ? trust.devices[0].added : 0 }; };
+const ownAsk = async (spub, d) => {
+  if (!myDev) return null;
+  const trust = devTrust();
+  const fp = myDev.sign.sigFp;
+  const them = { spub, sigFp: await sigFingerprint(spub), size: d.size, since: d.since };
+  if (!DEV.asksToJoin(trust, await DEV.familyOf(devGet('devices'), fp), fp, them)) return null;
+  const joins = devGet('devjoin') || {};
+  if (joins[fp] && Date.now() - joins[fp].ts < DAY_MS) return joins[fp];
+  return (await writeOwnJoin())[fp];
+};
+const ownJoin = async (spub, join) => {
+  if (!stillMine(devTrust())) return;
+  const cur = devGet('devjoin');
+  const next = DEV.mergeJoins(cur, { [join.entry.sigFp]: join });
+  if (JSON.stringify(next) !== JSON.stringify(cur)) { try { MentriaStore.set('comms', 'devjoin', next, { remote: true, mtime: Date.now() }); } catch (_) {} }
+};
+const ownDevices = async (list, from) => {
+  if (!list || typeof list !== 'object' || JSON.stringify(list).length > OWN_LIST_MAX) return;
+  const fp = myDev.sign.sigFp;
+  if (!(await DEV.takesList(devTrust(), await DEV.familyOf(devGet('devices'), fp), list, fp, from))) return;
+  const cur = devGet('devices');
+  const next = DEV.mergeDeviceRecords(cur, list);
+  if (JSON.stringify(next) !== JSON.stringify(cur)) { try { MentriaStore.set('comms', 'devices', next, { remote: true, mtime: Date.now() }); } catch (_) {} }
+};
+const ownTake = async (d, from) => {
+  if (!myId || !myDev) return;
+  await ownDevices(d.devices, from);
+  if (from.trusted && await CID.takeContacts(d)) contactsMoved();
+};
+const ownRead = () => (myId ? Object.assign({ devices: devTrust() || undefined }, CID.contactsForDevices()) : null);
+const keyDiffTold = new Set();
+const keyDiffText = async (c) => fmt(T.people.key_diff, { name: c.name || c.fp, fp: await sigFingerprint(c.spub) });
+const tellKeyDiffs = async () => {
+  for (const c of CID.getContacts()) {
+    if (!c.keyDiff || !c.spub || keyDiffTold.has(c.fp)) continue;
+    keyDiffTold.add(c.fp);
+    notice(await keyDiffText(c));
+  }
+};
+const contactsMoved = () => {
+  if (currentDmContact) {
+    const fresh = freshContact(currentDmContact.fp);
+    if (fresh) { currentDmContact = fresh; paintDmStatus(); }
+  }
+  if (!els.contactList.querySelector('.comms__room-rename')) renderContacts();
+  subscribeUnread();
+  updatePushStatus();
+  tellKeyDiffs();
+};
+window.addEventListener('mentria:write', (e) => {
+  const d = e.detail || {};
+  if (ownSync && d.ns === 'comms' && !d.remote && OWN_KEYS.includes(d.key)) ownSync.push();
+});
+window.addEventListener('storage', (e) => {
+  if (!myId || !e.key || !OWN_KEYS.concat('requests').some((k) => e.key === 'mentria.store.comms.' + k)) return;
+  if (e.key.endsWith('.contacts') || e.key.endsWith('.requests')) contactsMoved();
+  if (ownSync) ownSync.push();
+});
 const selfPeers = new Map();
 const oldSelfNames = new Set();
 const tidOf = (name) => ((selfRoom && name === selfRoom.roomName) || oldSelfNames.has(name) ? SELF_THREAD : name);
@@ -2614,12 +2795,18 @@ const checkSelfWeek = async () => {
 };
 const inSelf = () => !!currentRoomName && tidOf(currentRoomName) === SELF_THREAD;
 const selfStatus = () => [fmt(T.devices.this_one, { device: myDevice.name })].concat(presence.list(myDevice.id).filter((d) => !d.me).map((d) => fmt(d.online ? T.devices.online : T.devices.asleep, { device: d.name }))).join(', ');
-const refreshSelfHeader = () => { if (inSelf()) els.status.textContent = selfStatus() || fmt(T.devices.this_one, { device: myDevice.name }); };
+const paintSelfBar = () => { document.getElementById('comms-self-bar').hidden = !inSelf() || presence.list(myDevice.id).some((d) => !d.me) || DEV.trustedFps(devTrust()).length > 1; };
+const refreshSelfHeader = () => { paintSelfBar(); if (inSelf()) els.status.textContent = selfStatus() || fmt(T.devices.this_one, { device: myDevice.name }); };
 const devicesLine = (rec) => {
   const others = presence.list(myDevice.id).filter((d) => !d.me);
   if (!others.length || !rec) return '';
   return others.map((d) => fmt((rec.onDevices || []).includes(d.id) ? T.devices.got : T.devices.when_open, { device: d.name })).join(' · ');
 };
+const waitingOn = (rec) => {
+  if (rec.threadId === SELF_THREAD) return presence.list(myDevice.id).filter((d) => !d.me && !(rec.onDevices || []).includes(d.id)).map((d) => d.name).join(', ');
+  return isDmRoom(rec.threadId) && currentDmContact ? whoNow() : '';
+};
+const CARD_T = SAVE_OPENS_SHEET ? T : Object.assign({}, T, { files: Object.assign({}, T.files, { save: T.files.save_down }) });
 const fileLines = new Map();
 const mediaParts = (parts) => (parts || []).flatMap((p) => (p.type === 'album' ? (p.items || []) : (p.type === 'image' || p.type === 'video' || p.type === 'file') ? [p] : []));
 
@@ -2676,7 +2863,8 @@ const paintAttach = async (ref) => {
     const peers = st ? st.peers : 0;
     if (rec.role === 'out') {
       const live = rec.delivered ? 'done' : (st && st.rate > 0 ? 'moving' : 'queued');
-      m = { state: live === 'queued' && !peers && attach && attach.holder ? 'paused' : live, local: true, have: n, total: n, rate: st ? st.rate : 0, via: st ? st.via : null, bytes: rec.size };
+      const away = live === 'queued' && !peers && attach && attach.holder;
+      m = { state: away ? 'paused' : live, waitFor: away ? waitingOn(rec) : null, local: true, have: n, total: n, rate: st ? st.rate : 0, via: st ? st.via : null, bytes: rec.size };
     } else {
       const base = rec.complete ? (rec.state === 'removed' ? 'removed' : 'done') : rec.state;
       const shown = base === 'moving' || base === 'queued' ? shownState(rec, { peers: attach && attach.holder ? peers : 1 }) : base;
@@ -2692,8 +2880,9 @@ let paintQueued = new Set();
 let paintFrame = 0;
 const onFileChange = (id, extra) => {
   if (extra && extra.threadId === SELF_THREAD) {
-    if (extra.hello && extra.device) { presence.seen(extra.device, true); selfPeers.set(extra.peerId, extra.device.id); }
+    if (extra.hello && extra.device) { presence.seen(extra.device, true); selfPeers.set(extra.peerId, extra.device.id); if (inSelf()) { announcePeer(extra.peerId); renderPeerList(); } }
     if (extra.left) { if (aiHost) aiHost.peerLeft(extra.peerId); aiClient.peerLeft(extra.peerId); }
+    if (extra.left && ownSync) ownSync.left(extra.peerId);
     if (extra.left && selfPeers.has(extra.peerId)) { presence.gone(selfPeers.get(extra.peerId)); selfPeers.delete(extra.peerId); }
     refreshSelfHeader();
     if (inSelf()) for (const r of fileLines.keys()) paintAttach(r);
@@ -2710,7 +2899,6 @@ const onFileChange = (id, extra) => {
 };
 
 const SHARE_NOW_BYTES = 50 * 1024 * 1024;
-const SAVE_OPENS_SHEET = IOS_DEVICE;
 const dropPlainLater = (ref) => setTimeout(() => { if (attach && attach.media) attach.media.dropPlain(ref); }, 300000);
 const shareItem = async (it) => {
   if (!attach || !attach.media || !navigator.share) return false;
@@ -2842,7 +3030,7 @@ const renderAttachment = (who, parts, opts = {}) => {
   const card = document.createElement('div');
   card.className = 'comms__partsbox';
   line.what.append(card);
-  renderParts(card, parts, { t: opts.t || '', me: !!opts.me, sender, T, game: (el, part) => games.render(el, part, { me: !!opts.me, who, fp: currentDmContact ? currentDmContact.fp : null, ts: opts.ts || Date.now() }), media: () => null, onOpen: openMediaItem, onRetry: (ref) => { if (attach) attach.retry(ref); }, onOpenPdf: openInPdf, onImportPack: importPackFrom, onSave: (ref, it) => saveItem({ ref, name: (it && it.name) || '', mime: (it && it.mime) || '' }), onAccept: (refs) => { if (attach) refs.forEach((r) => attach.accept(r)); }, onRelayOk: (refs) => { if (attach) refs.forEach((r) => attach.allowRelay(r)); } });
+  renderParts(card, parts, { t: opts.t || '', me: !!opts.me, sender, T: CARD_T, game: (el, part) => games.render(el, part, { me: !!opts.me, who, fp: currentDmContact ? currentDmContact.fp : null, ts: opts.ts || Date.now() }), media: () => null, onOpen: openMediaItem, onRetry: (ref) => { if (attach) attach.retry(ref); }, onOpenPdf: openInPdf, onImportPack: importPackFrom, onSave: (ref, it) => saveItem({ ref, name: (it && it.name) || '', mime: (it && it.mime) || '' }), onAccept: (refs) => { if (attach) refs.forEach((r) => attach.accept(r)); }, onRelayOk: (refs) => { if (attach) refs.forEach((r) => attach.allowRelay(r)); } });
   if (album) albumCards.set(album.aid, card);
   if (inSelf()) { const dl = document.createElement('p'); dl.className = 'comms__parts-devices'; card.append(dl); }
   for (const it of mediaParts(parts)) { fileLines.set(it.ref, { card, part: it, me: !!opts.me }); paintAttach(it.ref); }
@@ -2903,7 +3091,8 @@ const startFiles = async (st) => {
   }
   if (!historySync) historySync = new HistorySync({ store: st, onChange: () => { refreshHomeThreads(); } });
   else historySync.setStore(st);
-  if (!attach) attach = createAttach({ joinFilesRoom, threadInfo: threadInfoFor, knock: knockThread, onChange: onFileChange, device: myDevice, pinned: [SELF_THREAD], onRoom: (tid, r) => { if (tid === SELF_THREAD) { historySync.bind(r); aiClient.bind(r); if (aiHost) { aiHost.bind(r, { ownsPeers: false }); aiTakeLock(); } } }, onHello: (tid, peerId) => { if (tid === SELF_THREAD) { historySync.hello(peerId).catch(() => {}); if (aiHost) aiHost.peerJoined(peerId); } }, canServe: () => true, askRelay: (rec) => relayAsk({ self: rec.threadId === 'self', viaRelay: true, size: rec.size }) });
+  if (!ownSync) ownSync = new OwnSync({ me: ownMe, binding: bindingIn, trusted: ownTrusted, parting: ownParting, intro: ownIntro, onIntro: ownAsk, onJoin: ownJoin, read: ownRead, take: ownTake });
+  if (!attach) attach = createAttach({ joinFilesRoom, threadInfo: threadInfoFor, knock: knockThread, onChange: onFileChange, device: myDevice, pinned: [SELF_THREAD], onRoom: (tid, r) => { if (tid === SELF_THREAD) { historySync.bind(r); ownSync.bind(r); aiClient.bind(r); if (aiHost) { aiHost.bind(r, { ownsPeers: false }); aiTakeLock(); } } }, onHello: (tid, peerId) => { if (tid === SELF_THREAD) { historySync.hello(peerId).catch(() => {}); ownSync.hello(peerId).catch(() => {}); if (aiHost) aiHost.peerJoined(peerId); } }, canServe: () => true, askRelay: (rec) => relayAsk({ self: rec.threadId === 'self', viaRelay: true, size: rec.size }) });
   if (!persistAsked && matchMedia('(display-mode: standalone)').matches && navigator.storage && navigator.storage.persist) { persistAsked = true; navigator.storage.persist().catch(() => {}); }
   try {
     await attach.start(st);
@@ -3018,6 +3207,7 @@ document.getElementById('comms-hist-reset').addEventListener('click', async () =
 const setupChatPersistence = async (roomName, topic) => {
   chatTopic = topic || null;
   chatPersist = !!(chatTopic && chatKey);
+  paintAttachLabel();
   seenCmids = new Set();
   if (attach) attach.setOpenThread(keepsHistory(roomName) ? tidOf(roomName) : null);
   document.getElementById('comms-media-btn').hidden = !keepsHistory(roomName);
@@ -3362,14 +3552,16 @@ const publishChat = async (text, cmid, extra) => {
   }
 };
 
-const connBinding = (peerId) => {
+const bindingIn = (r, peerId) => {
   try {
-    const pc = room && room.getPeers ? room.getPeers()[peerId] : null;
+    const pc = r && r.getPeers ? r.getPeers()[peerId] : null;
     const local = pc && pc.localDescription ? certFingerprints(pc.localDescription.sdp) : '';
     const remote = pc && pc.remoteDescription ? certFingerprints(pc.remoteDescription.sdp) : '';
     return local && remote ? { local, remote } : null;
   } catch (_) { return null; }
 };
+
+const connBinding = (peerId) => bindingIn(room, peerId);
 
 const finishCheck = (peerId) => {
   const pend = pendingChecks.get(peerId);
@@ -3382,13 +3574,13 @@ const announcePeer = (peerId, fallback) => {
   if (!peers.has(peerId)) return;
   let prof = peerProfiles.get(peerId);
   const contact = prof && prof.verified && prof.pub ? CID.contactByPub(prof.pub) : null;
-  const label = (contact && contact.name) || (prof && prof.name) || '';
+  const label = inSelf() ? deviceAt(peerId) : (contact && contact.name) || (prof && prof.name) || '';
   if (prof && typeof prof.announcedAs === 'string' && (prof.announcedAs || !label)) return;
   if (!label && !fallback) return;
   if (!prof) { prof = { name: '' }; peerProfiles.set(peerId, prof); }
   prof.announcedAs = label;
-  const withFp = !!(label && prof.verified && prof.fp && !isDmRoom(currentRoomName || ''));
-  sys(fmt(withFp ? T.log.here_fp : T.log.here, { name: label || T.people.someone, fp: prof.fp }));
+  const withFp = !!(label && prof.verified && prof.fp && !inSelf() && !isDmRoom(currentRoomName || ''));
+  sys(fmt(withFp ? T.log.here_fp : T.log.here, { name: label || (inSelf() ? T.devices.other_one : T.people.someone), fp: prof.fp }));
 };
 
 const challengePeer = (peerId, action) => {
@@ -3426,6 +3618,7 @@ const joinNew = async (roomName, b64Key = null, opts = {}) => {
   if (aiView && aiView.isOpen()) aiView.close();
   if (agentView && agentView.isOpen()) agentView.close();
   document.getElementById('comms-media-btn').hidden = true;
+  document.getElementById('comms-self-bar').hidden = true;
   if (attach) attach.setOpenThread(null);
   fileLines.clear();
   albumCards.clear();
@@ -3547,7 +3740,7 @@ const joinNew = async (roomName, b64Key = null, opts = {}) => {
   if (opts.contact) currentDmContact = opts.contact;
   els.chatTitle.textContent = opts.self ? T.devices.title : opts.contact ? (opts.contact.name || opts.contact.fp) : ((roomNotifyEntry(roomName) || {}).label || roomName);
   paintAvatar(els.chatAvatar, opts.contact ? (opts.contact.name || opts.contact.fp) : '#', opts.contact ? opts.contact.fp : roomName);
-  els.status.textContent = isDmRoom(roomName) ? T.chat.private : opts.self ? (selfStatus() || T.devices.title) : fmt(T.chat.room, { room: roomName });
+  els.status.textContent = isDmRoom(roomName) ? dmStatus() : opts.self ? (selfStatus() || T.devices.title) : fmt(T.chat.room, { room: roomName });
   els.leave.hidden = false;
   setView('chat');
   setConnUI();
@@ -3558,7 +3751,11 @@ const joinNew = async (roomName, b64Key = null, opts = {}) => {
   els.go.disabled = false;
   updatePeers();
   updateCallUI();
-  if (isDmRoom(roomName)) sysTop(T.log.dm_note);
+  if (isDmRoom(roomName)) {
+    sysTop(T.log.dm_note);
+    if (currentDmContact && currentDmContact.waiting) sysTop(fmt(T.people.waiting_note, { name: whoNow() }));
+    if (currentDmContact && currentDmContact.keyDiff && currentDmContact.spub) keyDiffText(currentDmContact).then((text) => { if (seq === joinSeq) sysTop(text); });
+  }
   else if (!opts.self) sysTop(myProfile.name ? fmt(T.log.alone_named, { name: myProfile.name, room: roomName }) : fmt(T.log.alone, { room: roomName }));
   if (chatKey && !isDmRoom(roomName) && !opts.self) sysTop(T.log.enc_note);
 
@@ -4146,6 +4343,11 @@ const sendFiles = async (fileList) => {
 
 els.drop.addEventListener('drop', (e) => { sendFiles(e.dataTransfer.files); });
 const gamesHere = () => !!(chatKey && chatPersist && currentRoomName && games.games.length && !inSelf() && !(agentView && agentView.isOpen()) && !(aiView && aiView.isOpen()));
+const paintAttachLabel = () => {
+  const clip = $('comms-clip');
+  clip.title = gamesHere() ? T.chat.attach_game : T.chat.attach;
+  clip.setAttribute('aria-label', clip.title);
+};
 const sendGame = async (g) => {
   const room = currentRoomName;
   const contact = currentDmContact;
@@ -4164,9 +4366,8 @@ const sendGame = async (g) => {
     maybeRingContact();
   } catch (err) { sys(PLAY.strings.why[err && err.code] || PLAY.strings.why.offline); }
 };
-els.file.parentNode.addEventListener('click', async (e) => {
-  if (e.target === els.file || !gamesHere()) return;
-  e.preventDefault();
+$('comms-clip').addEventListener('click', async () => {
+  if (!gamesHere()) { els.file.click(); return; }
   const picked = await pickItem(PLAY.strings.card.attach, [{ id: 'file', name: PLAY.strings.card.file }].concat(games.games.map((g) => ({ id: g, name: fmt(PLAY.strings.card.preview, { game: PLAY.names[g] }) }))));
   if (picked && picked.id === 'file') els.file.click();
   else if (picked) sendGame(picked.id);
@@ -4726,12 +4927,13 @@ const publishToInbox = async (theirPub, payload) => {
   } catch (_) { return false; }
 };
 
-const announceToContact = async (contact) => {
+const announceToContact = async (contact, ask) => {
   if (!myId || !contact || !contact.pub) return;
   const payload = { v: 1, name: (myProfile && myProfile.name) || '', pub: { x: myId.publicJwk.x, y: myId.publicJwk.y }, ts: Date.now() };
   if (ringToken) payload.ring = ringToken;
+  if (ask) payload.ask = 1;
   if (mySign && mySign.link) { payload.spub = mySign.spub; payload.ssig = mySign.link.s; }
-  await publishToInbox(contact.pub, payload);
+  return publishToInbox(contact.pub, payload);
 };
 
 const subscribeInbox = async () => {
@@ -4806,18 +5008,21 @@ const handleSideMsg = async (msgEvent) => {
     const existing = CID.contactByPub(payload.pub);
     if (existing) {
       if (typeof payload.ts !== 'number' || payload.ts <= (existing.annTs || 0)) return;
+      heardFrom(existing);
       try {
         const updated = await CID.addContact({ name: payload.name, pub: payload.pub, ring: payload.ring, spub: payload.spub, ssig: payload.ssig, annTs: Math.min(payload.ts, Date.now()) });
         if (currentDmContact && currentDmContact.fp === existing.fp && updated) currentDmContact = updated;
         renderContacts();
         updatePushStatus();
+        if (payload.ask && updated) announceToContact(updated);
       } catch (_) {}
       return;
     }
     const saved = await CID.saveRequest(payload);
     if (saved) {
       renderContacts();
-      notice(fmt(T.people.wants_sys, { name: saved.name || T.people.someone }));
+      if (!els.idCard.hidden) els.contacts.scrollTop = 0;
+      notice(fmt(els.idCard.hidden ? T.people.wants_sys : T.people.wants_card, { name: saved.name || T.people.someone }));
       playPing(660);
     }
     return;
@@ -4847,7 +5052,7 @@ const handleSideMsg = async (msgEvent) => {
         const key = await roomCryptoKey(savedRoom);
         const unpacked = key ? unpackChatPlain(await decryptText(key, content.enc)) : null;
         if (!unpacked || unpacked.ctl || sentByMe(unpacked)) return;
-        preview = unpacked.text;
+        preview = saidIn(unpacked);
       } catch (_) { return; }
       if (currentRoomName === savedRoom.room || ts <= unreadFloorOf(k, savedRoom.lastSeen)) return;
       countUnread(k, ts);
@@ -4977,12 +5182,18 @@ const krRefreshUI = (state, cardMode, oldHere) => {
   krSlot(els.linkCard, showCard, () => { krChanged(KR.state()); });
 };
 
+const syncPeopleScroll = () => { els.contacts.classList.toggle('comms__contacts--open', !els.idCard.hidden || !els.addBox.hidden); };
+
 const refreshIdUI = () => {
   const state = CID.idState();
   const guest = hasRoomHash();
   if ((state === 'none' || state === 'unavailable') && !guest && !onboardDone) onboardActive = true;
   els.onboard.hidden = !onboardActive;
   if (onboardActive && !cryptoOk()) showOnboardStep('insecure');
+  const from = onboardActive && addCode ? nameInCode(addCode) : '';
+  els.obFrom.textContent = from ? fmt(T.onboard.from_link, { name: from }) : '';
+  els.obFrom.hidden = !from;
+  $('comms-onboard-ios').hidden = !(from && IOS_SAFARI);
   els.idLocked.hidden = state !== 'locked' || onboardActive || krPending;
   if (state === 'locked' && !onboardActive) updateLockWaiting();
   els.app.hidden = onboardActive || (state === 'locked' && !guest);
@@ -4992,10 +5203,15 @@ const refreshIdUI = () => {
   const oldHere = cardMode && krHasOld();
   if (!oldHere) krOldOpen = false;
   els.idPasskey.hidden = (cardMode && !krOldOpen) || state !== 'locked' || !(window.MentriaIdentity && MentriaIdentity.hasPasskey());
+  els.lockCode.textContent = els.idPasskey.hidden && !cardMode ? T.lock.type_code : T.lock.use_code;
   els.lockAlt.open = state === 'locked' && (!(window.MentriaIdentity && MentriaIdentity.hasPasskey()) || (!!KR && krTyping()));
   if (KR) krRefreshUI(state, cardMode, oldHere);
+  const unsaved = state === 'locked' && !cardMode && MentriaIdentity.isUnsaved();
+  els.lockOver.hidden = els.lockUnfinished.hidden = !unsaved;
+  if (unsaved) els.lockLink.hidden = true;
   els.contacts.hidden = state !== 'unlocked';
   if (state !== 'unlocked') els.idCard.hidden = true;
+  syncPeopleScroll();
   if (state === 'unlocked' && els.contactList && !els.contactList.children.length && savedRooms().length) renderContacts();
 };
 
@@ -5072,7 +5288,7 @@ const maybeRingContact = () => {
   const fresh = freshContact(currentDmContact.fp);
   const ring = (fresh && fresh.ring) || currentDmContact.ring;
   if (fresh) currentDmContact = fresh;
-  if (!ring) { noticeNoToken(); return; }
+  if (!ring) { if (!currentDmContact.waiting) noticeNoToken(); return; }
   if (Date.now() - lastRingSentAt < 8000) return;
   lastRingSentAt = Date.now();
   if (window.MentriaPush && MentriaPush.ring) {
@@ -5216,8 +5432,8 @@ const krOwnsPasskeys = () => krOpened && krLinked();
 const refreshPasskeyOffer = async (justUnlockedByCode) => {
   if (krOwnsPasskeys()) {
     const s = KR.state();
-    const possible = s.unlocked && s.passkeys === 0 && !krNoPrf && !!window.isSecureContext && (await krPrf()) !== 'no';
-    els.pkSettings.hidden = !possible;
+    const possible = s.unlocked && s.passkeyHere !== true && !krNoPrf && !!window.isSecureContext && (await krPrf()) !== 'no';
+    els.pkSettings.hidden = !(possible && s.passkeyHere === false);
     const dismissed = !!(window.MentriaStore && MentriaStore.get('comms', PK_LATER_KEY));
     els.pkUpgrade.hidden = !(possible && justUnlockedByCode && !dismissed);
     if (!els.pkUpgrade.hidden) { els.pkErr.hidden = true; els.pkErr.textContent = ''; }
@@ -5250,8 +5466,10 @@ const krEnroll = async (btn) => {
       try { ok = await (await krUi()).showConfirm(); } catch (_) { ok = false; }
       if (ok) { els.pkUpgrade.hidden = false; refocus = true; notice(T.passkey.again); }
     } else {
-      els.pkErr.textContent = msg === 'no-prf' ? T.passkey.err_prf : T.passkey.err_failed;
+      const here = err && err.name === 'InvalidStateError';
+      els.pkErr.textContent = here ? TU.passkeyExists : msg === 'no-prf' ? T.passkey.err_prf : T.passkey.err_failed;
       els.pkErr.hidden = false;
+      if (here) els.pkSettings.hidden = true;
       if (msg === 'no-prf') { krNoPrf = true; els.pkSettings.hidden = true; }
     }
   } finally {
@@ -5291,7 +5509,8 @@ const initIdentity = async () => {
     myLegacyFp = await CID.legacyFingerprint(myId.publicJwk);
     try { mySign = await CID.ensureSigningKey(); } catch (_) { mySign = null; }
     if (mySign) { try { mySign.link = { spub: mySign.spub, s: await signLink(mySign.signKey, myId.publicJwk) }; } catch (_) { mySign.link = null; } }
-    initDevices().catch(() => {});
+    devReady = initDevices();
+    devReady.catch(() => {});
     if (els.idSig) { els.idSig.hidden = !mySign; els.idSig.textContent = mySign ? fmt(T.sign.my_key, { fp: mySign.sigFp }) : ''; }
     openHistory();
     try { await CID.migrateFingerprints(); } catch (_) {}
@@ -5302,6 +5521,7 @@ const initIdentity = async () => {
     refreshIdUI();
     try { unreadMap = CID.getUnread(); } catch (_) { unreadMap = {}; }
     renderContacts();
+    offerContact();
     syncOsBadge();
     broadcastProfile();
     if (joinedLocked && joinTarget && currentRoomName === joinTarget.room && !isDmRoom(currentRoomName)) {
@@ -5579,7 +5799,7 @@ const krCreateIdentity = async () => {
     let ok = false;
     try {
       krSetupBusy = true;
-      try { ok = await ui.showSetup({ service: 'identity', secret: bytes }); } catch (_) { ok = false; }
+      try { ok = await ui.showSetup({ service: 'identity', secret: bytes, chats: true }); } catch (_) { ok = false; }
       krSetupBusy = false;
       if (!ok || !krHas()) {
         if (!ok && !KR.state().setUp) krDeclined = true;
@@ -5740,6 +5960,8 @@ els.idShare.addEventListener('click', () => {
   els.idShare.setAttribute('aria-pressed', String(open));
   els.idShare.classList.toggle('is-on', open);
   els.shareT.textContent = open ? T.people.hide_code : T.people.my_code;
+  syncPeopleScroll();
+  renderContacts();
   if (open) refreshMyCode();
 });
 
@@ -5749,8 +5971,9 @@ els.addToggle.addEventListener('click', () => {
   els.addToggle.setAttribute('aria-expanded', String(open));
   els.addToggle.classList.toggle('is-on', open);
   els.addToggleT.textContent = open ? T.people.close : T.people.add;
+  syncPeopleScroll();
   if (open) els.contactIn.focus();
-  else { stopScan(); showAddError(''); }
+  else { stopScan(); showAddError(''); showAddNote(''); }
 });
 
 let scanStream = null;
@@ -5856,7 +6079,7 @@ const handleScanned = async (value) => {
   const idx = raw.indexOf('MC1.');
   if (idx === -1) { els.scanNote.textContent = T.people.scan_not_code; return false; }
   stopScan();
-  els.contactIn.value = raw.slice(idx);
+  els.contactIn.value = CID.findContactCode(raw);
   els.contactAdd.click();
   return true;
 };
@@ -5950,7 +6173,7 @@ if (navigator.share) els.idShareOut.hidden = false;
 els.idShareOut.addEventListener('click', async () => {
   const code = els.idCode.textContent || '';
   if (!code) return;
-  const text = fmt(T.people.share_text, { code });
+  const text = fmt(T.people.share_text, { link: CID.contactLink(window.location.origin, code) });
   try {
     const blob = await new Promise((resolve) => {
       try { els.idQr.toBlob(resolve, 'image/png'); } catch (_) { resolve(null); }
@@ -5963,7 +6186,7 @@ els.idShareOut.addEventListener('click', async () => {
     await navigator.share({ text });
   } catch (err) {
     if (err && err.name === 'AbortError') return;
-    try { await navigator.clipboard.writeText(code); notice(T.people.code_copied); } catch (_) {}
+    try { await navigator.clipboard.writeText(text); notice(T.people.code_copied); } catch (_) {}
   }
 });
 
@@ -6116,6 +6339,7 @@ const requestRow = (r) => {
       const added = await CID.addContact(r);
       CID.dropRequest(r.fp);
       renderContacts();
+      if (added && !els.idCard.hidden) notice(fmt(T.people.added, { name: added.name || added.fp }));
       subscribeUnread();
       if (added) announceToContact(added);
     } catch (err) {
@@ -6143,7 +6367,7 @@ const contactRow = (c, info, missedMap) => {
   openBtn.type = 'button';
   openBtn.className = 'comms__contact-open';
   openBtn.setAttribute('aria-label', fmt(T.people.chat_with, { name: c.name || c.fp }));
-  const { mid } = rowMid(c.name || T.people.unnamed, info.preview || c.fp, info.ts);
+  const { mid } = rowMid(c.name || T.people.unnamed, c.waiting ? fmt(T.people.waiting, { name: c.name || c.fp }) : info.preview || c.fp, info.ts);
   openBtn.append(mid);
   row.append(av, openBtn);
   const missed = missedMap[c.fp];
@@ -6319,7 +6543,11 @@ const renderContacts = () => {
   els.contactList.innerHTML = '';
   const mine = homeFilter !== 'ai' && !homeQuery ? games.group() : null;
   if (mine) els.contactList.append(mine);
-  const requests = CID.getRequests();
+  const waiting = CID.getRequests();
+  const beside = !els.idCard.hidden;
+  els.idReqs.replaceChildren(...(beside ? waiting.map(requestRow) : []));
+  els.idReqs.hidden = !els.idReqs.children.length;
+  const requests = beside ? [] : waiting;
   const contacts = CID.getContacts();
   const rooms = savedRooms();
   const roomInvitesNow = roomInvites();
@@ -6345,12 +6573,25 @@ const renderContacts = () => {
   }
 };
 
+const lastLines = new Map();
+const withLastLine = async (t) => {
+  if (!['dm', 'room', 'self'].includes(t.kind)) return t;
+  const sig = t.updatedAt + '|' + t.preview;
+  let hit = lastLines.get(t.id);
+  if (!hit || hit.sig !== sig) {
+    const [m] = await commsStore.listMessages(t.id, { limit: 1 }).catch(() => []);
+    hit = { sig, said: m ? messageLine(m.parts, T, PLAY.names) : '' };
+    lastLines.set(t.id, hit);
+  }
+  return hit.said ? Object.assign({}, t, { said: hit.said }) : t;
+};
+
 const refreshHomeThreads = () => {
   clearTimeout(homeThreadsTimer);
   homeThreadsTimer = setTimeout(async () => {
     const next = historyOn() ? await commsStore.listThreads().catch(() => null) : [];
     if (!next) return;
-    homeThreads = next;
+    homeThreads = await Promise.all(next.map(withLastLine));
     if (els.contactList && els.contactList.querySelector('.comms__room-rename')) return;
     renderContacts();
   }, 120);
@@ -6556,6 +6797,44 @@ const contactCodeError = (err) => {
   return fmt(T.people.add_failed, { reason: why(err) });
 };
 
+const showAddNote = (text) => {
+  els.addNote.textContent = text || '';
+  els.addNote.hidden = !text;
+  els.contactAdd.classList.toggle('comms__btn--ghost', !text);
+};
+
+const mineOf = (code) => { try { return !!myId && samePubOf(CID.decodeContactCode(code).pub, myId.publicJwk); } catch (_) { return false; } };
+
+const nameInCode = (code) => { try { return String(CID.decodeContactCode(code).name || '').trim().slice(0, 32); } catch (_) { return ''; } };
+
+const openKnown = async (c) => {
+  if (call.active && !(currentDmContact && currentDmContact.fp === c.fp)) {
+    const ok = await (typeof mentriaConfirm === 'function' ? mentriaConfirm(fmt(T.people.link_call, { name: c.name || c.fp }), { ok: T.people.link_call_ok, danger: true }) : Promise.resolve(false));
+    if (!ok) return;
+  }
+  if (currentDmContact && currentDmContact.fp === c.fp) { setView('chat'); return; }
+  openDmWith(c);
+};
+
+const offerContact = () => {
+  if (!addCode || !myId) return;
+  const code = addCode;
+  addCode = null;
+  try { sessionStorage.removeItem(ADD_KEY); } catch (_) {}
+  const inCall = call.active;
+  if (!inCall && inChatView() && !els.contacts.getClientRects().length) leaveRoom();
+  if (els.addBox.hidden) els.addToggle.click();
+  els.contactIn.value = code;
+  let payload = null;
+  try { payload = CID.decodeContactCode(code); } catch (err) { showAddError(contactCodeError(err)); return; }
+  if (mineOf(code)) { els.contactIn.value = ''; showAddError(T.people.code_own); return; }
+  const known = CID.contactByPub(payload.pub);
+  if (known) { els.contactIn.value = ''; els.addToggle.click(); openKnown(known); return; }
+  showAddNote(fmt(T.people.link_from, { name: nameInCode(code) || T.people.someone }));
+  if (inCall && !els.contacts.getClientRects().length) { notice(fmt(T.people.link_later, { name: nameInCode(code) || T.people.someone })); return; }
+  els.contactAdd.focus();
+};
+
 els.contactAdd.addEventListener('click', async () => {
   showAddError('');
   if (!els.contactIn.value.trim()) { showAddError(T.people.code_empty); els.contactIn.focus(); return; }
@@ -6564,7 +6843,10 @@ els.contactAdd.addEventListener('click', async () => {
   let saved;
   try {
     const payload = CID.decodeContactCode(els.contactIn.value);
+    if (mineOf(els.contactIn.value)) { showAddError(T.people.code_own); return; }
+    const asked = !!CID.contactByPub(payload.pub) || CID.getRequests().some((r) => samePubOf(r.pub, payload.pub));
     saved = await CID.addContact(payload);
+    if (!asked && CID.setWaiting(saved.fp, true)) saved.waiting = true;
   } catch (err) {
     showAddError(contactCodeError(err));
     els.contactIn.focus();
@@ -6572,13 +6854,21 @@ els.contactAdd.addEventListener('click', async () => {
   }
   if (saved && saved.fp) CID.dropRequest(saved.fp);
   els.contactIn.value = '';
+  showAddNote('');
   renderContacts();
   subscribeUnread();
-  const reached = await announceToContact(saved);
+  const reached = await announceToContact(saved, true);
   notice(fmt(reached ? T.people.added_reached : T.people.added, { name: saved.name || saved.fp }));
 });
 els.contactIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); els.contactAdd.click(); } });
-els.contactIn.addEventListener('input', () => { if (!els.addErr.hidden) showAddError(''); });
+els.contactIn.addEventListener('input', () => { if (!els.addErr.hidden) showAddError(''); if (!els.addNote.hidden) showAddNote(''); });
+els.contactIn.addEventListener('paste', (e) => {
+  const code = CID.findContactCode(e.clipboardData ? e.clipboardData.getData('text') : '');
+  if (!code) return;
+  e.preventDefault();
+  els.contactIn.value = code;
+  els.contactIn.dispatchEvent(new Event('input', { bubbles: true }));
+});
 
 const RECOVERY_ALPHA = 'abcdefghjkmnpqrstuvwxyz23456789';
 const makeRecoveryCode = () => {
@@ -6606,11 +6896,19 @@ els.obStart.addEventListener('click', () => {
   els.obName.focus();
 });
 
+$('comms-onboard-ioscopy').addEventListener('click', async (e) => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText(CID.contactLink(window.location.origin, addCode)); } catch (_) { return; }
+  b.textContent = T.invite.copied_short;
+  setTimeout(() => { b.textContent = T.invite.copy; }, 1600);
+});
+
 els.obName.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); els.obCreate.click(); } });
 
-const setOnboardMethod = (ok) => {
-  els.obMethod.textContent = ok ? T.onboard.method_ok : T.onboard.method_none;
-  els.obPasskey.hidden = ok;
+const setOnboardMethod = (how) => {
+  els.obMethod.textContent = T.onboard['method_' + how];
+  els.obBody.textContent = how === 'ok' ? T.onboard.done_body : T.onboard.done_body_code;
+  els.obPasskey.hidden = how === 'ok' || how === 'none';
 };
 
 els.obCreate.addEventListener('click', async () => {
@@ -6640,20 +6938,19 @@ els.obCreate.addEventListener('click', async () => {
         onboardActive = false;
         await initIdentity();
         refreshIdUI();
-        if (!hasRoomHash()) els.contactIn.focus();
+        if (!hasRoomHash()) (els.addNote.hidden ? els.contactIn : els.contactAdd).focus();
         return;
       }
       if (!krDeclined) return;
     }
     const code = makeRecoveryCode();
-    await window.MentriaIdentity.setup(code);
+    const canAdd = await passkeyPossible();
+    await window.MentriaIdentity.setup(code, { unsaved: true });
     CID.setProfile({ name });
-    let passkeyOk = false;
-    try { await window.MentriaIdentity.enrollPasskey(); passkeyOk = true; } catch (_) { passkeyOk = false; }
     els.obCode.textContent = code;
-    setOnboardMethod(passkeyOk);
+    setOnboardMethod(canAdd ? 'offer' : 'none');
     showOnboardStep('done');
-    await initIdentity();
+    $('comms-onboard-done-h').focus();
   } catch (err) {
     const code = err && err.message;
     els.obErr.hidden = false;
@@ -6667,15 +6964,31 @@ els.obCreate.addEventListener('click', async () => {
   }
 });
 
+const keepsVault = async () => {
+  const I = window.MentriaIdentity;
+  if (await I.isMine()) return true;
+  I.lock();
+  els.obCode.textContent = '';
+  notice(T.lock.other_tab);
+  if (I.isSetUp()) {
+    onboardDone = true;
+    onboardActive = false;
+    refreshIdUI();
+  } else {
+    showOnboardStep('form');
+    els.obName.focus();
+  }
+  return false;
+};
+
 els.obPasskey.addEventListener('click', async () => {
   els.obPasskey.disabled = true;
   try {
     await window.MentriaIdentity.enrollPasskey();
-    setOnboardMethod(true);
+    setOnboardMethod('ok');
   } catch (err) {
-    const code = err && err.message;
-    els.obMethod.textContent = code === 'prf-unsupported' ? T.onboard.method_none : T.onboard.method_failed;
-    els.obPasskey.hidden = true;
+    if (err && err.message === 'kcv-mismatch') await keepsVault();
+    else setOnboardMethod(err && err.message === 'prf-unsupported' ? 'none' : 'failed');
   } finally {
     els.obPasskey.disabled = false;
   }
@@ -6689,11 +7002,30 @@ els.obCopy.addEventListener('click', async () => {
   } catch (_) {}
 });
 
-els.obContinue.addEventListener('click', () => {
+els.obContinue.addEventListener('click', async () => {
+  if (!(await keepsVault())) return;
+  els.obContinue.disabled = true;
+  window.MentriaIdentity.markSaved();
   onboardDone = true;
   onboardActive = false;
+  try { await initIdentity(); } finally { els.obContinue.disabled = false; }
   refreshIdUI();
-  if (!hasRoomHash()) els.contactIn.focus();
+  if (!hasRoomHash()) (els.addNote.hidden ? els.contactIn : els.contactAdd).focus();
+});
+
+els.lockOver.addEventListener('click', async () => {
+  const ok = await (typeof mentriaConfirm === 'function' ? mentriaConfirm(T.lock.start_over_confirm, { ok: T.lock.start_over_ok, danger: true }) : Promise.resolve(false));
+  if (!ok) return;
+  if (!window.MentriaIdentity.dropUnsaved()) { refreshIdUI(); return; }
+  krDeclined = false;
+  onboardDone = false;
+  onboardActive = true;
+  els.idErr.textContent = '';
+  els.idPass.value = '';
+  els.obName.value = CID.getProfile().name;
+  refreshIdUI();
+  showOnboardStep('form');
+  els.obName.focus();
 });
 
 els.setupHere.addEventListener('click', () => {
@@ -6862,6 +7194,7 @@ if (hasHash) {
 window.addEventListener('hashchange', () => {
   const cc = parseCcLink(window.location.hash);
   if (cc) { window.history.replaceState(null, '', window.location.pathname + window.location.search); ccLink = cc; startCc(); return; }
+  if (takeContactLink()) { offerContact(); refreshIdUI(); return; }
   const invite = parseInvite(window.location.hash);
   if (invite) { openInviteLink(invite); return; }
   const raw = parseHash(window.location.hash);

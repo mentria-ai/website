@@ -69,6 +69,19 @@ module.exports = function () {
         tags: tags(["store.kind", "home.launcher.extensions"].concat(game ? ["category.Game", "home.launcher.games"] : []))
       });
     }
+    for (const [slug, spot] of [["device", "add-device"], ["backup", "backup"]]) {
+      items.push({
+        type: "page",
+        lang: loc.code,
+        slug: spot,
+        url: `${loc.pathPrefix}/about/#${spot}`,
+        title: t(`about.find_${slug}_title`),
+        description: t(`about.find_${slug}_text`) || "",
+        tldr: "",
+        category: "page",
+        keywords: t(`about.find_${slug}_words`) || ""
+      });
+    }
     for (const ch of chapters) {
       items.push({
         type: "chapter",

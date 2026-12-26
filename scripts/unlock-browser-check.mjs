@@ -286,6 +286,10 @@ async function commsOnboard(rig, name, failPasskey) {
   const recoveryCode = await page.$eval('#comms-onboard-code', (e) => e.textContent.trim());
   const fallbackOffered = await page.$eval('#comms-onboard-passkey', (e) => !e.hidden);
   if (!CODE_SHAPE.test(recoveryCode)) throw new Error('recovery code has an unexpected shape');
+  if (fallbackOffered && !failPasskey) {
+    await press(page, '#comms-onboard-passkey');
+    await page.waitForFunction(() => document.getElementById('comms-onboard-passkey').hidden, { timeout: 30000 });
+  }
   await press(page, '#comms-onboard-continue');
   await shown(page, '#comms-id-on');
   await waitJson(page, COMMS_IDKEYS, (v) => !!v);

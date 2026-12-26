@@ -19,6 +19,10 @@
 .pt-icon { flex: none; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .pt-btn--on { border-color: var(--syn-cyan); color: var(--syn-cyan); }
 .pt-btn--quiet { align-self: flex-start; padding-inline: 0; border-color: transparent; color: var(--term-muted); text-align: left; }
+.pt-btn--warn, .pt-btn--warn:hover { align-self: flex-start; padding-inline: 0; border-color: transparent; color: var(--syn-pink); font-size: 0.8rem; text-align: left; }
+.pt-btn--warn:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pt-body > .pt-btn--icon { align-self: flex-start; }
+.pt-apart { display: flex; margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--term-divider); }
 .pt-btn:disabled { opacity: 0.5; cursor: default; }
 .pt-acts { display: flex; flex-wrap: wrap; gap: 0.5rem 0.6rem; }
 .pt-people { display: flex; flex-wrap: wrap; gap: 0.4rem; }

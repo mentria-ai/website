@@ -17,7 +17,7 @@ export const h = (tag, props = {}, ...kids) => {
   return el;
 };
 
-const ICONS = { camera: 'M2 6.5V4a2 2 0 0 1 2-2h2.5M13.5 2H16a2 2 0 0 1 2 2v2.5M18 13.5V16a2 2 0 0 1-2 2h-2.5M6.5 18H4a2 2 0 0 1-2-2v-2.5M6 10h8' };
+const ICONS = { back: 'M12 4.5 6.5 10l5.5 5.5', camera: 'M2 6.5V4a2 2 0 0 1 2-2h2.5M13.5 2H16a2 2 0 0 1 2 2v2.5M18 13.5V16a2 2 0 0 1-2 2h-2.5M6.5 18H4a2 2 0 0 1-2-2v-2.5M6 10h8' };
 const icon = (name) => {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -27,7 +27,7 @@ const icon = (name) => {
   return svg;
 };
 
-export const button = (text, onClick, more = {}) => h('button', { type: 'button', className: `pt-btn${more.main ? ' pt-btn--on' : ''}${more.quiet ? ' pt-btn--quiet' : ''}${more.icon ? ' pt-btn--icon' : ''}`, on: { click: onClick }, ...more.props }, more.icon ? icon(more.icon) : null, h('span', { text }));
+export const button = (text, onClick, more = {}) => h('button', { type: 'button', className: `pt-btn${more.main ? ' pt-btn--on' : ''}${more.quiet ? ' pt-btn--quiet' : ''}${more.warn ? ' pt-btn--warn' : ''}${more.icon ? ' pt-btn--icon' : ''}`, on: { click: onClick }, ...more.props }, more.icon ? icon(more.icon) : null, h('span', { text }));
 
 const inSafariTab = () => !navigator.standalone && !matchMedia('(display-mode: standalone)').matches && (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
@@ -57,10 +57,13 @@ export const share = async (title, text, url) => {
   try { await navigator.share({ title, text, url }); return 'shared'; } catch (e) { return e && e.name === 'AbortError' ? 'closed' : 'none'; }
 };
 
-export const ask = async (text, danger) => {
+export const ask = async (text, danger, ok) => {
   if (!window.mentriaConfirm) return true;
-  try { return await window.mentriaConfirm(text, { danger }); } catch (_) { return false; }
+  try { return await window.mentriaConfirm(text, { danger, ok }); } catch (_) { return false; }
 };
+
+export const askTakeBack = (P) => ask(P.panel.confirm_take_back, true, P.panel.take_back);
+export const askRemove = (P, t) => (t.host && t.status === 'invited' && !t.news ? askTakeBack(P) : ask(P.list.confirm_remove, true, P.list.remove));
 
 export const why = (P, e) => P.why[(e && e.code) || ''] || P.why.offline;
 
@@ -235,7 +238,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
 
   const openTable = (t) => run(S.opening, async () => { const got = await game.open(t.id); set(got); onTable(got, 'opened'); });
   const removeTable = async (t) => {
-    if (!(await ask(P.list.confirm_remove, true))) return;
+    if (!(await askRemove(P, t))) return;
     await run('', async () => { await (await play.hub()).remove(t.id); });
   };
 
@@ -249,16 +252,18 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
     h('p', { className: 'pt-note pt-note--small', text: P.privacy })
   ];
 
+  const backButton = () => button(S.back, leave, { icon: 'back', props: { id: 'pt-back' } });
+
   const awayView = () => [h('p', { className: 'pt-note', text: table.elsewhere === 'tab' ? P.why['other-tab'] : P.why['other-device'] }), button(S.play_here, () => run('', () => table.here()), { main: true, props: { id: 'pt-here' } })];
 
   const inviteView = () => {
     const url = invite && invite.url;
     const parts = [];
-    if (table.elsewhere) return [...awayView(), button(S.back, leave)];
-    if (table.expired) return [h('p', { className: 'pt-note', text: P.why.expired }), button(S.back, leave)];
-    if (table.phase === 'lobby') return [button(S.back, leave)];
-    if (table.k.role === 'guest') return [h('p', { className: 'pt-note', text: P.page.takes_seat }), button(S.back, leave)];
-    if (table.late) return [h('p', { className: 'pt-note', text: S.looking }), button(S.back, leave)];
+    if (table.elsewhere) return [...awayView(), backButton()];
+    if (table.expired) return [h('p', { className: 'pt-note', text: P.why.expired }), backButton()];
+    if (table.phase === 'lobby') return [backButton()];
+    if (table.k.role === 'guest') return [h('p', { className: 'pt-note', text: P.page.takes_seat }), backButton()];
+    if (table.late) return [h('p', { className: 'pt-note', text: S.looking }), backButton()];
     if (url) {
       parts.push(h('p', { className: 'pt-ready', text: sentTo ? fill(S.sent_to, { name: sentTo }) : S.ready }));
       parts.push(h('p', { className: 'pt-note', text: sentTo ? fill(S.sent_note, { name: sentTo }) : S.ready_note }));
@@ -272,7 +277,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
       if (extra === 'code' && codeInfo) parts.push(h('p', { className: 'pt-code', lang: 'en', text: `${codeInfo.code.slice(0, 5)} ${codeInfo.code.slice(5)}` }), h('p', { className: 'pt-note', text: S.code_note }));
     } else parts.push(button(S.show_link, makeLink, { main: true, props: { disabled: !!busy } }));
     if (table.myTurn) parts.push(h('p', { className: 'pt-note', text: S.move_first }));
-    parts.push(h('div', { className: 'pt-acts' }, button(S.back, leave, { quiet: true }), button(S.take_back, async () => { if (await ask(S.confirm_take_back, true)) run('', async () => { const t = table; leave(); await t.forget(); }); }, { quiet: true })));
+    parts.push(backButton(), h('div', { className: 'pt-apart' }, button(S.take_back, async () => { const t = table; if ((await askTakeBack(P)) && table === t && t.phase === 'waiting') run('', async () => { leave(); await t.forget(); }); }, { warn: true })));
     return parts;
   };
 
@@ -309,7 +314,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
       if (ALERTS_ON && !f.here && table.log.length && !table.l.al && !table.l.noAlerts) parts.push(h('div', { className: 'pt-bar' }, h('span', { text: fill(P.alerts.ask, { name }) }), button(P.alerts.on, () => run('', async () => { const r = await table.alerts(true); if (r !== 'on') failed = P.alerts[r] || ''; }), { main: true }), button(P.alerts.not_now, () => { table.l = { ...table.l, noAlerts: true }; table.save(); draw(); }, { quiet: true })));
       if (ALERTS_ON && table.l.al) parts.push(button(P.alerts.mute, () => run('', () => table.alerts(false)), { quiet: true }));
       if (inSafariTab() && Date.now() - table.k.at > 86400000 && table.log.length) parts.push(h('p', { className: 'pt-note', text: S.safari_note }));
-      if (table.quietFor >= 7 * 86400000) parts.push(h('p', { className: 'pt-note', text: fill(S.quiet_note, { name }) }), button(S.end_game, async () => { if (await ask(S.confirm_end, true)) { table.end(); draw(); } }));
+      if (table.quietFor >= 7 * 86400000) parts.push(h('p', { className: 'pt-note', text: fill(S.quiet_note, { name }) }), button(S.end_game, async () => { if (await ask(S.confirm_end, true, S.end_game)) { table.end(); draw(); } }, { warn: true }));
       const send = h('form', { className: 'pt-line', on: { submit: (e) => { e.preventDefault(); const text = input.value.trim(); if (!text || !table.say(text)) return; input.value = ''; chatLine({ mine: true, text: text.slice(0, 200) }); } } });
       const input = h('input', { className: 'pt-input', id: 'pt-say', maxLength: 200, autocomplete: 'off', enterKeyHint: 'send', placeholder: S.chat_ph, 'aria-label': S.chat_ph, disabled: !f.here });
       send.append(input, h('button', { type: 'submit', className: 'pt-btn', disabled: !f.here }, h('span', { text: S.send })));
@@ -318,7 +323,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
       if (!f.here && table.log.length) parts.push(extra === 'again' && invite ? h('div', {}, h('p', { className: 'pt-note', text: fill(S.invite_again_note, { name }) }), h('div', { className: 'pt-acts' }, navigator.share ? button(S.share, () => share(gameName, fill(P.card.text_plain, { game: gameName }), invite.url), { main: true }) : null, button(S.copy, async (e) => { const b = e.currentTarget; flash(b, (await copy(invite.url)) ? S.copied : S.copy_failed); }))) : button(S.invite_again, () => run(S.making, async () => { invite = await table.invite(f.seat); extra = 'again'; }), { quiet: true }));
     }
     if (!table.elsewhere && !over && !table.givenAway) parts.push(extra === 'move' ? moveOn() : button(P.move.title, () => { extra = 'move'; draw(); const i = root.querySelector('#pt-move'); if (i) i.focus({ preventScroll: true }); }, { quiet: true }));
-    parts.push(button(S.back, leave, { quiet: true }));
+    parts.push(backButton());
     return parts;
   };
 

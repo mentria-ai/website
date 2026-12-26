@@ -1,5 +1,5 @@
 import { hub as pageHub, tokenIn, takeOver } from './page.js';
-import { fill, button, gameRow, ask, copy, why, joinBlock } from './ui.js';
+import { fill, button, gameRow, askRemove, copy, why, joinBlock } from './ui.js';
 import { rulesFor } from './rules.js';
 
 const $ = (id) => document.getElementById(id);
@@ -89,7 +89,7 @@ export const showGames = ({ strings: P, names, prefix }) => {
     $('pp-games').replaceChildren(...all.map((t) => gameRow(P, t, {
       gameName: names[t.game],
       onOpen: () => { location.href = `${prefix}/tools/${t.game}/#t=${t.id}`; },
-      onRemove: async () => { if (await ask(P.list.confirm_remove, true)) { const gone = h.remove(t.id); list(); await gone; } }
+      onRemove: async () => { if (await askRemove(P, t)) { const gone = h.remove(t.id); list(); await gone; } }
     })));
   };
   let sending = false;

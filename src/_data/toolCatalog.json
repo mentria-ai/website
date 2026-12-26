@@ -191,8 +191,8 @@
     "slug": "radio", "starter": false,
     "title": "Infinite Radio",
     "summary": "Free music from independent artists, playing without end. Learns your taste on your device.",
-    "category": "AI",
-    "group": "AI",
+    "category": "Media",
+    "group": "Everyday",
     "offline": "network"
   },
   {

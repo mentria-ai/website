@@ -287,11 +287,18 @@
     "ja": "ドミノ, 牌, ボードゲーム, テーブルゲーム, ドローゲーム, 家族, 対戦"
   },
   "chess": {
-    "en": "board game, checkmate, strategy, two players, play against computer",
-    "es": "juego de mesa, jaque mate, estrategia, dos jugadores, contra el ordenador",
-    "pt-BR": "jogo de tabuleiro, xeque-mate, estratégia, dois jogadores, contra o computador",
-    "fr": "jeu de société, échec et mat, stratégie, deux joueurs, contre l'ordinateur",
-    "ja": "チェス, ボードゲーム, 二人用, 対戦, コンピュータ対戦"
+    "en": "board game, checkmate, strategy, two players, play against computer, online chess, chess with a friend, play with a friend",
+    "es": "juego de mesa, jaque mate, estrategia, dos jugadores, contra el ordenador, ajedrez en línea, jugar con un amigo",
+    "pt-BR": "jogo de tabuleiro, xeque-mate, estratégia, dois jogadores, contra o computador, xadrez online, jogar com um amigo",
+    "fr": "jeu de société, échec et mat, stratégie, deux joueurs, contre l'ordinateur, échecs en ligne, jouer avec un ami",
+    "ja": "チェス, ボードゲーム, 二人用, 対戦, コンピュータ対戦, オンラインチェス, 友だちと対戦"
+  },
+  "play": {
+    "en": "play with a friend, play with friends, play together, games with friends, online chess, online multiplayer, two players online, my games, your games, invite a friend",
+    "es": "jugar con un amigo, jugar con amigos, jugar juntos, partidas con amigos, ajedrez en línea, ajedrez online, multijugador, mis partidas, invitar a un amigo",
+    "pt-BR": "jogar com um amigo, jogar com amigos, jogar juntos, partidas com amigos, xadrez online, multijogador, minhas partidas, convidar um amigo",
+    "fr": "jouer avec un ami, jouer avec des amis, jouer ensemble, parties entre amis, échecs en ligne, multijoueur, mes parties, inviter un ami",
+    "ja": "友だちと遊ぶ, 友達と遊ぶ, いっしょに遊ぶ, 一緒に遊ぶ, オンライン対戦, オンラインチェス, 招待, 自分のゲーム"
   },
   "solitaire": {
     "en": "klondike, patience, card game, cards",

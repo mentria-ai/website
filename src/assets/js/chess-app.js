@@ -4,6 +4,7 @@
   const { migrateSaved, initialMode, captured, materialLead, breakupFor, REPLAY } = window.ChessModel;
   const Rules = window.ChessRules;
   const { strings: P, name: GAME, prefix: PREFIX } = window.CHESS_PLAY;
+  const ONLINE = document.querySelector('#modes [data-mode="online"] span').textContent;
   const Fx = window.ChessFx;
   const Art = window.ChessPieces;
   const $ = (id) => document.getElementById(id);
@@ -358,13 +359,18 @@
     act('new').querySelector('span').textContent = T.new_game;
     act('new').disabled = online && !table;
     for (const name of ['undo', 'hint']) act(name).hidden = online;
-    act('draw').hidden = !online;
     act('draw').disabled = !table || !table.log.length || !!State.over || !!table.elsewhere || table.asked('draw') || table.offered('draw') >= 0 || table.phase !== 'playing' || table.givenAway;
+    const talking = table && !['waiting', 'lobby'].includes(table.phase);
+    all('button[data-tab="online"] .ch-cap, button[data-fold="online"] .ch-cap').forEach((el) => { el.textContent = talking ? P.panel.chat : ONLINE; });
     const again = table && !!State.over && table.phase === 'over' && table.result && ['resigned', 'agreed'].concat(Object.keys(RULE_ENDS)).includes(table.result.reason);
     const asked = again && table.asked('again');
     $('btn-rematch').firstElementChild.textContent = !online ? T.rematch : asked ? P.ask.again_sent : again && table.offered('again') >= 0 ? T.rematch : P.ask.again_offer;
     $('btn-rematch').disabled = online && !!asked;
     $('btn-rematch').hidden = online && !again;
+    act('draw').hidden = !online || !!again;
+    act('again').hidden = !online || !again;
+    act('again').disabled = !!asked;
+    act('again').querySelector('span').textContent = asked ? P.ask.again_sent : T.rematch;
     if (($('btn-rematch').disabled || $('btn-rematch').hidden) && document.activeElement === $('btn-rematch')) $('btn-see-board').focus({ preventScroll: true });
     act('undo').disabled = !State.history.length;
     act('hint').disabled = !!State.over || hinting || engineTurn();
@@ -551,6 +557,7 @@
     cardDue = !!State.over && !opts.quiet;
     State.selected = -1;
     save();
+    if (State.mode !== 'online' && !filming) Friend.wave();
     announceMove(san);
 
     const size = squareSize();
@@ -684,6 +691,7 @@
 
   function onDown(e) {
     if (e.button || !e.isPrimary) return;
+    if (phone.matches && sheetOpen) { openSheet(false); return; }
     if (State.promo) { cancelPromo(); return; }
     if (State.busy) { settle(); render(); }
     clearHint();
@@ -832,16 +840,24 @@
   }
 
   let asking = false;
-  async function sure(text, danger) {
+  async function sure(text, danger, words) {
     if (asking) return false;
     if (!window.mentriaConfirm) return true;
     asking = true;
-    try { return await window.mentriaConfirm(text, { danger }); } catch (e) { return false; } finally { asking = false; }
+    try { return await window.mentriaConfirm(text, { danger, ...words }); } catch (e) { return false; } finally { asking = false; }
   }
   const inProgress = () => State.history.length > 0 && !State.over;
 
   async function requestNew() {
-    if (State.mode === 'online') { Friend.leave(); return; }
+    if (State.mode === 'online') {
+      const t = Friend.table;
+      if (t && !State.over && !t.result && ['waiting', 'playing'].includes(t.phase)) {
+        const name = t.phase === 'playing' ? Friend.friendName() : t.invited;
+        if (!(await sure(name ? say(P.ask.kept, { name }) : P.ask.kept_plain, true, { ok: P.ask.another, cancel: P.ask.keep })) || Friend.table !== t) return;
+      }
+      Friend.leave();
+      return;
+    }
     if (inProgress() && !(await sure(T.confirm_new, true))) return;
     newGame();
   }
@@ -897,11 +913,17 @@
     State.cursor = -1;
     State.selected = -1;
     showPosition();
+    Friend.offered({});
     if (m !== 'online') return;
     if (id === undefined) { Friend.enter(); showTab('online'); } else setTab('online');
   }
 
   function endText(s) {
+    if (State.mode === 'online' && Friend.table && s.winner) {
+      const won = s.winner === Friend.color;
+      const name = Friend.friendName();
+      return [won ? P.card.won : say(P.card.lost, { name }), s.type === 'checkmate' ? T.by_checkmate : won ? say(P.end.they_resigned, { name }) : P.end.you_resigned];
+    }
     if (s.type === 'checkmate') return [s.winner === 'w' ? T.win_white : T.win_black, T.by_checkmate];
     if (s.type === 'resigned') return [s.winner === 'w' ? T.win_white : T.win_black, T.by_resignation];
     if (s.type === 'stalemate') return [T.draw, T.by_stalemate];
@@ -1105,7 +1127,7 @@
   const say = (text, vars) => String(text).replace(/\{(\w+)\}/g, (m, k) => (vars[k] === undefined ? m : vars[k]));
 
   const Friend = {
-    game: window.MentriaPlay.game(Rules), table: null, panel: null, off: [], color: 'w', turn: 0, playing: false,
+    game: window.MentriaPlay.game(Rules), table: null, panel: null, off: [], color: 'w', turn: 0, playing: false, waved: new Set(),
 
     colorOf(seat) { const s = this.table && this.table.state; return s && seat === s.first ? 'w' : 'b'; },
     seatOf(color) { const s = this.table && this.table.state; return s ? (color === 'w' ? s.first : 1 - s.first) : 0; },
@@ -1118,7 +1140,7 @@
       if (!this.table) return color === 'w' ? T.color_white : T.color_black;
       if (color === this.color) return T.chat_you;
       const o = this.other();
-      return !o || o.kind === 'open' ? P.panel.waiting : o.name || P.panel.friend;
+      return !o || o.kind === 'open' ? (this.table.invited ? say(P.panel.waiting_for, { name: this.table.invited }) : P.panel.waiting) : o.name || P.panel.friend;
     },
 
     sending() {
@@ -1136,7 +1158,9 @@
             sides: [{ value: 'w', label: T.color_white }, { value: 'b', label: T.color_black }, { value: 'r', label: P.panel.random }],
             sideOf: (v) => (v === 'r' ? { first: 'random' } : { first: v === 'w' ? 0 : 1 }),
             onTable: (t) => { if (t) this.show(t); else this.clear(); },
-            onList: () => drawChrome()
+            onList: () => drawChrome(),
+            onNews: (on) => { all('button[data-tab="online"], button[data-fold="online"]').forEach((b) => b.classList.toggle('is-news', on)); if (on) announce(P.panel.chat_new); },
+            board: { label: $('btn-see-board').textContent.trim(), show: () => { if (phone.matches) openSheet(false); } }
           });
           return this.panel;
         }, (e) => { this.loading = null; tell(P.why.offline, 5000); throw e; });
@@ -1261,15 +1285,24 @@
       if (t.phase !== 'lost') showEnd();
     },
 
+    markOf(t) { return `${t.id}|${t.steps}|${t.status}|${t.again}`; },
+    waiting() { return State.mode === 'online' || filming ? null : window.MentriaPlay.waitingFor('chess').find((t) => !this.waved.has(this.markOf(t))) || null; },
+    wave() { for (const t of window.MentriaPlay.waitingFor('chess')) this.waved.add(this.markOf(t)); if (!$('ask').hidden) this.offered({}); },
+    keepUp() { window.MentriaPlay.follow(this.heard || (this.heard = () => { drawChrome(); this.offered({}); })).catch(() => {}); },
+
     offered(d) {
       const t = this.table;
-      const kind = t && t.offered('draw') >= 0 && !State.over ? 'draw' : t && t.offered('again') >= 0 && t.phase === 'over' && !t.asked('again') ? 'again' : '';
+      const next = this.waiting();
+      const kind = next ? 'turn' : t && t.offered('draw') >= 0 && !State.over ? 'draw' : t && t.offered('again') >= 0 && t.phase === 'over' && !t.asked('again') ? 'again' : '';
       const strip = $('ask');
       const held = strip.contains(document.activeElement);
       strip.hidden = !kind;
       strip.dataset.kind = kind;
+      strip.dataset.id = next ? next.id : '';
+      $('btn-accept').firstElementChild.textContent = next ? P.card.open : P.ask.accept;
+      $('btn-decline').firstElementChild.textContent = next ? P.page.not_now : P.ask.decline;
       if (kind) {
-        const text = say(P.ask[kind], { name: this.friendName() });
+        const text = !next ? say(P.ask[kind], { name: this.friendName() }) : next.status === 'invited' ? P.ask.joined_plain : next.again ? say(P.ask.again, { name: next.name || P.panel.friend }) : next.name ? say(P.ask.turn, { name: next.name }) : P.ask.turn_plain;
         if ($('ask-text').textContent !== text) { $('ask-text').textContent = text; announce(text); }
       } else { $('ask-text').textContent = ''; if (held) focusSquare(State.focusSq); }
       if (d.declined && d.kind === 'draw') tell(say(P.ask.draw_declined, { name: this.friendName() }), 4000);
@@ -1277,7 +1310,8 @@
     },
 
     async answer(yes) {
-      const kind = $('ask').dataset.kind;
+      const { kind, id } = $('ask').dataset;
+      if (kind === 'turn') { if (yes) goOnline(id); else this.wave(); return; }
       if (!kind || !this.table) return;
       await this.table.answer(kind, yes);
       this.offered({});
@@ -1315,7 +1349,7 @@
     },
 
     leave() { this.clear(); if (this.panel) { this.panel.set(null); this.panel.look(); } showTab('online'); },
-    quit() { this.turn++; this.clear(); if (this.panel) this.panel.set(null); }
+    quit() { this.turn++; this.clear(); if (this.panel) this.panel.set(null); this.wave(); this.keepUp(); }
   };
 
   function goBack() {
@@ -1328,7 +1362,7 @@
     return true;
   }
 
-  const ACTIONS = { new: requestNew, undo, flip, hint: requestHint, resign, draw: () => Friend.draw() };
+  const ACTIONS = { new: requestNew, undo, flip, hint: requestHint, resign, draw: () => Friend.draw(), again: () => Friend.again() };
 
   function onClick(e) {
     const b = e.target.closest('button');
@@ -1547,16 +1581,24 @@
     const arrival = window.MentriaPlay.arrival(location);
     if (arrival.kind === 'invite') { location.replace(`${PREFIX}/play/chess/${location.hash}`); return; }
     if (arrival.kind === 'table') goOnline(arrival.id);
+    else if (arrival.kind === 'start') startOnline();
     else if (arrival.kind === 'old-invite') { history.replaceState(null, '', location.pathname); goOnline(null, P.why.old); }
     else if (State.over) showEnd();
     else think();
     window.addEventListener('hashchange', () => {
       const next = window.MentriaPlay.arrival(location);
       if (next.kind === 'invite') location.replace(`${PREFIX}/play/chess/${location.hash}`);
+      else if (next.kind === 'start') startOnline();
       else if (next.kind === 'table' && !(Friend.table && Friend.table.id === next.id)) goOnline(next.id);
     });
     if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (e) => { const d = e.data || {}; if (d.type === 'open-play' && /^[A-Za-z0-9_-]{22}$/.test(d.id || '') && !(Friend.table && Friend.table.id === d.id)) goOnline(d.id); });
+    Friend.keepUp();
     window.MentriaPlay.flush(Friend.game, () => (Friend.table && Friend.table.id) || (arrival.kind === 'table' && arrival.id));
+  }
+
+  function startOnline() {
+    history.replaceState(null, '', location.pathname + location.search);
+    goOnline(null);
   }
 
   function goOnline(id, note) {

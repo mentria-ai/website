@@ -19,7 +19,7 @@
     const at = Math.max((kept.t && kept.t.moved) || 0, k.at || 0, (hint && hint.at) || 0);
     const con = k.con && (k.con.sure || !k.start) && contact ? contact(k.con.fp) : null;
     return {
-      id, game: k.g, name: (con && con.name) || names[0] || (k.lobby && k.lobby.n) || '', names, over, at, mine, host: k.role === 'host',
+      id, game: k.g, name: (con && con.name) || names[0] || (typeof k.nick === 'string' && k.nick) || (k.lobby && k.lobby.n) || '', names, over, at, mine, host: k.role === 'host',
       status: !k.start ? 'invited' : over ? 'over' : mine.includes(turn) ? 'your-turn' : 'their-turn',
       steps: hint ? hint.n : m.steps || 0, result: m.result || null, news: !!hint, again, accepted: again && !!k.next, held: !!(m.held || kept.opDue), unsent: !!(kept.t && (kept.t.unsent || kept.t.due)),
       recent: now - at < 8 * DAY,
@@ -50,6 +50,8 @@
     return order(out);
   };
 
+  const waitingFor = (id) => tables(id).filter((t) => t.again || (!t.over && !t.stale && (t.status === 'your-turn' || t.news)));
+
   let page = null;
   const load = () => {
     if (!page) page = import('/assets/js/play/page.js').catch((e) => { page = null; throw e; });
@@ -61,6 +63,7 @@
     const hash = String(loc.hash || '');
     const t = /^#t=([A-Za-z0-9_-]{22})$/.exec(hash);
     if (t) return { kind: 'table', id: t[1] };
+    if (hash === '#friend') return { kind: 'start' };
     const p = /^#p1\.([A-Za-z0-9_-]{64})$/.exec(hash);
     if (p) return { kind: 'invite', token: p[1] };
     const room = new URLSearchParams(loc.search || '').get('room');
@@ -104,9 +107,21 @@
     return go();
   };
 
+  const heard = new WeakMap();
+  const follow = async (fn) => {
+    if (!tables().some((t) => !t.over || t.recent)) return;
+    const h = await hub();
+    const fns = heard.get(h) || new Set();
+    heard.set(h, fns);
+    if (!fns.has(fn)) { fns.add(fn); h.on('tables', fn); }
+    await h.news();
+    fn();
+    await h.watch();
+  };
+
   root.MentriaPlay = {
-    game, tables, flush, describe, order, arrival, contactOf, load, hub,
-    waiting: (id) => tables(id).filter((t) => t.again || (!t.over && !t.stale && (t.status === 'your-turn' || t.news))).length,
+    game, tables, flush, follow, waitingFor, describe, order, arrival, contactOf, load, hub,
+    waiting: (id) => waitingFor(id).length,
     takeOver: async () => { const m = await load(); return m.takeOver(await m.hub()); }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

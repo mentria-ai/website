@@ -20,6 +20,7 @@
           { id: "home", title: {{ ("nav.home" | t) | dump | safe }}, href: "/" },
           { id: "tools", title: {{ ("nav.tools" | t) | dump | safe }}, href: "/tools/" },
           { id: "learn", title: {{ ("learn.title" | t) | dump | safe }}, href: "/learn/" },
+          { id: "play", title: {{ ("play.title" | t) | dump | safe }}, href: "/play/", keywords: {{ toolWords.play | searchWords(lang) | dump | safe }} },
           { id: "about", title: {{ ("about.title" | t) | dump | safe }}, href: "/about/" }
           {%- if releaseTag == "beta" %},
           { id: "beta-unlock", title: "One unlock lab (beta)", href: "/beta/unlock/", raw: true }

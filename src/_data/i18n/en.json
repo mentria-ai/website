@@ -654,8 +654,8 @@
     },
     "radio": {
       "title": "Infinite Radio",
-      "lede": "Free music from independent artists, playing without end, with a few AI-made tracks from Mentria in the mix. It learns your taste on your device, and your listening stays private.",
-      "tldr": "Endless free music in your browser: chiptune, electronic, downtempo, techno, house and more. Most tracks are by independent artists who share them under open Creative Commons licences, and a few are made by Mentria with AI. Every track shows who made it and its licence, and the artists’ tracks link to their originals. The music streams from a public catalog, converted for streaming, while your likes and listening history stay in this browser, where the radio uses them to learn your taste. No account needed.",
+      "lede": "Free music from independent artists, playing without end. It learns your taste on your device, and your listening stays private.",
+      "tldr": "Endless free music in your browser: chiptune, electronic, downtempo, techno, house and more. Every track is by an independent artist who shares it under an open Creative Commons licence. Each one shows who made it and its licence, and links to the original. The music streams from a public catalog, converted for streaming, while your likes and listening history stay in this browser, where the radio uses them to learn your taste. No account needed.",
       "seo_title": "Infinite Radio: Free Music from Independent Artists",
       "seo_description": "Free online radio that never ends: chiptune, electronic, downtempo and house from independent artists under open licences. No account, and it learns your taste."
     },

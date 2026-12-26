@@ -283,7 +283,6 @@
     "storage_blocked": "Couldn't save — your browser is blocking storage for this site, so changes won't be kept after you leave this page.",
     "copy_failed": "Copy failed — use Ctrl+C manually.",
     "tool_info": "About this tool",
-    "toggle_fullscreen": "Toggle fullscreen",
     "back": "Back",
     "skip_to_content": "Skip to content",
     "gamepad_connected": "🎮 controller connected",
@@ -311,9 +310,9 @@
       "close_hint": "Back to where you were",
       "minimize": "Minimize",
       "minimize_hint": "Keep it as a pill while you look around",
-      "fullscreen": "Full screen",
+      "fullscreen": "Fill window",
       "fullscreen_hint": "Hide the site header",
-      "exit_fullscreen": "Exit full screen",
+      "exit_fullscreen": "Show in window",
       "exit_fullscreen_hint": "Show the site header again"
     },
     "close_tool": "Close tool",
@@ -1050,7 +1049,7 @@
       "btn_spin": "Spin",
       "btn_turning": "Turning…",
       "fair": "Every entry has the same chance.",
-      "keys": "Space spins, R removes the winner, F presents.",
+      "keys": "Space spins, R removes the winner, F goes full screen.",
       "empty": "Add a name to spin the wheel.",
       "spin_none": "Spin the wheel",
       "spin_one": "Spin the wheel, 1 name",
@@ -1137,7 +1136,7 @@
       "turn_normal": "Normal",
       "turn_long": "Long",
       "sound": "Sound",
-      "present": "Present",
+      "present": "Full screen",
       "exit": "Exit",
       "share_title": "Share this wheel",
       "share_note": "The names are in the link, so anyone who has it can read them.",
@@ -1165,7 +1164,7 @@
       "q_twice": "How do I stop a name coming up twice?",
       "a_twice": "After a turn, choose “Remove and spin again”, or turn on “Remove winners automatically” under Winners. The names you drew stay there in order, and you can put one or all of them back.",
       "q_class": "How do I use it with a class?",
-      "a_class": "Paste the class list, one name per line, or open a text or CSV file. Save it once and open it again next week. “Present” fills the screen, so the winner can be read from the back of the room."
+      "a_class": "Paste the class list, one name per line, or open a text or CSV file. Save it once and open it again next week. “Full screen” lets the whole room read the winner, back row included."
     },
     "coin-flip": {
       "aria_flip": "Flip the coin",

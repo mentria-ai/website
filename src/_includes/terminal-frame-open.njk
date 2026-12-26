@@ -1,4 +1,6 @@
-<div class="terminal-frame{% if terminalFullscreen or (page.url | contains('/tools/')) %} terminal-frame--fullscreen{% endif %}" style="view-transition-name: tool-{{ page.fileSlug }}">
+{% set frameFull = terminalFullscreen or (page.url | contains('/tools/')) %}
+{% set frameSize = "common.window.exit_fullscreen" if frameFull else "common.window.fullscreen" %}
+<div class="terminal-frame{% if frameFull %} terminal-frame--fullscreen{% endif %}" style="view-transition-name: tool-{{ page.fileSlug }}">
     <div class="terminal-frame__titlebar">
         {% if terminalBackHref %}
         <a class="terminal-frame__back" href="{{ terminalBackHref }}" data-action="close-tool" aria-label="{{ 'common.back' | t }}" title="{{ 'common.back' | t }}" data-i18na="aria-label=common.back;title=common.back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -16,7 +18,7 @@
             {% else %}
             <span class="terminal-frame__dot terminal-frame__dot--yellow"></span>
             {% endif %}
-            <button type="button" class="terminal-frame__dot terminal-frame__dot--green" data-action="toggle-fullscreen" aria-pressed="false" aria-label="{{ 'common.toggle_fullscreen' | t }}" title="{{ 'common.toggle_fullscreen' | t }}" data-i18na="aria-label=common.toggle_fullscreen;title=common.toggle_fullscreen"></button>
+            <button type="button" class="terminal-frame__dot terminal-frame__dot--green" data-action="toggle-fullscreen" tabindex="-1" aria-hidden="true" aria-pressed="{{ 'true' if frameFull else 'false' }}" title="{{ frameSize | t }}" data-i18na="title={{ frameSize }}"></button>
         </div>
         {% set framePurpose = "tools." + page.fileSlug + ".purpose" %}
         {% set frameLede = "tools." + page.fileSlug + ".lede" %}
@@ -35,7 +37,7 @@
         {% if terminalHelpId %}
         <button type="button" class="terminal-frame__help" popovertarget="{{ terminalHelpId }}" aria-label="{{ 'tool.common.controls' | t }}" title="{{ 'tool.common.controls' | t }}">?</button>
         {% endif %}
-        <button type="button" class="terminal-frame__expand" data-action="toggle-fullscreen" aria-pressed="false" aria-label="{{ 'common.toggle_fullscreen' | t }}" title="{{ 'common.toggle_fullscreen' | t }}">⤢</button>
+        <button type="button" class="terminal-frame__expand" data-action="toggle-fullscreen" aria-label="{{ frameSize | t }}" title="{{ frameSize | t }}" data-i18na="aria-label={{ frameSize }};title={{ frameSize }}"><svg class="terminal-frame__fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="terminal-frame__shrink" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5v6h6M13 11l7-7M11 19v-6H5M11 13l-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button type="button" class="terminal-frame__more" data-window-menu aria-haspopup="dialog" aria-label="{{ 'common.window.label' | t }}" title="{{ 'common.window.label' | t }}" data-i18na="aria-label=common.window.label;title=common.window.label"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/></svg></button>
     </div>
     <div class="terminal-frame__body">

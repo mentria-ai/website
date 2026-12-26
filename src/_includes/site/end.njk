@@ -1028,10 +1028,20 @@ try {
           if (!slug || !window.MentriaStore || typeof window.MentriaStore.set !== 'function') return;
           window.MentriaStore.set('ui', 'fullscreen.' + slug, state);
         }
+        var SIZE = { true: {{ ("common.window.exit_fullscreen" | t) | dump | safe }}, false: {{ ("common.window.fullscreen" | t) | dump | safe }} };
         function syncPressed(frame, state) {
           if (!frame) return;
+          var key = state ? 'common.window.exit_fullscreen' : 'common.window.fullscreen';
+          var live = window.MentriaI18n && window.MentriaI18n.t ? window.MentriaI18n.t(key) : null;
+          var label = live || SIZE[!!state];
           var btns = frame.querySelectorAll('[data-action="toggle-fullscreen"]');
-          for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', state ? 'true' : 'false');
+          for (var i = 0; i < btns.length; i++) {
+            var named = btns[i].hasAttribute('aria-label');
+            if (btns[i].hasAttribute('aria-pressed')) btns[i].setAttribute('aria-pressed', state ? 'true' : 'false');
+            if (named) btns[i].setAttribute('aria-label', label);
+            btns[i].title = label;
+            btns[i].setAttribute('data-i18na', (named ? 'aria-label=' + key + ';' : '') + 'title=' + key);
+          }
         }
         function exit(skipPersist) {
           var frame = activeFrame();

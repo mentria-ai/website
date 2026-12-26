@@ -283,7 +283,6 @@
     "storage_blocked": "No se pudo guardar — tu navegador está bloqueando el almacenamiento de este sitio, así que los cambios no se conservarán cuando salgas de esta página.",
     "copy_failed": "Copia fallida — usa Ctrl+C manualmente.",
     "tool_info": "Acerca de esta herramienta",
-    "toggle_fullscreen": "Alternar pantalla completa",
     "back": "Atrás",
     "skip_to_content": "Saltar al contenido",
     "gamepad_connected": "🎮 mando conectado",
@@ -311,9 +310,9 @@
       "close_hint": "Vuelve a donde estabas",
       "minimize": "Minimizar",
       "minimize_hint": "Déjala como una píldora mientras miras otras cosas",
-      "fullscreen": "Pantalla completa",
+      "fullscreen": "Llenar la ventana",
       "fullscreen_hint": "Oculta la cabecera del sitio",
-      "exit_fullscreen": "Salir de pantalla completa",
+      "exit_fullscreen": "Mostrar en ventana",
       "exit_fullscreen_hint": "Vuelve a mostrar la cabecera del sitio"
     },
     "close_tool": "Cerrar herramienta",
@@ -1050,7 +1049,7 @@
       "btn_spin": "Girar",
       "btn_turning": "Girando…",
       "fair": "Cada entrada tiene la misma probabilidad.",
-      "keys": "Espacio gira, R quita al ganador y F presenta.",
+      "keys": "Espacio gira, R quita al ganador, F pantalla completa.",
       "empty": "Añade un nombre para girar la ruleta.",
       "spin_none": "Girar la ruleta",
       "spin_one": "Girar la ruleta, 1 nombre",
@@ -1137,7 +1136,7 @@
       "turn_normal": "Normal",
       "turn_long": "Largo",
       "sound": "Sonido",
-      "present": "Presentar",
+      "present": "Pantalla completa",
       "exit": "Salir",
       "share_title": "Compartir esta ruleta",
       "share_note": "Los nombres van en el enlace, así que quien lo tenga puede leerlos.",
@@ -1165,7 +1164,7 @@
       "q_twice": "¿Cómo evito que un nombre salga dos veces?",
       "a_twice": "Después de girar, elige «Quitar y volver a girar», o activa «Quitar a los ganadores automáticamente» en Ganadores. Los nombres que han salido quedan ahí en orden, y puedes devolver uno o todos.",
       "q_class": "¿Cómo la uso en clase?",
-      "a_class": "Pega la lista de la clase, un nombre por línea, o abre un archivo de texto o CSV. Guárdala una vez y ábrela de nuevo la semana que viene. «Presentar» llena la pantalla para que el ganador se lea desde el fondo del aula."
+      "a_class": "Pega la lista de la clase, un nombre por línea, o abre un archivo de texto o CSV. Guárdala una vez y ábrela de nuevo la semana que viene. Con «Pantalla completa», el ganador se lee desde el fondo del aula."
     },
     "coin-flip": {
       "aria_flip": "Lanzar la moneda",

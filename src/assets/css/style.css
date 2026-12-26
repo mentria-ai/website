@@ -278,10 +278,6 @@ html.is-standalone .app-bar ~ .m-mini-dock { --mini-base: calc(var(--app-bar-h, 
 .terminal-frame__dot--mini::after { content: ''; position: absolute; inset: -8px -3px; }
 .terminal-frame__dot--mini:hover { filter: brightness(1.2); transform: scale(1.15); }
 .terminal-frame__dot--mini:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
-@media (pointer: coarse) {
-  .terminal-frame__dots { position: relative; cursor: pointer; }
-  .terminal-frame__dots::before { content: ''; position: absolute; inset: -17px -14px; z-index: 2; }
-}
 .m-wmenu { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: flex-end; justify-content: center; }
 .m-wmenu[hidden] { display: none; }
 .m-wmenu__scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); }
@@ -1102,10 +1098,9 @@ html:not(.app-chrome):not(.is-fullscreen-tool) .terminal-frame__info { display: 
   color: var(--syn-cyan);
   border-color: var(--syn-cyan);
 }
-.terminal-frame__expand[aria-pressed="true"] {
-  color: var(--syn-cyan);
-  border-color: var(--syn-cyan);
-}
+.terminal-frame__expand svg { width: 14px; height: 14px; }
+.terminal-frame--fullscreen .terminal-frame__fill,
+.terminal-frame:not(.terminal-frame--fullscreen) .terminal-frame__shrink { display: none; }
 
 /* iOS Safari auto-zooms when a focused text field has computed
    font-size < 16px. Even with user-scalable=no on the viewport this

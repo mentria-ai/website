@@ -283,7 +283,6 @@
     "storage_blocked": "Não foi possível salvar — seu navegador está bloqueando o armazenamento deste site, então as alterações não serão mantidas quando você sair desta página.",
     "copy_failed": "Falha ao copiar — use Ctrl+C manualmente.",
     "tool_info": "Sobre esta ferramenta",
-    "toggle_fullscreen": "Alternar tela cheia",
     "back": "Voltar",
     "skip_to_content": "Pular para o conteúdo",
     "gamepad_connected": "🎮 controle conectado",
@@ -311,9 +310,9 @@
       "close_hint": "Volta para onde você estava",
       "minimize": "Minimizar",
       "minimize_hint": "Deixe como uma pílula enquanto navega",
-      "fullscreen": "Tela cheia",
+      "fullscreen": "Preencher a janela",
       "fullscreen_hint": "Oculta o cabeçalho do site",
-      "exit_fullscreen": "Sair da tela cheia",
+      "exit_fullscreen": "Mostrar em janela",
       "exit_fullscreen_hint": "Mostra o cabeçalho do site de novo"
     },
     "close_tool": "Fechar ferramenta",
@@ -1050,7 +1049,7 @@
       "btn_spin": "Girar",
       "btn_turning": "Girando…",
       "fair": "Cada item tem a mesma chance.",
-      "keys": "Espaço gira, R retira o ganhador e F apresenta.",
+      "keys": "Espaço gira, R retira o ganhador, F tela cheia.",
       "empty": "Adicione um nome para girar a roleta.",
       "spin_none": "Girar a roleta",
       "spin_one": "Girar a roleta, 1 nome",
@@ -1137,7 +1136,7 @@
       "turn_normal": "Normal",
       "turn_long": "Longo",
       "sound": "Som",
-      "present": "Apresentar",
+      "present": "Tela cheia",
       "exit": "Sair",
       "share_title": "Compartilhar esta roleta",
       "share_note": "Os nomes vão no link, então quem tiver o link pode ler todos.",
@@ -1165,7 +1164,7 @@
       "q_twice": "Como evito que um nome saia duas vezes?",
       "a_twice": "Depois do giro, escolha “Retirar e girar de novo” ou ligue “Retirar ganhadores automaticamente” em Ganhadores. Os nomes sorteados ficam ali em ordem, e você pode devolver um ou todos.",
       "q_class": "Como uso com uma turma?",
-      "a_class": "Cole a lista da turma, um nome por linha, ou abra um arquivo de texto ou CSV. Salve uma vez e abra de novo na semana que vem. “Apresentar” ocupa a tela inteira, e o ganhador pode ser lido do fundo da sala."
+      "a_class": "Cole a lista da turma, um nome por linha, ou abra um arquivo de texto ou CSV. Salve uma vez e abra de novo na semana que vem. Em “Tela cheia”, o ganhador pode ser lido do fundo da sala."
     },
     "coin-flip": {
       "aria_flip": "Jogar a moeda",

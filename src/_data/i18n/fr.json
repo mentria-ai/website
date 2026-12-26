@@ -283,7 +283,6 @@
     "storage_blocked": "Échec de l’enregistrement — votre navigateur bloque le stockage pour ce site, vos modifications ne seront donc pas conservées quand vous quitterez cette page.",
     "copy_failed": "Échec de copie — utilisez Ctrl+C manuellement.",
     "tool_info": "À propos de cet outil",
-    "toggle_fullscreen": "Basculer en plein écran",
     "back": "Retour",
     "skip_to_content": "Aller au contenu",
     "gamepad_connected": "🎮 manette connectée",
@@ -311,9 +310,9 @@
       "close_hint": "Revenir là où vous étiez",
       "minimize": "Réduire",
       "minimize_hint": "Gardez-le en pastille pendant que vous naviguez",
-      "fullscreen": "Plein écran",
+      "fullscreen": "Remplir la fenêtre",
       "fullscreen_hint": "Masquer l’en-tête du site",
-      "exit_fullscreen": "Quitter le plein écran",
+      "exit_fullscreen": "Afficher en fenêtre",
       "exit_fullscreen_hint": "Réafficher l’en-tête du site"
     },
     "close_tool": "Fermer l’outil",
@@ -1050,7 +1049,7 @@
       "btn_spin": "Tourner",
       "btn_turning": "La roue tourne…",
       "fair": "Chaque ligne a la même chance.",
-      "keys": "Espace fait tourner, R retire le gagnant, F présente.",
+      "keys": "Espace lance, R retire le gagnant, F plein écran.",
       "empty": "Ajoutez un prénom pour faire tourner la roue.",
       "spin_none": "Faire tourner la roue",
       "spin_one": "Faire tourner la roue, 1 nom",
@@ -1137,7 +1136,7 @@
       "turn_normal": "Normal",
       "turn_long": "Long",
       "sound": "Son",
-      "present": "Présenter",
+      "present": "Plein écran",
       "exit": "Quitter",
       "share_title": "Partager cette roue",
       "share_note": "Les noms sont dans le lien : toute personne qui l’a peut les lire.",
@@ -1165,7 +1164,7 @@
       "q_twice": "Comment éviter qu’un nom sorte deux fois ?",
       "a_twice": "Après un tour, choisissez « Retirer et relancer », ou activez « Retirer les gagnants automatiquement » dans Gagnants. Les noms tirés y restent dans l’ordre, et vous pouvez en remettre un ou tous.",
       "q_class": "Comment l’utiliser en classe ?",
-      "a_class": "Collez la liste de la classe, un prénom par ligne, ou ouvrez un fichier texte ou CSV. Enregistrez-la une fois et rouvrez-la la semaine suivante. « Présenter » remplit l’écran, et le gagnant se lit du fond de la salle."
+      "a_class": "Collez la liste de la classe, un prénom par ligne, ou ouvrez un fichier texte ou CSV. Enregistrez-la une fois et rouvrez-la la semaine suivante. En « Plein écran », le gagnant se lit du fond de la salle."
     },
     "coin-flip": {
       "aria_flip": "Lancer la pièce",

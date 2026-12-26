@@ -74,7 +74,7 @@
 .terminal-frame__more {
   display: none;
 }
-@media (max-width: 640px) {
+@media (max-width: 640px), (pointer: coarse) {
   .terminal-frame__titlebar { min-height: 44px; padding: 0 0.25rem; gap: 0.15rem; }
   .terminal-frame__titlebar .terminal-frame__dots,
   .terminal-frame__titlebar .terminal-frame__expand { display: none; }
@@ -456,6 +456,10 @@ html.is-fullscreen-tool:not(.app-chrome) .terminal-frame__purpose {
   font-size: 0.8rem;
   line-height: 1.3;
   color: var(--term-muted);
+}
+@media (min-width: 641px) and (pointer: coarse) {
+  html.is-fullscreen-tool:not(.app-chrome) .terminal-frame__titlebar .terminal-frame__filename { flex: none; max-width: 40%; margin-right: 0; order: -1; }
+  html.is-fullscreen-tool:not(.app-chrome) .terminal-frame__back { order: -2; }
 }
 @media (max-width: 640px) {
   html.is-fullscreen-tool:not(.app-chrome) .terminal-frame__titlebar { flex-wrap: wrap; }

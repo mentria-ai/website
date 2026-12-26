@@ -8784,7 +8784,7 @@
   },
   "play": {
     "title": "Play together",
-    "lede": "Your games with friends. Open one, type in a code, or bring a game here from another device.",
+    "lede": "Your games with friends. Open one, scan or paste an invite, or bring a game here from another device.",
     "privacy": "Moves go through Mentria's relay, sealed on your device first. A sealed copy waits there for up to 7 days after the latest move. The relay can still see IP addresses, which players share a game, and when and how much they send. It can also tell that the games and chats open on one device belong to the same person.",
     "panel": {
       "your_name": "Your name",
@@ -8813,6 +8813,7 @@
       "copied": "Copied",
       "copy_failed": "Couldn't copy",
       "qr": "QR code",
+      "qr_note": "Scan it with a phone's camera. On another device, open mentria.ai/play and choose Scan an invite.",
       "show_code": "Show a code",
       "code_note": "On the other device, open mentria.ai/play and type it in within 15 minutes. Your friend's page must be up to date.",
       "move_first": "You can make the first move now. Your friend will see it.",
@@ -8828,6 +8829,7 @@
       "not_here_yet": "{name} isn't here right now.",
       "not_sent": "Not sent yet",
       "not_sent_offline": "Not sent yet. It goes out when you are back online.",
+      "offline": "You're offline. The game goes on when you're back.",
       "reconnecting": "Reconnecting…",
       "looking": "Looking for this game. You can move once it is found.",
       "over": "Game over",
@@ -8909,14 +8911,24 @@
       "bad_link": "This link isn't complete. Ask your friend to send it again.",
       "update": "Update and play",
       "updating": "Updating…",
-      "home_tip": "Have Mentria on your Home Screen? Copy this link and open it there, so the game stays with the app.",
+      "home_tip": "Have Mentria on your Home Screen? Copy this link, open {game} there, choose {mode}, then Paste a link or code. The game stays with the app.",
       "meta": "Open an invite and play {game} with a friend, now or over a few days. No sign-up.",
       "see_all": "See all your games"
     },
-    "code": {
-      "title": "Have a code?",
-      "label": "Ten-character code",
-      "open": "Open"
+    "join": {
+      "title": "Got an invite?",
+      "scan": "Scan an invite",
+      "paste": "Paste a link or code",
+      "field": "Link or ten-character code",
+      "open": "Open",
+      "stop": "Stop the camera",
+      "starting": "Starting the camera…",
+      "aim": "Point the camera at the QR code.",
+      "other": "That QR code isn't a game invite.",
+      "bad": "That isn't an invite link or a code.",
+      "denied": "The camera is blocked for this site. Allow it in your browser's settings, or use the link or code.",
+      "none": "No camera found. Use the link or code instead.",
+      "broken": "The camera couldn't start. Use the link or code instead."
     },
     "move": {
       "title": "Continue on another device",
@@ -8954,6 +8966,7 @@
     },
     "bar": {
       "away": "Away",
+      "offline": "Offline",
       "draw": "Draw"
     }
   }

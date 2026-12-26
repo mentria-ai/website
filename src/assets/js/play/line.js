@@ -131,10 +131,10 @@ export class Line {
     const chan = this.chans.live;
     const as = this.chans.signer(me.keys);
     const content = await sealFor(chan, as.s, m);
-    if (!content || this.closed) return false;
+    if (!content || (this.closed && m.t !== 'g')) return false;
     const sign = (at) => { const ev = eventFor(as.sk, as.s, chan, { at, until: at + LIVE_KEEP, content }); this.remember(ev.id); return ev; };
     const r = await this.channel.publish(sign(this.channel.secs()));
-    return r.reason === 'clock' ? (await this.channel.insist(sign)).ok : r.ok;
+    return r.reason === 'clock' && !this.closed ? (await this.channel.insist(sign)).ok : r.ok;
   }
 
   publish() {

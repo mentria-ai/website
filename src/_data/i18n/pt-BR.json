@@ -8786,6 +8786,7 @@
       "not_here_yet": "{name} não está aqui agora.",
       "not_sent": "Ainda não enviado",
       "not_sent_offline": "Ainda não enviado. Sai quando a conexão voltar.",
+      "offline": "Você está sem conexão. A partida continua quando ela voltar.",
       "reconnecting": "Reconectando…",
       "looking": "Procurando esta partida. Você poderá jogar quando ela for encontrada.",
       "over": "Fim de jogo",
@@ -8922,6 +8923,7 @@
     },
     "bar": {
       "away": "Ausente",
+      "offline": "Sem conexão",
       "draw": "Empate"
     }
   }

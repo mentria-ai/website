@@ -8786,6 +8786,7 @@
       "not_here_yet": "{name} no está ahora.",
       "not_sent": "Aún sin enviar",
       "not_sent_offline": "Aún sin enviar. Saldrá cuando recuperes la conexión.",
+      "offline": "Estás sin conexión. La partida sigue cuando la recuperes.",
       "reconnecting": "Reconectando…",
       "looking": "Buscando esta partida. Podrás jugar cuando aparezca.",
       "over": "Partida terminada",
@@ -8922,6 +8923,7 @@
     },
     "bar": {
       "away": "Ausente",
+      "offline": "Sin conexión",
       "draw": "Tablas"
     }
   }

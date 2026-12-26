@@ -8786,6 +8786,7 @@
       "not_here_yet": "{name} isn't here right now.",
       "not_sent": "Not sent yet",
       "not_sent_offline": "Not sent yet. It goes out when you are back online.",
+      "offline": "You're offline. The game goes on when you're back.",
       "reconnecting": "Reconnecting…",
       "looking": "Looking for this game. You can move once it is found.",
       "over": "Game over",
@@ -8922,6 +8923,7 @@
     },
     "bar": {
       "away": "Away",
+      "offline": "Offline",
       "draw": "Draw"
     }
   }

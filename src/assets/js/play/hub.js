@@ -384,7 +384,7 @@ export class PlayTable extends Events {
     this.guests = [];
     this.found = [];
     this.linkState = hub.channel.state === 'on' ? 'on' : 'connecting';
-    this.offState = hub.channel.onState((s) => { this.linkState = s; if (!this.core) this.tell('link', { link: s, unsent: false }); });
+    this.offState = hub.channel.onState((s) => { const same = s === this.linkState; this.linkState = s; if (!this.core || same) this.tell('link', { link: s, unsent: this.unsent }); });
   }
 
   save() { return !this.holding || this.hub.set('l', this.id, { v: 1, ...this.l, dev: this.hub.device }); }
@@ -551,6 +551,7 @@ export class PlayTable extends Events {
   get phase() { return this.k.lost ? 'lost' : this.core ? (this.core.over ? 'over' : 'playing') : this.k.role === 'host' && this.k.plan.length > 2 ? 'lobby' : 'waiting'; }
   get mine() { return this.core ? this.core.mine : this.k.me; }
   get link() { return this.core ? this.core.link : this.linkState; }
+  get cut() { const { cut, down } = this.hub.channel; return !cut ? '' : down ? 'offline' : 'lost'; }
   get due() { return this.core ? this.core.version > this.core.sentVersion : this.unsent; }
   get unsent() { return this.core ? this.core.unsent : !!this.l.opDue; }
   get held() { return this.core ? this.core.held : !!this.l.opDue; }

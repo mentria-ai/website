@@ -8786,6 +8786,7 @@
       "not_here_yet": "{name} n’est pas là pour l’instant.",
       "not_sent": "Pas encore envoyé",
       "not_sent_offline": "Pas encore envoyé. L’envoi se fera au retour de la connexion.",
+      "offline": "Vous êtes hors ligne. La partie reprendra au retour de la connexion.",
       "reconnecting": "Reconnexion…",
       "looking": "Recherche de cette partie. Vous pourrez jouer une fois retrouvée.",
       "over": "Partie terminée",
@@ -8922,6 +8923,7 @@
     },
     "bar": {
       "away": "Absent",
+      "offline": "Hors ligne",
       "draw": "Nulle"
     }
   }

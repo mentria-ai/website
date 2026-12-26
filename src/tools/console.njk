@@ -788,7 +788,13 @@ eleventyComputed:
         await loadModel();
         started = Date.now();
       } else if (!engine && !(await Tiers.isTierCached('27b'))) {
-        throw new Error(await canRun27b(Tiers) ? COPY.postponed27b : COPY.notSupported);
+        if (!(await canRun27b(Tiers))) throw new Error(COPY.notSupported);
+        if (!o.fromAgent) throw new Error(COPY.postponed27b);
+        const Ask = await import('/assets/js/mentria-local-ask.js');
+        const work = Ask.askToDownload('27B', sizeText(await Tiers.missingLabel('27b'))).then(() => loadModel(true));
+        work.catch((err) => { if (!err || !err.consent) tellMiss(err); });
+        await Ask.orStillWaiting(work);
+        started = Date.now();
       }
       const deadline = started + (Number(o.budgetMs) || TEST_BUDGET_MS);
       const persona = resolvePersona(o.persona);
@@ -875,8 +881,13 @@ eleventyComputed:
   sessionBtn.addEventListener('click', runSession);
   showNeeds().catch(() => {});
   import('/assets/js/mentria-bus.js').then(({ MentriaBus }) => {
-    MentriaBus.provide('console.test', (args) => testSession({ task: (args || {}).task, persona: (args || {}).persona, app: (args || {}).app, uiOnly: (args || {}).uiOnly === true ? true : undefined }), {
-      description: 'Commission a QA test of a Mentria app. The 27B model running on this device opens the app and tries to carry out the task the way a person would, then reports what worked, what was awkward, and any bugs, with steps to reproduce. Takes one to five minutes and needs the 27B tier.',
+    MentriaBus.provide('console.test', async (args) => {
+      const a = args || {};
+      try { return await testSession({ task: a.task, persona: a.persona, app: a.app, uiOnly: a.uiOnly === true ? true : undefined, fromAgent: true }); } catch (err) {
+        return (await import('/assets/js/mentria-local-ask.js')).agentResult(err);
+      }
+    }, {
+      description: 'Commission a QA test of a Mentria app. The 27B model running on this device opens the app and tries to carry out the task the way a person would, then reports what worked, what was awkward, and any bugs, with steps to reproduce. Takes one to five minutes and needs the 27B tier. If that model is not on this device yet, the person is asked on the page before it is downloaded.',
       parameters: { type: 'object', properties: {
         task: { type: 'string', description: 'What the test user should try to do, in plain language, naming the app — for example "Set a 5 minute countdown timer and start it".' },
         persona: { type: 'string', description: 'Optional test user: newcomer, busy, careful, power, random, or a sentence describing one.' },

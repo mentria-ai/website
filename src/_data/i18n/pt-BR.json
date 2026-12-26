@@ -5,8 +5,11 @@
     "panel_privacy": "Respondido pelo modelo deste dispositivo.",
     "panel_error": "O modelo local não conseguiu responder: ",
     "panel_busy": "O modelo no dispositivo está ocupado em outra aba. Tente novamente em instantes.",
+    "panel_waiting": "Aguardando sua resposta sobre o download.",
+    "panel_declined": "Nada foi baixado. O agente foi avisado da recusa.",
     "panel_summarize": "Resumindo suas notas salvas de forma privada",
     "offer_27b": "A IA deste site funciona melhor com o modelo 27B no dispositivo: cerca de {size}, baixado uma vez e mantido neste dispositivo (testado em Apple Silicon com 16 GB+ de memória e GPUs NVIDIA com 6 GB+). Baixar agora? Caso contrário, um modelo menor será usado.",
+    "ask_download": "Um agente de IA quer usar o modelo {name}, que ainda não está neste dispositivo. Baixar uma vez ({size}) e guardar aqui?",
     "activity_title": "Atividade do agente · WebMCP",
     "loading_model": "Carregando o modelo no dispositivo para uma tarefa de IA privada…"
   },

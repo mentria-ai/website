@@ -12,6 +12,14 @@ let hostVision = false;
 const pending = new Map();
 const channels = [];
 let currentReq = null;
+let loadReq = null;
+
+const WAITING = 'waiting for the person to approve a download';
+const DECLINED = 'declined';
+const ANSWER_MS = 60000;
+const QUIET_MS = 60000;
+let question = null;
+let declinedAt = 0;
 
 function tr(key, fallback) {
   try {
@@ -25,8 +33,8 @@ function progress(p) {
   if (!p) return;
   const pct = p.loaded != null && p.total > 0 ? Math.round(Math.min(1, p.loaded / p.total) * 100) : null;
   const message = (p.message || '') + (pct != null ? ' ' + pct + '%' : '');
-  const req = currentReq || {};
-  emit('progress', { source: req.source || '', prompt: req.prompt || '', message: message, pct: pct, stage: p.stage || '' });
+  const req = currentReq || loadReq || {};
+  emit('progress', { source: req.source || '', prompt: req.prompt || '', message: message, pct: pct, stage: p.stage || '', model: loadReq ? loadReq.model : '' });
   if (req.onProgress) { try { req.onProgress(message, pct); } catch (_) {} }
 }
 
@@ -35,14 +43,77 @@ async function sizeOf(Tiers, id, vision) {
   return window.MentriaUI && window.MentriaUI.sizeLabel ? window.MentriaUI.sizeLabel(label) : label;
 }
 
-async function askSmaller(Tiers, tier, err, vision) {
-  const quiet = currentReq && (currentReq.source === 'agent' || currentReq.noOffer);
-  if (quiet || Tiers.isNetworkError(err) || Tiers.isStorageError(err) || typeof window.mentriaConfirm !== 'function') return null;
+function wordsReady() {
+  const I = window.MentriaI18n;
+  const loaded = I && typeof I.ready === 'function' ? I.ready() : null;
+  return Promise.race([Promise.resolve(loaded).catch(() => {}), new Promise((r) => setTimeout(r, 2500))]);
+}
+
+function consentError(status) {
+  return Object.assign(new Error(status), { consent: status });
+}
+
+export function askToDownload(name, size) {
+  if (typeof window.mentriaConfirm !== 'function') return Promise.reject(new Error('this page cannot ask the person about a download'));
+  if (question && question.name !== name) return Promise.reject(consentError(WAITING));
+  if (question) {
+    emit('waiting', { source: 'agent' });
+    return question.answer;
+  }
+  if (Date.now() - declinedAt < QUIET_MS) return Promise.reject(consentError(DECLINED));
+  const fill = (s) => s.replace('{name}', name).replace('{size}', size);
+  const asked = { name: name, at: Date.now() };
+  asked.answer = wordsReady().then(() => window.mentriaConfirm(
+    fill(tr('webmcp.ask_download', 'An AI agent wants to use the {name} model, and it isn’t on this device yet. Download it once ({size}) and keep it here?')),
+    { download: true, ok: fill(tr('tools.model.chooseGet', 'Download {name} · {size}')) }
+  )).then((yes) => {
+    question = null;
+    if (yes) return true;
+    declinedAt = Date.now();
+    throw consentError(DECLINED);
+  });
+  asked.answer.catch(() => {});
+  question = asked;
+  emit('waiting', { source: 'agent' });
+  return asked.answer;
+}
+
+export async function orStillWaiting(work) {
+  const from = Date.now();
+  let timer = 0;
+  const late = new Promise((_, reject) => {
+    timer = setInterval(() => {
+      if (question && Date.now() - Math.max(from, question.at) >= ANSWER_MS) reject(consentError(WAITING));
+    }, 500);
+  });
+  try { return await Promise.race([work, late]); } finally { clearInterval(timer); }
+}
+
+export function agentResult(err) {
+  const status = err && err.consent ? err.consent : 'failed';
+  const message = status === DECLINED ? 'The person chose not to download the model. Do not ask again unless they bring it up.'
+    : status === WAITING ? 'The question is on the page and nobody has answered it yet' + (document.hidden ? '; the page is in the background' : '') + '. Nothing was downloaded. Tell the person, then try again.'
+    : String((err && err.message) || err);
+  return { ok: false, status: status, message: message };
+}
+
+export async function agentModel() {
+  const Tiers = await tiers();
+  const kept = await Tiers.effectiveTier({ cachedOnly: true });
+  const id = kept || Tiers.SMALL_TIER;
+  const state = kept ? 'ready' : question ? WAITING : loadReq ? 'downloading' : Date.now() - declinedAt < QUIET_MS ? DECLINED : 'not downloaded';
+  return { tier: id, size: await Tiers.downloadLabel(id), downloaded: !!kept, status: state };
+}
+
+async function askSmaller(Tiers, tier, err, vision, req) {
+  const agent = req && req.source === 'agent';
+  if ((req && req.noOffer) || Tiers.isNetworkError(err) || Tiers.isStorageError(err) || typeof window.mentriaConfirm !== 'function') return null;
   const allowed = new Set([Tiers.SMALL_TIER].concat((await Tiers.decideTier()).eligible || []));
   const cap = Tiers.getTierCap();
   const at = Tiers.TIER_CHAIN.indexOf(tier);
   const next = at < 0 ? null : Tiers.TIER_CHAIN.slice(at + 1).find((id) => allowed.has(id) && (!cap || Tiers.TIERS[id].order <= Tiers.TIERS[cap].order));
   if (!next || await Tiers.isTierCached(next, { vision: !!vision })) return null;
+  if (agent) return askToDownload(Tiers.TIERS[next].name, await sizeOf(Tiers, next, vision)).then(() => next);
   const say = (key, fallback, id) => tr('tools.model.' + key, fallback).replace('{name}', Tiers.TIERS[id].name);
   const text = say('failedTitle', '{name} didn’t run on this device', tier) + '. ' + say('failedHint', 'It may need more memory than this device can give it. A smaller model may work.', tier);
   const label = say('chooseGet', 'Download {name} · {size}', next).replace('{size}', await sizeOf(Tiers, next, vision));
@@ -237,12 +308,21 @@ function loadLocalModel(needVision) {
   }
   if (!enginePromise) {
     engineVision = !!needVision;
+    const req = currentReq;
+    const agent = !!req && req.source === 'agent';
     enginePromise = (async () => {
       const [{ MentriaEngine }, Tiers] = await Promise.all([
         import(DIST + 'mentria.mjs'),
         tiers()
       ]);
-      const tier = await chooseTier(Tiers, !(currentReq && (currentReq.source === 'agent' || currentReq.noOffer)));
+      const tier = agent
+        ? (await Tiers.effectiveTier({ cachedOnly: true, vision: !!needVision })) || Tiers.SMALL_TIER
+        : await chooseTier(Tiers, !(req && req.noOffer));
+      const cached = await Tiers.isTierCached(tier, { vision: !!needVision });
+      if (agent && !cached) {
+        await askToDownload(Tiers.TIERS[tier].name, await sizeOf(Tiers, tier, needVision));
+        loadReq = { source: 'agent', prompt: req.prompt, model: Tiers.TIERS[tier].name };
+      }
       if (window.MentriaUI && window.MentriaUI.toast) window.MentriaUI.toast(tr('webmcp.loading_model', 'Loading the on-device model for a private AI task…'));
       const make = () => {
         const e = new MentriaEngine(DIST + 'worker.mjs');
@@ -250,15 +330,14 @@ function loadLocalModel(needVision) {
         e.onProgress = progress;
         return e;
       };
-      const cached = await Tiers.isTierCached(tier);
-      if (!cached && typeof window.mentriaConfirmHeavyDownload === 'function') {
+      if (!cached && !agent && typeof window.mentriaConfirmHeavyDownload === 'function') {
         const okDl = await Promise.race([window.mentriaConfirmHeavyDownload(await sizeOf(Tiers, tier, needVision)), new Promise((r) => setTimeout(() => r(false), 90000))]);
         if (!okDl) throw new Error('download-postponed');
       }
       try {
         const P2P = await import('/assets/js/mentria-p2p-models.js');
         await Promise.race([
-          P2P.prefetchTier(Tiers, tier),
+          P2P.prefetchTier(Tiers, tier, { onStatus: (st) => progress({ stage: 'download', loaded: st.loaded, total: st.total }) }),
           new Promise((r) => setTimeout(r, P2P.PREFETCH_MS))
         ]);
         await P2P.stopPrefetch();
@@ -266,16 +345,29 @@ function loadLocalModel(needVision) {
       const load = (id) => Tiers.loadWithFallback(make, id, { vision: !!needVision });
       let res;
       try { res = await load(tier); } catch (err) {
-        const smaller = await askSmaller(Tiers, tier, err, needVision);
+        const smaller = await askSmaller(Tiers, tier, err, needVision, req);
         if (!smaller) throw err;
+        if (agent) loadReq = { source: 'agent', prompt: req.prompt, model: Tiers.TIERS[smaller].name };
         res = await load(smaller);
       }
+      if (loadReq) emit('loaded', { source: 'agent', model: Tiers.TIERS[res.tier || tier].name, asked: !!currentReq });
       hostWith(localGenerate, () => false, res.tier || tier, !!needVision);
       return { engine: res.engine, maxSeq: res.maxSeq || 2048, tier: res.tier || tier, vision: !!needVision };
     })();
-    enginePromise.catch(() => { enginePromise = null; });
+    enginePromise.catch((e) => {
+      enginePromise = null;
+      if (loadReq && !currentReq) emit('error', { source: 'agent', prompt: loadReq.prompt, message: (e && e.message) || String(e) });
+    }).finally(() => { loadReq = null; });
   }
   return enginePromise;
+}
+
+async function modelFor(needVision) {
+  if (currentReq && currentReq.source === 'agent') return orStillWaiting(loadLocalModel(needVision));
+  try { return await loadLocalModel(needVision); } catch (e) {
+    if (!e || !e.consent) throw e;
+    return loadLocalModel(needVision);
+  }
 }
 
 let activeAdapter = null;
@@ -323,7 +415,7 @@ export function warmLocalModel(opts) {
 }
 
 async function localGenerate(system, user, maxTokens, onToken, image, adapter, sampling) {
-  const { engine, tier } = await loadLocalModel(!!image);
+  const { engine, tier } = await modelFor(!!image);
   await ensureAdapter(engine, tier, adapter);
   let out = '';
   const t = sampling && sampling.temperature > 0 ? Math.min(2, +sampling.temperature) : 0;
@@ -392,7 +484,7 @@ export function askLocal(system, user, opts) {
       emit('answer', { source: o.source || '', prompt: shown, answer: answer });
       return answer;
     } catch (e) {
-      emit('error', { source: o.source || '', prompt: shown, message: (e && e.message) || String(e) });
+      emit('error', { source: o.source || '', prompt: shown, message: (e && e.message) || String(e), consent: (e && e.consent) || '' });
       throw e;
     } finally {
       currentReq = null;

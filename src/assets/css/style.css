@@ -810,10 +810,12 @@ html.is-standalone .app-bar ~ .m-mini-dock { --mini-base: calc(var(--app-bar-h, 
 .m-dialog__check input:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
 .m-dialog__actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.6rem;
 }
 .m-dialog__btn {
+  word-break: keep-all;
   font-family: var(--font-mono);
   font-size: 0.82rem;
   font-weight: 600;

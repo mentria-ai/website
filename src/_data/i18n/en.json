@@ -5,8 +5,11 @@
     "panel_privacy": "Answered by the model on this device.",
     "panel_error": "The local model could not answer: ",
     "panel_busy": "The on-device model is busy in another tab. Try again in a moment.",
+    "panel_waiting": "Waiting for your answer about the download.",
+    "panel_declined": "Not downloaded. The agent was told no.",
     "panel_summarize": "Summarizing your saved notes privately",
     "offer_27b": "This site's AI runs best on the 27B on-device model: about {size}, downloaded once and kept on this device (tested on Apple Silicon with 16 GB+ memory and NVIDIA GPUs with 6 GB+). Download it now? Otherwise a smaller model is used.",
+    "ask_download": "An AI agent wants to use the {name} model, and it isn’t on this device yet. Download it once ({size}) and keep it here?",
     "activity_title": "Agent activity · WebMCP",
     "loading_model": "Loading the on-device model for a private AI task…"
   },

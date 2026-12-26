@@ -5,8 +5,11 @@
     "panel_privacy": "Réponse générée par le modèle de cet appareil.",
     "panel_error": "Le modèle local n’a pas pu répondre : ",
     "panel_busy": "Le modèle sur l’appareil est occupé dans un autre onglet. Réessayez dans un instant.",
+    "panel_waiting": "En attente de votre réponse pour le téléchargement.",
+    "panel_declined": "Rien n’a été téléchargé. L’agent a été prévenu du refus.",
     "panel_summarize": "Résumé privé de vos notes en cours",
     "offer_27b": "L’IA de ce site fonctionne mieux avec le modèle 27B sur l’appareil : environ {size}, téléchargé une fois et conservé sur cet appareil (testé sur Apple Silicon avec 16 Go+ de mémoire et GPU NVIDIA avec 6 Go+). Le télécharger maintenant ? Sinon, un modèle plus petit sera utilisé.",
+    "ask_download": "Un agent IA veut utiliser le modèle {name}, qui n’est pas encore sur cet appareil. Le télécharger une fois ({size}) et le garder ici ?",
     "activity_title": "Activité de l’agent · WebMCP",
     "loading_model": "Chargement du modèle sur l’appareil pour une tâche d’IA privée…"
   },

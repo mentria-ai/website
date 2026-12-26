@@ -161,6 +161,7 @@
         hint: '',
         href: (n.raw ? '' : prefix) + n.href,
         titleN: norm(navTitle),
+        hayN: norm(kwString(n.keywords)),
         usage: 0
       });
     }
@@ -338,7 +339,7 @@
     for (i = 0; i < model.nav.length; i++) {
       e = model.nav[i];
       idx = e.titleN.indexOf(qN);
-      tier = tierOf(idx, false);
+      tier = tierOf(idx, e.hayN.indexOf(qN) !== -1);
       if (tier < 0) continue;
       out.push({ e: e, tier: tier });
     }

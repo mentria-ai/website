@@ -63,6 +63,7 @@
     const hash = String(loc.hash || '');
     const t = /^#t=([A-Za-z0-9_-]{22})$/.exec(hash);
     if (t) return { kind: 'table', id: t[1] };
+    if (hash === '#friend') return { kind: 'start' };
     const p = /^#p1\.([A-Za-z0-9_-]{64})$/.exec(hash);
     if (p) return { kind: 'invite', token: p[1] };
     const room = new URLSearchParams(loc.search || '').get('room');

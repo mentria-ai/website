@@ -232,7 +232,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
     const rest = list.filter((t) => !live(t)).slice(0, 5);
     if (!open.length && !rest.length) return null;
     const row = (t) => gameRow(P, t, { onOpen: openTable, onRemove: removeTable });
-    return h('div', { className: 'pt-games' }, h('p', { className: 'pt-label', text: S.your_games }), h('ul', { className: 'pt-list' }, open.map(row), rest.map(row)));
+    return h('div', { className: 'pt-games' }, h('p', { className: 'pt-label', text: S.your_games }), h('ul', { className: 'pt-list' }, open.map(row), rest.map(row)), h('p', { className: 'pt-note pt-all' }, h('a', { href: `${prefix}/play/`, text: P.page.see_all })));
   };
 
   const openTable = (t) => run(S.opening, async () => { const got = await game.open(t.id); set(got); onTable(got, 'opened'); });

@@ -8898,6 +8898,9 @@
       "their_turn": "À l’autre",
       "over": "Terminée",
       "empty": "Pas encore de partie.",
+      "start": "Commencer une partie",
+      "start_own": "Commencer votre propre partie",
+      "with_friend": "Jouer avec un ami",
       "remove": "Retirer",
       "confirm_remove": "Retirer cette partie de cet appareil ?"
     },
@@ -8939,6 +8942,7 @@
       "go": "Transférer",
       "done": "La partie est maintenant sur votre autre appareil.",
       "bring": "Reprendre une partie ici",
+      "bring_about": "Transfère ici une partie depuis un autre de vos appareils.",
       "bring_note": "Sur l’appareil qui a la partie, ouvrez-la, choisissez Continuer sur un autre appareil et saisissez ce code. Il dure 15 minutes.",
       "arrived": "La partie est ici."
     },

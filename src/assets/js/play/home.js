@@ -8,9 +8,10 @@ let following = false;
 const draw = () => {
   const { box, words, prefix } = last;
   if (!box.isConnected) return;
+  const some = play.tables().some((t) => words.games.includes(t.game) && (!t.over || t.recent));
   const mine = play.waitingFor().filter((t) => words.games.includes(t.game)).slice(0, 3);
   const old = box.querySelector('.stream-hero__games');
-  if (!mine.length) { if (old) old.remove(); return; }
+  if (!some) { if (old) old.remove(); return; }
   const row = document.createElement('div');
   row.className = 'stream-hero__tools stream-hero__games';
   const label = document.createElement('span');
@@ -23,7 +24,11 @@ const draw = () => {
     a.textContent = t.status === 'invited' ? words.joined : t.again ? fill(words.again, t.name || words.friend) : t.name ? fill(words.turn, t.name) : words.turn_plain;
     return a;
   });
-  row.append(label, ...links);
+  const all = document.createElement('a');
+  all.className = 'stream-hero__tool';
+  all.href = `${prefix}/play/`;
+  all.textContent = words.all;
+  row.append(label, ...links, all);
   if (old) old.replaceWith(row); else box.insertBefore(row, box.querySelector('.stream-hero__week, .stream-hero__tools'));
 };
 

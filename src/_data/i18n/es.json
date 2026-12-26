@@ -8898,6 +8898,9 @@
       "their_turn": "Su turno",
       "over": "Terminada",
       "empty": "Aún no hay partidas.",
+      "start": "Empezar una partida",
+      "start_own": "Empezar tu propia partida",
+      "with_friend": "Jugar con un amigo",
       "remove": "Quitar",
       "confirm_remove": "¿Quitar esta partida de este dispositivo?"
     },
@@ -8939,6 +8942,7 @@
       "go": "Mover",
       "done": "La partida ya está en tu otro dispositivo.",
       "bring": "Traer una partida aquí",
+      "bring_about": "Pasa aquí una partida desde otro de tus dispositivos.",
       "bring_note": "En el dispositivo que tiene la partida, ábrela, elige Seguir en otro dispositivo y escribe este código. Dura 15 minutos.",
       "arrived": "La partida está aquí."
     },

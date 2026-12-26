@@ -22,11 +22,15 @@ eleventyComputed:
   <p class="pt-status" id="pp-status" role="status" hidden></p>
   <ul class="pt-list" id="pp-games"></ul>
   <p class="pt-note" id="pp-none" hidden>{{ 'play.list.empty' | t }}</p>
+  <div class="pp-sec" id="pp-start">
+    <h2>{{ 'play.list.start' | t }}</h2>
+    <div class="pt-acts">{% for g in playGames.slugs %}<a class="pt-btn pt-btn--icon" href="{{ locale.pathPrefix }}/tools/{{ g }}/#friend">{{ playGames.art[g] | safe }}<span>{{ ('tools.' + g + '.title') | t }}</span></a>{% endfor %}</div>
+  </div>
   <div class="pp-sec">
     <h2>{{ 'play.join.title' | t }}</h2>
     <div id="pp-join"></div>
   </div>
-  <div class="pp-sec" id="pp-bring"><button type="button" class="pt-btn" id="pp-bring-go"><span>{{ 'play.move.bring' | t }}</span></button><div id="pp-bring-code" hidden><p class="pt-code" lang="en"></p><p class="pt-note">{{ 'play.move.bring_note' | t }}</p></div></div>
+  <div class="pp-sec" id="pp-bring"><button type="button" class="pt-btn" id="pp-bring-go"><span>{{ 'play.move.bring' | t }}</span></button><p class="pt-note" id="pp-bring-about">{{ 'play.move.bring_about' | t }}</p><div id="pp-bring-code" hidden><p class="pt-code" lang="en"></p><p class="pt-note">{{ 'play.move.bring_note' | t }}</p></div></div>
   <p class="pp-foot">{{ 'play.privacy' | t }}</p>
 </section>
 <script src="/assets/js/mentria-play.js?v={{ buildHash }}"></script>

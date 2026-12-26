@@ -8898,6 +8898,9 @@
       "their_turn": "Their turn",
       "over": "Finished",
       "empty": "No games yet.",
+      "start": "Start a game",
+      "start_own": "Start your own game",
+      "with_friend": "Play with a friend",
       "remove": "Remove",
       "confirm_remove": "Remove this game from this device?"
     },
@@ -8939,6 +8942,7 @@
       "go": "Move",
       "done": "The game is on your other device now.",
       "bring": "Bring a game here",
+      "bring_about": "Moves a game from another of your devices to this one.",
       "bring_note": "On the device that has the game, open it, choose Continue on another device, and type this code. It lasts 15 minutes.",
       "arrived": "The game is here."
     },

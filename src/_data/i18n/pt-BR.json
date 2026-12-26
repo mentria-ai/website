@@ -8898,6 +8898,9 @@
       "their_turn": "Vez do amigo",
       "over": "Terminada",
       "empty": "Nenhuma partida ainda.",
+      "start": "Começar uma partida",
+      "start_own": "Começar sua própria partida",
+      "with_friend": "Jogar com um amigo",
       "remove": "Remover",
       "confirm_remove": "Remover esta partida deste aparelho?"
     },
@@ -8939,6 +8942,7 @@
       "go": "Mover",
       "done": "A partida já está no seu outro aparelho.",
       "bring": "Trazer uma partida para cá",
+      "bring_about": "Passa para cá uma partida de outro aparelho seu.",
       "bring_note": "No aparelho que tem a partida, abra-a, escolha Continuar em outro aparelho e digite este código. Ele dura 15 minutos.",
       "arrived": "A partida chegou."
     },

@@ -11,5 +11,6 @@ const artOf = (slug) => {
 
 module.exports = {
   slugs: GAMES,
+  art: Object.fromEntries(GAMES.map((slug) => [slug, artOf(slug)])),
   pages: locales.flatMap((locale) => GAMES.map((slug) => ({ locale, slug, art: artOf(slug) })))
 };

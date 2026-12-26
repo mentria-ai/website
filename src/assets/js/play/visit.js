@@ -1,5 +1,5 @@
 import { hub as pageHub, tokenIn, takeOver } from './page.js';
-import { fill, button, gameRow, askRemove, copy, why, joinBlock } from './ui.js';
+import { fill, h, button, gameRow, askRemove, copy, why, joinBlock } from './ui.js';
 import { rulesFor } from './rules.js';
 
 const $ = (id) => document.getElementById(id);
@@ -32,26 +32,26 @@ export const openInvite = async ({ strings: P, gameName, slug, prefix, lang }) =
   let another = null;
   const home = (text) => {
     for (const id of ['pp-name', 'pp-home']) $(id).hidden = true;
-    say(text);
+    say(text, h('a', { className: 'pt-btn', href: `${prefix}/tools/${slug}/#friend` }, h('span', { text: P.list.start_own })));
     if (!another) { another = joinBlock(P, { hub: async () => pageHub(), prefix, field: true }); $('pp-another').append(another.el); }
     $('pp-another').hidden = false;
   };
   window.addEventListener('hashchange', () => location.reload());
   window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
   if (!token) { if (location.hash.length > 4) home(P.page.bad_link); else location.replace(`${prefix}/play/`); return; }
-  const h = pageHub();
+  const hub = pageHub();
   const board = `${prefix}/tools/${slug}/`;
-  const go = (id) => { h.close(); location.href = `${board}#t=${id}`; };
+  const go = (id) => { hub.close(); location.href = `${board}#t=${id}`; };
   const kept = store.get('play', 'me');
   const profile = store.get('comms', 'profile');
   $('pt-name').value = typeof kept === 'string' ? kept : (profile && profile.name) || '';
 
   const look = async () => {
     say(P.page.checking);
-    h.channel.open();
-    const own = window.MentriaPlay.tables().map((t) => h.get('k', t.id)).find((k) => k && k.claim && k.claim.u === token);
+    hub.channel.open();
+    const own = window.MentriaPlay.tables().map((t) => hub.get('k', t.id)).find((k) => k && k.claim && k.claim.u === token);
     if (own) { say('', button(P.card.open, () => go(own.id), { main: true })); return; }
-    const got = await h.peek(token);
+    const got = await hub.peek(token);
     if (got.status === 'offline') { say(P.why.offline, button(P.page.retry, look, { main: true })); return; }
     if (got.status !== 'found') { home(P.why[got.status] || P.why.gone); return; }
     const inv = got.invite;
@@ -66,7 +66,7 @@ export const openInvite = async ({ strings: P, gameName, slug, prefix, lang }) =
     const join = async () => {
       store.set('play', 'me', $('pt-name').value.trim().slice(0, 24));
       say(P.panel.opening);
-      try { go((await h.claim(token, { name: $('pt-name').value })).id); } catch (e) { if (['gone', 'answered'].includes(e.code)) home(why(P, e)); else say(why(P, e), e.code === 'offline' ? button(P.page.retry, join, { main: true }) : null); }
+      try { go((await hub.claim(token, { name: $('pt-name').value })).id); } catch (e) { if (['gone', 'answered'].includes(e.code)) home(why(P, e)); else say(why(P, e), e.code === 'offline' ? button(P.page.retry, join, { main: true }) : null); }
     };
     if (fresh === 'old') {
       say(note || P.why.update, button(P.page.update, async () => { store.set('play', 'me', $('pt-name').value.trim().slice(0, 24)); say(P.page.updating); if (!(await update())) say(P.why.update, button(P.page.retry, () => location.reload(), { main: true })); }, { main: true }), later);
@@ -80,7 +80,7 @@ export const openInvite = async ({ strings: P, gameName, slug, prefix, lang }) =
 
 export const showGames = ({ strings: P, names, prefix }) => {
   const play = window.MentriaPlay;
-  const h = pageHub();
+  const hub = pageHub();
   const say = (text) => { $('pp-status').textContent = text; $('pp-status').hidden = !text; };
   const list = () => {
     const all = play.tables().filter((t) => names[t.game]);
@@ -89,7 +89,7 @@ export const showGames = ({ strings: P, names, prefix }) => {
     $('pp-games').replaceChildren(...all.map((t) => gameRow(P, t, {
       gameName: names[t.game],
       onOpen: () => { location.href = `${prefix}/tools/${t.game}/#t=${t.id}`; },
-      onRemove: async () => { if (await askRemove(P, t)) { const gone = h.remove(t.id); list(); await gone; } }
+      onRemove: async () => { if (await askRemove(P, t)) { const gone = hub.remove(t.id); list(); await gone; } }
     })));
   };
   let sending = false;
@@ -99,31 +99,32 @@ export const showGames = ({ strings: P, names, prefix }) => {
     for (const g of Object.keys(names)) {
       if (!play.tables(g).some((t) => t.unsent || t.held || t.accepted)) continue;
       const rules = await rulesFor(g).catch(() => null);
-      if (rules) await h.catchUp(rules);
+      if (rules) await hub.catchUp(rules);
     }
     sending = false;
   };
   const fresh = () => { list(); send(); };
   fresh();
-  h.on('tables', fresh);
-  if (play.tables().some((t) => !t.over || t.recent)) { h.channel.open(); h.watch(); }
+  hub.on('tables', fresh);
+  if (play.tables().some((t) => !t.over || t.recent)) { hub.channel.open(); hub.watch(); }
   window.addEventListener('storage', (e) => { if (e.key && e.key.startsWith('mentria.store.play.')) list(); });
   window.addEventListener('pageshow', (e) => { if (e.persisted) fresh(); });
 
-  $('pp-join').append(joinBlock(P, { hub: async () => h, prefix, id: 'pp-code-in', field: true }).el);
+  $('pp-join').append(joinBlock(P, { hub: async () => hub, prefix, id: 'pp-code-in', field: true }).el);
 
   $('pp-bring-go').addEventListener('click', async () => {
     say(P.panel.working);
     try {
-      const t = await takeOver(h);
+      const t = await takeOver(hub);
       say('');
       $('pp-bring-go').hidden = true;
+      $('pp-bring-about').hidden = true;
       $('pp-bring-code').hidden = false;
       $('pp-bring-code').firstElementChild.textContent = `${t.code.slice(0, 5)} ${t.code.slice(5)}`;
       const got = await t.done;
       say(P.move.arrived);
       list();
       location.href = `${prefix}/tools/${got.game}/#t=${got.id}`;
-    } catch (err) { say(why(P, err)); $('pp-bring-go').hidden = false; $('pp-bring-code').hidden = true; }
+    } catch (err) { say(why(P, err)); $('pp-bring-go').hidden = $('pp-bring-about').hidden = false; $('pp-bring-code').hidden = true; }
   });
 };

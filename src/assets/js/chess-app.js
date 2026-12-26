@@ -1559,17 +1559,24 @@
     const arrival = window.MentriaPlay.arrival(location);
     if (arrival.kind === 'invite') { location.replace(`${PREFIX}/play/chess/${location.hash}`); return; }
     if (arrival.kind === 'table') goOnline(arrival.id);
+    else if (arrival.kind === 'start') startOnline();
     else if (arrival.kind === 'old-invite') { history.replaceState(null, '', location.pathname); goOnline(null, P.why.old); }
     else if (State.over) showEnd();
     else think();
     window.addEventListener('hashchange', () => {
       const next = window.MentriaPlay.arrival(location);
       if (next.kind === 'invite') location.replace(`${PREFIX}/play/chess/${location.hash}`);
+      else if (next.kind === 'start') startOnline();
       else if (next.kind === 'table' && !(Friend.table && Friend.table.id === next.id)) goOnline(next.id);
     });
     if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (e) => { const d = e.data || {}; if (d.type === 'open-play' && /^[A-Za-z0-9_-]{22}$/.test(d.id || '') && !(Friend.table && Friend.table.id === d.id)) goOnline(d.id); });
     Friend.keepUp();
     window.MentriaPlay.flush(Friend.game, () => (Friend.table && Friend.table.id) || (arrival.kind === 'table' && arrival.id));
+  }
+
+  function startOnline() {
+    history.replaceState(null, '', location.pathname + location.search);
+    goOnline(null);
   }
 
   function goOnline(id, note) {

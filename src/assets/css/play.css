@@ -78,6 +78,9 @@
 .pp-go .pt-btn { min-height: 44px; min-width: 8rem; font-size: 0.92rem; }
 .pp-foot { margin-top: 1.1rem; font-size: 0.8rem; line-height: 1.5; color: var(--term-muted); }
 .pp-sec { margin-top: 1.6rem; }
+.pp-sec .pt-acts > a, .pp-go > a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.pp-sec .pt-btn .pp-art { width: 26px; height: 26px; margin: 0 0 0 -4px; }
+.pt-all { margin: 0.6rem 0 0; }
 .pp-sec h2, .pp-another h2 { margin: 0 0 0.6rem; font-size: 1rem; color: var(--term-fg-strong); }
 .pp-another { margin-top: 1.4rem; padding-top: 1.1rem; border-top: 1px solid var(--term-divider); }
 @media (max-width: 640px) {

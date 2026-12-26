@@ -50,7 +50,7 @@ eleventyComputed:
     puzzles_title: {{ ("stream.puzzles_title" | t) | dump | safe }},
     puzzles_text: {{ ("stream.puzzles_text" | t) | dump | safe }},
     puzzles_cta: {{ ("stream.puzzles_cta" | t) | dump | safe }},
-    play: { games: {{ playGames.slugs | dump | safe }}, title: {{ ("play.title" | t) | dump | safe }}, turn: {{ ("play.ask.turn" | t) | dump | safe }}, turn_plain: {{ ("play.ask.turn_plain" | t) | dump | safe }}, again: {{ ("play.ask.again" | t) | dump | safe }}, joined: {{ ("play.ask.joined_plain" | t) | dump | safe }}, friend: {{ ("play.panel.friend" | t) | dump | safe }} }
+    play: { games: {{ playGames.slugs | dump | safe }}, title: {{ ("play.title" | t) | dump | safe }}, turn: {{ ("play.ask.turn" | t) | dump | safe }}, turn_plain: {{ ("play.ask.turn_plain" | t) | dump | safe }}, again: {{ ("play.ask.again" | t) | dump | safe }}, joined: {{ ("play.ask.joined_plain" | t) | dump | safe }}, friend: {{ ("play.panel.friend" | t) | dump | safe }}, all: {{ ("play.page.see_all" | t) | dump | safe }} }
   };
 </script>
 <script src="/assets/js/mentria-packs.js?v={{ buildHash }}"></script>

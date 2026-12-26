@@ -1306,6 +1306,7 @@ export function createRenderer(canvas){
   const planes = new Float32Array(24);
   const tmp3 = new Float32Array(3);
   const tmp3b = new Float32Array(3);
+  let tip = null;
   const sunCam = new Float32Array(3);
   const tracerData = new Float32Array(MAX_TRACERS * 4 * 5);
   const sparkData = new Float32Array(MAX_SPARKS * 4);
@@ -2361,6 +2362,7 @@ export function createRenderer(canvas){
     m4Mul(mMag, mGun, mMagLocal);
     m4Perspective(mGunProj, clamp(1.02 - 0.14 * e, 0.4, 1.6), aspect, 0.006, 8);
     m4Point(tmp3, mGun, vm.muzzle[0], vm.muzzle[1], vm.muzzle[2]);
+    tip = [-tmp3[0] * mGunProj[0] / tmp3[2], -tmp3[1] * mGunProj[5] / tmp3[2]];
 
     sunCam[0] = mView[0] * world.sunX + mView[4] * world.sunY + mView[8] * world.sunZ;
     sunCam[1] = mView[1] * world.sunX + mView[5] * world.sunY + mView[9] * world.sunZ;
@@ -3166,6 +3168,7 @@ export function createRenderer(canvas){
     onContextRestored: onContextRestored,
     setGraphics: setGraphics,
     getGraphics: getGraphics,
+    muzzle: function(){ return tip; },
     defaultGraphics: defaultGraphics
   };
 }

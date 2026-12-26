@@ -482,7 +482,7 @@
       "h1": "Ruleta de nombres al azar",
       "lede": "Pon los nombres en la ruleta, gírala y saca un ganador al azar. Funciona sin conexión.",
       "tldr": "Una ruleta para una clase, un equipo, un sorteo o una decisión. Escribe o pega hasta 500 nombres, gira y quita a los ganadores para que nadie salga dos veces. Puedes guardar listas, compartir la ruleta con un enlace o un código QR y llenar la pantalla para toda la sala. Cada entrada tiene la misma probabilidad. No necesitas cuenta.",
-      "seo_title": "Ruleta de nombres: gira y sortea al azar",
+      "seo_title": "Ruleta de nombres online: sorteo al azar",
       "seo_description": "Escribe o pega los nombres, gira la ruleta y saca un ganador al azar. Quita a quien ya salió, guarda tus listas y comparte la ruleta con un enlace."
     },
     "windthread": {
@@ -490,7 +490,7 @@
       "h1": "Windthread: un juego de peleas de cometas con técnica real",
       "lede": "Un solo botón y física real de cometas. Recoge el hilo, deja que corra y corta el del rival antes de que corte el tuyo. Ocho lecciones te enseñan la mano. Se juega en el navegador, incluso sin conexión.",
       "tldr": "Windthread es un juego de peleas de cometas con un solo botón, sobre las azoteas al anochecer. Mantén pulsado para recoger hilo y suelta para darlo. Antes de cada pelea eliges azotea: a barlovento tu hilo cae encima del suyo, así que dejas que corra; a sotavento llega por debajo, así que tiras. El hilo que se queda quieto es el que se corta. Las cometas, los hilos, el viento y el desgaste se simulan en unidades reales, y la técnica se basa en cómo pelea la gente que vuela cometas de verdad. Al ganar peleas y terminar lecciones se abren más cometas, hilos y temporadas. Se juega con toque, ratón, teclado o mando, de lado o desde detrás de quien vuela.",
-      "seo_title": "Windthread: juego de peleas de cometas",
+      "seo_title": "Juego de cometas de combate gratis: Windthread",
       "seo_description": "Pelea con cometas sobre las azoteas con un solo botón. Viento, hilo y técnica reales, diez cometas, nueve hilos y ocho lecciones. Gratis en el navegador."
     },
     "invoice": {
@@ -640,8 +640,8 @@
     },
     "radio": {
       "title": "Radio infinita",
-      "lede": "Música gratis de artistas independientes que suena sin fin, con algunas pistas de Mentria hechas con IA. Aprende tus gustos en tu dispositivo, y lo que escuchas sigue siendo privado.",
-      "tldr": "Música gratis sin fin en tu navegador: chiptune, electrónica, downtempo, techno, house y más. La mayoría de las pistas son de artistas independientes que las comparten con licencias abiertas Creative Commons, y unas pocas las ha hecho Mentria con IA. Cada pista muestra quién la hizo y su licencia, y las de los artistas enlazan a la original. La música llega de un catálogo público, convertida para streaming, y tus me gusta y tu historial se quedan en este navegador, donde la radio los usa para aprender tus gustos. No hace falta cuenta.",
+      "lede": "Música gratis de artistas independientes que suena sin fin. Aprende tus gustos en tu dispositivo, y lo que escuchas sigue siendo privado.",
+      "tldr": "Música gratis sin fin en tu navegador: chiptune, electrónica, downtempo, techno, house y más. Todas las pistas son de artistas independientes que las comparten con licencias abiertas Creative Commons. Cada pista muestra quién la hizo y su licencia, y enlaza a la original. La música llega de un catálogo público, convertida para streaming, y tus me gusta y tu historial se quedan en este navegador, donde la radio los usa para aprender tus gustos. No hace falta cuenta.",
       "seo_title": "Radio infinita: música gratis de artistas independientes",
       "seo_description": "Radio online gratis que nunca se acaba: chiptune, electrónica, downtempo y house de artistas independientes con licencias abiertas. Sin cuenta, y aprende tus gustos."
     },
@@ -826,15 +826,16 @@
       "title": "Test de edad auditiva",
       "lede": "¿Hasta qué agudo oyes? Se iluminan tres cajas, una tiene un tono y tú la eliges. Un minuto, por diversión, sin micrófono y sin instalar nada.",
       "tldr": "Un test de edad auditiva en el que no vale adivinar. Tres cajas se iluminan una tras otra y solo una tiene un tono, así que un acierto por suerte sale una de cada tres veces y el test vuelve a preguntar. Ajustas el volumen una sola vez con un tono corriente; los tonos del test suenan a un nivel fijo, más fuerte que ese tono, y el nivel no sube aunque el tono sea más agudo. El resultado es el tono más agudo que has distinguido, en hercios, con un grupo de edad amplio, nuestra lectura de estudios publicados, como guía aproximada. Es por diversión, no una prueba médica, y los altavoces y auriculares influyen mucho.",
-      "seo_title": "Test auditivo online: la edad de tu oído",
+      "seo_title": "Test auditivo online por edad y frecuencia",
       "seo_description": "Test auditivo online en el que no vale adivinar: tres cajas y un solo tono. Descubre hasta qué agudo oyes y una guía de edad. Sin micrófono, por diversión."
     },
     "compass": {
       "title": "Brújula",
+      "h1": "Brújula online",
       "lede": "Una brújula online sin app que instalar: ábrela en el navegador y lee tu rumbo magnético directamente desde el sensor del móvil.",
       "tldr": "Apunta con el móvil y lee el rumbo. Esta brújula funciona por completo en tu navegador con el magnetómetro del teléfono, así que no hay nada que instalar ni cuenta que crear, y las lecturas no se suben. La rosa gira para que tu rumbo quede siempre bajo la marca superior, y con un toque puedes fijar el rumbo que quieras conservar. Marca el norte magnético, que se aparta del norte geográfico según la declinación de tu zona.",
-      "seo_title": "Brújula online: funciona en el navegador del móvil",
-      "seo_description": "Brújula online sin app que instalar. Ábrela en el navegador del móvil, lee tu rumbo magnético con el sensor del teléfono, fija una dirección y sigue adelante."
+      "seo_title": "Brújula online gratis: norte y grados en el móvil",
+      "seo_description": "Brújula online gratis y sin app. Ábrela en el móvil o celular para encontrar el norte, ver tu dirección en grados y fijar un rumbo que seguir."
     },
     "speedometer": {
       "title": "Velocímetro GPS",
@@ -856,7 +857,7 @@
       "h1": "Test de mando: botones, sticks y drift",
       "lede": "Conecta tu mando o control, pulsa los botones y mueve los sticks. La página muestra lo que llega y te dice con palabras si algo falla.",
       "tldr": "Conecta el mando por cable o Bluetooth y pulsa cualquier botón. Un dibujo se ilumina con cada pulsación, los gatillos muestran hasta dónde llegan y cada stick dibuja el borde que alcanza. Después suéltalo tres segundos: la página lee dónde quedan los sticks en reposo, que es como se detecta el drift. Al final tienes una frase clara y un informe para pegar en un chat de soporte o en un anuncio.",
-      "seo_title": "Test de mando online: botones y drift",
+      "seo_title": "Probar mando online: test de botones y drift",
       "seo_description": "Prueba tu mando o control en el navegador: cada botón, gatillo y stick, drift, zona muerta, circularidad y vibración. El resultado, explicado con palabras."
     },
     "mic-test": {
@@ -1846,8 +1847,7 @@
       "progress_aria": "Posición de reproducción",
       "retry": "Reintentar",
       "err_format": "Este navegador no puede reproducir el formato de audio de la radio. En iPhone y iPad necesita iOS 18.4 o posterior.",
-      "source": "Pista original",
-      "made_with_ai": "hecha con IA"
+      "source": "Pista original"
     },
     "ai-chat": {
       "tldr_heading": "¿Qué es Chat IA?",

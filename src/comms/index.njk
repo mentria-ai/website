@@ -89,6 +89,7 @@ unlockTool: true
     <div class="comms__onboard-step" id="comms-onboard-intro">
       <h2 class="comms__onboard-h">{{ 'tool.comms.onboard.intro_title' | t }}</h2>
       <p class="comms__onboard-p">{{ 'tool.comms.onboard.intro_body' | t }}</p>
+      <p class="comms__onboard-p">{{ 'tool.comms.onboard.intro_relay' | t }}</p>
       <p class="comms__onboard-p" id="comms-onboard-from" hidden></p>
       <button class="comms__btn comms__btn--big" id="comms-onboard-start" type="button">{{ 'tool.comms.onboard.start' | t }}</button>
       <a class="comms__btn comms__btn--ghost comms__btn--big" id="comms-onboard-other" href="{{ locale.pathPrefix }}/about/#join-device">{{ 'tool.comms.onboard.other_device' | t }}</a>
@@ -497,12 +498,15 @@ body:has(#comms-app)>main{flex:1;min-height:0;width:100%;max-width:none;margin:0
 .comms__adv{flex:none;display:flex;flex-direction:column;gap:var(--space-3);max-height:60%;overflow-y:auto;margin:0 var(--space-3) var(--space-2);padding:var(--space-3);background:var(--term-surface-2);border:1px solid var(--term-border);border-radius:var(--radius-lg)}
 .comms__adv-sec{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
 .comms__adv-sec--col{flex-direction:column;align-items:stretch}
+.comms__adv-sec>*{min-width:0;max-width:100%}
+.comms__adv .comms__btn{white-space:normal;text-align:center}
+.comms__adv .comms__id-note{overflow-wrap:anywhere}
 .comms__cc-code{font-family:var(--font-mono);font-size:var(--text-lg);letter-spacing:.04em;color:var(--accent,#6ef3c5)}
 .comms__devs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-1)}
 .comms__dev{display:flex;align-items:center;gap:var(--space-2);min-height:36px}
 .comms__dev-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .comms__dev-meta{color:var(--term-muted);font-family:var(--font-mono);font-size:var(--text-xs);white-space:nowrap}
-.comms__adv-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.comms__adv-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2)}
 .comms__room,.comms__room-new{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
 .comms__room{flex:1;min-width:12rem}
 .comms__relay{display:flex;align-items:center;gap:var(--space-2);padding:0;background:none;border:0;color:inherit;font:inherit;cursor:pointer}
@@ -689,6 +693,7 @@ body:has(#comms-app)>main{flex:1;min-height:0;width:100%;max-width:none;margin:0
 .comms__sheet{width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 48px);padding:var(--space-4);color:var(--term-fg);background:var(--term-bg-raised);border:1px solid var(--term-border-strong);border-radius:var(--radius-lg)}
 .comms__sheet::backdrop{background:rgba(0,0,0,.55)}
 .comms__sheet[open]{display:flex;flex-direction:column;gap:var(--space-3);overflow:auto}
+.comms__sheet [hidden]{display:none}
 .comms__sheet-title{margin:0;font-family:var(--font-mono);font-size:var(--text-sm);font-weight:600}
 .comms__sheet-strip{display:flex;gap:var(--space-2);margin:0;padding:0 0 var(--space-1);overflow-x:auto;list-style:none}
 .comms__sheet-item{position:relative;flex:0 0 auto;width:88px}
@@ -1248,7 +1253,14 @@ try { if (MentriaStore.get('comms', 'topic_v2_since') != null) MentriaStore.remo
 
 const short = (id) => id ? id.slice(0, 6) : T.unknown;
 
+const deviceAt = (peerId) => {
+  const id = selfPeers.get(peerId);
+  const d = id ? presence.list(myDevice.id).find((x) => x.id === id) : null;
+  return (d && d.name) || (peerProfiles.get(peerId) || {}).announcedAs || '';
+};
+
 const displayName = (peerId) => {
+  if (inSelf()) return deviceAt(peerId) || T.devices.other_one;
   const prof = peerProfiles.get(peerId);
   if (prof && prof.pub && prof.verified) {
     const contact = CID.contactByPub(prof.pub);
@@ -1259,6 +1271,7 @@ const displayName = (peerId) => {
 };
 
 const nameOf = (peerId) => {
+  if (inSelf()) return deviceAt(peerId) || T.devices.other_one;
   const prof = peerProfiles.get(peerId);
   if (prof && prof.pub && prof.verified) {
     const contact = CID.contactByPub(prof.pub);
@@ -1303,7 +1316,7 @@ const renderPeerList = () => {
     chip.textContent = displayName(p);
     const prof = peerProfiles.get(p);
     chip.title = prof && prof.verified && prof.fp ? fmt(T.peers.fp_title, { fp: prof.fp }) : p;
-    if (prof && prof.verified && prof.pub && prof.fp && !CID.contactByPub(prof.pub)) {
+    if (prof && prof.verified && prof.pub && prof.fp && !inSelf() && !CID.contactByPub(prof.pub)) {
       const add = document.createElement('button');
       add.type = 'button';
       add.className = 'comms__chip-add';
@@ -2655,6 +2668,7 @@ const openAiThread = async (t) => {
   setView('chat');
   await view.open(t);
 };
+const SAVE_OPENS_SHEET = IOS_DEVICE;
 let historySync = null;
 let ownSync = null;
 const OWN_KEYS = ['contacts', 'contacts_gone', 'devices', 'devjoin'];
@@ -2710,6 +2724,11 @@ const devicesLine = (rec) => {
   if (!others.length || !rec) return '';
   return others.map((d) => fmt((rec.onDevices || []).includes(d.id) ? T.devices.got : T.devices.when_open, { device: d.name })).join(' · ');
 };
+const waitingOn = (rec) => {
+  if (rec.threadId === SELF_THREAD) return presence.list(myDevice.id).filter((d) => !d.me && !(rec.onDevices || []).includes(d.id)).map((d) => d.name).join(', ');
+  return isDmRoom(rec.threadId) && currentDmContact ? whoNow() : '';
+};
+const CARD_T = SAVE_OPENS_SHEET ? T : Object.assign({}, T, { files: Object.assign({}, T.files, { save: T.files.save_down }) });
 const fileLines = new Map();
 const mediaParts = (parts) => (parts || []).flatMap((p) => (p.type === 'album' ? (p.items || []) : (p.type === 'image' || p.type === 'video' || p.type === 'file') ? [p] : []));
 
@@ -2766,7 +2785,8 @@ const paintAttach = async (ref) => {
     const peers = st ? st.peers : 0;
     if (rec.role === 'out') {
       const live = rec.delivered ? 'done' : (st && st.rate > 0 ? 'moving' : 'queued');
-      m = { state: live === 'queued' && !peers && attach && attach.holder ? 'paused' : live, local: true, have: n, total: n, rate: st ? st.rate : 0, via: st ? st.via : null, bytes: rec.size };
+      const away = live === 'queued' && !peers && attach && attach.holder;
+      m = { state: away ? 'paused' : live, waitFor: away ? waitingOn(rec) : null, local: true, have: n, total: n, rate: st ? st.rate : 0, via: st ? st.via : null, bytes: rec.size };
     } else {
       const base = rec.complete ? (rec.state === 'removed' ? 'removed' : 'done') : rec.state;
       const shown = base === 'moving' || base === 'queued' ? shownState(rec, { peers: attach && attach.holder ? peers : 1 }) : base;
@@ -2782,7 +2802,7 @@ let paintQueued = new Set();
 let paintFrame = 0;
 const onFileChange = (id, extra) => {
   if (extra && extra.threadId === SELF_THREAD) {
-    if (extra.hello && extra.device) { presence.seen(extra.device, true); selfPeers.set(extra.peerId, extra.device.id); }
+    if (extra.hello && extra.device) { presence.seen(extra.device, true); selfPeers.set(extra.peerId, extra.device.id); if (inSelf()) { announcePeer(extra.peerId); renderPeerList(); } }
     if (extra.left) { if (aiHost) aiHost.peerLeft(extra.peerId); aiClient.peerLeft(extra.peerId); }
     if (extra.left && selfPeers.has(extra.peerId)) { presence.gone(selfPeers.get(extra.peerId)); selfPeers.delete(extra.peerId); }
     refreshSelfHeader();
@@ -2800,7 +2820,6 @@ const onFileChange = (id, extra) => {
 };
 
 const SHARE_NOW_BYTES = 50 * 1024 * 1024;
-const SAVE_OPENS_SHEET = IOS_DEVICE;
 const dropPlainLater = (ref) => setTimeout(() => { if (attach && attach.media) attach.media.dropPlain(ref); }, 300000);
 const shareItem = async (it) => {
   if (!attach || !attach.media || !navigator.share) return false;
@@ -2932,7 +2951,7 @@ const renderAttachment = (who, parts, opts = {}) => {
   const card = document.createElement('div');
   card.className = 'comms__partsbox';
   line.what.append(card);
-  renderParts(card, parts, { t: opts.t || '', me: !!opts.me, sender, T, game: (el, part) => games.render(el, part, { me: !!opts.me, who, fp: currentDmContact ? currentDmContact.fp : null, ts: opts.ts || Date.now() }), media: () => null, onOpen: openMediaItem, onRetry: (ref) => { if (attach) attach.retry(ref); }, onOpenPdf: openInPdf, onImportPack: importPackFrom, onSave: (ref, it) => saveItem({ ref, name: (it && it.name) || '', mime: (it && it.mime) || '' }), onAccept: (refs) => { if (attach) refs.forEach((r) => attach.accept(r)); }, onRelayOk: (refs) => { if (attach) refs.forEach((r) => attach.allowRelay(r)); } });
+  renderParts(card, parts, { t: opts.t || '', me: !!opts.me, sender, T: CARD_T, game: (el, part) => games.render(el, part, { me: !!opts.me, who, fp: currentDmContact ? currentDmContact.fp : null, ts: opts.ts || Date.now() }), media: () => null, onOpen: openMediaItem, onRetry: (ref) => { if (attach) attach.retry(ref); }, onOpenPdf: openInPdf, onImportPack: importPackFrom, onSave: (ref, it) => saveItem({ ref, name: (it && it.name) || '', mime: (it && it.mime) || '' }), onAccept: (refs) => { if (attach) refs.forEach((r) => attach.accept(r)); }, onRelayOk: (refs) => { if (attach) refs.forEach((r) => attach.allowRelay(r)); } });
   if (album) albumCards.set(album.aid, card);
   if (inSelf()) { const dl = document.createElement('p'); dl.className = 'comms__parts-devices'; card.append(dl); }
   for (const it of mediaParts(parts)) { fileLines.set(it.ref, { card, part: it, me: !!opts.me }); paintAttach(it.ref); }
@@ -3473,13 +3492,13 @@ const announcePeer = (peerId, fallback) => {
   if (!peers.has(peerId)) return;
   let prof = peerProfiles.get(peerId);
   const contact = prof && prof.verified && prof.pub ? CID.contactByPub(prof.pub) : null;
-  const label = (contact && contact.name) || (prof && prof.name) || '';
+  const label = inSelf() ? deviceAt(peerId) : (contact && contact.name) || (prof && prof.name) || '';
   if (prof && typeof prof.announcedAs === 'string' && (prof.announcedAs || !label)) return;
   if (!label && !fallback) return;
   if (!prof) { prof = { name: '' }; peerProfiles.set(peerId, prof); }
   prof.announcedAs = label;
-  const withFp = !!(label && prof.verified && prof.fp && !isDmRoom(currentRoomName || ''));
-  sys(fmt(withFp ? T.log.here_fp : T.log.here, { name: label || T.people.someone, fp: prof.fp }));
+  const withFp = !!(label && prof.verified && prof.fp && !inSelf() && !isDmRoom(currentRoomName || ''));
+  sys(fmt(withFp ? T.log.here_fp : T.log.here, { name: label || (inSelf() ? T.devices.other_one : T.people.someone), fp: prof.fp }));
 };
 
 const challengePeer = (peerId, action) => {

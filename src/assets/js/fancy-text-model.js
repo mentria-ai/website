@@ -58,6 +58,7 @@
 
   const EMOJI = /\p{Emoji_Presentation}|\p{Regional_Indicator}|[\uFE0F\u20E3]/u;
   const LINED = /^[!-~\u00A1-\u00AC\u00AE-\u02AF\u0384-\u03CE\u0400-\u0481\u048A-\u0513\u1E00-\u1E9B\u1EA0-\u1EF9\u1F00-\u1FFF\u2010-\u2027\u2030-\u203A\u20A0-\u20BF]/;
+  const BORROWED = /[\u1400-\u167F\u2100-\u22FF]/;
   const BY_HAND = /\r\n|\p{Regional_Indicator}{2}|\P{M}[\p{M}\p{Emoji_Modifier}]*(?:\u200D\p{Extended_Pictographic}[\p{M}\p{Emoji_Modifier}]*)*|\p{M}+/gsu;
   const cutter = typeof Intl === 'object' && typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('en', { granularity: 'grapheme' }) : null;
 
@@ -80,7 +81,9 @@
   function swap(cluster, { map, bare }) {
     if (cluster.length === 1 && map.has(cluster)) return map.get(cluster);
     const parts = [...cluster.normalize('NFD')];
-    if (!map.has(parts[0]) || (bare && parts.length > 1) || EMOJI.test(cluster)) return cluster;
+    const first = map.get(parts[0]);
+    if (!first || EMOJI.test(cluster)) return cluster;
+    if (parts.length > 1 && (bare || BORROWED.test(first))) return cluster;
     let changed = false;
     let out = '';
     for (const c of parts) {

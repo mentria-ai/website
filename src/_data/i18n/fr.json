@@ -445,7 +445,7 @@
     "macos_step3": "Cliquez sur <strong>Ajouter</strong>.",
     "chrome_step1": "Cliquez sur l’icône d’<strong>installation</strong> dans la barre d’adresse de votre navigateur.",
     "chrome_step2": "Ou ouvrez le menu (⋮) et choisissez <strong>Installer Mentria</strong>.",
-    "note": "Une fois installée, Mentria fonctionne hors ligne et vos données restent privées.",
+    "note": "Une fois installée, Mentria s’ouvre depuis sa propre icône et fonctionne aussi hors ligne.",
     "notif_message_one": "Nouveau message",
     "notif_message_many": "{n} nouveaux messages",
     "notif_ring": "Quelqu’un essaie de vous joindre.",

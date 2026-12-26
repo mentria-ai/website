@@ -46,7 +46,7 @@ try {
   var sheetTitle   = document.getElementById('pwaInstallSheetTitle');
   var sheetSteps   = document.getElementById('pwaInstallSheetSteps');
   var sheetNote    = document.getElementById('pwaInstallSheetNote');
-  var sheetVideo   = document.getElementById('pwaInstallSheetVideo');
+  var sheetPics    = document.getElementById('pwaInstallSheetPics');
 
   var deferredPrompt = null;
 
@@ -136,7 +136,7 @@ try {
     if (e.key !== 'Tab') return;
     if (!sheet.classList.contains('pwa-install-sheet--open')) return;
     var focusables = Array.prototype.filter.call(
-      sheet.querySelectorAll('button, video[controls], a[href]'),
+      sheet.querySelectorAll('button, a[href]'),
       function (el) { return el.offsetParent; }
     );
     if (!focusables.length) return;
@@ -158,10 +158,6 @@ try {
       ? window.MentriaUI.backDismiss(closeSheet) : null;
     var closeBtn = sheet.querySelector('.pwa-install-sheet__close');
     if (closeBtn) closeBtn.focus();
-    var noMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!sheetVideo.hidden && !noMotion) {
-      sheetVideo.play().catch(function () {});
-    }
   }
 
   function closeSheet() {
@@ -170,7 +166,6 @@ try {
     sheet.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('pwa-sheet-open');
     document.removeEventListener('keydown', sheetTrapTab, true);
-    try { sheetVideo.pause(); } catch (_) {}
     if (sheetOpener && document.contains(sheetOpener)) { try { sheetOpener.focus(); } catch (_) {} }
     sheetOpener = null;
   }
@@ -207,7 +202,6 @@ try {
     var stepsHtml = '';
     var noteHtml  = '';
     var title     = '';
-    var showVideo = true;
 
     if (isIos) {
       title = isIpad ? COPY.ipadTitle : COPY.iosTitle;
@@ -235,12 +229,7 @@ try {
     sheetSteps.innerHTML   = stepsHtml;
     sheetNote.innerHTML    = noteHtml || '';
     sheetNote.hidden       = !noteHtml;
-    sheetVideo.hidden      = !showVideo;
-    if (showVideo) {
-      if (!sheetVideo.getAttribute('poster')) sheetVideo.setAttribute('poster', sheetVideo.dataset.poster);
-      sheetVideo.preload = 'metadata';
-      sheetVideo.load();
-    }
+    if (isIos && !isIpad) sheetPics.removeAttribute('hidden'); else sheetPics.setAttribute('hidden', '');
   }
 
   var manifestClosed = false;

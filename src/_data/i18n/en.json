@@ -445,7 +445,7 @@
     "macos_step3": "Click <strong>Add</strong>.",
     "chrome_step1": "Click the <strong>install</strong> icon in your browser's address bar.",
     "chrome_step2": "Or open the menu (⋮) and choose <strong>Install Mentria</strong>.",
-    "note": "Once installed, Mentria runs offline, and your data stays private.",
+    "note": "Once installed, Mentria opens from its own icon and also works offline.",
     "notif_message_one": "New message",
     "notif_message_many": "{n} new messages",
     "notif_ring": "Someone is trying to reach you.",

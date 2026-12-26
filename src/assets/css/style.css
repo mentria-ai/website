@@ -1344,28 +1344,24 @@ html.app-chrome .hero-scrim {
   line-height: 1.25;
 }
 
-.pwa-install-sheet__video {
-  display: block;
-  width: 100%;
-  max-width: 320px;
-  /* Square crop — width/height attrs + aspect-ratio lock the box even
-     before metadata loads in Safari. */
-  aspect-ratio: 1 / 1;
-  height: auto;
-  margin: 0 auto 20px;
-  border-radius: 18px;
-  background: #000;
-  object-fit: cover;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), var(--glow-cyan-soft);
-  animation: pwa-sheet-video-in 0.45s var(--ease-out) both;
-}
-@keyframes pwa-sheet-video-in {
-  from { opacity: 0; transform: translateY(14px) scale(0.96); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pwa-install-sheet__video { animation: none; }
-}
+.pwa-install-sheet__pics { display: block; width: 100%; max-width: 400px; height: auto; margin: 0 auto 16px; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.pwa-install-sheet__pics[hidden] { display: none; }
+.pics-phone { fill: var(--term-bg); stroke: rgba(255, 255, 255, 0.28); }
+.pics-page { stroke: rgba(255, 255, 255, 0.16); stroke-width: 3; }
+.pics-line { stroke: rgba(255, 255, 255, 0.14); }
+.pics-dim { stroke: rgba(255, 255, 255, 0.38); stroke-width: 1.2; }
+.pics-pill { fill: rgba(255, 255, 255, 0.08); stroke: rgba(255, 255, 255, 0.16); }
+.pics-menu { fill: #1b1e22; stroke: rgba(255, 255, 255, 0.16); }
+.pics-row { fill: var(--cyan-15, rgba(34, 211, 238, 0.15)); }
+.pics-hit { fill: var(--cyan-15, rgba(34, 211, 238, 0.15)); stroke: var(--syn-cyan); }
+.pics-on { stroke: var(--syn-cyan); stroke-width: 1.3; }
+.pics-text { stroke: var(--term-fg); stroke-width: 2.4; }
+.pics-dots { stroke: var(--syn-cyan); stroke-width: 2.4; }
+.pics-add { fill: var(--syn-cyan); }
+.pics-check { stroke: #041016; stroke-width: 2.4; }
+.pics-icon { fill: #0b0e11; stroke: rgba(255, 255, 255, 0.28); }
+.pics-mark { stroke: #fff; stroke-width: 2.2; }
+.pics-n { fill: var(--syn-cyan); font-family: var(--font-mono); font-size: 13px; font-weight: 700; text-anchor: middle; }
 
 .pwa-install-sheet__steps {
   margin: 0 0 16px;

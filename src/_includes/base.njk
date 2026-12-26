@@ -260,7 +260,7 @@
         {%- else %},
         { "@type": "ListItem", "position": 2, "name": {{ ("home.launcher.extensions" | traw) | dump | safe }}, "item": "{{ site.siteUrl }}{{ localePrefix }}/extensions/" }
         {%- if not isExtensionIndex %},
-        { "@type": "ListItem", "position": 3, "name": {{ ((pair.ext.name or title) | htmlDecode | striptags) | dump | safe }}, "item": "{{ pageUrl }}" }
+        { "@type": "ListItem", "position": 3, "name": {{ ((((pair.ext | extName) if pair.ext) or title) | htmlDecode | striptags) | dump | safe }}, "item": "{{ pageUrl }}" }
         {%- endif %}
         {%- endif %}
       ]
@@ -362,7 +362,7 @@
           <svg class="app-bar__i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 4.8h14.8a1.4 1.4 0 0 1 1.4 1.4v8.6a1.4 1.4 0 0 1-1.4 1.4H9.4l-5.2 3.8V6.2a1.4 1.4 0 0 1 1.4-1.4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
           <span class="nav-badge" data-comms-badge hidden>0</span>
         </span>
-        <span class="app-bar__t">{{ 'nav.comms' | t }}</span>
+        <span class="app-bar__t">{{ 'nav.comms_short' | t }}</span>
       </a>
       <button type="button" class="app-bar__item" data-palette-open>
         <svg class="app-bar__i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m15.5 15.5 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>

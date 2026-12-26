@@ -23,6 +23,7 @@
     "home": "Inicio",
     "brand_home": "Inicio de Mentria",
     "comms": "Comms",
+    "comms_short": "Comms",
     "search": "Buscar",
     "about": "Acerca de",
     "week_ring": "Tu semana",
@@ -806,6 +807,7 @@
     },
     "comms": {
       "title": "Comms",
+      "short": "Comms",
       "lede": "Chat entre pares, llamadas de voz y video, y envío de archivos. Cifrado de extremo a extremo y sin cuentas; el relé solo pasa mensajes sellados.",
       "seo_title": "Chat, llamadas y archivos P2P cifrados"
     },
@@ -3213,6 +3215,15 @@
       "manage_note": "Gestiona, actualiza o elimina las extensiones instaladas en el",
       "manage_link": "gestor de extensiones",
       "err_load": "No se pudo cargar esta extensión.",
+      "name": {
+        "pomodoro-timer": "Temporizador Pomodoro",
+        "dice-roller": "Lanzador de dados",
+        "image-gen": "Generador de imágenes",
+        "story-studio": "Estudio de historias",
+        "meal-planner": "Planificador de comidas",
+        "scanner": "Escáner de documentos",
+        "finance": "Finanzas"
+      },
       "desc": {
         "forge": "Describe una app pequeña; el modelo de tu dispositivo la escribe, la prueba en un sandbox, la repara y la instala.",
         "pomodoro-timer": "Un temporizador de concentración con fases de trabajo y descanso. La cuenta atrás sigue corriendo aunque recargues.",

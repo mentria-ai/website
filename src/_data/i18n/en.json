@@ -23,6 +23,7 @@
     "home": "Home",
     "brand_home": "Mentria home",
     "comms": "Comms",
+    "comms_short": "Comms",
     "search": "Search",
     "about": "About",
     "week_ring": "Your week",
@@ -806,6 +807,7 @@
     },
     "comms": {
       "title": "Comms",
+      "short": "Comms",
       "lede": "Peer-to-peer chat, voice and video calls, and file drop. End-to-end encrypted, with no accounts; the relay only passes sealed messages.",
       "seo_title": "Encrypted P2P Chat, Calls and File Sharing"
     },
@@ -3213,6 +3215,15 @@
       "manage_note": "Manage, update, or remove installed extensions in the",
       "manage_link": "extension manager",
       "err_load": "Couldn't load this extension.",
+      "name": {
+        "pomodoro-timer": "Pomodoro Timer",
+        "dice-roller": "Dice Roller",
+        "image-gen": "Image Generator",
+        "story-studio": "Story Studio",
+        "meal-planner": "Meal Planner",
+        "scanner": "Document Scanner",
+        "finance": "Finance"
+      },
       "desc": {
         "forge": "Describe a small app; the model on your device writes it, checks it in a sandbox, repairs it and installs it.",
         "pomodoro-timer": "A focus timer with work and break phases. The countdown keeps running even if you reload.",

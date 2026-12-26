@@ -24,6 +24,21 @@
     return (h && typeof h.sha256 === 'string' ? [h.sha256] : []).concat(earlier);
   }
 
+  function listed(id) {
+    var list = (window.MENTRIA_PALETTE_DATA || palette).gallery || [];
+    for (var i = 0; i < list.length; i++) if (list[i].slug === id) return list[i];
+    return null;
+  }
+
+  function nameInto(el, m) {
+    var known = listed(m.id);
+    if (!known) { el.textContent = m.name; return; }
+    var t = document.createElement('i18n-t');
+    t.setAttribute('data-k', 'tool.ext_gallery.name.' + m.id);
+    t.textContent = known.title;
+    el.appendChild(t);
+  }
+
   function accessLabel() {
     var i18n = window.MentriaI18n;
     return (i18n && i18n.t && i18n.t('store.full_access_badge')) || pages.getAttribute('data-label-access') || 'full access';
@@ -169,7 +184,7 @@
       }
       var lab = document.createElement('span');
       lab.className = 'launch-tile__label';
-      lab.textContent = m.name;
+      nameInto(lab, m);
       a.appendChild(icon); a.appendChild(lab);
       var verified = false;
       try { verified = X.isVerified(e, published(m.id)); } catch (_) {}
@@ -182,7 +197,7 @@
       var spot = hiddenStore[m.id];
       var kept = spot && spot.parent !== moreGrid && spot.parent.isConnected ? spot.parent : null;
       (kept || grid).appendChild(a);
-      var box = L ? L.adopt(a, { pin: true, add: false, edit: function () { removeExtension(X, m.id, m.name); } }) : a;
+      var box = L ? L.adopt(a, { pin: true, add: false, edit: function () { removeExtension(X, m.id, lab.textContent); } }) : a;
       if (kept) { inGroup.push(box); recount(kept.closest('.launcher__cat')); }
     });
     if (!grid.children.length) { if (L) L.refresh(); return; }

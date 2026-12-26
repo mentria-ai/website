@@ -87,7 +87,7 @@
     if (hit) return hit;
     var made = FIELDS.map(function (f) {
       var text = fold(entry[f[0]]);
-      return { name: f[0], weight: f[1], text: text, words: Array.from(new Set((text.match(WORDS) || []).map(function (w) { return plain(w, code); }))) };
+      return { name: f[0], weight: f[1], text: text, tight: CJK.test(text) ? text.replace(/\s+/g, '') : text, words: Array.from(new Set((text.match(WORDS) || []).map(function (w) { return plain(w, code); }))) };
     });
     if (prepared) prepared.set(entry, made);
     return made;
@@ -134,7 +134,7 @@
   }
 
   function fieldMatch(term, field, loose) {
-    if (CJK.test(term)) return field.text.indexOf(term) >= 0 ? (term.length > 1 ? 1 : 0.5) : 0;
+    if (CJK.test(term)) return field.tight.indexOf(term) >= 0 ? (term.length > 1 ? 1 : 0.5) : 0;
     var best = 0;
     for (var i = 0; i < field.words.length && best < 1; i++) {
       var q = wordMatch(term, field.words[i], STRONG[field.name]);
@@ -195,6 +195,9 @@
     var rarity = per.map(function (m) { return Math.log(1 + pool.length / m.df); });
     var total = rarity.reduce(function (a, b) { return a + b; }, 0) || 1;
     var rows = [];
+    var tight = CJK.test(phrase);
+    var said = tight ? phrase.replace(/\s+/g, '') : phrase;
+    var gap = tight ? ',' : ', ';
     entries.forEach(function (entry, i) {
       var score = 0;
       var covered = 0;
@@ -210,21 +213,21 @@
         if (h.listed >= SURE) listed += rarity[t];
         if (h.named) named = Math.max(named, h.named);
       });
-      var title = pool[i][0].text;
-      var keys = ', ' + pool[i][1].text + ',';
-      var exact = keys.indexOf(', ' + phrase + ',') >= 0;
-      var opens = list.length > 1 && keys.indexOf(', ' + phrase) >= 0;
+      var title = tight ? pool[i][0].tight : pool[i][0].text;
+      var keys = gap + (tight ? pool[i][1].tight : pool[i][1].text) + ',';
+      var exact = keys.indexOf(gap + said + ',') >= 0;
+      var opens = list.length > 1 && keys.indexOf(gap + said) >= 0;
       var titled = list.every(function (t) { return fieldMatch(t, pool[i][0], false) >= SURE; });
       if (!score && !exact && !opens) return;
       var cover = Math.max(covered / total, exact ? 1 : 0);
-      if (title === phrase) score += 200;
-      else if (title.indexOf(phrase) === 0) score += exact ? 63 : 60;
-      else if (entry.type !== 'post' && (' ' + title + ' ').indexOf(' ' + phrase + ' ') >= 0) score += 30;
-      else if (list.length > 1 && title.indexOf(phrase) >= 0) score += 30;
-      if (exact && title !== phrase) score += 25 - Math.min(10, keys.slice(0, keys.indexOf(', ' + phrase + ',')).split(',').length);
+      if (title === said) score += 200;
+      else if (title.indexOf(said) === 0) score += exact ? 63 : 60;
+      else if (entry.type !== 'post' && (' ' + title + ' ').indexOf(' ' + said + ' ') >= 0) score += 30;
+      else if (list.length > 1 && title.indexOf(said) >= 0) score += 30;
+      if (exact && title !== said) score += 25 - Math.min(10, keys.slice(0, keys.indexOf(gap + said + ',')).split(',').length);
       else if (opens) score += 12;
       if ((isTool(entry) || entry.type === 'page') && (named >= SURE || exact || opens)) score *= 1.5;
-      rows.push({ entry: entry, score: score * (0.35 + 0.65 * cover), cover: cover, count: count, named: named, listed: listed / total, titled: titled, said: exact || opens || (phrase.length > 1 && title.indexOf(phrase) === 0) });
+      rows.push({ entry: entry, score: score * (0.35 + 0.65 * cover), cover: cover, count: count, named: named, listed: listed / total, titled: titled, said: exact || opens || (said.length > 1 && title.indexOf(said) === 0) });
     });
     rows.sort(function (a, b) {
       return b.score - a.score || String(a.entry.title).length - String(b.entry.title).length || (String(a.entry.slug) < String(b.entry.slug) ? -1 : 1);

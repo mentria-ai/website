@@ -23,6 +23,7 @@
     "home": "Accueil",
     "brand_home": "Accueil Mentria",
     "comms": "Comms",
+    "comms_short": "Comms",
     "search": "Recherche",
     "about": "À propos",
     "week_ring": "Votre semaine",
@@ -806,6 +807,7 @@
     },
     "comms": {
       "title": "Comms",
+      "short": "Comms",
       "lede": "Chat pair-à-pair, appels audio et vidéo, et partage de fichiers. Chiffré de bout en bout et sans compte ; le relais ne transmet que des messages scellés.",
       "seo_title": "Messagerie, appels et fichiers P2P chiffrés"
     },
@@ -3213,6 +3215,15 @@
       "manage_note": "Gérez, mettez à jour ou supprimez les extensions installées dans le",
       "manage_link": "gestionnaire d’extensions",
       "err_load": "Impossible de charger cette extension.",
+      "name": {
+        "pomodoro-timer": "Minuteur Pomodoro",
+        "dice-roller": "Lanceur de dés",
+        "image-gen": "Générateur d’images",
+        "story-studio": "Studio d’histoires",
+        "meal-planner": "Planning de repas",
+        "scanner": "Scanner de documents",
+        "finance": "Finances"
+      },
       "desc": {
         "forge": "Décrivez une petite app ; le modèle de votre appareil l’écrit, la teste dans un bac à sable, la répare et l’installe.",
         "pomodoro-timer": "Une minuterie de concentration avec des phases de travail et de pause. Le compte à rebours continue même si vous rechargez.",

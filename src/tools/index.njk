@@ -24,7 +24,7 @@ localeReload: true
 <a class="tool-tile" data-slug="ext-{{ e.id }}" data-shelf="{{ 'games' if game else 'tools' }}" href="{{ ('/extensions/' + e.id + '/') | localeUrl(lang) }}">
     <span class="tool-tile__icon{% if not e.iconIsImage %} tool-tile__icon--emoji{% endif %}" aria-hidden="true">{% if e.iconIsImage %}<img src="{{ e.icon }}" alt="" width="40" height="40">{% else %}{{ e.icon }}{% endif %}</span>
     <span class="tool-tile__text">
-        <span class="tool-tile__name">{{ e.name }}</span>
+        <span class="tool-tile__name">{% set nameKey = "tool.ext_gallery.name." + e.id %}{% if nameKey | hasKey %}{{ nameKey | t }}{% else %}{{ e.name }}{% endif %}</span>
         <span class="tool-tile__cat">{{ ("category.Game" if game else "store.kind") | t }}</span>
         <span class="tool-tile__sum">{{ ("tool.ext_gallery.desc." + e.id) | t }}</span>
     </span>

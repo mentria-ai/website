@@ -40,10 +40,10 @@ module.exports = function () {
   for (const loc of locales) {
     const items = [];
     const t = key => lookup(dicts[loc.code], key) ?? lookup(dicts.en, key) ?? null;
-    const words = (slug, game) => {
+    const words = (slug, game, called) => {
       const own = toolWords[slug] || {};
       const more = MORE_WORDS[slug] || {};
-      return Array.from(new Set([own[loc.code], more[loc.code], game && GAME_WORDS[loc.code], own.en])).filter(Boolean).join(", ");
+      return Array.from(new Set([own[loc.code], more[loc.code], game && GAME_WORDS[loc.code], called, own.en])).filter(Boolean).join(", ");
     };
     const tags = keys => Array.from(new Set(keys.map(t).filter(v => typeof v === "string" && v))).join(" ");
     for (const tool of tools) {
@@ -68,10 +68,10 @@ module.exports = function () {
         lang: loc.code,
         slug: ext.id,
         url: `${loc.pathPrefix}/extensions/${ext.id}/`,
-        title: ext.name,
+        title: t(`tool.ext_gallery.name.${ext.id}`) || ext.name,
         description: t(`tool.ext_gallery.desc.${ext.id}`) || ext.manifest.description || "",
         category: game ? "Game" : "Extension",
-        keywords: words("ext:" + ext.id, game),
+        keywords: words("ext:" + ext.id, game, t(`tool.ext_gallery.name.${ext.id}`) === ext.name ? "" : ext.name),
         tags: tags(["store.kind", "home.launcher.extensions"].concat(game ? ["category.Game", "home.launcher.games"] : []))
       });
     }

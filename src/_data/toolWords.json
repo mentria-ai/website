@@ -431,7 +431,7 @@
     "es": "pomodoro, temporizador de estudio, concentración, estudiar, descanso, cronómetro, productividad",
     "pt-BR": "pomodoro, timer de estudo, foco, concentração, estudar, pausa, cronômetro, produtividade",
     "fr": "pomodoro, minuteur de travail, concentration, réviser, pause, chronomètre, productivité",
-    "ja": "ポモドーロ, 集中タイマー, 勉強タイマー, 休憩, 作業, ストップウォッチ"
+    "ja": "ポモドーロ, 集中タイマー, 勉強タイマー, 休憩, 作業, ストップウォッチ, ポモドーロタイマー"
   },
   "ext:dice-roller": {
     "en": "dice, d20, d6, roll, random number, randomizer, tabletop, rpg",
@@ -445,7 +445,7 @@
     "es": "imagen con ia, texto a imagen, arte con ia, crear imagen, dibujar, ilustración",
     "pt-BR": "imagem com ia, texto para imagem, arte com ia, criar imagem, desenhar, ilustração",
     "fr": "image ia, texte en image, art ia, créer une image, dessiner, illustration",
-    "ja": "AI画像, 画像生成, 文章から画像, AIイラスト, 絵, イラスト"
+    "ja": "AI画像, 画像生成, 文章から画像, AIイラスト, 絵, イラスト, 画像ジェネレーター"
   },
   "ext:story-studio": {
     "en": "story maker, slideshow, carousel, slides, captions, comic, presentation",

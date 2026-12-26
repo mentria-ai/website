@@ -42,7 +42,7 @@
     return (entry.count || 0) + 6 / (1 + (Date.now() - (entry.last || 0)) / DAY);
   }
 
-  function buildExtensions(prefix, local) {
+  function buildExtensions(prefix, local, gallery) {
     var out = [];
     try {
       var S = window.MentriaStore;
@@ -59,7 +59,7 @@
         for (var j = 0; j < cmds.length; j++) {
           var c = cmds[j];
           if (!c || typeof c.name !== 'string') continue;
-          var name = m.name || id;
+          var name = (gallery.filter(function (g) { return g.slug === id; })[0] || {}).title || m.name || id;
           var desc = typeof c.description === 'string' ? c.description : '';
           if (local && typeof local[id + ' ' + c.name] === 'string') desc = local[id + ' ' + c.name];
           out.push({
@@ -166,7 +166,7 @@
       quickEntry('flip', labels.actFlip || 'Flip a coin', words(labels.kwFlip, ['flip', 'coin']), flipCoin)
     ];
 
-    return { tools: normTools, nav: normNav, recents: recents, gallery: buildGallery((d && d.gallery) || [], prefix), extensions: buildExtensions(prefix, d && d.extCmds), quick: quick, kwNote: kwNote, kwTimer: kwTimer };
+    return { tools: normTools, nav: normNav, recents: recents, gallery: buildGallery((d && d.gallery) || [], prefix), extensions: buildExtensions(prefix, d && d.extCmds, (d && d.gallery) || []), quick: quick, kwNote: kwNote, kwTimer: kwTimer };
   }
 
   function applyLabels() {

@@ -175,6 +175,10 @@ module.exports = function(eleventyConfig) {
     return merge(lookupKey(dictionaries[DEFAULT_LANG], prefix) || {}, lookupKey(dictionaries[lang] || {}, prefix) || {});
   });
 
+  eleventyConfig.addFilter("extName", function (ext, langArg) {
+    return tResolve(langArg || (this.ctx && this.ctx.lang) || DEFAULT_LANG, "tool.ext_gallery.name." + ext.id) || ext.name;
+  });
+
   eleventyConfig.addFilter("hasKey", function (key) {
     const lang = (this.ctx && this.ctx.lang) || DEFAULT_LANG;
     return tResolve(lang, key) != null;
@@ -272,7 +276,7 @@ module.exports = function(eleventyConfig) {
     const ofSlug = (slug) => {
       if (!slug.startsWith("ext:")) return toolsCatalog.find(t => t.slug === slug);
       const ext = extensionCatalog.find(e => e.id === slug.slice(4));
-      return ext && { slug, ext: true, name: ext.name, url: "/extensions/" + ext.id + "/" };
+      return ext && { slug, ext: true, id: ext.id, name: ext.name, url: "/extensions/" + ext.id + "/" };
     };
     const picked = (current.related || relatedPairs[current.slug] || []).map(ofSlug).filter(Boolean);
     if (picked.length >= 3) return picked.slice(0, 4);

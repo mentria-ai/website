@@ -23,6 +23,7 @@
     "home": "Início",
     "brand_home": "Início do Mentria",
     "comms": "Comms",
+    "comms_short": "Comms",
     "search": "Buscar",
     "about": "Sobre",
     "week_ring": "Sua semana",
@@ -806,6 +807,7 @@
     },
     "comms": {
       "title": "Comms",
+      "short": "Comms",
       "lede": "Chat ponto a ponto, chamadas de voz e vídeo, e envio de arquivos. Criptografia de ponta a ponta e sem contas; o relay só repassa mensagens seladas.",
       "seo_title": "Chat, chamadas e arquivos P2P criptografados"
     },
@@ -884,9 +886,9 @@
       "seo_description": "Voe de wingsuit sobre o vale real de Lauterbrunnen no seu navegador: linhas de proximidade com medalhas, manobras, voo livre e quatro estações. Grátis e sem download."
     },
     "mahjong": {
-      "title": "Mahjong Solitaire",
+      "title": "Paciência de mahjong",
       "lede": "Combine pares de peças e limpe a pilha. Quatro formatos, e todo jogo tem solução. Roda no seu navegador e funciona offline.",
-      "tldr": "Mahjong Solitaire, ou paciência de mahjong, é um jogo tranquilo de combinar peças para uma pessoa. As peças formam uma pilha de várias camadas. Retire duas peças iguais, desde que as duas estejam livres: nada em cima e o lado esquerdo ou o direito aberto. Qualquer flor combina com qualquer flor, e qualquer estação com qualquer estação. Limpe a pilha inteira para vencer. São quatro formatos, do Seixo, com 40 peças, à Tartaruga, com 144. Todo jogo tem solução, mas uma escolha ruim ainda pode deixar você sem jogadas; aí é só desfazer, pedir uma dica ou embaralhar. Os números pequenos no canto ajudam quem não lê os numerais chineses, e há dois estilos de peça. Jogue com toque, mouse, teclado ou controle. Seu jogo e seus melhores tempos ficam salvos no seu aparelho. Continua funcionando offline depois que a página carrega.",
+      "tldr": "A paciência de mahjong, também chamada de Mahjong Solitaire, é um jogo tranquilo de combinar peças para uma pessoa. As peças formam uma pilha de várias camadas. Retire duas peças iguais, desde que as duas estejam livres: nada em cima e o lado esquerdo ou o direito aberto. Qualquer flor combina com qualquer flor, e qualquer estação com qualquer estação. Limpe a pilha inteira para vencer. São quatro formatos, do Seixo, com 40 peças, à Tartaruga, com 144. Todo jogo tem solução, mas uma escolha ruim ainda pode deixar você sem jogadas; aí é só desfazer, pedir uma dica ou embaralhar. Os números pequenos no canto ajudam quem não lê os numerais chineses, e há dois estilos de peça. Jogue com toque, mouse, teclado ou controle. Seu jogo e seus melhores tempos ficam salvos no seu aparelho. Continua funcionando offline depois que a página carrega.",
       "seo_title": "Mahjong Solitaire grátis: jogo de combinar peças",
       "seo_description": "Jogue Mahjong Solitaire (paciência de mahjong) grátis no navegador. Combine peças livres e limpe a pilha. Quatro formatos, dicas, desfazer e recordes."
     },
@@ -3213,6 +3215,15 @@
       "manage_note": "Gerencie, atualize ou remova as extensões instaladas no",
       "manage_link": "gerenciador de extensões",
       "err_load": "Não foi possível carregar esta extensão.",
+      "name": {
+        "pomodoro-timer": "Timer Pomodoro",
+        "dice-roller": "Rolador de dados",
+        "image-gen": "Gerador de imagens",
+        "story-studio": "Estúdio de histórias",
+        "meal-planner": "Planejador de refeições",
+        "scanner": "Scanner de documentos",
+        "finance": "Finanças"
+      },
       "desc": {
         "forge": "Descreva um app pequeno; o modelo no seu dispositivo escreve, testa em um sandbox, corrige e instala.",
         "pomodoro-timer": "Um cronômetro de foco com fases de trabalho e pausa. A contagem regressiva continua mesmo se você recarregar.",

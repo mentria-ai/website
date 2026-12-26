@@ -23,7 +23,7 @@
   <a class="launch-tile" data-slug="ext-{{ e.id }}" data-store="{{ e.id }}" data-group="Extensions"
      href="{{ ('/extensions/' + e.id + '/') | localeUrl(lang) }}">
     <span class="launch-tile__icon launch-tile__icon--ext" aria-hidden="true">{% if e.iconIsImage %}<img src="{{ e.icon }}" alt="">{% else %}{{ e.icon }}{% endif %}</span>
-    <span class="launch-tile__label">{{ e.name }}</span>
+    <span class="launch-tile__label">{% set nameKey = "tool.ext_gallery.name." + e.id %}{% if nameKey | hasKey %}{{ nameKey | t }}{% else %}{{ e.name }}{% endif %}</span>
   </a>
 {%- endmacro -%}
 {{ toolIconsSvg | safe }}

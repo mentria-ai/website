@@ -8,7 +8,7 @@ permalink: "{{ pair.locale.pathPrefix }}/extensions/{{ pair.ext.id }}/index.html
 eleventyExcludeFromSitemap: true
 eleventyComputed:
   lang: "{{ pair.locale.code }}"
-  title: "{{ pair.ext.name }} · {{ 'store.kind' | t }}"
+  title: "{{ pair.ext | extName(pair.locale.code) }} · {{ 'store.kind' | t }}"
   seoTitle: "{% set k = 'store.seo_name.' + pair.ext.id %}{% if k | hasKey %}{{ k | t }}{% endif %}"
   description: "{{ ('tool.ext_gallery.desc.' + pair.ext.id) | t }}"
   seoDescription: "{% set k = 'store.seo_desc.' + pair.ext.id %}{% if k | hasKey %}{{ k | t }}{% endif %}"
@@ -22,13 +22,14 @@ eleventyComputed:
   <div class="xs-head">
     <span class="xs-head__icon" aria-hidden="true">{% if ext.iconIsImage %}<img src="{{ ext.icon }}" alt="" width="40" height="40">{% else %}{{ ext.icon }}{% endif %}</span>
     <div class="xs-head__text">
-      <h1 class="xs-head__name">{{ ext.name }}</h1>
+      <h1 class="xs-head__name">{% set nameKey = "tool.ext_gallery.name." + ext.id %}{% if nameKey | hasKey %}{{ nameKey | t }}{% else %}{{ ext.name }}{% endif %}</h1>
       <p class="xs-head__by">{% tvar "store.by", "author", ext.author %}</p>
     </div>
   </div>
 </section>
 
-{% set terminalTitle = ext.name %}
+{% set extTitle = ext | extName %}
+{% set terminalTitle = extTitle %}
 {% set terminalBackHref = prefix + "/extensions/" %}
 {% set terminalMini = "tool" %}
 {% include "terminal-frame-open.njk" %}
@@ -37,14 +38,14 @@ eleventyComputed:
   <span class="terminal-frame__access" id="xs-access" hidden>{{ "store.full_access_badge" | t }}</span>
   <p class="xr__missing" id="xs-offline" hidden>{{ "store.offline_needs_install" | t }}</p>
   <div class="xs-stopped" id="xs-stopped" hidden>
-    <p class="xs-stopped__text" id="xs-stopped-text"><span id="xs-stopped-kept">{% tvar "store.removed_kept", "name", ext.name %}</span><span id="xs-stopped-erased" hidden>{% tvar "store.removed", "name", ext.name %}</span></p>
+    <p class="xs-stopped__text" id="xs-stopped-text"><span id="xs-stopped-kept">{% tvar "store.removed_kept", "name", extTitle %}</span><span id="xs-stopped-erased" hidden>{% tvar "store.removed", "name", extTitle %}</span></p>
     <button type="button" class="m-btn m-btn--ghost" id="xs-run-again" aria-describedby="xs-stopped-text">{{ "store.run_again" | t }}</button>
   </div>
-  <iframe class="xr__frame" id="xr-frame" title="{{ ext.name }}" allow="bluetooth; usb; serial; camera; microphone; fullscreen; gamepad; accelerometer; gyroscope; autoplay"></iframe>
+  <iframe class="xr__frame" id="xr-frame" title="{{ extTitle }}" allow="bluetooth; usb; serial; camera; microphone; fullscreen; gamepad; accelerometer; gyroscope; autoplay"></iframe>
 </section>
 {% include "terminal-frame-close.njk" %}
 
-<section class="xs-bar" aria-label="{{ ext.name }}">
+<section class="xs-bar" aria-label="{{ extTitle }}">
   <div class="xs-head__actions">
     <button type="button" class="m-btn m-btn--primary" id="xs-install">{{ "store.install" | t }} · <span data-bytes="{{ ext.bytes }}">{{ ext.bytes | fileSize }}</span></button>
     <span class="xs-head__state" id="xs-state" hidden>{{ "store.installed_offline" | t }}</span>
@@ -108,7 +109,7 @@ eleventyComputed:
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  "name": {{ (ext.name | htmlDecode | striptags) | dump | safe }},
+  "name": {{ (extTitle | htmlDecode | striptags) | dump | safe }},
   "description": {{ ((("tool.ext_gallery.desc." + ext.id) | traw) | htmlDecode | striptags) | dump | safe }},
   "url": "{{ site.siteUrl }}{{ page.url }}",
   "applicationCategory": "{{ ext.schemaCategory }}",
@@ -361,7 +362,7 @@ function runAgain() {
 }
 
 async function removeExtension() {
-  const name = (D.manifest && D.manifest.name) || D.id;
+  const name = document.querySelector('.xs-head__name').textContent.trim() || D.id;
   const ok = window.mentriaConfirm ? await window.mentriaConfirm(C.removeConfirm.replace('{name}', name), { danger: true, ok: C.removeLabel, check: C.eraseCheck }) : false;
   if (!ok) return;
   const erase = !!ok.checked;

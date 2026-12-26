@@ -141,8 +141,12 @@
     $('.dy-week').hidden = preview;
     if (!preview) {
       const s = daily.streak();
-      say($('[data-streak]'), String(s.current));
-      say($('[data-streak-word]'), s.current ? W.count('streak', s.current) : W.say('streak'));
+      const { hold } = s;
+      const paused = hold && !s.current;
+      const run = paused ? hold.days : s.current;
+      say($('[data-streak]'), String(run));
+      say($('[data-streak-word]'), `${run ? W.count('streak', run) : W.say('streak')}${paused ? `${W.say('sep')}${W.say('on_hold')}` : ''}`);
+      say($('[data-streak-note]'), hold ? W.say('streak_mend', { game: NAMES[hold.game], n: hold.to }) : W.say({ safe: 'streak_safe', lost: 'streak_lost', keep: 'streak_note', start: 'streak_start' }[s.note]));
       $('[data-week]').replaceChildren(...s.week.map((day) => {
         const li = make('li', day === n ? 'is-today' : '');
         const got = s.days.has(day);
@@ -223,6 +227,7 @@
     host.classList.remove('is-down');
     const grid = Card.fill(host, {
       solved: !!r.s,
+      game: NAMES[id],
       name: filming ? NAMES[id] : `${NAMES[id]} #${D.numberOf(date)}`,
       line: lineFor(id, date, r),
       rows: r.r.split('/'),

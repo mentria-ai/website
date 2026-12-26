@@ -56,7 +56,7 @@
     const stats = make('dl', 'dy-stats');
     stats.append(...[['played', o.stats.played], ['solved_n', o.stats.solved], ['streak_now', o.stats.current], ['streak_best', o.stats.best]].map(([key, value]) => {
       const row = make('div');
-      row.append(make('dt', '', W.say(key)), make('dd', '', String(value)));
+      row.append(make('dt', '', W.say(key, { game: o.game })), make('dd', '', String(value)));
       return row;
     }));
     const acts = make('div', 'dy-card__acts');

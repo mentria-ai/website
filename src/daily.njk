@@ -53,7 +53,7 @@ zoom: false
     <div class="dy-week">
       <div class="dy-week__count"><b data-streak>0</b><span data-streak-word>{{ "tool.daily.streak" | t }}</span></div>
       <ol class="dy-week__days" data-week></ol>
-      <p>{{ "tool.daily.streak_note" | t }}</p>
+      <p data-streak-note>{{ "tool.daily.streak_note" | t }}</p>
     </div>
   </section>
 
@@ -371,7 +371,7 @@ main { max-width: 1100px; }
 .dy-card__line { margin: 0.25rem 0 0; font-size: 1.05rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--term-fg-strong); }
 .dy-card__map { margin: 1.1rem 0 0; }
 .dy-card__key { margin: 0.9rem 0 0; font-size: 0.75rem; line-height: 1.5; color: var(--term-muted); }
-.dy-stats { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 0.6rem; margin: 1.1rem 0 0; padding: 0.75rem 0; border: solid var(--term-border-strong); border-width: 1px 0; }
+.dy-stats { display: grid; grid-template-columns: repeat(4, auto); align-items: end; justify-content: space-between; gap: 0.6rem; margin: 1.1rem 0 0; padding: 0.75rem 0; border: solid var(--term-border-strong); border-width: 1px 0; }
 .dy-stats dt { font-size: 0.7rem; color: var(--term-muted); }
 .dy-stats dd { margin: 0.1rem 0 0; font-size: 1.1rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--term-fg-strong); }
 .dy-card__acts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.6rem; margin-top: 1rem; }

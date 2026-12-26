@@ -309,6 +309,7 @@
         const value = State.queue.shift() || thrown;
         if (!act({ kind: 'roll', value })) continue;
         hits = [];
+        if (human(p)) say(p, nameOf(p), T.rolling, false);
         await dice.roll(value, { pace: seat.pace }).done;
         if (off()) return;
         dice.prepare();

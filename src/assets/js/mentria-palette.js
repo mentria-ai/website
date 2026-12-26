@@ -68,7 +68,7 @@
             title: title,
             hint: name,
             href: prefix + '/tools/extensions/run/?id=' + encodeURIComponent(id) + '#cmd=' + encodeURIComponent(c.name),
-            entry: { type: 'command', slug: c.name, title: title + ' ' + name, description: desc }
+            entry: { type: 'command', slug: c.name, title: title + ' ' + name, keywords: m.name || id, description: desc }
           });
         }
       }

@@ -56,11 +56,11 @@
     "ja": "変換, 換算, 単位, 長さ, 重さ, 温度, インチ, ポンド, マイル, センチ, へんかん, かんさん, たんい"
   },
   "world-clock": {
-    "en": "time zone, timezone, time difference, current time, what time is it, gmt, utc, meeting planner",
-    "es": "huso horario, zona horaria, diferencia horaria, hora actual, qué hora es, reloj, reloj mundial",
-    "pt-BR": "fuso horário, diferença de horário, hora atual, que horas são, relógio, horário mundial",
-    "fr": "fuseau horaire, décalage horaire, heure actuelle, quelle heure, horloge, heure dans le monde",
-    "ja": "時差, タイムゾーン, 現在時刻, 今何時, 世界の時間, 時計, じさ, とけい, いまなんじ"
+    "en": "time zone, timezone, time difference, current time, what time is it, gmt, utc, meeting planner, daylight saving, summer time",
+    "es": "huso horario, zona horaria, diferencia horaria, hora actual, qué hora es, reloj, reloj mundial, horario de verano",
+    "pt-BR": "fuso horário, diferença de horário, hora atual, que horas são, relógio, horário mundial, horário de verão",
+    "fr": "fuseau horaire, décalage horaire, heure actuelle, quelle heure, horloge, heure dans le monde, heure d'été",
+    "ja": "時差, タイムゾーン, 現在時刻, 今何時, 世界の時間, 時計, じさ, とけい, いまなんじ, 夏時間, サマータイム"
   },
   "quick-notes": {
     "en": "notepad, notes, memo, todo, to-do list, scratchpad, sticky notes, text editor, write",

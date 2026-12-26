@@ -1,5 +1,5 @@
 import { hub as pageHub, tokenIn, takeOver } from './page.js';
-import { fill, h, button, gameRow, askRemove, copy, why, joinBlock } from './ui.js';
+import { fill, h, button, gameRow, rowText, askRemove, copy, why, joinBlock } from './ui.js';
 import { rulesFor } from './rules.js';
 
 const $ = (id) => document.getElementById(id);
@@ -26,6 +26,7 @@ const update = () => new Promise((resolve) => {
 
 export const openInvite = async ({ strings: P, gameName, slug, prefix, lang }) => {
   const store = window.MentriaStore;
+  const play = window.MentriaPlay;
   const token = tokenIn(location.hash);
   const sub = $('pp-sub');
   const say = (text, ...acts) => { sub.textContent = text; sub.hidden = !text; $('pp-go').replaceChildren(...acts.filter(Boolean)); };
@@ -46,11 +47,19 @@ export const openInvite = async ({ strings: P, gameName, slug, prefix, lang }) =
   const profile = store.get('comms', 'profile');
   $('pt-name').value = typeof kept === 'string' ? kept : (profile && profile.name) || '';
 
+  const mine = (id) => {
+    const t = play.tables().find((x) => x.id === id);
+    const friend = t && (t.name || '');
+    const waiting = !t || (t.status === 'invited' && !t.news);
+    $('pp-title').textContent = waiting ? P.why.own : friend ? fill(P.page.yours, { name: friend }) : P.page.yours_plain;
+    say(waiting ? P.panel.waiting : t.status === 'their-turn' ? fill(P.panel.their_turn, { name: friend || P.panel.friend }) : rowText(P, t), button(P.card.open, () => go(id), { main: true }));
+  };
+
   const look = async () => {
     say(P.page.checking);
     hub.channel.open();
-    const own = window.MentriaPlay.tables().map((t) => hub.get('k', t.id)).find((k) => k && k.claim && k.claim.u === token);
-    if (own) { say('', button(P.card.open, () => go(own.id), { main: true })); return; }
+    const own = hub.own(token);
+    if (own) { mine(own.id); play.follow(() => mine(own.id)).catch(() => {}); return; }
     const got = await hub.peek(token);
     if (got.status === 'offline') { say(P.why.offline, button(P.page.retry, look, { main: true })); return; }
     if (got.status !== 'found') { home(P.why[got.status] || P.why.gone); return; }

@@ -94,6 +94,11 @@ export class Hub extends Events {
 
   peek(token) { return peek(this.channel, token); }
 
+  own(token) {
+    const t = readToken(token);
+    return (t && this.ids().map((id) => this.get('k', id)).find((k) => k && !k.lost && (k.tk === token || (k.claim && k.claim.u === token) || (k.re && k.re.k === b64u(t.link))))) || null;
+  }
+
   async find(text) {
     const got = inviteIn(text);
     if (!got || got.old) return { no: got ? 'old' : 'bad' };
@@ -103,7 +108,7 @@ export class Hub extends Events {
       if (read.status !== 'found') return { no: read.status === 'offline' ? 'offline' : 'code' };
       token = read.token;
     }
-    const mine = this.ids().map((id) => this.get('k', id)).find((k) => k && !k.lost && (k.tk === token || (k.claim && k.claim.u === token)));
+    const mine = this.own(token);
     if (mine) return { id: mine.id, game: mine.g };
     const seen = await this.peek(token);
     return seen.status === 'found' ? { token, game: seen.invite.a.g } : { no: seen.status };

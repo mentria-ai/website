@@ -8907,6 +8907,8 @@
     "page": {
       "invites": "{name} convida você para jogar {game}",
       "invites_plain": "Você foi convidado para jogar {game}",
+      "yours": "Sua partida com {name}",
+      "yours_plain": "Sua partida com um amigo",
       "takes_seat": "Você assume um lugar em uma partida já em andamento.",
       "has_moved": "{name} já jogou. A próxima vez é sua.",
       "play": "Jogar",

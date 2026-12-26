@@ -8907,6 +8907,8 @@
     "page": {
       "invites": "{name}さんから「{game}」への招待",
       "invites_plain": "「{game}」への招待が届いています",
+      "yours": "{name}さんとのゲーム",
+      "yours_plain": "友だちとのゲーム",
       "takes_seat": "進行中のゲームの席を引き継ぎます。",
       "has_moved": "{name}さんはもう指しました。次はあなたの番です。",
       "play": "遊ぶ",

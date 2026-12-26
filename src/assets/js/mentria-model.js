@@ -82,10 +82,11 @@ const DEFAULT_COPY = {
   cutKept: 'The finished part of the {name} model is saved. {size} is left to download.',
   startAgain: 'Start {name} again',
   close: 'Close',
-  tryTier: 'Try {name}',
+  getSmaller: 'Download the smaller {name} model',
   failedTitle: '{name} didn’t run on this device',
-  failedHint: 'You can try a smaller model or skip for now.',
+  failedHint: 'It may need more memory than this device can give it. A smaller model may work.',
   failedHintLater: 'You can skip for now and try again later.',
+  cancel: 'Cancel',
   offlineTitle: 'You’re offline',
   offlineHint: 'The {name} model needs a connection to download. Try again when you’re back online.',
   interruptedTitle: 'Download interrupted',
@@ -485,10 +486,12 @@ async function offerTiers(choices, vision) {
   const pref = Tiers.getUserTier();
   const one = choices.length === 1;
   const smallestFirst = choices.slice().reverse();
+  const cap = Tiers.getTierCap();
+  const usable = choices.indexOf(pref) >= 0 && (!cap || Tiers.TIERS[pref].order <= Tiers.TIERS[cap].order);
   return pickTier(smallestFirst, await sizesOf(choices, vision), t(one ? 'chooseTitleOne' : 'chooseTitle'), [
     span('mm-gate__pitch', t('choosePitch')),
     span('mm-gate__hint', t(one ? 'chooseHintOne' : 'chooseHint', { name: tierName(choices[0]) }))
-  ], choices.indexOf(pref) >= 0 ? pref : smallestFirst[0]);
+  ], usable ? pref : smallestFirst[0]);
 }
 
 async function tierChoices() {
@@ -647,7 +650,7 @@ async function loadModelFor(engineFactory, opts) {
 
   const loadCached = async (c) => {
     await tellTier(c);
-    const res = await Tiers.loadWithFallback(makeEngine, c, { vision, onlyCached: true, onFallback: (from, to) => { tellTier(to); } });
+    const res = await Tiers.loadWithFallback(makeEngine, c, { vision, onFallback: (from, to) => { tellTier(to); } });
     return { engine: attachDeviceLost(res.engine, res.tier), tier: res.tier, maxSeq: res.maxSeq, decodeRoute: res.decodeRoute || null };
   };
 
@@ -710,11 +713,39 @@ async function loadModelFor(engineFactory, opts) {
   const proven = validated && Tiers.TIERS[candidate].order <= Tiers.TIERS[validated].order;
   const info = await tellTier(candidate);
   const cached = info.visionCached;
+  let tried = candidate;
+  const nextTry = (to) => { if (!Tiers.isLegacyTier(to)) tried = to; };
+  const askNext = async (choices, sizes, title, nodes, labelFor, closeText, onClose) => {
+    const pick = await offerChoice(choices, sizes, title, nodes, labelFor, closeText);
+    hide();
+    if (pick === 'postpone') {
+      if (choices.length) Tiers.holdDownloads();
+      throw onClose;
+    }
+    if (!only) Tiers.setUserTier(pick);
+    return ensureModel(engineFactory, Object.assign({}, opts, { choose: false, auto: false, picked: true }));
+  };
+  const smallerLabel = (sizes) => (id) => t(sizes[id] ? 'getSmaller' : 'chooseUse', { name: tierName(id) });
+  const askSmaller = async (e) => {
+    const smaller = only ? [] : await smallerChoices(tried);
+    const sizes = await sizesOf(smaller, vision);
+    const some = smaller.length > 0;
+    return askNext(smaller, sizes, t('failedTitle', { name: tierName(tried) }), [
+      span('mm-gate__pitch', t(some ? 'failedHint' : 'failedHintLater')),
+      span('mm-gate__hint', String(e && e.message || t('failed')))
+    ], smallerLabel(sizes), t(some ? 'cancel' : 'close'), some ? new Error('download-postponed') : e);
+  };
 
   if (proven && cached) {
     hide();
     requestPersistentStorage();
-    const res = await Tiers.loadWithFallback(makeEngine, candidate, { vision, onlyCached: auto, only: !!only, onFallback: (from, to) => { tellTier(to); } });
+    let res;
+    try {
+      res = await Tiers.loadWithFallback(makeEngine, candidate, { vision, only: !!only, onFallback: (from, to) => { nextTry(to); tellTier(to); } });
+    } catch (e) {
+      if (auto || troubleKey(e)) throw e;
+      return askSmaller(e);
+    }
     if (res.tier !== candidate) Tiers.clearValidatedTier();
     return { engine: attachDeviceLost(res.engine, res.tier), tier: res.tier, maxSeq: res.maxSeq, decodeRoute: res.decodeRoute || null };
   }
@@ -792,7 +823,6 @@ async function loadModelFor(engineFactory, opts) {
     const res = await Promise.race([
       Tiers.loadWithFallback(makeEngine, candidate, {
         vision,
-        onlyCached: auto,
         only: !!only,
         aborted: () => stopped,
         validate: (engine, id) => {
@@ -805,12 +835,13 @@ async function loadModelFor(engineFactory, opts) {
         onFallback: (from, to) => {
           const el = document.getElementById('mm-gate');
           current = to;
+          nextTry(to);
+          fetching = false;
+          guardLeaving(false);
           tellTier(to).then((next) => {
             gateStrip.setTier(next);
             if (stopped || current !== to) return;
-            fetching = !next.visionCached;
-            guardLeaving(fetching);
-            sayStage(to, next.visionCached);
+            sayStage(to, true);
             if (el) setHint(el, t('degrade', { from: tierName(from), to: tierName(to) }));
           });
           if (gateStrip) gateStrip.phase('testing', { name: tierName(to) });
@@ -849,23 +880,15 @@ async function loadModelFor(engineFactory, opts) {
       Tiers.holdDownloads();
       throw new Error('download-postponed');
     }
-    const at = wasStopped ? current : candidate;
-    const smaller = only ? [] : await smallerChoices(at);
-    const later = !smaller.length;
-    const choices = wasStopped ? [at].concat(smaller) : smaller;
+    if (!wasStopped) return askSmaller(e);
+    const choices = [current].concat(only ? [] : await smallerChoices(current));
     const sizes = await sizesOf(choices, vision);
-    const name = tierName(at);
-    const kept = cut && sizes[at] !== (await Tiers.downloadLabel(at, { vision }));
-    const nodes = wasStopped
-      ? [span('mm-gate__pitch', cut ? t(kept ? 'cutKept' : 'cutHint', { name, size: sizes[at] }) : t('stoppedHintLater'))]
-      : [span('mm-gate__pitch', String(e && e.message || t('failed'))), span('mm-gate__hint', t(later ? 'failedHintLater' : 'failedHint'))];
-    const pick = await offerChoice(choices, sizes, wasStopped ? t(cut ? 'cutTitle' : 'stoppedTitle') : t('failedTitle', { name }), nodes, (id) => t(wasStopped && id === at ? 'startAgain' : 'tryTier', { name: tierName(id) }), wasStopped ? t('close') : '');
-    if (pick && pick !== 'postpone') {
-      if (!only) Tiers.setUserTier(pick);
-      hide();
-      return ensureModel(engineFactory, Object.assign({}, opts, { choose: false, auto: false, picked: true }));
-    }
-    hide();
-    throw wasStopped ? new Error('download-postponed') : e;
+    const name = tierName(current);
+    const size = sizes[current];
+    const kept = cut && size !== (await Tiers.downloadLabel(current, { vision }));
+    const smallerText = smallerLabel(sizes);
+    return askNext(choices, sizes, t(cut ? 'cutTitle' : 'stoppedTitle'), [
+      span('mm-gate__pitch', cut ? t(kept ? 'cutKept' : 'cutHint', { name, size }) : t('stoppedHintLater'))
+    ], (id) => (id === current ? t('startAgain', { name }) : smallerText(id)), t('close'), new Error('download-postponed'));
   }
 }

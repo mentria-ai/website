@@ -707,17 +707,12 @@ export async function loadWithFallback(createEngine, startTier, opts) {
   }
 }
 
-async function loadChain(createEngine, startTier, { vision = true, onFallback = null, validate = null, aborted = null, onlyCached = false, only = false } = {}) {
-  const order = onlyCached ? TIER_CHAIN.concat(LEGACY_CHAIN) : TIER_CHAIN;
-  let chain = order.slice(Math.max(0, order.indexOf(startTier)));
-  if (onlyCached) {
-    const kept = [];
-    for (const id of chain) {
-      if (!kept.length || await isTierCached(id, { vision })) kept.push(id);
-    }
-    chain = kept;
+async function loadChain(createEngine, startTier, { vision = true, onFallback = null, validate = null, aborted = null, only = false } = {}) {
+  const order = TIER_CHAIN.concat(LEGACY_CHAIN);
+  const chain = [];
+  for (const id of order.slice(Math.max(0, order.indexOf(startTier)))) {
+    if (!chain.length || (!only && await isTierCached(id, { vision }))) chain.push(id);
   }
-  if (only) chain = chain.slice(0, 1);
   let lastErr = null;
   for (let i = 0; i < chain.length; i++) {
     const id = chain[i];
@@ -735,7 +730,7 @@ async function loadChain(createEngine, startTier, { vision = true, onFallback = 
       if (!TIERS[id].legacy && proven && !TIERS[proven].legacy) purgeLegacyModels();
       return { engine, tier: id, maxSeq: (opts.config.attention && opts.config.attention.maxSeq) || 2048, decodeRoute: (loadRes && loadRes.decodeRoute) || null };
     } catch (err) {
-      lastErr = err;
+      lastErr = err && typeof err === 'object' ? err : new Error(String(err));
       try { engine.terminate(); } catch (_) {}
       if (aborted && aborted()) throw err;
       if (await wasNetwork(err, id, vision)) {
@@ -749,7 +744,7 @@ async function loadChain(createEngine, startTier, { vision = true, onFallback = 
       const next = chain[i + 1];
       const lower = TIERS[id].legacy ? null : TIER_CHAIN[TIER_CHAIN.indexOf(id) + 1];
       console.warn('[mentria-tiers] load failed for ' + id +
-        (next ? ' — falling back to ' + next : ' — no tier left'), err);
+        (next ? ' — using the saved ' + next : ' — no saved model left'), err);
       if (lower) setTierCap(lower);
       if (next && onFallback) { try { onFallback(id, next, err); } catch (_) {} }
     }

@@ -47,6 +47,7 @@ put('fetch', async (url) => {
   throw new TypeError('Failed to fetch');
 });
 console.info = () => {};
+console.warn = () => {};
 
 const Tiers = await import('/assets/js/mentria-tiers.js');
 const { ensureModel } = await import('/assets/js/mentria-model.js');
@@ -138,6 +139,25 @@ test('what is left to download counts only the files that are missing', async ()
   assert.equal(await Tiers.missingLabel(SMALL, { vision: true }), '');
   saved.set(Tiers.TIERS['27b'].base + Tiers.TIERS['27b'].shards[0] + '?mentria_seg=meta', true);
   assert.equal(await Tiers.missingLabel('27b'), '1.9 GB');
+});
+
+const failing = (id) => () => ({ ...engine(), loadModel: async (o) => { loads.push(o.shards.map((f) => o.modelUrl + f)); if (o.shards[0] === Tiers.TIERS[id].shards[0]) throw new Error('buffer too large'); return {}; } });
+
+test('a model that does not run is never followed by a download of a smaller one', async () => {
+  await assert.rejects(Tiers.loadWithFallback(failing('b2-4b'), 'b2-4b', { vision: false }), /buffer too large/);
+  assert.equal(loads.length, 1);
+  keep(SMALL, false);
+  await assert.rejects(Tiers.loadWithFallback(failing('b2-4b'), 'b2-4b', { vision: true }), /buffer too large/);
+  assert.equal(loads.length, 2, 'a text-only copy is not completed either');
+  const files = Tiers.TIERS[SMALL].shards.concat(Tiers.TIERS[SMALL].visionShards);
+  assert.ok(!asked.some((url) => files.some((file) => url.includes(file))));
+  asked.length = 0;
+});
+
+test('a model that does not run gives way to a smaller one that is saved', async () => {
+  keep(SMALL, true);
+  assert.equal((await Tiers.loadWithFallback(failing('b2-4b'), 'b2-4b', { vision: true })).tier, SMALL);
+  await assert.rejects(Tiers.loadWithFallback(failing('b2-4b'), 'b2-4b', { vision: true, only: true }), /buffer too large/);
 });
 
 let failed = 0;

@@ -35,6 +35,20 @@ async function sizeOf(Tiers, id, vision) {
   return window.MentriaUI && window.MentriaUI.sizeLabel ? window.MentriaUI.sizeLabel(label) : label;
 }
 
+async function askSmaller(Tiers, tier, err, vision) {
+  const quiet = currentReq && (currentReq.source === 'agent' || currentReq.noOffer);
+  if (quiet || Tiers.isNetworkError(err) || Tiers.isStorageError(err) || typeof window.mentriaConfirm !== 'function') return null;
+  const allowed = new Set([Tiers.SMALL_TIER].concat((await Tiers.decideTier()).eligible || []));
+  const cap = Tiers.getTierCap();
+  const at = Tiers.TIER_CHAIN.indexOf(tier);
+  const next = at < 0 ? null : Tiers.TIER_CHAIN.slice(at + 1).find((id) => allowed.has(id) && (!cap || Tiers.TIERS[id].order <= Tiers.TIERS[cap].order));
+  if (!next || await Tiers.isTierCached(next, { vision: !!vision })) return null;
+  const say = (key, fallback, id) => tr('tools.model.' + key, fallback).replace('{name}', Tiers.TIERS[id].name);
+  const text = say('failedTitle', '{name} didn’t run on this device', tier) + '. ' + say('failedHint', 'It may need more memory than this device can give it. A smaller model may work.', tier);
+  const label = say('chooseGet', 'Download {name} · {size}', next).replace('{size}', await sizeOf(Tiers, next, vision));
+  return (await window.mentriaConfirm(text, { download: true, ok: label })) ? next : null;
+}
+
 async function chooseTier(Tiers, offer) {
   let current = (await Tiers.effectiveTier()) || Tiers.SMALL_TIER;
   if (current === '27b') return current;
@@ -249,7 +263,13 @@ function loadLocalModel(needVision) {
         ]);
         await P2P.stopPrefetch();
       } catch (_) {}
-      const res = await Tiers.loadWithFallback(make, tier, { vision: !!needVision });
+      const load = (id) => Tiers.loadWithFallback(make, id, { vision: !!needVision });
+      let res;
+      try { res = await load(tier); } catch (err) {
+        const smaller = await askSmaller(Tiers, tier, err, needVision);
+        if (!smaller) throw err;
+        res = await load(smaller);
+      }
       hostWith(localGenerate, () => false, res.tier || tier, !!needVision);
       return { engine: res.engine, maxSeq: res.maxSeq || 2048, tier: res.tier || tier, vision: !!needVision };
     })();

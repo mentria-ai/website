@@ -1079,6 +1079,37 @@ check('id: a contact removed on one device goes on the other and stays gone, unt
   await swap(a, b); await swap(a, b);
   eq(await namesOn(a), 'Sam'); eq(await namesOn(b), 'Sam');
 });
+const atClock = async (ms, fn) => { const real = Date.now; Date.now = () => real() + ms; try { return await fn(); } finally { Date.now = real; } };
+check('id: a device with a wrong clock cannot bring back a removed contact, or keep one away', async () => {
+  for (const skew of [3 * 3600000, -3 * 3600000, 400 * 86400000]) {
+    const a = memStore(), b = memStore();
+    const sam = await pubPair();
+    const c = await atClock(skew, () => onDevice(a, () => CIDM.addContact({ name: 'Sam', pub: sam })));
+    await swap(a, b); eq(await namesOn(b), 'Sam');
+    await onDevice(b, () => CIDM.removeContact(c.fp));
+    await atClock(skew, () => swap(a, b)); await swap(a, b);
+    eq(await namesOn(a), ''); eq(await namesOn(b), '');
+    await onDevice(b, () => CIDM.addContact({ name: 'Sam', pub: sam }));
+    await swap(a, b); await atClock(skew, () => swap(a, b));
+    eq(await namesOn(a), 'Sam'); eq(await namesOn(b), 'Sam');
+    await atClock(skew, () => onDevice(a, () => CIDM.removeContact(c.fp)));
+    await swap(a, b); await swap(a, b);
+    eq(await namesOn(a), ''); eq(await namesOn(b), '');
+  }
+});
+check('id: removed here and added again there: the later step wins whatever the order they meet in', async () => {
+  const a = memStore(), b = memStore(), c = memStore();
+  const sam = await pubPair();
+  const s = await onDevice(a, () => CIDM.addContact({ name: 'Sam', pub: sam }));
+  await swap(a, b); await swap(a, c);
+  await onDevice(a, () => CIDM.removeContact(s.fp));
+  await onDevice(b, () => CIDM.removeContact(s.fp));
+  await onDevice(b, () => CIDM.addContact({ name: 'Sam', pub: sam }));
+  await swap(c, a); await swap(c, b); await swap(a, c); await swap(a, b);
+  for (const box of [a, b, c]) eq(await namesOn(box), 'Sam');
+  await onDevice(c, () => CIDM.takeContacts({ list: [], gone: { [sam.x + '|' + sam.y]: Number.MAX_SAFE_INTEGER } }));
+  eq(await namesOn(c), 'Sam');
+});
 check('id: a shared contact never brings an unproven signing key or a bad entry', async () => {
   window.MentriaStore = memStore();
   const sam = await pubPair(), ivy = await pubPair();
@@ -1094,7 +1125,7 @@ check('id: a shared contact never brings an unproven signing key or a bad entry'
   eq(CIDM.contactByPub(sam).spub, undefined);
   eq(CIDM.contactByPub(sam).ring, undefined);
   eq(CIDM.contactByPub(ivy).fp, await CIDM.fingerprint(ivy));
-  ok(CIDM.contactByPub(ivy).addedAt <= Date.now() + 600000); eq(CIDM.contactByPub(ivy).name.length, 32);
+  ok(CIDM.contactByPub(ivy).addedAt <= Date.now()); eq(CIDM.contactByPub(ivy).name.length, 32);
   await CIDM.takeContacts({ list: [{ name: 'Sam', pub: sam, spub: real.spub, ssig: proof, addedAt: 5 }] });
   deepEq(CIDM.contactByPub(sam).spub, real.spub);
   eq(await CIDM.takeContacts(null), false); eq(await CIDM.takeContacts({ list: 'x' }), false);

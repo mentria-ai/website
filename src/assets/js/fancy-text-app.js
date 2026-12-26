@@ -77,8 +77,8 @@
     const text = box.value;
     const fits = text.length <= KEEP;
     let ok = !!Store;
-    if (Store && text && fits) ok = Store.set('tools', KEY, text) !== false;
-    else if (Store) Store.remove('tools', KEY);
+    if (Store && !text) Store.remove('tools', KEY);
+    else if (Store && fits) ok = Store.set('tools', KEY, text) !== false;
     kept(!text || (fits && ok));
   }
   function touched() {

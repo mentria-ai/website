@@ -8,6 +8,8 @@
   const MIC = { low: -45, clip: 0.01, gap: 15, speech: 1, hintAfter: 2, silentAfter: 8, waitFor: 8 };
   const SIDES = ['up', 'right', 'down', 'left'];
   const CENTRE = ['rest_fine'];
+  const ONE = { mid: ['drift_mid', 'drift_mid_sure'], high: ['drift_high', 'drift_high_sure'] };
+  const BOTH = { mid: ['drift_both_mid', 'drift_both_mid_sure'], high: ['drift_both_high', 'drift_both_high_sure'] };
 
   const percent = (v) => ({ percent: Math.round(v * 100) });
   const button = (s, i) => ({ part: s.standard ? 'button' : 'plain', i });
@@ -16,22 +18,24 @@
 
   function drift(s) {
     const parts = s.standard
-      ? s.rest.sticks.map((k) => ({ name: stickName(k.id), p: percent(k.d) }))
-      : s.rest.axes.filter((a) => a.stick).map((a) => ({ name: { part: 'axis', i: a.i }, p: percent(Math.abs(a.v)) }));
+      ? s.rest.sticks.map((k) => ({ name: stickName(k.id), p: percent(k.d), times: k.times || 1 }))
+      : s.rest.axes.filter((a) => a.stick).map((a) => ({ name: { part: 'axis', i: a.i }, p: percent(Math.abs(a.v)), times: a.times || 1 }));
     const off = parts.filter((x) => x.p.percent >= DRIFT.some).sort((a, b) => b.p.percent - a.p.percent);
     if (!off.length) return null;
     const high = off[0].p.percent > DRIFT.high;
     const tone = high ? 'bad' : 'look';
-    if (s.standard && off.length === 2) return { tone, line: [high ? 'drift_both_high' : 'drift_both_mid', { a: parts[0].p, b: parts[1].p }] };
-    return { tone, line: [high ? 'drift_high' : 'drift_mid', { name: off[0].name, p: off[0].p }] };
+    const both = s.standard && off.length === 2;
+    const sure = (both ? Math.min(off[0].times, off[1].times) : off[0].times) > 1;
+    const key = (both ? BOTH : ONE)[high ? 'high' : 'mid'][sure ? 1 : 0];
+    return { tone, sure, line: [key, both ? { a: parts[0].p, b: parts[1].p } : { name: off[0].name, p: off[0].p }] };
   }
 
   function tremble(s) {
     const parts = s.standard
-      ? s.rest.sticks.map((k) => ({ name: stickName(k.id), p: percent(k.shake) }))
-      : s.rest.axes.filter((a) => a.stick).map((a) => ({ name: { part: 'axis', i: a.i }, p: percent(a.shake) }));
+      ? s.rest.sticks.map((k) => ({ name: stickName(k.id), p: percent(k.shake), times: k.times || 1 }))
+      : s.rest.axes.filter((a) => a.stick).map((a) => ({ name: { part: 'axis', i: a.i }, p: percent(a.shake), times: a.times || 1 }));
     const worst = parts.sort((a, b) => b.p.percent - a.p.percent)[0];
-    return worst && worst.p.percent >= SHAKE ? ['shake', worst] : null;
+    return worst && worst.p.percent >= SHAKE ? { sure: worst.times > 1, line: ['shake', { name: worst.name, p: worst.p }] } : null;
   }
 
   function short(s) {
@@ -47,7 +51,7 @@
     return worst;
   }
 
-  function controller(s) {
+  function controller(s, felt = {}) {
     const M = global.ControllerModel;
     const todo = M.left(s);
     const found = [];
@@ -57,6 +61,9 @@
       if (t === 'bad' || !tone) tone = t;
     };
     const rested = s.rest && !s.rest.moved;
+    const lost = M.failed(s);
+    const dead = lost.buttons.map((i) => button(s, i)).concat(lost.sticks.map(stickName), lost.axes.map((i) => ({ part: 'axis', i })));
+    if (dead.length) add('bad', ['broken', { list: dead }]);
     if (rested && s.rest.held.length) {
       const list = s.rest.held.map((i) => button(s, i));
       add('bad', list.length === 1 ? ['held_one', { name: list[0] }] : ['held_many', { list }]);
@@ -64,11 +71,15 @@
     const off = rested ? drift(s) : null;
     if (off) add(off.tone, off.line);
     const shaky = rested ? tremble(s) : null;
-    if (shaky) add('look', shaky);
-    if ((off || shaky) && s.rest.auto) found.push(['be_sure', {}]);
+    if (shaky) add('look', shaky.line);
+    if (((off && !off.sure) || (shaky && !shaky.sure)) && s.rest.auto) found.push(['be_sure', {}]);
     const stop = short(s);
     if (stop) add('look', ['reach_low', stop]);
     for (const i of M.short(s)) add('look', ['trigger_short', { name: button(s, i), p: percent(s.max[i]) }]);
+
+    const numb = Object.keys(felt).filter((m) => felt[m] === 'no').map((m) => ({ part: 'motor', m }));
+    const clear = !found.length;
+    if (numb.length) add('look', ['vib_not_felt', { list: numb }]);
 
     const again = [];
     if (s.rest && s.rest.moved) again.push('rest_moving');
@@ -95,13 +106,15 @@
       if (list.length) open.push(['open', { list }]);
     }
 
-    if (found.length) return pack(tone, found.concat(again, open));
+    const whole = !s.axes.length ? 'all_fine_buttons' : !s.standard ? 'all_fine_axes' : ['all_fine_buttons', 'all_fine_one', 'all_fine'][M.present(s).length];
+    if (found.length) return pack(tone, (clear && !again.length && !open.length ? [whole] : []).concat(found, again, open));
     if (!s.seen.some(Boolean) && !s.rest && !s.sticks.some((k) => k.moved)) return pack('open', [s.sticks.length === 2 ? 'begin' : 'begin_plain']);
     if (again.length || open.length) return pack('open', [].concat(again, fine, open));
-    if (!s.axes.length) return pack('fine', ['all_fine_buttons']);
-    if (!s.standard) return pack('fine', ['all_fine_axes']);
-    return pack('fine', [['all_fine_buttons', 'all_fine_one', 'all_fine'][M.present(s).length]]);
+    return pack('fine', [whole]);
   }
+
+  const FACTS = { reach_low: 'reach_low_fact', trigger_low: 'trigger_low_fact', rest_moving: 'rest_moving_fact' };
+  const facts = (v) => ({ tone: v.tone, lines: v.lines.filter((l) => l[0] !== 'be_sure').map((l) => [FACTS[l[0]] || l[0], l[1]]) });
 
   function deadZone(stick) {
     return stick.far > 0 ? Math.ceil(stick.far * 100) + 1 : 0;
@@ -146,5 +159,5 @@
     return `${found[0]} ${found[1][1]}${system ? `, ${system[0]}` : ''}`;
   }
 
-  global.DeviceVerdicts = { DRIFT, REACH, MIC, controller, mic, spoke, deadZone, report, browser };
+  global.DeviceVerdicts = { DRIFT, REACH, MIC, controller, facts, mic, spoke, deadZone, report, browser };
 })(typeof window !== 'undefined' ? window : globalThis);

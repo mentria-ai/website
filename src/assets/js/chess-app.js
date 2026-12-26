@@ -1171,7 +1171,7 @@
         t.on('link', () => drawBars()),
         t.on('over', () => this.over()),
         t.on('offer', (d) => this.offered(d)),
-        t.on('again', (d) => { this.panel.set(d.table); this.show(d.table); announce(P.panel.your_turn); }),
+        t.on('again', (d) => { this.panel.set(d.table); this.show(d.table); announce(State.pos.turn === this.color ? P.panel.your_turn : say(P.panel.their_turn, { name: this.friendName() })); }),
         t.on('problem', (d) => { if (d.code === 'other-device' || d.code === 'other-tab') showTab('online'); drawChrome(); })
       ];
       this.lay('opened');
@@ -1380,6 +1380,7 @@
       btns[(btns.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + btns.length) % btns.length].focus();
       return;
     }
+    if (k === 'Tab' && !$('settings').hidden) { window.MentriaUI.keepTab(e, $('settings')); return; }
     const dir = ARROWS[k];
     if (State.promo) {
       if (dir) { e.preventDefault(); promoNav(dir); }

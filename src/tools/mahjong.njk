@@ -116,7 +116,7 @@ clearView: true
 
   <div class="mj-tools">
     <button type="button" class="mj-tool mj-tool--fit" id="btn-fit" tabindex="-1" aria-hidden="true" aria-label="{{ 'tool.mahjong.fit_label' | t }}" title="{{ 'tool.mahjong.fit_label' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 11V8h3M16 13v3h-3"/></svg><span>{{ "tool.mahjong.fit" | t }}</span></button>
-    <button type="button" class="mj-tool" id="btn-settings" popovertarget="mj-settings" aria-label="{{ 'tool.mahjong.settings' | t }}" title="{{ 'tool.mahjong.settings' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+    <button type="button" class="mj-tool" id="btn-settings" popovertarget="mj-settings" aria-label="{{ 'tool.mahjong.settings' | t }}" title="{{ 'tool.mahjong.settings' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="mj-tool__text" aria-hidden="true">{{ "tool.mahjong.settings" | t }}</span></button>
   </div>
 
   <div class="mj-stage" id="stage">
@@ -215,6 +215,7 @@ main { max-width: 1100px; }
 .mj-tools { grid-area: tools; display: flex; }
 .mj-tool { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--term-muted); font-size: 0.82rem; cursor: pointer; transition: color 140ms var(--ease-in-out); }
 .mj-tool:hover { color: var(--syn-cyan); }
+#btn-settings { padding: 0 0.6rem; }
 .mj-tool--fit { padding: 0 0.7rem; color: var(--syn-cyan); opacity: 0; visibility: hidden; transition: opacity 140ms var(--ease-in-out), visibility 140ms; }
 .is-near .mj-tool--fit { opacity: 1; visibility: visible; }
 
@@ -227,7 +228,7 @@ main { max-width: 1100px; }
 .mj-act { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; padding: 0 0.8rem; border: 0; border-radius: var(--radius-lg); background: transparent; color: var(--term-fg); font-size: 0.85rem; white-space: nowrap; cursor: pointer; transition: color 140ms var(--ease-in-out), opacity 140ms var(--ease-in-out); }
 .mj-act:hover { color: var(--syn-cyan); }
 .mj-act:disabled { opacity: 0.38; color: var(--term-fg); cursor: default; }
-.mj-hint { grid-area: hint; margin: 0.4rem 0 0; min-height: 1.4em; text-align: center; font-size: 0.75rem; line-height: 1.4; color: var(--term-muted); }
+.mj-hint { grid-area: hint; margin: 0.4rem 0 0; min-height: 1.4em; text-align: center; font-family: var(--font-body); font-size: 0.94rem; line-height: 1.4; color: var(--term-fg); }
 
 .is-stuck .mj-acts, .is-stuck .mj-hint { visibility: hidden; }
 .mj-stuck { grid-area: acts-start / 1 / hint-end / -1; align-self: center; display: flex; align-items: center; justify-content: center; gap: 0.75rem 1.25rem; }
@@ -262,6 +263,8 @@ html.is-fullscreen-tool .mj-stage { height: auto; }
   html.is-fullscreen-tool body .game-page .terminal-frame--fullscreen .terminal-frame__body { padding: 0; overflow: hidden; }
   html:not(.is-fullscreen-tool) .mj-app { height: calc(100svh - 46px - var(--app-bar-h, 0px)); }
   .mj-app .mj-stage { height: auto; margin-top: 0; }
+  #btn-settings { padding: 0; }
+  .mj-tool__text { display: none; }
   .mj-act { flex-direction: column; justify-content: flex-start; gap: 2px; min-width: 0; padding: 5px 1px 0; font-size: 0.68rem; line-height: 1.2; white-space: normal; }
   .mj-act span { max-width: 100%; text-align: center; }
 }
@@ -294,11 +297,17 @@ html.is-fullscreen-tool .mj-stage { height: auto; }
   .mj-acts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-top: 0.4rem; padding: 0 0.3rem; }
   .mj-act { min-height: 54px; }
   .mj-act svg { width: 22px; height: 22px; }
-  .mj-hint { margin: 0.25rem 0 0; padding: 0 0.75rem; min-height: 2.8em; font-size: 0.72rem; }
+  .mj-hint { margin: 0.25rem 0 0; padding: 0 0.75rem; min-height: 2.8em; }
   .mj-stuck { flex-direction: column; align-items: stretch; gap: 0.5rem; padding: 0 0.75rem; }
   .mj-stuck p { text-align: center; font-size: 0.82rem; }
   .mj-stuck__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mj-stuck .mj-btn { min-height: 44px; padding-inline: 0.3rem; }
+}
+@media (pointer: coarse) {
+  .mj-set .m-seg > button { min-height: 44px; }
+}
+@media (max-width: 380px) {
+  .mj-hint { padding: 0 0.5rem; font-size: 0.875rem; }
 }
 @media (max-width: 760px) and (min-height: 740px) {
   html.has-dock:not(.is-fullscreen-tool) .mj-app { height: calc(100svh - 46px - var(--app-bar-h) - 4.6rem); }

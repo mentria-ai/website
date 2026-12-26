@@ -587,7 +587,7 @@
       el.setAttribute('aria-hidden', 'true');
       g.piles[from].slice(i).forEach((id) => {
         const copy = this.cards[id].el.cloneNode(true);
-        ['role', 'tabindex', 'aria-label', 'data-id'].forEach((a) => copy.removeAttribute(a));
+        ['id', 'role', 'tabindex', 'aria-label', 'data-id'].forEach((a) => copy.removeAttribute(a));
         copy.classList.remove('is-turn', 'is-held');
         copy.style.cssText = `z-index:${this.cards[id].at.z};transform:translate(0, ${this.cards[id].at.y - box.y}px)`;
         el.append(copy);

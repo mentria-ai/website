@@ -167,7 +167,7 @@ localeReload: true
   </aside>
 
   <div class="ch-scrim" id="settings-scrim" hidden></div>
-  <section class="ch-set" id="settings" role="dialog" aria-labelledby="settings-h" hidden>
+  <section class="ch-set" id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-h" hidden>
     <div class="ch-set-h"><h2 class="ch-cap" id="settings-h">{{ "tool.chess.settings" | t }}</h2><button type="button" class="ch-x" id="btn-settings-close" aria-label="{{ 'common.close' | t }}">{% include "icon-x.njk" %}</button></div>
     <div class="ch-set-row ch-set-row--skill" data-for="engine"><span class="ch-cap">{{ "tool.chess.skill" | t }}</span><div class="ch-tabs ch-tabs--box" id="settings-skills" role="group" aria-label="{{ 'tool.chess.skill' | t }}">
       <button type="button" data-skill="0">{{ "tool.chess.skill_beginner" | t }}</button>
@@ -221,7 +221,8 @@ localeReload: true
   .ch-grid { --side: 300px; --b: clamp(320px, min(100cqw - 48px - var(--side) - 28px - 40px, 100svh - 272px), 840px); position: relative; display: grid; grid-template-columns: calc(var(--b) + 40px) minmax(0, var(--side)); justify-content: center; column-gap: 28px; padding: 0 24px 16px; }
 
   .ch-quiet { transition: opacity 420ms var(--ease-in-out); }
-  .chess-app[data-stepped="1"] .ch-quiet { opacity: 0.5; }
+  .chess-app { --term-subtle: var(--term-muted); }
+  .chess-app[data-stepped="1"] .ch-quiet { opacity: 0.85; }
   .chess-app[data-stepped="1"] :is(.ch-top, .ch-under, .ch-side):is(.is-awake, :focus-within) .ch-quiet { opacity: 1; transition-duration: 160ms; }
   @media (hover: hover) {
     .chess-app[data-stepped="1"] :is(.ch-top, .ch-under, .ch-side):hover .ch-quiet { opacity: 1; transition-duration: 160ms; }

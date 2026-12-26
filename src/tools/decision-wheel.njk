@@ -263,6 +263,7 @@ clearView: true
 .dw-pane { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; padding-top: 0.6rem; }
 .dw-box { flex: 1 1 auto; display: block; width: 100%; min-height: 6.4rem; padding: 0.55rem 0.8rem; box-sizing: border-box; border: 1px solid var(--field-border); border-radius: var(--radius-md); background: var(--term-surface-2); color: var(--term-fg); font-family: var(--font-mono); font-size: 16px; line-height: 1.6; resize: none; overflow: auto; }
 .dw-box:focus { border-color: var(--accent); outline: none; }
+.dw-box:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: 1px; }
 .dw-box:read-only { color: var(--term-muted); }
 .dw-box.is-over { border-color: var(--syn-cyan); background: var(--cyan-8); }
 .dw .dw-note { min-height: 1.9rem; padding: 0.3rem 0 0; font-size: 0.75rem; line-height: 1.6rem; color: var(--term-muted); }

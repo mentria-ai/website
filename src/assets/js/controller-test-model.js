@@ -21,6 +21,7 @@
   const TRIGGERS = [6, 7];
   const TRIGGER_FULL = 0.95;
   const PULLS = 3;
+  const MATCH = 0.02;
   const SIDES = { right: 0, down: 18, left: 36, up: 54 };
 
   const num = (v) => (typeof v === 'number' && isFinite(v) ? v : 0);
@@ -49,6 +50,8 @@
       sticks: pairs.map((p) => ({ id: p[0], ax: p[1], ay: p[2], x: 0, y: 0, edge: new Array(BINS).fill(0), last: null, low: null, near: 0, moved: false })),
       axes: axes.map((v) => ({ v, lo: v, hi: v })),
       gone: { buttons: new Set(), sticks: new Set(), axes: new Set() },
+      broken: { buttons: new Set(), sticks: new Set(), axes: new Set() },
+      prior: null,
       still: { at: null, since: 0 },
       run: null,
       rest: null
@@ -158,6 +161,11 @@
         stick: s.axes[i].lo <= -0.3 && s.axes[i].hi >= 0.3 && Math.abs(v) <= OUT
       }))
     };
+    const again = (was, d) => (was && Math.abs(was.d - d) <= MATCH + 1e-9 ? was.times + 1 : 1);
+    const prior = s.prior || { sticks: [], axes: [] };
+    s.rest.sticks.forEach((k, i) => { k.times = again(prior.sticks[i], k.d); });
+    s.rest.axes.forEach((a, i) => { a.times = again(prior.axes[i], a.v); });
+    s.prior = { sticks: s.rest.sticks.map((k) => ({ d: k.d, times: k.times })), axes: s.rest.axes.map((a) => ({ d: a.v, times: a.times })) };
     s.run = null;
   }
 
@@ -193,6 +201,7 @@
   }
 
   const present = (s) => s.sticks.filter((k) => !s.gone.sticks.has(k.id));
+  const working = (s) => present(s).filter((k) => !s.broken.sticks.has(k.id));
   const need = (s) => s.need - s.gone.buttons.size;
 
   function strayed(s, axes, by) {
@@ -214,7 +223,7 @@
       if (!strayed(s, axes, SHIFT)) return false;
       s.rest = null;
     }
-    if (s.standard) return present(s).length > 0 && present(s).every((k) => edge(k).done && Math.hypot(k.x, k.y) < OUT);
+    if (s.standard) return working(s).length > 0 && working(s).every((k) => edge(k).done && Math.hypot(k.x, k.y) < OUT);
     return s.axes.filter((a) => a.lo <= -OUT && a.hi >= OUT && Math.abs(a.v) < OUT).length >= 2;
   }
 
@@ -226,6 +235,7 @@
       if (c.down) {
         s.seen[c.i] = true;
         s.gone.buttons.delete(c.i);
+        s.broken.buttons.delete(c.i);
       }
     }
     for (let i = 0; i < s.count; i++) {
@@ -249,13 +259,16 @@
       if (a.hi - a.lo >= AWAY && !a.moved) {
         a.moved = true;
         s.gone.axes.delete(i);
+        s.broken.axes.delete(i);
       }
     });
     for (const k of s.sticks) {
       k.x = s.axes[k.ax].v;
       k.y = s.axes[k.ay].v;
       trace(k);
-      if (k.moved) s.gone.sticks.delete(k.id);
+      if (!k.moved) continue;
+      s.gone.sticks.delete(k.id);
+      s.broken.sticks.delete(k.id);
     }
     const axes = watched(s, s.axes.map((a) => a.v));
     const rested = s.run ? measure(s, axes, changes.some((c) => c.down), now) : false;
@@ -268,7 +281,7 @@
     if (s.standard || !s.rest || s.rest.moved) return [];
     const untouched = (a) => s.axes[a.i].hi - s.axes[a.i].lo < AWAY;
     const odd = (a) => !a.stick && Math.abs(a.v) >= UNSURE && Math.abs(a.v) <= OUT;
-    return s.rest.axes.filter((a) => !s.gone.axes.has(a.i) && (untouched(a) || odd(a))).map((a) => a.i);
+    return s.rest.axes.filter((a) => !s.gone.axes.has(a.i) && !s.broken.axes.has(a.i) && (untouched(a) || odd(a))).map((a) => a.i);
   }
 
   function shallow(s, done) {
@@ -280,26 +293,57 @@
 
   function left(s) {
     const buttons = [];
-    for (let i = 0; i < s.need; i++) if (!s.seen[i] && !s.gone.buttons.has(i)) buttons.push(i);
+    for (let i = 0; i < s.need; i++) if (!s.seen[i] && !s.gone.buttons.has(i) && !s.broken.buttons.has(i)) buttons.push(i);
     return {
       buttons,
-      sticks: present(s).filter((k) => !edge(k).done).map((k) => k.id),
-      rest: (s.standard ? present(s).length : s.axes.length) > 0 && !(s.rest && !s.rest.moved),
+      sticks: working(s).filter((k) => !edge(k).done).map((k) => k.id),
+      rest: (s.standard ? working(s).length : s.axes.length) > 0 && !(s.rest && !s.rest.moved),
       axes: unsure(s),
       triggers: shallow(s, false)
     };
   }
 
   function missing(s) {
-    return { buttons: left(s).buttons, sticks: present(s).filter((k) => !k.moved).map((k) => k.id), axes: unsure(s) };
+    return { buttons: left(s).buttons, sticks: working(s).filter((k) => !k.moved).map((k) => k.id), axes: unsure(s) };
   }
 
-  function without(s) {
-    const m = missing(s);
-    m.buttons.forEach((i) => s.gone.buttons.add(i));
-    m.sticks.forEach((id) => s.gone.sticks.add(id));
-    m.axes.forEach((i) => s.gone.axes.add(i));
+  function flag(set, m) {
+    m.buttons.forEach((i) => set.buttons.add(i));
+    m.sticks.forEach((id) => set.sticks.add(id));
+    m.axes.forEach((i) => set.axes.add(i));
   }
 
-  global.ControllerModel = { BINS, REST_MS, OUT, SIDES, TRIGGERS, create, diff, read, rest, restLeft, edge, reach, hidden, short, left, present, need, missing, without };
+  const without = (s) => flag(s.gone, missing(s));
+  const fail = (s) => flag(s.broken, missing(s));
+  const failed = (s) => ({ buttons: [...s.broken.buttons], sticks: [...s.broken.sticks], axes: [...s.broken.axes] });
+  const begun = (s) => s.seen.some(Boolean) || !!s.rest || s.sticks.some((k) => k.moved) || s.axes.some((a) => a.moved);
+
+  const sets = (o) => ({ buttons: [...o.buttons], sticks: [...o.sticks], axes: [...o.axes] });
+  const KEPT = ['seen', 'max', 'analog', 'pulls'];
+
+  function pack(s) {
+    const out = { standard: s.standard, count: s.count, gone: sets(s.gone), broken: sets(s.broken), prior: s.prior, rest: s.rest };
+    KEPT.forEach((k) => { out[k] = s[k]; });
+    out.sticks = s.sticks.map((k) => ({ edge: k.edge.map((r) => Math.round(r * 1e4) / 1e4), low: k.low, near: k.near, moved: k.moved }));
+    out.axes = s.axes.map((a) => ({ lo: a.lo, hi: a.hi, moved: !!a.moved }));
+    return out;
+  }
+
+  function unpack(d) {
+    try {
+      if (!KEPT.every((k) => d[k].length === d.count)) return null;
+      const s = create({ mapping: d.standard ? 'standard' : '', buttons: d.seen.map(() => null), axes: d.axes.map(() => 0) });
+      if (d.sticks.length !== s.sticks.length || !d.sticks.every((k) => k.edge.length === BINS)) return null;
+      KEPT.forEach((k) => { s[k] = d[k].slice(); });
+      s.free.fill(true);
+      s.sticks.forEach((k, i) => Object.assign(k, { edge: d.sticks[i].edge.slice(), low: d.sticks[i].low, near: d.sticks[i].near, moved: d.sticks[i].moved }));
+      s.axes.forEach((a, i) => Object.assign(a, d.axes[i]));
+      for (const name of ['gone', 'broken']) s[name] = { buttons: new Set(d[name].buttons), sticks: new Set(d[name].sticks), axes: new Set(d[name].axes) };
+      s.prior = d.prior;
+      s.rest = d.rest;
+      return s;
+    } catch (_) { return null; }
+  }
+
+  global.ControllerModel = { BINS, REST_MS, OUT, SIDES, TRIGGERS, create, diff, read, rest, restLeft, edge, reach, hidden, short, left, present, need, missing, without, fail, failed, begun, pack, unpack };
 })(typeof window !== 'undefined' ? window : globalThis);

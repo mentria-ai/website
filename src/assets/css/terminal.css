@@ -459,10 +459,28 @@ html.is-fullscreen-tool body .terminal-frame--fullscreen .qn-editor__textarea {
 .terminal-frame__help:focus-visible {
   color: var(--syn-cyan);
   border-color: var(--syn-cyan);
-  outline: none;
 }
+.terminal-frame__help:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
 @media (max-width: 720px) {
   html.is-fullscreen-tool body .terminal-frame__help { display: inline-flex; }
+}
+
+@media (pointer: coarse) {
+  .terminal-frame__help,
+  .terminal-frame__expand,
+  .terminal-frame__info { position: relative; }
+  .terminal-frame__help::after,
+  .terminal-frame__expand::after,
+  .terminal-frame__info::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: 44px;
+    transform: translate(-50%, -50%);
+  }
+  .terminal-frame__help { width: 30px; height: 30px; margin: -4px 0.4rem -4px 0.7rem; }
 }
 
 .game-help {
@@ -502,6 +520,9 @@ html.is-fullscreen-tool body .terminal-frame--fullscreen .qn-editor__textarea {
   font-size: 0.8rem;
   line-height: 1;
   cursor: pointer;
+}
+@media (pointer: coarse) {
+  .game-help-x { width: 44px; height: 44px; }
 }
 .game-help-x:hover,
 .game-help-x:focus-visible { color: var(--syn-cyan); border-color: var(--cyan-30); }

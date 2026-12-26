@@ -26,6 +26,7 @@
     let shown = '';
     let rowsShown = '';
 
+    const lower = (s) => (s ? s.charAt(0).toLocaleLowerCase(lang) + s.slice(1) : s);
     const upper = (s) => (s ? s.charAt(0).toLocaleUpperCase(lang) + s.slice(1) : s);
     const fill = (key, vars) => String(T[key] == null ? key : T[key]).replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? word(vars[k]) : m));
 
@@ -40,6 +41,7 @@
       if (v.part === 'button') return T[`button_${v.i}`] || fill('button_n', { n: v.i });
       if (v.part === 'plain') return fill('button_n', { n: v.i });
       if (v.part === 'axis') return fill('axis_n', { n: v.i });
+      if (v.part === 'motor') return lower(T[`vib_${v.m}`]);
       if (v.part === 'buttons') return v.n === 1 ? T.one_button : fill('n_buttons', { n: v.n });
       return T[v.part] || '';
     }

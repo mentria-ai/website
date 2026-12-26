@@ -30,6 +30,7 @@
   let covered = false;
   let dismissed = false;
   let toField = false;
+  let bared = [];
 
   const fill = (text, values) => Object.entries(values).reduce((s, [k, v]) => s.split(`{${k}}`).join(v), text);
   const STAYS = { klondike: T.no_from_top, spider: T.no_runs_stay, freecell: T.no_up_stays }[KIND];
@@ -203,9 +204,25 @@
     const out = Model.turn(S.play, Model.token(g, from, i, to));
     if (!out) { table.sync('back'); carryOn(); return false; }
     commit();
-    announce(cap(fill(T.a11y_to, { card: nameOf(card0), place: placeName(to) })));
+    announce([cap(fill(T.a11y_to, { card: nameOf(card0), place: placeName(to) })), news(out)].filter(Boolean).join(' '));
     follow(table.sync(how, out), from[0] === 'f');
     return true;
+  }
+
+  function news(out) {
+    const { g } = S.play;
+    const ids = [...new Set(bared.concat(out ? out.turned : []))];
+    bared = [];
+    return ids.map((id) => {
+      const pile = g.cols.find((t) => last(g.piles[t]) === id);
+      return pile ? cap(fill(T.a11y_shows, { c: Number(pile[1]) + 1, card: nameOf(g.cards[id]) })) : '';
+    }).filter(Boolean).join(' ');
+  }
+
+  function also(t) {
+    const out = Model.also(S.play, t);
+    if (out) bared.push(...out.turned);
+    return out;
   }
 
   function follow(ms, still) {
@@ -220,11 +237,15 @@
       S.next = null;
       const t = Model.due(S.play.g, S.auto && !still);
       if (!t) { settle(); return; }
-      const out = Model.also(S.play, t);
+      const out = also(t);
       save();
       if (out.kind === 'run') {
         const left = S.play.g.founds.filter((f) => !S.play.g.piles[f].length).length;
-        if (left) tell(fill(T.run_done, { suit: T[`suit_${S.play.g.cards[out.ids[0]].s}`], n: left }));
+        if (left) {
+          const text = fill(T.run_done, { suit: T[`suit_${S.play.g.cards[out.ids[0]].s}`], n: left });
+          tell(text, false);
+          announce([text, news()].filter(Boolean).join(' '));
+        }
         follow(table.run(out), still);
       } else follow(Math.min(170, table.sync('auto', out)), still);
       if (S.cursor && table.host.contains(document.activeElement)) aimAgain();
@@ -234,7 +255,7 @@
 
   function complete(auto) {
     let some = false;
-    for (let t = Model.due(S.play.g, auto); t; t = Model.due(S.play.g, auto)) { Model.also(S.play, t); some = true; }
+    for (let t = Model.due(S.play.g, auto); t; t = Model.due(S.play.g, auto)) { also(t); some = true; }
     if (some) save();
     return some;
   }
@@ -267,6 +288,8 @@
 
   function settle() {
     if (S.over) return;
+    const text = news();
+    if (text) announce(text);
     S.plan = Model.plan(S.play.g);
     paint();
     if (byKeys() && S.cursor && table.host.contains(document.activeElement)) aimAgain();
@@ -327,6 +350,7 @@
     S.held = null;
     S.turn++;
     if (solver.job) dropSolver();
+    bared = [];
     S.nudge = 0;
     Model.undo(S.play);
     table.sync('undo');
@@ -547,8 +571,13 @@
     return true;
   }
 
+  function shared() {
+    const tiles = storeGet('games', 'mahjong_prefs');
+    return tiles && tiles.look === 'ivory' ? 'paper' : 'line';
+  }
+
   function dress() {
-    const look = storeGet('tools', 'solitaire_cards') === 'paper' && !filming ? 'paper' : 'line';
+    const look = (storeGet('tools', 'solitaire_cards') || shared()) === 'paper' && !filming ? 'paper' : 'line';
     const four = KIND === 'spider' && storeGet('tools', 'spider_colours') === true;
     S.auto = KIND !== 'spider' && (filming || storeGet('tools', 'solitaire_auto') !== false);
     table.host.dataset.look = look;
@@ -597,6 +626,10 @@
     const { g } = S.play;
     const stops = stopsNow();
     const live = new Map(stops.map((s) => [table.elementOf(s), s]));
+    const order = ['stock', 'waste', ...g.cells, ...g.founds, ...g.cols];
+    const row = stops.slice().sort((a, b) => order.indexOf(a.pile) - order.indexOf(b.pile) || a.i - b.i).map((s) => table.elementOf(s));
+    row.forEach((el) => { el.id = el.id || (el.dataset.id ? `sol-card-${el.dataset.id}` : `sol-pile-${el.dataset.pile}`); });
+    table.host.setAttribute('aria-owns', row.map((el) => el.id).join(' '));
     const home = stops.find((s) => sameStop(s, S.cursor)) || (S.picked ? stops[0] : firstStop());
     const all = [...table.cards.map((c) => c.el), ...Object.values(table.marks)];
     for (const el of all) {

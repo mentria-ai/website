@@ -613,6 +613,14 @@ html.is-standalone .app-bar ~ .m-mini-dock { --mini-base: calc(var(--app-bar-h, 
 .launch-pin:focus-visible { opacity: 1; }
 .launch-pin.is-pinned { color: var(--syn-cyan); opacity: 1; }
 @media (hover: none) { .launch-pin { opacity: 0.55; } .launch-pin.is-pinned { opacity: 1; } }
+@media (pointer: coarse) {
+  .launch-pin::after,
+  .launch-edit::after { content: ''; position: absolute; top: -17px; right: -14px; width: 44px; height: 44px; }
+}
+@media (pointer: coarse) and (min-width: 641px) {
+  .launch-pin::after,
+  .launch-edit::after { right: -19px; }
+}
 .launch-tile__new {
   position: absolute;
   top: -6px;
@@ -674,7 +682,15 @@ html.is-standalone .app-bar ~ .m-mini-dock { --mini-base: calc(var(--app-bar-h, 
 .launch-tile__icon svg { width: 60px; height: 60px; color: var(--cat); }
 .launch-tile__label { font-family: var(--font-mono); font-size: 0.7rem; color: var(--term-muted); text-align: center; line-height: 1.25; min-height: 2.3em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-clamp: 2; overflow: hidden; }
 .launch-tile:hover .launch-tile__label, .launch-tile:focus-visible .launch-tile__label, .launch-tile:focus .launch-tile__label { color: var(--term-fg); }
-.launcher .launch-tile__label { -webkit-line-clamp: 3; line-clamp: 3; }
+.launcher .launch-tile__label { max-width: 100%; color: var(--term-fg); -webkit-line-clamp: 3; line-clamp: 3; }
+@media (min-width: 641px) {
+  .launcher { max-width: none; }
+  .launcher__grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 1.4rem 0.5rem; }
+  .launcher .launch-tile, .launcher .launch-slot { width: 100%; }
+  .launcher .launch-tile__label { font-size: 0.94rem; }
+  .launcher .launch-pin, .launcher .launch-edit { right: calc(50% - 40px); }
+  .launcher .launch-tile__new { left: calc(50% - 40px); }
+}
 @media (max-width: 640px) {
   .launcher { max-width: none; }
   .launcher__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1rem 0.5rem; container-type: inline-size; }
@@ -683,7 +699,7 @@ html.is-standalone .app-bar ~ .m-mini-dock { --mini-base: calc(var(--app-bar-h, 
   .launch-tile__icon svg { width: 71%; height: 71%; }
   .launcher .launch-tile, .launcher .launch-slot { width: 100%; }
   .launcher .launch-tile__icon { width: min(100%, 64px); }
-  .launcher .launch-tile__label { font-size: min(0.7rem, calc((100cqi - 1.5rem) / 28.8)); }
+  .launcher .launch-tile__label { font-size: min(0.8rem, calc((100cqi - 1.5rem) / 28.8)); }
   .launcher .launch-pin { right: max(-4px, calc(50% - 40px)); }
   .launcher .launch-tile__new { left: max(-4px, calc(50% - 40px)); }
   .launcher__recents .launch-tile:nth-child(n+5) { display: none; }
@@ -836,6 +852,9 @@ html.is-standalone .app-bar ~ .m-mini-dock { --mini-base: calc(var(--app-bar-h, 
 }
 .m-dialog__btn--ghost:hover { color: var(--term-fg); border-color: rgba(255,255,255,0.2); }
 .m-dialog__btn:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
+@media (pointer: coarse) {
+  .m-dialog__btn { min-height: 44px; }
+}
 .eyebrow--crumbs { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; }
 .hero[style*="text-align: left"] .eyebrow--crumbs,
 .eyebrow--crumbs.eyebrow--start { justify-content: flex-start; }
@@ -914,7 +933,7 @@ html.is-standalone .app-bar ~ .m-mini-dock { --mini-base: calc(var(--app-bar-h, 
 .tldr__summary:focus-visible {
   color: var(--syn-cyan);
   background: rgba(34, 211, 238, 0.06);
-  outline: 2px solid transparent;
+  outline: 2px solid var(--syn-cyan);
   outline-offset: 2px;
 }
 .tldr__caret {

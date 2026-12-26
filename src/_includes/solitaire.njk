@@ -135,7 +135,7 @@
     {%- endif %}
     <button type="button" class="so-deal" id="btn-deal"></button>
   </div>
-  <button type="button" class="so-gear" id="btn-set" aria-label="{{ 'tool.solitaire.settings' | t }}" title="{{ 'tool.solitaire.settings' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></button>
+  <button type="button" class="so-gear" id="btn-set" aria-label="{{ 'tool.solitaire.settings' | t }}" title="{{ 'tool.solitaire.settings' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg><span class="so-gear__text" aria-hidden="true">{{ "tool.solitaire.settings" | t }}</span></button>
   <dl class="so-reads">
     <div class="so-reads__time"><dt>{{ "tool.solitaire.time" | t }}</dt><dd id="s-time">0:00</dd></div>
     <div><dt>{{ "tool.solitaire.moves" | t }}</dt><dd id="s-moves">0</dd></div>
@@ -226,7 +226,7 @@ main { max-width: 1180px; }
   .so-btn--main:hover { border-color: var(--accent); color: var(--accent); background: rgba(110, 243, 197, 0.09); }
 }
 
-.so-app { position: relative; display: grid; grid-template: "tabs opts gear" auto "reads reads reads" auto "stage stage stage" auto "acts acts acts" auto "note note note" auto / auto minmax(0, 1fr) auto; align-items: center; padding: 0.75rem 1.25rem 0.8rem; font-family: var(--font-mono); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.so-app { position: relative; display: grid; grid-template: "tabs opts gear" auto "reads reads reads" auto "note note note" auto "stage stage stage" auto "acts acts acts" auto / auto minmax(0, 1fr) auto; align-items: center; padding: 0.75rem 1.25rem 0.8rem; font-family: var(--font-mono); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .so-app [hidden] { display: none; }
 .so-app button { font-family: var(--font-mono); -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .so-app svg { overflow: visible; }
@@ -236,7 +236,8 @@ main { max-width: 1180px; }
 .so-tabs a.is-active { color: var(--syn-cyan); background: var(--cyan-8); }
 .so-opts { grid-area: opts; display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; }
 .so-deal { min-height: 36px; padding: 0 0.6rem; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--term-muted); font-size: 0.78rem; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; transition: color 140ms var(--ease-in-out); }
-.so-gear { grid-area: gear; display: grid; place-items: center; width: 42px; height: 40px; margin-left: 0.2rem; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--term-muted); cursor: pointer; transition: color 140ms var(--ease-in-out); }
+.so-gear { grid-area: gear; display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-width: 44px; height: 44px; margin-left: 0.2rem; padding: 0 0.6rem; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--term-muted); cursor: pointer; transition: color 140ms var(--ease-in-out); }
+.so-gear__text { font-size: 0.85rem; }
 .so-reads { grid-area: reads; display: flex; justify-content: center; gap: 2.5rem; margin: 0.4rem 0 0.65rem; }
 .so-reads div { display: flex; align-items: baseline; gap: 0.6rem; }
 .so-reads dt { font-size: 0.75rem; color: var(--term-muted); white-space: nowrap; }
@@ -248,7 +249,7 @@ main { max-width: 1180px; }
 @media (hover: hover) {
   .so-tabs a:hover:not(.is-active), .so-act:not(:disabled):hover, .so-gear:hover, .so-deal:hover { color: var(--term-fg-strong); }
 }
-.so-note { grid-area: note; margin: 0.4rem 0 0; min-height: 1.4em; text-align: center; font-size: 0.78rem; line-height: 1.4; color: var(--term-muted); text-wrap: balance; }
+.so-note { grid-area: note; display: grid; align-content: center; margin: 0 0 0.5rem; min-height: 1.4em; text-align: center; font-family: var(--font-body); font-size: 0.94rem; line-height: 1.4; color: var(--term-fg); text-wrap: balance; }
 .so-app[data-replay] .so-card dl { margin-bottom: 0; }
 .so-app[data-replay] .so-note, .so-app[data-replay] .so-reads__time, .so-app[data-replay] .so-reads__best { visibility: hidden; }
 
@@ -374,11 +375,18 @@ main { max-width: 1180px; }
 .sol-no { border-color: var(--syn-amber); }
 .sol-copy { position: absolute; left: 0; top: 0; z-index: 4500; pointer-events: none; opacity: 0; }
 
-html.is-fullscreen-tool .so-app { flex: 1; min-height: 0; grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
+html.is-fullscreen-tool .so-app { flex: 1; min-height: 0; grid-template-rows: auto auto auto minmax(0, 1fr) auto; }
 html.is-fullscreen-tool .so-stage { height: auto; }
 
 @media (max-width: 1100px) {
   .so-note { min-height: 2.8em; }
+}
+@media (pointer: coarse) {
+  .so-tabs a, .so-seg button, .so-deal { min-height: 44px; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .so-app { grid-template: "tabs opts opts" auto "reads reads reads" auto "note note note" auto "stage stage stage" auto "acts acts acts" auto / auto minmax(0, 1fr) auto; }
+  .so-gear { grid-area: reads; justify-self: end; z-index: 1; margin: 0; }
 }
 @media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
   .terminal-frame .terminal-frame__help { width: 32px; height: 32px; margin-right: 0.4rem; }
@@ -387,9 +395,10 @@ html.is-fullscreen-tool .so-stage { height: auto; }
   .so-app { grid-template: "tabs gear" auto "opts opts" auto "reads reads" auto "stage stage" minmax(0, 1fr) "acts acts" auto "note note" auto / minmax(0, 1fr) auto; padding: 0.2rem 0 0.35rem; }
   html.is-fullscreen-tool .so-app { grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; }
   .so-tabs { padding-left: 0.4rem; }
-  .so-tabs a { flex: 1; min-width: 0; min-height: 42px; padding: 0 0.2rem; }
-  .so-gear { width: 44px; height: 42px; margin-right: 0.3rem; }
-  .so-opts { justify-content: space-between; gap: 0.4rem; min-height: 38px; padding: 0 0.6rem 0 0.7rem; }
+  .so-tabs a { flex: 1; min-width: 0; min-height: 44px; padding: 0 0.2rem; }
+  .so-gear { width: 44px; height: 44px; margin-right: 0.3rem; padding: 0; }
+  .so-gear__text { display: none; }
+  .so-opts { justify-content: space-between; gap: 0.4rem; min-height: 38px; margin-top: 4px; padding: 0 0.6rem 0 0.7rem; }
   .so-opts .so-seg { flex: none; }
   .so-deal { min-width: 0; min-height: 38px; margin-left: auto; padding: 0 0.3rem; overflow: hidden; text-overflow: ellipsis; }
   .so-reads { justify-content: space-between; gap: 0.75rem; margin: 0.1rem 0 0.35rem; padding: 0 0.95rem; }
@@ -399,7 +408,7 @@ html.is-fullscreen-tool .so-stage { height: auto; }
   .so-stage { height: auto; border-inline: 0; border-radius: 0; }
   .so-acts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-top: 0.25rem; padding: 0 0.3rem; }
   .so-act { flex-direction: column; gap: 3px; min-height: 50px; padding: 0; font-size: 0.7rem; }
-  .so-note { margin: 0.1rem 0 0; padding: 0 0.6rem; min-height: 2.6em; font-size: 0.74rem; line-height: 1.3; }
+  .so-note { margin: 0.1rem 0 0; padding: 0 0.6rem; min-height: 2.6em; line-height: 1.3; }
 }
 @media (max-width: 760px) {
   .game-page .hero { margin-bottom: 18px; }
@@ -416,12 +425,13 @@ html.is-fullscreen-tool .so-stage { height: auto; }
   .so-opts { padding: 0 0.4rem 0 0.5rem; }
   .so-deal { font-size: 0.72rem; }
   .so-reads { padding: 0 0.7rem; }
+  .so-note { padding: 0 0.4rem; font-size: 0.85rem; }
 }
 @media (max-width: 760px) and (max-height: 700px) {
   .so-app { padding-top: 0; }
   .so-tabs a { min-height: 38px; }
   .so-gear { height: 38px; }
-  .so-opts, .so-deal { min-height: 34px; }
+  .so-opts, .so-deal { min-height: 34px; margin-top: 0; }
   .so-seg button { min-height: 32px; }
   .so-reads { margin: 0 0 0.2rem; }
   .so-reads dd { font-size: 0.92rem; }
@@ -430,12 +440,12 @@ html.is-fullscreen-tool .so-stage { height: auto; }
 @media (max-width: 760px) and (max-height: 600px) {
   .so-act { flex-direction: row; gap: 0.3rem; font-size: 0.66rem; }
   .so-act svg { width: 17px; height: 17px; }
-  .so-note { min-height: 1.3em; font-size: 0.7rem; }
+  .so-note { min-height: 1.3em; font-family: var(--font-mono); font-size: 0.7rem; }
 }
 @media (max-height: 500px) and (pointer: coarse) and (min-width: 560px) {
   .so-app { grid-template: "gear tabs opts reads reads" auto "stage stage stage stage acts" minmax(0, 1fr) "note note note note deal" 27px / auto auto auto minmax(0, 1fr) 74px; column-gap: 0.5rem; padding: 0.1rem 0.4rem 0.2rem; }
   html.is-fullscreen-tool .so-app { grid-template-rows: auto minmax(0, 1fr) 27px; }
-  .so-gear { width: 38px; height: 36px; margin: 0; }
+  .so-gear { grid-area: gear; justify-self: auto; width: 38px; min-width: 38px; height: 36px; margin: 0; }
   .so-tabs { padding: 0; }
   .so-tabs a { min-height: 36px; padding: 0 0.55rem; font-size: 0.76rem; }
   .so-opts { display: contents; }
@@ -466,7 +476,7 @@ html.is-fullscreen-tool .so-stage { height: auto; }
 
 <script>
   window.SOLITAIRE_I18N = {
-{%- for key in ["deal_n", "deal_open", "time", "moves", "best", "new_best", "number_note", "draw_1", "draw_3", "suits_1", "suits_2", "suits_4", "rank_1", "rank_11", "rank_12", "rank_13", "suit_0", "suit_1", "suit_2", "suit_3", "card", "idle_klondike", "idle_spider", "idle_freecell", "idle_keys", "idle_pad", "idle_keys_cells", "idle_pad_cells", "no_runs", "no_one_up", "no_next", "no_cell_one", "no_cell_taken", "no_king_only", "no_room_one", "no_room", "no_king", "no_goes", "no_goes_any", "no_face_down", "no_run_suit", "no_order", "no_top", "no_place", "no_runs_stay", "no_from_top", "no_up_stays", "no_full", "no_gaps", "no_stock", "run_done", "hint_up", "hint_cell", "hint_onto", "hint_gap", "hint_row", "hint_stock", "hint_again", "hint_finish", "hint_looking", "hint_unsure", "hint_lost", "hint_undo", "hint_none", "ask_new", "ask_restart", "ask_change", "ask_deal", "deal_unchecked", "deal_never", "deal_bad", "a11y_stock", "a11y_row", "a11y_again", "a11y_col", "a11y_cell", "a11y_waste", "a11y_found", "a11y_empty_col", "a11y_empty_cell", "a11y_empty_found", "a11y_picked", "a11y_to", "a11y_back", "a11y_undone", "a11y_won", "a11y_new", "sum_col", "sum_down", "sum_empty", "sum_stock", "sum_waste", "sum_cells", "sum_founds", "sum_runs"] %}
+{%- for key in ["deal_n", "deal_open", "time", "moves", "best", "new_best", "number_note", "draw_1", "draw_3", "suits_1", "suits_2", "suits_4", "rank_1", "rank_11", "rank_12", "rank_13", "suit_0", "suit_1", "suit_2", "suit_3", "card", "idle_klondike", "idle_spider", "idle_freecell", "idle_keys", "idle_pad", "idle_keys_cells", "idle_pad_cells", "no_runs", "no_one_up", "no_next", "no_cell_one", "no_cell_taken", "no_king_only", "no_room_one", "no_room", "no_king", "no_goes", "no_goes_any", "no_face_down", "no_run_suit", "no_order", "no_top", "no_place", "no_runs_stay", "no_from_top", "no_up_stays", "no_full", "no_gaps", "no_stock", "run_done", "hint_up", "hint_cell", "hint_onto", "hint_gap", "hint_row", "hint_stock", "hint_again", "hint_finish", "hint_looking", "hint_unsure", "hint_lost", "hint_undo", "hint_none", "ask_new", "ask_restart", "ask_change", "ask_deal", "deal_unchecked", "deal_never", "deal_bad", "a11y_stock", "a11y_row", "a11y_again", "a11y_col", "a11y_cell", "a11y_waste", "a11y_found", "a11y_empty_col", "a11y_empty_cell", "a11y_empty_found", "a11y_picked", "a11y_to", "a11y_shows", "a11y_back", "a11y_undone", "a11y_won", "a11y_new", "sum_col", "sum_down", "sum_empty", "sum_stock", "sum_waste", "sum_cells", "sum_founds", "sum_runs"] %}
     {{ key }}: {{ (("tool.solitaire." + key) | t) | dump | safe }}{% if not loop.last %},{% endif %}
 {%- endfor %}
   };

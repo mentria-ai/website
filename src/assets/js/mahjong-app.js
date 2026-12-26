@@ -773,7 +773,8 @@
   async function boot() {
     const kept = storeGet('mahjong_prefs') || {};
     if (Model.layoutOf(kept.layout)) prefs.layout = kept.layout;
-    if (kept.look === 'ivory') prefs.look = 'ivory';
+    const cards = kept.look || !window.MentriaStore ? '' : window.MentriaStore.get('tools', 'solitaire_cards');
+    if (kept.look === 'ivory' || cards === 'paper') prefs.look = 'ivory';
     if (typeof kept.marks === 'boolean') prefs.marks = kept.marks;
     if (typeof kept.free === 'boolean') prefs.free = kept.free;
     if (filming) Object.assign(prefs, { look: params.get('look') === 'ivory' ? 'ivory' : 'line', marks: true, free: false });

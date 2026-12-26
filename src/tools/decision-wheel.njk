@@ -58,6 +58,7 @@ clearView: true
       <p class="dw-result__name" id="dw-result-name"></p>
       <div class="dw-result__do">
         <button type="button" class="dw-btn dw-btn--main" id="dw-next"></button>
+        <button type="button" class="dw-btn" id="dw-remove">{{ "tool.decision-wheel.remove" | t }}</button>
         <button type="button" class="dw-btn" id="dw-keep">{{ "tool.decision-wheel.keep" | t }}</button>
       </div>
     </div>
@@ -175,19 +176,23 @@ clearView: true
     <p class="dw-show__n" id="dw-show-n"></p>
     <p class="dw-show__name" id="dw-show-name"></p>
     <p class="dw-show__left" id="dw-show-left"></p>
+    <label class="dw-switch dw-show__auto"><input type="checkbox" role="switch" id="dw-show-auto"><span>{{ "tool.decision-wheel.auto" | t }}</span></label>
     <ol class="dw-show__won" id="dw-show-won"></ol>
   </div>
   <div class="dw-show__bar" id="dw-show-bar">
     <button type="button" class="dw-go" id="dw-show-spin">{{ "tool.decision-wheel.btn_spin" | t }}</button>
-    <button type="button" class="dw-btn" id="dw-show-remove">{{ "tool.decision-wheel.remove" | t }}</button>
-    <button type="button" class="dw-btn" id="dw-show-sound" aria-pressed="true">{{ "tool.decision-wheel.sound" | t }}</button>
-    <button type="button" class="dw-btn" id="dw-show-exit">{{ "tool.decision-wheel.exit" | t }}</button>
+    <div class="dw-show__more">
+      <button type="button" class="dw-btn" id="dw-show-remove">{{ "tool.decision-wheel.remove" | t }}</button>
+      <button type="button" class="dw-btn" id="dw-show-keep">{{ "tool.decision-wheel.keep" | t }}</button>
+      <button type="button" class="dw-btn" id="dw-show-sound" aria-pressed="true">{{ "tool.decision-wheel.sound" | t }}</button>
+      <button type="button" class="dw-btn" id="dw-show-exit">{{ "tool.decision-wheel.exit" | t }}</button>
+    </div>
   </div>
 </div>
 
 {% include "tool-schema.njk" %}
 
-{% set words = ["btn_spin", "btn_turning", "fair", "empty", "spin_none", "spin_one", "spin_many", "winner_n", "remove_spin", "spin_again", "off_wheel", "live", "remove", "put_back_all", "sample_note", "sample_start", "repeats_one", "repeats_many", "repeats_drop", "off_one", "off_many", "over", "added_one", "added_many", "added_over", "file_bad", "file_none", "col_n", "col_whole", "put_back", "put_back_name", "won_copied", "won_cleared", "won_back_one", "won_back_many", "all_back", "removed_one", "removed_many", "shuffled", "sorted", "repeats_gone", "lists_open", "untitled", "count_one", "count_many", "left_one", "left_many", "new_done", "rename", "delete", "saved", "saved_whole", "opened", "deleted", "save_failed", "st_names", "st_yesno", "st_numbers", "st_decide", "num_err", "share_what_one", "share_what_many", "share_copied", "share_no_qr", "share_long", "offer_one", "offer_many", "swapped", "link_cut", "link_new", "my_options", "samples", "outcome_yes", "outcome_no", "outcome_upto", "outcome_wait"] %}
+{% set words = ["btn_spin", "btn_turning", "fair", "empty", "spin_none", "spin_one", "spin_many", "winner_n", "remove_spin", "spin_again", "off_wheel", "live", "remove", "put_back_all", "sample_note", "sample_start", "repeats_one", "repeats_many", "repeats_drop", "off_one", "off_many", "over", "added_one", "added_many", "added_over", "file_bad", "file_none", "col_n", "col_whole", "col_add", "col_replace", "put_back", "put_back_name", "won_copied", "won_cleared", "won_back_one", "won_back_many", "all_back", "removed_one", "removed_many", "shuffled", "sorted", "repeats_gone", "lists_open", "untitled", "count_one", "count_many", "left_one", "left_many", "new_done", "rename", "delete", "saved", "saved_whole", "opened", "deleted", "save_failed", "st_names", "st_yesno", "st_numbers", "st_decide", "num_err", "share_what_one", "share_what_many", "share_copied", "share_no_qr", "share_long", "offer_one", "offer_many", "swapped", "link_cut", "link_new", "my_options", "samples", "outcome_yes", "outcome_no", "outcome_upto", "outcome_wait"] %}
 <script>
   window.WHEEL_I18N = { {%- for w in words %}{{ w }}: {{ (("tool.decision-wheel." + w) | t) | dump | safe }}, {% endfor -%} copy_failed: {{ ("common.copy_failed" | t) | dump | safe }} };
 </script>
@@ -198,7 +203,7 @@ clearView: true
 
 <style>
 .dw { --dw: clamp(230px, min(calc(100vw - 46px), calc(100svh - 356px)), 380px); display: grid; grid-template: "top" auto "stage" auto "act" auto "panel" auto / minmax(0, 1fr); gap: 0.3rem; width: 100%; max-width: 1120px; margin: 0 auto; font-family: var(--font-mono); color: var(--term-fg); }
-.dw [hidden], .dw-offer[hidden], .dw-modal[hidden], .dw-card [hidden], .dw-show[hidden] { display: none; }
+.dw [hidden], .dw-offer[hidden], .dw-modal[hidden], .dw-card [hidden], .dw-show[hidden], .dw-show [hidden] { display: none; }
 .dw button, .dw-offer button, .dw-card button, .dw-show button { font-family: var(--font-mono); -webkit-tap-highlight-color: transparent; }
 .dw :is(p, h2, h3, ol, ul), .dw-card :is(p, h2, h3, ul), .dw-show :is(p, ol) { margin: 0; padding: 0; }
 
@@ -248,6 +253,7 @@ clearView: true
 .dw .dw-result__name[data-size="m"] { font-size: 1.2rem; }
 .dw .dw-result__name[data-size="l"] { font-size: 0.95rem; }
 .dw-result__do { display: flex; justify-content: center; gap: 0.5rem; width: 100%; }
+.dw-result__do .dw-btn { padding-inline: 0.7rem; }
 
 .dw-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0.35rem 0.95rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: transparent; color: var(--term-fg); font-size: 0.85rem; line-height: 1.25; cursor: pointer; transition: border-color 160ms var(--ease-in-out), background-color 160ms var(--ease-in-out); }
 .dw-btn--main { border-color: var(--accent); color: var(--accent); }
@@ -332,11 +338,13 @@ clearView: true
 .dw-show__n { font-size: clamp(0.9rem, 2.8vh, 1.9rem); color: var(--term-muted); }
 .dw-show__name { font-weight: 700; line-height: 1.08; color: var(--term-fg-strong); }
 .dw-show__left { font-size: clamp(0.85rem, 2.3vh, 1.5rem); color: var(--term-muted); }
-.dw-show__won { display: flex; flex-wrap: wrap; gap: 0.4em 1.3em; max-height: 4.8em; overflow: hidden; list-style: none; font-size: clamp(0.85rem, 2.3vh, 1.5rem); line-height: 1.35; }
+.dw-show__auto { align-self: flex-start; color: var(--term-muted); font-size: clamp(0.78rem, 1.8vh, 1.15rem); }
+.dw-show__won { flex: none; display: flex; flex-wrap: wrap; gap: 0.4em 1.3em; max-height: 4.8em; overflow: hidden; list-style: none; font-size: clamp(0.85rem, 2.3vh, 1.5rem); line-height: 1.35; }
 .dw-show__won li { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dw-show__won i { font-style: normal; color: var(--term-subtle); }
 .dw-show__bar { grid-area: bar; display: flex; justify-content: center; align-items: center; gap: 0.6rem; }
-.dw-show__bar .dw-go { width: auto; min-width: 9.5rem; min-height: 52px; }
+.dw-show__bar .dw-go { flex: 0 1 18.5rem; width: auto; min-width: 9.5rem; min-height: 52px; }
+.dw-show__more { display: flex; gap: 0.6rem; }
 .dw-show__bar .dw-btn { min-height: 52px; font-size: clamp(0.85rem, 1.8vh, 1.15rem); }
 
 .dw-qa { width: 100%; max-width: 1120px; margin: 1.9rem auto 0.5rem; padding-top: 1.3rem; border-top: 1px solid var(--term-border); font-family: var(--font-mono); }
@@ -362,13 +370,22 @@ clearView: true
 @media (max-width: 860px) and (orientation: landscape) and (max-height: 520px) {
   .dw { --dw: clamp(180px, calc(100svh - 150px), 340px); grid-template: "stage top" auto "stage act" auto "panel panel" auto / var(--dw) minmax(0, 1fr); gap: 0.3rem 1.5rem; }
 }
+@media (max-width: 340px) {
+  .dw-result__do { gap: 0.35rem; }
+  .dw-result__do .dw-btn { padding-inline: 0.4rem; font-size: 0.78rem; }
+}
 @media (orientation: portrait) {
-  .dw-show { --dw: min(calc(100vw - 2.5rem), 50svh); grid-template: "wheel" auto "side" minmax(0, 1fr) "bar" auto / minmax(0, 1fr); }
+  .dw-show { --dw: min(calc(100vw - 2.5rem), 50svh, max(40svh, calc(100svh - 32rem))); grid-template: "wheel" auto "side" minmax(0, 1fr) "bar" auto / minmax(0, 1fr); }
   .dw-show__side { justify-content: flex-start; padding-top: 0.5rem; text-align: center; }
   .dw-show__won { justify-content: center; }
-  .dw-show__bar { gap: 0.4rem; }
-  .dw-show__bar .dw-go { flex: 1 1 auto; min-width: 0; padding-inline: 0.75rem; }
-  .dw-show__bar .dw-btn { flex: 0 1 auto; padding-inline: 0.7rem; }
+  .dw-show__auto { align-self: center; text-align: left; }
+  .dw-show__bar { flex-direction: column; gap: 0.5rem; }
+  .dw-show__bar .dw-go { flex: none; width: 100%; max-width: 26rem; padding-inline: 0.75rem; }
+  .dw-show__more { width: 100%; max-width: 26rem; gap: 0.4rem; }
+  .dw-show__bar .dw-btn { flex: 1 1 auto; padding-inline: 0.4rem; }
+}
+@media (orientation: portrait) and (max-height: 600px) {
+  .dw-show { --dw: 35svh; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dw-switch input, .dw-switch input::after, .dw-go, .dw-btn { transition: none; }

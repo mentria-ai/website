@@ -152,6 +152,8 @@
   const winner = () => (S.hit ? S.won.find((w) => w.k === S.hit.k) : shown);
   const place = (w) => S.won.findIndex((x) => x.k === w.k) + 1;
 
+  const onward = () => (!S.items.length ? T.put_back_all : !S.hit || prefs.auto ? T.spin_again : S.items.length === 1 ? T.remove : T.remove_spin);
+  const lone = () => !!S.hit && S.items.length === 1;
   const heading = (w) => say('winner_n', { n: place(w) }) + (S.hit ? '' : ` · ${T.off_wheel}`);
 
   function paintAct() {
@@ -168,7 +170,8 @@
     if (w) {
       $('dw-result-n').textContent = heading(w);
       sized($('dw-result-name'), w.n);
-      $('dw-next').textContent = !n ? T.put_back_all : !S.hit || prefs.auto ? T.spin_again : n === 1 ? T.remove : T.remove_spin;
+      $('dw-next').textContent = onward();
+      $('dw-remove').hidden = !S.hit || prefs.auto || lone();
       $('dw-keep').hidden = !S.hit || prefs.auto;
     }
     app.dataset.state = turn ? 'turning' : w ? 'result' : 'ready';
@@ -465,7 +468,8 @@
     const held = document.activeElement;
     const finish = () => {
       if (then) { then(); return; }
-      if (!presenting && $('dw-act').contains(held)) $('dw-next').focus({ preventScroll: true });
+      if (presenting) { if ($('dw-show-bar').contains(held)) $('dw-show-spin').focus({ preventScroll: true }); }
+      else if ($('dw-act').contains(held)) $('dw-next').focus({ preventScroll: true });
     };
     if (calm.matches || document.hidden || !measure().size) { paint(); finish(); return; }
     if (then) shown = null;
@@ -492,12 +496,33 @@
     else spin();
   }
 
-  function add(found, { name = '' } = {}) {
+  function shifted({ value, a, b }) {
+    const now = box.value;
+    if (!a && b === value.length) return [0, now.length];
+    let p = 0;
+    while (p < value.length && p < now.length && value[p] === now[p]) p++;
+    let z = 0;
+    while (z < value.length - p && z < now.length - p && value[value.length - 1 - z] === now[now.length - 1 - z]) z++;
+    const to = (x) => (x <= p ? x : x >= value.length - z ? x + now.length - value.length : p);
+    return [to(a), to(b)];
+  }
+  function putOver(found, over) {
+    const before = S;
+    const had = tip;
+    paintBox();
+    const [a, b] = shifted(over);
+    box.focus({ preventScroll: true });
+    box.setSelectionRange(a, b);
+    insert(found.items.join('\n'));
+    if (S !== before && (!tip || tip === had)) undoable(count('added', found.items.length), before);
+  }
+  function add(found, { name = '', over = null } = {}) {
     if (!found.items.length) { ui.toast(T.file_none); return; }
     clear();
     const other = !S.items.length && !!emptied && M.replaces(emptied.items, found.items);
     const before = other ? emptied : S;
     const start = S.kind === 'sample' || !S.items.length;
+    if (over && !start) { putOver(found, over); return; }
     const room = start ? M.MOST : M.MOST - S.items.length;
     const items = found.items.slice(0, room);
     const out = found.out + found.items.length - items.length;
@@ -522,7 +547,12 @@
     const text = e.clipboardData && e.clipboardData.getData('text/plain');
     if (!text) return;
     const found = M.digest(text);
-    if (found.rows) { e.preventDefault(); askColumn(found); return; }
+    if (found.rows) {
+      const { value, selectionStart: a, selectionEnd: b } = box;
+      e.preventDefault();
+      askColumn(found, '', a < b && S.kind !== 'sample' ? { value, a, b } : null);
+      return;
+    }
     if (S.kind === 'sample' && !typing && box.selectionStart === box.selectionEnd) box.select();
     if (found.items.length < 2 && M.lines(text).items.length < 2) return;
     e.preventDefault();
@@ -561,8 +591,9 @@
     return panels[id];
   }
 
-  function askColumn(found, name) {
-    columns = { found, name, pick: found.pick };
+  function askColumn(found, name, over = null) {
+    columns = { found, name, over, pick: found.pick };
+    $('dw-cols-add').textContent = over ? T.col_replace : T.col_add;
     $('dw-cols-head').checked = found.heading;
     paintColumns();
     panel('dw-cols').open();
@@ -747,9 +778,11 @@
     $('dw-show-n').textContent = w ? heading(w) : '';
     $('dw-show-name').textContent = w ? w.n : turn ? '' : S.name || T.untitled;
     $('dw-show-left').textContent = count('left', n);
-    $('dw-show-spin').textContent = turn ? T.btn_turning : T.btn_spin;
-    $('dw-show-spin').setAttribute('aria-disabled', busy() || !n);
-    $('dw-show-remove').disabled = busy() || !S.hit;
+    $('dw-show-spin').textContent = turn || (closing && closing.chained) ? T.btn_turning : w ? onward() : T.btn_spin;
+    $('dw-show-spin').setAttribute('aria-disabled', busy() || (!n && !w));
+    $('dw-show-remove').hidden = prefs.auto || lone();
+    $('dw-show-keep').hidden = prefs.auto;
+    ['dw-show-remove', 'dw-show-keep'].forEach((id) => { $(id).disabled = busy() || !S.hit; });
     const list = $('dw-show-won');
     list.textContent = '';
     const past = S.won.filter((x) => (turn ? x.k !== S.hit.k : !w || x.k !== w.k));
@@ -821,9 +854,11 @@
     sound.set(soundOn);
     paintSound();
   }
+  const paintAuto = () => ['dw-auto', 'dw-show-auto'].forEach((id) => { $(id).checked = prefs.auto; });
   function setAuto(on) {
     prefs.auto = on;
     put('wheel_prefs', { ...(get('wheel_prefs') || {}), ...prefs });
+    paintAuto();
     paintAct();
     arm();
   }
@@ -861,11 +896,13 @@
     wheel.addEventListener('pointerleave', () => { if (!busy()) paintRead(); });
     $('dw-spin').addEventListener('click', () => spin());
     $('dw-next').addEventListener('click', main);
+    $('dw-remove').addEventListener('click', () => remove());
     $('dw-keep').addEventListener('click', () => { change(M.keep(S)); $('dw-spin').focus({ preventScroll: true }); });
     $('dw-sound').addEventListener('click', flipSound);
     $('dw-present').addEventListener('click', present);
-    $('dw-show-spin').addEventListener('click', () => spin());
+    $('dw-show-spin').addEventListener('click', () => { if (!busy()) (winner() ? main : spin)(); });
     $('dw-show-remove').addEventListener('click', () => remove());
+    $('dw-show-keep').addEventListener('click', () => { change(M.keep(S)); $('dw-show-spin').focus({ preventScroll: true }); });
     $('dw-show-sound').addEventListener('click', flipSound);
     $('dw-show-exit').addEventListener('click', leave);
     ['names', 'won'].forEach((id) => $(`dw-tab-${id}`).addEventListener('click', () => tab(id)));
@@ -919,7 +956,7 @@
     $('dw-copy').addEventListener('click', () => ui.copyText(link).then((ok) => ui.toast(ok ? T.share_copied : T.copy_failed)));
     $('dw-send').addEventListener('click', () => navigator.share({ title: S.name || document.title, url: link }).catch(() => {}));
 
-    $('dw-auto').addEventListener('change', (e) => setAuto(e.target.checked));
+    ['dw-auto', 'dw-show-auto'].forEach((id) => $(id).addEventListener('change', (e) => setAuto(e.target.checked)));
     $('dw-won-list').addEventListener('click', (e) => { const b = e.target.closest('[data-back]'); if (b && !busy()) { giveBack(Number(b.dataset.back)); $('dw-won-list').focus({ preventScroll: true }); } });
     $('dw-won-copy').addEventListener('click', () => { const list = turn ? S.won.slice(0, -1) : S.won; ui.copyText(list.map((w, i) => `${i + 1}. ${w.n}`).join('\n')).then((ok) => ui.toast(ok ? T.won_copied : T.copy_failed)); });
     $('dw-back-all').addEventListener('click', everyone);
@@ -995,7 +1032,12 @@
       const all = [...$('dw-cols-list').children];
       all[(all.findIndex((b) => b.classList.contains('is-active')) + d + all.length) % all.length].click();
     });
-    $('dw-cols-add').addEventListener('click', () => { panel('dw-cols').close(); add(M.column(columns.found, columns.pick, $('dw-cols-head').checked), { name: columns.name }); });
+    $('dw-cols-add').addEventListener('click', () => {
+      const had = columns;
+      const picked = M.column(had.found, had.pick, $('dw-cols-head').checked);
+      panel('dw-cols').close();
+      when(() => add(picked, had));
+    });
 
     $('dw-offer-open').addEventListener('click', () => { if (asked) when(() => useShared(asked)); });
     $('dw-offer-keep').addEventListener('click', () => { offerAs(null); $('dw-spin').focus({ preventScroll: true }); });
@@ -1025,7 +1067,7 @@
     window.addEventListener('pagehide', flush);
     window.addEventListener('storage', (e) => {
       if (!e.key || e.key.endsWith('.tools.wheel_session')) catchUp();
-      if (e.key && e.key.endsWith('.tools.wheel_prefs')) { readPrefs(); $('dw-auto').checked = prefs.auto; paintAct(); }
+      if (e.key && e.key.endsWith('.tools.wheel_prefs')) { readPrefs(); paintAuto(); paintAct(); }
     });
     ['pageshow', 'focus'].forEach((k) => window.addEventListener(k, catchUp));
     new ResizeObserver(() => { paintWheel(); fitName(); seat(); }).observe(wheel);
@@ -1073,7 +1115,7 @@
       if (rest.length) emptied = { ...S, items: rest, hues: M.tint(rest.map(() => null)), hit: null };
     }
     if (!kept || JSON.stringify(kept) !== JSON.stringify(S) || !!raw.moved !== moved || !held) save();
-    $('dw-auto').checked = prefs.auto;
+    paintAuto();
     wire();
     paintSound();
     paint();

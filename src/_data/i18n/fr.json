@@ -1043,6 +1043,7 @@
       "col_whole": "La ligne entière",
       "col_heading": "La première ligne est un titre",
       "col_add": "Ajouter ces noms",
+      "col_replace": "Remplacer par ces noms",
       "auto": "Retirer les gagnants automatiquement",
       "won_none": "Les gagnants s’affichent ici, dans l’ordre du tirage.",
       "put_back": "Remettre",

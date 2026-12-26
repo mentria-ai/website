@@ -1043,6 +1043,7 @@
       "col_whole": "A linha inteira",
       "col_heading": "A primeira linha é um cabeçalho",
       "col_add": "Adicionar estes nomes",
+      "col_replace": "Substituir por estes nomes",
       "auto": "Retirar ganhadores automaticamente",
       "won_none": "Os ganhadores aparecem aqui na ordem do sorteio.",
       "put_back": "Devolver",

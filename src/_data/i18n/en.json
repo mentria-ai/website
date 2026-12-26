@@ -1043,6 +1043,7 @@
       "col_whole": "The whole line",
       "col_heading": "The first row is a heading",
       "col_add": "Add these names",
+      "col_replace": "Replace with these names",
       "auto": "Remove winners automatically",
       "won_none": "Winners appear here in the order they’re drawn.",
       "put_back": "Put back",

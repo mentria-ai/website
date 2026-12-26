@@ -1043,6 +1043,7 @@
       "col_whole": "La línea entera",
       "col_heading": "La primera fila es un encabezado",
       "col_add": "Añadir estos nombres",
+      "col_replace": "Reemplazar con estos nombres",
       "auto": "Quitar a los ganadores automáticamente",
       "won_none": "Aquí aparecen los ganadores en el orden en que salen.",
       "put_back": "Devolver",

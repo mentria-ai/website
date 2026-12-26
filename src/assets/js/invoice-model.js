@@ -38,6 +38,41 @@
   const isCurrency = (code) => /^[A-Z]{3}$/.test(code || '');
   const digitsOf = (code) => DECIMALS.get(code) ?? 2;
 
+  const marksOf = (tag) => {
+    try {
+      const f = new Intl.NumberFormat(tag, { style: 'currency', currency: 'EUR' });
+      const part = (type) => (f.formatToParts(1234567.5).find((p) => p.type === type) || {}).value || '';
+      return { decimal: /[,\u066c]/.test(part('decimal')) ? ',' : '.', group: part('group') };
+    } catch (_) { return { decimal: '.', group: ',' }; }
+  };
+  const spokenIn = (region) => { try { return new Intl.Locale('und-' + region).maximize().language; } catch (_) { return 'en'; } };
+  const regionMark = (region, tags) => {
+    if (!region) return '';
+    const own = (tags || []).map((t) => { try { return new Intl.Locale(t); } catch (_) { return null; } }).find((l) => l && l.region === region);
+    const spoken = spokenIn(region);
+    const language = own && !(own.language === 'en' && spoken !== 'en') ? own.language : spoken;
+    const { decimal, group } = marksOf(language + '-' + region);
+    return language === 'en' && decimal === ',' && group !== '.' ? '' : decimal;
+  };
+  const commas = new Map();
+  const moneyMark = (code) => {
+    if (!commas.has(code)) {
+      const marks = [...MONEY].filter(([, c]) => c === code).map(([r]) => marksOf(spokenIn(r) + '-' + r).decimal);
+      commas.set(code, marks.filter((m) => m === ',').length * 2 > marks.length ? ',' : '.');
+    }
+    return commas.get(code);
+  };
+  const moneyStyle = (code, region, tags) => {
+    const here = regionMark(region, tags);
+    return { here, there: MONEY.get(region) === code ? here : moneyMark(code), digits: digitsOf(code) };
+  };
+  const neat = (canon, digits) => {
+    const [whole, part] = String(canon).split('.');
+    if (!part || part.length <= digits) return canon;
+    const kept = part.slice(0, digits) + part.slice(digits).replace(/0+$/, '');
+    return kept ? whole + '.' + kept : whole;
+  };
+
   const ZEROS = [0x660, 0x6f0, 0x966, 0x9e6];
   const latin = (value) => String(value == null ? '' : value)
     .replace(/[\uff01-\uff5e]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
@@ -51,25 +86,41 @@
   const clean = (value) => latin(value).replace(/[^0-9.,()\-\u2212\u2010-\u2015\s\u00a0\u202f]/g, '');
   const tidy = (int, frac, minus) => (minus && /[1-9]/.test(int + frac) ? '-' : '') + (int.replace(/^0+(?=\d)/, '') || '0') + (frac ? '.' + frac : '');
 
+  const SHORT = /^([1-9]\d{0,2})([.,])(\d{3})$/;
+  const squeeze = (value) => latin(value).replace(/[\s\u00a0\u202f'\u2019]/g, '').replace(/[\u2212\u2010-\u2015]/g, '-')
+    .replace(/([.,])-+(?=\D*$)/, '$1').replace(/([.,])-(?=-)/g, '$1');
+
   const numbers = (sep, pointIsDecimal) => {
-    const plain = (s, rate) => {
+    const pageDecimal = (mark) => mark === sep || (mark === '.' && !!pointIsDecimal);
+    const decimalHere = (mark, m) => (m.here ? m.here === mark : pageDecimal(mark));
+    const votes = (mark, m) => [...[m.here, m.there].filter(Boolean).map((x) => x === mark), pageDecimal(mark)];
+    const splits = (mark, m) => {
+      if (!m) return !pageDecimal(mark);
+      return m.digits === 3 ? !decimalHere(mark, m) : votes(mark, m).includes(false);
+    };
+    const unsure = (mark, m) => {
+      const group = splits(mark, m);
+      if (m.digits === 3) return votes(mark, m).includes(group);
+      return group ? decimalHere(mark, m) : m.digits === 0;
+    };
+    const plain = (s, rate, m) => {
       const lastComma = s.lastIndexOf(','), lastDot = s.lastIndexOf('.');
       let dec = '';
       if (lastComma !== -1 && lastDot !== -1) dec = lastComma > lastDot ? ',' : '.';
       else if (lastComma !== -1 || lastDot !== -1) {
         const mark = lastComma !== -1 ? ',' : '.';
         const parts = s.split(mark);
-        const grouping = parts.length > 2 || (!rate && mark !== sep && !(mark === '.' && pointIsDecimal) && /^[1-9]\d{0,2}$/.test(parts[0]) && /^\d{3}$/.test(parts[1]));
+        const grouping = parts.length > 2 || (!rate && SHORT.test(s) && splits(mark, m));
         if (!grouping) dec = mark;
       }
       const at = dec ? s.lastIndexOf(dec) : s.length;
       return tidy(s.slice(0, at).replace(/\D/g, ''), s.slice(at + 1).replace(/\D/g, ''));
     };
-    const parse = (value, rate) => {
-      const typed = latin(value).replace(/[\s\u00a0\u202f']/g, '').replace(/[\u2212\u2010-\u2015]/g, '-');
+    const parse = (value, rate, m) => {
+      const typed = squeeze(value);
       if (!/\d/.test(typed)) return '';
       const rest = typed.replace(/^[^1-9]*-/, '');
-      const terms = rest.replace(/[()]/g, '').split('-').filter((t) => /\d/.test(t)).map((t) => plain(t, rate));
+      const terms = rest.replace(/[()]/g, '').split('-').filter((t) => /\d/.test(t)).map((t) => plain(t, rate, m));
       const minus = rest !== typed || /^\D*\(.*\)\D*$/.test(typed) || (terms.length < 2 && /-\D*$/.test(typed));
       if (terms.length < 2) return minus && /[1-9]/.test(terms[0] || '') ? '-' + terms[0] : terms[0] || '0';
       const places = Math.min(12, Math.max(...terms.map((t) => (t.split('.')[1] || '').length)));
@@ -83,8 +134,13 @@
       const m = /^(-?)(\d*)(?:\.(\d*))?$/.exec(s);
       return m && (m[2] || m[3]) ? tidy(m[2], m[3] || '', !!m[1]) : parse(s, rate);
     };
+    const doubt = (value, m) => {
+      const s = SHORT.exec(squeeze(value).replace(/^[(-]+|[)-]+$/g, ''));
+      if (!s || !unsure(s[2], m)) return '';
+      return (parse(value, false, m).startsWith('-') ? '-' : '') + s[1] + (splits(s[2], m) ? '.' : '') + s[3];
+    };
     const show = (canon) => (sep === '.' ? canon : canon.replace('.', sep));
-    return { clean, parse, read, show };
+    return { clean, parse, read, doubt, show };
   };
   const stored = numbers('.');
 
@@ -365,7 +421,7 @@
 
   window.InvoiceModel = {
     MONEY, CURRENCIES, PAPERS, FROM, BILL,
-    regionOf, currencyFor, paperFor, isCurrency, digitsOf,
+    regionOf, currencyFor, paperFor, isCurrency, digitsOf, regionMark, moneyMark, moneyStyle, neat,
     numbers, dec, text, lineTotal, totals, isBlank, blankLine,
     upgrade, rejoin, fromFields, isOldField, hasContent, nextNumber, addDays, printOf
   };

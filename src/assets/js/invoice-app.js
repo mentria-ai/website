@@ -202,12 +202,18 @@
   const isAmount = (n) => !!n && n.tagName === 'INPUT' && n.classList.contains('iv__amt');
   const isRate = (n) => 'rate' in n.dataset;
   const isOptional = (n) => n.classList.contains('iv__opt');
+  const isMoney = (n) => 'money' in n.dataset || (n.id === 'discountInp' && picks.discountKind === 'amount');
+  const style = () => M.moneyStyle(code(), region, tags);
+  const readAmount = (n) => num.parse(n.value, isRate(n), isMoney(n) ? style() : null);
+  const askIn = (n) => n.closest('td, .iv__sum-box');
+  const unask = (n) => { const old = askIn(n).querySelector('.iv__ask'); if (old) old.remove(); };
+  const unaskAll = () => doc.querySelectorAll('.iv__ask').forEach((x) => x.remove());
   const setAmount = (n, canon) => {
     const value = 'plus' in n.dataset && canon.startsWith('-') ? canon.slice(1) : canon;
     amounts.set(n, value);
     n.value = num.show(value);
   };
-  const amountOf = (n) => (amounts.has(n) ? amounts.get(n) : num.parse(n.value, isRate(n)));
+  const amountOf = (n) => (amounts.has(n) ? amounts.get(n) : readAmount(n));
 
   const growable = !CSS.supports('field-sizing', 'content');
   const grow = (ta) => {
@@ -380,6 +386,7 @@
   const apply = (p) => {
     if (formUndo) formUndo.dismiss();
     formUndo = null;
+    unaskAll();
     [...M.FROM, ...M.BILL].forEach((id) => { $(id).value = (id in p.from ? p.from : p.billTo)[id]; });
     ['docTitleInp', 'taxNameInp', 'invnoInp', 'invoiceDate', 'dueDate'].forEach((id) => { $(id).value = p.meta[{ docTitleInp: 'docTitle', taxNameInp: 'taxName' }[id] || id]; });
     setCurrency(p.meta.currencyInp);
@@ -659,7 +666,8 @@
   });
 
   const flip = (n) => {
-    const canon = num.parse(n.value);
+    const canon = readAmount(n);
+    unask(n);
     if (!/[1-9]/.test(canon)) {
       n.value = n.value.trim() === '-' ? '0' : '-';
       n.focus();
@@ -698,8 +706,32 @@
       n.value = after;
       n.setSelectionRange(Math.max(0, at), Math.max(0, at));
     }
-    const canon = num.parse(n.value, isRate(n));
+    const canon = readAmount(n);
+    unask(n);
     amounts.set(n, 'plus' in n.dataset ? canon.replace('-', '') : canon);
+  };
+  const ask = (n, other) => {
+    unask(n);
+    if (!other) return;
+    const c = code(), digits = M.digitsOf(c);
+    const box = el('p', 'iv__ask'), text = el('span'), b = el('button', 'iv__ask-act');
+    box.setAttribute('role', 'status');
+    b.type = 'button';
+    let next = M.neat(other, digits);
+    const tell = () => {
+      text.textContent = fill(COPY.ask_read, { a: unitMoney(amountOf(n), c, digits) });
+      b.textContent = fill(COPY.ask_change, { b: unitMoney(next, c, digits) });
+    };
+    b.addEventListener('click', () => {
+      const was = amountOf(n);
+      setAmount(n, next);
+      next = was;
+      tell();
+      touch();
+    });
+    tell();
+    box.append(text, ' ', b);
+    askIn(n).append(box);
   };
   doc.addEventListener('input', (e) => {
     const n = e.target;
@@ -721,11 +753,19 @@
   doc.addEventListener('change', (e) => {
     const n = e.target;
     if (n === logoFile) return;
-    if (!isAmount(n)) { touch(); return; }
-    const canon = num.parse(n.value, isRate(n)) || (n.value.trim() && !isOptional(n) ? '0' : '');
-    if (canon === amounts.get(n) && num.show(canon) === n.value) return;
-    setAmount(n, canon);
-    touch();
+    if (!isAmount(n)) {
+      if (n.id === 'currencyInp') unaskAll();
+      touch();
+      return;
+    }
+    let canon = readAmount(n) || (n.value.trim() && !isOptional(n) ? '0' : '');
+    const other = isMoney(n) ? num.doubt(n.value, style()) : '';
+    if (isMoney(n)) canon = M.neat(canon, M.digitsOf(code()));
+    if (canon !== amounts.get(n) || num.show(canon) !== n.value) {
+      setAmount(n, canon);
+      touch();
+    }
+    ask(n, 'plus' in n.dataset ? other.replace('-', '') : other);
   });
 
   rowsBody.addEventListener('click', (e) => {
@@ -787,7 +827,7 @@
     const b = e.target.closest('[data-value]');
     if (b) then(b.dataset.value);
   });
-  choose('iv-discount-kind', (v) => { picks.discountKind = v; touch(); });
+  choose('iv-discount-kind', (v) => { picks.discountKind = v; unask($('discountInp')); touch(); });
   choose('iv-tax-incl', (v) => { picks.taxIncl = v === 'yes'; touch(); });
   choose('iv-tax-mode', (v) => {
     if (v === picks.taxMode) return;

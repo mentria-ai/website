@@ -1512,6 +1512,8 @@
       "tbl_total": "Total",
       "sign_qty": "Switch the quantity between plus and minus",
       "sign_price": "Switch the price between plus and minus",
+      "ask_read": "Read as {a}.",
+      "ask_change": "Change to {b}",
       "alert_invalid_json": "Invalid JSON file.",
       "alert_unknown_format": "Unrecognised JSON format.",
       "alert_select_json": "Please select a JSON file.",

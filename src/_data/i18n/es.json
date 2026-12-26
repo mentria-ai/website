@@ -1512,6 +1512,8 @@
       "tbl_total": "Total",
       "sign_qty": "Cambiar el signo de la cantidad",
       "sign_price": "Cambiar el signo del precio",
+      "ask_read": "Se ha leído como {a}.",
+      "ask_change": "Cambiar a {b}",
       "alert_invalid_json": "Archivo JSON no válido.",
       "alert_unknown_format": "Formato JSON no reconocido.",
       "alert_select_json": "Selecciona un archivo JSON.",

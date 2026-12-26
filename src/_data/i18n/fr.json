@@ -1512,6 +1512,8 @@
       "tbl_total": "Total",
       "sign_qty": "Passer la quantité de plus à moins, ou l’inverse",
       "sign_price": "Passer le prix de plus à moins, ou l’inverse",
+      "ask_read": "Lu comme {a}.",
+      "ask_change": "Remplacer par {b}",
       "alert_invalid_json": "Fichier JSON invalide.",
       "alert_unknown_format": "Format JSON non reconnu.",
       "alert_select_json": "Sélectionnez un fichier JSON.",

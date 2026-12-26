@@ -168,7 +168,7 @@ clearView: true
           <td class="iv__c-desc"><textarea data-f="desc" rows="1" placeholder="{{ 'tool.invoice.ph_line_desc' | t }}" aria-label="{{ 'tool.invoice.tbl_description' | t }}"></textarea></td>
           <td class="iv__c-code" data-label="{{ 'tool.invoice.tbl_code' | t }}"><input data-f="code" type="text" autocomplete="off" aria-label="{{ 'tool.invoice.tbl_code' | t }}"></td>
           <td class="iv__c-qty" data-label="{{ 'tool.invoice.tbl_quantity' | t }}"><span class="iv__num"><button type="button" class="iv__sign" title="{{ 'tool.invoice.sign_qty' | t }}" aria-label="{{ 'tool.invoice.sign_qty' | t }}" aria-pressed="false">±</button><input data-f="qty" class="iv__amt input-qty-cell" type="text" autocomplete="off" placeholder="1" inputmode="decimal" aria-label="{{ 'tool.invoice.tbl_quantity' | t }}"></span></td>
-          <td class="iv__c-price" data-label="{{ 'tool.invoice.tbl_unit_price' | t }}"><span class="iv__num"><button type="button" class="iv__sign" title="{{ 'tool.invoice.sign_price' | t }}" aria-label="{{ 'tool.invoice.sign_price' | t }}" aria-pressed="false">±</button><input data-f="price" class="iv__amt input-price-cell" type="text" autocomplete="off" placeholder="0" inputmode="decimal" aria-label="{{ 'tool.invoice.tbl_unit_price' | t }}"></span></td>
+          <td class="iv__c-price" data-label="{{ 'tool.invoice.tbl_unit_price' | t }}"><span class="iv__num"><button type="button" class="iv__sign" title="{{ 'tool.invoice.sign_price' | t }}" aria-label="{{ 'tool.invoice.sign_price' | t }}" aria-pressed="false">±</button><input data-f="price" data-money class="iv__amt input-price-cell" type="text" autocomplete="off" placeholder="0" inputmode="decimal" aria-label="{{ 'tool.invoice.tbl_unit_price' | t }}"></span></td>
           <td class="iv__c-tax" data-label="{{ 'tool.invoice.tax_default' | t }}"><span class="iv__num"><input data-f="tax" class="iv__amt iv__opt input-tax-cell" data-rate type="text" autocomplete="off" placeholder="0" inputmode="decimal" aria-label="{{ 'tool.invoice.tax_rate' | t }}"><span class="iv__unit" aria-hidden="true">%</span></span></td>
           <td class="iv__c-total" data-label="{{ 'tool.invoice.tbl_total' | t }}"><span class="line-total"></span></td>
           <td class="iv__c-tools"><button type="button" class="remove-row iv__x" title="{{ 'tool.invoice.row_remove' | t }}" aria-label="{{ 'tool.invoice.row_remove' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></td>
@@ -225,7 +225,7 @@ clearView: true
         <div class="iv__sum-box" id="iv-shipping-box" hidden>
           <div class="iv__sum-row"><label for="shippingInp">{{ "tool.invoice.shipping" | t }}</label><span class="iv__sum-value" id="iv-shipping"></span></div>
           <div class="iv__set">
-            <input class="iv__input iv__amt iv__opt iv__short m-input" type="text" id="shippingInp" autocomplete="off" inputmode="decimal" placeholder="0">
+            <input class="iv__input iv__amt iv__opt iv__short m-input" type="text" id="shippingInp" data-money autocomplete="off" inputmode="decimal" placeholder="0">
             <label class="iv__check" id="iv-ship-tax"><input type="checkbox" id="shippingTaxInp"><span>{{ "tool.invoice.shipping_tax" | t }}</span></label>
             <button type="button" class="iv__x" data-drop="shipping" title="{{ 'tool.invoice.remove_shipping' | t }}" aria-label="{{ 'tool.invoice.remove_shipping' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
           </div>
@@ -370,6 +370,11 @@ select.iv__input { appearance: none; padding-right: 2rem; text-overflow: ellipsi
 .iv__due-label { font-size: 0.8rem; color: var(--term-muted); }
 .iv__due-value { font-size: 1.5rem; font-weight: 700; color: var(--syn-amber); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .iv__code { color: var(--term-muted); font-weight: 400; font-size: 0.8em; }
+
+.iv__ask { margin: 0.4rem 0 0; font-family: var(--font-body); font-size: 0.78rem; line-height: 1.45; color: var(--term-muted); overflow-wrap: anywhere; }
+.iv__sum-box > .iv__ask { margin: 0; }
+.iv__ask-act { padding: 0.3rem 0; border: 0; background: transparent; color: var(--syn-cyan); font: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.iv__ask-act:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .iv__chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .iv__chip { min-height: 2rem; padding: 0.3rem 0.75rem; border: 1px solid var(--term-border-strong); border-radius: 999px; background: transparent; color: var(--term-muted); font-family: var(--font-mono); font-size: 0.76rem; cursor: pointer; transition: color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out); }

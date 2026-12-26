@@ -499,6 +499,10 @@ export const decodeContactCode = (code) => {
   if (!raw) throw new Error('not a contact code');
   const json = new TextDecoder().decode(b64uDec(raw.slice(4)));
   const payload = JSON.parse(json);
-  if (!payload || payload.v !== 1 || !payload.pub) throw new Error('bad contact code');
-  return payload;
+  const pub = payload && payload.v === 1 ? payload.pub : null;
+  if (!pub || typeof pub.x !== 'string' || typeof pub.y !== 'string') throw new Error('bad contact code');
+  const out = { v: 1, name: typeof payload.name === 'string' ? payload.name : '', pub: { x: pub.x, y: pub.y } };
+  if (typeof payload.ring === 'string') out.ring = payload.ring;
+  if (validSpub(payload.spub) && typeof payload.ssig === 'string') { out.spub = { x: payload.spub.x, y: payload.spub.y }; out.ssig = payload.ssig; }
+  return out;
 };

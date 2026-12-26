@@ -1031,6 +1031,20 @@ check('id: a contact code is found inside a whole message', () => {
   try { CIDM.decodeContactCode(code.slice(0, 30)); } catch (e) { err = e.message; }
   ok(err && err !== 'not a contact code');
 });
+check('id: a contact code brings only the fields a contact code has', async () => {
+  window.MentriaStore = memStore();
+  const sam = await pubPair();
+  const raw = { v: 1, name: 'Sam', pub: { ...sam, d: 'x' }, ring: 'r'.repeat(24), annTs: 9e15, waiting: true, keyDiff: true, rev: 99, fp: 'aaaa-aaaa', addedAt: 1 };
+  const code = 'MC1.' + Buffer.from(JSON.stringify(raw)).toString('base64url');
+  const got = CIDM.decodeContactCode(code);
+  deepEq(Object.keys(got).sort(), ['name', 'pub', 'ring', 'v']);
+  deepEq(got.pub, sam);
+  await CIDM.addContact(got);
+  eq(CIDM.contactByPub(sam).annTs, undefined);
+  await CIDM.addContact({ name: 'Sam B', pub: sam, annTs: 50 });
+  eq(CIDM.contactByPub(sam).name, 'Sam B');
+  for (const bad of [{ v: 1, pub: { x: 5, y: 6 } }, { v: 1, name: 'x' }, { v: 2, pub: sam }]) { let err = ''; try { CIDM.decodeContactCode('MC1.' + Buffer.from(JSON.stringify(bad)).toString('base64url')); } catch (e) { err = e.message; } eq(err, 'bad contact code'); }
+});
 check('id: a contact link reads back, other addresses do not', () => {
   const code = CIDM.encodeContactCode({ name: 'A' }, { x: 'X', y: 'Y' }, null);
   eq(CIDM.parseContactLink('#add=' + code), code);

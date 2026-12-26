@@ -8,7 +8,7 @@
   <h1>{{ (pageKey + ".h1") | t }}</h1>
   <p>{{ (pageKey + ".lede") | t }}</p>
   {% include "tldr.njk" %}
-  <nav class="cl-links" aria-label="{{ 'tool.classics.more_games' | t }}">
+  <nav class="cl-links" data-sister aria-label="{{ 'tool.classics.more_games' | t }}">
     {%- for g in games %}{% if g[0] != page.fileSlug %}
     <a href="{{ ('/tools/' + g[0] + '/') | localeUrl(lang) }}">{{ ("tools." + g[0] + ".title") | t }}</a>
     {%- endif %}{% endfor %}
@@ -149,7 +149,7 @@
   </div>
 
   <aside class="cl-side" aria-label="{{ 'tool.classics.panel_label' | t }}">
-    <p class="cl-links cl-links--side cl-quiet">{% for g in games %}{% if g[0] != page.fileSlug %}<a href="{{ ('/tools/' + g[0] + '/') | localeUrl(lang) }}">{{ ("tools." + g[0] + ".title") | t }}</a>{% endif %}{% endfor %}</p>
+    <p class="cl-links cl-links--side cl-quiet" data-sister>{% for g in games %}{% if g[0] != page.fileSlug %}<a href="{{ ('/tools/' + g[0] + '/') | localeUrl(lang) }}">{{ ("tools." + g[0] + ".title") | t }}</a>{% endif %}{% endfor %}</p>
     <div class="cl-sheet is-rest" id="sheet">
       <div class="cl-sheet-bar cl-quiet">
         <button type="button" class="cl-grip" id="btn-sheet" aria-expanded="false" aria-controls="sheet" aria-label="{{ 'tool.classics.panel_open' | t }}"></button>
@@ -189,7 +189,7 @@
     <div class="cl-set-row"><span id="show-l">{{ "tool.classics.show_moves" | t }}</span><button type="button" class="cl-switch" data-switch="show" role="switch" aria-checked="true" aria-labelledby="show-l"><i></i></button></div>
     <div class="cl-set-row"><span id="labels-l">{{ ("tool.classics.numbers" if word == "checkers" else "tool.classics.coords") | t }}</span><button type="button" class="cl-switch" data-switch="labels" role="switch" aria-checked="false" aria-labelledby="labels-l"><i></i></button></div>
     {%- endif %}
-    <p class="cl-set-more"><span>{{ "tool.classics.more_games" | t }}</span>{% for g in games %}{% if g[0] != page.fileSlug %}<a href="{{ ('/tools/' + g[0] + '/') | localeUrl(lang) }}">{{ ("tools." + g[0] + ".title") | t }}</a>{% endif %}{% endfor %}</p>
+    <p class="cl-set-more" data-sister><span>{{ "tool.classics.more_games" | t }}</span>{% for g in games %}{% if g[0] != page.fileSlug %}<a href="{{ ('/tools/' + g[0] + '/') | localeUrl(lang) }}">{{ ("tools." + g[0] + ".title") | t }}</a>{% endif %}{% endfor %}</p>
   </section>
 
 </div>

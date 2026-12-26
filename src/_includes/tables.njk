@@ -9,7 +9,7 @@
   <h1>{{ (pageKey + ".h1") | t }}</h1>
   <p>{{ (pageKey + ".lede") | t }}</p>
   {% include "tldr.njk" %}
-  <nav class="tb-links" aria-label="{{ 'tool.tables.more_games' | t }}"><a href="{{ ('/tools/' + twin + '/') | localeUrl(lang) }}">{{ ("tools." + twin + ".title") | t }}</a></nav>
+  <nav class="tb-links" data-sister aria-label="{{ 'tool.tables.more_games' | t }}"><a href="{{ ('/tools/' + twin + '/') | localeUrl(lang) }}">{{ ("tools." + twin + ".title") | t }}</a></nav>
 </section>
 
 {% set terminalTitle = game %}
@@ -122,7 +122,7 @@
   </div>
 
   <aside class="tb-side" aria-labelledby="panel-h">
-    <p class="tb-links tb-links--side tb-quiet"><a href="{{ ('/tools/' + twin + '/') | localeUrl(lang) }}">{{ ("tools." + twin + ".title") | t }}</a></p>
+    <p class="tb-links tb-links--side tb-quiet" data-sister><a href="{{ ('/tools/' + twin + '/') | localeUrl(lang) }}">{{ ("tools." + twin + ".title") | t }}</a></p>
     <div class="tb-sheet is-rest" id="sheet">
       <div class="tb-sheet-bar tb-quiet">
         <button type="button" class="tb-grip" id="btn-sheet" aria-expanded="false" aria-controls="sheet" aria-label="{{ 'tool.tables.panel_open' | t }}"></button>
@@ -159,7 +159,7 @@
     <div class="tb-set-row"><span id="hue-l">{{ "tool.tables.hue" | t }}</span><button type="button" class="tb-switch" data-switch="hue" role="switch" aria-checked="true" aria-labelledby="hue-l"><i></i></button></div>
     <div class="tb-set-row"><span id="single-l">{{ "tool.tables.one_tap" | t }}</span><button type="button" class="tb-switch" data-switch="single" role="switch" aria-checked="true" aria-labelledby="single-l"><i></i></button></div>
     {%- endif %}
-    <p class="tb-set-more"><span>{{ "tool.tables.more_games" | t }}</span><a href="{{ ('/tools/' + twin + '/') | localeUrl(lang) }}">{{ ("tools." + twin + ".title") | t }}</a></p>
+    <p class="tb-set-more" data-sister><span>{{ "tool.tables.more_games" | t }}</span><a href="{{ ('/tools/' + twin + '/') | localeUrl(lang) }}">{{ ("tools." + twin + ".title") | t }}</a></p>
   </section>
 
 </div>

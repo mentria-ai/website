@@ -977,8 +977,35 @@ try {
           if (!path) return null;
           try { return new URL(location.origin + path); } catch (_) { return null; }
         }
+        var SISTER = 'mentria.sister';
+        var CAME = 'mCameFrom';
+        var came = null;
+        try {
+          var hop = JSON.parse(sessionStorage.getItem(SISTER) || 'null');
+          sessionStorage.removeItem(SISTER);
+          if (hop && hop.to === location.pathname && Date.now() - hop.t < 30000 && navType() === 'navigate') {
+            var kept = {};
+            kept[CAME] = String(hop.from || '');
+            history.replaceState(Object.assign({}, history.state, kept), '');
+          }
+          if (history.state && typeof history.state[CAME] === 'string') came = history.state[CAME];
+        } catch (_) {}
+        document.addEventListener('click', function (e) {
+          var a = e.target.closest && e.target.closest('[data-sister] a[href]');
+          if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || window.self !== window.top) return;
+          if (a.origin !== location.origin || a.pathname === location.pathname) return;
+          var from = window.MentriaNav.from();
+          try { sessionStorage.setItem(SISTER, JSON.stringify({ to: a.pathname, from: from && from.origin === location.origin ? from.pathname + from.search + from.hash : '', t: Date.now() })); } catch (_) { return; }
+          e.preventDefault();
+          var href = a.href;
+          var over = history.state && Number(history.state.mOverlay) || 0;
+          if (!over) { location.replace(href); return; }
+          window.addEventListener('popstate', function () { setTimeout(function () { location.replace(href); }, 0); }, { once: true });
+          history.go(-over);
+        });
         window.MentriaNav = {
           from: function () {
+            if (came !== null) return came ? new URL(location.origin + came) : null;
             var ref = null;
             try { ref = document.referrer ? new URL(document.referrer) : null; } catch (_) { ref = null; }
             return ref || stored();

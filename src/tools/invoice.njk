@@ -91,16 +91,10 @@ clearView: true
           <input class="iv__input m-input" type="text" id="addr2Inp" autocomplete="address-line2" placeholder="{{ 'tool.invoice.ph_addr2' | t }}" aria-label="{{ 'tool.invoice.ph_addr2' | t }}">
           <label class="iv__label" for="taxIdInp">{{ "tool.invoice.lbl_tax_id" | t }}</label>
           <input class="iv__input m-input" type="text" id="taxIdInp" autocomplete="off" placeholder="{{ 'tool.invoice.ph_tax_id' | t }}">
-          <div class="iv__pair">
-            <div>
-              <label class="iv__label" for="emailInp">{{ "tool.invoice.lbl_email" | t }}</label>
-              <input class="iv__input m-input" type="email" id="emailInp" autocomplete="email" placeholder="{{ 'tool.invoice.ph_email' | t }}">
-            </div>
-            <div>
-              <label class="iv__label" for="phoneInp">{{ "tool.invoice.lbl_phone" | t }}</label>
-              <input class="iv__input m-input" type="tel" id="phoneInp" autocomplete="tel" placeholder="{{ 'tool.invoice.ph_phone' | t }}">
-            </div>
-          </div>
+          <label class="iv__label" for="emailInp">{{ "tool.invoice.lbl_email" | t }}</label>
+          <input class="iv__input m-input" type="email" id="emailInp" autocomplete="email" placeholder="{{ 'tool.invoice.ph_email' | t }}">
+          <label class="iv__label" for="phoneInp">{{ "tool.invoice.lbl_phone" | t }}</label>
+          <input class="iv__input m-input" type="tel" id="phoneInp" autocomplete="tel" placeholder="{{ 'tool.invoice.ph_phone' | t }}">
           <label class="iv__label" for="extraInp">{{ "tool.invoice.lbl_extra" | t }}</label>
           <input class="iv__input m-input" type="text" id="extraInp" autocomplete="off" placeholder="{{ 'tool.invoice.ph_extra' | t }}">
         </div>
@@ -140,12 +134,20 @@ clearView: true
           </div>
           <div class="iv__field">
             <label class="iv__label" for="dueDate">{{ "tool.invoice.meta_due" | t }}</label>
-            <input class="iv__input m-input" type="date" id="dueDate">
+            <input class="iv__input m-input" type="date" id="dueDate" aria-describedby="iv-date-note">
           </div>
+          <p class="iv__note iv__field--all" id="iv-date-note" role="status" hidden></p>
           <div class="iv__chips iv__net" id="iv-net" role="group" aria-label="{{ 'tool.invoice.net_label' | t }}">
             {%- for n in ["0", "7", "14", "30"] %}
             <button type="button" class="iv__chip" data-net="{{ n }}" aria-pressed="false">{{ ("tool.invoice.net_" + n) | t }}</button>
             {%- endfor %}
+          </div>
+          <div class="iv__pay-rows iv__field--all" id="iv-facts"></div>
+          <div class="iv__chips iv__field--all" id="iv-facts-add" role="group" aria-label="{{ 'tool.invoice.lbl_extra' | t }}">
+            {%- for k in ["fact_service", "fact_po"] %}
+            <button type="button" class="iv__chip" data-pair="{{ ('tool.invoice.' + k) | traw }}" data-key="{{ k }}">+ {{ ("tool.invoice." + k) | t }}</button>
+            {%- endfor %}
+            <button type="button" class="iv__chip" data-pair="" data-key="">+ {{ "tool.invoice.pay_other" | t }}</button>
           </div>
         </div>
         <div class="iv__due">
@@ -196,13 +198,14 @@ clearView: true
         <div class="iv__sum-box" id="iv-discount-box" hidden>
           <div class="iv__sum-row"><label for="discountInp">{{ "tool.invoice.discount" | t }}</label><span class="iv__sum-value" id="iv-discount"></span></div>
           <div class="iv__set">
-            <input class="iv__input iv__amt iv__opt iv__short m-input" type="text" id="discountInp" data-plus autocomplete="off" inputmode="decimal" placeholder="0">
+            <input class="iv__input iv__amt iv__opt iv__short m-input" type="text" id="discountInp" aria-describedby="iv-discount-note" data-plus autocomplete="off" inputmode="decimal" placeholder="0">
             <div class="m-seg iv__seg" id="iv-discount-kind" role="group" aria-label="{{ 'tool.invoice.disc_kind' | t }}">
               <button type="button" data-value="percent" aria-pressed="true" aria-label="{{ 'tool.invoice.disc_percent' | t }}" title="{{ 'tool.invoice.disc_percent' | t }}">%</button>
               <button type="button" data-value="amount" aria-pressed="false" aria-label="{{ 'tool.invoice.disc_amount' | t }}" title="{{ 'tool.invoice.disc_amount' | t }}"><span data-iv-code></span></button>
             </div>
             <button type="button" class="iv__x" data-drop="discount" title="{{ 'tool.invoice.remove_discount' | t }}" aria-label="{{ 'tool.invoice.remove_discount' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
           </div>
+          <p class="iv__note" id="iv-discount-note" role="status" hidden></p>
         </div>
 
         <div class="iv__sum-box" id="iv-tax-box" hidden>
@@ -258,9 +261,9 @@ clearView: true
         </template>
         <div class="iv__chips" id="iv-pay-add">
           {%- for k in ["iban", "swift", "holder", "bank", "account", "routing"] %}
-          <button type="button" class="iv__chip" data-pay="{{ ('tool.invoice.pay_' + k) | traw }}">+ {{ ("tool.invoice.pay_" + k) | t }}</button>
+          <button type="button" class="iv__chip" data-pay="{{ ('tool.invoice.pay_' + k) | traw }}" data-pair="{{ ('tool.invoice.pay_' + k) | traw }}" data-key="pay_{{ k }}">+ {{ ("tool.invoice.pay_" + k) | t }}</button>
           {%- endfor %}
-          <button type="button" class="iv__chip" data-pay="">+ {{ "tool.invoice.pay_other" | t }}</button>
+          <button type="button" class="iv__chip" data-pay="" data-pair="" data-key="">+ {{ "tool.invoice.pay_other" | t }}</button>
         </div>
       </div>
 
@@ -278,10 +281,20 @@ clearView: true
 
     <aside class="iv__side" aria-label="{{ 'tool.invoice.view_preview' | t }}">
       <div class="iv__side-bar no-print">
-        <span class="iv__label">{{ "tool.invoice.paper" | t }}</span>
-        <div class="m-seg iv__seg" id="iv-paper-size" role="group" aria-label="{{ 'tool.invoice.paper' | t }}">
-          <button type="button" data-value="A4" aria-pressed="true">A4</button>
-          <button type="button" data-value="Letter" aria-pressed="false">{{ "tool.invoice.paper_letter" | t }}</button>
+        <div class="iv__side-set">
+          <label class="iv__label" for="iv-lang">{{ "tool.invoice.paper_lang" | t }}</label>
+          <select class="iv__input m-input iv__lang" id="iv-lang">
+            {%- for l in locales %}
+            <option value="{{ l.code }}" lang="{{ l.code }}">{{ l.nativeName }}</option>
+            {%- endfor %}
+          </select>
+        </div>
+        <div class="iv__side-set">
+          <span class="iv__label">{{ "tool.invoice.paper" | t }}</span>
+          <div class="m-seg iv__seg" id="iv-paper-size" role="group" aria-label="{{ 'tool.invoice.paper' | t }}">
+            <button type="button" data-value="A4" aria-pressed="true">A4</button>
+            <button type="button" data-value="Letter" aria-pressed="false">{{ "tool.invoice.paper_letter" | t }}</button>
+          </div>
         </div>
       </div>
       <p class="iv__note iv__paper-note no-print" id="iv-paper-note" hidden></p>
@@ -294,7 +307,15 @@ clearView: true
 
 {% include "tool-schema.njk" %}
 
-<script>window.INVOICE_COPY = {{ "tool.invoice" | tsub | dump | safe }};</script>
+{% set paperKeys = ["hdr_invoice", "meta_number", "meta_issue", "meta_due", "section_bill_to", "amount_due", "lbl_tax_id", "tbl_description", "tbl_code", "tbl_quantity", "tbl_unit_price", "tbl_total", "subtotal", "subtotal_incl", "discount", "shipping", "total", "tax_default", "tax_on", "tax_in", "section_pay", "section_notes", "section_terms", "page_of", "file_name", "pay_iban", "pay_swift", "pay_holder", "pay_bank", "pay_account", "pay_routing", "fact_service", "fact_po"] %}
+<script>
+window.INVOICE_COPY = {{ "tool.invoice" | tsub | dump | safe }};
+window.INVOICE_PAPER = {
+{%- for l in locales %}
+  {{ l.code | dump | safe }}: { {%- for k in paperKeys %}{{ k }}: {{ ("tool.invoice." + k) | tlang(l.code) | dump | safe }}{% if not loop.last %}, {% endif %}{% endfor -%} }{% if not loop.last %},{% endif %}
+{%- endfor %}
+};
+</script>
 <script src="/assets/js/invoice-model.js?v={{ buildHash }}"></script>
 <script src="/assets/js/invoice-app.js?v={{ buildHash }}"></script>
 
@@ -362,8 +383,6 @@ clearView: true
 .iv__input::placeholder, .iv__notes-input::placeholder, .iv__table ::placeholder { color: var(--term-subtle); opacity: 0.85; }
 select.iv__input { appearance: none; padding-right: 2rem; text-overflow: ellipsis; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238896a8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.55rem center; background-size: 1rem; }
 .iv__input--heavy { font-weight: 700; font-size: 0.95rem; }
-.iv__pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.4rem 0.6rem; }
-.iv__pair .iv__label { margin-bottom: 0.4rem; }
 .iv__section .iv__fold { margin-top: 0.4rem; }
 
 .iv__meta { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1rem 0; border-block: 1px solid var(--term-border-strong); }
@@ -371,7 +390,8 @@ select.iv__input { appearance: none; padding-right: 2rem; text-overflow: ellipsi
 .iv__field { min-width: 0; }
 .iv__field--wide { grid-column: 1 / -1; }
 .iv__field .iv__label { margin: 0 0 0.35rem; }
-.iv__net { grid-column: 1 / -1; }
+.iv__net, .iv__meta-fields > .iv__field--all { grid-column: 1 / -1; }
+.iv__meta-fields > .iv__note { margin: 0; }
 .iv__due { display: flex; flex-direction: column; justify-content: center; }
 .iv__due p { margin: 0; }
 .iv__due-label { font-size: 0.8rem; color: var(--term-muted); }
@@ -379,7 +399,7 @@ select.iv__input { appearance: none; padding-right: 2rem; text-overflow: ellipsi
 .iv__code { color: var(--term-muted); font-weight: 400; font-size: 0.8em; }
 
 .iv__ask, .iv__note { margin: 0.4rem 0 0; font-family: var(--font-body); font-size: 0.78rem; line-height: 1.45; color: var(--term-muted); overflow-wrap: anywhere; }
-.iv__sum-box > .iv__ask { margin: 0; }
+.iv__sum-box > :is(.iv__ask, .iv__note) { margin: 0; }
 .iv__ask-act { padding: 0.3rem 0; border: 0; background: transparent; color: var(--syn-cyan); font: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
 .iv__ask-act:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -447,7 +467,9 @@ select.iv__input { appearance: none; padding-right: 2rem; text-overflow: ellipsi
 .iv__notes-input { width: 100%; min-height: 4.6rem; padding: 0.55rem 0.7rem; font-size: 0.82rem; line-height: 1.5; resize: vertical; field-sizing: content; }
 
 .iv__side { min-width: 0; scrollbar-width: thin; }
-.iv__side-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin-bottom: 0.7rem; }
+.iv__side-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1.2rem; margin-bottom: 0.7rem; }
+.iv__side-set { display: flex; align-items: center; gap: 0.6rem; }
+.iv__side-set .iv__lang { width: auto; min-width: 9rem; }
 .iv__side-bar .iv__label { margin: 0; }
 .iv__side .iv__paper-note { margin: 0 0 0.7rem; }
 .iv__paper { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
@@ -467,7 +489,7 @@ select.iv__input { appearance: none; padding-right: 2rem; text-overflow: ellipsi
 .ivp__meta { flex: 0 1 auto; max-width: 52%; }
 .ivp .ivp__title { margin-bottom: 12px; font-size: 27px; line-height: 1.15; font-weight: 700; letter-spacing: 0.02em; text-align: right; overflow-wrap: anywhere; }
 .ivp__facts { display: grid; grid-template-columns: auto auto; justify-content: end; gap: 3px 18px; }
-.ivp__facts dt { color: #5f6773; }
+.ivp__facts dt { color: #5f6773; overflow-wrap: anywhere; }
 .ivp__facts dd { text-align: right !important; font-weight: 600; overflow-wrap: anywhere; }
 .ivp__facts--pay { grid-template-columns: auto minmax(0, 1fr); justify-content: start; }
 .ivp__facts--pay dt { max-width: 220px; overflow-wrap: anywhere; }

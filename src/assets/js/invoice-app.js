@@ -12,7 +12,8 @@
   const lang = document.documentElement.lang || 'en';
   const tags = navigator.languages && navigator.languages.length ? [...navigator.languages] : [navigator.language || lang];
   const region = M.regionOf(tags);
-  const locale = tags.find((t) => t.toLowerCase().split('-')[0] === lang.toLowerCase().split('-')[0]) || lang;
+  const localeOf = (l) => tags.find((t) => t.toLowerCase().split('-')[0] === l.toLowerCase().split('-')[0]) || l;
+  const locale = localeOf(lang);
   const pageMark = (() => { try { return (new Intl.NumberFormat(lang).formatToParts(1.5).find((p) => p.type === 'decimal') || {}).value; } catch (_) { return '.'; } })();
   const words = { account: COPY.pay_account, holder: COPY.pay_holder, bank: COPY.pay_bank, mark: pageMark };
   const fill = (text, vars) => String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
@@ -31,13 +32,24 @@
   const rowsBody = $('iv-rows');
   const table = $('iv-table');
   const payBox = $('iv-pay');
+  const factsBox = $('iv-facts');
   const fileInput = $('iv-file');
   const logoFile = $('iv-logo-file');
 
+  const home = { lang, locale, copy: COPY };
+  let say = home;
+  const voiceOf = (l) => {
+    const copy = l && l !== lang && (window.INVOICE_PAPER || {})[l];
+    return copy ? { lang: l, locale: localeOf(l), copy } : home;
+  };
+  const speaking = (l, act) => {
+    say = voiceOf(l);
+    try { return act(); } finally { say = home; }
+  };
   const formats = new Map();
   const format = (opts) => {
-    const key = JSON.stringify(opts);
-    if (!formats.has(key)) formats.set(key, new Intl.NumberFormat(locale, opts));
+    const key = say.locale + JSON.stringify(opts);
+    if (!formats.has(key)) formats.set(key, new Intl.NumberFormat(say.locale, opts));
     return formats.get(key);
   };
   const markOf = (type) => {
@@ -70,7 +82,7 @@
     if (!y || !m || !d) return '';
     const at = new Date(2000, m - 1, d);
     at.setFullYear(y);
-    try { return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(at); }
+    try { return new Intl.DateTimeFormat(say.locale, { dateStyle: 'medium' }).format(at); }
     catch (_) { return String(iso); }
   };
 
@@ -106,9 +118,18 @@
   const isOld = (d) => !(Number(d.data.version) >= 2);
   const alike = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const keptBook = () => { const v = load('kept'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
+  const OLD_LABELS = ['pay_account', 'pay_holder', 'pay_bank'];
+  const lift = (data) => {
+    const p = M.upgrade(data, words);
+    if (!(Number(data.version) >= 2)) p.pay.forEach((x) => {
+      const key = OLD_LABELS.find((k) => COPY[k] === x.label);
+      if (key) x.key = key;
+    });
+    return p;
+  };
   const upgraded = (d) => {
     const k = isOld(d) && keptBook()[d.id];
-    return k && k.d ? M.rejoin(d.data, k, words) : M.upgrade(d.data, words);
+    return k && k.d ? M.rejoin(d.data, k, words) : lift(d.data);
   };
   const remember = (docs, id, p, was) => {
     const book = keptBook(), next = {};
@@ -223,7 +244,7 @@
   };
   const growAll = () => { if (growable) doc.querySelectorAll('textarea').forEach(grow); };
 
-  const picks = { dueTerm: '', showCode: false, taxMode: '', taxIncl: false, discountKind: 'percent' };
+  const picks = { lang: '', dueTerm: '', showCode: false, taxMode: '', taxIncl: false, discountKind: 'percent' };
   const opened = { discount: false, shipping: false };
   const code = () => $('currencyInp').value;
   const taxName = () => $('taxNameInp').value.trim() || COPY.tax_default;
@@ -237,6 +258,11 @@
     'Unit Price': amountOf(part(row, 'price')),
     Tax: amountOf(part(row, 'tax'))
   });
+  const readPair = (row) => {
+    const pair = { label: row.querySelector('[data-p="label"]').value, value: row.querySelector('[data-p="value"]').value }, { key } = row.dataset;
+    return key && pair.label === COPY[key] ? Object.assign(pair, { key }) : pair;
+  };
+  const readPairs = (box) => [...box.children].map(readPair).filter((x) => x.label || x.value);
   const fields = (ids) => ids.reduce((o, id) => { o[id] = $(id).value; return o; }, {});
   const collect = () => ({
     version: 2,
@@ -249,6 +275,7 @@
       dueDate: $('dueDate').value,
       dueTerm: picks.dueTerm,
       currencyInp: code(),
+      lang: picks.lang,
       showCode: picks.showCode,
       taxMode: picks.taxMode,
       taxName: $('taxNameInp').value,
@@ -260,7 +287,8 @@
       shippingTax: $('shippingTaxInp').checked
     },
     lines: rows().map(readRow),
-    pay: [...payBox.children].map((r) => ({ label: r.querySelector('[data-p="label"]').value, value: r.querySelector('[data-p="value"]').value })).filter((x) => x.label || x.value),
+    pay: readPairs(payBox),
+    facts: readPairs(factsBox),
     notes: $('notesInp').value,
     terms: $('termsInp').value
   });
@@ -286,9 +314,12 @@
     const last = rows().map((r) => amountOf(part(r, 'tax'))).filter(Boolean).pop();
     return M.blankLine(picks.taxMode === 'line' ? last || '' : '');
   };
-  const makePay = (entry) => {
+  const makePair = (box, entry) => {
     const row = $('iv-pay-row').content.firstElementChild.cloneNode(true);
-    row.querySelector('[data-p="label"]').value = entry.label;
+    const own = entry.key && COPY[entry.key];
+    if (own) row.dataset.key = entry.key;
+    if (box === factsBox) ['title', 'aria-label'].forEach((a) => row.querySelector('.iv__x').setAttribute(a, COPY.row_remove));
+    row.querySelector('[data-p="label"]').value = own || entry.label;
     row.querySelector('[data-p="value"]').value = entry.value;
     return row;
   };
@@ -334,7 +365,7 @@
     b.setAttribute('aria-pressed', String(amountOf(n).startsWith('-') || n.value.trim() === '-'));
   });
 
-  const taxLine = (t, m, c, digits) => fill(m.taxIncl ? COPY.tax_in : COPY.tax_on, { name: m.taxName.trim() || COPY.tax_default, rate: percent(t.rate), base: money(t.base, c, digits) });
+  const taxLine = (t, m, c, digits) => fill(m.taxIncl ? say.copy.tax_in : say.copy.tax_on, { name: m.taxName.trim() || say.copy.tax_default, rate: percent(t.rate), base: money(t.base, c, digits) });
   let last = null;
   const recount = () => {
     const p = collect();
@@ -378,8 +409,12 @@
     press($('iv-discount-kind'), p.meta.discountKind);
     $('iv-codes').setAttribute('aria-pressed', String(picks.showCode));
     $('iv-net').querySelectorAll('[data-net]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.net === picks.dueTerm)));
-    const there = new Set([...payBox.children].map((r) => r.querySelector('[data-p="label"]').value.trim()));
-    $('iv-pay-add').querySelectorAll('[data-pay]').forEach((b) => { b.hidden = !!b.dataset.pay && there.has(b.dataset.pay); });
+    [[payBox, 'iv-pay-add'], [factsBox, 'iv-facts-add']].forEach(([box, adder]) => {
+      const there = new Set([...box.children].map((r) => r.querySelector('[data-p="label"]').value.trim()));
+      $(adder).querySelectorAll('[data-pair]').forEach((b) => { b.hidden = !!b.dataset.pair && there.has(b.dataset.pair); });
+    });
+    note('date', 'iv-date-note', p.meta.dueDate && p.meta.invoiceDate && p.meta.dueDate < p.meta.invoiceDate ? COPY.date_note : '');
+    note('discount', 'iv-discount-note', t.capped ? COPY.discount_note : '');
     drawSoon();
   };
 
@@ -390,7 +425,7 @@
     [...M.FROM, ...M.BILL].forEach((id) => { $(id).value = (id in p.from ? p.from : p.billTo)[id]; });
     ['docTitleInp', 'taxNameInp', 'invnoInp', 'invoiceDate', 'dueDate'].forEach((id) => { $(id).value = p.meta[{ docTitleInp: 'docTitle', taxNameInp: 'taxName' }[id] || id]; });
     setCurrency(p.meta.currencyInp);
-    ['dueTerm', 'showCode', 'taxMode', 'taxIncl', 'discountKind'].forEach((k) => { picks[k] = p.meta[k]; });
+    ['lang', 'dueTerm', 'showCode', 'taxMode', 'taxIncl', 'discountKind'].forEach((k) => { picks[k] = p.meta[k]; });
     opened.discount = p.meta.discount !== '';
     opened.shipping = p.meta.shipping !== '';
     setAmount($('taxRateInp'), p.meta.taxRate);
@@ -401,7 +436,9 @@
     $('termsInp').value = p.terms;
     rowsBody.replaceChildren(...p.lines.map(makeRow));
     name();
-    payBox.replaceChildren(...p.pay.map(makePay));
+    $('iv-lang').value = voiceOf(picks.lang).lang;
+    payBox.replaceChildren(...p.pay.map((x) => makePair(payBox, x)));
+    factsBox.replaceChildren(...p.facts.map((x) => makePair(factsBox, x)));
     recount();
     growAll();
   };
@@ -412,7 +449,9 @@
   const following = (n) => { const docs = getDocs(); return !n || docs.some((d) => numberOf(d) === n) ? nextIn(docs, n) : n; };
   const notes = {};
   const note = (what, id, text, act) => {
-    const box = $(id);
+    const box = $(id), now = text + (act ? act.textContent : '');
+    if (box.dataset.says === now) return;
+    box.dataset.says = now;
     notes[what] = text;
     box.hidden = !text;
     box.replaceChildren(...(text ? [text, ...(act ? [' ', act] : [])] : []));
@@ -502,9 +541,10 @@
     return M.upgrade({
       version: 2,
       from: p.from,
-      meta: { docTitle: m.docTitle, invnoInp: following(m.invnoInp), invoiceDate: issue, dueTerm: m.dueTerm, dueDate: m.dueTerm ? M.addDays(issue, m.dueTerm) : '', currencyInp: m.currencyInp, showCode: m.showCode, taxMode: m.taxMode, taxName: m.taxName, taxRate: m.taxRate, taxIncl: m.taxIncl, discountKind: m.discountKind, shippingTax: m.shippingTax },
+      meta: { docTitle: m.docTitle, invnoInp: following(m.invnoInp), invoiceDate: issue, dueTerm: m.dueTerm, dueDate: m.dueTerm ? M.addDays(issue, m.dueTerm) : '', currencyInp: m.currencyInp, lang: m.lang, showCode: m.showCode, taxMode: m.taxMode, taxName: m.taxName, taxRate: m.taxRate, taxIncl: m.taxIncl, discountKind: m.discountKind, shippingTax: m.shippingTax },
       lines: [M.blankLine(m.taxMode === 'line' ? (p.lines.map((l) => l.Tax).filter(Boolean).pop() || '') : '')],
       pay: p.pay,
+      facts: p.facts.filter((x) => x.label).map((x) => Object.assign({}, x, { value: '' })),
       terms: p.terms
     }, words);
   };
@@ -524,6 +564,7 @@
     p.meta.invnoInp = nextIn(getDocs(), p.meta.invnoInp);
     p.meta.invoiceDate = issue;
     p.meta.dueDate = p.meta.dueTerm ? M.addDays(issue, p.meta.dueTerm) : '';
+    p.facts.forEach((x) => { if (x.key === 'fact_service') x.value = ''; });
     openAs(p, true);
     show('edit');
     toTop();
@@ -629,16 +670,26 @@
     });
   };
 
-  $('iv-client-save').addEventListener('click', () => {
-    const c = fields(M.BILL);
-    if (!c.companyNameInp.trim()) { toast(COPY.client_need); $('companyNameInp').focus(); return; }
+  const saveClient = (c) => {
     const all = getList('clients');
     const at = all.findIndex((x) => same(x.companyNameInp, c.companyNameInp));
     if (at >= 0) all[at] = Object.assign({ id: all[at].id }, c);
     else all.push(Object.assign({ id: newId() }, c));
     if (save('clients', all)) toast(COPY.client_saved);
     showClients();
+  };
+  $('iv-client-save').addEventListener('click', () => {
+    const c = fields(M.BILL);
+    if (!c.companyNameInp.trim()) { toast(COPY.client_need); $('companyNameInp').focus(); return; }
+    saveClient(c);
   });
+  const offered = new Set();
+  const offerClient = () => {
+    const c = fields(M.BILL), who = c.companyNameInp.trim(), id = who.toLowerCase();
+    if (!store || !who || offered.has(id) || getList('clients').some((x) => same(x.companyNameInp, who))) return;
+    offered.add(id);
+    MentriaUI.undoToast(fill(COPY.client_offer, { name: who }), () => saveClient(c), { label: COPY.client_offer_ok, duration: 12000 });
+  };
   $('iv-clients-list').addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]');
     if (!b) return;
@@ -870,25 +921,27 @@
     picks.taxMode = v;
     touch();
   });
-  $('iv-pay-add').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-pay]');
-    if (!b) return;
-    const row = makePay({ label: b.dataset.pay, value: '' });
-    payBox.append(row);
-    touch();
-    row.querySelector(b.dataset.pay ? '[data-p="value"]' : '[data-p="label"]').focus();
-  });
-  payBox.addEventListener('click', (e) => {
-    const b = e.target.closest('.iv__x');
-    if (!b) return;
-    const row = b.closest('.iv__pay-row');
-    const at = [...payBox.children].indexOf(row);
-    const entry = { label: row.querySelector('[data-p="label"]').value, value: row.querySelector('[data-p="value"]').value };
-    row.remove();
-    touch();
-    const near = payBox.children[at] || payBox.lastElementChild;
-    (near ? near.querySelector('.iv__x') : $('iv-pay-add').lastElementChild).focus();
-    if (entry.value.trim()) undoInForm(COPY.row_removed, () => { payBox.insertBefore(makePay(entry), payBox.children[at] || null); touch(); });
+  [[payBox, 'iv-pay-add'], [factsBox, 'iv-facts-add']].forEach(([box, adder]) => {
+    $(adder).addEventListener('click', (e) => {
+      const b = e.target.closest('[data-pair]');
+      if (!b) return;
+      const row = makePair(box, { label: b.dataset.pair, value: '', key: b.dataset.key });
+      box.append(row);
+      touch();
+      row.querySelector(b.dataset.pair ? '[data-p="value"]' : '[data-p="label"]').focus();
+    });
+    box.addEventListener('click', (e) => {
+      const b = e.target.closest('.iv__x');
+      if (!b) return;
+      const row = b.closest('.iv__pay-row');
+      const at = [...box.children].indexOf(row);
+      const entry = readPair(row);
+      row.remove();
+      touch();
+      const near = box.children[at] || box.lastElementChild;
+      (near ? near.querySelector('.iv__x') : $(adder).lastElementChild).focus();
+      if (entry.value.trim()) undoInForm(COPY.row_removed, () => { box.insertBefore(makePair(box, entry), box.children[at] || null); touch(); });
+    });
   });
 
   let logo = '', logoUndo = null;
@@ -998,7 +1051,7 @@
     if (got && Array.isArray(got.invoices)) { importAll(got); return; }
     if (!isLines(Array.isArray(got) ? got : got && got.lines)) { mentriaAlert(COPY.alert_unknown_format); return; }
     saveNow();
-    openAs(Array.isArray(got) ? Object.assign(collect(), { lines: M.upgrade({ lines: got }, words).lines }) : M.upgrade(got, words));
+    openAs(Array.isArray(got) ? Object.assign(collect(), { lines: M.upgrade({ lines: got }, words).lines }) : lift(got));
     toTop();
   };
   $('iv-import').addEventListener('click', () => fileInput.click());
@@ -1068,12 +1121,18 @@
     press($('iv-paper-size'), size);
     pageRule.textContent = '@page { size: ' + (size === 'A4' ? 'A4' : 'letter') + '; margin: 0; } @media print { html, body { min-width: ' + (size === 'A4' ? '210mm' : '8.5in') + '; } }';
   };
+  $('iv-lang').addEventListener('change', (e) => {
+    picks.lang = e.target.value;
+    touch();
+    draw();
+  });
   choose('iv-paper-size', (v) => {
     setPaper(v);
     save('prefs', Object.assign({}, load('prefs'), { paper: v }));
     draw();
   });
 
+  const ownLabel = (x) => (x.key && say.copy[x.key]) || x.label;
   const block = (cls, title, text) => {
     const b = el('div', 'ivp__block ' + cls);
     if (title) b.append(el('h3', 'ivp__label', title));
@@ -1102,14 +1161,14 @@
     };
     const m = p.meta;
     const more = t.discount || t.shipping || m.shipping !== '' || t.taxes.length;
-    if (more) row(m.taxMode && m.taxIncl ? COPY.subtotal_incl : COPY.subtotal, money(t.subtotal, c, digits));
-    if (t.discount) row(COPY.discount + (m.discountKind === 'percent' ? ' ' + percent(m.discount) : ''), money(-t.discount, c, digits));
-    const ship = () => { if (t.shipping || m.shipping !== '') row(COPY.shipping, money(t.shipping, c, digits)); };
+    if (more) row(m.taxMode && m.taxIncl ? say.copy.subtotal_incl : say.copy.subtotal, money(t.subtotal, c, digits));
+    if (t.discount) row(say.copy.discount + (m.discountKind === 'percent' ? ' ' + percent(t.capped ? '100' : m.discount) : ''), money(-t.discount, c, digits));
+    const ship = () => { if (t.shipping || m.shipping !== '') row(say.copy.shipping, money(t.shipping, c, digits)); };
     const taxes = () => t.taxes.forEach((x) => row(taxLine(x, m, c, digits), money(x.tax, c, digits), m.taxIncl ? 'ivp__sum-row--in' : ''));
     if (m.taxIncl || m.shippingTax) ship();
     if (!m.taxIncl) taxes();
     if (!m.taxIncl && !m.shippingTax) ship();
-    row(COPY.total + ' (' + c + ')', money(t.total, c, digits), 'ivp__sum-row--total');
+    row(say.copy.total + ' (' + c + ')', money(t.total, c, digits), 'ivp__sum-row--total');
     if (m.taxIncl) taxes();
     return box;
   };
@@ -1122,12 +1181,12 @@
       rest.filter((x) => x && x.trim()).forEach((x) => box.append(el('p', 'ivp__line', x)));
     };
     const f = p.from, b = p.billTo, m = p.meta;
-    const id = (v) => (v.trim() ? COPY.lbl_tax_id + (lang.startsWith('ja') ? '：' : lang.startsWith('fr') ? '\u00a0: ' : ': ') + v : '');
+    const id = (v) => (v.trim() ? say.copy.lbl_tax_id + (say.lang === 'ja' ? '：' : say.lang === 'fr' ? '\u00a0: ' : ': ') + v : '');
     lines(left, f.nameInp, [f.addr1Inp, f.addr2Inp, f.emailInp, f.phoneInp, f.extraInp, id(f.taxIdInp)]);
     const right = el('div', 'ivp__meta');
-    right.append(el('h2', 'ivp__title', m.docTitle.trim() || COPY.hdr_invoice));
+    right.append(el('h2', 'ivp__title', m.docTitle.trim() || say.copy.hdr_invoice));
     const dl = el('dl', 'ivp__facts');
-    [[COPY.meta_number, m.invnoInp], [COPY.meta_issue, niceDate(m.invoiceDate)], [COPY.meta_due, niceDate(m.dueDate)]].forEach(([k, v]) => {
+    [[say.copy.meta_number, m.invnoInp], [say.copy.meta_issue, niceDate(m.invoiceDate)], [say.copy.meta_due, niceDate(m.dueDate)], ...p.facts.filter((x) => x.value.trim()).map((x) => [ownLabel(x), x.value])].forEach(([k, v]) => {
       if (String(v).trim()) dl.append(el('dt', '', k), el('dd', '', v));
     });
     right.append(dl);
@@ -1135,11 +1194,11 @@
     const second = el('div', 'ivp__second');
     const to = el('div', 'ivp__to');
     if (M.BILL.some((k) => b[k].trim())) {
-      to.append(el('h3', 'ivp__label', COPY.section_bill_to));
+      to.append(el('h3', 'ivp__label', say.copy.section_bill_to));
       lines(to, b.companyNameInp, [b.companyStreetInp, b.companyCityInp, b.companyCountryInp, id(b.companyVatInp)]);
     }
     const due = el('div', 'ivp__due');
-    due.append(el('p', 'ivp__label', COPY.amount_due), el('p', 'ivp__due-value', money(t.total, c, digits)));
+    due.append(el('p', 'ivp__label', say.copy.amount_due), el('p', 'ivp__due-value', money(t.total, c, digits)));
     second.append(to, due);
     const top = el('div', 'ivp__top');
     top.append(head, second);
@@ -1147,11 +1206,11 @@
   };
   const tableEl = (p, widths) => {
     const tb = el('table', 'ivp__lines');
-    const names = [[COPY.tbl_description, 'ivp__desc']];
-    if (codes(p)) names.push([COPY.tbl_code, 'ivp__code']);
-    names.push([COPY.tbl_quantity, 'ivp__n'], [COPY.tbl_unit_price, 'ivp__n']);
-    if (p.meta.taxMode === 'line') names.push([p.meta.taxName.trim() || COPY.tax_default, 'ivp__n ivp__tax']);
-    names.push([COPY.tbl_total, 'ivp__n']);
+    const names = [[say.copy.tbl_description, 'ivp__desc']];
+    if (codes(p)) names.push([say.copy.tbl_code, 'ivp__code']);
+    names.push([say.copy.tbl_quantity, 'ivp__n'], [say.copy.tbl_unit_price, 'ivp__n']);
+    if (p.meta.taxMode === 'line') names.push([p.meta.taxName.trim() || say.copy.tax_default, 'ivp__n ivp__tax']);
+    names.push([say.copy.tbl_total, 'ivp__n']);
     if (widths) {
       tb.classList.add('ivp__lines--set');
       const group = el('colgroup');
@@ -1170,9 +1229,9 @@
     const list = p.pay.filter((x) => x.value.trim());
     if (!list.length) return null;
     const box = el('div', 'ivp__block ivp__pay');
-    box.append(el('h3', 'ivp__label', COPY.section_pay));
+    box.append(el('h3', 'ivp__label', say.copy.section_pay));
     const dl = el('dl', 'ivp__facts ivp__facts--pay');
-    list.forEach((x) => dl.append(el('dt', '', x.label), el('dd', '', x.value)));
+    list.forEach((x) => dl.append(el('dt', '', ownLabel(x)), el('dd', '', x.value)));
     box.append(dl);
     return box;
   };
@@ -1189,7 +1248,8 @@
     if (back > lo * 0.6) return back + 1;
     return /[\ud800-\udbff]/.test(text[lo - 1] || '') ? lo - 1 : lo;
   };
-  const layout = (state) => {
+  const layout = (state) => speaking(state.p.meta.lang, () => pagesOf(state));
+  const pagesOf = (state) => {
     const pages = [];
     const room = M.PAPERS[paper].height - 104;
     let body = null;
@@ -1206,7 +1266,7 @@
     turn();
     const { p } = state;
     const lines = lineEls(state);
-    const texts = [[COPY.section_notes, p.notes], [COPY.section_terms, p.terms]].filter(([, x]) => x.trim());
+    const texts = [[say.copy.section_notes, p.notes], [say.copy.section_terms, p.terms]].filter(([, x]) => x.trim());
     const all = tableEl(p);
     all.body.append(...lines);
     const sum = sumEl(state), pay = payEl(p);
@@ -1289,7 +1349,7 @@
     });
     pages.forEach((page, i) => {
       const foot = el('div', 'ivp__foot');
-      foot.append(el('span', '', p.meta.invnoInp), el('span', '', fill(COPY.page_of, { n: i + 1, all: pages.length })));
+      foot.append(el('span', '', p.meta.invnoInp), el('span', '', fill(say.copy.page_of, { n: i + 1, all: pages.length })));
       page.append(foot);
       page.classList.add('ivp--full');
     });
@@ -1301,6 +1361,7 @@
     drawing = 0;
     if (!last) return;
     const pages = layout(last);
+    paperBox.lang = voiceOf(last.p.meta.lang).lang;
     paperBox.replaceChildren(...pages.map((page) => {
       const sheet = el('div', 'iv__sheet');
       sheet.append(page);
@@ -1347,7 +1408,7 @@
     clearTimeout(titleTimer);
     if (title == null) title = document.title;
     const p = last.p;
-    document.title = [fill(COPY.file_name, { n: p.meta.invnoInp }), p.billTo.companyNameInp].map((s) => s.trim()).filter(Boolean).join(' - ').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-');
+    document.title = [fill(voiceOf(p.meta.lang).copy.file_name, { n: p.meta.invnoInp }), p.billTo.companyNameInp].map((s) => s.trim()).filter(Boolean).join(' - ').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-');
   };
   const unname = () => {
     clearTimeout(titleTimer);
@@ -1355,7 +1416,7 @@
     title = null;
   };
   window.addEventListener('beforeprint', () => { saveNow(); draw(); nameFile(); });
-  window.addEventListener('afterprint', () => { titleTimer = setTimeout(unname, 300); });
+  window.addEventListener('afterprint', () => { titleTimer = setTimeout(unname, 300); offerClient(); });
   $('iv-print').addEventListener('click', () => {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     saveNow();
@@ -1401,7 +1462,7 @@
     const docs = getDocs();
     if (moved && moved.data) {
       cur = moved.id;
-      apply(M.upgrade(moved.data, words));
+      apply(lift(moved.data));
       dirty = true;
       saveNow();
       showSaved();

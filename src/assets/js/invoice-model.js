@@ -188,6 +188,7 @@
       : m.discountKind === 'amount' ? minor({ n: abs(off.n), s: off.s }, digits)
         : div(size * abs(off.n), 100n * ten(off.s));
     const least = cut > size ? size : cut;
+    const capped = !!off && (m.discountKind === 'amount' ? !!size && cut > size : abs(off.n) > 100n * ten(off.s));
     const discount = subtotal < 0n ? -least : least;
     const ship = dec(m.shipping);
     const shipping = ship ? minor(ship, digits) : 0n;
@@ -216,7 +217,7 @@
       return { rate, base: base - tax, tax };
     }).sort((a, b) => Number(b.rate) - Number(a.rate));
     const total = subtotal - discount + shipping + (m.taxIncl ? 0n : taxes.reduce((a, t) => a + t.tax, 0n));
-    return { lines, subtotal, discount, shipping, taxes, total };
+    return { lines, subtotal, discount, capped, shipping, taxes, total };
   };
 
   const FROM = ['nameInp', 'addr1Inp', 'addr2Inp', 'phoneInp', 'emailInp', 'extraInp', 'taxIdInp'];
@@ -245,6 +246,10 @@
     }));
     return marks.size === 1 ? [...marks][0] : fallback === ',' ? ',' : '.';
   };
+  const pairs = (v) => (Array.isArray(v) ? v : []).map((x) => {
+    const b = bag(x), pair = { label: str(b.label), value: str(b.value) };
+    return /^(pay|fact)_[a-z]+$/.test(str(b.key)) ? Object.assign(pair, { key: b.key }) : pair;
+  }).filter((x) => x.label || x.value);
   const blankLine = (tax) => ({ Description: '', Code: '', Quantity: '1', 'Unit Price': '0', Tax: tax || '' });
 
   const upgrade = (raw, words) => {
@@ -265,7 +270,7 @@
       return line;
     });
     if (!lines.length) lines.push(blankLine());
-    const pay = (Array.isArray(d.pay) ? d.pay : []).map((x) => ({ label: str(bag(x).label), value: str(bag(x).value) })).filter((x) => x.label || x.value);
+    const pay = pairs(d.pay);
     const pan = str(bank.panInp).trim();
     if (pan) {
       const named = /^pan\b/i.test(pan) ? pan : 'PAN ' + pan;
@@ -289,6 +294,7 @@
         dueDate: str(meta.dueDate),
         dueTerm: /^(0|7|14|30)$/.test(str(meta.dueTerm)) ? str(meta.dueTerm) : '',
         currencyInp: code,
+        lang: /^[a-z]{2}(-[A-Z]{2})?$/.test(str(meta.lang)) ? str(meta.lang) : '',
         showCode: old ? lines.some((l) => l.Code.trim()) : !!meta.showCode,
         taxMode: /^(one|line)$/.test(str(meta.taxMode)) ? str(meta.taxMode) : '',
         taxName: str(meta.taxName),
@@ -301,6 +307,7 @@
       },
       lines,
       pay,
+      facts: pairs(d.facts),
       notes: typeof d.notes === 'string' ? d.notes : '',
       terms: typeof d.terms === 'string' ? d.terms : ''
     };

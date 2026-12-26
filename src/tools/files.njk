@@ -721,7 +721,7 @@ localeReload: true
     const msg = bucket.name === 'mentria-identity' ? COPY.confirmDeleteIdentity
       : bucket.name === 'mentria-packs' ? COPY.confirmDeletePacks
       : COPY.confirmDeleteDb.replace('{name}', label);
-    if (!(await window.mentriaConfirm(msg, { danger: true }))) return;
+    if (!(await window.mentriaConfirm(msg, { danger: true, act: 'delete' }))) return;
     const res = await deleteDb(bucket.name);
     if (res === 'blocked') { status.set(COPY.dbBlocked, 'err'); return; }
     status.set(COPY.statusDeleted.replace('{name}', label), 'ok');
@@ -731,13 +731,13 @@ localeReload: true
 
   async function clearCacheBucket(bucket) {
     if (isModelCache(bucket.name)) {
-      if (!(await window.mentriaConfirm(COPY.confirmDeleteModels, { danger: true }))) return;
+      if (!(await window.mentriaConfirm(COPY.confirmDeleteModels, { danger: true, act: 'delete' }))) return;
       try { const names = await caches.keys(); await Promise.all(names.filter(isModelCache).map((nm) => caches.delete(nm))); } catch (_) {}
       try { (await import('/assets/js/mentria-tiers.js')).holdDownloads(); await (await import('/assets/js/mentria-model-cache.js')).clearMirrorStore(); } catch (_) {}
       status.set(COPY.statusDeleted.replace('{name}', COPY.cacheModels), 'ok');
     } else {
       const label = cacheLabel(bucket.name);
-      if (!(await window.mentriaConfirm(COPY.confirmClearCache.replace('{name}', label), { danger: true }))) return;
+      if (!(await window.mentriaConfirm(COPY.confirmClearCache.replace('{name}', label), { danger: true, act: 'clear' }))) return;
       try { await caches.delete(bucket.name); } catch (_) {}
       status.set(COPY.statusCleared.replace('{name}', label), 'ok');
     }
@@ -837,7 +837,7 @@ localeReload: true
       return;
     }
     if (action === 'cdelete') {
-      const ok = await window.mentriaConfirm(COPY.confirmDelete.replace('{name}', en.tail.slice(0, 40)), { danger: true });
+      const ok = await window.mentriaConfirm(COPY.confirmDelete.replace('{name}', en.tail.slice(0, 40)), { danger: true, act: 'delete' });
       if (!ok) return;
       try {
         const c = await caches.open(cv.name);
@@ -945,7 +945,7 @@ localeReload: true
   async function deleteItem(bucket, key) {
     const guarded = bucket.id === 'totp' || bucket.id === 'identity' || bucket.id === 'keyring';
     if (guarded) {
-      if (!(await window.mentriaConfirm(deleteMessage(bucket, key), { danger: true }))) return;
+      if (!(await window.mentriaConfirm(deleteMessage(bucket, key), { danger: true, act: 'delete' }))) return;
     }
     let saved = null;
     if (bucket.kind === 'legacy') {

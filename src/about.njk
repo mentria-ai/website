@@ -1075,7 +1075,7 @@ localeReload: true
       if (btn.disabled || asking) return;
       if (navigator.onLine === false) { tell(COPY.offline); return; }
       asking = true;
-      var ok = window.mentriaConfirm ? await window.mentriaConfirm(COPY.confirm, { danger: true }) : false;
+      var ok = window.mentriaConfirm ? await window.mentriaConfirm(COPY.confirm, { danger: true, act: 'clear' }) : false;
       asking = false;
       if (!ok) return;
       btn.disabled = true;
@@ -2589,7 +2589,7 @@ localeReload: true
     });
 
     pkRemoveBtn.addEventListener('click', async function () {
-      var ok = await window.mentriaConfirm(COPY.passkeyRemoveConfirm, { danger: true });
+      var ok = await window.mentriaConfirm(COPY.passkeyRemoveConfirm, { danger: true, act: 'remove' });
       if (!ok) return;
       window.MentriaIdentity.removePasskey();
       refresh();
@@ -2666,7 +2666,7 @@ localeReload: true
     });
 
     async function removeKr(id, btn) {
-      var ok = await window.mentriaConfirm(COPY.krRemoveConfirm, { danger: true });
+      var ok = await window.mentriaConfirm(COPY.krRemoveConfirm, { danger: true, act: 'remove' });
       if (!ok) return;
       btn.disabled = true;
       try {
@@ -2681,7 +2681,7 @@ localeReload: true
 
     regenBtn.addEventListener('click', async function () {
       if (!krActive()) return;
-      var ok = await window.mentriaConfirm(COPY.regenConfirm, { danger: true });
+      var ok = await window.mentriaConfirm(COPY.regenConfirm, { danger: true, act: 'new_code' });
       if (!ok) return;
       regenBtn.disabled = true;
       try {

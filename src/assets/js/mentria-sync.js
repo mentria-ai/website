@@ -557,7 +557,7 @@ const restoreRescue = async () => {
 const approveReplace = (suffixes) => {
   if (!state.approval) {
     const decision = new Promise((resolve) => {
-      resolve(typeof window.mentriaConfirm === 'function' ? window.mentriaConfirm(confirmReplaceText(areaList(suffixes)), { danger: true }) : false);
+      resolve(typeof window.mentriaConfirm === 'function' ? window.mentriaConfirm(confirmReplaceText(areaList(suffixes)), { danger: true, act: 'replace', keep: 'keep_here' }) : false);
     }).catch(() => false).then((ok) => {
       if (ok && state.approval === decision) state.applyApproved = true;
       return !!ok;

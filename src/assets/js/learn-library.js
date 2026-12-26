@@ -79,7 +79,7 @@
       });
     });
     li.querySelector('.learn-tile__remove').addEventListener('click', function () {
-      var ask = window.mentriaConfirm ? window.mentriaConfirm(t('remove_confirm', { title: P.text(row.title, lang) }), { danger: true }) : Promise.resolve(true);
+      var ask = window.mentriaConfirm ? window.mentriaConfirm(t('remove_confirm', { title: P.text(row.title, lang) }), { danger: true, act: 'remove' }) : Promise.resolve(true);
       Promise.resolve(ask).then(function (ok) { if (ok) P.remove(row.id).then(refresh); });
     });
     return li;
@@ -98,7 +98,7 @@
       '<span class="learn-course__meta">' + esc(tn('course_packs_n', rows.length, { done: done, total: rows.length })) + '</span>' +
       '<button type="button" class="learn-course__remove learn-link">' + esc(t('remove_course')) + '</button>';
     li.querySelector('.learn-course__remove').addEventListener('click', function () {
-      var ask = window.mentriaConfirm ? window.mentriaConfirm(t('remove_course_confirm', { title: P.text(course.title, lang) }), { danger: true }) : Promise.resolve(true);
+      var ask = window.mentriaConfirm ? window.mentriaConfirm(t('remove_course_confirm', { title: P.text(course.title, lang) }), { danger: true, act: 'remove' }) : Promise.resolve(true);
       Promise.resolve(ask).then(function (ok) { if (ok) P.removeCourse(course.id).then(refresh); });
     });
     return li;

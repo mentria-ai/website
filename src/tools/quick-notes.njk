@@ -1367,7 +1367,7 @@ unlockTool: true
     const note = getNote(activeId);
     if (!note || !note.enc) return;
     if (one && (editorMode !== 'unlocked' || oldReadOnly(note))) return;
-    if (!(await mentriaConfirm(COPY.confirmRemoveLock))) return;
+    if (!(await mentriaConfirm(COPY.confirmRemoveLock, { danger: true, act: 'remove_lock' }))) return;
     if (one && (editorMode !== 'unlocked' || oldReadOnly(note) || activeId !== note.id || getNote(note.id) !== note)) return;
     note.enc = false;
     note.body = textarea.value;

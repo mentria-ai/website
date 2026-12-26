@@ -424,7 +424,7 @@
     if (!S.past.length || S.over || !window.mentriaConfirm) return true;
     if (asking) return false;
     asking = true;
-    try { return !!(await window.mentriaConfirm(T.confirm_new, { danger: true })); } catch (e) { return false; } finally { asking = false; }
+    try { return !!(await window.mentriaConfirm(T.confirm_new, { danger: true, act: 'new_game' })); } catch (e) { return false; } finally { asking = false; }
   }
   async function renew() { if (await sure()) deal(); }
   async function choose(layout) {

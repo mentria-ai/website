@@ -389,6 +389,8 @@ try {
         var okLabel = {{ ("common.dialog.ok" | t) | dump | safe }};
         window.MentriaUICopy = { undo: {{ ("common.undo" | t) | dump | safe }}, sendTo: {{ ("common.send_to" | t) | dump | safe }}, sendLabel: {{ ("common.send_to_label" | t) | dump | safe }}, sendNamed: {{ ("common.send_named" | t) | dump | safe }}, sendFailed: {{ ("common.send_failed" | t) | dump | safe }}, windowLabel: {{ ("common.window.label" | t) | dump | safe }}, windowClose: {{ ("common.close_tool" | t) | dump | safe }}, windowCloseHint: {{ ("common.window.close_hint" | t) | dump | safe }}, windowMinimize: {{ ("common.window.minimize" | t) | dump | safe }}, windowMinimizeHint: {{ ("common.window.minimize_hint" | t) | dump | safe }}, windowFull: {{ ("common.window.fullscreen" | t) | dump | safe }}, windowFullHint: {{ ("common.window.fullscreen_hint" | t) | dump | safe }}, windowExitFull: {{ ("common.window.exit_fullscreen" | t) | dump | safe }}, windowExitFullHint: {{ ("common.window.exit_fullscreen_hint" | t) | dump | safe }}, windowCancel: {{ ("common.dialog.cancel" | t) | dump | safe }} };
         var confirmLabel = {{ ("common.dialog.confirm" | t) | dump | safe }};
+        var acts = {{ ("common.dialog.act" | tsub) | dump | safe }};
+        var PLAY = ['new_game', 'new_match', 'new_deal', 'open_deal', 'restart', 'resign', 'end_game'];
         var resolver = null;
         var opener = null;
         var backHandle = null;
@@ -415,7 +417,13 @@ try {
         }
         function okText(item) {
           if (!item || item.mode === 'alert') return okLabel;
-          return (item.opts && typeof item.opts.ok === 'string' && item.opts.ok) || confirmLabel;
+          var o = item.opts || {};
+          return (typeof o.ok === 'string' && o.ok) || acts[o.act] || confirmLabel;
+        }
+        function stayText(item) {
+          if (!item || item.mode === 'alert') return '';
+          var o = item.opts || {};
+          return (typeof o.cancel === 'string' && o.cancel) || acts[o.keep] || (PLAY.indexOf(o.act) !== -1 ? acts.keep_playing : '') || '';
         }
         function trapKey(e) {
           if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); settle(false); return; }
@@ -453,8 +461,10 @@ try {
           msgEl.textContent = item.message;
           cancelBtn.hidden = (item.mode === 'alert');
           okBtn.textContent = okText(item);
-          setCancel(item.mode === 'confirm' && item.opts && typeof item.opts.cancel === 'string' ? item.opts.cancel : '');
-          safeBtn = (item.mode === 'confirm' && item.opts && item.opts.danger) ? cancelBtn : okBtn;
+          setCancel(stayText(item));
+          var losing = !!(item.mode === 'confirm' && item.opts && item.opts.danger);
+          dlg.classList.toggle('m-dialog--danger', losing);
+          safeBtn = losing ? cancelBtn : okBtn;
           if (checkRow) {
             var check = item.mode === 'confirm' && item.opts && typeof item.opts.check === 'string' ? item.opts.check : '';
             checkText.textContent = check;
@@ -483,7 +493,8 @@ try {
           var cf = window.MentriaI18n.t('common.dialog.confirm');
           if (ok != null) okLabel = ok;
           if (cf != null) confirmLabel = cf;
-          if (isShown()) okBtn.textContent = okText(current);
+          Object.keys(acts).forEach(function (k) { var v = window.MentriaI18n.t('common.dialog.act.' + k); if (v != null) acts[k] = v; });
+          if (isShown()) { okBtn.textContent = okText(current); setCancel(stayText(current)); }
         });
       })();
 } catch (e) { console.error(e); }

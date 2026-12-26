@@ -810,6 +810,7 @@ html.is-standalone .app-bar ~ .m-mini-dock { --mini-base: calc(var(--app-bar-h, 
 .m-dialog__check input:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
 .m-dialog__actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 0.6rem;
 }
@@ -835,6 +836,14 @@ html.is-standalone .app-bar ~ .m-mini-dock { --mini-base: calc(var(--app-bar-h, 
   color: var(--term-muted);
 }
 .m-dialog__btn--ghost:hover { color: var(--term-fg); border-color: rgba(255,255,255,0.2); }
+.m-dialog--danger .m-dialog__btn--primary {
+  background: transparent;
+  border-color: var(--syn-pink);
+  color: var(--syn-pink);
+  box-shadow: none;
+}
+.m-dialog--danger .m-dialog__btn--primary:hover { background: var(--pink-10); }
+.m-dialog--danger .m-dialog__btn--ghost { color: var(--term-fg); border-color: rgba(255, 255, 255, 0.28); }
 .m-dialog__btn:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
 .eyebrow--crumbs { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; }
 .hero[style*="text-align: left"] .eyebrow--crumbs,

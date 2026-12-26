@@ -515,32 +515,32 @@
     else if (inside) $('btn-new').focus({ preventScroll: true });
   }
 
-  async function sure(text) {
+  async function sure(text, act) {
     if (S.over || !S.play.turns.length || !window.mentriaConfirm) return true;
     if (asking) return false;
     asking = true;
     beat();
     let yes = false;
-    try { yes = !!(await window.mentriaConfirm(text, { danger: true })); } catch (e) { yes = false; }
+    try { yes = !!(await window.mentriaConfirm(text, { danger: true, act })); } catch (e) { yes = false; }
     asking = false;
     beat();
     return yes;
   }
   async function fresh() {
     const { option, deal } = S.play.g;
-    if (await sure(T.ask_new)) start(option, Model.pick(KIND, option, Math.random, deal));
+    if (await sure(T.ask_new, 'new_deal')) start(option, Model.pick(KIND, option, Math.random, deal));
   }
   async function again() {
     const { option, deal } = S.play.g;
-    if (await sure(T.ask_restart)) start(option, deal);
+    if (await sure(T.ask_restart, 'restart')) start(option, deal);
   }
   async function change(option) {
-    if (option === S.play.g.option || !(await sure(T.ask_change))) return;
+    if (option === S.play.g.option || !(await sure(T.ask_change, 'new_deal'))) return;
     storeSet('tools', CHOICE, option);
     start(option, Model.pick(KIND, option));
   }
   async function openDeal(deal, option = S.play.g.option) {
-    if (!(await sure(fill(T.ask_deal, { n: deal })))) return false;
+    if (!(await sure(fill(T.ask_deal, { n: deal }), 'open_deal'))) return false;
     start(option, deal);
     if (KIND === 'freecell' && deal === Model.NEVER) tell(fill(T.deal_never, { n: deal }));
     else if (!Model.checked(KIND, option, deal)) tell(fill(T.deal_unchecked, { n: deal }));

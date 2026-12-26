@@ -209,7 +209,7 @@
       pause(true, true);
       State.asking = true;
       let yes = false;
-      try { yes = await window.mentriaConfirm(T.confirm_new, { danger: true }); } catch (e) { yes = false; }
+      try { yes = await window.mentriaConfirm(T.confirm_new, { danger: true, act: 'new_game' }); } catch (e) { yes = false; }
       State.asking = false;
       if (!yes) return;
     }

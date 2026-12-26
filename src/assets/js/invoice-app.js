@@ -906,7 +906,7 @@
   });
   $('iv-new').addEventListener('click', startNew);
   $('iv-clear').addEventListener('click', async () => {
-    if (!(await mentriaConfirm(COPY.confirm_clear, { danger: true }))) return;
+    if (!(await mentriaConfirm(COPY.confirm_clear, { danger: true, act: 'delete_all' }))) return;
     clearTimeout(timer);
     dirty = false;
     if (store) store.clear(NS);

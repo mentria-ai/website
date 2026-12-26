@@ -45,12 +45,14 @@ export const share = async (title, text, url) => {
   try { await navigator.share({ title, text, url }); return 'shared'; } catch (e) { return e && e.name === 'AbortError' ? 'closed' : 'none'; }
 };
 
-export const ask = async (text, danger) => {
+export const ask = async (text, act, keep) => {
   if (!window.mentriaConfirm) return true;
-  try { return await window.mentriaConfirm(text, { danger }); } catch (_) { return false; }
+  try { return await window.mentriaConfirm(text, { danger: true, act, keep }); } catch (_) { return false; }
 };
 
 export const why = (P, e) => P.why[(e && e.code) || ''] || P.why.offline;
+
+export const askRemove = (P, t) => (t.status === 'invited' ? ask(P.panel.confirm_take_back, 'take_back', 'keep_invite') : ask(t.name ? fill(P.list.confirm_remove_friend, { name: t.name }) : P.list.confirm_remove, 'remove'));
 
 export const friendOf = (table) => {
   const list = table.seats.filter((s) => s.kind === 'friend');
@@ -165,7 +167,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
 
   const openTable = (t) => run(S.opening, async () => { const got = await game.open(t.id); set(got); onTable(got, 'opened'); });
   const removeTable = async (t) => {
-    if (!(await ask(P.list.confirm_remove, true))) return;
+    if (!(await askRemove(P, t))) return;
     await run('', async () => { await (await play.hub()).remove(t.id); });
   };
 
@@ -201,7 +203,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
       if (extra === 'code' && codeInfo) parts.push(h('p', { className: 'pt-code', lang: 'en', text: `${codeInfo.code.slice(0, 5)} ${codeInfo.code.slice(5)}` }), h('p', { className: 'pt-note', text: S.code_note }));
     } else parts.push(button(S.show_link, makeLink, { main: true, props: { disabled: !!busy } }));
     if (table.myTurn) parts.push(h('p', { className: 'pt-note', text: S.move_first }));
-    parts.push(h('div', { className: 'pt-acts' }, button(S.back, leave, { quiet: true }), button(S.take_back, async () => { if (await ask(S.confirm_take_back, true)) run('', async () => { const t = table; leave(); await t.forget(); }); }, { quiet: true })));
+    parts.push(h('div', { className: 'pt-acts' }, button(S.back, leave, { quiet: true }), button(S.take_back, async () => { if (await ask(S.confirm_take_back, 'take_back', 'keep_invite')) run('', async () => { const t = table; leave(); await t.forget(); }); }, { quiet: true })));
     return parts;
   };
 
@@ -238,7 +240,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
       if (ALERTS_ON && !f.here && table.log.length && !table.l.al && !table.l.noAlerts) parts.push(h('div', { className: 'pt-bar' }, h('span', { text: fill(P.alerts.ask, { name }) }), button(P.alerts.on, () => run('', async () => { const r = await table.alerts(true); if (r !== 'on') failed = P.alerts[r] || ''; }), { main: true }), button(P.alerts.not_now, () => { table.l = { ...table.l, noAlerts: true }; table.save(); draw(); }, { quiet: true })));
       if (ALERTS_ON && table.l.al) parts.push(button(P.alerts.mute, () => run('', () => table.alerts(false)), { quiet: true }));
       if (inSafariTab() && Date.now() - table.k.at > 86400000 && table.log.length) parts.push(h('p', { className: 'pt-note', text: S.safari_note }));
-      if (table.quietFor >= 7 * 86400000) parts.push(h('p', { className: 'pt-note', text: fill(S.quiet_note, { name }) }), button(S.end_game, async () => { if (await ask(S.confirm_end, true)) { table.end(); draw(); } }));
+      if (table.quietFor >= 7 * 86400000) parts.push(h('p', { className: 'pt-note', text: fill(S.quiet_note, { name }) }), button(S.end_game, async () => { if (await ask(S.confirm_end, 'end_game')) { table.end(); draw(); } }));
       const send = h('form', { className: 'pt-line', on: { submit: (e) => { e.preventDefault(); const text = input.value.trim(); if (!text || !table.say(text)) return; input.value = ''; chatLine({ mine: true, text: text.slice(0, 200) }); } } });
       const input = h('input', { className: 'pt-input', id: 'pt-say', maxLength: 200, autocomplete: 'off', enterKeyHint: 'send', placeholder: S.chat_ph, 'aria-label': S.chat_ph, disabled: !f.here });
       send.append(input, h('button', { type: 'submit', className: 'pt-btn', disabled: !f.here }, h('span', { text: S.send })));

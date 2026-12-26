@@ -45,7 +45,7 @@ export async function confirmInstall(html, opts) {
   }
   if (opts.from) msg = fmt(copy.from, { from: opts.from }) + msg;
   if (ins.warnLarge) msg += ' ' + fmt(copy.large, { kb: Math.round(ins.size / 1024) });
-  const ok = await (typeof window !== 'undefined' && window.mentriaConfirm ? window.mentriaConfirm(msg, { danger }) : Promise.resolve(false));
+  const ok = await (typeof window !== 'undefined' && window.mentriaConfirm ? window.mentriaConfirm(msg, danger ? { danger, act: 'replace' } : {}) : Promise.resolve(false));
   if (!ok) return null;
   return X.install(html, m, opts.meta);
 }

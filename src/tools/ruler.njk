@@ -14,6 +14,23 @@ eleventyComputed:
 localeReload: true
 relatedInFrame: true
 ---
+<style>
+.rl-checking .rl > :not(.rl__bar),
+.rl-checking .related-tools { display: none; }
+</style>
+<script>
+(function () {
+  var nav = navigator;
+  window.rulerModel = null;
+  var page = document.documentElement.classList;
+  if ((nav.maxTouchPoints || 0) > 0 && Math.min(screen.width, screen.height) <= 500) {
+    page.add('rl-checking');
+    setTimeout(function () { page.remove('rl-checking'); }, 3000);
+  }
+  if (nav.userAgent.indexOf('Android') === -1 || !nav.userAgentData || !nav.userAgentData.getHighEntropyValues) return;
+  nav.userAgentData.getHighEntropyValues(['model']).then(function (v) { window.rulerModel = (v && v.model) || ''; }, function () { window.rulerModel = ''; });
+})();
+</script>
 <section class="hero" style="padding-top:1rem;">
   <p class="eyebrow eyebrow--crumbs"><a class="eyebrow__link" href="{{ locale.pathPrefix }}/" aria-label="{{ 'nav.home' | t }}">~</a><span class="eyebrow__sep">/</span><a class="eyebrow__link" href="{{ locale.pathPrefix }}/tools/">tools</a><span class="eyebrow__sep">/</span><span class="eyebrow__current">ruler</span></p>
   <h1>{{ "tools.ruler.h1" | t }}</h1>
@@ -28,43 +45,38 @@ relatedInFrame: true
   <div class="rl__bar">
     <span class="rl__bar-label">{{ "tool.ruler.status_label" | t }}</span>
     <span class="rl__chip" id="rl-chip" data-state="uncal" role="status" aria-live="polite">{{ "tool.ruler.state_uncalibrated" | t }}</span>
-    <span class="rl__nerd" id="rl-nerd"></span>
   </div>
 
   <p class="rl__stale" id="rl-stale" hidden>{{ "tool.ruler.stale_note" | t }}</p>
   <p class="rl__zoom" id="rl-zoom" hidden>{{ "tool.ruler.zoom_warn" | t }}</p>
-  <p class="rl__lead" id="rl-lead">{{ "tool.ruler.card_lead" | t }}</p>
+  <div class="rl__sizes" id="rl-sizes" hidden>
+    <p class="rl__sizes-text" id="rl-sizes-text" role="status">{{ "tool.ruler.estimate_line" | t }}</p>
+    <div class="rl-ov__chips rl__sizes-chips" id="rl-page-chips" role="group" aria-label="{{ 'tool.ruler.diagonal_label' | t }}"></div>
+  </div>
+  <p class="rl__lead" id="rl-lead"><span id="rl-lead-alt" hidden>{{ "tool.ruler.lead_alt" | t }} </span>{{ "tool.ruler.card_lead" | t }}</p>
   <p class="rl__detected" id="rl-detected" hidden>{{ "tool.ruler.detected_hint" | t }}</p>
 
   <div class="rl__intro">
     <div class="rl__preview" aria-hidden="true">
       <svg viewBox="0 0 96 168" width="96" height="168">
-        <rect x="0" y="0" width="52" height="168" rx="3" fill="rgba(255,255,255,0.03)"></rect>
+        <rect x="0" y="0" width="68" height="168" rx="3" fill="rgba(255,255,255,0.03)"></rect>
+        <g stroke="#6ef3c5">
+          <path d="M3.5 5v163" stroke-width="7" stroke-dasharray="1 2" opacity="0.5"></path>
+          <path d="M6 17v151" stroke-width="12" stroke-dasharray="1.2 28.8"></path>
+          <path d="M9 32v136" stroke-width="18" stroke-dasharray="1.6 28.4"></path>
+        </g>
+        <g stroke="#22d3ee">
+          <path d="M41 21v147" stroke-width="8" stroke-dasharray="1 18.05" opacity="0.6"></path>
+          <path d="M45 78v90" stroke-width="16" stroke-dasharray="1.6 74.6"></path>
+        </g>
+        <g fill="#e2e8f0" font-family="monospace" font-size="10">
+          <text x="22" y="36">1</text><text x="22" y="66">2</text><text x="22" y="96">3</text><text x="22" y="126">4</text><text x="22" y="156">5</text>
+          <text x="57" y="82">1</text><text x="57" y="158">2</text>
+        </g>
         <rect x="0" y="0" width="96" height="3" fill="#e2e8f0"></rect>
-        <g fill="#6ef3c5">
-          <rect x="0" y="14" width="9" height="1.5"></rect>
-          <rect x="0" y="26" width="9" height="1.5"></rect>
-          <rect x="0" y="38" width="15" height="1.5"></rect>
-          <rect x="0" y="50" width="9" height="1.5"></rect>
-          <rect x="0" y="62" width="9" height="1.5"></rect>
-          <rect x="0" y="74" width="24" height="2"></rect>
-          <rect x="0" y="86" width="9" height="1.5"></rect>
-          <rect x="0" y="98" width="9" height="1.5"></rect>
-          <rect x="0" y="110" width="15" height="1.5"></rect>
-          <rect x="0" y="122" width="9" height="1.5"></rect>
-          <rect x="0" y="134" width="9" height="1.5"></rect>
-          <rect x="0" y="146" width="24" height="2"></rect>
-        </g>
-        <g fill="#22d3ee" opacity="0.85">
-          <rect x="30" y="20" width="7" height="1.5"></rect>
-          <rect x="30" y="44" width="11" height="1.5"></rect>
-          <rect x="30" y="68" width="7" height="1.5"></rect>
-          <rect x="30" y="92" width="18" height="2"></rect>
-          <rect x="30" y="116" width="7" height="1.5"></rect>
-          <rect x="30" y="140" width="11" height="1.5"></rect>
-        </g>
-        <rect x="0" y="112" width="96" height="2" fill="#f472b6"></rect>
-        <rect x="60" y="104" width="30" height="18" rx="9" fill="#111" stroke="#f472b6"></rect>
+        <rect x="0" y="107" width="96" height="2" fill="#f472b6"></rect>
+        <rect x="70" y="99" width="24" height="18" rx="9" fill="#111" stroke="#f472b6"></rect>
+        <text x="82" y="111.5" fill="#f472b6" font-family="monospace" font-size="10" font-weight="700" text-anchor="middle">A</text>
       </svg>
     </div>
     <div class="rl__intro-body">
@@ -101,7 +113,7 @@ relatedInFrame: true
     <button class="rl-ov__close" id="rl-close" type="button" aria-label="{{ 'tool.ruler.btn_close' | t }}">&#x2715;</button>
 
     <div class="rl-ov__readout" id="rl-readout">
-      <span class="rl-ov__readout-label">{{ "tool.ruler.readout_label" | t }}</span>
+      <span class="rl-ov__readout-label" id="rl-out-label">{{ "tool.ruler.readout_label" | t }}</span>
       <span class="rl-ov__readout-main" id="rl-out-1">—</span>
       <span class="rl-ov__readout-alt" id="rl-out-2"></span>
     </div>
@@ -232,13 +244,6 @@ relatedInFrame: true
   color: var(--syn-cyan);
   background: var(--cyan-8);
 }
-.rl__nerd {
-  font-size: var(--text-2xs);
-  color: var(--term-subtle);
-  font-variant-numeric: tabular-nums;
-  margin-left: auto;
-}
-
 .rl__stale {
   margin: 0;
   font-size: var(--text-xs);
@@ -262,6 +267,26 @@ relatedInFrame: true
   padding: var(--space-3);
 }
 .rl__zoom[hidden] { display: none; }
+
+.rl__sizes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.rl__sizes[hidden] { display: none; }
+.rl__sizes-text {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--term-fg);
+  max-width: 60ch;
+}
+.rl__sizes .rl__sizes-chips {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  max-width: 420px;
+}
+.rl__sizes .rl-ov__chip-btn { min-width: 0; }
 
 .rl__lead {
   margin: 0;
@@ -313,11 +338,16 @@ relatedInFrame: true
   gap: var(--space-2);
 }
 .rl__controls button[hidden] { display: none; }
-.rl__controls .m-btn--primary {
+.rl__controls .m-btn--primary,
+.rl__controls #rl-open {
   font-size: var(--text-base);
   padding: var(--space-3) var(--space-6);
   font-weight: 700;
   min-height: 48px;
+}
+.rl__controls #rl-open.m-btn--ghost {
+  border-color: var(--syn-cyan);
+  color: var(--term-fg-strong);
 }
 
 .rl__honesty {
@@ -498,9 +528,9 @@ relatedInFrame: true
 .rl-ov__warn {
   width: 100%;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
   padding: var(--space-3);
   border: 1px solid var(--amber-30);
   border-radius: var(--radius-md);
@@ -508,6 +538,8 @@ relatedInFrame: true
   pointer-events: auto;
 }
 .rl-ov__warn[hidden] { display: none; }
+.rl-ov__warn.is-away,
+.rl-ov__flag.is-away { visibility: hidden; }
 
 .rl-ov__flag {
   width: 100%;
@@ -530,6 +562,7 @@ relatedInFrame: true
   background: rgba(12, 14, 17, 0.9);
 }
 .rl-ov__warn-text {
+  flex: 1 1 12rem;
   margin: 0;
   font-size: var(--text-xs);
   line-height: 1.5;
@@ -802,9 +835,11 @@ html.rl-ov-on { overflow: hidden; }
 html.rl-ov-on .app-bar { display: none !important; }
 
 @media (max-width: 560px) {
-  .rl__intro { flex-direction: column; align-items: flex-start; }
-  .rl__nerd { margin-left: 0; width: 100%; }
-  .rl__controls .m-btn--primary { width: 100%; }
+  .rl__intro { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-4); }
+  .rl__intro-body { display: contents; }
+  .rl__controls { grid-column: 1 / -1; }
+  .rl__controls .m-btn--primary,
+  .rl__controls #rl-open { width: 100%; }
   .rl-ov__modes { max-width: none; }
   .rl-ov__modes > button { min-height: 44px; white-space: normal; line-height: 1.25; }
   .rl-ov__card-wrap { padding-bottom: var(--space-2); }
@@ -832,12 +867,11 @@ html.rl-ov-on .app-bar { display: none !important; }
     stateStale:    {{ ("tool.ruler.state_stale"        | t) | dump | safe }},
     stateDetected: {{ ("tool.ruler.state_detected"     | t) | dump | safe }},
     stateDiagonal: {{ ("tool.ruler.state_diagonal"     | t) | dump | safe }},
-    srcCalibrated: {{ ("tool.ruler.src_calibrated"     | t) | dump | safe }},
-    srcDetected:   {{ ("tool.ruler.src_detected"       | t) | dump | safe }},
-    srcDiagonal:   {{ ("tool.ruler.src_diagonal"       | t) | dump | safe }},
-    srcEstimate:   {{ ("tool.ruler.src_estimate"       | t) | dump | safe }},
+    estimateLine:  {{ ("tool.ruler.estimate_line"      | t) | dump | safe }},
+    sizeSet:       {{ ("tool.ruler.size_set"           | t) | dump | safe }},
+    readout:       {{ ("tool.ruler.readout_label"      | t) | dump | safe }},
+    readoutGuess:  {{ ("tool.ruler.readout_estimate"   | t) | dump | safe }},
     diagResult:    {{ ("tool.ruler.diagonal_result"    | t) | dump | safe }},
-    nerdLine:      {{ ("tool.ruler.nerd_line"          | t) | dump | safe }},
     confirmClear:  {{ ("tool.ruler.confirm_clear"      | t) | dump | safe }},
     cleared:       {{ ("tool.ruler.cleared"            | t) | dump | safe }},
     applied:       {{ ("tool.ruler.applied"            | t) | dump | safe }},
@@ -868,6 +902,7 @@ html.rl-ov-on .app-bar { display: none !important; }
   var CM_NUM_X = 30;
   var IN_TICK_X = 62;
   var IN_NUM_X = 92;
+  var TAB_HALF = 22;
 
   var $ = function (id) { return document.getElementById(id); };
   var root = $('rl');
@@ -875,7 +910,9 @@ html.rl-ov-on .app-bar { display: none !important; }
   if (!root || !ov) return;
 
   var chipEl = $('rl-chip');
-  var nerdEl = $('rl-nerd');
+  var sizesEl = $('rl-sizes');
+  var sizesText = $('rl-sizes-text');
+  var pageChips = $('rl-page-chips');
   var staleEl = $('rl-stale');
   var openBtn = $('rl-open');
   var pageCalBtn = $('rl-cal-btn');
@@ -888,6 +925,7 @@ html.rl-ov-on .app-bar { display: none !important; }
   var tabA = $('rl-tab-a');
   var tabB = $('rl-tab-b');
   var closeBtn = $('rl-close');
+  var outLabel = $('rl-out-label');
   var out1 = $('rl-out-1');
   var out2 = $('rl-out-2');
   var warnEl = $('rl-warn');
@@ -895,11 +933,13 @@ html.rl-ov-on .app-bar { display: none !important; }
   var unitsBtn = $('rl-units-btn');
   var abBtn = $('rl-ab-btn');
   var ovCalBtn = $('rl-ov-cal-btn');
+  var stackEl = ov.querySelector('.rl-ov__stack');
   var resetBtn = $('rl-reset-btn');
 
   var pageZoomEl = $('rl-zoom');
   var pageDetectedEl = $('rl-detected');
   var leadEl = $('rl-lead');
+  var leadAlt = $('rl-lead-alt');
   var controlsEl = $('rl-controls');
   var ovZoomEl = $('rl-ov-zoom');
   var ovDetectedEl = $('rl-ov-detected');
@@ -963,6 +1003,10 @@ html.rl-ov-on .app-bar { display: none !important; }
   var calMode = 'card';
   var cardLong = CARD_MIN_PX;
   var cardMoved = false;
+  var bMoved = false;
+  var sizePicked = false;
+  var detecting = false;
+  var notes = [];
 
   function screenKit() {
     var INCH = 25.4;
@@ -1151,7 +1195,7 @@ html.rl-ov-on .app-bar { display: none !important; }
   }
 
   var DIAGONALS = [11.6, 13.3, 14, 15.6, 16, 21.5, 24, 27, 32];
-  var PHONE_DIAGONALS = [4, 4.7, 5, 5.4, 5.8, 6.1, 6.5, 6.7];
+  var PHONE_DIAGONALS = [4, 4.7, 5, 5.4, 5.8, 6.1, 6.3, 6.5, 6.7, 6.9];
 
   function isAppleMobile() {
     var ua = navigator.userAgent || '';
@@ -1166,11 +1210,16 @@ html.rl-ov-on .app-bar { display: none !important; }
     return isAppleMobile() && window.screen ? SK.apple(window.screen, window.devicePixelRatio) : null;
   }
 
+  function reveal() {
+    if (!detecting) document.documentElement.classList.remove('rl-checking');
+  }
+
   function applyAndroidModel(model) {
+    detecting = false;
     detected = window.screen ? SK.android(model, window.screen) : null;
-    if (!detected) return;
-    resolve();
+    if (detected) resolve();
     renderStatus();
+    reveal();
     if (isOpen()) renderAll();
   }
 
@@ -1178,17 +1227,16 @@ html.rl-ov-on .app-bar { display: none !important; }
     var ua = navigator.userAgent || '';
     if (ua.indexOf('Android') === -1) return;
     var uad = navigator.userAgentData;
-    if (uad && typeof uad.getHighEntropyValues === 'function') {
+    if (typeof window.rulerModel !== 'string' && uad && typeof uad.getHighEntropyValues === 'function') {
       try {
-        uad.getHighEntropyValues(['model']).then(function (v) {
-          applyAndroidModel((v && v.model) || SK.modelFromUA(ua));
-        }, function () {
-          applyAndroidModel(SK.modelFromUA(ua));
-        });
+        var settle = function (model) { if (detecting) applyAndroidModel(model || SK.modelFromUA(ua)); };
+        detecting = true;
+        uad.getHighEntropyValues(['model']).then(function (v) { settle(v && v.model); }, function () { settle(''); });
+        setTimeout(function () { settle(''); }, 600);
         return;
       } catch (e) {}
     }
-    applyAndroidModel(SK.modelFromUA(ua));
+    applyAndroidModel(window.rulerModel || SK.modelFromUA(ua));
   }
 
   function hasTouch() {
@@ -1253,10 +1301,6 @@ html.rl-ov-on .app-bar { display: none !important; }
   function num(value, digits) {
     try { return value.toLocaleString(LANG, { minimumFractionDigits: digits, maximumFractionDigits: digits }); }
     catch (e) { return value.toFixed(digits); }
-  }
-
-  function dpiValue() {
-    return state.ppm * 25.4 * state.dpr;
   }
 
   function isOpen() { return !ov.hidden; }
@@ -1347,12 +1391,39 @@ html.rl-ov-on .app-bar { display: none !important; }
     lines.b = Math.min(viewH, Math.max(0, lines.b));
   }
 
+  function clearBottom() {
+    return stackEl.getBoundingClientRect().top - ov.getBoundingClientRect().top - TAB_HALF - 8;
+  }
+
+  function placeB() {
+    var y = Math.min(Math.round(viewH * 0.66), Math.floor(clearBottom()));
+    if (Math.abs(y - lines.a) < 2 * TAB_HALF) y = lines.a - Math.round(viewH * 0.25);
+    lines.b = Math.max(TAB_HALF, y);
+  }
+
   function resetLines() {
-    lines.a = Math.round(viewH * 0.4);
-    lines.b = Math.round(viewH * 0.66);
+    lines.a = Math.max(2 * TAB_HALF, Math.min(Math.round(viewH * 0.4), Math.floor(clearBottom()) - 3 * TAB_HALF));
+    placeB();
+  }
+
+  function placeNotes() {
+    var top = ov.getBoundingClientRect().top;
+    notes = [warnEl, ovDetectedEl].map(function (el) {
+      var r = el.getBoundingClientRect();
+      return { el: el, top: r.top - top - TAB_HALF, bottom: r.height ? r.bottom - top + TAB_HALF : 0 };
+    });
+  }
+
+  function clearNotes() {
+    for (var i = 0; i < notes.length; i++) {
+      var n = notes[i];
+      var under = function (y) { return y > n.top && y < n.bottom; };
+      n.el.classList.toggle('is-away', under(lines.a) || (state.abMode && under(lines.b)));
+    }
   }
 
   function setLine(which, y) {
+    if (which === 'b') bMoved = true;
     lines[which] = Math.min(viewH, Math.max(0, y));
     renderLines();
     renderReadout();
@@ -1371,6 +1442,7 @@ html.rl-ov-on .app-bar { display: none !important; }
       el.setAttribute('aria-valuemax', String(Math.round(viewH)));
       el.setAttribute('aria-valuenow', String(Math.round(y)));
     }
+    clearNotes();
   }
 
   function measuredPx() {
@@ -1403,6 +1475,7 @@ html.rl-ov-on .app-bar { display: none !important; }
     var imperial = fmtImperial(mm);
     var metricFirst = state.units === 'metric';
     var main = metricFirst ? metric : imperial;
+    outLabel.textContent = state.source === 'estimate' ? COPY.readoutGuess : COPY.readout;
     out1.textContent = main;
     out2.textContent = metricFirst ? imperial : metric;
     lineA.setAttribute('aria-valuetext', main);
@@ -1421,26 +1494,40 @@ html.rl-ov-on .app-bar { display: none !important; }
     pageCalBtn.textContent = cardFirst ? COPY.btnCalCard : COPY.btnCal;
   }
 
+  function renderSizes() {
+    var offer = isPhone() && !detecting && !state.zoom && (state.source === 'estimate' || (sizePicked && state.source === 'diagonal'));
+    sizesEl.hidden = !offer;
+    leadAlt.hidden = !offer;
+    if (!offer) return;
+    buildChips(pageChips, pickSize);
+    var text = state.source === 'diagonal' ? COPY.sizeSet : COPY.estimateLine;
+    if (sizesText.textContent !== text) sizesText.textContent = text;
+    pressChips(pageChips, state.source === 'diagonal' ? stored.value : null);
+  }
+
+  function pickSize(inches) {
+    resolve();
+    if (state.zoom || !commitCalibration(diagonalPpm(inches), 'diagonal', inches)) return;
+    sizePicked = true;
+    renderStatus();
+    if (window.MentriaUI && MentriaUI.success) MentriaUI.success('ruler');
+  }
+
   function renderStatus() {
     var label = COPY.stateUncal;
     var tone = 'uncal';
-    var srcName = COPY.srcEstimate;
-    if (state.source === 'calibrated') { label = COPY.stateCal; tone = 'cal'; srcName = COPY.srcCalibrated; }
-    else if (state.source === 'detected') { label = COPY.stateDetected.replace('{device}', state.label); tone = 'detected'; srcName = COPY.srcDetected; }
-    else if (state.source === 'diagonal') { label = COPY.stateDiagonal; tone = 'diagonal'; srcName = COPY.srcDiagonal; }
+    if (state.source === 'calibrated') { label = COPY.stateCal; tone = 'cal'; }
+    else if (state.source === 'detected') { label = COPY.stateDetected.replace('{device}', state.label); tone = 'detected'; }
+    else if (state.source === 'diagonal') { label = COPY.stateDiagonal; tone = 'diagonal'; }
     if (state.stale) { label = COPY.stateStale; tone = 'stale'; }
     if (zoomBlocks()) { label = COPY.stateZoomed; tone = 'zoom'; }
     chipEl.textContent = label;
     chipEl.dataset.state = tone;
-    nerdEl.textContent = COPY.nerdLine
-      .replace('{ppm}', num(state.ppm, 3))
-      .replace('{dpi}', String(Math.round(dpiValue())))
-      .replace('{source}', srcName)
-      .replace('{dpr}', num(state.dpr, 2));
     staleEl.hidden = !state.stale;
     clearBtn.hidden = !stored;
     var isDetected = state.source === 'detected' && !state.stale && !zoomBlocks();
     warnEl.hidden = state.source !== 'estimate' || !!state.zoom;
+    ovCalBtn.hidden = !warnEl.hidden;
     renderLead((state.source === 'estimate' || state.stale) && !state.zoom);
     pageDetectedEl.hidden = !isDetected;
     ovDetectedEl.hidden = !isDetected;
@@ -1452,6 +1539,7 @@ html.rl-ov-on .app-bar { display: none !important; }
       ovZoomEl.textContent = zoomNote;
     }
     ov.classList.toggle('is-zoomed', state.zoom === 'pinch');
+    renderSizes();
     renderApply();
     modeDiagBtn.hidden = !!detected;
     modeDiagBtn.disabled = !!detected;
@@ -1466,8 +1554,8 @@ html.rl-ov-on .app-bar { display: none !important; }
     return parseFloat(String(raw == null ? '' : raw).trim().split(',').join('.'));
   }
 
-  function buildDiagChips() {
-    if (diagChips.firstChild) return;
+  function buildChips(into, onPick) {
+    if (into.firstChild) return;
     var sizes = isPhone() ? PHONE_DIAGONALS : DIAGONALS;
     for (var i = 0; i < sizes.length; i++) {
       var b = document.createElement('button');
@@ -1476,23 +1564,30 @@ html.rl-ov-on .app-bar { display: none !important; }
       b.setAttribute('data-diag', String(sizes[i]));
       b.setAttribute('aria-pressed', 'false');
       b.textContent = numFlex(sizes[i]);
-      diagChips.appendChild(b);
+      into.appendChild(b);
     }
-    diagChips.addEventListener('click', function (e) {
+    into.addEventListener('click', function (e) {
       var btn = e.target && e.target.closest ? e.target.closest('[data-diag]') : null;
-      if (!btn) return;
-      diagInput.value = btn.getAttribute('data-diag');
-      showError(false);
-      renderDiag();
+      if (btn) onPick(parseFloat(btn.getAttribute('data-diag')));
     });
+  }
+
+  function pressChips(into, v) {
+    var chips = into.querySelectorAll('[data-diag]');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].setAttribute('aria-pressed', parseFloat(chips[i].getAttribute('data-diag')) === v ? 'true' : 'false');
+    }
+  }
+
+  function fillDiag(inches) {
+    diagInput.value = String(inches);
+    showError(false);
+    renderDiag();
   }
 
   function renderDiag() {
     var v = parseDecimal(diagInput.value);
-    var chips = diagChips.querySelectorAll('[data-diag]');
-    for (var i = 0; i < chips.length; i++) {
-      chips[i].setAttribute('aria-pressed', parseDecimal(chips[i].getAttribute('data-diag')) === v ? 'true' : 'false');
-    }
+    pressChips(diagChips, v);
     var ppm = diagonalPpm(v);
     if (!ppm) { diagResultEl.textContent = ''; return; }
     diagResultEl.textContent = COPY.diagResult
@@ -1576,6 +1671,7 @@ html.rl-ov-on .app-bar { display: none !important; }
   function renderAll() {
     renderStatus();
     renderUnitsBtn();
+    placeNotes();
     renderLines();
     renderReadout();
     renderCard();
@@ -1807,7 +1903,7 @@ html.rl-ov-on .app-bar { display: none !important; }
     if (!open) return;
     calPanel.classList.toggle('is-full', calMode === 'card');
     calPanel.scrollTop = 0;
-    buildDiagChips();
+    buildChips(diagChips, fillDiag);
     cardMoved = false;
     setCardLong(state.ppm * CARD_LONG_MM);
     renderApply();
@@ -1860,15 +1956,14 @@ html.rl-ov-on .app-bar { display: none !important; }
   abBtn.addEventListener('click', function () {
     state.abMode = !state.abMode;
     abBtn.setAttribute('aria-pressed', state.abMode ? 'true' : 'false');
-    if (state.abMode && Math.abs(lines.b - lines.a) < 8) {
-      lines.b = Math.min(viewH, lines.a + Math.round(viewH * 0.25));
-    }
+    if (state.abMode && (!bMoved || Math.abs(lines.b - lines.a) < 8)) placeB();
     renderLines();
     renderReadout();
     if (calMode === 'known') renderKnown();
   });
 
   resetBtn.addEventListener('click', function () {
+    bMoved = false;
     resetLines();
     renderLines();
     renderReadout();
@@ -1931,6 +2026,7 @@ html.rl-ov-on .app-bar { display: none !important; }
       pending = 0;
       resolve();
       renderStatus();
+      reveal();
       if (!isOpen()) return;
       layoutOverlay();
       renderAll();
@@ -1958,10 +2054,12 @@ html.rl-ov-on .app-bar { display: none !important; }
   }
 
   loadState();
+  detectAndroid();
   if (modesCtl) modesCtl.set('card');
   renderStatus();
   renderUnitsBtn();
   watchDpr();
-  detectAndroid();
+  if (state.zoom && isPhone()) schedule();
+  else reveal();
 })();
 </script>

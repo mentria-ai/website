@@ -50,6 +50,8 @@
     return order(out);
   };
 
+  const waitingFor = (id) => tables(id).filter((t) => t.again || (!t.over && !t.stale && (t.status === 'your-turn' || t.news)));
+
   let page = null;
   const load = () => {
     if (!page) page = import('/assets/js/play/page.js').catch((e) => { page = null; throw e; });
@@ -104,9 +106,21 @@
     return go();
   };
 
+  const heard = new WeakMap();
+  const follow = async (fn) => {
+    if (!tables().some((t) => !t.over || t.recent)) return;
+    const h = await hub();
+    const fns = heard.get(h) || new Set();
+    heard.set(h, fns);
+    if (!fns.has(fn)) { fns.add(fn); h.on('tables', fn); }
+    await h.news();
+    fn();
+    await h.watch();
+  };
+
   root.MentriaPlay = {
-    game, tables, flush, describe, order, arrival, contactOf, load, hub,
-    waiting: (id) => tables(id).filter((t) => t.again || (!t.over && !t.stale && (t.status === 'your-turn' || t.news))).length,
+    game, tables, flush, follow, waitingFor, describe, order, arrival, contactOf, load, hub,
+    waiting: (id) => waitingFor(id).length,
     takeOver: async () => { const m = await load(); return m.takeOver(await m.hub()); }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

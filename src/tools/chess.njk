@@ -307,7 +307,8 @@ localeReload: true
   .chess-app[data-mode="online"] [data-sec="moves"] { flex: 1 1 30%; min-height: 96px; }
   .chess-app[data-mode="online"] #online.is-open { flex: 1 1 70%; }
   #online .ch-fold { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 4px 8px 0; }
-  .ch-count:not(:empty)::before { content: " \00b7 "; }
+  #modes [data-mode="online"] { position: relative; }
+  .ch-count:not(:empty) { position: absolute; top: 1px; right: 0; display: grid; place-items: center; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: var(--syn-cyan); color: #041016; font-size: 0.64rem; font-weight: 700; line-height: 1; }
   .ch-bar.is-cut .pb-state { color: var(--syn-amber); }
   .ch-bar.is-friend .pb-name::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 0.5rem; border-radius: 50%; background: var(--term-subtle); vertical-align: 1px; }
   .ch-bar.is-here .pb-name::after { background: var(--syn-green); }

@@ -969,6 +969,7 @@ export class PlayTable extends Events {
     if (this.core) { this.core.show_(false); if (this.holding) this.core.store(); this.line.close(); this.core.close(); }
     this.hub.locks.free(this.id);
     if (this.hub.open.get(this.id) === this) this.hub.open.delete(this.id);
+    if (this.hub.watched && !this.hub.closed) this.hub.watch();
   }
 }
 

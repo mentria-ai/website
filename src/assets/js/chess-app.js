@@ -551,6 +551,7 @@
     cardDue = !!State.over && !opts.quiet;
     State.selected = -1;
     save();
+    if (State.mode !== 'online' && !filming) Friend.wave();
     announceMove(san);
 
     const size = squareSize();
@@ -897,6 +898,7 @@
     State.cursor = -1;
     State.selected = -1;
     showPosition();
+    Friend.offered({});
     if (m !== 'online') return;
     if (id === undefined) { Friend.enter(); showTab('online'); } else setTab('online');
   }
@@ -1105,7 +1107,7 @@
   const say = (text, vars) => String(text).replace(/\{(\w+)\}/g, (m, k) => (vars[k] === undefined ? m : vars[k]));
 
   const Friend = {
-    game: window.MentriaPlay.game(Rules), table: null, panel: null, off: [], color: 'w', turn: 0, playing: false,
+    game: window.MentriaPlay.game(Rules), table: null, panel: null, off: [], color: 'w', turn: 0, playing: false, waved: new Set(),
 
     colorOf(seat) { const s = this.table && this.table.state; return s && seat === s.first ? 'w' : 'b'; },
     seatOf(color) { const s = this.table && this.table.state; return s ? (color === 'w' ? s.first : 1 - s.first) : 0; },
@@ -1261,15 +1263,24 @@
       if (t.phase !== 'lost') showEnd();
     },
 
+    markOf(t) { return `${t.id}|${t.steps}|${t.status}|${t.again}`; },
+    waiting() { return State.mode === 'online' || filming ? null : window.MentriaPlay.waitingFor('chess').find((t) => !this.waved.has(this.markOf(t))) || null; },
+    wave() { for (const t of window.MentriaPlay.waitingFor('chess')) this.waved.add(this.markOf(t)); if (!$('ask').hidden) this.offered({}); },
+    keepUp() { window.MentriaPlay.follow(this.heard || (this.heard = () => { drawChrome(); this.offered({}); })).catch(() => {}); },
+
     offered(d) {
       const t = this.table;
-      const kind = t && t.offered('draw') >= 0 && !State.over ? 'draw' : t && t.offered('again') >= 0 && t.phase === 'over' && !t.asked('again') ? 'again' : '';
+      const next = this.waiting();
+      const kind = next ? 'turn' : t && t.offered('draw') >= 0 && !State.over ? 'draw' : t && t.offered('again') >= 0 && t.phase === 'over' && !t.asked('again') ? 'again' : '';
       const strip = $('ask');
       const held = strip.contains(document.activeElement);
       strip.hidden = !kind;
       strip.dataset.kind = kind;
+      strip.dataset.id = next ? next.id : '';
+      $('btn-accept').firstElementChild.textContent = next ? P.card.open : P.ask.accept;
+      $('btn-decline').firstElementChild.textContent = next ? P.page.not_now : P.ask.decline;
       if (kind) {
-        const text = say(P.ask[kind], { name: this.friendName() });
+        const text = !next ? say(P.ask[kind], { name: this.friendName() }) : next.status === 'invited' ? P.ask.joined_plain : next.again ? say(P.ask.again, { name: next.name || P.panel.friend }) : next.name ? say(P.ask.turn, { name: next.name }) : P.ask.turn_plain;
         if ($('ask-text').textContent !== text) { $('ask-text').textContent = text; announce(text); }
       } else { $('ask-text').textContent = ''; if (held) focusSquare(State.focusSq); }
       if (d.declined && d.kind === 'draw') tell(say(P.ask.draw_declined, { name: this.friendName() }), 4000);
@@ -1277,7 +1288,8 @@
     },
 
     async answer(yes) {
-      const kind = $('ask').dataset.kind;
+      const { kind, id } = $('ask').dataset;
+      if (kind === 'turn') { if (yes) goOnline(id); else this.wave(); return; }
       if (!kind || !this.table) return;
       await this.table.answer(kind, yes);
       this.offered({});
@@ -1315,7 +1327,7 @@
     },
 
     leave() { this.clear(); if (this.panel) { this.panel.set(null); this.panel.look(); } showTab('online'); },
-    quit() { this.turn++; this.clear(); if (this.panel) this.panel.set(null); }
+    quit() { this.turn++; this.clear(); if (this.panel) this.panel.set(null); this.wave(); this.keepUp(); }
   };
 
   function goBack() {
@@ -1556,6 +1568,7 @@
       else if (next.kind === 'table' && !(Friend.table && Friend.table.id === next.id)) goOnline(next.id);
     });
     if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (e) => { const d = e.data || {}; if (d.type === 'open-play' && /^[A-Za-z0-9_-]{22}$/.test(d.id || '') && !(Friend.table && Friend.table.id === d.id)) goOnline(d.id); });
+    Friend.keepUp();
     window.MentriaPlay.flush(Friend.game, () => (Friend.table && Friend.table.id) || (arrival.kind === 'table' && arrival.id));
   }
 

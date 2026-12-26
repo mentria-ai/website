@@ -404,6 +404,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
       if (heard !== x) { heard = x; x.on('tables', listChanged); }
       await x.news();
       listChanged();
+      await x.watch();
       await x.catchUp(game.rules, table && table.id);
     }).then(listChanged, () => {});
   };

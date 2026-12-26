@@ -6794,20 +6794,31 @@ const mineOf = (code) => { try { return !!myId && samePubOf(CID.decodeContactCod
 
 const nameInCode = (code) => { try { return String(CID.decodeContactCode(code).name || '').trim().slice(0, 32); } catch (_) { return ''; } };
 
+const openKnown = async (c) => {
+  if (call.active && !(currentDmContact && currentDmContact.fp === c.fp)) {
+    const ok = await (typeof mentriaConfirm === 'function' ? mentriaConfirm(fmt(T.people.link_call, { name: c.name || c.fp }), { ok: T.people.link_call_ok, danger: true }) : Promise.resolve(false));
+    if (!ok) return;
+  }
+  if (currentDmContact && currentDmContact.fp === c.fp) { setView('chat'); return; }
+  openDmWith(c);
+};
+
 const offerContact = () => {
   if (!addCode || !myId) return;
   const code = addCode;
   addCode = null;
   try { sessionStorage.removeItem(ADD_KEY); } catch (_) {}
-  if (inChatView() && !els.contacts.getClientRects().length) leaveRoom();
+  const inCall = call.active;
+  if (!inCall && inChatView() && !els.contacts.getClientRects().length) leaveRoom();
   if (els.addBox.hidden) els.addToggle.click();
   els.contactIn.value = code;
   let payload = null;
   try { payload = CID.decodeContactCode(code); } catch (err) { showAddError(contactCodeError(err)); return; }
   if (mineOf(code)) { els.contactIn.value = ''; showAddError(T.people.code_own); return; }
   const known = CID.contactByPub(payload.pub);
-  if (known) { els.contactIn.value = ''; els.addToggle.click(); openDmWith(known); return; }
+  if (known) { els.contactIn.value = ''; els.addToggle.click(); openKnown(known); return; }
   showAddNote(fmt(T.people.link_from, { name: nameInCode(code) || T.people.someone }));
+  if (inCall && !els.contacts.getClientRects().length) { notice(fmt(T.people.link_later, { name: nameInCode(code) || T.people.someone })); return; }
   els.contactAdd.focus();
 };
 

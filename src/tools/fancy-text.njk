@@ -108,6 +108,15 @@ clearView: true
 .is-copied .ft__copy { color: var(--accent); border-color: var(--accent); }
 .ft__small { margin: 0.8rem 0 0; color: var(--term-muted); font-size: 0.82rem; line-height: 1.55; }
 
+@media (max-width: 899px) {
+  .ft { display: flex; flex-direction: column; gap: 0; }
+  .ft__write, .ft__pick, .ft__list { display: contents; }
+  .ft__pick > .ft__h { order: 1; margin: 0.35rem 0; }
+  .ft__row { order: 2; }
+  .ft__note { order: 3; margin: 0.9rem 0 0.35rem; }
+  .ft__row:nth-child(n + 3) { order: 4; }
+  .ft__small { order: 5; }
+}
 @media (min-width: 900px) {
   .ft { grid-template-columns: 22rem minmax(0, 1fr); align-items: start; }
   .ft__text { min-height: 9rem; resize: vertical; }

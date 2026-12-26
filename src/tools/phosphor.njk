@@ -112,7 +112,7 @@ clearView: true
 .ph-ov--ready .ph-ov__hint { font-size: var(--text-2xs); line-height: 1.6; max-width: 62ch; }
 .ph-ov--ready {
   align-items: flex-start; text-align: left; gap: 0;
-  padding: clamp(14px, 5cqh, 40px) clamp(16px, 4cqw, 48px) clamp(12px, 4cqh, 30px) clamp(18px, 4.6cqw, 58px);
+  padding: clamp(14px, 4.4cqh, 40px) clamp(16px, 4cqw, 48px) clamp(12px, 2.8cqh, 30px) clamp(18px, 4.6cqw, 58px);
   background:
     linear-gradient(90deg, rgba(3, 6, 8, 0.94) 0%, rgba(3, 6, 8, 0.8) 30%, rgba(3, 6, 8, 0.3) 58%, rgba(3, 6, 8, 0.06) 80%),
     linear-gradient(0deg, rgba(3, 6, 8, 0.7) 0%, rgba(3, 6, 8, 0) 34%),
@@ -124,7 +124,7 @@ clearView: true
   -webkit-mask-image: linear-gradient(90deg, #000 0%, transparent 55%); mask-image: linear-gradient(90deg, #000 0%, transparent 55%);
 }
 .ph-logo {
-  display: block; height: clamp(28px, 10.5cqh, 80px); width: auto; max-width: 56cqw; margin: 0 0 clamp(4px, 1cqh, 9px);
+  display: block; height: clamp(28px, 9.6cqh, 80px); width: auto; max-width: 56cqw; margin: 0 0 clamp(4px, 1cqh, 9px);
   object-fit: contain; object-position: left center; filter: drop-shadow(0 6px 26px rgba(0, 0, 0, 0.55));
 }
 .ph-ov--ready .ph-ov__sub {
@@ -135,11 +135,11 @@ clearView: true
   content: ""; width: 22px; height: 3px; flex: 0 0 auto; background: var(--accent);
   transform: skewX(-30deg); box-shadow: 0 0 10px rgba(110, 243, 197, 0.6);
 }
-.ph-ov--ready .ph-sel__wrap { width: clamp(250px, 44cqw, 450px); gap: clamp(4px, 1cqh, 8px); margin-top: clamp(8px, 3.4cqh, 28px); }
+.ph-ov--ready .ph-sel__wrap { width: clamp(250px, 44cqw, 450px); gap: clamp(4px, 1cqh, 8px); margin-top: clamp(8px, 2.4cqh, 28px); }
 .ph-ov--ready .ph-sel__title { font: 600 clamp(9px, 2.2cqh, 11px) / 1 var(--font-mono); letter-spacing: 0.2em; padding-left: 4px; }
-.ph-ov--ready .ph-sel { gap: clamp(4px, 1.1cqh, 9px); padding-left: 4px; }
+.ph-ov--ready .ph-sel { gap: clamp(4px, 0.8cqh, 9px); padding-left: 4px; }
 .ph-ov--ready .ph-sel__row {
-  position: relative; isolation: isolate; min-height: clamp(32px, 8cqh, 50px);
+  position: relative; isolation: isolate; min-height: clamp(32px, 7.2cqh, 50px);
   grid-template-columns: auto minmax(0, 1fr) auto auto; column-gap: 0.75em; padding: 0.15em 1em 0.15em 0.9em;
   background: none; border: 0; border-radius: 0; color: #eaf3f0;
   font-family: var(--font-body, Inter, system-ui, sans-serif); font-size: clamp(14px, min(4.3cqh, 2.3cqw), 23px);
@@ -177,7 +177,7 @@ clearView: true
 .ph-ov--ready .ph-sel__row.is-sel .ph-medal { color: #03130d; border-color: rgba(3, 19, 13, 0.5); background: rgba(3, 19, 13, 0.08); box-shadow: none; text-shadow: none; }
 .ph-ov--ready #ph-course-hint { margin-top: 0.35rem; padding-left: 4px; color: var(--term-muted); }
 .ph-ov--ready .ph-ov__cta {
-  margin-top: clamp(8px, 2.6cqh, 20px); padding-left: 4px; color: var(--accent);
+  margin-top: clamp(8px, 1.8cqh, 20px); padding-left: 4px; color: var(--accent);
   font: 700 clamp(11px, 2.9cqh, 15px) / 1 var(--font-mono); letter-spacing: 0.2em; text-transform: uppercase;
 }
 .ph-ov--ready #ph-ready-start { margin-top: clamp(10px, 3.2cqh, 24px); }
@@ -202,7 +202,7 @@ clearView: true
 }
 .ph-stack { display: flex; flex-direction: column; gap: clamp(5px, 1.3cqh, 9px); width: 100%; padding: 0 6px; }
 .ph-ov--pause .ph-stack .ph-btn {
-  position: relative; isolation: isolate; width: 100%; height: clamp(34px, 8.6cqh, 48px); min-height: 0; padding: 0 1em;
+  position: relative; isolation: isolate; width: 100%; height: clamp(34px, 8.6cqh, 48px); min-height: 0; padding: 0 0.8em; white-space: nowrap;
   justify-content: flex-start; text-align: left; border: 0; border-radius: 0; background: none; box-shadow: none; color: #eaf3f0;
   font-family: var(--font-body, Inter, system-ui, sans-serif); font-size: clamp(14px, min(4.2cqh, 3.4cqw), 20px);
   font-weight: 800; font-style: italic; letter-spacing: 0.005em; text-transform: uppercase;
@@ -309,7 +309,8 @@ clearView: true
   .ph-ov--ready .ph-sel__k { display: none; }
   .ph-logo { max-width: 78cqw; }
   .ph-ov--ready > .ph-ov__note, .ph-ov--ready > .ph-ov__hint { max-width: 100%; }
-  .ph-ov--ready .ph-ov__row { gap: 6px; padding-top: 10px; padding-bottom: 60px; }
+  .ph-ov--ready .ph-ov__row { gap: 6px; padding-top: 10px; }
+  .ph-stage.is-touch .ph-ov--ready .ph-ov__row { padding-bottom: 60px; }
   .ph-ov--ready .ph-sel__row { min-height: clamp(32px, 7cqh, 46px); }
   .ph-ov--ready #ph-ready-start { min-height: 50px; padding: 0.7rem 1.6rem; margin-top: clamp(8px, 2cqh, 16px); }
   .ph-ov--ready .ph-btn--sm { min-height: 40px; padding: 0.35rem 0.5rem; font-size: 10px; letter-spacing: 0; }
@@ -409,6 +410,75 @@ clearView: true
   padding: 0.25rem 0.6rem; color: var(--term-muted); font-size: var(--text-2xs);
 }
 .ph-gyro { position: absolute; left: 50%; bottom: 1.1rem; transform: translateX(-50%); z-index: 40; min-height: 56px; }
+
+.ph-keys { box-sizing: border-box; padding: clamp(8px, 2cqh, 14px) clamp(12px, 1.8cqw, 18px); border-radius: 12px; background: rgba(4, 8, 10, 0.72); text-align: left; }
+.ph-stage[data-method="touch"] .ph-keys { display: none; }
+.ph-ov .ph-keys__title { margin: 0 0 clamp(4px, 1.2cqh, 8px); color: var(--accent); font: 600 var(--text-xs) / 1.3 var(--font-mono); }
+.ph-keys__set { display: none; grid-template: repeat(5, auto) / auto auto; grid-auto-flow: column; gap: clamp(3px, 0.9cqh, 7px) clamp(14px, 2.2cqw, 26px); margin: 0; color: #eaf3f0; font-size: var(--text-xs); line-height: 1.3; }
+.ph-stage:not([data-method="pad"]) .ph-keys__set[data-for="mnk"], .ph-stage[data-method="pad"] .ph-keys__set[data-for="pad"] { display: grid; }
+.ph-keys__set div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.6rem; min-width: 0; }
+.ph-keys__set dt, .ph-keys__set dd { margin: 0; }
+.ph-keys__set kbd { display: inline-block; min-width: 1.6em; padding: 0.1rem 0.4rem; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 5px; background: rgba(0, 0, 0, 0.35); color: #f2fbf8; font: 600 var(--text-2xs) / 1.35 var(--font-mono); text-align: center; white-space: nowrap; }
+.ph-ov--ready .ph-keys { position: absolute; right: clamp(12px, 3.4cqw, 36px); bottom: clamp(12px, 4cqh, 30px); max-width: 50cqw; }
+.ph-ov--pause { flex-direction: row; flex-wrap: nowrap; gap: clamp(12px, 2.4cqw, 26px); padding: clamp(8px, 2.4cqh, 20px); }
+.ph-ov--pause .ph-card { flex: none; }
+.ph-stage.is-touch #ph-pause-note:not([data-why]) { display: none; }
+@container (max-height: 400px) {
+  .ph-stage.is-touch .ph-ov--pause { align-items: flex-start; }
+  .ph-stage.is-touch .ph-ov--pause .ph-card { width: min(92cqw, 480px); }
+  .ph-stage.is-touch .ph-stack { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 14px; }
+}
+@container (max-width: 760px) {
+  .ph-keys__set { grid-template: none / minmax(0, 1fr); grid-auto-flow: row; }
+}
+@container (max-width: 600px) {
+  .ph-ov--pause { flex-direction: column; justify-content: safe center; overflow-y: auto; }
+  .ph-ov--pause .ph-card { max-height: none; }
+  .ph-ov--pause .ph-keys { width: min(92cqw, 340px); }
+}
+@container (max-width: 560px) {
+  .ph-ov--ready .ph-keys { position: static; width: 100%; max-width: 100%; margin-top: 12px; }
+  .ph-ov--ready .ph-keys__set { grid-template: repeat(5, auto) / auto auto; grid-auto-flow: column; justify-content: start; }
+}
+@container (max-height: 460px) and (min-width: 561px) {
+  .ph-stage[data-method="pad"] #ph-select-hint { display: block; }
+  .ph-ov--ready .ph-keys { bottom: auto; top: 50%; transform: translateY(-50%); padding-block: 8px; }
+}
+
+.ph-ov--set { z-index: 55; justify-content: flex-start; padding: 0; background: rgba(4, 7, 10, 0.88); overflow-y: auto; text-align: left; touch-action: pan-y; }
+.ph-set { box-sizing: border-box; width: min(860px, 100%); margin: auto; padding: clamp(12px, 3cqh, 24px) clamp(14px, 3cqw, 30px) clamp(12px, 3cqh, 24px); }
+.ph-set__bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: clamp(4px, 1.4cqh, 12px); }
+.ph-set__title { margin: 0; color: #f5fbf9; font: italic 900 clamp(20px, 5.4cqh, 30px) / 1.1 var(--font-body, Inter, system-ui, sans-serif); }
+.ph-set__cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(18px, 4cqw, 44px); }
+.ph-set__h { margin: clamp(6px, 1.6cqh, 12px) 0 2px; color: var(--accent); font: 600 var(--text-xs) / 1.4 var(--font-mono); }
+.ph-stage:has(#ph-set:not([hidden])) :is(#ph-ready, #ph-pause, .ph-gyro) { visibility: hidden; }
+.ph-set__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(90px, 1fr) 3.2rem; align-items: center; gap: 0.7rem; min-height: clamp(32px, 7.4cqh, 44px); color: var(--term-fg); font-size: var(--text-xs); line-height: 1.3; }
+.ph-set__row--switch { grid-template-columns: minmax(0, 1fr) auto; cursor: pointer; }
+.ph-set__row.ph-set__h { margin-bottom: 0; color: var(--accent); }
+.ph-set__row[data-only] { display: none; }
+.ph-stage.is-touch .ph-set__row[data-only="touch"], .ph-stage:not(.is-touch) .ph-set__row[data-only="mouse"] { display: grid; }
+.ph-set__row input[type="range"] { width: 100%; height: 32px; margin: 0; accent-color: var(--accent); cursor: pointer; touch-action: pan-y; }
+.ph-set__row output { text-align: right; color: #f2fbf8; font-variant-numeric: tabular-nums; }
+.ph-set__row--switch input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.ph-set__row--switch i { position: relative; width: 38px; height: 22px; border: 1px solid var(--term-border-strong); border-radius: 11px; background: rgba(255, 255, 255, 0.05); transition: background-color 140ms var(--ease-in-out), border-color 140ms var(--ease-in-out); }
+.ph-set__row--switch i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--term-muted); transition: transform 140ms var(--ease-in-out), background-color 140ms var(--ease-in-out); }
+.ph-set__row--switch input:checked + i { border-color: var(--accent); background: rgba(110, 243, 197, 0.16); }
+.ph-set__row--switch input:checked + i::after { transform: translateX(16px); background: var(--accent); }
+.ph-ov .ph-set__note { margin: 4px 0 8px; min-height: 2.8em; color: var(--term-muted); font-size: var(--text-xs); line-height: 1.4; }
+.ph-set__binds { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+.ph-bind { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 100%; min-height: clamp(34px, 8cqh, 44px); padding: 0.25rem 0.55rem 0.25rem 0.7rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: rgba(255, 255, 255, 0.04); color: var(--term-fg); font: 500 var(--text-xs) / 1.25 var(--font-mono); text-align: left; cursor: pointer; }
+.ph-bind kbd { flex: none; min-width: 2.2em; padding: 0.15rem 0.4rem; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 5px; background: rgba(0, 0, 0, 0.35); color: #f2fbf8; font: 600 var(--text-2xs) / 1.3 var(--font-mono); text-align: center; }
+.ph-bind.is-waiting { border-color: var(--accent); background: rgba(110, 243, 197, 0.1); }
+.ph-bind.is-waiting kbd { border-color: var(--accent); color: var(--accent); }
+[data-axis-row] { margin-top: 6px; }
+.ph-set__reset { margin-top: 10px; }
+.ph-ov--set :is(.ph-btn, .ph-bind):focus-visible, .ph-ov--set .is-pad-focus:is(.ph-btn, .ph-bind), .ph-ov--set input[type="range"]:focus-visible, .ph-ov--set input[type="range"].is-pad-focus, .ph-ov--set input:focus-visible + i, .ph-ov--set input.is-pad-focus + i { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) { .ph-bind:hover { border-color: var(--accent); } }
+@container (max-width: 700px) {
+  .ph-set__cols { grid-template-columns: minmax(0, 1fr); }
+  .ph-set__row { min-height: 40px; }
+  .ph-bind { min-height: 44px; }
+}
 
 .ph-dev {
   position: absolute; top: 0; right: 0; bottom: 0; width: min(360px, 88%); z-index: 60;
@@ -556,13 +626,14 @@ clearView: true
 
       <p class="ph-ov__cta" id="ph-ready-click">{{ "tool.phosphor.ready_click" | t }}</p>
       <button type="button" class="ph-btn ph-btn--primary" id="ph-ready-start" hidden>{{ "tool.phosphor.ready_touch_start" | t }}</button>
-      <p class="ph-ov__note ph-keyhint">{{ "tool.phosphor.select_hint" | t }}</p>
+      <p class="ph-ov__note ph-keyhint" id="ph-select-hint">{{ "tool.phosphor.select_hint" | t }}</p>
       <div class="ph-ov__row">
         <button type="button" class="ph-btn ph-btn--sm ph-gfx" id="ph-gfx" aria-pressed="false" title="{{ 'tool.phosphor.gfx_hint' | t }}">{{ "tool.phosphor.gfx_label" | t }}</button>
         <button type="button" class="ph-btn ph-btn--sm" id="ph-detail" title="{{ 'tool.phosphor.detail_hint' | t }}" hidden>{{ "tool.phosphor.detail_label" | t }}</button>
+        <button type="button" class="ph-btn ph-btn--sm" id="ph-set-open" aria-haspopup="dialog">{{ "tool.phosphor.settings" | t }}</button>
       </div>
-      <p class="ph-ov__hint">{{ "tool.phosphor.hint_controls" | t }}</p>
-      <p class="ph-ov__note">{{ "tool.phosphor.ready_note" | t }}</p>
+      <p class="ph-ov__note ph-ready-note">{{ "tool.phosphor.ready_note" | t }}</p>
+      {% include "phosphor-keys.njk" %}
     </div>
 
     <div class="ph-ov ph-ov--pause" id="ph-pause" hidden>
@@ -572,6 +643,7 @@ clearView: true
           <button type="button" class="ph-btn ph-btn--primary" id="ph-resume">{{ "tool.phosphor.paused_resume" | t }}</button>
           <button type="button" class="ph-btn" id="ph-pause-restart">{{ "tool.phosphor.paused_restart" | t }}</button>
           <button type="button" class="ph-btn" id="ph-pause-courses">{{ "tool.phosphor.back_to_courses" | t }}</button>
+          <button type="button" class="ph-btn" id="ph-set-pause" aria-haspopup="dialog">{{ "tool.phosphor.settings" | t }}</button>
         </div>
         <p class="ph-ov__hint" id="ph-pause-note">{{ "tool.phosphor.paused_hint" | t }}</p>
         <div class="ph-ov__row">
@@ -579,6 +651,42 @@ clearView: true
           <button type="button" class="ph-btn ph-btn--sm" id="ph-detail-pause" title="{{ 'tool.phosphor.detail_hint' | t }}" hidden>{{ "tool.phosphor.detail_label" | t }}</button>
         </div>
         <p class="ph-ov__note" id="ph-look-note" role="status" hidden></p>
+      </div>
+      {% include "phosphor-keys.njk" %}
+    </div>
+
+    <div class="ph-ov ph-ov--set" id="ph-set" role="dialog" aria-modal="true" aria-labelledby="ph-set-title" hidden>
+      <div class="ph-set">
+        <div class="ph-set__bar">
+          <h2 class="ph-set__title" id="ph-set-title">{{ "tool.phosphor.settings" | t }}</h2>
+          <button type="button" class="ph-btn ph-btn--sm" data-close>{{ "tool.phosphor.settings_done" | t }}</button>
+        </div>
+        <div class="ph-set__cols">
+          <div class="ph-set__col">
+            <h3 class="ph-set__h">{{ "tool.phosphor.set_look" | t }}</h3>
+            {% for row in [["mouse", "set_mouse", "mouse"], ["touch", "set_touch", "touch"], ["aim", "set_aim", ""], ["gyro", "set_gyro", "touch"]] %}
+            <label class="ph-set__row"{% if row[2] %} data-only="{{ row[2] }}"{% endif %}><span>{{ ("tool.phosphor." + row[1]) | t }}</span><input type="range" data-pref="{{ row[0] }}"><output data-out="{{ row[0] }}"></output></label>
+            {%- endfor %}
+            <label class="ph-set__row ph-set__row--switch" data-only="touch"><span>{{ "tool.phosphor.set_gyro_flip" | t }}</span><input type="checkbox" role="switch" data-switch="gyro"><i aria-hidden="true"></i></label>
+            <label class="ph-set__row"><span>{{ "tool.phosphor.set_fov" | t }}</span><input type="range" data-pref="fov"><output data-out="fov"></output></label>
+            <label class="ph-set__row ph-set__row--switch ph-set__h"><span>{{ "tool.phosphor.set_sound" | t }}</span><input type="checkbox" role="switch" data-switch="sound"><i aria-hidden="true"></i></label>
+            {% for row in [["volume", "set_volume"], ["effects", "set_effects"], ["ambience", "set_ambience"]] %}
+            <label class="ph-set__row"><span>{{ ("tool.phosphor." + row[1]) | t }}</span><input type="range" data-pref="{{ row[0] }}"><output data-out="{{ row[0] }}"></output></label>
+            {%- endfor %}
+          </div>
+          <div class="ph-set__col">
+            <h3 class="ph-set__h">{{ "tool.phosphor.set_pad" | t }}</h3>
+            <label class="ph-set__row"><span>{{ "tool.phosphor.set_pad_look" | t }}</span><input type="range" data-pref="pad"><output data-out="pad"></output></label>
+            <p class="ph-set__note" data-bind-status role="status"></p>
+            <div class="ph-set__binds">
+              {% for row in [["fire", "act_fire"], ["aim", "act_aim"], ["jump", "act_jump"], ["slide", "act_slide"], ["sprint", "act_sprint"], ["reload", "act_reload"], ["restart", "act_restart"], ["pause", "act_pause"]] %}
+              <button type="button" class="ph-bind" data-bind="{{ row[0] }}"><span>{{ ("tool.phosphor." + row[1]) | t }}</span><kbd></kbd></button>
+              {%- endfor %}
+            </div>
+            <div data-axis-row hidden><button type="button" class="ph-bind" data-axis><span>{{ "tool.phosphor.set_pad_axis" | t }}</span><kbd></kbd></button></div>
+            <button type="button" class="ph-btn ph-btn--sm ph-set__reset" data-bind-reset>{{ "tool.phosphor.bind_reset" | t }}</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -662,6 +770,19 @@ clearView: true
     detailMedium: {{ ("tool.phosphor.detail_medium" | t) | dump | safe }},
     detailHigh:   {{ ("tool.phosphor.detail_high"   | t) | dump | safe }},
     lookLoading:  {{ ("tool.phosphor.look_loading"  | t) | dump | safe }},
+
+    readyPad:      {{ ("tool.phosphor.ready_pad"       | t) | dump | safe }},
+    selectHintPad: {{ ("tool.phosphor.select_hint_pad" | t) | dump | safe }},
+    pausedHintPad: {{ ("tool.phosphor.paused_hint_pad" | t) | dump | safe }},
+
+    settings: {
+      auto:     {{ ("tool.phosphor.set_auto"    | t) | dump | safe }},
+      bindWait: {{ ("tool.phosphor.bind_wait"   | t) | dump | safe }},
+      bindNone: {{ ("tool.phosphor.bind_none"   | t) | dump | safe }},
+      bindHint: {{ ("tool.phosphor.bind_hint"   | t) | dump | safe }},
+      button:   {{ ("tool.phosphor.bind_button" | t) | dump | safe }},
+      axis:     {{ ("tool.phosphor.bind_axis"   | t) | dump | safe }}
+    },
 
     courseNames: {
       "tool.phosphor.c01_name": {{ ("tool.phosphor.c01_name" | t) | dump | safe }},

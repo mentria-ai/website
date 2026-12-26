@@ -1,0 +1,22 @@
+<div class="ph-keys">
+  <p class="ph-keys__title">{{ "tool.common.controls" | t }}</p>
+  <dl class="ph-keys__set" data-for="mnk">
+    <div><dt><kbd>{{ "tool.phosphor.key_move" | t }}</kbd></dt><dd>{{ "tool.phosphor.act_move" | t }}</dd></div>
+    <div><dt><kbd>{{ "tool.phosphor.key_shift" | t }}</kbd></dt><dd>{{ "tool.phosphor.act_sprint" | t }}</dd></div>
+    <div><dt><kbd>C</kbd></dt><dd>{{ "tool.phosphor.act_slide" | t }}</dd></div>
+    <div><dt><kbd>{{ "tool.phosphor.key_space" | t }}</kbd></dt><dd>{{ "tool.phosphor.act_jump" | t }}</dd></div>
+    <div><dt><kbd>{{ "tool.phosphor.key_left" | t }}</kbd></dt><dd>{{ "tool.phosphor.act_fire" | t }}</dd></div>
+    <div><dt><kbd>{{ "tool.phosphor.key_right" | t }}</kbd></dt><dd>{{ "tool.phosphor.act_aim" | t }}</dd></div>
+    <div><dt><kbd>R</kbd></dt><dd>{{ "tool.phosphor.act_reload" | t }}</dd></div>
+    <div><dt><kbd>T</kbd></dt><dd>{{ "tool.phosphor.act_restart" | t }}</dd></div>
+    <div><dt><kbd>F</kbd></dt><dd>{{ "tool.phosphor.act_full" | t }}</dd></div>
+    <div><dt><kbd>{{ "tool.phosphor.key_esc" | t }}</kbd></dt><dd>{{ "tool.phosphor.act_pause" | t }}</dd></div>
+  </dl>
+  <dl class="ph-keys__set" data-for="pad">
+    <div><dt><kbd>{{ "tool.phosphor.pad_left" | t }}</kbd></dt><dd>{{ "tool.phosphor.act_move" | t }}</dd></div>
+    <div><dt><kbd>{{ "tool.phosphor.pad_right" | t }}</kbd></dt><dd>{{ "tool.phosphor.act_look" | t }}</dd></div>
+    {%- for row in [["fire", "act_fire", "RT"], ["aim", "act_aim", "LT"], ["jump", "act_jump", "A"], ["slide", "act_slide", "B"], ["sprint", "act_sprint", "L3"], ["reload", "act_reload", "X"], ["restart", "act_restart", "Y"], ["pause", "act_pause", "START"]] %}
+    <div><dt><kbd data-key="{{ row[0] }}">{{ row[2] }}</kbd></dt><dd>{{ ("tool.phosphor." + row[1]) | t }}</dd></div>
+    {%- endfor %}
+  </dl>
+</div>

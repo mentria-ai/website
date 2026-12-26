@@ -139,8 +139,10 @@ export function createInput(stageEl, canvas, opts) {
     lookDx: 0,
     lookDy: 0,
     navY: 0,
+    navX: 0,
     padA: false,
-    padB: false
+    padB: false,
+    padX: false
   };
 
   const keys = Object.create(null);
@@ -165,7 +167,7 @@ export function createInput(stageEl, canvas, opts) {
   const padR = { x: 0, y: 0, m: 0 };
   const padAxisRest = [];
   let padRestSampled = false;
-  const padOverride = { fireB: -1, fireA: -1, adsB: -1, adsA: -1, pauseB: -1, sprintB: -1, ryAxis: -1 };
+  const padOverride = { fireB: -1, fireA: -1, adsB: -1, adsA: -1, jumpB: -1, crouchB: -1, sprintB: -1, reloadB: -1, restartB: -1, pauseB: -1, ryAxis: -1 };
   let padCaptureCb = null;
   const padSeen = {};
   let padAutoFireA = -1;
@@ -180,8 +182,10 @@ export function createInput(stageEl, canvas, opts) {
   let padLookX = 0;
   let padLookY = 0;
   let padNavY = 0;
+  let padNavX = 0;
   let pendingPadA = false;
   let pendingPadB = false;
+  let pendingPadX = false;
 
   let touchUI = false;
   let touchRoot = null;
@@ -315,9 +319,9 @@ export function createInput(stageEl, canvas, opts) {
 
   function onPointerDown(e) {
     if (!e || e.pointerType === 'touch') return;
+    setMethod('mnk');
     if (!isLocked()) return;
     updateMouseButtons(isNum(e.buttons) ? e.buttons : 0);
-    setMethod('mnk');
   }
 
   function onPointerUp(e) {
@@ -347,6 +351,12 @@ export function createInput(stageEl, canvas, opts) {
     if (lockLostCb) {
       try { lockLostCb(); } catch (_) {}
     }
+  }
+
+  function held() {
+    for (const k in keys) if (keys[k]) return true;
+    for (let i = 0; i < padPrev.length; i++) if (padPrev[i] === 1) return true;
+    return mouseFire || mouseAds || padFire || padAds || touchFire || ptrKind.size > 0;
   }
 
   function onBlur() {
@@ -437,6 +447,7 @@ export function createInput(stageEl, canvas, opts) {
     padFire = false;
     padAds = false;
     padNavY = 0;
+    padNavX = 0;
     padLookX = 0;
     padLookY = 0;
     padL.x = 0;
@@ -492,18 +503,24 @@ export function createInput(stageEl, canvas, opts) {
 
     if (padCaptureCb) captureFromPad(pad, ax);
 
-    const fireA = padOverride.fireA >= 0 ? padOverride.fireA : padAutoFireA;
-    const adsA = padOverride.adsA >= 0 ? padOverride.adsA : padAutoAdsA;
+    const own = (key, index) => (padOverride[key] >= 0 ? padOverride[key] : index);
+    const fireA = padOverride.fireB >= 0 ? -1 : own('fireA', padAutoFireA);
+    const adsA = padOverride.adsB >= 0 ? -1 : own('adsA', padAutoAdsA);
     const rt = overrideValue(pad, ax, padOverride.fireB, fireA, 'rt');
     const lt = overrideValue(pad, ax, padOverride.adsB, adsA, 'lt');
     padFire = rt > PAD_TRIG_ON;
     padAds = lt > PAD_TRIG_ON;
-    padCrouch = padButton(pad, 1);
-    padSprint = padL.m >= PAD_SPRINT || padButton(pad, 10) ||
-      (padOverride.sprintB >= 0 && padButton(pad, padOverride.sprintB));
-    if (pad.mapping === 'standard') padNavY = (padButton(pad, 12) ? 1 : 0) - (padButton(pad, 13) ? 1 : 0);
+    padCrouch = padButton(pad, own('crouchB', 1));
+    padSprint = padL.m >= PAD_SPRINT || padButton(pad, own('sprintB', 10));
+    if (pad.mapping === 'standard') {
+      padNavY = (padButton(pad, 12) ? 1 : 0) - (padButton(pad, 13) ? 1 : 0);
+      padNavX = (padButton(pad, 15) ? 1 : 0) - (padButton(pad, 14) ? 1 : 0);
+    }
 
-    const pauseIdx = padOverride.pauseB >= 0 ? padOverride.pauseB : 9;
+    const pauseIdx = own('pauseB', 9);
+    const jumpIdx = own('jumpB', 0);
+    const reloadIdx = own('reloadB', 2);
+    const restartIdx = own('restartB', 3);
     let act = padL.m > 0 || padR.m > 0 || rt > PAD_ACT || lt > PAD_ACT;
     const bl = Math.min(pad.buttons.length, padPrev.length);
     for (let i = 0; i < bl; i++) {
@@ -512,12 +529,14 @@ export function createInput(stageEl, canvas, opts) {
       padPrev[i] = down ? 1 : 0;
       if (down) act = true;
       if (down && !was) {
+        if (i === 0) pendingPadA = true;
+        else if (i === 1) pendingPadB = true;
+        else if (i === 2) pendingPadX = true;
         if (i === padOverride.fireB || i === padOverride.adsB || i === padOverride.sprintB) continue;
         if (i === pauseIdx) pendingPause = true;
-        else if (i === 0) { pendingJump = true; pendingPadA = true; }
-        else if (i === 1) pendingPadB = true;
-        else if (i === 2) pendingReload = true;
-        else if (i === 3) pendingRestart = true;
+        else if (i === jumpIdx) pendingJump = true;
+        else if (i === reloadIdx) pendingReload = true;
+        else if (i === restartIdx) pendingRestart = true;
       }
     }
     if (act) setMethod('pad');
@@ -986,6 +1005,16 @@ export function createInput(stageEl, canvas, opts) {
     return false;
   }
 
+  function dropPresses() {
+    pendingJump = false;
+    pendingReload = false;
+    pendingRestart = false;
+    pendingPause = false;
+    pendingPadA = false;
+    pendingPadB = false;
+    pendingPadX = false;
+  }
+
   function poll(dt) {
     const d = isNum(dt) && dt > 0 ? Math.min(dt, 0.25) : 0;
     readPad();
@@ -1064,16 +1093,13 @@ export function createInput(stageEl, canvas, opts) {
     intents.lookDx = lookDx;
     intents.lookDy = lookDy;
     intents.navY = padNavY;
+    intents.navX = padNavX;
     intents.padA = pendingPadA;
     intents.padB = pendingPadB;
+    intents.padX = pendingPadX;
 
-    pendingJump = false;
-    pendingReload = false;
-    pendingRestart = false;
-    pendingPause = false;
+    dropPresses();
     pendingLockPause = false;
-    pendingPadA = false;
-    pendingPadB = false;
 
     return intents;
   }
@@ -1100,11 +1126,7 @@ export function createInput(stageEl, canvas, opts) {
 
   function setPadOverrides(o) {
     if (!o || typeof o !== 'object') return;
-    const keys = ['fireB', 'fireA', 'adsB', 'adsA', 'pauseB', 'sprintB', 'ryAxis'];
-    for (let i = 0; i < keys.length; i++) {
-      const k = keys[i];
-      if (isNum(o[k])) padOverride[k] = Math.round(o[k]);
-    }
+    for (const k in padOverride) if (isNum(o[k])) padOverride[k] = Math.round(o[k]);
   }
 
   function capturePadButton(cb) {
@@ -1128,6 +1150,7 @@ export function createInput(stageEl, canvas, opts) {
       axes: axes,
       pressed: pressed,
       ry: pickRyAxis(ax),
+      auto: { fire: pad.mapping === 'standard' ? -1 : padAutoFireA, ads: pad.mapping === 'standard' ? -1 : padAutoAdsA },
       overrides: Object.assign({}, padOverride)
     };
   }
@@ -1176,6 +1199,8 @@ export function createInput(stageEl, canvas, opts) {
 
   return {
     poll: poll,
+    held: held,
+    dropPresses: dropPresses,
     method: method,
     requestPointerLock: requestPointerLock,
     exitPointerLock: exitPointerLock,

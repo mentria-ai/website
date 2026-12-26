@@ -3,7 +3,7 @@
   const T = window.WINDTHREAD_I18N;
   const { clamp, turn, Body } = window.WindCore;
   const Gear = window.WindGear;
-  const { make, PACE, PLANS } = window.WindModel;
+  const { make, steadyHint, PACE, PLANS } = window.WindModel;
   const { Looks } = window.WindFx;
   const { glyph } = window.WindArt;
   const { View } = window.WindView;
@@ -55,7 +55,7 @@
   const view = new View($('sky'), { words: common, still });
   const P = Gear.read(filming ? null : storeGet('games', 'windthread'));
   const State = {
-    is: 'pick', mode: 'fight', lesson: 'up', roof: 'up', method: '', since: 0, ramp: 1, rise: 0, behind: 0, short: false, endedAt: 0, panel: '', left: '', tab: 'kite', look: '',
+    is: 'pick', mode: 'fight', lesson: 'up', roof: 'up', method: '', since: 0, ramp: 1, rise: 0, behind: 0, short: false, shownAt: 0, mashedAt: 0, panel: '', left: '', tab: 'kite', look: '',
     kit: Gear.kit(P, storeGet('games', 'windthread_kit')), sound: setting('sound', true), rear: setting('view', false), real: setting('real', false), hints: setting('hints', true), buzz: setting('buzz', true)
   };
   const holders = new Map();
@@ -69,7 +69,7 @@
   let frameId = 0;
   let last = 0;
   let pulse = 0;
-  let cueAt = 0;
+  const tip = steadyHint();
   const costs = [];
   const film = {
     slow: 1, scene: 0,
@@ -115,6 +115,7 @@
 
   function coach(text) {
     const el = $('coach');
+    if (!text) tip.clear();
     if (text && el.textContent !== text) el.textContent = text;
     el.classList.toggle('is-shown', !!text);
   }
@@ -185,7 +186,7 @@
       const on = b.dataset.roof === State.roof;
       b.lastElementChild.textContent = T[`roof_${b.dataset.roof}_${State.rear ? 'rear' : 'note'}`];
       b.classList.toggle('is-on', on);
-      if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+      b.setAttribute('aria-pressed', String(on));
     }
   }
 
@@ -222,10 +223,7 @@
     become('play');
   }
 
-  function forward() {
-    if (State.is === 'pick' || State.is === 'ready') launch();
-    else if (State.is === 'ended') $('btn-next').click();
-  }
+  const settled = () => State.is !== 'ended' || (cards.ended.classList.contains('is-shown') && performance.now() - State.shownAt >= LOCK);
 
   function heard(type, data) {
     if (type === 'cross') buzz(18);
@@ -255,7 +253,6 @@
   }
 
   function finish(over) {
-    State.endedAt = performance.now();
     coach('');
     letGo();
     sound.line(0, 0);
@@ -338,10 +335,18 @@
     if (State.is === 'play') { holders.set(from, kind); grip(); return true; }
     if (kind === 'pinch') return false;
     if (State.is === 'paused') { resume(); holders.set(from, kind); grip(); return true; }
-    if (State.is === 'ended' && (performance.now() - State.endedAt < LOCK || !cards.ended.classList.contains('is-shown'))) return false;
-    forward();
+    if (State.is === 'ended') { onEnded(from); return false; }
+    if (State.is !== 'pick' && State.is !== 'ready') return false;
+    launch();
     if (State.is === 'play') { holders.set(from, kind); grip(); }
     return true;
+  }
+
+  function onEnded(from) {
+    const now = performance.now();
+    const pad = /^g\d+:(a|start)$/.exec(from);
+    if (settled() && (from === 'Enter' || (pad && (pad[1] === 'start' || now - State.mashedAt >= LOCK)))) $('btn-next').click();
+    else State.mashedAt = now;
   }
 
   function release(from) {
@@ -374,7 +379,7 @@
   function togglePause() { if (State.is === 'play') pause(); else if (!blocked()) resume(); }
   function restart() {
     if (blocked() || State.panel) return;
-    if (State.is === 'ended') { if (performance.now() - State.endedAt > LOCK) onward(); return; }
+    if (State.is === 'ended') { if (settled()) onward(); return; }
     if (State.is !== 'play' && State.is !== 'paused') return;
     if (State.mode === 'fight') offer(); else prepare(taskOf());
   }
@@ -570,10 +575,10 @@
 
   function cue() {
     const lesson = State.mode === 'lesson';
-    if (!State.hints && !lesson) return '';
-    if (lesson && sim.lift === undefined && !sim.over && sim.me.state === 'fly') return lessonCue(sim.me, sim.touching, sim.warn(sim.me) === 'strain');
+    if (!State.hints && !lesson) return ['', false];
+    if (lesson && sim.lift === undefined && !sim.over && sim.me.state === 'fly') return [lessonCue(sim.me, sim.touching, sim.warn(sim.me) === 'strain'), false];
     const key = sim.advice(State.mode !== 'fight' || (sim.view === 'rear' ? State.behind : P.wins) < 3);
-    return key ? T[`cue_${key}`] : '';
+    return [key ? T[`cue_${key}`] : '', sim.urgent(key)];
   }
 
   function lessonCue(k, c, tight) {
@@ -593,13 +598,8 @@
   }
 
   function guide(real) {
-    cueAt -= real;
-    if (cueAt > 0) return;
-    const text = cue();
-    const shown = $('coach').classList.contains('is-shown') ? $('coach').textContent : '';
-    if (text === shown) return;
-    coach(text);
-    cueAt = text ? 0.55 : 0.1;
+    const [text, rush] = cue();
+    coach(tip.say(text, real, rush, State.mode === 'lesson' ? 0.55 : 1.5));
   }
 
   const moving = () => (State.is === 'cut' ? false : State.is === 'paused' || State.panel || (still() && (State.is === 'pick' || State.is === 'ready')) ? stale || view.veil > 0 : true);
@@ -647,7 +647,7 @@
     view.lead += (lead - view.lead) * (still() || !real ? 1 : 1 - Math.exp(-real / 0.16));
     if (State.since < 1) State.rise = room();
     view.lift += (State.rise - view.lift) * (still() || !real || State.since < 0.05 ? 1 : 1 - Math.exp(-real / 0.2));
-    if (State.is === 'ended' && !cards.ended.classList.contains('is-shown') && State.since > (still() ? 0.5 : sim.over && sim.over.won && State.mode === 'fight' ? 1.7 : 1.15)) cards.ended.classList.add('is-shown');
+    if (State.is === 'ended' && !cards.ended.classList.contains('is-shown') && State.since > (still() ? 0.5 : sim.over && sim.over.won && State.mode === 'fight' ? 1.7 : 1.15)) { cards.ended.classList.add('is-shown'); State.shownAt = performance.now(); }
     view.draw(alpha, dt * sim.pace);
     if (State.is === 'film') roll(real);
     if (!flying) return;
@@ -723,6 +723,7 @@
       e.preventDefault();
       setMethod('keyboard');
       choose(e.code === 'ArrowLeft' ? 'up' : 'down');
+      if (at.closest('[data-roof]')) $(`roof-${State.roof}`).focus({ preventScroll: true });
       return;
     }
     if (HOLD_KEYS.includes(e.code) || PINCH_KEYS.includes(e.code) || e.code === 'Enter') {
@@ -816,13 +817,18 @@
 
     const toStage = (e) => { if (e.detail) stage.focus({ preventScroll: true }); };
     for (const b of cards.pick.querySelectorAll('[data-roof]')) {
-      b.addEventListener('click', () => { if (State.is !== 'pick') return; choose(b.dataset.roof); launch(); stage.focus({ preventScroll: true }); });
-      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') choose(b.dataset.roof); });
+      b.addEventListener('click', (e) => {
+        if (State.is !== 'pick') return;
+        choose(b.dataset.roof);
+        if (!e.detail) launch();
+        stage.focus({ preventScroll: true });
+      });
       b.addEventListener('focus', () => choose(b.dataset.roof));
     }
+    $('btn-start').addEventListener('click', () => { if (State.is === 'pick') { launch(); stage.focus({ preventScroll: true }); } });
     $('btn-launch').addEventListener('click', () => { if (State.is === 'ready') { launch(); stage.focus({ preventScroll: true }); } });
-    $('btn-next').addEventListener('click', () => { onward(); stage.focus({ preventScroll: true }); });
-    $('btn-other').addEventListener('click', () => { if (State.is === 'ended') { prepare(taskOf()); stage.focus({ preventScroll: true }); } });
+    $('btn-next').addEventListener('click', () => { if (!settled()) return; onward(); stage.focus({ preventScroll: true }); });
+    $('btn-other').addEventListener('click', () => { if (State.is === 'ended' && settled()) { prepare(taskOf()); stage.focus({ preventScroll: true }); } });
     let thumb = -1e9;
     $('btn-pause').addEventListener('pointerup', (e) => {
       if (e.pointerType !== 'touch' || e.currentTarget.disabled) return;
@@ -831,8 +837,9 @@
       if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) togglePause();
     });
     $('btn-pause').addEventListener('click', (e) => { if (e.detail && e.timeStamp - thumb < 700) return; togglePause(); toStage(e); });
+    for (const id of ['btn-fight', 'btn-practice', 'btn-gear']) $(id).addEventListener('click', (e) => { if (!settled()) e.stopImmediatePropagation(); });
     $('btn-sound').addEventListener('click', () => setSound(!State.sound));
-    $('btn-fight').addEventListener('click', () => { offer(); stage.focus({ preventScroll: true }); });
+    $('btn-fight').addEventListener('click', () => { if (State.is === 'pick') launch(); else offer(); stage.focus({ preventScroll: true }); });
     $('btn-practice').addEventListener('click', () => open('practice'));
     $('btn-gear').addEventListener('click', () => open('gear'));
     for (const b of app.querySelectorAll('[data-close]')) b.addEventListener('click', shut);

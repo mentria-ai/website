@@ -349,6 +349,12 @@ export function createInput(stageEl, canvas, opts) {
     }
   }
 
+  function held() {
+    for (const k in keys) if (keys[k]) return true;
+    for (let i = 0; i < padPrev.length; i++) if (padPrev[i] === 1) return true;
+    return mouseFire || mouseAds || padFire || padAds || touchFire || ptrKind.size > 0;
+  }
+
   function onBlur() {
     clearHeld();
   }
@@ -1176,6 +1182,7 @@ export function createInput(stageEl, canvas, opts) {
 
   return {
     poll: poll,
+    held: held,
     method: method,
     requestPointerLock: requestPointerLock,
     exitPointerLock: exitPointerLock,

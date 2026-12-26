@@ -53,6 +53,8 @@ const FALLBACK_COURSE_IDS = ['c01', 'c02', 'c03', 'c04', 'c05'];
 const MEDALS = ['bronze', 'silver', 'gold', 'signal'];
 const MENU_DEAD = 0.55;
 const GHOST_MSG_MS = 4000;
+const RESULT_HOLD_MS = 700;
+const RESULT_HELD_MS = 4000;
 
 const FALLBACK_CONSTANTS = {
   walk: 4.5, sprint: 6.7, slideBurst: 9.0, slideDecay: 0.9, jumpVel: 4.6,
@@ -131,6 +133,8 @@ let viewH = 720;
 let runMs = 0;
 let runActive = false;
 let runDone = false;
+let resultAt = 0;
+let resultOpen = false;
 let downCount = 0;
 let hitFlashUntil = 0;
 let killFlashUntil = 0;
@@ -1123,8 +1127,20 @@ function resetRun() {
   }
 }
 
+function watchResult(now) {
+  if (state !== 'complete' || resultOpen) return;
+  const shown = now - resultAt;
+  resultOpen = shown >= RESULT_HOLD_MS && (shown >= RESULT_HELD_MS || !call(input, 'held'));
+}
+
+function runAgain() {
+  if (state === 'complete' && !resultOpen) return;
+  resetRun();
+}
+
 function backToSelect() {
   if (state !== 'paused' && state !== 'complete') return;
+  if (state === 'complete' && !resultOpen) return;
   runWaiting = false;
   call(audio, 'stopAmbient');
   sleepAudioSoon();
@@ -1293,6 +1309,8 @@ function completeRun() {
   storeGhost(data, improved);
   updateRaceBtn();
 
+  resultAt = performance.now();
+  resultOpen = false;
   setState('complete');
   call(input, 'exitPointerLock');
 }
@@ -1435,6 +1453,7 @@ function pickCourse(id) {
 }
 
 function nextCourse() {
+  if (state === 'complete' && !resultOpen) return;
   const i = courseIds.indexOf(courseId);
   if (i < 0 || i + 1 >= courseIds.length) return;
   const id = courseIds[i + 1];
@@ -2073,6 +2092,10 @@ function inDevPanel(node) {
   return devPanel.contains(node);
 }
 
+function onButton(node) {
+  return !!(node && isFn(node.closest) && node.closest('.ph-btn'));
+}
+
 function onKeyDown(e) {
   if (state === 'failed') return;
   if (inDevPanel(e.target)) {
@@ -2099,14 +2122,13 @@ function onKeyDown(e) {
     e.preventDefault();
     return;
   }
-  if (e.code === 'Enter' || e.code === 'Space') {
-    if (state === 'ready') {
-      e.preventDefault();
-      firstGesture();
-    } else if (state === 'complete') {
-      e.preventDefault();
-      resetRun();
-    }
+  if (e.code !== 'Enter' && e.code !== 'Space') return;
+  if (state === 'ready') {
+    e.preventDefault();
+    firstGesture();
+  } else if (state === 'complete' && !onButton(e.target)) {
+    e.preventDefault();
+    if (e.code === 'Enter' && !e.repeat) runAgain();
   }
 }
 
@@ -2137,7 +2159,8 @@ function frame(now) {
   else if (state === 'paused' && !devOpen) pauseNav(it);
   else if (state !== 'ready') menuAxis = 0;
 
-  if (it.restartPressed && (state === 'playing' || state === 'paused' || state === 'complete')) resetRun();
+  watchResult(now);
+  if (it.restartPressed && (state === 'playing' || state === 'paused' || state === 'complete')) runAgain();
   if (it.lockPause && state === 'playing') pauseGame(null);
   else if (it.pausePressed && !startedNow) {
     if (state === 'playing') pauseGame(null);
@@ -2270,7 +2293,7 @@ function wireUi() {
   }
   if (dom.resume) dom.resume.addEventListener('click', resumeGame);
   if (dom.pauseRestart) dom.pauseRestart.addEventListener('click', resetRun);
-  if (dom.completeRestart) dom.completeRestart.addEventListener('click', resetRun);
+  if (dom.completeRestart) dom.completeRestart.addEventListener('click', runAgain);
   if (dom.completeNext) dom.completeNext.addEventListener('click', nextCourse);
   if (dom.pauseCourses) dom.pauseCourses.addEventListener('click', backToSelect);
   if (dom.completeCourses) dom.completeCourses.addEventListener('click', backToSelect);

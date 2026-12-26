@@ -3601,6 +3601,7 @@
       "err_diagonal": "Ese tamaño no corresponde a esta pantalla. Revisa el número, en pulgadas.",
       "err_known_empty": "Escribe la medida real, en milímetros.",
       "err_known": "Esa medida no encaja con la posición de la línea. Revisa la línea y el número.",
+      "err_unit": "Usa mm, cm o pulgadas.",
       "honesty": "La precisión depende por completo de la calibración: un navegador no puede conocer el tamaño físico real de tu pantalla, y por eso existe el paso de la tarjeta. Calibra una vez por pantalla y las marcas seguirán siendo honestas.",
       "unit_mm": "mm",
       "unit_cm": "cm",

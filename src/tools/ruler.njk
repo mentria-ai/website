@@ -410,7 +410,7 @@ relatedInFrame: true
       <p class="rl-ov__note">{{ "tool.ruler.known_intro" | t }}</p>
       <div class="m-field rl-ov__known-field">
         <label for="rl-known">{{ "tool.ruler.known_label" | t }}</label>
-        <input class="m-input" id="rl-known" type="text" inputmode="decimal" autocomplete="off" maxlength="8">
+        <input class="m-input" id="rl-known" type="text" inputmode="decimal" autocomplete="off" maxlength="24">
       </div>
     </div>
 
@@ -419,7 +419,7 @@ relatedInFrame: true
       <div class="rl-ov__chips" id="rl-diag-chips" role="group" aria-label="{{ 'tool.ruler.diagonal_label' | t }}"></div>
       <div class="m-field rl-ov__known-field">
         <label for="rl-diag">{{ "tool.ruler.diagonal_label" | t }}</label>
-        <input class="m-input" id="rl-diag" type="text" inputmode="decimal" autocomplete="off" maxlength="8">
+        <input class="m-input" id="rl-diag" type="text" inputmode="decimal" autocomplete="off" maxlength="24">
       </div>
     </div>
 
@@ -1155,6 +1155,7 @@ html.rl-ov-on .app-bar { display: none !important; }
     errDiagEmpty:  {{ ("tool.ruler.err_diagonal_empty" | t) | dump | safe }},
     errDiag:       {{ ("tool.ruler.err_diagonal"       | t) | dump | safe }},
     errKnownEmpty: {{ ("tool.ruler.err_known_empty"    | t) | dump | safe }},
+    errUnit:       {{ ("tool.ruler.err_unit"           | t) | dump | safe }},
     errKnown:      {{ ("tool.ruler.err_known"          | t) | dump | safe }},
     cardWide:      {{ ("tool.ruler.card_wide"          | t) | dump | safe }},
     cardSideways:  {{ ("tool.ruler.card_sideways"      | t) | dump | safe }},
@@ -1179,6 +1180,13 @@ html.rl-ov-on .app-bar { display: none !important; }
   var IN_TICK_X = 62;
   var IN_NUM_X = 92;
   var TAB_HALF = 22;
+  var MM = 1;
+  var INCH = 25.4;
+  var UNIT_MM = {
+    'mm': 1, 'ミリ': 1, 'ミリメートル': 1, 'cm': 10, 'センチ': 10, 'センチメートル': 10,
+    'in': INCH, 'inch': INCH, 'inches': INCH, '"': INCH, '”': INCH, "''": INCH, '′′': INCH, 'インチ': INCH,
+    'pulg': INCH, 'pulgada': INCH, 'pulgadas': INCH, 'po': INCH, 'pouce': INCH, 'pouces': INCH, 'pol': INCH, 'polegada': INCH, 'polegadas': INCH
+  };
 
   var $ = function (id) { return document.getElementById(id); };
   var root = $('rl');
@@ -1625,8 +1633,14 @@ html.rl-ov-on .app-bar { display: none !important; }
     catch (e) { return String(value); }
   }
 
-  function parseDecimal(raw) {
-    return parseFloat(String(raw == null ? '' : raw).normalize('NFKC').trim().split(',').join('.'));
+  function readLength(raw, perUnit) {
+    var text = String(raw == null ? '' : raw).normalize('NFKC').trim().toLowerCase();
+    var cut = text.search(/[^0-9.,]/);
+    var digits = cut === -1 ? text : text.slice(0, cut);
+    var unit = cut === -1 ? '' : text.slice(cut).trim();
+    var mm = unit ? UNIT_MM[unit.replace(/\.$/, '')] : perUnit;
+    if (!/^[0-9]+([.,][0-9]+)?$/.test(digits)) return { value: NaN, unit: true };
+    return { value: Math.round(parseFloat(digits.replace(',', '.')) * (mm || NaN) / perUnit * 1e4) / 1e4, unit: !!mm };
   }
 
   function typed(value) {
@@ -1673,8 +1687,7 @@ html.rl-ov-on .app-bar { display: none !important; }
   }
 
   function renderDiag() {
-    var v = parseDecimal(diagInput.value);
-    pressChips(diagChips, v);
+    pressChips(diagChips, readLength(diagInput.value, INCH).value);
   }
 
   function renderUnitsBtn() {
@@ -2096,14 +2109,18 @@ html.rl-ov-on .app-bar { display: none !important; }
     var ppm;
     var value = null;
     if (calMode === 'known') {
-      var mm = parseDecimal(knownInput.value);
+      var length = readLength(knownInput.value, MM);
+      var mm = length.value;
       var gap = measuredPx();
+      if (!length.unit) { showError(COPY.errUnit); return; }
       if (!isFinite(mm)) { showError(COPY.errKnownEmpty); return; }
       if (mm <= 0 || gap < 8) { showError(COPY.errKnown); return; }
       ppm = gap / mm;
       value = mm;
     } else if (calMode === 'diagonal') {
-      var inches = parseDecimal(diagInput.value);
+      var size = readLength(diagInput.value, INCH);
+      var inches = size.value;
+      if (!size.unit) { showError(COPY.errUnit); return; }
       if (!isFinite(inches)) { showError(COPY.errDiagEmpty); return; }
       ppm = diagonalPpm(inches);
       value = inches;

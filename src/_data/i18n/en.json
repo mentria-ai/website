@@ -3601,6 +3601,7 @@
       "err_diagonal": "That size doesn't fit this screen. Check the number, in inches.",
       "err_known_empty": "Type the real length, in millimetres.",
       "err_known": "That length doesn't fit where the line is. Check the line and the number.",
+      "err_unit": "Use mm, cm or inches.",
       "honesty": "Accuracy depends entirely on calibration: a browser has no way to know your display's true physical size, which is exactly why the bank card step exists. Calibrate once per screen and the marks stay honest.",
       "unit_mm": "mm",
       "unit_cm": "cm",

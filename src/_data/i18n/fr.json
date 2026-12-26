@@ -3601,6 +3601,7 @@
       "err_diagonal": "Cette taille ne correspond pas à cet écran. Vérifiez le nombre, en pouces.",
       "err_known_empty": "Saisissez la longueur réelle, en millimètres.",
       "err_known": "Cette longueur ne correspond pas à la position de la ligne. Vérifiez la ligne et le nombre.",
+      "err_unit": "Utilisez des mm, des cm ou des pouces.",
       "honesty": "La précision dépend entièrement du calibrage : un navigateur n’a aucun moyen de connaître la taille physique réelle de votre écran, d’où l’étape de la carte bancaire. Calibrez une fois par écran et les graduations resteront honnêtes.",
       "unit_mm": "mm",
       "unit_cm": "cm",

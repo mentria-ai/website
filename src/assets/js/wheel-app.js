@@ -133,11 +133,18 @@
     el.classList.toggle('is-on', !!at);
   }
 
-  function note() {
+  function noted() {
+    if (S.kind === 'sample') return ['sample', T.sample_note, T.sample_start];
+    const off = M.away(S).length;
+    if (off) return ['off', count('off', off), T.put_back_all];
     const again = M.repeats(S.items).count;
+    return again ? ['again', count('repeats', again), T.repeats_drop] : ['', '', ''];
+  }
+  function note() {
     const act = $('dw-note-do');
-    const [text, label] = S.kind === 'sample' ? [T.sample_note, T.sample_start] : again ? [count('repeats', again), T.repeats_drop] : ['', ''];
+    const [what, text, label] = noted();
     $('dw-note-text').textContent = text;
+    act.dataset.what = what;
     act.textContent = label;
     act.hidden = !label;
   }
@@ -155,7 +162,8 @@
     $('dw-spin').setAttribute('aria-disabled', busy() || !n);
     const going = turn || (closing && closing.chained);
     $('dw-spin-text').textContent = going ? T.btn_turning : T.btn_spin;
-    $('dw-fair').textContent = n ? T.fair : T.empty;
+    const off = M.away(S).length;
+    $('dw-fair').textContent = off ? count('off', off) : n ? T.fair : T.empty;
     $('dw-wheel').setAttribute('aria-label', n ? count('spin', n) : T.spin_none);
     if (w) {
       $('dw-result-n').textContent = heading(w);
@@ -166,7 +174,7 @@
     app.dataset.state = turn ? 'turning' : w ? 'result' : 'ready';
     document.querySelectorAll('[data-idle]').forEach((b) => { b.disabled = busy() || (b.hasAttribute('data-some') && !n); });
     box.readOnly = busy();
-    $('dw-back-all').disabled = busy() || !S.won.some((x) => x.out);
+    $('dw-back-all').disabled = busy() || !off;
     $('dw-won-clear').disabled = busy() || !S.won.length;
     $('dw-won-copy').disabled = !S.won.length;
     paintShow(w);
@@ -174,6 +182,7 @@
   }
   function paintWon() {
     const list = $('dw-won-list');
+    const off = new Set(M.away(S));
     list.textContent = '';
     S.won.forEach((w, i) => {
       const li = document.createElement('li');
@@ -182,7 +191,7 @@
       n.textContent = `${i + 1}.`;
       name.textContent = w.n;
       li.append(n, name);
-      if (w.out) {
+      if (off.has(w)) {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'dw-link';
@@ -230,7 +239,7 @@
     if (!el || Object.keys(panels).some((id) => id !== 'dw-show' && !$(id).hidden)) return;
     const box = (id) => $(id).getBoundingClientRect();
     const { innerWidth: wide, innerHeight: tall } = window;
-    const keep = (presenting ? ['dw-show-n', 'dw-show-name', 'dw-show-bar'] : ['dw-ready', 'dw-result', 'dw-wheel']).map(box).filter((r) => r.width);
+    const keep = (presenting ? ['dw-show-n', 'dw-show-name', 'dw-show-bar'] : ['dw-ready', 'dw-result', 'dw-wheel', 'dw-note-do']).map(box).filter((r) => r.width);
     const put = ({ x, top, most } = {}) => {
       el.style.maxWidth = most ? `${most}px` : '';
       el.style.left = x ? `${x}px` : '';
@@ -364,7 +373,7 @@
     flush();
     clear();
     if (!S.items.length) {
-      shown = S.won.filter((w) => w.out).pop() || null;
+      shown = M.away(S).pop() || null;
       save();
       paint();
       return Promise.resolve(false);
@@ -471,8 +480,14 @@
     save();
     paint();
   }
+  function everyone() {
+    if (busy()) return;
+    const before = S;
+    change(M.backAll(S));
+    undoable(T.all_back, before);
+  }
   function main() {
-    if (!S.items.length) $('dw-back-all').click();
+    if (!S.items.length) everyone();
     else if (S.hit && !prefs.auto) remove(S.items.length > 1 ? { then: spin } : {});
     else spin();
   }
@@ -635,7 +650,7 @@
   function keepList(id, name) {
     const items = M.whole(S);
     if (!put(LIST + id, { v: 1, name, items, at: Date.now() })) return;
-    const more = S.won.some((w) => w.out);
+    const more = M.away(S).length > 0;
     S = { ...S, list: id, name, kind: 'own' };
     save();
     paint();
@@ -670,7 +685,9 @@
   async function openShare() {
     flush();
     const name = S.kind === 'sample' ? '' : S.name;
-    const data = await M.pack({ name, items: S.items });
+    const items = M.whole(S);
+    $('dw-shared-what').textContent = count('share_what', items.length, { name: S.name || T.untitled });
+    const data = await M.pack({ name, items });
     link = `${location.origin}${location.pathname}#w=${data}`;
     const small = link.length <= 900;
     const why = $('dw-shared-why');
@@ -870,8 +887,11 @@
 
     $('dw-note-do').addEventListener('click', () => {
       if (busy()) return;
+      const { what } = $('dw-note-do').dataset;
       flush();
-      if (S.kind === 'sample') { change(M.fresh([], {})); box.focus(); return; }
+      if (noted()[0] !== what) return;
+      if (what === 'sample') { change(M.fresh([], {})); box.focus(); return; }
+      if (what === 'off') { everyone(); $('dw-tab-names').focus({ preventScroll: true }); return; }
       clear();
       const before = S;
       change(M.retype(S, M.repeats(S.items).items));
@@ -902,8 +922,14 @@
     $('dw-auto').addEventListener('change', (e) => setAuto(e.target.checked));
     $('dw-won-list').addEventListener('click', (e) => { const b = e.target.closest('[data-back]'); if (b && !busy()) { giveBack(Number(b.dataset.back)); $('dw-won-list').focus({ preventScroll: true }); } });
     $('dw-won-copy').addEventListener('click', () => { const list = turn ? S.won.slice(0, -1) : S.won; ui.copyText(list.map((w, i) => `${i + 1}. ${w.n}`).join('\n')).then((ok) => ui.toast(ok ? T.won_copied : T.copy_failed)); });
-    $('dw-back-all').addEventListener('click', () => { const before = S; change(M.backAll(S)); undoable(T.all_back, before); });
-    $('dw-won-clear').addEventListener('click', () => { const before = S; change(M.clearWon(S)); undoable(T.won_cleared, before); });
+    $('dw-back-all').addEventListener('click', everyone);
+    $('dw-won-clear').addEventListener('click', () => {
+      const before = S;
+      const next = M.clearWon(S);
+      const n = M.away(before).length - M.away(next).length;
+      change(next);
+      undoable(n ? count('won_back', n) : T.won_cleared, before);
+    });
 
     $('dw-lists-btn').addEventListener('click', openLists);
     $('dw-save').addEventListener('click', () => { const mine = lists().find((l) => l.id === S.list); if (mine) keepList(mine.id, mine.name); else askName(null, S.kind === 'own' ? S.name : ''); });

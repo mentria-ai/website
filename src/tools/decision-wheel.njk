@@ -148,6 +148,7 @@ clearView: true
 <div class="m-modal dw-modal" id="dw-shared" hidden>
   <div class="m-modal__card dw-card" aria-labelledby="dw-shared-title">
     <div class="dw-card__bar"><h2 id="dw-shared-title">{{ "tool.decision-wheel.share_title" | t }}</h2><button type="button" class="dw-x" data-close aria-label="{{ 'common.close' | t }}">{% include "icon-x.njk" %}</button></div>
+    <p class="dw-shared__what" id="dw-shared-what"></p>
     <p class="dw-shared__note">{{ "tool.decision-wheel.share_note" | t }}</p>
     <canvas class="dw-qr" id="dw-qr" role="img" aria-label="{{ 'tool.decision-wheel.share_qr' | t }}" hidden></canvas>
     <p class="dw-none" id="dw-shared-why" hidden></p>
@@ -186,7 +187,7 @@ clearView: true
 
 {% include "tool-schema.njk" %}
 
-{% set words = ["btn_spin", "btn_turning", "fair", "empty", "spin_none", "spin_one", "spin_many", "winner_n", "remove_spin", "spin_again", "off_wheel", "live", "remove", "put_back_all", "sample_note", "sample_start", "repeats_one", "repeats_many", "repeats_drop", "over", "added_one", "added_many", "added_over", "file_bad", "file_none", "col_n", "col_whole", "put_back", "put_back_name", "won_copied", "won_cleared", "all_back", "removed_one", "removed_many", "shuffled", "sorted", "repeats_gone", "lists_open", "untitled", "count_one", "count_many", "left_one", "left_many", "new_done", "rename", "delete", "saved", "saved_whole", "opened", "deleted", "save_failed", "st_names", "st_yesno", "st_numbers", "st_decide", "num_err", "share_copied", "share_no_qr", "share_long", "offer_one", "offer_many", "swapped", "link_cut", "link_new", "my_options", "samples", "outcome_yes", "outcome_no", "outcome_upto", "outcome_wait"] %}
+{% set words = ["btn_spin", "btn_turning", "fair", "empty", "spin_none", "spin_one", "spin_many", "winner_n", "remove_spin", "spin_again", "off_wheel", "live", "remove", "put_back_all", "sample_note", "sample_start", "repeats_one", "repeats_many", "repeats_drop", "off_one", "off_many", "over", "added_one", "added_many", "added_over", "file_bad", "file_none", "col_n", "col_whole", "put_back", "put_back_name", "won_copied", "won_cleared", "won_back_one", "won_back_many", "all_back", "removed_one", "removed_many", "shuffled", "sorted", "repeats_gone", "lists_open", "untitled", "count_one", "count_many", "left_one", "left_many", "new_done", "rename", "delete", "saved", "saved_whole", "opened", "deleted", "save_failed", "st_names", "st_yesno", "st_numbers", "st_decide", "num_err", "share_what_one", "share_what_many", "share_copied", "share_no_qr", "share_long", "offer_one", "offer_many", "swapped", "link_cut", "link_new", "my_options", "samples", "outcome_yes", "outcome_no", "outcome_upto", "outcome_wait"] %}
 <script>
   window.WHEEL_I18N = { {%- for w in words %}{{ w }}: {{ (("tool.decision-wheel." + w) | t) | dump | safe }}, {% endfor -%} copy_failed: {{ ("common.copy_failed" | t) | dump | safe }} };
 </script>
@@ -314,6 +315,7 @@ clearView: true
 .dw-seg button + button { border-left: 1px solid var(--term-border-strong); }
 .dw-seg button.is-active { background: var(--cyan-15); color: var(--syn-cyan); }
 .dw-seg button:focus-visible { outline-offset: -3px; }
+.dw-shared__what { font-size: 0.95rem; font-weight: 600; line-height: 1.4; color: var(--term-fg-strong); overflow-wrap: anywhere; }
 .dw-shared__note { font-size: 0.82rem; line-height: 1.55; }
 .dw-qr { justify-self: center; align-self: center; width: min(264px, 100%); height: auto; border-radius: var(--radius-md); background: #fff; image-rendering: pixelated; }
 .dw-cols { display: grid; gap: 0.5rem; }

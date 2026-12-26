@@ -1189,6 +1189,7 @@
       "unlock_failed": "No se pudo desbloquear la nota: la llave de acceso no coincidió o no estaba disponible.",
       "prf_unsupported": "Este navegador o dispositivo no puede usar una llave de acceso para cifrar. Prueba una versión reciente de tu navegador u otro navegador.",
       "count_summary": "{words} palabras · {chars} caracteres",
+      "count_chars": "{chars} caracteres",
       "empty_preview": "Vacía",
       "to_mdpdf_btn": "→ PDF",
       "to_mdpdf_failed": "No se pudo abrir esta nota en Markdown → PDF: este navegador no puede guardar datos de este sitio ahora mismo. Copia el texto a mano.",

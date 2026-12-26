@@ -1189,6 +1189,7 @@
       "unlock_failed": "Impossible de déverrouiller la note — la clé d’accès ne correspondait pas ou n’était pas disponible.",
       "prf_unsupported": "Ce navigateur ou cet appareil ne peut pas utiliser de clé d’accès pour le chiffrement. Essayez une version récente de votre navigateur, ou un autre navigateur.",
       "count_summary": "{words} mots · {chars} caractères",
+      "count_chars": "{chars} caractères",
       "empty_preview": "Vide",
       "to_mdpdf_btn": "→ PDF",
       "to_mdpdf_failed": "Impossible d’ouvrir cette note dans Markdown → PDF : ce navigateur ne peut pas enregistrer de données pour ce site pour l’instant. Copiez le texte à la main.",

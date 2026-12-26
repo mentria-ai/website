@@ -36,6 +36,10 @@ clearView: true
       <label class="ht__chip"><input type="radio" name="ht-on" value="speaker"><span>{{ "tool.hearing-test.on_speaker" | t }}</span></label>
       <p class="ht__hint">{{ "tool.hearing-test.on_hint" | t }}</p>
     </fieldset>
+    <div class="ht__pace">
+      <label class="ht__check"><input type="checkbox" id="ht-self" aria-describedby="ht-self-hint"><span>{{ "tool.hearing-test.self_label" | t }}</span></label>
+      <p class="ht__hint" id="ht-self-hint">{{ "tool.hearing-test.self_hint" | t }}</p>
+    </div>
     <button type="button" class="m-btn m-btn--primary m-btn--pill ht__main" id="ht-go-volume">{{ "tool.hearing-test.btn_volume" | t }}</button>
     <button type="button" class="ht__link" id="ht-go-room">{{ "tool.hearing-test.btn_room" | t }}</button>
   </div>
@@ -61,17 +65,21 @@ clearView: true
       <button type="button" class="ht__link ht__link--stop" id="ht-stop">{{ "tool.hearing-test.btn_stop" | t }}</button>
     </div>
     <div class="ht__boxes" role="group" aria-labelledby="ht-ask">
-      <button type="button" class="ht__box" data-box="0" aria-disabled="true"><span aria-hidden="true">1</span></button>
-      <button type="button" class="ht__box" data-box="1" aria-disabled="true"><span aria-hidden="true">2</span></button>
-      <button type="button" class="ht__box" data-box="2" aria-disabled="true"><span aria-hidden="true">3</span></button>
+      <button type="button" class="ht__box" data-box="0" aria-keyshortcuts="1" aria-disabled="true"><span aria-hidden="true">1</span></button>
+      <button type="button" class="ht__box" data-box="1" aria-keyshortcuts="2" aria-disabled="true"><span aria-hidden="true">2</span></button>
+      <button type="button" class="ht__box" data-box="2" aria-keyshortcuts="3" aria-disabled="true"><span aria-hidden="true">3</span></button>
     </div>
     <div class="ht__say">
       <p class="ht__ask" id="ht-ask"></p>
       <p class="ht__hint" id="ht-tip"></p>
+      <p class="ht__hint ht__keys" id="ht-keys">{{ "tool.hearing-test.keys" | t }}</p>
+    </div>
+    <div class="ht__acts" id="ht-acts-begin" hidden>
+      <button type="button" class="m-btn m-btn--primary m-btn--pill" id="ht-begin" aria-labelledby="ht-begin ht-progress">{{ "tool.hearing-test.btn_begin" | t }}</button>
     </div>
     <div class="ht__acts" id="ht-acts-ask">
-      <button type="button" class="m-btn m-btn--ghost m-btn--pill" id="ht-none" aria-disabled="true">{{ "tool.hearing-test.btn_none" | t }}</button>
-      <button type="button" class="m-btn m-btn--ghost m-btn--pill" id="ht-again" aria-disabled="true">{{ "tool.hearing-test.btn_again" | t }}</button>
+      <button type="button" class="m-btn m-btn--ghost m-btn--pill" id="ht-none" aria-keyshortcuts="0" aria-disabled="true">{{ "tool.hearing-test.btn_none" | t }}</button>
+      <button type="button" class="m-btn m-btn--ghost m-btn--pill" id="ht-again" aria-keyshortcuts="R" aria-disabled="true">{{ "tool.hearing-test.btn_again" | t }}</button>
     </div>
     <div class="ht__acts" id="ht-acts-told" hidden>
       <button type="button" class="m-btn m-btn--primary m-btn--pill" id="ht-next">{{ "tool.hearing-test.btn_next" | t }}</button>
@@ -171,7 +179,7 @@ clearView: true
 
 <script>
 window.HEARING_I18N = {
-  {%- for key in ["btn_play", "btn_quiet", "vol_1", "vol_1_headphones", "vol_changed", "vol_system", "vol_away", "vol_over", "plug_hint", "err_suspended", "err_unsupported", "err_low", "practice_of", "question_of", "box", "listen", "ask", "practice_hint", "silent_hint", "right", "wrong", "wrong_hint", "paused", "paused_hidden", "hz", "age_any", "age_50", "age_40", "age_30", "used_headphones", "used_speaker", "top_all", "top_cut", "small_speaker", "compare", "bar_aria", "share_saved", "share_error", "card_caption", "card_subtitle", "card_tag", "share_text", "room_playing"] %}
+  {%- for key in ["btn_play", "btn_quiet", "vol_1", "vol_1_headphones", "vol_changed", "vol_system", "vol_away", "vol_over", "plug_hint", "err_suspended", "err_unsupported", "err_low", "practice_of", "question_of", "practice_n", "question_n", "ready", "box", "listen", "ask", "practice_hint", "silent_hint", "right", "wrong", "wrong_hint", "paused", "paused_hidden", "hz", "age_any", "age_50", "age_40", "age_30", "used_headphones", "used_speaker", "top_all", "top_cut", "small_speaker", "compare", "bar_aria", "share_saved", "share_error", "card_caption", "card_subtitle", "card_tag", "share_text", "room_playing"] %}
   {{ key }}: {{ (("tool.hearing-test." + key) | t) | dump | safe }}{% if not loop.last %},{% endif %}
   {%- endfor %}
 };
@@ -367,6 +375,14 @@ window.HEARING_I18N = {
 .ht__ends { display: flex; justify-content: space-between; margin-top: var(--space-3); font-family: var(--font-mono); font-size: var(--text-xs); color: var(--term-muted); }
 .ht__age { font-size: var(--text-md); line-height: 1.4; color: var(--term-fg-strong); }
 .ht__check { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; font-size: var(--text-sm); color: var(--term-muted); cursor: pointer; }
+.ht__pace { display: grid; justify-items: center; }
+.ht__pace .ht__hint { margin-top: -0.55rem; }
+.ht__keys { display: none; }
+.ht[data-keys] .ht__keys { display: block; }
+@media (hover: hover) and (pointer: fine) {
+  .ht__keys { display: block; }
+}
+.ht__screen--test:not([data-phase="choose"]) .ht__keys { visibility: hidden; }
 .ht__check input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); }
 .ht__pitches { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.2rem, 1fr)); gap: var(--space-2); width: 100%; }
 .ht__pitch {

@@ -443,7 +443,10 @@
       focus(list[(list.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + list.length) % list.length]);
       return;
     }
-    if (!$('settings').hidden) return;
+    if (!$('settings').hidden) {
+      window.MentriaUI.keepTab(e, $('settings'));
+      return;
+    }
     if (ARROWS[k]) {
       if (from.closest('#list')) return;
       e.preventDefault();

@@ -170,6 +170,11 @@ relatedInFrame: true
     calNoTurn:    {{ ("tool.bubble-level.cal_noturn"    | t) | dump | safe }},
     calOther:     {{ ("tool.bubble-level.cal_other"     | t) | dump | safe }},
     calFar:       {{ ("tool.bubble-level.cal_far"       | t) | dump | safe }},
+    calAsk:       {{ ("tool.bubble-level.cal_ask"       | t) | dump | safe }},
+    askYes:       {{ ("tool.bubble-level.ask_yes"       | t) | dump | safe }},
+    askNo:        {{ ("tool.bubble-level.ask_no"        | t) | dump | safe }},
+    measure:      {{ ("tool.bubble-level.btn_measure"   | t) | dump | safe }},
+    cancel:       {{ ("tool.ruler.btn_cancel"           | t) | dump | safe }},
     calDone:      {{ ("tool.bubble-level.cal_done"      | t) | dump | safe }}
   };
 
@@ -193,7 +198,9 @@ relatedInFrame: true
   var CAL_DRIFT = 0.5;
   var CAL_SPREAD = 1;
   var CAL_LIMIT = 5;
-  var CAL_TURN = 90;
+  var CAL_SAME = 0.4;
+  var TURN_MIN = 150;
+  var TURN_MAX = 210;
 
   function el(id) { return document.getElementById(id); }
 
@@ -254,7 +261,8 @@ relatedInFrame: true
   var calFirst = null;
   var calSamples = null;
   var calTimer = 0;
-  var spin = 0;
+  var calPending = null;
+  var spins = [0, 0];
   var spinAt = 0;
   var hasGyro = false;
 
@@ -361,7 +369,26 @@ relatedInFrame: true
     calStep = step;
     calStepEl.textContent = COPY.calStep.replace('{n}', String(step));
     calText.textContent = text;
+    calPending = null;
     calGo.disabled = false;
+    calGo.textContent = COPY.measure;
+    calCancel.textContent = COPY.cancel;
+  }
+
+  function calAsk(next) {
+    calPending = next;
+    calText.textContent = COPY.calAsk;
+    calGo.disabled = false;
+    calGo.textContent = COPY.askNo;
+    calCancel.textContent = COPY.askYes;
+  }
+
+  function turnText() {
+    return calFirst.flat ? COPY.calTurnFlat : COPY.calTurnEdge;
+  }
+
+  function halfTurn() {
+    return spins.some(function (deg) { return Math.abs(deg) >= TURN_MIN && Math.abs(deg) <= TURN_MAX; });
   }
 
   function calClose() {
@@ -370,6 +397,7 @@ relatedInFrame: true
     calSamples = null;
     calStep = 0;
     calFirst = null;
+    calPending = null;
     calBox.hidden = true;
     root.classList.remove('is-calibrating');
     stage.disabled = false;
@@ -388,7 +416,8 @@ relatedInFrame: true
 
   function calMeasure() {
     if (!calStep || calTimer) return;
-    if (calStep === 2 && hasGyro && spin < CAL_TURN) { calShow(2, COPY.calNoTurn); return; }
+    if (calPending) { calShow(2, turnText()); return; }
+    if (calStep === 2 && hasGyro && !halfTurn()) { calShow(2, COPY.calNoTurn); return; }
     calText.textContent = COPY.calHold;
     calGo.disabled = true;
     calTimer = setTimeout(function () {
@@ -407,8 +436,8 @@ relatedInFrame: true
     if (!got) { calShow(calStep, COPY.calMoved); return; }
     if (calStep === 1) {
       calFirst = got;
-      spin = 0;
-      calShow(2, got.flat ? COPY.calTurnFlat : COPY.calTurnEdge);
+      spins = [0, 0];
+      calShow(2, turnText());
       calBox.scrollIntoView({ block: 'nearest' });
       if (navigator.vibrate) navigator.vibrate(20);
       return;
@@ -419,6 +448,14 @@ relatedInFrame: true
       : { edge: (got.edge + calFirst.edge) / 2 };
     var far = Object.keys(next).some(function (k) { return Math.abs(next[k]) > CAL_LIMIT; });
     if (far) { calFirst = null; calShow(1, COPY.calFar); return; }
+    var keys = Object.keys(next);
+    var same = keys.every(function (k) { return Math.abs(got[k] - calFirst[k]) < CAL_SAME; });
+    var zero = keys.every(function (k) { return Math.abs(next[k]) <= LEVEL_TOL; });
+    if (!hasGyro && same && !zero) { calAsk(next); return; }
+    calSave(next);
+  }
+
+  function calSave(next) {
     Object.keys(next).forEach(function (k) { cal[k] = next[k]; });
     saveCal();
     updateCalBadge();
@@ -434,10 +471,12 @@ relatedInFrame: true
     spinAt = now;
     var r = e.rotationRate;
     if (!r) return;
-    var w = Math.hypot(r.alpha || 0, r.beta || 0, r.gamma || 0);
-    if (!(w > 0)) return;
+    var a = r.alpha || 0, b = r.beta || 0, c = r.gamma || 0;
+    if (!a && !b && !c) return;
     hasGyro = true;
-    spin += w * dt;
+    var by = dt / (Math.hypot(gx, gy, gz) || 1);
+    spins[0] += (a * gx + b * gy + c * gz) * by;
+    spins[1] += (b * gx + c * gy + a * gz) * by;
   }
 
   function setMode(next) {
@@ -686,6 +725,7 @@ relatedInFrame: true
   calBtn.addEventListener('click', calOpen);
   calGo.addEventListener('click', calMeasure);
   calCancel.addEventListener('click', function () {
+    if (calPending) { calSave(calPending); return; }
     calClose();
     calBtn.focus({ preventScroll: true });
   });

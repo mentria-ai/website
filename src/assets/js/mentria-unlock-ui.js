@@ -854,7 +854,7 @@ export function showSetup(opts) {
   return setupP;
 }
 
-async function setup({ service, secret, knownCode, verifyCode, knownPassphrase, remember, onRemember }) {
+async function setup({ service, secret, knownCode, verifyCode, knownPassphrase, remember, onRemember, chats }) {
   const supportP = prfSupport().catch(() => 'unknown');
   const T0 = await copy();
   await domReady();
@@ -925,7 +925,7 @@ async function setup({ service, secret, knownCode, verifyCode, knownPassphrase, 
   function intro() {
     const parts = sheetForm(ids, 'intro', [1, 3]);
     msg = parts.msg;
-    const form = assemble(parts, 'setup_title', 'setup_lede', [], [button('next', 'next', true, 'submit'), later()]);
+    const form = assemble(parts, chats ? 'setup_title_chats' : 'setup_title', chats ? 'setup_lede_chats' : 'setup_lede', [], [button('next', 'next', true, 'submit'), later()]);
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!busy) codeStep();
@@ -950,7 +950,7 @@ async function setup({ service, secret, knownCode, verifyCode, knownPassphrase, 
       draft.checked = ok;
       sync();
     });
-    let ledeKey = 'code_body';
+    let ledeKey = chats ? 'code_body_chats' : 'code_body';
     if (saved || verify) {
       ledeKey = 'keep_code_note';
       const keep = option('radio', 'code-choice', 'keep', 'keep_code', draft.choice === 'keep');

@@ -14,6 +14,7 @@
   const IDB_STORE = 'keys';
   const IDB_DEVICE_KEY = 'device-wrap';
   const LOCAL_KEY = 'mentria.identity.local';
+  const UNSAVED_KEY = 'mentria.identity.unsaved';
 
   function b64uEnc(bytes) {
     const u8 = new Uint8Array(bytes);
@@ -93,6 +94,25 @@
     if (!global.MentriaStore.set(NS, KEY, v)) throw new Error('storage-full');
   }
 
+  function readUnsaved() {
+    try { return global.localStorage.getItem(UNSAVED_KEY) || ''; } catch (_) { return ''; }
+  }
+  function isUnsaved() {
+    const v = loadVault();
+    return !!(v && v.pass && v.linked !== true && typeof v.kcv === 'string' && v.kcv && readUnsaved() === v.kcv);
+  }
+  function markSaved() {
+    try { global.localStorage.removeItem(UNSAVED_KEY); } catch (_) {}
+  }
+  function dropUnsaved() {
+    if (!isUnsaved()) return false;
+    global.MentriaStore.remove(NS, KEY, { remote: true });
+    markSaved();
+    state.secret = null;
+    idbDelete().catch(function () {});
+    return true;
+  }
+
   function isSetUp() { return !!loadVault(); }
   function isUnlocked() { return !!state.secret; }
 
@@ -102,9 +122,10 @@
       if (!timingSafeEq(b64uDec(kcv), b64uDec(vault.kcv))) throw new Error('kcv-mismatch');
     }
     state.secret = secret;
+    markSaved();
   }
 
-  async function setup(passphrase) {
+  async function setup(passphrase, opts) {
     requireCrypto();
     if (isSetUp()) throw new Error('already-set-up');
     if (!passphrase || passphrase.length < 8) throw new Error('passphrase-too-short');
@@ -118,6 +139,9 @@
       kcv: await kcvOf(secret),
       pass: { salt: b64uEnc(salt), iter: PBKDF2_ITER, hash: 'SHA-256', iv: enc.iv, ct: enc.ct }
     };
+    if (opts && opts.unsaved === true) {
+      try { global.localStorage.setItem(UNSAVED_KEY, vault.kcv); } catch (_) {}
+    }
     saveVault(vault);
     state.secret = secret;
     return true;
@@ -151,6 +175,7 @@
   function clearVault() {
     if (global.MentriaStore) global.MentriaStore.remove(NS, KEY);
     try { global.localStorage.removeItem(LOCAL_KEY); } catch (_) {}
+    markSaved();
     state.secret = null;
     idbDelete().catch(function () {});
   }
@@ -539,7 +564,7 @@
 
   global.MentriaIdentity = {
     cryptoReady,
-    setup, unlock, lock, isSetUp, isUnlocked, getSecret, clearVault,
+    setup, isUnsaved, markSaved, dropUnsaved, unlock, lock, isSetUp, isUnlocked, getSecret, clearVault,
     passkeySupport, hasPasskey, hasPassphrase, enrollPasskey, unlockWithPasskey, removePasskey,
     hasDeviceUnlock, setDeviceUnlock, tryDeviceUnlock, deviceUnlockHere, takeLocal,
     createLinked, saveLinked, openLinked, rebuildLinked, matchesVault, retireLegacy, legacyPasskeyId

@@ -102,13 +102,13 @@ unlockTool: true
       <p class="comms__onboard-err" id="comms-onboard-err" hidden></p>
     </div>
     <div class="comms__onboard-step" id="comms-onboard-done" hidden>
-      <h2 class="comms__onboard-h">{{ 'tool.comms.onboard.done_title' | t }}</h2>
-      <p class="comms__onboard-p" id="comms-onboard-method"></p>
-      <p class="comms__onboard-p">{{ 'tool.comms.onboard.done_body' | t }}</p>
+      <h2 class="comms__onboard-h" id="comms-onboard-done-h" tabindex="-1">{{ 'tool.comms.onboard.done_title' | t }}</h2>
+      <p class="comms__onboard-p" id="comms-onboard-body">{{ 'tool.comms.onboard.done_body_code' | t }}</p>
       <code class="comms__recovery" id="comms-onboard-code"></code>
+      <button class="comms__btn comms__btn--ghost" id="comms-onboard-copy" type="button">{{ 'tool.comms.onboard.copy_code' | t }}</button>
+      <p class="comms__onboard-p" id="comms-onboard-method" role="status"></p>
       <div class="comms__onboard-actions">
-        <button class="comms__btn comms__btn--ghost" id="comms-onboard-copy" type="button">{{ 'tool.comms.onboard.copy_code' | t }}</button>
-        <button class="comms__btn" id="comms-onboard-passkey" type="button" hidden>{{ 'tool.comms.onboard.passkey' | t }}</button>
+        <button class="comms__btn comms__btn--ghost" id="comms-onboard-passkey" type="button" hidden>{{ 'tool.comms.onboard.passkey' | t }}</button>
         <button class="comms__btn comms__btn--big" id="comms-onboard-continue" type="button">{{ 'tool.comms.onboard.continue' | t }}</button>
       </div>
     </div>
@@ -130,6 +130,8 @@ unlockTool: true
       </div>
     </details>
     <span class="comms__id-note" id="comms-id-err"></span>
+    <p class="comms__lock-link" id="comms-lock-unfinished" hidden>{{ 'tool.comms.lock.unfinished' | t }}</p>
+    <button class="comms__btn comms__btn--ghost" id="comms-lock-over" type="button" hidden>{{ 'tool.comms.lock.start_over' | t }}</button>
   </div>
 
   <div class="comms__app comms__app--people" id="comms-app" hidden>
@@ -395,10 +397,12 @@ body:has(#comms-app)>main{flex:1;min-height:0;width:100%;max-width:none;margin:0
 .comms__lock--card{padding:0;background:none;border:0}
 .comms__onboard-step{display:flex;flex-direction:column;align-items:center;gap:var(--space-3);width:100%}
 .comms__onboard-h{margin:0;font-family:var(--font-mono);font-size:var(--text-base);font-weight:600;line-height:1.4;color:var(--term-fg-strong);text-transform:none;letter-spacing:0}
+.comms__onboard-h:focus{outline:none}
 .comms__onboard-p{margin:0;max-width:26rem;color:var(--term-muted);font-size:var(--text-sm);line-height:1.6}
 .comms__onboard-fine{margin:0;color:var(--term-subtle);font-size:var(--text-xs);line-height:1.5}
 .comms__onboard-err,.comms__add-err{margin:0;color:var(--syn-pink);font-size:var(--text-xs);line-height:1.5}
-.comms__onboard-actions{display:flex;gap:var(--space-2);flex-wrap:wrap;justify-content:center}
+.comms__onboard-actions{display:flex;gap:var(--space-2);flex-wrap:wrap;justify-content:center;max-width:100%}
+.comms__onboard-actions .comms__btn{max-width:100%;min-height:44px;white-space:normal}
 .comms__recovery{display:block;width:100%;max-width:24rem;padding:var(--space-3);background:var(--term-bg);border:1px dashed var(--term-border-strong);border-radius:var(--radius-md);color:var(--term-fg-strong);font-family:var(--font-mono);font-size:.95rem;letter-spacing:.12em;line-height:1.6;word-break:break-all}
 .comms__lock-h{margin:0;color:var(--term-fg);font-size:var(--text-sm)}
 .comms__lock-waiting{margin:0;color:var(--syn-cyan);font-size:var(--text-xs)}
@@ -963,9 +967,10 @@ const els = {
   pkUpgrade: $('comms-pk-upgrade'), pkEnroll: $('comms-pk-enroll'), pkLater: $('comms-pk-later'), pkErr: $('comms-pk-err'), pkSettings: $('comms-pk-settings'),
   onboard: $('comms-onboard'), obPasskey: $('comms-onboard-passkey'), obIntro: $('comms-onboard-intro'), obInsecure: $('comms-onboard-insecure'), obForm: $('comms-onboard-form'), obDone: $('comms-onboard-done'),
   obStart: $('comms-onboard-start'), obName: $('comms-onboard-name'), obCreate: $('comms-onboard-create'),
-  obErr: $('comms-onboard-err'), obFrom: $('comms-onboard-from'), obHint: $('comms-onboard-hint'), obMethod: $('comms-onboard-method'),
+  obErr: $('comms-onboard-err'), obFrom: $('comms-onboard-from'), obHint: $('comms-onboard-hint'), obMethod: $('comms-onboard-method'), obBody: $('comms-onboard-body'),
   obCode: $('comms-onboard-code'), obCopy: $('comms-onboard-copy'), obContinue: $('comms-onboard-continue'),
   setupHere: $('comms-id-setup-here'), lockAlt: $('comms-lock-alt'), lockOld: $('comms-lock-old'),
+  lockOver: $('comms-lock-over'), lockUnfinished: $('comms-lock-unfinished'),
   leave: $('comms-leave'), peersN: $('comms-peers-n'), shareT: $('comms-id-share-t'),
   addToggle: $('comms-add-toggle'), addToggleT: $('comms-add-toggle-t'), addBox: $('comms-add'),
   scan: $('comms-scan'), scanWrap: $('comms-scan-wrap'), scanVideo: $('comms-scan-video'),
@@ -5022,6 +5027,9 @@ const refreshIdUI = () => {
   els.idPasskey.hidden = (cardMode && !krOldOpen) || state !== 'locked' || !(window.MentriaIdentity && MentriaIdentity.hasPasskey());
   els.lockAlt.open = state === 'locked' && (!(window.MentriaIdentity && MentriaIdentity.hasPasskey()) || (!!KR && krTyping()));
   if (KR) krRefreshUI(state, cardMode, oldHere);
+  const unsaved = state === 'locked' && !cardMode && MentriaIdentity.isUnsaved();
+  els.lockOver.hidden = els.lockUnfinished.hidden = !unsaved;
+  if (unsaved) els.lockLink.hidden = true;
   els.contacts.hidden = state !== 'unlocked';
   if (state !== 'unlocked') els.idCard.hidden = true;
   syncPeopleScroll();
@@ -5609,7 +5617,7 @@ const krCreateIdentity = async () => {
     let ok = false;
     try {
       krSetupBusy = true;
-      try { ok = await ui.showSetup({ service: 'identity', secret: bytes }); } catch (_) { ok = false; }
+      try { ok = await ui.showSetup({ service: 'identity', secret: bytes, chats: true }); } catch (_) { ok = false; }
       krSetupBusy = false;
       if (!ok || !krHas()) {
         if (!ok && !KR.state().setUp) krDeclined = true;
@@ -6673,9 +6681,10 @@ els.obStart.addEventListener('click', () => {
 
 els.obName.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); els.obCreate.click(); } });
 
-const setOnboardMethod = (ok) => {
-  els.obMethod.textContent = ok ? T.onboard.method_ok : T.onboard.method_none;
-  els.obPasskey.hidden = ok;
+const setOnboardMethod = (how) => {
+  els.obMethod.textContent = T.onboard['method_' + how];
+  els.obBody.textContent = how === 'ok' ? T.onboard.done_body : T.onboard.done_body_code;
+  els.obPasskey.hidden = how === 'ok' || how === 'none';
 };
 
 els.obCreate.addEventListener('click', async () => {
@@ -6711,14 +6720,13 @@ els.obCreate.addEventListener('click', async () => {
       if (!krDeclined) return;
     }
     const code = makeRecoveryCode();
-    await window.MentriaIdentity.setup(code);
+    const canAdd = await passkeyPossible();
+    await window.MentriaIdentity.setup(code, { unsaved: true });
     CID.setProfile({ name });
-    let passkeyOk = false;
-    try { await window.MentriaIdentity.enrollPasskey(); passkeyOk = true; } catch (_) { passkeyOk = false; }
     els.obCode.textContent = code;
-    setOnboardMethod(passkeyOk);
+    setOnboardMethod(canAdd ? 'offer' : 'none');
     showOnboardStep('done');
-    await initIdentity();
+    $('comms-onboard-done-h').focus();
   } catch (err) {
     const code = err && err.message;
     els.obErr.hidden = false;
@@ -6736,11 +6744,9 @@ els.obPasskey.addEventListener('click', async () => {
   els.obPasskey.disabled = true;
   try {
     await window.MentriaIdentity.enrollPasskey();
-    setOnboardMethod(true);
+    setOnboardMethod('ok');
   } catch (err) {
-    const code = err && err.message;
-    els.obMethod.textContent = code === 'prf-unsupported' ? T.onboard.method_none : T.onboard.method_failed;
-    els.obPasskey.hidden = true;
+    setOnboardMethod(err && err.message === 'prf-unsupported' ? 'none' : 'failed');
   } finally {
     els.obPasskey.disabled = false;
   }
@@ -6754,11 +6760,29 @@ els.obCopy.addEventListener('click', async () => {
   } catch (_) {}
 });
 
-els.obContinue.addEventListener('click', () => {
+els.obContinue.addEventListener('click', async () => {
+  if (!window.MentriaIdentity.isSetUp()) { window.MentriaIdentity.lock(); showOnboardStep('form'); return; }
+  els.obContinue.disabled = true;
+  window.MentriaIdentity.markSaved();
   onboardDone = true;
   onboardActive = false;
+  try { await initIdentity(); } finally { els.obContinue.disabled = false; }
   refreshIdUI();
   if (!hasRoomHash()) (els.addNote.hidden ? els.contactIn : els.contactAdd).focus();
+});
+
+els.lockOver.addEventListener('click', async () => {
+  const ok = await (typeof mentriaConfirm === 'function' ? mentriaConfirm(T.lock.start_over_confirm, { ok: T.lock.start_over_ok, danger: true }) : Promise.resolve(false));
+  if (!ok || !window.MentriaIdentity.dropUnsaved()) return;
+  krDeclined = false;
+  onboardDone = false;
+  onboardActive = true;
+  els.idErr.textContent = '';
+  els.idPass.value = '';
+  els.obName.value = CID.getProfile().name;
+  refreshIdUI();
+  showOnboardStep('form');
+  els.obName.focus();
 });
 
 els.setupHere.addEventListener('click', () => {

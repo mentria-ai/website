@@ -57,37 +57,39 @@
   const byId = new Map(STYLES.map((s) => [s.id, s]));
 
   const EMOJI = /\p{Emoji_Presentation}|\p{Regional_Indicator}|[\uFE0F\u20E3]/u;
+  const LETTER = /[A-Za-z0-9œæ]/;
   const LINED = /^[!-~\u00A1-\u00AC\u00AE-\u02AF\u0384-\u03CE\u0400-\u0481\u048A-\u0513\u1E00-\u1E9B\u1EA0-\u1EF9\u1F00-\u1FFF\u2010-\u2027\u2030-\u203A\u20A0-\u20BF]/;
   const BORROWED = /[\u1400-\u167F\u2100-\u22FF]/;
   const BY_HAND = /\r\n|\p{Regional_Indicator}{2}|\P{M}[\p{M}\p{Emoji_Modifier}]*(?:\u200D\p{Extended_Pictographic}[\p{M}\p{Emoji_Modifier}]*)*|\p{M}+/gsu;
   const cutter = typeof Intl === 'object' && typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('en', { granularity: 'grapheme' }) : null;
 
+  function* pieces(text) {
+    if (cutter) for (const part of cutter.segment(text)) yield part.segment;
+    else for (const part of text.matchAll(BY_HAND)) yield part[0];
+  }
   function clusters(text, most) {
     const out = [];
-    if (cutter) {
-      for (const part of cutter.segment(text)) {
-        if (out.length === most) break;
-        out.push(part.segment);
-      }
-      return out;
-    }
-    for (const part of text.matchAll(BY_HAND)) {
+    for (const piece of pieces(text)) {
       if (out.length === most) break;
-      out.push(part[0]);
+      out.push(piece);
     }
     return out;
   }
 
-  function swap(cluster, { map, bare }) {
-    if (cluster.length === 1 && map.has(cluster)) return map.get(cluster);
+  function fit(cluster, { map, bare }) {
     const parts = [...cluster.normalize('NFD')];
     const first = map.get(parts[0]);
-    if (!first || EMOJI.test(cluster)) return cluster;
-    if (parts.length > 1 && (bare || BORROWED.test(first))) return cluster;
+    if (!first || EMOJI.test(cluster)) return null;
+    return parts.length > 1 && (bare || BORROWED.test(first)) ? null : parts;
+  }
+  function swap(cluster, style) {
+    if (cluster.length === 1 && style.map.has(cluster)) return style.map.get(cluster);
+    const parts = fit(cluster, style);
+    if (!parts) return cluster;
     let changed = false;
     let out = '';
     for (const c of parts) {
-      const to = map.get(c);
+      const to = style.map.get(c);
       if (to !== undefined && to !== c) changed = true;
       out += to === undefined ? c : to;
     }
@@ -95,12 +97,24 @@
   }
   const mark = (cluster, line) => (LINED.test(cluster) && !EMOJI.test(cluster) ? cluster + line : cluster);
 
+  function turns(text, style) {
+    if (!LETTER.test(text) && !LETTER.test(text.normalize('NFD'))) return false;
+    for (const piece of pieces(text)) {
+      const parts = fit(piece, style);
+      if (parts && LETTER.test(parts[0])) return true;
+    }
+    return false;
+  }
+
   function draw(style, parts) {
     const out = parts.map((c) => (style.mark ? mark(c, style.mark) : swap(c, style)));
     if (style.turn) out.reverse();
     return out.join('');
   }
-  const make = (id, text) => draw(byId.get(id), clusters(text));
+  function make(id, text) {
+    const style = byId.get(id);
+    return style.turn && !turns(text, style) ? text : draw(style, clusters(text));
+  }
 
   function ending(text) {
     const from = Math.max(0, text.length - SHOWN * 12);
@@ -110,6 +124,7 @@
   }
   function preview(id, text) {
     const style = byId.get(id);
+    if (style.turn && !turns(text, style)) return clusters(text, SHOWN).join('');
     return draw(style, style.turn ? ending(text) : clusters(text, SHOWN));
   }
 

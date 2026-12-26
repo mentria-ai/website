@@ -984,12 +984,12 @@ html.app-chrome body:has(.terminal-frame) .terminal-frame { margin-top: 0; }
    transform-centered, and a transform makes it the containing block for
    position:fixed descendants — a pseudo on the peek would be clipped to
    the box instead of covering the viewport. */
-html.app-chrome.hero-peek-on body > .site-header,
-html.app-chrome.hero-peek-on main > :not(.hero):not(.hero-peek-path),
-html.app-chrome.hero-peek-on main .hero-peek-path > :not(.hero):not(.hero-peek-path) {
+html.hero-peek-on body > .site-header,
+html.hero-peek-on main > :not(.hero):not(.hero-peek-path),
+html.hero-peek-on main .hero-peek-path > :not(.hero):not(.hero-peek-path) {
   filter: blur(3px) brightness(0.45);
 }
-html.app-chrome body:has(.terminal-frame) .hero.hero--peek {
+html.hero-peek-on body:has(.terminal-frame) .hero.hero--peek {
   display: block;
   position: fixed;
   z-index: 10000;
@@ -1011,13 +1011,14 @@ html.app-chrome body:has(.terminal-frame) .hero.hero--peek {
   box-shadow: var(--elev-3);
   text-align: left;
 }
-html.app-chrome body:has(.terminal-frame) .hero.hero--peek:focus { outline: none; }
-html.app-chrome .hero-scrim {
+html.hero-peek-on body:has(.terminal-frame) .hero.hero--peek:focus { outline: none; }
+.hero-scrim {
   position: fixed;
   inset: 0;
   z-index: 10000;
   -webkit-tap-highlight-color: transparent;
 }
+html:not(.app-chrome):not(.is-fullscreen-tool) .terminal-frame__info { display: none; }
 .terminal-frame__info {
   margin-left: var(--space-2);
   height: 24px;

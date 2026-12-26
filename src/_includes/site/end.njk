@@ -1127,7 +1127,6 @@ try {
 } catch (e) { console.error(e); }
 try {
       document.addEventListener('DOMContentLoaded', function () {
-        if (!document.documentElement.classList.contains('app-chrome')) return;
         var frame = document.querySelector('.terminal-frame');
         var hero = document.querySelector('.hero');
         if (!frame || !hero) return;

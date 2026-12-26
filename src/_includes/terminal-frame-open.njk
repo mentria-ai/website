@@ -18,6 +18,11 @@
             {% endif %}
             <button type="button" class="terminal-frame__dot terminal-frame__dot--green" data-action="toggle-fullscreen" aria-pressed="false" aria-label="{{ 'common.toggle_fullscreen' | t }}" title="{{ 'common.toggle_fullscreen' | t }}" data-i18na="aria-label=common.toggle_fullscreen;title=common.toggle_fullscreen"></button>
         </div>
+        {% set framePurpose = "tools." + page.fileSlug + ".purpose" %}
+        {% set frameLede = "tools." + page.fileSlug + ".lede" %}
+        {% if (page.url | contains('/tools/')) and ((framePurpose | hasKey) or (frameLede | hasKey)) %}
+        <p class="terminal-frame__purpose"><a href="{{ '/' | localeUrl(lang) }}">Mentria</a> <span>{% if framePurpose | hasKey %}{{ framePurpose | t }}{% else %}{{ frameLede | traw | opener }}{% endif %}</span></p>
+        {% endif %}
         {% set frameName = "tools." + page.fileSlug + ".title" %}
         {% if frameName | hasKey %}
         <span class="terminal-frame__filename">{{ frameName | t }}</span>

@@ -441,7 +441,8 @@
       "lede": "Ternary Bonsai 2 e Bonsai 27B da PrismML, rodando localmente no seu navegador. Sem servidor, sem chaves de API. Suporta visão.",
       "tldr": "AI Chat executa Ternary Bonsai 2 da PrismML, baseado no Qwen3.5, localmente no seu navegador via WebGPU, e Bonsai 27B em computadores com memória suficiente. Suas mensagens e imagens são processadas no seu dispositivo, e seus dados continuam privados — sem servidor, sem chave de API, sem conta. Suporta entrada de imagem. O modelo carrega no primeiro clique; visitas seguintes iniciam instantaneamente do cache local.",
       "seo_title": "Chat de IA privado que roda no seu navegador",
-      "seo_description": "Converse com uma IA que roda localmente no navegador via WebGPU. Sem conta nem chave de API, lê imagens e suas conversas continuam privadas no seu dispositivo."
+      "seo_description": "Converse com uma IA que roda localmente no navegador via WebGPU. Sem conta nem chave de API, lê imagens e suas conversas continuam privadas no seu dispositivo.",
+      "purpose": "Converse com uma IA que roda no seu próprio aparelho."
     },
     "base64-codec": {
       "title": "Codec Base64",
@@ -469,7 +470,8 @@
       "lede": "Escolha qualquer cor, veja seus valores HEX / RGB / HSL e gere paletas harmônicas. Funciona offline.",
       "tldr": "Escolha, amostre e salve cores totalmente no seu navegador. Exibe HEX, RGB e HSL lado a lado. Os swatches salvos ficam guardados no localStorage deste navegador. Clique no seletor, copie qualquer valor para a área de transferência ou monte uma pequena paleta para design ou código. Funciona offline.",
       "seo_title": "Seletor de cores online: HEX, RGB, HSL e paletas",
-      "seo_description": "Escolha qualquer cor, copie o valor HEX, RGB ou HSL e crie paletas que combinam com ela. Um seletor de cores grátis que roda no navegador e funciona offline."
+      "seo_description": "Escolha qualquer cor, copie o valor HEX, RGB ou HSL e crie paletas que combinam com ela. Um seletor de cores grátis que roda no navegador e funciona offline.",
+      "purpose": "Escolha uma cor, copie os valores e monte uma paleta com ela."
     },
     "countdown-timer": {
       "title": "Cronômetro regressivo",
@@ -492,21 +494,24 @@
       "lede": "Um botão só e física real de pipas. Puxe a linha, solte e corte a do rival antes que ele corte a sua. Oito lições ensinam a mão. Joga no navegador, até sem internet.",
       "tldr": "Windthread é um jogo de luta de pipas com um botão só, sobre os telhados ao anoitecer. Segure para puxar a linha, solte para dar linha. Antes de cada luta você escolhe a laje: a barlavento sua linha cai por cima da dele, então você deixa correr; a sotavento ela vem por baixo, então você puxa. A linha que fica parada é a que é cortada. As pipas, as linhas, o vento e o desgaste são simulados em unidades reais, e a técnica se baseia em como quem empina pipa luta de verdade. Vencer lutas e terminar lições abre mais pipas, linhas e estações. Dá para jogar por toque, mouse, teclado ou controle, de lado ou por trás de quem empina.",
       "seo_title": "Jogo de pipa de combate no navegador: Windthread",
-      "seo_description": "Lute com pipas sobre os telhados com um botão só. Vento, linha e técnica reais, dez pipas, nove linhas e oito lições. Grátis no navegador."
+      "seo_description": "Lute com pipas sobre os telhados com um botão só. Vento, linha e técnica reais, dez pipas, nove linhas e oito lições. Grátis no navegador.",
+      "purpose": "Um duelo de pipas: corte a linha do rival antes que ele corte a sua."
     },
     "invoice": {
       "title": "Gerador de faturas",
       "lede": "Faça uma fatura profissional no navegador, em qualquer moeda, com impostos, descontos e seu logo. Imprima ou salve em PDF.",
       "tldr": "Um gerador de faturas grátis para autônomos e pequenas empresas de qualquer país. Adicione suas linhas, escolha a moeda e defina o imposto que quiser, para a fatura toda ou linha por linha, somado ao preço ou já incluso. Adicione desconto, frete, vencimento, observações, condições, dados para pagamento e seu logo. A página se ajusta a A4 ou Carta, pronta para imprimir ou salvar em PDF. Os números das faturas avançam sozinhos, e você pode guardar clientes e itens para a próxima vez. Sem conta; suas faturas ficam salvas neste navegador e você pode exportá-las para um arquivo.",
       "seo_title": "Gerador de faturas grátis: impostos, moedas e PDF",
-      "seo_description": "Gerador de faturas grátis para qualquer país e moeda. Adicione impostos, descontos, vencimento e seu logo; imprima ou salve em PDF. Sem cadastro."
+      "seo_description": "Gerador de faturas grátis para qualquer país e moeda. Adicione impostos, descontos, vencimento e seu logo; imprima ou salve em PDF. Sem cadastro.",
+      "purpose": "Faça uma fatura em qualquer moeda e imprima ou salve em PDF."
     },
     "markdown-pdf": {
       "title": "Markdown → PDF",
       "lede": "Escreva markdown, veja uma pré-visualização ao vivo, e baixe um PDF profissional e limpo. Salva automaticamente no seu navegador. Seus documentos continuam privados.",
       "tldr": "Um editor de markdown com prévia ao vivo e exportação para PDF em um clique pelo diálogo de impressão do navegador. Importa e exporta arquivos .md, salva rascunhos localmente, suporta markdown estilo GitHub incluindo tabelas e listas de tarefas. Não precisa de conta: tudo roda em JavaScript no cliente, funciona offline e seus documentos continuam privados.",
       "seo_title": "Converter Markdown para PDF com prévia ao vivo",
-      "seo_description": "Escreva Markdown, veja a prévia ao vivo e baixe um PDF limpo e profissional. O texto é salvo no navegador ao digitar, e seus documentos continuam privados."
+      "seo_description": "Escreva Markdown, veja a prévia ao vivo e baixe um PDF limpo e profissional. O texto é salvo no navegador ao digitar, e seus documentos continuam privados.",
+      "purpose": "Escreva em Markdown e salve um PDF bem formatado."
     },
     "pdf": {
       "title": "Leitor e editor de PDF",
@@ -514,7 +519,8 @@
       "lede": "Abra, leia e edite PDFs no seu dispositivo: pesquise, destaque, adicione notas e assinaturas, preencha formulários e junte, divida ou reordene páginas.",
       "tldr": "Abra um PDF e leia com zoom, miniaturas das páginas, o sumário do documento, busca e um modo de leitura escuro. Mude para Editar para destacar texto, adicionar notas, desenhar, inserir imagens ou assinar; os campos de formulário são preenchidos direto na página. Páginas mostra cada página como um cartão: arraste para reordenar, gire, exclua, extraia ou divida, adicione outro PDF para juntar ou salve páginas como imagens. Seu PDF abre no navegador e não é enviado, e depois da primeira visita a ferramenta também funciona offline.",
       "seo_title": "Editar PDF online: ler, assinar, juntar e dividir",
-      "seo_description": "Leia e edite PDFs no navegador: busque, destaque, assine, anote, preencha formulários e junte, divida ou reordene páginas. Seus arquivos não são enviados."
+      "seo_description": "Leia e edite PDFs no navegador: busque, destaque, assine, anote, preencha formulários e junte, divida ou reordene páginas. Seus arquivos não são enviados.",
+      "purpose": "Leia, anote, assine, junte e divida arquivos PDF."
     },
     "daily": {
       "title": "Desafios diários",
@@ -543,7 +549,8 @@
       "lede": "Digite ou cole um texto e veja o tamanho dele: caracteres com e sem espaços, palavras, linhas e bytes. Defina um limite para saber quanto falta.",
       "tldr": "Um contador que se atualiza enquanto você digita. O número grande são os caracteres com espaços; ao lado estão os caracteres sem espaços, as palavras, as linhas, os parágrafos e os bytes. Escolha um limite, ou defina o seu, para ver quanto espaço resta e que parte passou. Ele também mostra o texto em papel quadriculado japonês. Seu texto fica guardado neste aparelho e continua lá quando você volta.",
       "seo_title": "Contador de caracteres e palavras online",
-      "seo_description": "Conte caracteres, palavras, linhas e bytes enquanto digita, com ou sem espaços. Defina um limite e veja quanto resta em redações, posts e mensagens."
+      "seo_description": "Conte caracteres, palavras, linhas e bytes enquanto digita, com ou sem espaços. Defina um limite e veja quanto resta em redações, posts e mensagens.",
+      "purpose": "Digite ou cole um texto para ver o tamanho dele."
     },
     "fancy-text": {
       "title": "Letras diferentes",
@@ -674,7 +681,8 @@
       "lede": "Conte seus passos durante uma caminhada, direto no navegador. Usa o sensor de movimento do seu telefone, e seus passos continuam privados.",
       "tldr": "Um pedômetro por sessão que lê o acelerômetro do seu telefone pela API DeviceMotion e conta passos com detecção de picos no dispositivo. Inicie uma sessão e caminhe com a tela ligada — ele acompanha passos, distância, ritmo e um anel de meta diária. Os passos são contados no navegador, sem conta e sem rastreamento em segundo plano. Dispositivos sem sensor de movimento mostram um estado desativado. Os totais diários ficam neste dispositivo, com gráfico de 7 dias e sequências de meta. O modo bolso mantém a tela acesa, mas em preto puro (ideal em OLED), para continuar contando no bolso; lacunas curtas com a tela bloqueada são preenchidas pelo seu ritmo e marcadas como estimativas.",
       "seo_title": "Contador de passos online: pedômetro sem app",
-      "seo_description": "Conte os passos da caminhada no navegador com o sensor de movimento do celular. Defina meta, mantenha a sequência e veja 7 dias. Seus passos continuam privados."
+      "seo_description": "Conte os passos da caminhada no navegador com o sensor de movimento do celular. Defina meta, mantenha a sequência e veja 7 dias. Seus passos continuam privados.",
+      "purpose": "Conta seus passos enquanto você caminha com o celular."
     },
     "qr-scanner": {
       "title": "Scanner e gerador de QR e códigos de barras",
@@ -682,7 +690,8 @@
       "lede": "Escaneie códigos QR e de barras, ou gere um código QR a partir de qualquer link ou texto — direto no seu dispositivo.",
       "tldr": "Duas ferramentas em uma, ambas totalmente no dispositivo. O modo scanner lê códigos QR e de barras pela câmera ou por uma imagem: usa a API nativa BarcodeDetector quando disponível (Chromium, com o maior suporte a formatos) e recorre a um decodificador JavaScript embutido nos demais, então a leitura de QR também funciona no Safari e no Firefox. O modo gerar transforma qualquer link ou texto em um código QR com um codificador embutido. As imagens da câmera e os arquivos não são enviados, e não há ida e volta ao servidor: os resultados lidos podem ser copiados ou abertos, e os códigos gerados baixados como PNG, copiados ou compartilhados.",
       "seo_title": "Leitor e gerador de QR Code online",
-      "seo_description": "Leia QR Codes e códigos de barras com a câmera ou de uma foto, ou crie um QR Code de qualquer link ou texto. Leitor e gerador de QR grátis que roda no aparelho."
+      "seo_description": "Leia QR Codes e códigos de barras com a câmera ou de uma foto, ou crie um QR Code de qualquer link ou texto. Leitor e gerador de QR grátis que roda no aparelho.",
+      "purpose": "Leia um código QR ou de barras, ou crie o seu próprio código QR."
     },
     "ringbreak": {
       "title": "Ringbreak",
@@ -698,20 +707,23 @@
       "lede": "Códigos de login de dois fatores (2FA), como um app autenticador. Códigos TOTP padrão, com seus segredos guardados criptografados neste navegador.",
       "tldr": "TOTP em conformidade com o padrão (RFC 6238) rodando totalmente no seu navegador. Os segredos são criptografados em repouso com AES-GCM-256; uma chave mestra é embalada por uma frase secreta (PBKDF2-SHA256 × 600k) e opcionalmente por uma chave derivada de WebAuthn PRF para o desbloqueio do seu dispositivo por rosto, digital ou PIN. Backup JSON criptografado obrigatório antes do primeiro segredo — perder seu único autenticador significa bloqueio. Funciona offline. Sem contas; a sincronização entre dispositivos é criptografada de ponta a ponta.",
       "seo_title": "Autenticador 2FA online: gerador de códigos TOTP",
-      "seo_description": "Códigos de login em dois fatores (2FA) no navegador, como um app autenticador. TOTP padrão, com segredos criptografados neste aparelho e backup criptografado."
+      "seo_description": "Códigos de login em dois fatores (2FA) no navegador, como um app autenticador. TOTP padrão, com segredos criptografados neste aparelho e backup criptografado.",
+      "purpose": "Códigos 2FA para fazer login, como um app autenticador."
     },
     "exif": {
       "title": "Inspetor EXIF",
       "lede": "Veja o que uma foto carrega em segredo — dados da câmera, datas, localização GPS — e baixe uma cópia limpa sem nada disso. Suas fotos não são enviadas.",
       "tldr": "Lê metadados EXIF, XMP, IPTC e outros incorporados em imagens JPEG, PNG e WebP inteiramente no seu navegador: modelo da câmera, data da captura e a posição GPS que muitos celulares gravam sem avisar. Um toque gera uma cópia com os metadados removidos em nível de bytes — pixels intactos, perfil de cores mantido — e a cópia é reanalisada para confirmar que está limpa antes do download. Suas fotos não são enviadas.",
-      "seo_title": "Ver e remover EXIF: metadados de fotos online"
+      "seo_title": "Ver e remover EXIF: metadados de fotos online",
+      "purpose": "Veja o que uma foto esconde e salve uma cópia limpa."
     },
     "sudoku": {
       "title": "Sudoku",
       "lede": "Sudokus do fácil ao especialista, classificados pelo raciocínio que pedem. Uma só solução, e nunca é preciso chutar. Roda no seu navegador e funciona offline.",
       "tldr": "Sudoku clássico 9×9 com quatro níveis. O nível depende do raciocínio que cada sudoku pede, não de quantos números ele traz no início. Fácil: um número por vez. Médio: pares e números alinhados dentro de um bloco. Difícil: trios, ou um X-Wing e seus parentes. Especialista: um XY-Wing, um Swordfish ou uma cadeia. Cada sudoku tem exatamente uma solução e nunca exige um chute. Faça anotações, desfaça jogadas, use até três dicas e escolha se os erros aparecem enquanto você joga, ao conferir ou nunca. Seu jogo e seus melhores tempos ficam salvos no seu aparelho. Jogue com toque, mouse, teclado ou controle. Continua funcionando offline depois que a página carrega.",
       "seo_title": "Sudoku online grátis: do fácil ao especialista",
-      "seo_description": "Jogue Sudoku grátis no navegador, do fácil ao especialista. Uma só solução e nunca é preciso chutar. Com notas, dicas e melhores tempos, mesmo offline."
+      "seo_description": "Jogue Sudoku grátis no navegador, do fácil ao especialista. Uma só solução e nunca é preciso chutar. Com notas, dicas e melhores tempos, mesmo offline.",
+      "purpose": "Sudokus, do fácil ao difícil."
     },
     "ludo": {
       "title": "Ludo",
@@ -726,7 +738,8 @@
       "lede": "Jogue damas com as regras brasileiras contra o computador em quatro níveis, ou passe a vez a um amigo no mesmo aparelho. As regras clássicas estão a um toque.",
       "tldr": "O jogo de damas usa as 32 casas escuras de um tabuleiro de 8x8. As pedras andam para a frente, capturar é obrigatório e a pedra que termina a jogada na última linha vira dama. Jogue contra o computador em um de quatro níveis ou divida a tela com outra pessoa. O jogo começa com as regras brasileiras: as damas atravessam o tabuleiro, as pedras também capturam para trás e é preciso capturar o máximo de peças. Nas regras clássicas, a dama anda uma casa por vez e as pedras só capturam para a frente. Há dicas, desfazer, a lista de lances e a partida salva. Dá para jogar com toque, mouse, teclado ou controle, também offline depois que a página carrega.",
       "seo_title": "Damas online: contra o computador ou 2 jogadores",
-      "seo_description": "Jogue damas grátis no navegador: quatro níveis contra o computador, dois jogadores no mesmo aparelho, regras brasileiras ou clássicas, dicas e partida salva."
+      "seo_description": "Jogue damas grátis no navegador: quatro níveis contra o computador, dois jogadores no mesmo aparelho, regras brasileiras ou clássicas, dicas e partida salva.",
+      "purpose": "Jogue damas contra o computador ou com alguém ao seu lado."
     },
     "reversi": {
       "title": "Reversi",
@@ -742,7 +755,8 @@
       "lede": "Solte discos e alinhe quatro antes do adversário, na horizontal, vertical ou diagonal. Jogue contra o computador em quatro níveis, ou com um amigo no mesmo aparelho.",
       "tldr": "Quatro em linha é fácil de aprender e difícil de largar. Cada jogador, na sua vez, solta um disco em uma das sete colunas, e ele cai até onde dá. Vence quem alinhar quatro na horizontal, vertical ou diagonal. A coluna do meio vale muito, e duas ameaças ao mesmo tempo costumam decidir a partida. Jogue contra o computador em um de quatro níveis ou divida a tela com outra pessoa. Desfazer, dicas e a lista de lances ajudam a ver onde a partida virou, e ela fica salva quando você fecha a página. Também funciona offline depois que a página carrega.",
       "seo_title": "Quatro em linha online: computador ou 2 jogadores",
-      "seo_description": "Jogue quatro em linha grátis no navegador. Alinhe quatro discos contra o computador em quatro níveis, ou a dois no mesmo aparelho. Com dicas."
+      "seo_description": "Jogue quatro em linha grátis no navegador. Alinhe quatro discos contra o computador em quatro níveis, ou a dois no mesmo aparelho. Com dicas.",
+      "purpose": "Solte discos e seja o primeiro a alinhar quatro."
     },
     "backgammon": {
       "title": "Gamão",
@@ -758,14 +772,16 @@
       "lede": "Combine os números, fique sem peças antes dos outros e marque o que sobrar nas mãos deles. Com compra ou bloqueio, de dois a quatro jogadores, contra o computador ou em um só aparelho.",
       "tldr": "O dominó é jogado com vinte e oito peças, do duplo branco ao duplo seis. Cada um, na sua vez, encaixa uma peça com o mesmo número de uma das pontas da linha. Quem fica sem peças primeiro marca todos os pontos que sobraram nas outras mãos e, se ninguém puder jogar, a mão mais baixa vence a rodada. Com compra, você pega peças do monte até uma encaixar. No bloqueio não há monte, então cada peça conta. Podem jogar duas, três ou quatro pessoas, contra o computador em um de três níveis ou passando um aparelho de mão em mão, com uma tela de troca entre as vezes para ninguém ver suas peças. Vence quem chegar primeiro a 50, 100 ou 150 pontos. Tem dicas, dá para desfazer contra o computador, a partida fica salva e também funciona sem conexão depois que a página carrega.",
       "seo_title": "Dominó online: compra ou bloqueio, 2 a 4 jogadores",
-      "seo_description": "Jogue dominó grátis no navegador. Com compra ou bloqueio, de dois a quatro jogadores, contra o computador em três níveis ou passando um aparelho."
+      "seo_description": "Jogue dominó grátis no navegador. Com compra ou bloqueio, de dois a quatro jogadores, contra o computador em três níveis ou passando um aparelho.",
+      "purpose": "Combine os números e fique sem peças antes de todos."
     },
     "chess": {
       "title": "Xadrez",
       "lede": "Jogue contra o computador, com um amigo no mesmo aparelho ou com um amigo por link, agora ou ao longo de alguns dias. Regras completas, quatro níveis, dicas e barra de avaliação.",
       "tldr": "Uma implementação completa de xadrez que roda inteiramente no seu navegador. O motor de regras cobre roque, captura en passant, promoção, xeque/xeque-mate/afogamento e empates (regra dos 50 lances, material insuficiente, tripla repetição), com notação SAN completa. Jogue em revezamento num dispositivo, contra um motor alfa-beta integrado (quatro níveis, de Iniciante a Brutal, rodando em um Web Worker para a interface nunca travar) com barra de avaliação ao vivo, linhas candidatas e dicas — ou contra um amigo por link, ao vivo ou ao longo de alguns dias. Arraste ou toque para mover, navegue pelo histórico, gire o tabuleiro, desfaça e desista. Sem contas, sem analytics, funciona offline.",
       "seo_title": "Xadrez online: contra o computador ou um amigo",
-      "seo_description": "Jogue xadrez grátis no navegador contra o computador, em quatro níveis, ou com um amigo no mesmo aparelho ou por link. Regras completas, dicas e avaliação."
+      "seo_description": "Jogue xadrez grátis no navegador contra o computador, em quatro níveis, ou com um amigo no mesmo aparelho ou por link. Regras completas, dicas e avaliação.",
+      "purpose": "Jogue contra o computador, com alguém ao lado ou com um amigo por link."
     },
     "solitaire": {
       "title": "Paciência",
@@ -789,21 +805,24 @@
       "lede": "Todas as cartas ficam à mostra desde o início, e quatro células livres são toda a ajuda que você tem. Escolha um jogo pelo número e pense bem.",
       "tldr": "No FreeCell nada fica escondido: as 52 cartas estão viradas para cima, então o que conta é planejar, não a sorte. Monte as colunas alternando as cores, guarde cartas avulsas nas quatro células livres e leve cada naipe do ás ao rei. Os jogos usam os números clássicos: o 617 daqui é o mesmo 617 de sempre. Quase todos podem ser vencidos, e o botão Novo jogo pula o único de 1 a 32000 que não pode. Tem desfazer, dicas, subida automática e partidas salvas.",
       "seo_title": "FreeCell online grátis, com jogos numerados",
-      "seo_description": "Jogue FreeCell grátis no navegador. Abra qualquer jogo clássico pelo número, com desfazer ilimitado, dicas, subida automática e partidas salvas. Offline também."
+      "seo_description": "Jogue FreeCell grátis no navegador. Abra qualquer jogo clássico pelo número, com desfazer ilimitado, dicas, subida automática e partidas salvas. Offline também.",
+      "purpose": "Todas as cartas ficam à mostra: planeje, com quatro células livres de ajuda."
     },
     "annotate-image": {
       "title": "Anotar imagem",
       "lede": "Envie uma imagem e receba com um toque uma descrição de IA, texto alternativo, o texto que aparece nela ou etiquetas. Roda localmente no seu navegador, e a imagem fica no seu dispositivo.",
       "tldr": "Um complemento focado e com visão para o AI Chat: solte uma imagem e um prompt testado roda automaticamente — sem precisar escrever um. Alterne entre Descrever, Ler texto (OCR), Texto alternativo e Objetos/tags com um toque. Ele roda o mesmo modelo local do AI Chat, com sua parte de visão (cache compartilhado — se você já mostrou uma imagem ao AI Chat, não há download extra), inteiramente no seu navegador via WebGPU. A imagem é processada no seu dispositivo e fica nele. Arraste e solte, cole, escolha um arquivo ou use “abrir com” no seu gerenciador de arquivos depois de instalado. Copie ou baixe o resultado. Requer WebGPU (Chrome/Edge recente ou Safari 26+). Ler texto funciona melhor com letras grandes e nítidas, então confira os números e as letras miúdas.",
       "seo_title": "Anotação de imagens com IA: texto alternativo e OCR",
-      "seo_description": "Descreva uma foto, escreva o texto alternativo, leia o texto que ela contém ou liste o que aparece com uma IA que roda no navegador. A imagem fica no aparelho."
+      "seo_description": "Descreva uma foto, escreva o texto alternativo, leia o texto que ela contém ou liste o que aparece com uma IA que roda no navegador. A imagem fica no aparelho.",
+      "purpose": "Deixe a IA descrever uma imagem, escrever o texto alternativo ou ler o que há nela."
     },
     "files": {
       "title": "Arquivos",
       "lede": "Navegue, exporte e exclua os dados que as ferramentas da Mentria guardam neste dispositivo. Seus dados continuam privados.",
       "tldr": "Um inspetor do armazenamento local para tudo o que as ferramentas da Mentria guardam neste dispositivo. Ele lista o espaço de nomes de cada aplicativo — notas, cofre do Autenticador 2FA, estado dos jogos, dados de extensões e chaves antigas — com o tamanho de cada item e a data de modificação. Veja qualquer valor como JSON formatado, exporte um item específico ou exclua-o (as exclusões sempre pedem confirmação). Exporte um único backup criptografado dos seus dados salvos, incluindo pacotes de aprendizado, o livro-caixa do Finanças e os bancos de dados das extensões, com uma senha (PBKDF2-SHA256 × 600k + AES-GCM). A ferramenta trabalha com os dados deste navegador e só grava no armazenamento quando você confirma uma exclusão.",
       "seo_title": "Arquivos: veja e gerencie dados das ferramentas",
-      "seo_description": "Veja, exporte e apague o que as ferramentas da Mentria guardam neste aparelho: notas, cofre 2FA, jogos salvos, extensões. Baixe um backup criptografado de tudo."
+      "seo_description": "Veja, exporte e apague o que as ferramentas da Mentria guardam neste aparelho: notas, cofre 2FA, jogos salvos, extensões. Baixe um backup criptografado de tudo.",
+      "purpose": "Veja, exporte ou apague o que as ferramentas guardam neste aparelho."
     },
     "extensions-sdk": {
       "title": "SDK de extensões",
@@ -822,14 +841,16 @@
       "lede": "Transforme o celular em um nível de bolha online: um nível de pedreiro sem instalar aplicativo, com precisão de 0,1° e que funciona offline.",
       "tldr": "Apoie o celular na prateleira e a ferramenta lê a inclinação direto do acelerômetro. Deitado, você vê uma bolha redonda de dois eixos; em pé sobre uma das bordas, o tubo de um nível de marceneiro. Suas medições continuam privadas, e um toque zera o desvio do próprio celular.",
       "seo_title": "Nível de bolha online para o seu celular",
-      "seo_description": "Transforme o celular em um nível de bolha sem instalar app: bolha de dois eixos com ele deitado, nível de pedreiro de lado, leitura de 0,1° e funciona offline."
+      "seo_description": "Transforme o celular em um nível de bolha sem instalar app: bolha de dois eixos com ele deitado, nível de pedreiro de lado, leitura de 0,1° e funciona offline.",
+      "purpose": "Use o celular para ver se algo está nivelado."
     },
     "decibel-meter": {
       "title": "Medidor de decibéis",
       "lede": "Um medidor de som no navegador: meça o ruído em dB com o microfone do celular ou do notebook, sem instalar nenhum app.",
       "tldr": "Aponte o microfone do celular ou do notebook para o que está fazendo barulho e o nível aparece em decibéis, ao vivo, junto com o mínimo, a média e o pico da sessão e uma escala de sons do dia a dia para dar contexto. Microfones de celular não são instrumentos calibrados, então os números são boas estimativas para comparar ambientes, não medições com valor legal. Nada é gravado: o som é analisado no seu aparelho, quadro a quadro, e não é enviado.",
       "seo_title": "Medidor de decibéis online: meça o ruído em dB",
-      "seo_description": "Meça ruído em decibéis pelo microfone do celular ou notebook, sem app. Nível em dB ao vivo, pico retido e mínimo, média e pico da sessão. O áudio não é gravado."
+      "seo_description": "Meça ruído em decibéis pelo microfone do celular ou notebook, sem app. Nível em dB ao vivo, pico retido e mínimo, média e pico da sessão. O áudio não é gravado.",
+      "purpose": "Veja o nível de ruído ao seu redor, em decibéis."
     },
     "hearing-test": {
       "title": "Teste da idade do ouvido",
@@ -844,14 +865,16 @@
       "lede": "Uma bússola online sem app para instalar: abra no navegador e leia seu rumo magnético direto do sensor do celular.",
       "tldr": "Aponte o celular e leia o rumo. Esta bússola funciona inteiramente no seu navegador usando o magnetômetro do aparelho, então não há nada para instalar, nenhuma conta, e as leituras não são enviadas. A rosa dos ventos gira para que o seu rumo fique sempre embaixo da marca do topo, e um toque trava o rumo que você quiser guardar. Ela aponta o norte magnético, que se afasta do norte geográfico conforme a declinação da sua região.",
       "seo_title": "Bússola online grátis: norte e graus no celular",
-      "seo_description": "Bússola online grátis e sem app. Abra no celular para achar o norte, ver sua direção em graus e travar um rumo para seguir."
+      "seo_description": "Bússola online grátis e sem app. Abra no celular para achar o norte, ver sua direção em graus e travar um rumo para seguir.",
+      "purpose": "Encontre o norte e veja para que lado você está virado."
     },
     "speedometer": {
       "title": "Velocímetro GPS",
       "lede": "Um velocímetro online por GPS, sem instalar aplicativo. Velocidade ao vivo em km/h, mph ou nós, com a distância do percurso, tudo calculado no seu aparelho.",
       "tldr": "Transforme qualquer celular em velocímetro: a ferramenta lê o GPS do aparelho pelo navegador e mostra sua velocidade ao vivo em um mostrador grande, em km/h, mph ou nós. Ela também acompanha o percurso — distância, tempo em movimento, média e velocidade máxima — e mantém tudo mesmo se você recarregar a página. Sua posição não é enviada, e não precisa de conta.",
       "seo_title": "Velocímetro GPS online: velocidade em km/h ou mph",
-      "seo_description": "Velocímetro GPS online sem instalar app. Velocidade ao vivo em km/h, mph ou nós num mostrador grande, com distância, tempo em movimento, média e máxima."
+      "seo_description": "Velocímetro GPS online sem instalar app. Velocidade ao vivo em km/h, mph ou nós num mostrador grande, com distância, tempo em movimento, média e máxima.",
+      "purpose": "Veja sua velocidade e a distância percorrida pelo GPS do celular."
     },
     "ruler": {
       "title": "Régua online",
@@ -859,7 +882,8 @@
       "lede": "Uma régua virtual online em tamanho real: meça em cm, mm e polegadas direto na tela do celular ou do computador e calibre com um cartão de banco para que os milímetros sejam de verdade.",
       "tldr": "Uma régua desenhada direto na sua tela, com centímetros e milímetros de um lado e polegadas até 1/16 do outro. Nenhum navegador consegue saber o tamanho real do seu monitor, então você calibra uma vez ajustando um contorno a um cartão de banco — ou digitando uma medida que já conhece — e daí em diante as marcações ficam fiéis. Arraste os dois marcadores para medir o que apoiar sobre o vidro; funciona offline e a calibração fica salva neste dispositivo.",
       "seo_title": "Régua virtual online em tamanho real (cm e mm)",
-      "seo_description": "Régua virtual em tamanho real: meça em cm, mm e polegadas na tela do celular ou do computador. Calibre uma vez com um cartão de banco e meça o que quiser."
+      "seo_description": "Régua virtual em tamanho real: meça em cm, mm e polegadas na tela do celular ou do computador. Calibre uma vez com um cartão de banco e meça o que quiser.",
+      "purpose": "Meça coisas pequenas na tela, em cm, mm e polegadas."
     },
     "controller-test": {
       "title": "Teste de controle",
@@ -875,7 +899,8 @@
       "lede": "Veja se o seu microfone funciona, com que volume você chega e como as outras pessoas ouvem você.",
       "tldr": "Toque em Começar, permita o microfone e fale no seu volume normal. Uma barra mostra o seu nível, e uma frase clara diz se a voz chega bem, baixa demais ou alta demais. Grave cinco segundos e reproduza para se ouvir. Grave de novo como uma chamada ouve você e compare.",
       "seo_title": "Teste de microfone online: grave e ouça",
-      "seo_description": "Teste o microfone no navegador: veja o seu nível, grave cinco segundos, ouça a sua voz e compare com o som de uma chamada. O resultado vem em palavras."
+      "seo_description": "Teste o microfone no navegador: veja o seu nível, grave cinco segundos, ouça a sua voz e compare com o som de uma chamada. O resultado vem em palavras.",
+      "purpose": "Veja se o seu microfone funciona e ouça como você soa."
     },
     "phosphor": {
       "title": "PHOSPHOR",
@@ -910,12 +935,14 @@
       "lede": "Converse com o modelo local enquanto ele usa os apps da Mentria em uma tela de celular compartilhada — ou deixe que ele atue como usuário de teste e relate o que encontrar.",
       "tldr": "O Console coloca uma tela da Mentria do tamanho de um celular ao lado de um chat. Peça ao modelo 27B local para fazer algo (\"crie um timer de 5 minutos\") e ele abre o app e o usa na sua frente — cada ação é exibida e ele precisa citar a tela para dizer que concluiu. Inicie uma sessão de teste e ele explora um app como uma pessoa fictícia, depois escreve um relatório com bugs que você pode registrar como issues. Suas conversas continuam privadas.",
       "seo_title": "Console de IA: um modelo local que usa os apps",
-      "seo_description": "Converse com uma IA local enquanto ela abre e usa apps da Mentria numa tela de celular compartilhada, ou peça que ela teste como usuária e conte o que achou."
+      "seo_description": "Converse com uma IA local enquanto ela abre e usa apps da Mentria numa tela de celular compartilhada, ou peça que ela teste como usuária e conte o que achou.",
+      "purpose": "Peça a uma IA para fazer algo nos apps da Mentria e veja como ela faz."
     },
     "forge": {
       "title": "Forge",
       "lede": "Descreva uma cena 3D e o modelo 27B no seu dispositivo a escreve em three.js, renderiza em um sandbox, verifica e repara uma vez. Seus prompts continuam privados.",
-      "tldr": "O Forge transforma uma frase em uma cena three.js ao vivo. O modelo 27B rodando no seu navegador escreve apenas o corpo de um módulo ES; a página é dona do renderer, da câmera e do loop de renderização, executa o corpo em um quadro isolado, lê os pixels e o grafo da cena para verificar que algo está visível e se movendo sem erros, e se uma verificação falha envia o problema exato de volta ao modelo para um reparo. Você recebe a cena rodando, o código e um HTML independente. Tudo roda no seu dispositivo."
+      "tldr": "O Forge transforma uma frase em uma cena three.js ao vivo. O modelo 27B rodando no seu navegador escreve apenas o corpo de um módulo ES; a página é dona do renderer, da câmera e do loop de renderização, executa o corpo em um quadro isolado, lê os pixels e o grafo da cena para verificar que algo está visível e se movendo sem erros, e se uma verificação falha envia o problema exato de volta ao modelo para um reparo. Você recebe a cena rodando, o código e um HTML independente. Tudo roda no seu dispositivo.",
+      "purpose": "Descreva uma cena 3D e a IA a cria no seu aparelho."
     },
     "unit-converter": {
       "title": "Conversor de unidades",
@@ -923,14 +950,16 @@
       "lede": "Um conversor de unidades online, sem instalar aplicativo: comprimento, peso, temperatura, volume, dados, consumo de combustível e mais, calculado no seu aparelho.",
       "tldr": "Digite um número em qualquer um dos lados e o outro se atualiza enquanto você digita, em doze categorias que vão de centímetros e libras a gibibytes, psi e milhas por galão. Os fatores seguem as definições oficiais exatas (uma polegada tem exatamente 25,4 mm e um galão americano, exatamente 3,785411784 litros), e uma linha abaixo dos campos mostra o fator ou a fórmula do par escolhido. Temperatura e consumo de combustível não são simples multiplicações, então usam as fórmulas certas, incluindo a relação inversa entre L/100 km e mpg. Tudo roda no seu navegador e funciona offline: o que você digita não é enviado, e só a última categoria e as unidades ficam salvas neste aparelho.",
       "seo_title": "Converter unidades: comprimento, peso, temperatura",
-      "seo_description": "Converta comprimento, peso, temperatura, volume, área, velocidade, dados, pressão, energia e consumo de combustível. Veja a fórmula e use até offline."
+      "seo_description": "Converta comprimento, peso, temperatura, volume, área, velocidade, dados, pressão, energia e consumo de combustível. Veja a fórmula e use até offline.",
+      "purpose": "Converta comprimento, peso, temperatura e mais enquanto digita."
     },
     "world-clock": {
       "title": "Relógio mundial",
       "lede": "Um relógio mundial online sem instalar app: veja a hora em qualquer cidade e converta um horário entre fusos com o horário de verão já considerado, tudo no seu dispositivo.",
       "tldr": "Monte uma lista de cidades e acompanhe a hora delas avançando ao lado da sua, com a data, a diferença para o UTC e se lá é dia ou noite. Escolha uma data e um horário em qualquer uma das suas cidades e todos os relógios passam a mostrar esse mesmo instante; as mudanças de horário de verão são consideradas e, quando um horário não existe ou se repete, a ferramenta explica o que está mostrando. Os fusos e as diferenças vêm dos dados que o próprio navegador já traz, então tudo funciona offline. Sua lista e a escolha entre 12 e 24 horas ficam salvas neste dispositivo.",
       "seo_title": "Relógio mundial e conversor de fuso horário",
-      "seo_description": "Veja a hora em cidades do mundo todo e converta horários entre fusos, com o horário de verão já considerado. Formato de 12 ou 24 horas, e funciona até offline."
+      "seo_description": "Veja a hora em cidades do mundo todo e converta horários entre fusos, com o horário de verão já considerado. Formato de 12 ou 24 horas, e funciona até offline.",
+      "purpose": "Veja a hora em qualquer cidade e compare fusos horários."
     },
     "password-generator": {
       "title": "Gerador de senhas",
@@ -939,46 +968,53 @@
       "lede": "Um gerador de senhas online sem app para instalar: crie senhas aleatórias fortes ou frases secretas fáceis de digitar direto no seu dispositivo, sem salvar as senhas.",
       "tldr": "Escolha o tamanho e os tipos de caractere que quiser, ou mude para o modo frase secreta e receba algumas palavras sorteadas da lista curta da EFF. Cada caractere e cada palavra são sorteados sem viés pelo gerador criptográfico de números aleatórios do seu navegador, e toda senha tem a garantia de trazer pelo menos um caractere de cada conjunto que você ativar. O indicador de entropia mostra quanto esforço de adivinhação as suas configurações exigem, para você ver o que ganha com mais caracteres ou uma palavra a mais. Tudo roda no seu dispositivo: só as configurações ficam guardadas, e as senhas geradas não são salvas nem enviadas.",
       "seo_title": "Gerador de senhas fortes e frases secretas",
-      "seo_description": "Gere senhas fortes e aleatórias online, grátis e sem app: escolha tamanho, símbolos e números, ou crie frases secretas. As senhas não são salvas."
+      "seo_description": "Gere senhas fortes e aleatórias online, grátis e sem app: escolha tamanho, símbolos e números, ou crie frases secretas. As senhas não são salvas.",
+      "purpose": "Crie uma senha aleatória e forte, ou uma frase fácil de digitar."
     },
     "image-compressor": {
       "title": "Compressor de imagens",
       "lede": "Comprima imagens online sem instalar nenhum app: reduza arquivos JPEG, PNG e WebP, redimensione e converta o formato direto no navegador. Suas imagens não são enviadas.",
       "tldr": "Solte fotos ou capturas de tela e receba cópias mais leves em segundos. Escolha JPEG, WebP ou PNG, ajuste a qualidade e, se quiser, limite a largura e a altura ou reduza por porcentagem — a proporção é mantida e nada é ampliado. Cada imagem é decodificada e recodificada pelo seu próprio navegador, então suas imagens não são enviadas e tudo continua funcionando offline. A recodificação também remove os metadados EXIF, como a localização GPS e os dados da câmera. Compare o antes e o depois com um controle deslizante e baixe uma imagem ou todas de uma vez.",
-      "seo_title": "Comprimir imagens online: reduza JPEG, PNG e WebP"
+      "seo_title": "Comprimir imagens online: reduza JPEG, PNG e WebP",
+      "purpose": "Reduza o tamanho de fotos e imagens, ou mude o formato."
     },
     "calculator": {
       "title": "Calculadora",
       "lede": "Uma calculadora online sem app para instalar: digite a conta ou toque nas teclas e veja o resultado na hora, com funções científicas. Suas contas não são enviadas.",
       "tldr": "Uma calculadora que roda inteiramente no seu navegador: nada para instalar, nenhum cadastro, e suas contas não são enviadas. Digite a conta no teclado ou toque no teclado da calculadora e o resultado aparece enquanto você digita; aperte = ou Enter para guardá-la no histórico e escolha qualquer cálculo anterior para usá-lo de novo. Ela entende parênteses, potências, raízes quadradas, seno, cosseno e tangente em graus ou radianos, ln, log, π e o número e, e lê 2π ou 2(3+4) do jeito que você escreveria no papel. A porcentagem funciona como numa calculadora de mesa (200 + 10% dá 220, enquanto 10% sozinho é 0,1) e os resultados são arredondados para 12 algarismos significativos, então 0,1 + 0,2 mostra 0,3.",
-      "seo_title": "Calculadora online com funções científicas"
+      "seo_title": "Calculadora online com funções científicas",
+      "purpose": "Digite ou toque uma conta e veja o resultado na hora."
     },
     "json-formatter": {
       "title": "Formatador e validador de JSON",
       "short": "Formatador JSON",
       "lede": "Um formatador e validador de JSON online sem instalar nada: formate, minifique ou ordene as chaves e veja a linha e a coluna exatas onde um JSON inválido quebra. Tudo roda no seu dispositivo, então seu JSON não é enviado.",
       "tldr": "Cole JSON, solte um arquivo ou abra um, e ele é validado enquanto você digita: quando algo está errado, você vê a linha e a coluna exatas e o trecho com problema, com um ^ embaixo do erro. Formate com 2 espaços, 4 espaços ou tabulações, minifique ou ordene as chaves de cada objeto e depois copie o resultado ou baixe como arquivo .json. A visualização em árvore abre documentos grandes um nível por vez e copia o caminho de qualquer valor, como $.items[3].name. Números grandes ou precisos demais para o JavaScript são sinalizados e mantidos dígito por dígito, em vez de arredondados sem aviso. Tudo roda no seu navegador, então seu JSON não é enviado.",
-      "seo_title": "Formatador e validador de JSON online"
+      "seo_title": "Formatador e validador de JSON online",
+      "purpose": "Confira um JSON, organize-o e veja exatamente onde ele quebra."
     },
     "video-player": {
       "title": "Player de vídeo",
       "lede": "Assista aos vídeos do seu celular ou computador com retomada, controle de velocidade, legendas e picture-in-picture. Seus arquivos não são enviados.",
       "tldr": "Abra alguns vídeos ou uma pasta inteira e eles viram uma playlist com miniaturas. A Mentria lembra onde você parou em cada um para você continuar depois e, no computador ou no Android, também pode lembrar a pasta. Mude a velocidade de 0,25× a 3×, pule 10 segundos, carregue legendas .srt ou .vtt e ajuste a sincronia, ou abra o vídeo em picture-in-picture. Seus vídeos não são enviados: o player lê os arquivos direto do seu dispositivo e avisa quando um arquivo usa um formato que o seu navegador não consegue reproduzir.",
       "seo_title": "Player de vídeo online para os seus arquivos",
-      "seo_description": "Assista aos vídeos do celular ou PC no navegador. Abra uma pasta inteira, continue de onde parou, mude a velocidade, carregue legendas e use picture-in-picture."
+      "seo_description": "Assista aos vídeos do celular ou PC no navegador. Abra uma pasta inteira, continue de onde parou, mude a velocidade, carregue legendas e use picture-in-picture.",
+      "purpose": "Assista aos vídeos do seu aparelho, com legendas e controle de velocidade."
     },
     "gallery": {
       "title": "Galeria",
       "lede": "Veja as fotos e os vídeos do seu celular ou computador em uma grade rápida agrupada por mês, com zoom, apresentação de slides e detalhes de cada foto. Seus arquivos não são enviados.",
       "tldr": "Abra uma pasta, ou escolha algumas fotos e vídeos, e eles aparecem em uma grade agrupada pelo mês em que cada foto foi tirada. Toque em uma para vê-la em tela cheia: deslize entre as fotos, faça pinça ou toque duas vezes para dar zoom, assista aos vídeos ali mesmo ou inicie uma apresentação que mantém a tela ligada. Detalhes mostra a câmera, a lente, a exposição e o local salvos na foto. No computador ou no Android, a Mentria pode lembrar suas pastas; nos outros, ela guarda miniaturas e datas, então as mesmas fotos abrem mais rápido da próxima vez. Suas fotos não são enviadas: a galeria lê os arquivos direto do seu dispositivo.",
-      "seo_title": "Galeria de fotos e visualizador de imagens online"
+      "seo_title": "Galeria de fotos e visualizador de imagens online",
+      "purpose": "Veja as fotos e os vídeos do seu aparelho, mês a mês."
     },
     "music-player": {
       "title": "Player de música",
       "lede": "Ouça as músicas do seu celular ou computador com álbuns, artistas, playlists, modo aleatório e timer para dormir. Seus arquivos não são enviados.",
       "tldr": "Abra algumas músicas ou uma pasta inteira e a Mentria monta uma biblioteca com as tags delas: músicas, álbuns com capa e artistas, com busca. Toque em ordem ou no aleatório, repita, coloque músicas na fila e mantenha playlists que você pode exportar em M3U. Os controles da tela de bloqueio e dos fones funcionam, o timer abaixa a música até parar e, no computador, um miniplayer pode flutuar sobre outras janelas. Lê MP3, AAC, FLAC, Ogg, Opus e WAV; Apple Lossless e AIFF tocam em dispositivos Apple. Suas músicas não são enviadas: o player lê os arquivos direto do seu dispositivo.",
       "seo_title": "Player de música para seus arquivos no navegador",
-      "seo_description": "Ouça músicas do celular ou PC: álbuns, artistas, playlists em M3U, aleatório, controles na tela bloqueada e timer para dormir. Seus arquivos não são enviados."
+      "seo_description": "Ouça músicas do celular ou PC: álbuns, artistas, playlists em M3U, aleatório, controles na tela bloqueada e timer para dormir. Seus arquivos não são enviados.",
+      "purpose": "Ouça as músicas do seu aparelho por álbum, artista ou playlist."
     },
     "fpv-drone": {
       "title": "SKYRUSH FPV",

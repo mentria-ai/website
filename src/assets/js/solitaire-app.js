@@ -287,16 +287,19 @@
   }
 
   function tap(pile, i) {
-    if (S.over) return;
-    if (pile === 'stock') { draw(); return; }
+    if (S.over) return false;
+    if (pile === 'stock') return draw();
     const { g } = S.play;
-    if (i < 0 || !g.piles[pile].length) return;
+    if (i < 0 || !g.piles[pile].length) return false;
     const go = Model.tap(g, pile, i);
-    if (go) { act(go.from, go.i, go.to, 'move'); return; }
-    if (pile[0] === 'f') { tell(STAYS); return; }
-    if (!Model.lift(g, pile, i)) { stuck(pile, i); return; }
-    table.refuse(pile, i);
-    tell(cap(fill(T.no_place, { card: nameOf(cardAt(pile, i)) })));
+    if (go) { act(go.from, go.i, go.to, 'move'); return true; }
+    if (pile[0] === 'f') tell(STAYS);
+    else if (!Model.lift(g, pile, i)) stuck(pile, i);
+    else {
+      table.refuse(pile, i);
+      tell(cap(fill(T.no_place, { card: nameOf(cardAt(pile, i)) })));
+    }
+    return false;
   }
 
   function draw() {

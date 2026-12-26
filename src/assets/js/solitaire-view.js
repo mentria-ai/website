@@ -7,6 +7,9 @@
   const { last } = Model;
   const READ = 16;
   const TUCK = 3;
+  const SLIP = { mouse: 4, touch: 12, held: 7 };
+  const BRIEF = 500;
+  const NEAR = 24;
   const HELD = 'scale(1.05)';
   const put = (p) => `translate(${p.x}px, ${p.y}px)`;
   const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -796,7 +799,8 @@
     listen() {
       const { host, opt } = this;
       let press = null;
-    let before = { at: -1e9, x: 0, y: 0 };
+      let before = { at: -1e9, x: 0, y: 0 };
+      const brief = (e, was) => e.timeStamp - was.since < BRIEF;
       const spot = (e) => {
         const b = host.getBoundingClientRect();
         return { x: e.clientX - b.left - host.clientLeft, y: e.clientY - b.top - host.clientTop };
@@ -809,44 +813,54 @@
         const touch = e.pointerType !== 'mouse';
         const at = this.hit(p.x, p.y, touch);
         if (!at) return;
-        press = { id: e.pointerId, ...p, at, card: this.g.piles[at.pile][at.i], touch, moved: false };
+        press = { id: e.pointerId, ...p, at, card: this.g.piles[at.pile][at.i], touch, moved: false, since: e.timeStamp, most: 0, told: false };
         try { host.setPointerCapture(e.pointerId); } catch (err) { press.loose = true; }
       });
       host.addEventListener('pointermove', (e) => {
         if (!press || e.pointerId !== press.id) return;
         const p = spot(e);
+        const away = far(p, press);
+        press.most = Math.max(press.most, away);
         if (this.drag) { this.carry(p.x, p.y); return; }
         if (this.roll) { this.scroll(this.roll.pile, this.roll.see - (p.y - this.roll.y) / READ); return; }
-        if (press.moved || Math.hypot(p.x - press.x, p.y - press.y) < (press.touch ? 7 : 4)) return;
+        if (press.moved || away < (!press.touch ? SLIP.mouse : brief(e, press) ? SLIP.touch : SLIP.held)) return;
         press.moved = true;
         if (press.at.pile === 'stock' || press.at.i < 0) return;
         opt.before();
         if (!opt.ready() || !this.keep(press) || this.rollFrom(press)) return;
         if (this.grab(press.at.pile, press.at.i, press.x, press.y, press.touch)) this.carry(p.x, p.y);
-        else opt.stuck(press.at.pile, press.at.i);
+        else {
+          press.told = true;
+          opt.stuck(press.at.pile, press.at.i);
+        }
       });
+      const strike = (was) => {
+        if (was.at.pile !== 'stock' && !this.keep(was)) return false;
+        const now = performance.now();
+        const twice = now - before.at < 260 && far(was, before) < 10;
+        before = { at: twice ? -1e9 : now, x: was.x, y: was.y };
+        if (twice && was.at.pile !== 'stock') return false;
+        const f = this.strips[was.at.pile];
+        if (!f || !f.tight[was.at.i]) return opt.tap(was.at.pile, was.at.i);
+        this.reveal(was.at.pile, was.at.i);
+        return false;
+      };
       const release = (e, was) => {
         if (this.roll) { this.roll = null; return; }
+        const p = spot(e);
+        const lifted = e.type === 'pointerup';
+        const slipped = lifted && was.touch && !was.told && brief(e, was) && Math.max(was.most, far(p, was)) <= NEAR;
         if (this.drag) {
-          const p = spot(e);
           this.carry(p.x, p.y);
           this.follow(0);
           const d = this.letGo();
-          if (e.type === 'pointerup' && d.to) opt.drop(d.from, d.i, d.to);
-          else {
-            this.sync('back', { ids: d.ids });
-            if (e.type === 'pointerup' && d.over) opt.miss(d.from, d.i, d.over);
-          }
-        } else if (e.type === 'pointerup' && !was.moved) {
+          if (lifted && d.to) { opt.drop(d.from, d.i, d.to); return; }
+          if (slipped && !d.over && strike(was)) return;
+          this.sync('back', { ids: d.ids });
+          if (lifted && d.over) opt.miss(d.from, d.i, d.over);
+        } else if (lifted && (!was.moved || slipped)) {
           opt.before();
-          if (was.at.pile !== 'stock' && !this.keep(was)) return;
-          const now = performance.now();
-          const twice = now - before.at < 260 && Math.hypot(was.x - before.x, was.y - before.y) < 10;
-          before = { at: twice ? -1e9 : now, x: was.x, y: was.y };
-          if (twice && was.at.pile !== 'stock') return;
-          const f = this.strips[was.at.pile];
-          if (f && f.tight[was.at.i]) this.reveal(was.at.pile, was.at.i);
-          else opt.tap(was.at.pile, was.at.i);
+          strike(was);
         }
       };
       const up = (e) => {

@@ -272,7 +272,7 @@
     return victims.length;
   };
 
-  const LOCAL_KEYS = ['tools.ruler_calibration', 'tools.decibel_settings', 'tools.bubble_level_cal', 'tools.countdown_active', 'tools.wheel_session', 'tools.counter_draft', 'tools.counter_earlier', 'ui.mini', 'ui.mini_tool', 'ui.mini_pos', 'handoff.md', 'comms.ring_token', 'comms.selftest_token', 'comms.ring_announced', 'comms.topic_v2_since', 'comms.devkey', 'comms.devtrust', 'comms.ccpending'];
+  const LOCAL_KEYS = ['tools.ruler_calibration', 'tools.decibel_settings', 'tools.bubble_level_cal', 'tools.countdown_active', 'tools.wheel_session', 'tools.counter_draft', 'tools.counter_earlier', 'tools.fancy_text_draft', 'ui.mini', 'ui.mini_tool', 'ui.mini_pos', 'handoff.md', 'comms.ring_token', 'comms.selftest_token', 'comms.ring_announced', 'comms.topic_v2_since', 'comms.devkey', 'comms.devtrust', 'comms.ccpending'];
   const LOCAL_KEY_PREFIXES = ['ui.fullscreen.', 'play.l_'];
   const LOCAL_LEGACY = ['mentria_lang', 'mentria_lang_redirected_at', 'mentria_seen', 'mentria_caps', 'mentria_pwa_installed_at', 'mentria_pwa_install_dismissed_at', 'mentria_pwa_install_seen'];
   const VAULTS = ['totp.vault', 'identity.vault', 'keyring.vault'];

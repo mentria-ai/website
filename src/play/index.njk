@@ -23,8 +23,8 @@ eleventyComputed:
   <ul class="pt-list" id="pp-games"></ul>
   <p class="pt-note" id="pp-none" hidden>{{ 'play.list.empty' | t }}</p>
   <div class="pp-sec">
-    <h2>{{ 'play.code.title' | t }}</h2>
-    <form class="pt-field" id="pp-code"><label for="pp-code-in">{{ 'play.code.label' | t }}</label><div class="pt-line"><input class="pt-input pt-input--code" id="pp-code-in" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" lang="en" enterkeyhint="go" placeholder="ABCDE 23456"><button type="submit" class="pt-btn pt-btn--on"><span>{{ 'play.code.open' | t }}</span></button></div></form>
+    <h2>{{ 'play.join.title' | t }}</h2>
+    <div id="pp-join"></div>
   </div>
   <div class="pp-sec" id="pp-bring"><button type="button" class="pt-btn" id="pp-bring-go"><span>{{ 'play.move.bring' | t }}</span></button><div id="pp-bring-code" hidden><p class="pt-code" lang="en"></p><p class="pt-note">{{ 'play.move.bring_note' | t }}</p></div></div>
   <p class="pp-foot">{{ 'play.privacy' | t }}</p>

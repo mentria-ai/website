@@ -5844,8 +5844,15 @@ const stopScan = () => {
   els.scanWrap.hidden = true;
 };
 
+const playInvite = (raw) => {
+  const m = /\/play\/([a-z0-9-]+)\/(#p1\.[A-Za-z0-9_-]{64})(?![A-Za-z0-9_-])/.exec(raw);
+  return m && Object.hasOwn(PLAY.names, m[1]) ? `${PREFIX}/play/${m[1]}/${m[2]}` : '';
+};
+
 const handleScanned = async (value) => {
   const raw = String(value || '').trim();
+  const game = playInvite(raw);
+  if (game) { stopScan(); location.href = game; return true; }
   const idx = raw.indexOf('MC1.');
   if (idx === -1) { els.scanNote.textContent = T.people.scan_not_code; return false; }
   stopScan();
@@ -6552,6 +6559,8 @@ const contactCodeError = (err) => {
 els.contactAdd.addEventListener('click', async () => {
   showAddError('');
   if (!els.contactIn.value.trim()) { showAddError(T.people.code_empty); els.contactIn.focus(); return; }
+  const game = playInvite(els.contactIn.value);
+  if (game) { location.href = game; return; }
   let saved;
   try {
     const payload = CID.decodeContactCode(els.contactIn.value);

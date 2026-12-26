@@ -8843,6 +8843,8 @@
       "end_game": "Terminar esta partida",
       "confirm_end": "¿Terminar esta partida sin acabar?",
       "chat_ph": "Mensaje",
+      "chat": "Chat",
+      "chat_new": "Mensaje nuevo",
       "send": "Enviar",
       "chat_empty": "El chat funciona cuando están los dos. No se guarda.",
       "chat_comms": "Escribir a {name} en Comms",

@@ -4,6 +4,7 @@
   const { migrateSaved, initialMode, captured, materialLead, breakupFor, REPLAY } = window.ChessModel;
   const Rules = window.ChessRules;
   const { strings: P, name: GAME, prefix: PREFIX } = window.CHESS_PLAY;
+  const ONLINE = document.querySelector('#modes [data-mode="online"] span').textContent;
   const Fx = window.ChessFx;
   const Art = window.ChessPieces;
   const $ = (id) => document.getElementById(id);
@@ -360,6 +361,8 @@
     for (const name of ['undo', 'hint']) act(name).hidden = online;
     act('draw').hidden = !online;
     act('draw').disabled = !table || !table.log.length || !!State.over || !!table.elsewhere || table.asked('draw') || table.offered('draw') >= 0 || table.phase !== 'playing' || table.givenAway;
+    const talking = table && !['waiting', 'lobby'].includes(table.phase);
+    all('button[data-tab="online"] .ch-cap, button[data-fold="online"] .ch-cap').forEach((el) => { el.textContent = talking ? P.panel.chat : ONLINE; });
     const again = table && !!State.over && table.phase === 'over' && table.result && ['resigned', 'agreed'].concat(Object.keys(RULE_ENDS)).includes(table.result.reason);
     const asked = again && table.asked('again');
     $('btn-rematch').firstElementChild.textContent = !online ? T.rematch : asked ? P.ask.again_sent : again && table.offered('again') >= 0 ? T.rematch : P.ask.again_offer;
@@ -1140,6 +1143,7 @@
             sideOf: (v) => (v === 'r' ? { first: 'random' } : { first: v === 'w' ? 0 : 1 }),
             onTable: (t) => { if (t) this.show(t); else this.clear(); },
             onList: () => drawChrome(),
+            onNews: (on) => { all('button[data-tab="online"], button[data-fold="online"]').forEach((b) => b.classList.toggle('is-news', on)); if (on) announce(P.panel.chat_new); },
             board: { label: $('btn-see-board').textContent.trim(), show: () => { if (phone.matches) openSheet(false); } }
           });
           return this.panel;

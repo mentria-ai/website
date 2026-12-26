@@ -8843,6 +8843,8 @@
       "end_game": "Terminer cette partie",
       "confirm_end": "Terminer cette partie sans résultat ?",
       "chat_ph": "Message",
+      "chat": "Chat",
+      "chat_new": "Nouveau message",
       "send": "Envoyer",
       "chat_empty": "Le chat marche quand vous êtes là tous les deux. Il n’est pas gardé.",
       "chat_comms": "Écrire à {name} dans Comms",

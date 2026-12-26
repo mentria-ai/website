@@ -8843,6 +8843,8 @@
       "end_game": "End this game",
       "confirm_end": "End this game as not finished?",
       "chat_ph": "Message",
+      "chat": "Chat",
+      "chat_new": "New message",
       "send": "Send",
       "chat_empty": "Chat works while you're both here. It isn't saved.",
       "chat_comms": "Message {name} in Comms",

@@ -145,7 +145,7 @@ export const joinBlock = (P, { hub, prefix = '', id = 'pt-invite', field = false
   return { el, close: () => { if (mode) show(''); say(); } };
 };
 
-export const mountPanel = (root, { play, game, strings: P, gameName, sides, prefix = '', board = null, onTable, onList = () => {}, sideOf }) => {
+export const mountPanel = (root, { play, game, strings: P, gameName, sides, prefix = '', board = null, onTable, onList = () => {}, onNews = () => {}, sideOf }) => {
   const S = P.panel;
   let table = null;
   let off = [];
@@ -281,10 +281,31 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
   };
 
   const chatBox = h('div', { className: 'pt-chat', id: 'pt-chat', 'aria-live': 'polite', 'data-empty': S.chat_empty });
-  const chatLine = (x) => {
+  const talks = new Map();
+  const talk = () => (table && talks.get(table.id)) || [];
+  let news = false;
+  let reading = false;
+  const mark = (on) => { if (news !== on) { news = on; onNews(on); } };
+  new IntersectionObserver((list) => { reading = list[list.length - 1].isIntersecting; if (reading) mark(false); }, { threshold: 0.3 }).observe(chatBox);
+  const showLine = (x) => {
     chatBox.append(h('p', { className: x.mine ? '' : 'is-peer' }, h('b', { text: x.mine ? S.you : x.name }), x.text));
     if (chatBox.children.length > 100) chatBox.firstChild.remove();
     chatBox.scrollTop = chatBox.scrollHeight;
+  };
+  const chatLine = (x) => {
+    if (!talks.has(table.id)) talks.set(table.id, []);
+    talks.get(table.id).push(x);
+    if (talk().length > 100) talk().shift();
+    showLine(x);
+    if (!x.mine && !reading) mark(true);
+    if (talk().length === 1) draw();
+  };
+  let holding = false;
+  const chatParts = (f) => {
+    const locked = !f.here && (f.gone || !!table.cut);
+    const input = h('input', { className: 'pt-input', id: 'pt-say', maxLength: 200, autocomplete: 'off', enterKeyHint: 'send', placeholder: S.chat_ph, 'aria-label': S.chat_ph, disabled: locked });
+    const send = h('form', { className: 'pt-line', on: { submit: (e) => { e.preventDefault(); const text = input.value.trim(); if (text && !friendOf(table).here) { holding = true; return; } if (!text || !table.say(text)) return; input.value = ''; chatLine({ mine: true, text: text.slice(0, 200) }); } } }, input, h('button', { type: 'submit', className: 'pt-btn', disabled: locked }, h('span', { text: S.send })));
+    return [chatBox, send];
   };
   const friendName = () => { const f = friendOf(table); return (f && f.name) || S.friend; };
 
@@ -314,13 +335,11 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
       if (ALERTS_ON && table.l.al) parts.push(button(P.alerts.mute, () => run('', () => table.alerts(false)), { quiet: true }));
       if (inSafariTab() && Date.now() - table.k.at > 86400000 && table.log.length) parts.push(h('p', { className: 'pt-note', text: S.safari_note }));
       if (table.quietFor >= 7 * 86400000) parts.push(h('p', { className: 'pt-note', text: fill(S.quiet_note, { name }) }), button(S.end_game, async () => { if (await ask(S.confirm_end, true, S.end_game)) { table.end(); draw(); } }, { warn: true }));
-      const send = h('form', { className: 'pt-line', on: { submit: (e) => { e.preventDefault(); const text = input.value.trim(); if (!text || !friendOf(table).here || !table.say(text)) return; input.value = ''; chatLine({ mine: true, text: text.slice(0, 200) }); } } });
-      const input = h('input', { className: 'pt-input', id: 'pt-say', maxLength: 200, autocomplete: 'off', enterKeyHint: 'send', placeholder: S.chat_ph, 'aria-label': S.chat_ph, disabled: !f.here && (f.gone || !!table.cut) });
-      send.append(input, h('button', { type: 'submit', className: 'pt-btn', disabled: !f.here }, h('span', { text: S.send })));
-      parts.push(chatBox, send);
+      parts.push(...chatParts(f));
       if (f.gone && f.contact) parts.push(button(fill(S.chat_comms, { name }), () => { sessionStorage.setItem('mentria.play.dm', f.contact); location.href = `${prefix}/comms/`; }, { quiet: true }));
       if (table.log.length && (f.gone || (extra === 'again' && !f.here))) parts.push(extra === 'again' && invite ? h('div', {}, h('p', { className: 'pt-note', text: fill(S.invite_again_note, { name }) }), h('div', { className: 'pt-acts' }, navigator.share ? button(S.share, () => share(gameName, fill(P.card.text_plain, { game: gameName }), invite.url), { main: true }) : null, button(S.copy, async (e) => { const b = e.currentTarget; flash(b, (await copy(invite.url)) ? S.copied : S.copy_failed); }))) : button(S.invite_again, () => run(S.making, async () => { invite = await table.invite(f.seat); extra = 'again'; }), { quiet: true }));
     }
+    if (over && !table.elsewhere && !table.givenAway && table.phase !== 'lost' && f && (f.here || talk().length)) parts.push(...chatParts(f));
     if (!table.elsewhere && !over && !table.givenAway) parts.push(extra === 'move' ? moveOn() : button(P.move.title, () => { extra = 'move'; draw(); const i = root.querySelector('#pt-move'); if (i) i.focus({ preventScroll: true }); }, { quiet: true }));
     parts.push(backButton());
     return parts;
@@ -360,7 +379,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
     say(kind, text);
     const next = !table ? 'start' : table.phase === 'waiting' || table.phase === 'lobby' ? 'invite' : 'game';
     const f = table && friendOf(table);
-    const now = JSON.stringify([next, side, extra, !!busy, invite && invite.url, sentTo, table && [table.id, table.phase, table.elsewhere, table.fault, table.missing, table.givenAway, !!table.result, !!table.late, table.expired, table.log.length > 0, table.myTurn, table.cut, f && [f.here, f.gone, f.name, f.given], table.quietFor >= 7 * 86400000, table.score, !!table.l.al, !!table.l.noAlerts], next !== 'game' && game.tables().map((t) => [t.id, t.name, t.status, t.news, t.over, t.again, t.held])]);
+    const now = JSON.stringify([next, side, extra, !!busy, invite && invite.url, sentTo, table && [table.id, table.phase, table.elsewhere, table.fault, table.missing, table.givenAway, !!table.result, !!table.late, table.expired, table.log.length > 0, table.myTurn, table.cut, f && [f.here, f.gone, f.name, f.given], talk().length > 0, table.quietFor >= 7 * 86400000, table.score, !!table.l.al, !!table.l.noAlerts], next !== 'game' && game.tables().map((t) => [t.id, t.name, t.status, t.news, t.over, t.again, t.held])]);
     if (now === sig && view === next) return;
     const held = document.activeElement;
     if (held && body.contains(held)) want = { id: held.id, tag: held.tagName, text: held.textContent, view };
@@ -374,18 +393,22 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
     for (const i of body.querySelectorAll('input[id]')) if (i.id in typed) i.value = typed[i.id];
     chatBox.scrollTop = chatBox.scrollHeight;
     if (want) refocus();
+    if (holding && (!f || f.here || f.gone)) { holding = false; const box = f && f.here && body.querySelector('#pt-say'); if (box) box.form.requestSubmit(); }
   };
 
   const set = (t) => {
     for (const fn of off) fn();
     off = [];
     join.close();
+    if (table && t && table.k.then === t.id && talks.has(table.id)) talks.set(t.id, talks.get(table.id));
     table = t;
+    mark(false);
     invite = null;
     extra = '';
     codeInfo = null;
     sentTo = '';
     chatBox.replaceChildren();
+    talk().forEach(showLine);
     failed = '';
     if (t) {
       for (const type of ['sync', 'move', 'seats', 'link', 'over', 'offer', 'again']) off.push(t.on(type, () => draw()));

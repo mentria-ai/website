@@ -67,7 +67,7 @@
 .pt-row.is-mine .pt-row-state { color: var(--syn-cyan); }
 .pt-x { flex: none; width: 38px; padding: 0; border: 0; background: transparent; color: var(--term-muted); font-size: 1.1rem; cursor: pointer; }
 .pt-x:hover { color: var(--syn-pink); }
-.pt-chat { height: 104px; overflow-y: auto; line-height: 1.5; color: var(--term-fg); }
+.pt-chat { flex: 1 0 104px; height: 104px; min-height: 104px; overflow-y: auto; line-height: 1.5; color: var(--term-fg); }
 .pt-chat:empty::before { content: attr(data-empty); color: var(--term-muted); }
 .pt-chat p { margin: 0 0 0.2rem; overflow-wrap: anywhere; }
 .pt-chat b { display: inline-block; margin-right: 0.4rem; font-weight: 600; color: var(--syn-cyan); }

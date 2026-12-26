@@ -911,6 +911,7 @@ const loadPacks = () => import('/assets/js/mentria-packs.js').then(() => window.
 const T = {{ "tool.comms" | tsub | dump | safe }};
 const TU = {
   passkeyAdded: {{ ('unlock.passkey_added' | t) | dump | safe }},
+  passkeyExists: {{ ('unlock.err_passkey_exists' | t) | dump | safe }},
   other: {{ ('unlock.err_other' | t) | dump | safe }},
   storage: {{ ('unlock.err_storage' | t) | dump | safe }},
   loadFailed: {{ ('unlock.load_failed' | t) | dump | safe }}
@@ -5253,7 +5254,7 @@ const krOwnsPasskeys = () => krOpened && krLinked();
 const refreshPasskeyOffer = async (justUnlockedByCode) => {
   if (krOwnsPasskeys()) {
     const s = KR.state();
-    const possible = s.unlocked && s.passkeys === 0 && !krNoPrf && !!window.isSecureContext && (await krPrf()) !== 'no';
+    const possible = s.unlocked && s.passkeyHere === false && !krNoPrf && !!window.isSecureContext && (await krPrf()) !== 'no';
     els.pkSettings.hidden = !possible;
     const dismissed = !!(window.MentriaStore && MentriaStore.get('comms', PK_LATER_KEY));
     els.pkUpgrade.hidden = !(possible && justUnlockedByCode && !dismissed);
@@ -5287,8 +5288,10 @@ const krEnroll = async (btn) => {
       try { ok = await (await krUi()).showConfirm(); } catch (_) { ok = false; }
       if (ok) { els.pkUpgrade.hidden = false; refocus = true; notice(T.passkey.again); }
     } else {
-      els.pkErr.textContent = msg === 'no-prf' ? T.passkey.err_prf : T.passkey.err_failed;
+      const here = err && err.name === 'InvalidStateError';
+      els.pkErr.textContent = here ? TU.passkeyExists : msg === 'no-prf' ? T.passkey.err_prf : T.passkey.err_failed;
       els.pkErr.hidden = false;
+      if (here) els.pkSettings.hidden = true;
       if (msg === 'no-prf') { krNoPrf = true; els.pkSettings.hidden = true; }
     }
   } finally {

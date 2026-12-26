@@ -362,6 +362,7 @@ localeReload: true
 
     <div class="about-sync-status" id="about-sync-status">
       <span class="about-sync-status__label" id="about-sync-status-label">{{ "about.sync_status_idle" | t }}</span>
+      <a class="about-data-btn about-sync-status__go" id="about-sync-comms" href="{{ '/comms/' | localeUrl(lang) }}" hidden>{{ "about.sync_open_comms" | t }}</a>
       <button type="button" class="about-data-btn about-data-btn--ghost" id="about-sync-disconnect-btn" hidden>{{ "about.sync_disconnect" | t }}</button>
     </div>
   </section>
@@ -1606,10 +1607,20 @@ localeReload: true
       });
     }
 
+    var commsLink = document.getElementById('about-sync-comms');
+    function offerComms() {
+      var ring = window.MentriaStore.get('keyring', 'vault');
+      var has = !!window.MentriaStore.get('identity', 'vault') || !!(ring && ring.services && ring.services.identity && ring.services.identity.ct);
+      var was = commsLink.hidden;
+      commsLink.hidden = !has;
+      if (was && has) commsLink.scrollIntoView({ block: 'nearest' });
+    }
+
     whenReady(function () {
       window.MentriaSync.on('state', function (st) {
         if (st.status === 'idle') {
           setStatus(COPY.statusIdle, null);
+          commsLink.hidden = true;
           disconnectBtn.hidden = true;
           codeBox.hidden = true;
           startBtn.disabled = false;
@@ -1631,6 +1642,7 @@ localeReload: true
         setStatus(COPY.statusError + ': ' + (err && err.message || err), 'err');
       });
       window.MentriaSync.on('synced', renderRescue);
+      window.MentriaSync.on('synced', function (info) { if (!info || !info.declined) offerComms(); });
       renderRescue();
     });
 

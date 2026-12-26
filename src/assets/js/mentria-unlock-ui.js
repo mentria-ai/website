@@ -422,8 +422,12 @@ function buildCard(T0, { mode, onDone, titleId }) {
   let primary = null;
 
   const msg = region('m-unlock__msg', ids.msg);
-  const passkeyBtn = h('button', { type: 'button', class: 'm-unlock__btn m-unlock__btn--primary', 'data-act': 'passkey', 'aria-describedby': ids.gloss }, h('span', { uk: 'passkey_button' }));
-  const passkeyBox = h('div', { class: 'm-unlock__passkey' }, passkeyBtn, h('p', { class: 'm-unlock__gloss', id: ids.gloss, uk: 'passkey_gloss' }));
+  const passkeyWord = h('span', { uk: 'passkey_button' });
+  const passkeyBtn = h('button', { type: 'button', class: 'm-unlock__btn m-unlock__btn--primary', 'data-act': 'passkey', 'aria-describedby': ids.gloss }, passkeyWord);
+  const passkeyGloss = h('p', { class: 'm-unlock__gloss', id: ids.gloss, uk: 'passkey_gloss' });
+  const passkeyBox = h('div', { class: 'm-unlock__passkey' }, passkeyBtn, passkeyGloss);
+  const lede = h('p', { class: 'm-unlock__lede', id: ids.lede, uk: confirmMode ? 'confirm_body' : 'card_lede' });
+  let away = null;
 
   const codeInput = h('input', {
     id: ids.code, name: 'recovery-code', type: 'text', class: 'm-unlock__input m-unlock__input--code',
@@ -450,18 +454,35 @@ function buildCard(T0, { mode, onDone, titleId }) {
   const root = h('section', { class: 'm-unlock', 'aria-labelledby': ids.title },
     icon(),
     h('h2', { class: 'm-unlock__title', id: ids.title, tabindex: '-1', uk: confirmMode ? 'confirm_title' : 'card_title' }),
-    h('p', { class: 'm-unlock__lede', id: ids.lede, uk: confirmMode ? 'confirm_body' : 'card_lede' }),
-    passkeyBox, alt, msg);
+    lede, passkeyBox, alt, msg);
 
   function setOpen(toggle, form, open) {
     toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     form.hidden = !open;
   }
 
+  function placeKey(elsewhere) {
+    if (away === elsewhere) return;
+    const first = away === null;
+    away = elsewhere;
+    passkeyBtn.classList.toggle('m-unlock__btn--primary', !away);
+    passkeyBtn.classList.toggle('m-unlock__btn--ghost', away);
+    passkeyBtn.classList.toggle('m-unlock__btn--wide', away);
+    passkeyBox.classList.toggle('m-unlock__passkey--away', away);
+    passkeyWord.dataset.uk = away ? 'passkey_try' : 'passkey_button';
+    passkeyGloss.dataset.uk = away ? 'passkey_try_gloss' : 'passkey_gloss';
+    if (!confirmMode) lede.dataset.uk = away ? 'card_lede_away' : 'card_lede';
+    if (away) msg.after(passkeyBox);
+    else alt.before(passkeyBox);
+    if (!first) paint(root, T);
+  }
+
   function arrange(s) {
     const hasKey = s.passkeys > 0;
     const hasPass = !confirmMode && s.hasPass;
-    const next = hasKey ? 'passkey' : hasPass ? 'pass' : 'code';
+    const elsewhere = hasKey && s.passkeyHere === false;
+    const next = hasKey && !elsewhere ? 'passkey' : hasPass ? 'pass' : 'code';
+    placeKey(elsewhere);
     passkeyBox.hidden = !hasKey;
     passWrap.hidden = !hasPass;
     if (next !== primary) {
@@ -475,7 +496,7 @@ function buildCard(T0, { mode, onDone, titleId }) {
     }
     codeToggle.hidden = primary === 'code';
     passToggle.hidden = primary === 'pass';
-    alt.classList.toggle('m-unlock__alt--split', hasKey);
+    alt.classList.toggle('m-unlock__alt--split', hasKey && !elsewhere);
   }
 
   function finish(s) {
@@ -517,9 +538,10 @@ function buildCard(T0, { mode, onDone, titleId }) {
   }
 
   function showError(kind, err) {
-    const key = errKey(err, kind === 'passkey');
+    const why = errKey(err, kind === 'passkey');
+    const key = why === 'err_cancelled' && state().passkeyHere !== true ? 'err_no_key_here' : why;
     say(msg, T, key, 'error');
-    if (key === 'err_prf') {
+    if (key === 'err_prf' || key === 'err_no_key_here') {
       setOpen(codeToggle, codeForm, true);
       focusEl(codeInput);
     } else if (kind === 'code' && key === 'err_code') {
@@ -672,7 +694,7 @@ export async function askAtLaunch() {
   await settled();
   const s = state();
   if (!s.ask || s.unlocked || document.documentElement.classList.contains(FULLSCREEN)) return;
-  if (s.passkeys > 0 && s.prf !== 'no') {
+  if (s.passkeys > 0 && s.passkeyHere !== false && s.prf !== 'no') {
     try {
       await unlockWithPasskey();
       return;

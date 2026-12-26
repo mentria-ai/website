@@ -27,7 +27,7 @@ const PROBE_MS = 2000;
 const IDB_MS = 4000;
 const IDB_OPEN_MS = 10000;
 
-const mem = { root: null, bytes: null, kcv: null, epoch: null, code: null, codeSalt: null, pending: null, hasDevice: false, prf: 'unknown', launch: null };
+const mem = { root: null, bytes: null, kcv: null, epoch: null, code: null, codeSalt: null, pending: null, hasDevice: false, prf: 'unknown', launch: null, keyRefused: false };
 const diag = { liveOther: null, marker: null, seenAgeMs: null, wasDiscarded: null, mobile: null, navType: null, standalone: null, decision: null };
 const listeners = new Set();
 let lastKey = null;
@@ -72,6 +72,24 @@ function decide(v) {
   l.remember = v;
   delete l.rememberPending;
   writeLocal(l);
+}
+
+function keysHere() {
+  const v = local().passkeys;
+  return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : null;
+}
+
+function noteKeysHere(ids) {
+  saveLocal({ passkeys: Array.from(new Set((keysHere() || []).concat(ids))).slice(-40) });
+}
+
+function passkeyHere(rec) {
+  const live = livePasskeys(rec);
+  if (!live.length) return false;
+  const mine = keysHere();
+  if (mine) return live.some((e) => mine.includes(e.id));
+  const id = local().deviceId;
+  return typeof id === 'string' && own(rec.devices, id) ? null : false;
 }
 
 function readOthers() {
@@ -504,6 +522,7 @@ async function decidedFirst() {
 async function openSession(bytes, rec, silent) {
   await decidedFirst();
   await verifyRoot(rec, bytes);
+  if (!keysHere() && passkeyHere(rec) === false) noteKeysHere([]);
   const root = await rootKeyFrom(bytes);
   const live = await serial(async () => {
     const epoch = readEpoch();
@@ -601,7 +620,9 @@ async function passkeyRoot(rec) {
   if (!entry) throw new Error('unknown-passkey');
   const out = prfOf(cred);
   if (!out) throw new Error('no-prf');
-  return openWithPrf(entry, out);
+  const bytes = await openWithPrf(entry, out);
+  noteKeysHere([id]);
+  return bytes;
 }
 
 async function adopt(bytes, rec) {
@@ -643,6 +664,7 @@ export function state() {
     linked: rec ? linkedOf(rec) : [],
     prf: mem.prf,
     passkeys: rec ? livePasskeys(rec).length : 0,
+    passkeyHere: rec ? passkeyHere(rec) : false,
     hasPass: !!rec && livePass(rec.wraps.pass),
     hasDevice: !!rec && on && mem.hasDevice,
     codeConfirmed: !!rec && codeOk(rec),
@@ -709,13 +731,25 @@ export async function create({ code, confirmed, deviceName } = {}) {
 
 export async function unlockWithPasskey() {
   const rec = need();
-  const bytes = await passkeyRoot(rec);
+  let bytes;
+  try {
+    bytes = await passkeyRoot(rec);
+  } catch (e) {
+    if (e && e.name === 'NotAllowedError') mem.keyRefused = true;
+    throw e;
+  }
   await openSession(bytes, rec);
+}
+
+function settleKeys() {
+  if (mem.keyRefused && !keysHere()) noteKeysHere([]);
+  mem.keyRefused = false;
 }
 
 export async function unlockWithCode(code) {
   const rec = need();
   const bytes = await openWithCode(rec.wraps.recovery, String(code == null ? '' : code));
+  settleKeys();
   await openSession(bytes, rec);
 }
 
@@ -723,6 +757,7 @@ export async function unlockWithPassphrase(pass) {
   const rec = need();
   if (!livePass(rec.wraps.pass)) throw new Error('no-pass');
   const bytes = await openWithPassphrase(rec.wraps.pass, pass);
+  settleKeys();
   await openSession(bytes, rec);
 }
 
@@ -879,16 +914,25 @@ export async function addPasskey(label) {
   webauthnReady();
   const bytes = mem.bytes;
   const salt = random(32);
-  const cred = await ceremony('create', {
-    challenge: random(32),
-    rp: { id: location.hostname, name: RP_NAME },
-    user: { id: unb64u(rec.id), name: RP_NAME, displayName: RP_NAME },
-    pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
-    authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
-    timeout: WEBAUTHN_MS,
-    excludeCredentials: livePasskeys(rec).map((e) => ({ type: 'public-key', id: unb64u(e.id) })),
-    extensions: { prf: { eval: { first: salt } } }
-  });
+  let cred;
+  try {
+    cred = await ceremony('create', {
+      challenge: random(32),
+      rp: { id: location.hostname, name: RP_NAME },
+      user: { id: unb64u(rec.id), name: RP_NAME, displayName: RP_NAME },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { residentKey: 'required', userVerification: 'required' },
+      timeout: WEBAUTHN_MS,
+      excludeCredentials: livePasskeys(rec).map((e) => ({ type: 'public-key', id: unb64u(e.id) })),
+      extensions: { prf: { eval: { first: salt } } }
+    });
+  } catch (e) {
+    if (e && e.name === 'InvalidStateError') {
+      noteKeysHere(livePasskeys(rec).map((x) => x.id));
+      notify(false);
+    }
+    throw e;
+  }
   if (!cred) throw new Error('no-credential');
   const made = extOf(cred);
   if (made && made.prf && made.prf.enabled === false) throw new Error('no-prf');
@@ -913,6 +957,7 @@ export async function addPasskey(label) {
   fresh.wraps.prf = fresh.wraps.prf.filter((e) => !(isObj(e) && e.id === id)).concat([entry]);
   fresh.changed = iso();
   await writeRecord(fresh);
+  noteKeysHere([id]);
   notify(true);
 }
 

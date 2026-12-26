@@ -8791,7 +8791,7 @@
   },
   "play": {
     "title": "Jouer ensemble",
-    "lede": "Vos parties entre amis. Ouvrez-en une, saisissez un code ou reprenez ici une partie d’un autre appareil.",
+    "lede": "Vos parties entre amis. Ouvrez-en une, scannez ou collez une invitation, ou reprenez ici une partie d’un autre appareil.",
     "privacy": "Les coups passent par le relais de Mentria, scellés d’abord sur votre appareil. Une copie scellée y attend jusqu’à 7 jours après le dernier coup. Le relais voit tout de même les adresses IP, quels joueurs partagent une partie, et quand et combien ils envoient. Il peut aussi savoir que les parties et les chats ouverts sur un appareil sont à la même personne.",
     "panel": {
       "your_name": "Votre nom",
@@ -8820,6 +8820,7 @@
       "copied": "Copié",
       "copy_failed": "Copie impossible",
       "qr": "Code QR",
+      "qr_note": "À scanner avec l’appareil photo d’un téléphone. Sur un autre appareil, ouvrez mentria.ai/play et choisissez Scanner une invitation.",
       "show_code": "Afficher un code",
       "code_note": "Sur l’autre appareil, ouvrez mentria.ai/play et saisissez-le dans les 15 minutes. La page de votre ami doit être à jour.",
       "move_first": "Vous pouvez déjà jouer le premier coup. Votre ami le verra.",
@@ -8835,6 +8836,7 @@
       "not_here_yet": "{name} n’est pas là pour l’instant.",
       "not_sent": "Pas encore envoyé",
       "not_sent_offline": "Pas encore envoyé. L’envoi se fera au retour de la connexion.",
+      "offline": "Vous êtes hors ligne. La partie reprendra au retour de la connexion.",
       "reconnecting": "Reconnexion…",
       "looking": "Recherche de cette partie. Vous pourrez jouer une fois retrouvée.",
       "over": "Partie terminée",
@@ -8916,14 +8918,24 @@
       "bad_link": "Ce lien est incomplet. Demandez à votre ami de le renvoyer.",
       "update": "Mettre à jour et jouer",
       "updating": "Mise à jour…",
-      "home_tip": "Mentria est sur votre écran d’accueil ? Copiez ce lien et ouvrez-le là-bas pour garder la partie dans l’app.",
+      "home_tip": "Mentria est sur votre écran d’accueil ? Copiez ce lien, ouvrez {game} là-bas, choisissez {mode}, puis Coller un lien ou un code. La partie reste ainsi dans l’app.",
       "meta": "{game} : ouvrez une invitation et jouez avec un ami, tout de suite ou sur quelques jours. Sans inscription.",
       "see_all": "Voir toutes vos parties"
     },
-    "code": {
-      "title": "Vous avez un code ?",
-      "label": "Code à dix caractères",
-      "open": "Ouvrir"
+    "join": {
+      "title": "Vous avez une invitation ?",
+      "scan": "Scanner une invitation",
+      "paste": "Coller un lien ou un code",
+      "field": "Lien ou code à dix caractères",
+      "open": "Ouvrir",
+      "stop": "Arrêter la caméra",
+      "starting": "Démarrage de la caméra…",
+      "aim": "Visez le code QR avec la caméra.",
+      "other": "Ce code QR n’est pas une invitation à une partie.",
+      "bad": "Ce n’est ni un lien d’invitation ni un code.",
+      "denied": "La caméra est bloquée pour ce site. Autorisez-la dans les réglages du navigateur, ou utilisez le lien ou le code.",
+      "none": "Aucune caméra trouvée. Utilisez le lien ou le code.",
+      "broken": "La caméra n’a pas pu démarrer. Utilisez le lien ou le code."
     },
     "move": {
       "title": "Continuer sur un autre appareil",
@@ -8961,6 +8973,7 @@
     },
     "bar": {
       "away": "Absent",
+      "offline": "Hors ligne",
       "draw": "Nulle"
     }
   }

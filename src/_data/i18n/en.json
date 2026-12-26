@@ -831,10 +831,11 @@
     },
     "compass": {
       "title": "Compass",
+      "h1": "Online Compass",
       "lede": "A compass online with no app to install — open it in your browser and read your magnetic heading straight from your phone's sensor.",
       "tldr": "Point your phone and read the heading. This compass runs entirely in your browser on your phone's built-in magnetometer, so there is nothing to install, no account, and the readings aren't uploaded. The dial turns so your heading always sits under the top marker, and a tap freezes a bearing you want to keep. It reads magnetic north, which differs from true north by your local declination.",
-      "seo_title": "Compass Online: Works in Your Phone's Browser",
-      "seo_description": "A compass online with no app to install. Open it in your phone's browser to read your magnetic heading from the phone's sensor, lock a bearing and keep going."
+      "seo_title": "Online Compass: Find North and Your Direction",
+      "seo_description": "Free online compass with no app. Open it on your phone to find north, read your direction in degrees and lock a bearing to follow. Uses the phone's sensor."
     },
     "speedometer": {
       "title": "GPS Speedometer",

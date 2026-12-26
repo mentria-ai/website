@@ -831,10 +831,11 @@
     },
     "compass": {
       "title": "Brújula",
+      "h1": "Brújula online",
       "lede": "Una brújula online sin app que instalar: ábrela en el navegador y lee tu rumbo magnético directamente desde el sensor del móvil.",
       "tldr": "Apunta con el móvil y lee el rumbo. Esta brújula funciona por completo en tu navegador con el magnetómetro del teléfono, así que no hay nada que instalar ni cuenta que crear, y las lecturas no se suben. La rosa gira para que tu rumbo quede siempre bajo la marca superior, y con un toque puedes fijar el rumbo que quieras conservar. Marca el norte magnético, que se aparta del norte geográfico según la declinación de tu zona.",
-      "seo_title": "Brújula online: funciona en el navegador del móvil",
-      "seo_description": "Brújula online sin app que instalar. Ábrela en el navegador del móvil, lee tu rumbo magnético con el sensor del teléfono, fija una dirección y sigue adelante."
+      "seo_title": "Brújula online gratis: norte y grados en el móvil",
+      "seo_description": "Brújula online gratis y sin app. Ábrela en el móvil o celular para encontrar el norte, ver tu dirección en grados y fijar un rumbo que seguir."
     },
     "speedometer": {
       "title": "Velocímetro GPS",

@@ -831,10 +831,11 @@
     },
     "compass": {
       "title": "Bússola",
+      "h1": "Bússola online",
       "lede": "Uma bússola online sem app para instalar: abra no navegador e leia seu rumo magnético direto do sensor do celular.",
       "tldr": "Aponte o celular e leia o rumo. Esta bússola funciona inteiramente no seu navegador usando o magnetômetro do aparelho, então não há nada para instalar, nenhuma conta, e as leituras não são enviadas. A rosa dos ventos gira para que o seu rumo fique sempre embaixo da marca do topo, e um toque trava o rumo que você quiser guardar. Ela aponta o norte magnético, que se afasta do norte geográfico conforme a declinação da sua região.",
-      "seo_title": "Bússola online: funciona no navegador do celular",
-      "seo_description": "Uma bússola online sem instalar app. Abra no navegador do celular para ler seu rumo magnético pelo sensor do aparelho, travar uma direção e seguir em frente."
+      "seo_title": "Bússola online grátis: norte e graus no celular",
+      "seo_description": "Bússola online grátis e sem app. Abra no celular para achar o norte, ver sua direção em graus e travar um rumo para seguir."
     },
     "speedometer": {
       "title": "Velocímetro GPS",

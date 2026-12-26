@@ -121,15 +121,20 @@
   }
 
   function ending(text) {
-    const from = Math.max(0, text.length - SHOWN * 12);
+    const from = Math.max(0, text.length - (SHOWN + 2) * 12);
     const parts = clusters(text.slice(from));
     if (from) parts.shift();
-    return parts.slice(-SHOWN);
+    return { parts: parts.slice(-SHOWN), cut: from > 0 || parts.length > SHOWN };
+  }
+  function opening(text) {
+    const parts = clusters(text, SHOWN + 1);
+    return { parts: parts.slice(0, SHOWN), cut: parts.length > SHOWN };
   }
   function preview(id, text) {
     const style = byId.get(id);
-    if (style.turn && !turns(text, style)) return clusters(text, SHOWN).join('');
-    return draw(style, style.turn ? ending(text) : clusters(text, SHOWN));
+    const still = style.turn && !turns(text, style);
+    const { parts, cut } = style.turn && !still ? ending(text) : opening(text);
+    return (still ? parts.join('') : draw(style, parts)) + (cut ? '…' : '');
   }
 
   root.FancyText = { STYLES: STYLES.map((s) => s.id), make, preview, clusters };

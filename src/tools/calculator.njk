@@ -852,6 +852,8 @@ eleventyComputed:
   const engine = createCalcEngine();
   const HISTORY_KEY = 'calculator_history';
   const ANGLE_KEY = 'calculator_angle';
+  const SUM_KEY = 'calculator_sum';
+  const SUM_AGE = 12 * 3600000;
   const CALC_KEYS = '0123456789.,+-*/^%!()';
   const ERROR_KEYS = {
     incomplete: 'err_incomplete',
@@ -947,6 +949,35 @@ eleventyComputed:
     statusEl.textContent = '';
     clearTimeout(announceTimer);
     announceTimer = setTimeout(() => { statusEl.textContent = message; }, 60);
+  }
+
+  function saveSum() {
+    const text = input.value;
+    if (!text.trim()) {
+      if (storeGet(SUM_KEY)) storeRemove(SUM_KEY);
+      return;
+    }
+    const sum = { x: text, t: Date.now() };
+    if (final && finalValue !== null) {
+      sum.v = finalValue;
+      if (finalUsedAngle) sum.a = angle;
+    }
+    storeSet(SUM_KEY, sum);
+  }
+
+  function restoreSum() {
+    const sum = storeGet(SUM_KEY);
+    if (!sum || typeof sum !== 'object' || typeof sum.x !== 'string' || !sum.x.trim() || sum.x.length > engine.MAX_LEN) return;
+    const age = Date.now() - sum.t;
+    if (!(age >= 0 && age < SUM_AGE)) {
+      storeRemove(SUM_KEY);
+      return;
+    }
+    const settled = Number.isFinite(sum.v) && (!sum.a || sum.a === angle);
+    writeState({ text: sum.x, start: sum.x.length, end: sum.x.length, final: settled });
+    if (!settled) return;
+    finalValue = sum.v;
+    finalUsedAngle = !!sum.a;
   }
 
   function errorMessage(err) {
@@ -1398,6 +1429,7 @@ eleventyComputed:
     if (k === 'Backspace') {
       e.preventDefault();
       apply(engine.backspace(readState()));
+      focusInput(true);
       return;
     }
     if (k === '=') {
@@ -1409,8 +1441,14 @@ eleventyComputed:
     e.preventDefault();
     const state = readState();
     apply(engine.insertText(state, typedText(k, state)));
-    if (neutral) focusInput(true);
+    focusInput(true);
   }, true);
+
+  (frame || root).addEventListener('mousedown', (e) => {
+    if (e.target && e.target.closest && e.target.closest('#calc-angle button, #calc-copy, .terminal-frame__info')) e.preventDefault();
+  });
+  window.addEventListener('pagehide', saveSum);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveSum(); });
 
   copyBtn.addEventListener('click', () => {
     const value = final ? finalValue : previewValue;
@@ -1523,6 +1561,7 @@ eleventyComputed:
     });
   }).catch(() => {});
 
+  restoreSum();
   renderHistory();
   refresh();
 })();

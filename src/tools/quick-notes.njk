@@ -90,7 +90,7 @@ unlockTool: true
     </div>
     <div class="qn-print" id="qn-print" aria-hidden="true"></div>
     <div class="qn-editor__statusbar">
-      <span class="qn-status__counts" id="qn-counts">{{ ('tool.quick-notes.count_summary' | t) | replace('{words}', '0') | replace('{chars}', '0') }}</span>
+      <span class="qn-status__counts" id="qn-counts">{% if locale.code == 'ja' %}{{ ('tool.quick-notes.count_chars' | t) | replace('{chars}', '0') }}{% else %}{{ ('tool.quick-notes.count_summary' | t) | replace('{words}', '0') | replace('{chars}', '0') }}{% endif %}</span>
       <span class="qn-status__saved" id="qn-saved"></span>
     </div>
   </div>
@@ -99,6 +99,7 @@ unlockTool: true
 
 {% include "tool-schema.njk" %}
 
+<script src="/assets/js/counter-model.js?v={{ buildHash }}"></script>
 <script>
 (() => {
   const COPY = {
@@ -118,6 +119,7 @@ unlockTool: true
     unlockFailed:      {{ ("tool.quick-notes.unlock_failed"      | t) | dump | safe }},
     prfUnsupported:    {{ ("tool.quick-notes.prf_unsupported"    | t) | dump | safe }},
     countSummary:      {{ ("tool.quick-notes.count_summary"      | t) | dump | safe }},
+    countChars:        {{ ("tool.quick-notes.count_chars"        | t) | dump | safe }},
     toMdpdfFailed:     {{ ("tool.quick-notes.to_mdpdf_failed"    | t) | dump | safe }},
     lockTitleOne:      {{ ("tool.quick-notes.lock_title_one"     | t) | dump | safe }},
     relockTitle:       {{ ("tool.quick-notes.relock_title"       | t) | dump | safe }},
@@ -1137,28 +1139,12 @@ unlockTool: true
     renderList();
   }
 
-  const wordSegmenter = (() => {
-    try { return new Intl.Segmenter(document.documentElement.lang || undefined, { granularity: 'word' }); }
-    catch (_) { return null; }
-  })();
-
-  function countWords(text) {
-    const t = text.trim();
-    if (t === '') return 0;
-    if (wordSegmenter) {
-      let n = 0;
-      for (const seg of wordSegmenter.segment(t)) if (seg.isWordLike) n++;
-      return n;
-    }
-    return t.split(/\s+/).length;
-  }
-
   function updateCounts() {
-    const text = textarea.value;
-    const chars = text.length;
-    const words = countWords(text);
+    if (!window.CounterModel) return;
+    const n = window.CounterModel.count(textarea.value);
     const lang = document.documentElement.lang || 'en';
-    countsEl.textContent = COPY.countSummary.replace('{words}', words.toLocaleString(lang)).replace('{chars}', chars.toLocaleString(lang));
+    const wordless = n.spaceless * 2 > n.solid || (lang === 'ja' && !n.words);
+    countsEl.textContent = (wordless ? COPY.countChars : COPY.countSummary).replace('{words}', n.words.toLocaleString(lang)).replace('{chars}', n.chars.toLocaleString(lang));
   }
 
   function updateSavedLabel(ts) {
@@ -1482,11 +1468,13 @@ unlockTool: true
   deleteBtn.addEventListener('click', confirmDelete);
   sidebarToggle.addEventListener('click', toggleSidebar);
 
+  const tidyEnds = (text) => String(text || '').replace(/^(?:[^\S\r\n]*(?:\r\n|\r|\n))+/, '').trimEnd();
+
   function ingestSharedContent() {
     let p;
     try { p = new URLSearchParams(location.search); } catch (_) { return false; }
     const title = (p.get('title') || '').trim();
-    const text  = (p.get('text')  || '').trim();
+    const text  = tidyEnds(p.get('text'));
     const url   = (p.get('url')   || '').trim();
     if (!title && !text && !url) return false;
     history.replaceState(null, '', location.pathname);
@@ -1546,7 +1534,7 @@ unlockTool: true
   });
 
   function addSharedText(text, meta) {
-    const body = String(text || '').trim();
+    const body = tidyEnds(text);
     if (!body) return;
     const title = String((meta && meta.title) || '').trim();
     const note = { id: genId(), title, body, createdAt: Date.now(), updatedAt: Date.now() };

@@ -1910,6 +1910,7 @@ function runApp(MentriaEngine, Tiers) {
         auto: auto === true,
         onProgress: onEngineProgress,
         onTier: (info) => strip.setTier(info),
+        onStop: (fn) => strip.setStop(fn),
         onDeviceLost: (info) => {
           console.error('WebGPU device lost:', info);
           markDeviceLost();

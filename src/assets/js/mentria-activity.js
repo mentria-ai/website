@@ -36,6 +36,8 @@ const DEFAULT_COPY = {
   left: '{t} left',
   doneLine: '{n} tokens · {rate} tok/s · {s} s',
   retry: 'retry',
+  stop: 'stop',
+  keepOpen: 'keep this page open until it’s done',
   thisDevice: 'this device',
   thisAnswer: 'this answer',
   gpu: 'gpu',
@@ -83,7 +85,9 @@ const CSS = `
 .es__bit,.es__note{font-size:var(--text-2xs,.68rem);color:var(--term-muted);white-space:nowrap}
 .es__note{color:var(--term-subtle,var(--term-muted))}
 .es__time{flex:0 0 auto;font-size:var(--text-2xs,.68rem);color:var(--term-subtle,var(--term-muted))}
-.es__retry{position:relative;z-index:1;font:inherit;font-size:var(--text-2xs,.68rem);padding:.15rem .6rem;border:1px solid var(--syn-pink);border-radius:999px;background:none;color:var(--syn-pink);cursor:pointer}
+.es__retry,.es__stop{position:relative;z-index:1;font:inherit;font-size:var(--text-2xs,.68rem);padding:.15rem .6rem;border:1px solid var(--syn-pink);border-radius:999px;background:none;color:var(--syn-pink);cursor:pointer}
+.es__stop::after{content:'';position:absolute;inset:-10px 0}
+.es__stop[hidden]{display:none}
 .es__seg{display:flex;gap:2px;height:4px}
 .es__seg i{flex:1;border-radius:1px;background:var(--term-surface-3,rgba(255,255,255,.08));transition:background var(--dur-3,.3s) var(--ease-out,ease-out),box-shadow var(--dur-3,.3s) var(--ease-out,ease-out)}
 .es__seg i.is-on{background:var(--es-c)}
@@ -213,12 +217,13 @@ export function createActivityStrip(host, opts = {}) {
   const el = document.createElement('div');
   el.className = 'es';
   el.hidden = true;
-  el.innerHTML = '<div class="es__row" id="' + uid + '-row"><span class="es__label"></span><span class="es__nums"></span><span class="es__right"><button type="button" class="es__retry" hidden></button><span class="es__time"></span></span></div><div class="es__seg" aria-hidden="true">' + Array.from({ length: SEGS }, (_, i) => '<i style="--i:' + i + '"></i>').join('') + '</div>';
+  el.innerHTML = '<div class="es__row" id="' + uid + '-row"><span class="es__label"></span><span class="es__nums"></span><span class="es__right"><span class="es__time"></span><button type="button" class="es__retry" hidden></button><button type="button" class="es__stop" hidden></button></span></div><div class="es__seg" aria-hidden="true">' + Array.from({ length: SEGS }, (_, i) => '<i style="--i:' + i + '"></i>').join('') + '</div>';
   host.appendChild(el);
   const labelEl = el.querySelector('.es__label');
   const numsEl = el.querySelector('.es__nums');
   const timeEl = el.querySelector('.es__time');
   const retryBtn = el.querySelector('.es__retry');
+  const stopBtn = el.querySelector('.es__stop');
   const segs = Array.from(el.querySelectorAll('.es__seg i'));
 
   let srEl = null;
@@ -241,11 +246,16 @@ export function createActivityStrip(host, opts = {}) {
   let panelEl = null;
   let tapBtn = null;
   const panelEnabled = opts.panel !== false;
-  const state = { phase: null, since: 0, tier: opts.tier || null, gpu: '', log: [], nowLog: null, onRetry: null, lastFrac: 0, samples: [], lastBytes: null, tokens: 0, tokStart: 0, hideTimer: 0, expanded: false, adapterAsked: false };
+  const state = { phase: null, since: 0, tier: opts.tier || null, gpu: '', log: [], nowLog: null, onRetry: null, onStop: null, lastFrac: 0, samples: [], lastBytes: null, tokens: 0, tokStart: 0, hideTimer: 0, expanded: false, adapterAsked: false };
   function setExpanded(on) {
     state.expanded = !!on;
     if (panelEl) panelEl.hidden = !state.expanded;
     if (tapBtn) tapBtn.setAttribute('aria-expanded', state.expanded ? 'true' : 'false');
+  }
+
+  function syncStop() {
+    stopBtn.hidden = !state.onStop;
+    stopBtn.textContent = tr('stop');
   }
 
   function setTone(tone, sweep) {
@@ -342,7 +352,7 @@ export function createActivityStrip(host, opts = {}) {
     const eta = etaFromFrac(frac);
     if (eta != null && eta > 1000 && frac < 1) time = tr('left', { t: fmtSecs(eta) });
     setFill(frac);
-    render(fromCache ? tr('fromDevice') : tr('downloading'), prime, bits, [], fromCache ? '' : tr('keptOnDevice'), time);
+    render(fromCache ? tr('fromDevice') : tr('downloading'), prime, bits, [], fromCache ? '' : tr('keepOpen'), time);
   }
 
   function onBytes(p, adapter) {
@@ -419,6 +429,7 @@ export function createActivityStrip(host, opts = {}) {
       else if (st === 'prefill') onPrefill(p);
     },
     setTier(tier) { state.tier = tier || null; renderPanel(); },
+    setStop(fn) { state.onStop = typeof fn === 'function' ? fn : null; syncStop(); },
     setDevice(name) { state.gpu = name || ''; renderPanel(); },
     phase(name, data) {
       beginPhase(name);
@@ -487,7 +498,9 @@ export function createActivityStrip(host, opts = {}) {
   };
 
   retryBtn.addEventListener('click', (e) => { e.stopPropagation(); if (state.onRetry) state.onRetry(); });
+  stopBtn.addEventListener('click', (e) => { e.stopPropagation(); if (state.onStop) state.onStop(); });
   document.addEventListener('mentria:localechange', () => {
+    syncStop();
     if (tapBtn) tapBtn.setAttribute('aria-label', tr('details'));
     if (srEl && state.phase === 'answering') srEl.textContent = tr('answering');
   });

@@ -43,6 +43,8 @@ if (typeof window !== 'undefined') {
 }
 
 const DEFAULT_COPY = {
+  downloading: 'Downloading the {name} model',
+  keepOpen: 'Keep this page open. If you leave or press Stop, the download starts again.',
   checking: 'Checking your device…',
   testing: 'Testing the {name} model…',
   still: 'Still working — the first run compiles shaders and can take a minute or two on phones.',
@@ -70,9 +72,16 @@ const DEFAULT_COPY = {
   continueBg: 'Continue in background',
   stop: 'Stop',
   visionPart: 'That includes {size} for the part that reads pictures, which comes last.',
+  stopAsk: 'Stop downloading the {name} model? It isn’t finished, so next time the download starts again.',
+  stopYes: 'Stop the download',
+  stopNo: 'Keep downloading',
   stoppedTitle: 'Stopped',
-  stoppedHint: 'Try a smaller model, or come back later.',
   stoppedHintLater: 'You can start again later.',
+  cutTitle: 'Download stopped',
+  cutHint: 'The {name} model wasn’t finished, so the download starts again from the beginning.',
+  cutKept: 'The finished part of the {name} model is saved. {size} is left to download.',
+  startAgain: 'Start {name} again',
+  close: 'Close',
   tryTier: 'Try {name}',
   failedTitle: '{name} didn’t run on this device',
   failedHint: 'You can try a smaller model or skip for now.',
@@ -270,10 +279,26 @@ function trapFocus(el, actions, onDismiss) {
   };
 }
 
+function sayStage(id, saved) {
+  const el = overlay();
+  const vars = { name: tierName(id) };
+  setTitle(el, saved ? t('checking') : t('downloading', vars));
+  setDetail(el, saved ? t('testing', vars) : t('keepOpen'));
+}
+
+function holdPage(e) {
+  e.preventDefault();
+  e.returnValue = '';
+}
+
+function guardLeaving(on) {
+  window.removeEventListener('beforeunload', holdPage);
+  if (on) window.addEventListener('beforeunload', holdPage);
+}
+
 function showCheck(candidate, ctl, info) {
   const el = overlay();
-  setTitle(el, t('checking'));
-  setDetail(el, t('testing', { name: tierName(candidate) }));
+  sayStage(candidate, info.visionCached);
   setHint(el, '');
   gateStrip.setTier(info);
   gateStrip.phase('testing', { name: tierName(candidate) });
@@ -383,7 +408,7 @@ function openChoice(titleText, detailNodes) {
   return el;
 }
 
-function offerChoice(choices, sizes, titleText, detailNodes, labelFor) {
+function offerChoice(choices, sizes, titleText, detailNodes, labelFor, closeText) {
   const el = openChoice(titleText, detailNodes);
   const actions = clearActions(el);
   actions.hidden = false;
@@ -404,7 +429,7 @@ function offerChoice(choices, sizes, titleText, detailNodes, labelFor) {
       b.append(span('', labelFor(id)), span('mm-gate__btn-size', sizes[id] ? sizeText(sizes[id]) : t('chooseSaved')));
       actions.appendChild(b);
     });
-    const later = button(t('chooseNotNow'), 'mm-gate__btn--ghost', () => finish('postpone'));
+    const later = button(closeText || t('chooseNotNow'), 'mm-gate__btn--ghost', () => finish('postpone'));
     actions.appendChild(later);
     later.focus();
   });
@@ -693,9 +718,26 @@ async function loadModelFor(engineFactory, opts) {
   const stopSignal = new Promise((_, rej) => { stopReject = rej; });
   stopSignal.catch(() => {});
   let release = () => {};
+  let fetching = !cached;
+  let current = candidate;
+  const setStop = (fn) => { if (typeof opts.onStop === 'function') { try { opts.onStop(fn); } catch (_) {} } };
+  const settle = () => { fetching = false; guardLeaving(false); setStop(null); };
   const ctl = {
-    background: () => { const el = document.getElementById('mm-gate'); if (el) el.hidden = true; release(); },
+    background: () => {
+      const el = document.getElementById('mm-gate');
+      if (el) el.hidden = true;
+      release();
+      if (fetching && window.MentriaUI && MentriaUI.toast) MentriaUI.toast(t('keepOpen'), { duration: 7000 });
+    },
+    ask: async () => {
+      if (fetching && typeof window.mentriaConfirm === 'function') {
+        const sure = await window.mentriaConfirm(t('stopAsk', { name: tierName(current) }), { ok: t('stopYes'), cancel: t('stopNo'), danger: true });
+        if (!sure || !fetching) return;
+      }
+      ctl.stop();
+    },
     stop: () => {
+      if (stopped) return;
       stopped = true;
       Tiers.holdDownloads();
       if (peers) peers.stopPrefetch();
@@ -708,6 +750,8 @@ async function loadModelFor(engineFactory, opts) {
     if (!ok) { Tiers.holdDownloads(); hide(); throw new Error('download-postponed'); }
   }
   release = showCheck(candidate, ctl, info);
+  guardLeaving(fetching);
+  setStop(ctl.ask);
   if (vision && !info.cached) {
     const more = await Tiers.visionLabel(candidate);
     const el = document.getElementById('mm-gate');
@@ -729,6 +773,12 @@ async function loadModelFor(engineFactory, opts) {
     ]);
   } catch (_) {}
   if (peers) await Promise.race([peers.stopPrefetch(), stopSignal.catch(() => {})]);
+  if (!cached && !stopped) {
+    const now = await tellTier(candidate);
+    gateStrip.setTier(now);
+    fetching = !now.visionCached;
+    guardLeaving(fetching);
+  }
   try {
     if (stopped) throw new Error('stopped');
     if (offline() && !cached) throw Object.assign(new Error('offline'), { network: true });
@@ -737,17 +787,31 @@ async function loadModelFor(engineFactory, opts) {
         vision,
         onlyCached: auto,
         aborted: () => stopped,
-        validate: (engine) => validateRun(engine, candidate),
+        validate: (engine, id) => {
+          fetching = false;
+          guardLeaving(false);
+          sayStage(id, true);
+          setHint(overlay(), '');
+          return validateRun(engine, id);
+        },
         onFallback: (from, to) => {
           const el = document.getElementById('mm-gate');
-          if (el) { setDetail(el, t('degrade', { from: tierName(from), to: tierName(to) })); setHint(el, ''); }
-          tellTier(to).then((next) => { if (gateStrip) gateStrip.setTier(next); });
+          current = to;
+          tellTier(to).then((next) => {
+            gateStrip.setTier(next);
+            if (stopped || current !== to) return;
+            fetching = !next.visionCached;
+            guardLeaving(fetching);
+            sayStage(to, next.visionCached);
+            if (el) setHint(el, t('degrade', { from: tierName(from), to: tierName(to) }));
+          });
           if (gateStrip) gateStrip.phase('testing', { name: tierName(to) });
         }
       }),
       stopSignal
     ]);
     Tiers.setValidatedTier(res.tier);
+    settle();
     release();
     const el = document.getElementById('mm-gate');
     if (el && !el.hidden) {
@@ -760,10 +824,10 @@ async function loadModelFor(engineFactory, opts) {
     hide();
     return { engine: attachDeviceLost(res.engine, res.tier), tier: res.tier, maxSeq: res.maxSeq, decodeRoute: res.decodeRoute || null };
   } catch (e) {
+    const cut = fetching;
+    settle();
     release();
     try { lastEngine && lastEngine.terminate && lastEngine.terminate(); } catch (_) {}
-    const el = document.getElementById('mm-gate');
-    if (el) el.hidden = false;
     const wasStopped = stopped || (e && e.message === 'stopped');
     const trouble = wasStopped ? '' : troubleKey(e);
     if (trouble) {
@@ -777,12 +841,17 @@ async function loadModelFor(engineFactory, opts) {
       Tiers.holdDownloads();
       throw new Error('download-postponed');
     }
-    const smaller = await smallerChoices(candidate);
+    const at = wasStopped ? current : candidate;
+    const smaller = await smallerChoices(at);
     const later = !smaller.length;
+    const choices = wasStopped ? [at].concat(smaller) : smaller;
+    const sizes = await sizesOf(choices, vision);
+    const name = tierName(at);
+    const kept = cut && sizes[at] !== (await Tiers.downloadLabel(at, { vision }));
     const nodes = wasStopped
-      ? [span('mm-gate__hint', t(later ? 'stoppedHintLater' : 'stoppedHint'))]
+      ? [span('mm-gate__pitch', cut ? t(kept ? 'cutKept' : 'cutHint', { name, size: sizes[at] }) : t('stoppedHintLater'))]
       : [span('mm-gate__pitch', String(e && e.message || t('failed'))), span('mm-gate__hint', t(later ? 'failedHintLater' : 'failedHint'))];
-    const pick = await offerChoice(smaller, await sizesOf(smaller, vision), wasStopped ? t('stoppedTitle') : t('failedTitle', { name: tierName(candidate) }), nodes, (id) => t('tryTier', { name: tierName(id) }));
+    const pick = await offerChoice(choices, sizes, wasStopped ? t(cut ? 'cutTitle' : 'stoppedTitle') : t('failedTitle', { name }), nodes, (id) => t(wasStopped && id === at ? 'startAgain' : 'tryTier', { name: tierName(id) }), wasStopped ? t('close') : '');
     if (pick && pick !== 'postpone') {
       Tiers.setUserTier(pick);
       hide();

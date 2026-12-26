@@ -240,6 +240,7 @@ function runApp(MentriaEngine) {
         auto,
         onProgress: onEngineProgress,
         onTier: (info) => strip.setTier(info),
+        onStop: (fn) => strip.setStop(fn),
         onDeviceLost
       });
       engine = res.engine;

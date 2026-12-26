@@ -507,6 +507,7 @@ eleventyComputed:
           offerUpgrade: true,
           onProgress: onProgress,
           onTier: (info) => strip.setTier(info),
+          onStop: (fn) => strip.setStop(fn),
           onDeviceLost: (info) => {
             setStatus('error', COPY.errDeviceLost);
             console.error('WebGPU device lost:', info);

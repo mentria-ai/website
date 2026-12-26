@@ -567,7 +567,8 @@
     return fallback;
   }
 
-  var HAS_CLOSE_WATCHER = typeof window.CloseWatcher === 'function';
+  var APPLE_TOUCH = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var HAS_CLOSE_WATCHER = typeof window.CloseWatcher === 'function' && !APPLE_TOUCH;
   var backStack = [];
   var backGuard = false;
 
@@ -593,6 +594,7 @@
     try { history.pushState({ mOverlay: backStack.length + 1 }, ''); } catch (e) {}
     backStack.push(closeFn);
     return {
+      history: true,
       release: function () {
         var i = backStack.lastIndexOf(closeFn);
         if (i === -1) return;

@@ -9,6 +9,8 @@
 <div class="dt-panel dt-panel--stop" data-on="denied" role="status" tabindex="-1" hidden>
   <h2>{{ "tool.decibel-meter.denied_title" | t }}</h2>
   <p>{{ "tool.decibel-meter.denied_body" | t }}</p>
+  {% set micStepClass = "" %}
+  {% include "mic-steps.njk" %}
   <p>{{ "tool.mic-test.denied_more" | t }}</p>
   <button type="button" class="dt-btn" data-start>{{ "tool.decibel-meter.btn_retry" | t }}</button>
 </div>

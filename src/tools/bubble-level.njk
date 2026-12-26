@@ -70,21 +70,24 @@ relatedInFrame: true
       <div class="bl__axes" id="bl-axes">
         <div class="bl__axis">
           <span class="bl__axis-label">{{ "tool.bubble-level.axis_pitch" | t }}</span>
-          <span class="bl__axis-value" id="bl-pitch">0.0&#176;</span>
+          <span class="bl__axis-value" id="bl-pitch">—</span>
+          <span class="bl__axis-side" id="bl-pitch-side"></span>
         </div>
         <div class="bl__axis">
           <span class="bl__axis-label">{{ "tool.bubble-level.axis_roll" | t }}</span>
-          <span class="bl__axis-value" id="bl-roll">0.0&#176;</span>
+          <span class="bl__axis-value" id="bl-roll">—</span>
+          <span class="bl__axis-side" id="bl-roll-side"></span>
         </div>
       </div>
 
       <div class="bl__single" id="bl-single" hidden>
         <span class="bl__single-label">{{ "tool.bubble-level.off_level" | t }}</span>
-        <span class="bl__single-value" id="bl-dev">0.0&#176;</span>
+        <span class="bl__single-value" id="bl-dev">—</span>
       </div>
     </div>
 
     <p class="bl__status" id="bl-status">
+      <span id="bl-status-wait">{{ "tool.compass.waiting" | t }}</span>
       <span id="bl-status-level" hidden>{{ "tool.bubble-level.status_level" | t }}</span>
       <span id="bl-status-left" hidden>{{ "tool.bubble-level.status_left_low" | t }}</span>
       <span id="bl-status-right" hidden>{{ "tool.bubble-level.status_right_low" | t }}</span>
@@ -92,13 +95,22 @@ relatedInFrame: true
 
     <p class="bl__hint" id="bl-hint-flat">{{ "tool.bubble-level.hint_flat" | t }}</p>
     <p class="bl__hint" id="bl-hint-edge" hidden>{{ "tool.bubble-level.hint_edge" | t }}</p>
-    <p class="bl__hint bl__hint--dim">{{ "tool.bubble-level.hint_tap" | t }}</p>
+    <p class="bl__hint bl__hint--dim" id="bl-hint-tap">{{ "tool.bubble-level.hint_tap" | t }}</p>
 
-    <div class="bl__controls">
-      <button type="button" class="m-btn m-btn--primary m-btn--pill" id="bl-cal">{{ "tool.bubble-level.btn_calibrate" | t }}</button>
+    <div class="bl__controls" id="bl-controls">
+      <button type="button" class="m-btn m-btn--ghost m-btn--pill" id="bl-cal" disabled>{{ "tool.bubble-level.btn_calibrate" | t }}</button>
       <button type="button" class="m-btn m-btn--ghost m-btn--pill" id="bl-cal-reset">{{ "tool.bubble-level.btn_reset" | t }}</button>
     </div>
-    <p class="bl__hint bl__hint--dim bl__hint--wide">{{ "tool.bubble-level.cal_hint" | t }}</p>
+    <p class="bl__hint bl__hint--dim bl__hint--wide" id="bl-cal-hint">{{ "tool.bubble-level.cal_hint" | t }}</p>
+
+    <div class="bl__calbox" id="bl-calbox" role="group" aria-labelledby="bl-cal-step" hidden>
+      <p class="bl__calbox-step" id="bl-cal-step"></p>
+      <p class="bl__calbox-text" id="bl-cal-text" role="status"></p>
+      <div class="bl__controls">
+        <button type="button" class="m-btn m-btn--primary m-btn--pill" id="bl-cal-go">{{ "tool.bubble-level.btn_measure" | t }}</button>
+        <button type="button" class="m-btn m-btn--ghost m-btn--pill" id="bl-cal-cancel">{{ "tool.ruler.btn_cancel" | t }}</button>
+      </div>
+    </div>
   </div>
 
   <div class="bl__panel" id="bl-perm" hidden>
@@ -142,7 +154,23 @@ relatedInFrame: true
 
   var COPY = {
     ariaFreeze:   {{ ("tool.bubble-level.aria_freeze"   | t) | dump | safe }},
-    ariaUnfreeze: {{ ("tool.bubble-level.aria_unfreeze" | t) | dump | safe }}
+    ariaUnfreeze: {{ ("tool.bubble-level.aria_unfreeze" | t) | dump | safe }},
+    leftLow:      {{ ("tool.bubble-level.status_left_low"   | t) | dump | safe }},
+    rightLow:     {{ ("tool.bubble-level.status_right_low"  | t) | dump | safe }},
+    topLow:       {{ ("tool.bubble-level.status_top_low"    | t) | dump | safe }},
+    bottomLow:    {{ ("tool.bubble-level.status_bottom_low" | t) | dump | safe }},
+    hintTap:      {{ ("tool.bubble-level.hint_tap"      | t) | dump | safe }},
+    hintFrozen:   {{ ("tool.bubble-level.hint_frozen"   | t) | dump | safe }},
+    calStep:      {{ ("tool.bubble-level.cal_step"      | t) | dump | safe }},
+    calFirst:     {{ ("tool.bubble-level.cal_first"     | t) | dump | safe }},
+    calTurnFlat:  {{ ("tool.bubble-level.cal_turn_flat" | t) | dump | safe }},
+    calTurnEdge:  {{ ("tool.bubble-level.cal_turn_edge" | t) | dump | safe }},
+    calHold:      {{ ("tool.bubble-level.cal_hold"      | t) | dump | safe }},
+    calMoved:     {{ ("tool.bubble-level.cal_moved"     | t) | dump | safe }},
+    calNoTurn:    {{ ("tool.bubble-level.cal_noturn"    | t) | dump | safe }},
+    calOther:     {{ ("tool.bubble-level.cal_other"     | t) | dump | safe }},
+    calFar:       {{ ("tool.bubble-level.cal_far"       | t) | dump | safe }},
+    calDone:      {{ ("tool.bubble-level.cal_done"      | t) | dump | safe }}
   };
 
   var LANG = document.documentElement.lang || undefined;
@@ -160,6 +188,12 @@ relatedInFrame: true
   var TO_FLAT = 35;
   var SENSOR_TIMEOUT = 1500;
   var PHONE_TIMEOUT = 4000;
+  var CAL_SETTLE = 700;
+  var CAL_TAKE = 1200;
+  var CAL_DRIFT = 0.5;
+  var CAL_SPREAD = 1;
+  var CAL_LIMIT = 5;
+  var CAL_TURN = 90;
 
   function el(id) { return document.getElementById(id); }
 
@@ -186,6 +220,9 @@ relatedInFrame: true
   var pitchEl = el('bl-pitch');
   var rollEl = el('bl-roll');
   var devEl = el('bl-dev');
+  var pitchSide = el('bl-pitch-side');
+  var rollSide = el('bl-roll-side');
+  var stWait = el('bl-status-wait');
   var stLevel = el('bl-status-level');
   var stLeft = el('bl-status-left');
   var stRight = el('bl-status-right');
@@ -193,6 +230,12 @@ relatedInFrame: true
   var hintEdge = el('bl-hint-edge');
   var calBtn = el('bl-cal');
   var calResetBtn = el('bl-cal-reset');
+  var hintTap = el('bl-hint-tap');
+  var calBox = el('bl-calbox');
+  var calStepEl = el('bl-cal-step');
+  var calText = el('bl-cal-text');
+  var calGo = el('bl-cal-go');
+  var calCancel = el('bl-cal-cancel');
   var qrCanvas = el('bl-qr');
 
   var gx = 0, gy = 0, gz = 9.81;
@@ -207,6 +250,13 @@ relatedInFrame: true
   var qrDrawn = false;
   var wakeLock = null;
   var cal = loadCal();
+  var calStep = 0;
+  var calFirst = null;
+  var calSamples = null;
+  var calTimer = 0;
+  var spin = 0;
+  var spinAt = 0;
+  var hasGyro = false;
 
   function loadCal() {
     var c = { pitch: 0, roll: 0, edge: 0 };
@@ -237,6 +287,10 @@ relatedInFrame: true
     calResetBtn.disabled = !on;
   }
 
+  function updateCalBtn() {
+    calBtn.disabled = !hasSample || frozen;
+  }
+
   function screenAngle() {
     try {
       if (window.screen && window.screen.orientation && typeof window.screen.orientation.angle === 'number') {
@@ -259,18 +313,131 @@ relatedInFrame: true
     if (node.textContent !== s) node.textContent = s;
   }
 
-  function deviceAngles() {
-    var sgn = gz >= 0 ? 1 : -1;
-    var fx = gx * sgn, fy = gy * sgn, fz = gz * sgn;
+  function deviceAngles(x, y, z) {
+    var sgn = z >= 0 ? 1 : -1;
+    var fx = x * sgn, fy = y * sgn, fz = z * sgn;
     return {
       roll: Math.atan2(-fx, Math.hypot(fy, fz)) * TO_DEG,
       pitch: Math.atan2(-fy, Math.hypot(fx, fz)) * TO_DEG
     };
   }
 
-  function edgeAngle() {
-    var phi = Math.atan2(gx, gy) * TO_DEG;
+  function edgeAngle(x, y) {
+    var phi = Math.atan2(x, y) * TO_DEG;
     return phi - 90 * Math.round(phi / 90);
+  }
+
+  function flatnessOf(x, y, z) {
+    return Math.atan2(Math.hypot(x, y), Math.abs(z)) * TO_DEG;
+  }
+
+  function mean(list, key) {
+    var sum = 0;
+    for (var i = 0; i < list.length; i++) sum += list[i][key];
+    return sum / list.length;
+  }
+
+  function reduce(list) {
+    if (list.length < 6) return null;
+    var flat = flatnessOf(mean(list, 'x'), mean(list, 'y'), mean(list, 'z')) < 45;
+    var rows = list.map(function (g) {
+      if (!flat) return { edge: edgeAngle(g.x, g.y) };
+      return deviceAngles(g.x, g.y, g.z);
+    });
+    var keys = flat ? ['pitch', 'roll'] : ['edge'];
+    var half = Math.floor(rows.length / 2);
+    var out = { flat: flat, side: flat ? (mean(list, 'z') >= 0 ? 'up' : 'down') : String(((Math.round(Math.atan2(mean(list, 'x'), mean(list, 'y')) * TO_DEG / 90) % 4) + 4) % 4) };
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var m = mean(rows, k);
+      var spread = Math.sqrt(rows.reduce(function (sum, r) { return sum + (r[k] - m) * (r[k] - m); }, 0) / rows.length);
+      if (spread > CAL_SPREAD || Math.abs(mean(rows.slice(0, half), k) - mean(rows.slice(half), k)) > CAL_DRIFT) return null;
+      out[k] = m;
+    }
+    return out;
+  }
+
+  function calShow(step, text) {
+    calStep = step;
+    calStepEl.textContent = COPY.calStep.replace('{n}', String(step));
+    calText.textContent = text;
+    calGo.disabled = false;
+  }
+
+  function calClose() {
+    clearTimeout(calTimer);
+    calTimer = 0;
+    calSamples = null;
+    calStep = 0;
+    calFirst = null;
+    calBox.hidden = true;
+    root.classList.remove('is-calibrating');
+    stage.disabled = false;
+  }
+
+  function calOpen() {
+    if (!hasSample || frozen) return;
+    calFirst = null;
+    calBox.hidden = false;
+    root.classList.add('is-calibrating');
+    stage.disabled = true;
+    calShow(1, COPY.calFirst);
+    calGo.focus({ preventScroll: true });
+    calBox.scrollIntoView({ block: 'nearest' });
+  }
+
+  function calMeasure() {
+    if (!calStep || calTimer) return;
+    if (calStep === 2 && hasGyro && spin < CAL_TURN) { calShow(2, COPY.calNoTurn); return; }
+    calText.textContent = COPY.calHold;
+    calGo.disabled = true;
+    calTimer = setTimeout(function () {
+      calSamples = [];
+      calTimer = setTimeout(function () {
+        var got = reduce(calSamples);
+        calTimer = 0;
+        calSamples = null;
+        calTake(got);
+        if (calStep) calGo.focus({ preventScroll: true });
+      }, CAL_TAKE);
+    }, CAL_SETTLE);
+  }
+
+  function calTake(got) {
+    if (!got) { calShow(calStep, COPY.calMoved); return; }
+    if (calStep === 1) {
+      calFirst = got;
+      spin = 0;
+      calShow(2, got.flat ? COPY.calTurnFlat : COPY.calTurnEdge);
+      calBox.scrollIntoView({ block: 'nearest' });
+      if (navigator.vibrate) navigator.vibrate(20);
+      return;
+    }
+    if (got.flat !== calFirst.flat || got.side !== calFirst.side) { calShow(2, COPY.calOther); return; }
+    var next = got.flat
+      ? { pitch: (got.pitch + calFirst.pitch) / 2, roll: (got.roll + calFirst.roll) / 2 }
+      : { edge: (got.edge + calFirst.edge) / 2 };
+    var far = Object.keys(next).some(function (k) { return Math.abs(next[k]) > CAL_LIMIT; });
+    if (far) { calFirst = null; calShow(1, COPY.calFar); return; }
+    Object.keys(next).forEach(function (k) { cal[k] = next[k]; });
+    saveCal();
+    updateCalBadge();
+    calClose();
+    calBtn.focus({ preventScroll: true });
+    if (navigator.vibrate) navigator.vibrate(20);
+    if (window.MentriaUI && MentriaUI.toast) MentriaUI.toast(COPY.calDone, { duration: 3200 });
+  }
+
+  function addSpin(e) {
+    var now = performance.now();
+    var dt = spinAt ? Math.min(0.1, (now - spinAt) / 1000) : 0;
+    spinAt = now;
+    var r = e.rotationRate;
+    if (!r) return;
+    var w = Math.hypot(r.alpha || 0, r.beta || 0, r.gamma || 0);
+    if (!(w > 0)) return;
+    hasGyro = true;
+    spin += w * dt;
   }
 
   function setMode(next) {
@@ -301,6 +468,10 @@ relatedInFrame: true
     stRight.hidden = kind !== 'right';
   }
 
+  function side(node, v, low, high) {
+    setText(node, Math.abs(v) <= LEVEL_TOL ? '' : (v < 0 ? low : high));
+  }
+
   function place(node, x, y) {
     var t = 'translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ')';
     if (node.getAttribute('transform') !== t) node.setAttribute('transform', t);
@@ -310,12 +481,12 @@ relatedInFrame: true
     rafId = requestAnimationFrame(render);
     if (!hasSample || frozen) return;
 
-    var flatness = Math.atan2(Math.hypot(gx, gy), Math.abs(gz)) * TO_DEG;
+    var flatness = flatnessOf(gx, gy, gz);
     if (mode === 'flat' && flatness > TO_EDGE) setMode('edge');
     else if (mode === 'edge' && flatness < TO_FLAT) setMode('flat');
 
     if (mode === 'flat') {
-      var a = deviceAngles();
+      var a = deviceAngles(gx, gy, gz);
       var rollDev = a.roll - cal.roll;
       var pitchDev = a.pitch - cal.pitch;
       var th = screenAngle() * TO_RAD;
@@ -330,13 +501,15 @@ relatedInFrame: true
         by = (pitch / off) * r;
       }
       place(bubble, bx, by);
-      setText(pitchEl, fmt(pitch));
-      setText(rollEl, fmt(roll));
+      setText(pitchEl, fmt(Math.abs(pitch)));
+      setText(rollEl, fmt(Math.abs(roll)));
+      side(pitchSide, pitch, COPY.bottomLow, COPY.topLow);
+      side(rollSide, roll, COPY.leftLow, COPY.rightLow);
       var flatLevel = off <= LEVEL_TOL;
       setLevel(flatLevel);
       setStatus(flatLevel ? 'level' : 'none');
     } else {
-      var dev = edgeAngle() - cal.edge;
+      var dev = edgeAngle(gx, gy) - cal.edge;
       var vx = Math.max(-1, Math.min(1, dev / EDGE_FULL)) * VIAL_MAX;
       place(vialBubble, vx, 0);
       setText(devEl, fmt(Math.abs(dev)));
@@ -350,18 +523,22 @@ relatedInFrame: true
     var a = e.accelerationIncludingGravity;
     if (!a || a.x == null || a.y == null || a.z == null) return;
     if (a.x === 0 && a.y === 0 && a.z === 0) return;
+    addSpin(e);
+    if (calSamples) calSamples.push({ x: a.x, y: a.y, z: a.z });
     if (window.MentriaUI && MentriaUI.success) MentriaUI.success('bubble-level', { after: 5000 });
     if (!hasSample) {
       gx = a.x; gy = a.y; gz = a.z;
       hasSample = true;
       root.classList.remove('is-waiting');
+      stWait.hidden = true;
+      updateCalBtn();
       unwatch();
       if (liveEl.hidden) {
         showPanel(null);
         startLoop();
         syncWakeLock();
       }
-      setMode(Math.atan2(Math.hypot(gx, gy), Math.abs(gz)) * TO_DEG > 45 ? 'edge' : 'flat');
+      setMode(flatnessOf(gx, gy, gz) > 45 ? 'edge' : 'flat');
       return;
     }
     gx += (a.x - gx) * SMOOTH;
@@ -451,6 +628,7 @@ relatedInFrame: true
 
   function stopSensor() {
     active = false;
+    if (calStep) calClose();
     window.removeEventListener('devicemotion', onMotion);
     unwatch();
     stopLoop();
@@ -501,20 +679,15 @@ relatedInFrame: true
     stage.setAttribute('aria-label', frozen ? COPY.ariaUnfreeze : COPY.ariaFreeze);
     badgeFrozen.hidden = !frozen;
     root.classList.toggle('is-frozen', frozen);
+    hintTap.textContent = frozen ? COPY.hintFrozen : COPY.hintTap;
+    updateCalBtn();
   });
 
-  calBtn.addEventListener('click', function () {
-    if (!hasSample) return;
-    if (mode === 'flat') {
-      var a = deviceAngles();
-      cal.roll = a.roll;
-      cal.pitch = a.pitch;
-    } else {
-      cal.edge = edgeAngle();
-    }
-    saveCal();
-    updateCalBadge();
-    if (navigator.vibrate) navigator.vibrate(20);
+  calBtn.addEventListener('click', calOpen);
+  calGo.addEventListener('click', calMeasure);
+  calCancel.addEventListener('click', function () {
+    calClose();
+    calBtn.focus({ preventScroll: true });
   });
 
   calResetBtn.addEventListener('click', function () {
@@ -549,6 +722,7 @@ relatedInFrame: true
       watch();
       syncWakeLock();
     } else {
+      if (calStep) calClose();
       stopLoop();
       unwatch();
       syncWakeLock();
@@ -746,6 +920,8 @@ relatedInFrame: true
 }
 
 .bl.is-waiting .bl__stage { opacity: 0.4; }
+.bl.is-waiting .bl__bubble,
+.bl.is-waiting .bl__bubble-gloss { visibility: hidden; }
 .bl.is-frozen .bl__stage { opacity: 0.82; }
 
 .bl__axes {
@@ -778,6 +954,14 @@ relatedInFrame: true
   font-weight: 700;
   color: var(--term-fg);
   font-variant-numeric: tabular-nums;
+}
+
+.bl__axis-side {
+  min-height: 1.35em;
+  font-size: 0.68rem;
+  line-height: 1.35;
+  color: var(--term-fg);
+  text-align: center;
 }
 
 .bl__single {
@@ -838,6 +1022,42 @@ relatedInFrame: true
   gap: 0.6rem;
   flex-wrap: wrap;
   justify-content: center;
+}
+
+.bl.is-calibrating #bl-hint-flat,
+.bl.is-calibrating #bl-hint-edge,
+.bl.is-calibrating #bl-hint-tap,
+.bl.is-calibrating #bl-controls,
+.bl.is-calibrating #bl-cal-hint { display: none; }
+.bl.is-calibrating .bl__stage { cursor: default; }
+
+.bl__calbox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--term-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--term-bg-raised);
+  text-align: center;
+}
+.bl__calbox[hidden] { display: none; }
+.bl__calbox-step {
+  margin: 0;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--syn-cyan);
+}
+.bl__calbox-text {
+  margin: 0;
+  min-height: 4.65em;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--term-fg);
+  max-width: 44ch;
 }
 
 .bl__panel {

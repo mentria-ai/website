@@ -356,6 +356,7 @@ localeReload: true
             <input type="text" id="about-sync-code-input" autocomplete="off" spellcheck="false" lang="en" dir="ltr" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX">
           </label>
           <p class="about-data-card__p" id="about-sync-link-note" hidden>{{ "about.sync_link_note" | t }}</p>
+          <p class="about-data-card__p" id="about-sync-link-home" hidden>{{ "about.sync_link_home" | t }}</p>
           <button type="button" class="about-data-btn about-data-btn--ghost" id="about-sync-join-btn">{{ "about.sync_join_button" | t }}</button>
         </div>
       </div>
@@ -1727,6 +1728,7 @@ localeReload: true
           await window.MentriaSync.joinWithCode(raw);
           codeInput.value = '';
           document.getElementById('about-sync-link-note').hidden = true;
+          document.getElementById('about-sync-link-home').hidden = true;
         } catch (err) {
           setStatus(COPY.statusError + ': ' + (err && err.message || err), 'err');
           startBtn.disabled = false;
@@ -1760,6 +1762,7 @@ localeReload: true
       if (link) {
         codeInput.value = formatSyncCode(link[1]);
         document.getElementById('about-sync-link-note').hidden = false;
+        document.getElementById('about-sync-link-home').hidden = !(/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) || navigator.standalone === true;
         history.replaceState(history.state, '', location.pathname + location.search);
       }
       var show = function () { spot.scrollIntoView({ block: 'start' }); };

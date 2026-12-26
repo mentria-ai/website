@@ -91,6 +91,7 @@ unlockTool: true
       <p class="comms__onboard-p">{{ 'tool.comms.onboard.intro_body' | t }}</p>
       <p class="comms__onboard-p">{{ 'tool.comms.onboard.intro_relay' | t }}</p>
       <p class="comms__onboard-p" id="comms-onboard-from" hidden></p>
+      <p class="comms__invite-ios" id="comms-onboard-ios" hidden><span>{{ 'tool.comms.onboard.from_ios' | t }}</span> <button type="button" class="comms__btn comms__btn--ghost" id="comms-onboard-ioscopy">{{ 'tool.comms.invite.copy' | t }}</button></p>
       <button class="comms__btn comms__btn--big" id="comms-onboard-start" type="button">{{ 'tool.comms.onboard.start' | t }}</button>
       <a class="comms__btn comms__btn--ghost comms__btn--big" id="comms-onboard-other" href="{{ locale.pathPrefix }}/about/#join-device">{{ 'tool.comms.onboard.other_device' | t }}</a>
       <p class="comms__onboard-fine">{{ 'tool.comms.onboard.intro_fine' | t }}</p>
@@ -258,11 +259,11 @@ unlockTool: true
           <canvas class="comms__id-qr" id="comms-id-qr" width="0" height="0"></canvas>
           <div class="comms__id-card-side">
             <p class="comms__id-note">{{ 'tool.comms.people.code_note' | t }}</p>
-            <code class="comms__url comms__url--wrap" id="comms-id-code"></code>
+            <code class="comms__url comms__url--wrap" id="comms-id-code" tabindex="0"></code>
             <p class="comms__id-note comms__id-sig" id="comms-id-sig" hidden></p>
             <div class="comms__id-card-actions">
             <button class="comms__btn comms__btn--ghost" id="comms-id-copy" type="button">{{ 'tool.comms.people.copy_code' | t }}</button>
-            <button class="comms__btn comms__btn--ghost comms__btn--icon" id="comms-id-share-out" type="button" hidden><svg class="comms__i" aria-hidden="true"><use href="#ci-share"></use></svg><span class="comms__btn-t">{{ 'tool.comms.people.share' | t }}</span></button>
+            <button class="comms__btn comms__btn--ghost comms__btn--icon" id="comms-id-share-out" type="button" hidden title="{{ 'tool.comms.people.share' | t }}" aria-label="{{ 'tool.comms.people.share' | t }}"><svg class="comms__i" aria-hidden="true"><use href="#ci-share"></use></svg><span class="comms__btn-t">{{ 'tool.comms.people.share' | t }}</span></button>
           </div>
           </div>
         </div>
@@ -814,6 +815,7 @@ textarea.comms__input--msg{display:block;resize:none;line-height:1.4;max-height:
 .comms__lock-list label{display:flex;align-items:center;gap:var(--space-2);color:var(--term-fg);font-size:var(--text-sm)}
 .comms__invite-by,.comms__invite-ios{margin:0;color:var(--term-muted);font-size:var(--text-sm);overflow-wrap:anywhere}
 .comms__invite-ios{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
+.comms__onboard .comms__invite-ios{justify-content:center;max-width:26rem}
 
 @media (hover:hover) and (pointer:fine){
   .comms__btn:hover:not(:disabled){background:var(--syn-cyan-soft);box-shadow:var(--glow-cyan-soft)}
@@ -5112,6 +5114,7 @@ const refreshIdUI = () => {
   const from = onboardActive && addCode ? nameInCode(addCode) : '';
   els.obFrom.textContent = from ? fmt(T.onboard.from_link, { name: from }) : '';
   els.obFrom.hidden = !from;
+  $('comms-onboard-ios').hidden = !(from && IOS_SAFARI);
   els.idLocked.hidden = state !== 'locked' || onboardActive || krPending;
   if (state === 'locked' && !onboardActive) updateLockWaiting();
   els.app.hidden = onboardActive || (state === 'locked' && !guest);
@@ -6790,6 +6793,13 @@ const showOnboardStep = (which) => {
 els.obStart.addEventListener('click', () => {
   showOnboardStep('form');
   els.obName.focus();
+});
+
+$('comms-onboard-ioscopy').addEventListener('click', async (e) => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText(CID.contactLink(window.location.origin, addCode)); } catch (_) { return; }
+  b.textContent = T.invite.copied_short;
+  setTimeout(() => { b.textContent = T.invite.copy; }, 1600);
 });
 
 els.obName.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); els.obCreate.click(); } });

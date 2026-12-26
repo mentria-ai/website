@@ -65,23 +65,30 @@ relatedInFrame: true
   var own = !!rec && rec.source !== 'diagonal';
   var moved = !!rec && typeof rec.dpr === 'number' && Math.abs(rec.dpr - (window.devicePixelRatio || 1)) > 0.01;
 
+  function paint(known) {
+    page.remove('rl-checking', 'rl-known', 'rl-ask', 'rl-own', 'rl-stale');
+    if (rec) page.add('rl-saved');
+    if (rec && (own || !known)) page.add(moved ? 'rl-stale' : 'rl-own');
+    else if (known) page.add('rl-known');
+    else if (phone) page.add('rl-ask');
+  }
+
   function settle(found) {
     early.found = found || early.found;
     if (!early.ready) {
       early.ready = true;
-      page.remove('rl-checking');
-      if (rec) page.add('rl-saved');
-      if (rec && (own || !found)) page.add(moved ? 'rl-stale' : 'rl-own');
-      else if (found) page.add('rl-known');
-      else if (phone) page.add('rl-ask');
+      paint(!!found);
     }
     if (early.tell) early.tell();
   }
 
   if (ua.indexOf('Android') === -1) { settle(apple ? kit.find(scr, window.devicePixelRatio) : null); return; }
+  var last = null;
+  try { last = localStorage.getItem('mentria_ruler_known'); } catch (e) {}
   if (own) settle(null);
   else {
-    page.add('rl-checking');
+    if (last === null) page.add('rl-checking');
+    else paint(last === '1');
     setTimeout(function () { if (!early.ready) settle(null); }, 300);
   }
   function named(model) {
@@ -325,7 +332,9 @@ relatedInFrame: true
   var early = window.rulerScreen;
   early.kit = screenKit();
   early.look = function () {
-    early.settle(early.kit.android(early.model || early.kit.modelFromUA(navigator.userAgent || ''), window.screen));
+    var found = early.kit.android(early.model || early.kit.modelFromUA(navigator.userAgent || ''), window.screen);
+    try { localStorage.setItem('mentria_ruler_known', found ? '1' : '0'); } catch (e) {}
+    early.settle(found);
   };
   if (early.model !== null) early.look();
 })();

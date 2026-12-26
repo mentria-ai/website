@@ -640,8 +640,8 @@
     },
     "radio": {
       "title": "Radio infinita",
-      "lede": "Música gratis de artistas independientes que suena sin fin, con algunas pistas de Mentria hechas con IA. Aprende tus gustos en tu dispositivo, y lo que escuchas sigue siendo privado.",
-      "tldr": "Música gratis sin fin en tu navegador: chiptune, electrónica, downtempo, techno, house y más. La mayoría de las pistas son de artistas independientes que las comparten con licencias abiertas Creative Commons, y unas pocas las ha hecho Mentria con IA. Cada pista muestra quién la hizo y su licencia, y las de los artistas enlazan a la original. La música llega de un catálogo público, convertida para streaming, y tus me gusta y tu historial se quedan en este navegador, donde la radio los usa para aprender tus gustos. No hace falta cuenta.",
+      "lede": "Música gratis de artistas independientes que suena sin fin. Aprende tus gustos en tu dispositivo, y lo que escuchas sigue siendo privado.",
+      "tldr": "Música gratis sin fin en tu navegador: chiptune, electrónica, downtempo, techno, house y más. Todas las pistas son de artistas independientes que las comparten con licencias abiertas Creative Commons. Cada pista muestra quién la hizo y su licencia, y enlaza a la original. La música llega de un catálogo público, convertida para streaming, y tus me gusta y tu historial se quedan en este navegador, donde la radio los usa para aprender tus gustos. No hace falta cuenta.",
       "seo_title": "Radio infinita: música gratis de artistas independientes",
       "seo_description": "Radio online gratis que nunca se acaba: chiptune, electrónica, downtempo y house de artistas independientes con licencias abiertas. Sin cuenta, y aprende tus gustos."
     },
@@ -1846,8 +1846,7 @@
       "progress_aria": "Posición de reproducción",
       "retry": "Reintentar",
       "err_format": "Este navegador no puede reproducir el formato de audio de la radio. En iPhone y iPad necesita iOS 18.4 o posterior.",
-      "source": "Pista original",
-      "made_with_ai": "hecha con IA"
+      "source": "Pista original"
     },
     "ai-chat": {
       "tldr_heading": "¿Qué es Chat IA?",

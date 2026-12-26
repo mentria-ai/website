@@ -11,13 +11,11 @@ function webLink(value) {
 
 export function creditOf(track) {
   const t = track || {};
-  const own = t.source === "mentria";
   const line = String(t.credit || "");
   const named = line.indexOf(" - ") > 0 ? line.slice(0, line.indexOf(" - ")) : "";
   const license = String(t.license || "").trim();
   return {
-    artist: own ? "Mentria" : String(t.artist || named || "").trim(),
-    own,
+    artist: String(t.artist || named || "").trim(),
     license,
     licenseUrl: DEEDS[license] || "",
     sourceUrl: webLink(t.source_url),

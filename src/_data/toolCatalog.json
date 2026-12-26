@@ -190,7 +190,7 @@
   {
     "slug": "radio", "starter": false,
     "title": "Infinite Radio",
-    "summary": "Free music from independent artists, playing without end, with a few AI-made tracks from Mentria. Learns your taste on your device.",
+    "summary": "Free music from independent artists, playing without end. Learns your taste on your device.",
     "category": "AI",
     "group": "AI",
     "offline": "network"

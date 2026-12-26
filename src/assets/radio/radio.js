@@ -25,7 +25,6 @@ const COPY = window.RADIO_COPY || {
   trackCountFmt: "{n} tracks",
   untitled: "Untitled",
   source: "Original track",
-  madeWithAi: "made with AI",
   btnPlayAria: "Play",
   btnPauseAria: "Pause",
 };
@@ -92,7 +91,6 @@ class MentriaRadio {
       artist: document.getElementById("rd-artist"),
       license: document.getElementById("rd-license"),
       source: document.getElementById("rd-source"),
-      own: document.getElementById("rd-own"),
       art: document.getElementById("rd-art"),
       progress: document.getElementById("rd-progress"),
       progressFill: document.getElementById("rd-progress-fill"),
@@ -461,7 +459,6 @@ class MentriaRadio {
       meta.append(mood);
       if (credit.license) meta.append(creditLink(credit.license, credit.licenseUrl, "license noopener"));
       if (credit.sourceUrl) meta.append(creditLink(COPY.source, credit.sourceUrl, "noopener"));
-      if (credit.own) meta.append(document.createTextNode(COPY.madeWithAi));
       info.append(play, meta);
       play.addEventListener("click", () => this.playTrack(t));
       const unlike = document.createElement("button");
@@ -633,7 +630,6 @@ class MentriaRadio {
     setLink(this.el.license, credit.licenseUrl);
     this.el.source.hidden = !credit.sourceUrl;
     setLink(this.el.source, credit.sourceUrl);
-    this.el.own.hidden = !credit.own;
     this.el.duration.textContent = formatTime(this.currentDuration);
     this.el.elapsed.textContent = "0:00";
     this.el.progressFill.style.width = "0%";

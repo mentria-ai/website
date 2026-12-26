@@ -640,8 +640,8 @@
     },
     "radio": {
       "title": "Radio infinie",
-      "lede": "De la musique gratuite d’artistes indépendants, en continu et sans fin, avec quelques titres de Mentria créés avec l’IA. La radio apprend vos goûts sur votre appareil, et votre écoute reste privée.",
-      "tldr": "De la musique gratuite sans fin dans votre navigateur : chiptune, électronique, downtempo, techno, house et plus encore. La plupart des titres viennent d’artistes indépendants qui les partagent sous licences ouvertes Creative Commons, et quelques-uns sont créés par Mentria avec l’IA. Chaque titre affiche son auteur et sa licence, et ceux des artistes renvoient à l’original. La musique vient d’un catalogue public, convertie pour le streaming, et vos titres aimés comme votre historique restent dans ce navigateur, où la radio s’en sert pour apprendre vos goûts. Aucun compte nécessaire.",
+      "lede": "De la musique gratuite d’artistes indépendants, en continu et sans fin. La radio apprend vos goûts sur votre appareil, et votre écoute reste privée.",
+      "tldr": "De la musique gratuite sans fin dans votre navigateur : chiptune, électronique, downtempo, techno, house et plus encore. Tous les titres viennent d’artistes indépendants qui les partagent sous licences ouvertes Creative Commons. Chaque titre affiche son auteur et sa licence, et renvoie à l’original. La musique vient d’un catalogue public, convertie pour le streaming, et vos titres aimés comme votre historique restent dans ce navigateur, où la radio s’en sert pour apprendre vos goûts. Aucun compte nécessaire.",
       "seo_title": "Radio infinie : musique gratuite d’artistes indépendants",
       "seo_description": "Radio en ligne gratuite et sans fin : chiptune, électronique, downtempo et house d’artistes indépendants sous licences ouvertes. Sans compte, elle apprend vos goûts."
     },
@@ -1846,8 +1846,7 @@
       "progress_aria": "Position de lecture",
       "retry": "Réessayer",
       "err_format": "Ce navigateur ne peut pas lire le format audio de la radio. Sur iPhone et iPad, il faut iOS 18.4 ou plus récent.",
-      "source": "Piste originale",
-      "made_with_ai": "créée avec l’IA"
+      "source": "Piste originale"
     },
     "ai-chat": {
       "tldr_heading": "Qu’est-ce que AI Chat ?",

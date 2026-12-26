@@ -640,8 +640,8 @@
     },
     "radio": {
       "title": "Rádio infinita",
-      "lede": "Música grátis de artistas independentes, tocando sem parar, com algumas faixas da Mentria feitas com IA. A rádio aprende seu gosto no seu dispositivo, e seu histórico fica neste navegador.",
-      "tldr": "Música grátis sem fim no seu navegador: chiptune, eletrônica, downtempo, techno, house e mais. A maioria das faixas é de artistas independentes que as compartilham com licenças abertas Creative Commons, e algumas são feitas pela Mentria com IA. Cada faixa mostra quem a fez e a licença, e as dos artistas têm link para a original. A música vem de um catálogo público, convertida para streaming, e suas curtidas e seu histórico ficam neste navegador, onde a rádio os usa para aprender seu gosto. Não precisa de conta.",
+      "lede": "Música grátis de artistas independentes, tocando sem parar. A rádio aprende seu gosto no seu dispositivo, e seu histórico fica neste navegador.",
+      "tldr": "Música grátis sem fim no seu navegador: chiptune, eletrônica, downtempo, techno, house e mais. Todas as faixas são de artistas independentes que as compartilham com licenças abertas Creative Commons. Cada faixa mostra quem a fez e a licença, e tem link para a original. A música vem de um catálogo público, convertida para streaming, e suas curtidas e seu histórico ficam neste navegador, onde a rádio os usa para aprender seu gosto. Não precisa de conta.",
       "seo_title": "Rádio infinita: música grátis de artistas independentes",
       "seo_description": "Rádio online grátis que nunca acaba: chiptune, eletrônica, downtempo e house de artistas independentes com licenças abertas. Sem conta, e aprende o seu gosto."
     },
@@ -1846,8 +1846,7 @@
       "progress_aria": "Posição de reprodução",
       "retry": "Tentar novamente",
       "err_format": "Este navegador não reproduz o formato de áudio da rádio. No iPhone e iPad é preciso iOS 18.4 ou mais recente.",
-      "source": "Faixa original",
-      "made_with_ai": "feita com IA"
+      "source": "Faixa original"
     },
     "ai-chat": {
       "tldr_heading": "O que é AI Chat?",

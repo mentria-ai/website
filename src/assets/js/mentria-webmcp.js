@@ -113,19 +113,7 @@ async function searchSite(query) {
   const res = await fetch('/search-index.' + PAGE_LANG + '.json');
   if (!res.ok) return [];
   const idx = await res.json();
-  const terms = String(query).toLowerCase().split(/\s+/).filter(Boolean);
-  if (!terms.length) return [];
-  const scored = [];
-  for (const e of idx) {
-    if (e.lang !== PAGE_LANG) continue;
-    const title = (e.title || '').toLowerCase();
-    const hay = title + ' ' + ((e.description || '') + ' ' + (e.tldr || '')).toLowerCase();
-    let score = 0;
-    for (const t of terms) if (hay.includes(t)) score += title.includes(t) ? 3 : 1;
-    if (score) scored.push({ score, item: { type: e.type, title: e.title, url: e.url, description: e.description } });
-  }
-  scored.sort((a, b) => b.score - a.score);
-  return scored.slice(0, 8).map((s) => s.item);
+  return window.MentriaSearchRank.rank(String(query || ''), idx, PAGE_LANG).results.slice(0, 8).map((e) => ({ type: e.type, title: e.title, url: e.url, description: e.description }));
 }
 
 async function safeRegister(tool) {

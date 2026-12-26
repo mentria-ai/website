@@ -1,0 +1,280 @@
+{
+  "collections": {
+    "source": {
+      "en": "ai, artificial intelligence, machine learning, deep learning, how ai works",
+      "es": "ia, inteligencia artificial, aprendizaje automático, aprendizaje profundo, cómo funciona la ia",
+      "pt-BR": "ia, inteligência artificial, aprendizado de máquina, aprendizado profundo, como a ia funciona",
+      "fr": "ia, intelligence artificielle, apprentissage automatique, apprentissage profond, comment marche l'ia",
+      "ja": "ai, 人工知能, 機械学習, ディープラーニング, 深層学習, aiの仕組み"
+    },
+    "deepcuts": {
+      "en": "facts, trivia, fun facts",
+      "es": "datos curiosos, curiosidades",
+      "pt-BR": "curiosidades, fatos curiosos",
+      "fr": "anecdotes, faits insolites",
+      "ja": "豆知識, 雑学, トリビア"
+    }
+  },
+  "topics": [
+    {
+      "packs": ["source11", "source120"],
+      "words": {
+        "en": "hallucination, hallucinate, making things up, wrong answers, made-up facts",
+        "es": "alucinación, alucinaciones, inventar cosas, respuestas falsas, datos inventados",
+        "pt-BR": "alucinação, alucinações, inventar coisas, respostas erradas, fatos inventados",
+        "fr": "hallucination, hallucinations, inventer, réponses fausses, faits inventés",
+        "ja": "ハルシネーション, 幻覚, 作り話, 間違った答え, うそ"
+      }
+    },
+    {
+      "packs": ["source135", "source36", "source115", "source12", "source01", "source06"],
+      "words": {
+        "en": "llm, llms, large language model, language model, chatgpt, gpt, chatbot, ai chat",
+        "es": "llm, modelo de lenguaje, modelos de lenguaje, chatgpt, gpt, chatbot, chat de ia",
+        "pt-BR": "llm, modelo de linguagem, modelos de linguagem, chatgpt, gpt, chatbot, chat de ia",
+        "fr": "llm, modèle de langage, modèles de langage, chatgpt, gpt, chatbot, chat ia",
+        "ja": "llm, 大規模言語モデル, 言語モデル, chatgpt, gpt, チャットボット, 生成ai"
+      }
+    },
+    {
+      "packs": ["source04", "source97"],
+      "words": {
+        "en": "token, tokens, tokenizer, tokenization",
+        "es": "token, tokens, tokenización",
+        "pt-BR": "token, tokens, tokenização",
+        "fr": "token, tokens, tokenisation",
+        "ja": "トークン, トークン化"
+      }
+    },
+    {
+      "packs": ["source03", "source94", "source76"],
+      "words": {
+        "en": "embedding, embeddings, word vectors, meaning of words",
+        "es": "embedding, embeddings, vectores de palabras, significado de las palabras",
+        "pt-BR": "embedding, embeddings, vetores de palavras, significado das palavras",
+        "fr": "embedding, embeddings, plongement, vecteurs de mots, sens des mots",
+        "ja": "埋め込み, エンベディング, 単語ベクトル, 言葉の意味"
+      }
+    },
+    {
+      "packs": ["source01", "source104", "source118"],
+      "words": {
+        "en": "attention, self-attention",
+        "es": "atención, autoatención",
+        "pt-BR": "atenção, autoatenção",
+        "fr": "attention, auto-attention",
+        "ja": "アテンション, 注意機構, 注意"
+      }
+    },
+    {
+      "packs": ["source113", "source01"],
+      "words": {
+        "en": "transformer, transformers",
+        "es": "transformer, transformers",
+        "pt-BR": "transformer, transformers",
+        "fr": "transformer, transformers",
+        "ja": "トランスフォーマー"
+      }
+    },
+    {
+      "packs": ["source17"],
+      "words": {
+        "en": "diffusion, image generation, ai images, ai art, picture generator",
+        "es": "difusión, generación de imágenes, imágenes con ia, arte con ia",
+        "pt-BR": "difusão, geração de imagens, imagens com ia, arte com ia",
+        "fr": "diffusion, génération d'images, images par ia, art par ia",
+        "ja": "拡散モデル, 画像生成, ai画像, aiイラスト"
+      }
+    },
+    {
+      "packs": ["source18", "source134", "source123"],
+      "words": {
+        "en": "lora, fine-tuning, fine tuning, finetune, customise a model",
+        "es": "lora, ajuste fino, afinar un modelo, fine-tuning",
+        "pt-BR": "lora, ajuste fino, ajustar um modelo, fine-tuning",
+        "fr": "lora, affinage, ajustement fin, fine-tuning",
+        "ja": "lora, ファインチューニング, 微調整, 追加学習"
+      }
+    },
+    {
+      "packs": ["source27", "source126"],
+      "words": {
+        "en": "quantization, quantisation, small models, run on a phone",
+        "es": "cuantización, modelos pequeños, usar en el móvil",
+        "pt-BR": "quantização, modelos pequenos, usar no celular",
+        "fr": "quantification, petits modèles, sur un téléphone",
+        "ja": "量子化, 小さなモデル, スマホで動かす"
+      }
+    },
+    {
+      "packs": ["source28", "source131"],
+      "words": {
+        "en": "distillation, small models, teacher and student",
+        "es": "destilación, modelos pequeños, maestro y alumno",
+        "pt-BR": "destilação, modelos pequenos, professor e aluno",
+        "fr": "distillation, petits modèles, professeur et élève",
+        "ja": "蒸留, 小さなモデル, 先生と生徒"
+      }
+    },
+    {
+      "packs": ["source12", "source124", "source37"],
+      "words": {
+        "en": "rlhf, human feedback, alignment, preferences",
+        "es": "rlhf, opinión humana, alineamiento, preferencias",
+        "pt-BR": "rlhf, avaliação humana, alinhamento, preferências",
+        "fr": "rlhf, retours humains, alignement, préférences",
+        "ja": "rlhf, 人の評価, アラインメント, 好み"
+      }
+    },
+    {
+      "packs": ["source38"],
+      "words": {
+        "en": "rag, retrieval, look things up, search",
+        "es": "rag, recuperación, buscar información",
+        "pt-BR": "rag, recuperação, buscar informação",
+        "fr": "rag, recherche d'informations",
+        "ja": "rag, 検索拡張生成, 調べる"
+      }
+    },
+    {
+      "packs": ["source41"],
+      "words": {
+        "en": "agent, agents, ai agent, tool use",
+        "es": "agente, agentes, agente de ia, uso de herramientas",
+        "pt-BR": "agente, agentes, agente de ia, uso de ferramentas",
+        "fr": "agent, agents, agent ia, utiliser des outils",
+        "ja": "エージェント, aiエージェント, ツールを使う"
+      }
+    },
+    {
+      "packs": ["source19", "source40"],
+      "words": {
+        "en": "reasoning, thinking, chain of thought, think step by step",
+        "es": "razonamiento, pensar, cadena de pensamiento, paso a paso",
+        "pt-BR": "raciocínio, pensar, cadeia de pensamento, passo a passo",
+        "fr": "raisonnement, réfléchir, chaîne de pensée, étape par étape",
+        "ja": "推論, 考える, 思考の連鎖, ステップごと"
+      }
+    },
+    {
+      "packs": ["source20", "source44"],
+      "words": {
+        "en": "prompt, prompts, prompting, examples, few-shot",
+        "es": "prompt, prompts, instrucciones, ejemplos",
+        "pt-BR": "prompt, prompts, instruções, exemplos",
+        "fr": "prompt, prompts, consignes, exemples",
+        "ja": "プロンプト, 指示, 例, 文脈内学習"
+      }
+    },
+    {
+      "packs": ["source14", "source118", "source133", "source13"],
+      "words": {
+        "en": "memory, context, context window, context length, forgetting",
+        "es": "memoria, contexto, ventana de contexto, olvidar",
+        "pt-BR": "memória, contexto, janela de contexto, esquecer",
+        "fr": "mémoire, contexte, fenêtre de contexte, oublier",
+        "ja": "記憶, メモリ, コンテキスト, 文脈, 忘れる"
+      }
+    },
+    {
+      "packs": ["source06", "source116"],
+      "words": {
+        "en": "temperature, creativity, creative, randomness",
+        "es": "temperatura, creatividad, creativo, azar",
+        "pt-BR": "temperatura, criatividade, criativo, acaso",
+        "fr": "température, créativité, créatif, hasard",
+        "ja": "温度, 創造性, ランダム"
+      }
+    },
+    {
+      "packs": ["source08", "source79", "source83", "source45", "source130"],
+      "words": {
+        "en": "gradient descent, learning rate, optimizer, training, how ai learns",
+        "es": "descenso de gradiente, tasa de aprendizaje, optimizador, entrenamiento, cómo aprende la ia",
+        "pt-BR": "descida do gradiente, taxa de aprendizado, otimizador, treinamento, como a ia aprende",
+        "fr": "descente de gradient, taux d'apprentissage, optimiseur, entraînement, comment l'ia apprend",
+        "ja": "勾配降下法, 学習率, 最適化, 学習, 訓練, aiの学び方"
+      }
+    },
+    {
+      "packs": ["source09", "source93", "source88"],
+      "words": {
+        "en": "backpropagation, backprop, chain rule",
+        "es": "retropropagación, regla de la cadena",
+        "pt-BR": "retropropagação, regra da cadeia",
+        "fr": "rétropropagation, règle de la chaîne",
+        "ja": "誤差逆伝播, バックプロパゲーション, 連鎖律"
+      }
+    },
+    {
+      "packs": ["source92", "source114", "source54", "source25"],
+      "words": {
+        "en": "neuron, neurons, neural network, activation function",
+        "es": "neurona, neuronas, red neuronal, función de activación",
+        "pt-BR": "neurônio, neurônios, rede neural, função de ativação",
+        "fr": "neurone, neurones, réseau de neurones, fonction d'activation",
+        "ja": "ニューロン, ニューラルネットワーク, 活性化関数"
+      }
+    },
+    {
+      "packs": ["source23", "source24", "source119", "source121", "source122", "source111"],
+      "words": {
+        "en": "overfitting, memorizing, generalization",
+        "es": "sobreajuste, memorizar, generalización",
+        "pt-BR": "sobreajuste, overfitting, decorar, generalização",
+        "fr": "surapprentissage, mémoriser, généralisation",
+        "ja": "過学習, 丸暗記, 汎化"
+      }
+    },
+    {
+      "packs": ["source10", "source31"],
+      "words": {
+        "en": "scaling, scaling laws, bigger models, compute",
+        "es": "leyes de escala, modelos más grandes, cómputo",
+        "pt-BR": "leis de escala, modelos maiores, computação",
+        "fr": "lois d'échelle, modèles plus grands, calcul",
+        "ja": "スケーリング則, 大きなモデル, 計算量"
+      }
+    },
+    {
+      "packs": ["source39"],
+      "words": {
+        "en": "vision, multimodal, pictures and words, image recognition",
+        "es": "visión, multimodal, imágenes y palabras, reconocer imágenes",
+        "pt-BR": "visão, multimodal, imagens e palavras, reconhecer imagens",
+        "fr": "vision, multimodal, images et mots, reconnaître des images",
+        "ja": "画像認識, マルチモーダル, 画像と言葉"
+      }
+    },
+    {
+      "packs": ["source125"],
+      "words": {
+        "en": "gpu, graphics card, hardware",
+        "es": "gpu, tarjeta gráfica, hardware",
+        "pt-BR": "gpu, placa de vídeo, hardware",
+        "fr": "gpu, carte graphique, matériel",
+        "ja": "gpu, グラフィックボード, ハードウェア"
+      }
+    },
+    {
+      "packs": ["source117", "source91", "source115"],
+      "words": {
+        "en": "training data, bias, data",
+        "es": "datos de entrenamiento, sesgo, datos",
+        "pt-BR": "dados de treinamento, viés, dados",
+        "fr": "données d'entraînement, biais, données",
+        "ja": "学習データ, 偏り, データ"
+      }
+    },
+    {
+      "packs": ["source80", "source89", "source90", "source100", "source110", "source139", "source140"],
+      "words": {
+        "en": "probability, statistics, chance",
+        "es": "probabilidad, estadística",
+        "pt-BR": "probabilidade, estatística",
+        "fr": "probabilité, probabilités, statistiques",
+        "ja": "確率, 統計"
+      }
+    }
+  ]
+}

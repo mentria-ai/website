@@ -23,11 +23,7 @@ relatedInFrame: true
 
 <script>
 (function () {
-  function screenKit() {
-    var INCH = 25.4;
-    var SHAPE_TOL = 0.015;
-    var PHONE_MAX_CSS = 500;
-    var PHONE_GUESS_MM = 66;
+  function appleKit() {
     var APPLE_MM = {
       '360x780x3': 57.6, '375x667x2': 58.4, '414x736x3': 68.4, '375x812x2': 64.5,
       '414x896x2': 64.5, '414x896x3': 68.9, '390x844x3': 64.6, '393x852x3': 65.1,
@@ -35,6 +31,136 @@ relatedInFrame: true
       '440x956x3': 72.9, '744x1133x2': 115.9, '810x1080x2': 155.9, '820x1180x2': 157.8,
       '834x1194x2': 160.5, '834x1210x2': 160.5, '1024x1366x2': 197, '1032x1376x2': 198.6
     };
+
+    function sides(scr) {
+      var a = Math.round(Number(scr && scr.width) || 0);
+      var b = Math.round(Number(scr && scr.height) || 0);
+      return a > 0 && b > 0 ? { short: Math.min(a, b), long: Math.max(a, b) } : null;
+    }
+
+    function find(scr, dpr) {
+      var s = sides(scr);
+      if (!s) return null;
+      var mm = APPLE_MM[s.short + 'x' + s.long + 'x' + (Math.round(dpr * 100) / 100)];
+      return mm ? { ppm: s.short / mm, label: s.short <= 500 ? 'iPhone' : 'iPad' } : null;
+    }
+
+    return { sides: sides, find: find };
+  }
+
+  var nav = navigator;
+  var ua = nav.userAgent || '';
+  var scr = window.screen || {};
+  var page = document.documentElement.classList;
+  var kit = appleKit();
+  var apple = /iPhone|iPad|iPod/.test(ua) || ((nav.platform || '').indexOf('Mac') !== -1 && (nav.maxTouchPoints || 0) > 1);
+  var phone = (nav.maxTouchPoints || 0) > 0 && Math.min(scr.width || 0, scr.height || 0) <= 500;
+  var early = { phone: phone, found: null, ready: false, model: null, tell: null, look: null, settle: settle };
+  window.rulerApple = kit;
+  window.rulerScreen = early;
+
+  var rec = null;
+  try { rec = JSON.parse(localStorage.getItem('mentria.store.tools.ruler_calibration') || 'null'); } catch (e) {}
+  if (!rec || typeof rec.ppm !== 'number' || !(rec.ppm >= 1 && rec.ppm <= 40)) rec = null;
+  var own = !!rec && rec.source !== 'diagonal';
+  var moved = !!rec && typeof rec.dpr === 'number' && Math.abs(rec.dpr - (window.devicePixelRatio || 1)) > 0.01;
+
+  function settle(found) {
+    early.found = found || early.found;
+    if (!early.ready) {
+      early.ready = true;
+      page.remove('rl-checking');
+      if (rec) page.add('rl-saved');
+      if (rec && (own || !found)) page.add(moved ? 'rl-stale' : 'rl-own');
+      else if (found) page.add('rl-known');
+      else if (phone) page.add('rl-ask');
+    }
+    if (early.tell) early.tell();
+  }
+
+  if (ua.indexOf('Android') === -1) { settle(apple ? kit.find(scr, window.devicePixelRatio) : null); return; }
+  if (own) settle(null);
+  else {
+    page.add('rl-checking');
+    setTimeout(function () { if (!early.ready) settle(null); }, 300);
+  }
+  function named(model) {
+    early.model = model || '';
+    if (early.look) early.look();
+  }
+  try {
+    nav.userAgentData.getHighEntropyValues(['model']).then(function (v) { named(v && v.model); }, function () { named(''); });
+  } catch (e) { named(''); }
+})();
+</script>
+
+{% set terminalTitle = "ruler.js" %}
+{% include "terminal-frame-open.njk" %}
+<section class="rl" id="rl">
+
+  <div class="rl__bar">
+    <span class="rl__bar-label">{{ "tool.ruler.status_label" | t }}</span>
+    <span class="rl__chip" id="rl-chip" data-state="uncal" role="status" aria-live="polite">{{ "tool.ruler.state_uncalibrated" | t }}</span>
+  </div>
+
+  <p class="rl__stale" id="rl-stale" hidden>{{ "tool.ruler.stale_note" | t }}</p>
+  <p class="rl__zoom" id="rl-zoom" hidden>{{ "tool.ruler.zoom_warn" | t }}</p>
+  <div class="rl__sizes" id="rl-sizes" hidden>
+    <p class="rl__sizes-text" id="rl-sizes-text" role="status">{{ "tool.ruler.estimate_line" | t }}</p>
+    <div class="rl-ov__chips rl__sizes-chips" id="rl-page-chips" role="group" aria-label="{{ 'tool.ruler.diagonal_label' | t }}">
+      {%- set point = "." if locale.code == "en" or locale.code == "ja" else "," %}
+      {%- for size in ["4", "4.7", "5", "5.4", "5.8", "6.1", "6.3", "6.5", "6.7", "6.9"] %}
+      <button type="button" class="rl-ov__chip-btn" data-diag="{{ size }}" aria-pressed="false">{{ size | replace(".", point) }}</button>
+      {%- endfor %}
+    </div>
+  </div>
+  <p class="rl__lead" id="rl-lead"><span id="rl-lead-alt" hidden>{{ "tool.ruler.lead_alt" | t }} </span>{{ "tool.ruler.card_lead" | t }}</p>
+  <p class="rl__detected" id="rl-detected" hidden>{{ "tool.ruler.detected_hint" | t }}</p>
+
+  <div class="rl__intro">
+    <div class="rl__preview" aria-hidden="true">
+      <svg viewBox="0 0 96 168" width="96" height="168">
+        <rect x="0" y="0" width="68" height="168" rx="3" fill="rgba(255,255,255,0.03)"></rect>
+        <g stroke="#6ef3c5">
+          <path d="M3.5 5v163" stroke-width="7" stroke-dasharray="1 2" opacity="0.5"></path>
+          <path d="M6 17v151" stroke-width="12" stroke-dasharray="1.2 28.8"></path>
+          <path d="M9 32v136" stroke-width="18" stroke-dasharray="1.6 28.4"></path>
+        </g>
+        <g stroke="#22d3ee">
+          <path d="M41 21v147" stroke-width="8" stroke-dasharray="1 18.05" opacity="0.6"></path>
+          <path d="M45 78v90" stroke-width="16" stroke-dasharray="1.6 74.6"></path>
+        </g>
+        <g fill="#e2e8f0" font-family="monospace" font-size="10">
+          <text x="22" y="36">1</text><text x="22" y="66">2</text><text x="22" y="96">3</text><text x="22" y="126">4</text><text x="22" y="156">5</text>
+          <text x="57" y="82">1</text><text x="57" y="158">2</text>
+        </g>
+        <rect x="0" y="0" width="96" height="3" fill="#e2e8f0"></rect>
+        <rect x="0" y="107" width="96" height="2" fill="#f472b6"></rect>
+        <rect x="70" y="99" width="24" height="18" rx="9" fill="#111" stroke="#f472b6"></rect>
+        <text x="82" y="111.5" fill="#f472b6" font-family="monospace" font-size="10" font-weight="700" text-anchor="middle">A</text>
+      </svg>
+    </div>
+    <div class="rl__intro-body">
+      <p class="rl__explainer">{{ "tool.ruler.page_explainer" | t }}</p>
+      <div class="rl__controls" id="rl-controls">
+        <button class="m-btn m-btn--primary m-btn--pill" id="rl-cal-btn" type="button">{{ "tool.ruler.btn_calibrate_card" | t }}</button>
+        <button class="m-btn m-btn--ghost m-btn--pill" id="rl-open" type="button">{{ "tool.ruler.btn_open" | t }}</button>
+        <button class="m-btn m-btn--ghost m-btn--pill" id="rl-clear-btn" type="button" hidden>{{ "tool.ruler.btn_clear" | t }}</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="rl__honesty" id="rl-honesty">{{ "tool.ruler.honesty" | t }}</p>
+</section>
+<script>
+(function () {
+  function screenKit() {
+    var INCH = 25.4;
+    var SHAPE_TOL = 0.015;
+    var APPLE = window.rulerApple;
+    var sides = APPLE.sides;
+    var PHONE_MAX_CSS = 500;
+    var PHONE_GUESS_MM = 66;
     var ANDROID = [
       ['Galaxy S10', 155.1, 1440, 3040, 'SM-G973'],
       ['Galaxy S20', 158.3, 1440, 3200, 'SM-G980', 'SM-G981'],
@@ -148,21 +274,8 @@ relatedInFrame: true
       ['motorola edge 40', 166.4, 1080, 2400, 'motorola edge 40']
     ];
 
-    function sides(scr) {
-      var a = Math.round(Number(scr && scr.width) || 0);
-      var b = Math.round(Number(scr && scr.height) || 0);
-      return a > 0 && b > 0 ? { short: Math.min(a, b), long: Math.max(a, b) } : null;
-    }
-
     function shortMm(diagonal, w, h) {
       return diagonal * w / Math.sqrt(w * w + h * h);
-    }
-
-    function apple(scr, dpr) {
-      var s = sides(scr);
-      if (!s) return null;
-      var mm = APPLE_MM[s.short + 'x' + s.long + 'x' + (Math.round(dpr * 100) / 100)];
-      return mm ? { ppm: s.short / mm, label: s.short <= PHONE_MAX_CSS ? 'iPhone' : 'iPad' } : null;
     }
 
     function findAndroid(model) {
@@ -206,110 +319,17 @@ relatedInFrame: true
       return 96 / INCH;
     }
 
-    return { ANDROID: ANDROID, APPLE_MM: APPLE_MM, apple: apple, android: android, findAndroid: findAndroid, shortMm: shortMm, modelFromUA: modelFromUA, guess: guess };
+    return { ANDROID: ANDROID, apple: APPLE.find, android: android, findAndroid: findAndroid, shortMm: shortMm, modelFromUA: modelFromUA, guess: guess };
   }
 
-  var nav = navigator;
-  var ua = nav.userAgent || '';
-  var scr = window.screen || {};
-  var page = document.documentElement.classList;
-  var kit = screenKit();
-  var apple = /iPhone|iPad|iPod/.test(ua) || ((nav.platform || '').indexOf('Mac') !== -1 && (nav.maxTouchPoints || 0) > 1);
-  var phone = (nav.maxTouchPoints || 0) > 0 && Math.min(scr.width || 0, scr.height || 0) <= 500;
-  var early = { kit: kit, phone: phone, found: null, ready: false, tell: null, settle: settle };
-  window.rulerScreen = early;
-
-  var rec = null;
-  try { rec = JSON.parse(localStorage.getItem('mentria.store.tools.ruler_calibration') || 'null'); } catch (e) {}
-  if (!rec || typeof rec.ppm !== 'number' || !(rec.ppm >= 1 && rec.ppm <= 40)) rec = null;
-  var own = !!rec && rec.source !== 'diagonal';
-  var moved = !!rec && typeof rec.dpr === 'number' && Math.abs(rec.dpr - (window.devicePixelRatio || 1)) > 0.01;
-
-  function settle(found) {
-    early.found = found || early.found;
-    if (!early.ready) {
-      early.ready = true;
-      page.remove('rl-checking');
-      if (rec) page.add('rl-saved');
-      if (rec && (own || !found)) page.add(moved ? 'rl-stale' : 'rl-own');
-      else if (found) page.add('rl-known');
-      else if (phone) page.add('rl-ask');
-    }
-    if (early.tell) early.tell();
-  }
-
-  if (ua.indexOf('Android') === -1) { settle(apple ? kit.apple(scr, window.devicePixelRatio) : null); return; }
-  var named = function (model) { settle(kit.android(model || kit.modelFromUA(ua), scr)); };
-  if (!nav.userAgentData || typeof nav.userAgentData.getHighEntropyValues !== 'function') { named(''); return; }
-  if (own) settle(null);
-  else {
-    page.add('rl-checking');
-    setTimeout(function () { if (!early.ready) settle(null); }, 300);
-  }
-  try {
-    nav.userAgentData.getHighEntropyValues(['model']).then(function (v) { named(v && v.model); }, function () { named(''); });
-  } catch (e) { named(''); }
+  var early = window.rulerScreen;
+  early.kit = screenKit();
+  early.look = function () {
+    early.settle(early.kit.android(early.model || early.kit.modelFromUA(navigator.userAgent || ''), window.screen));
+  };
+  if (early.model !== null) early.look();
 })();
 </script>
-
-{% set terminalTitle = "ruler.js" %}
-{% include "terminal-frame-open.njk" %}
-<section class="rl" id="rl">
-
-  <div class="rl__bar">
-    <span class="rl__bar-label">{{ "tool.ruler.status_label" | t }}</span>
-    <span class="rl__chip" id="rl-chip" data-state="uncal" role="status" aria-live="polite">{{ "tool.ruler.state_uncalibrated" | t }}</span>
-  </div>
-
-  <p class="rl__stale" id="rl-stale" hidden>{{ "tool.ruler.stale_note" | t }}</p>
-  <p class="rl__zoom" id="rl-zoom" hidden>{{ "tool.ruler.zoom_warn" | t }}</p>
-  <div class="rl__sizes" id="rl-sizes" hidden>
-    <p class="rl__sizes-text" id="rl-sizes-text" role="status">{{ "tool.ruler.estimate_line" | t }}</p>
-    <div class="rl-ov__chips rl__sizes-chips" id="rl-page-chips" role="group" aria-label="{{ 'tool.ruler.diagonal_label' | t }}">
-      {%- set point = "." if locale.code == "en" or locale.code == "ja" else "," %}
-      {%- for size in ["4", "4.7", "5", "5.4", "5.8", "6.1", "6.3", "6.5", "6.7", "6.9"] %}
-      <button type="button" class="rl-ov__chip-btn" data-diag="{{ size }}" aria-pressed="false">{{ size | replace(".", point) }}</button>
-      {%- endfor %}
-    </div>
-  </div>
-  <p class="rl__lead" id="rl-lead"><span id="rl-lead-alt" hidden>{{ "tool.ruler.lead_alt" | t }} </span>{{ "tool.ruler.card_lead" | t }}</p>
-  <p class="rl__detected" id="rl-detected" hidden>{{ "tool.ruler.detected_hint" | t }}</p>
-
-  <div class="rl__intro">
-    <div class="rl__preview" aria-hidden="true">
-      <svg viewBox="0 0 96 168" width="96" height="168">
-        <rect x="0" y="0" width="68" height="168" rx="3" fill="rgba(255,255,255,0.03)"></rect>
-        <g stroke="#6ef3c5">
-          <path d="M3.5 5v163" stroke-width="7" stroke-dasharray="1 2" opacity="0.5"></path>
-          <path d="M6 17v151" stroke-width="12" stroke-dasharray="1.2 28.8"></path>
-          <path d="M9 32v136" stroke-width="18" stroke-dasharray="1.6 28.4"></path>
-        </g>
-        <g stroke="#22d3ee">
-          <path d="M41 21v147" stroke-width="8" stroke-dasharray="1 18.05" opacity="0.6"></path>
-          <path d="M45 78v90" stroke-width="16" stroke-dasharray="1.6 74.6"></path>
-        </g>
-        <g fill="#e2e8f0" font-family="monospace" font-size="10">
-          <text x="22" y="36">1</text><text x="22" y="66">2</text><text x="22" y="96">3</text><text x="22" y="126">4</text><text x="22" y="156">5</text>
-          <text x="57" y="82">1</text><text x="57" y="158">2</text>
-        </g>
-        <rect x="0" y="0" width="96" height="3" fill="#e2e8f0"></rect>
-        <rect x="0" y="107" width="96" height="2" fill="#f472b6"></rect>
-        <rect x="70" y="99" width="24" height="18" rx="9" fill="#111" stroke="#f472b6"></rect>
-        <text x="82" y="111.5" fill="#f472b6" font-family="monospace" font-size="10" font-weight="700" text-anchor="middle">A</text>
-      </svg>
-    </div>
-    <div class="rl__intro-body">
-      <p class="rl__explainer">{{ "tool.ruler.page_explainer" | t }}</p>
-      <div class="rl__controls" id="rl-controls">
-        <button class="m-btn m-btn--primary m-btn--pill" id="rl-cal-btn" type="button">{{ "tool.ruler.btn_calibrate_card" | t }}</button>
-        <button class="m-btn m-btn--ghost m-btn--pill" id="rl-open" type="button">{{ "tool.ruler.btn_open" | t }}</button>
-        <button class="m-btn m-btn--ghost m-btn--pill" id="rl-clear-btn" type="button" hidden>{{ "tool.ruler.btn_clear" | t }}</button>
-      </div>
-    </div>
-  </div>
-
-  <p class="rl__honesty" id="rl-honesty">{{ "tool.ruler.honesty" | t }}</p>
-</section>
 {% include "terminal-frame-close.njk" %}
 
 <div class="rl-ov" id="rl-ov" hidden role="dialog" aria-modal="true" aria-label="{{ 'tool.ruler.overlay_label' | t }}">
@@ -1083,7 +1103,10 @@ html.rl-ov-on .app-bar { display: none !important; }
   .rl__bar-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .rl__intro { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-4); }
   .rl__intro-body { display: contents; }
+  .rl__intro { grid-template-rows: minmax(104px, auto) auto; }
   .rl__controls { grid-area: 1 / 1 / 2 / -1; }
+  .rl__preview { grid-area: 2 / 1; }
+  .rl__explainer { grid-area: 2 / 2; }
   .rl__controls .m-btn--primary,
   .rl__controls #rl-open { width: 100%; }
   .rl-ov__modes { max-width: none; }

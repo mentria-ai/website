@@ -598,8 +598,17 @@
     };
   }
 
+  function keepView(on) {
+    try { history.scrollRestoration = on ? 'manual' : 'auto'; } catch (e) {}
+  }
+
+  function letGoOfView() {
+    setTimeout(function () { if (!backMark(history.state)) keepView(false); }, 60);
+  }
+
   function settleBack() {
     clearTimeout(backTimer);
+    letGoOfView();
     backBusy = false;
     history.pushState = plainPush;
     history.replaceState = plainReplace;
@@ -621,6 +630,7 @@
   if (!HAS_CLOSE_WATCHER) {
     window.addEventListener('popstate', function () {
       if (backBusy) { settleBack(); return; }
+      letGoOfView();
       if (!backStack.length || backMark(history.state) >= backStack.length) return;
       try { backStack.pop().close(); } catch (e) {}
     }, true);
@@ -629,6 +639,7 @@
       if (spare > 0) stepBack(spare);
     };
     window.addEventListener('pageshow', function (e) { if (e.persisted) afterBack(dropSpare); });
+    window.addEventListener('pagehide', function () { if (backMark(history.state)) keepView(false); });
     dropSpare();
   }
 
@@ -648,6 +659,7 @@
     afterBack(function () {
       if (backStack.indexOf(layer) === -1) return;
       layer.pushed = true;
+      keepView(true);
       try { history.pushState({ mOverlay: backMark(history.state) + 1 }, ''); } catch (e) {}
     });
     return {

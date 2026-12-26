@@ -186,7 +186,7 @@
       const on = b.dataset.roof === State.roof;
       b.lastElementChild.textContent = T[`roof_${b.dataset.roof}_${State.rear ? 'rear' : 'note'}`];
       b.classList.toggle('is-on', on);
-      if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+      b.setAttribute('aria-pressed', String(on));
     }
   }
 
@@ -719,6 +719,7 @@
       e.preventDefault();
       setMethod('keyboard');
       choose(e.code === 'ArrowLeft' ? 'up' : 'down');
+      if (at.closest('[data-roof]')) $(`roof-${State.roof}`).focus({ preventScroll: true });
       return;
     }
     if (HOLD_KEYS.includes(e.code) || PINCH_KEYS.includes(e.code) || e.code === 'Enter') {
@@ -812,10 +813,15 @@
 
     const toStage = (e) => { if (e.detail) stage.focus({ preventScroll: true }); };
     for (const b of cards.pick.querySelectorAll('[data-roof]')) {
-      b.addEventListener('click', () => { if (State.is !== 'pick') return; choose(b.dataset.roof); launch(); stage.focus({ preventScroll: true }); });
-      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') choose(b.dataset.roof); });
+      b.addEventListener('click', (e) => {
+        if (State.is !== 'pick') return;
+        choose(b.dataset.roof);
+        if (!e.detail) launch();
+        stage.focus({ preventScroll: true });
+      });
       b.addEventListener('focus', () => choose(b.dataset.roof));
     }
+    $('btn-start').addEventListener('click', () => { if (State.is === 'pick') { launch(); stage.focus({ preventScroll: true }); } });
     $('btn-launch').addEventListener('click', () => { if (State.is === 'ready') { launch(); stage.focus({ preventScroll: true }); } });
     $('btn-next').addEventListener('click', () => { onward(); stage.focus({ preventScroll: true }); });
     $('btn-other').addEventListener('click', () => { if (State.is === 'ended') { prepare(taskOf()); stage.focus({ preventScroll: true }); } });
@@ -828,7 +834,7 @@
     });
     $('btn-pause').addEventListener('click', (e) => { if (e.detail && e.timeStamp - thumb < 700) return; togglePause(); toStage(e); });
     $('btn-sound').addEventListener('click', () => setSound(!State.sound));
-    $('btn-fight').addEventListener('click', () => { offer(); stage.focus({ preventScroll: true }); });
+    $('btn-fight').addEventListener('click', () => { if (State.is === 'pick') launch(); else offer(); stage.focus({ preventScroll: true }); });
     $('btn-practice').addEventListener('click', () => open('practice'));
     $('btn-gear').addEventListener('click', () => open('gear'));
     for (const b of app.querySelectorAll('[data-close]')) b.addEventListener('click', shut);

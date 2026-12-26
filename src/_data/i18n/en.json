@@ -1668,6 +1668,7 @@
     },
     "pdf": {
       "drop": "Drop a PDF here",
+      "drop_touch": "Open a PDF",
       "open": "Open PDF",
       "combine": "Combine PDFs",
       "drop_hint": "Your PDF opens on this device and isn't uploaded. After your first visit it works offline too.",
@@ -1722,6 +1723,7 @@
       "p_from": "{tag} = pages from {name}",
       "p_add": "Add PDF",
       "p_rotate": "Rotate",
+      "p_rotate_all": "Rotate all",
       "p_delete": "Delete",
       "p_extract": "Extract",
       "p_split": "Split",

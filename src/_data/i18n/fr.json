@@ -1668,6 +1668,7 @@
     },
     "pdf": {
       "drop": "Déposez un PDF ici",
+      "drop_touch": "Ouvrez un PDF",
       "open": "Ouvrir un PDF",
       "combine": "Fusionner des PDF",
       "drop_hint": "Votre PDF s’ouvre sur cet appareil et n’est pas envoyé en ligne. Après votre première visite, il fonctionne aussi hors connexion.",
@@ -1722,6 +1723,7 @@
       "p_from": "{tag} = pages de {name}",
       "p_add": "Ajouter un PDF",
       "p_rotate": "Pivoter",
+      "p_rotate_all": "Tout pivoter",
       "p_delete": "Supprimer",
       "p_extract": "Extraire",
       "p_split": "Découper",

@@ -1668,6 +1668,7 @@
     },
     "pdf": {
       "drop": "ここに PDF をドロップ",
+      "drop_touch": "PDF を選んでください",
       "open": "PDF を開く",
       "combine": "PDF を結合",
       "drop_hint": "PDF はこのデバイス上で開かれ、アップロードされません。一度開いたあとはオフラインでも使えます。",
@@ -1722,6 +1723,7 @@
       "p_from": "{tag} = {name} のページ",
       "p_add": "PDF を追加",
       "p_rotate": "回転",
+      "p_rotate_all": "すべて回転",
       "p_delete": "削除",
       "p_extract": "抽出",
       "p_split": "分割",

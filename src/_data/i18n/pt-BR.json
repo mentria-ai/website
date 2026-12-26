@@ -4622,7 +4622,6 @@
       "help_help": "Ajuda",
       "game": {
         "winds": "LSON",
-        "idle_touch": "Toque em duas peças iguais com o lado esquerdo ou direito aberto.",
         "idle_pinch": "Toque em duas peças iguais com o lado esquerdo ou direito aberto. Faça pinça para ampliar.",
         "idle_mouse": "Combine duas peças com o lado esquerdo ou direito aberto. Ctrl e roda para ampliar.",
         "idle_keys": "Setas para mover, Enter escolhe, H dica, U desfazer, ? ajuda.",

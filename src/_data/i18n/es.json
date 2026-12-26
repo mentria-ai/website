@@ -4622,7 +4622,6 @@
       "help_help": "Ayuda",
       "game": {
         "winds": "ESON",
-        "idle_touch": "Toca dos fichas iguales con un lado abierto, izquierdo o derecho.",
         "idle_pinch": "Toca dos fichas iguales con un lado abierto, izquierdo o derecho. Pellizca para ampliar.",
         "idle_mouse": "Empareja dos fichas con un lado abierto, izquierdo o derecho. Ctrl y rueda para ampliar.",
         "idle_keys": "Flechas para moverte, Intro elige, H pista, U deshacer, ? ayuda.",

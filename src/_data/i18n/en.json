@@ -4622,7 +4622,6 @@
       "help_help": "Help",
       "game": {
         "winds": "ESWN",
-        "idle_touch": "Tap two matching tiles that are open on the left or right.",
         "idle_pinch": "Tap two matching tiles that are open on the left or right. Pinch to zoom.",
         "idle_mouse": "Match two tiles that are open on the left or right. Ctrl and scroll to zoom.",
         "idle_keys": "Arrows move, Enter picks, H for a hint, U to undo, ? for help.",

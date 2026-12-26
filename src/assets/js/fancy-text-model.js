@@ -48,7 +48,7 @@
     { id: 'outline', map: letters(0x1D538, 0x1D552, 0x1D7D8, { C: 'ℂ', H: 'ℍ', N: 'ℕ', P: 'ℙ', Q: 'ℚ', R: 'ℝ', Z: 'ℤ' }) },
     { id: 'bubble', map: bubble, bare: true },
     { id: 'square', map: letters(0x1F130, 0x1F130), bare: true },
-    { id: 'small-caps', map: smallCaps },
+    { id: 'small-caps', map: smallCaps, bare: true },
     { id: 'wide', map: wide, bare: true },
     { id: 'strike', mark: '\u0336' },
     { id: 'under', mark: '\u035F' },

@@ -2,7 +2,7 @@ import { Ledger, entriesOf, MOVE } from './log.js';
 import { signer as realSigner, words } from './seal.js';
 import { canonical } from './hash.js';
 
-export const TIMES = { values: 20000, step: 20000, slack: 5000, here: 25000, gone: 60000, again: 4000, tick: 1000, end: 7 * 86400000 };
+export const TIMES = { values: 20000, step: 20000, slack: 5000, here: 10000, gone: 28000, settle: 2500, again: 4000, tick: 1000, end: 7 * 86400000 };
 const TOLD = ['resign', 'draw', 'again', 'end', 'no'];
 const POOL = 8;
 const MAX_LOG = 4096;
@@ -34,6 +34,7 @@ export class Table {
     this.wishes = new Map();
     this.wants = new Map();
     this.presence = new Map();
+    this.readyAt = null;
     this.listeners = new Map();
     this.queue = [];
     this.depth = 0;
@@ -56,6 +57,7 @@ export class Table {
     this.closed = false;
     this.lastCast = 0;
     this.lastHere = 0;
+    this.lastAnswer = 0;
     this.lastHelp = 0;
     this.lastAsk = 0;
     this.later = new Map();
@@ -145,9 +147,10 @@ export class Table {
     const now = this.env.now();
     return w.seats.map((x, seat) => {
       const seen = this.presence.get(seat);
+      const here = !!(seen && seen.here && now - seen.at < this.T.gone);
       const mine = this.keys.has(x.s);
       const given = w.given.filter((g) => g.seat === seat).pop();
-      const out = { seat, name: x.n, kind: x.g < 0 ? 'computer' : mine ? 'me' : 'friend', here: x.g < 0 || mine || !!(seen && seen.here && now - seen.at < this.T.gone), away: x.g >= 0 && !w.here[seat], key: x.s };
+      const out = { seat, name: x.n, kind: x.g < 0 ? 'computer' : mine ? 'me' : 'friend', here: x.g < 0 || mine || here, gone: x.g >= 0 && !mine && !here && this.ready && (!!seen || this.readyAt === null), away: x.g >= 0 && !w.here[seat], key: x.s };
       if (given) out.given = given.by;
       return out;
     });
@@ -568,7 +571,8 @@ export class Table {
         const old = this.presence.get(seat);
         const known = !!old && old.here && this.env.now() - old.at < this.T.gone;
         this.saw(seat, true);
-        if (!known && this.visible && this.acting) { if (this.env.now() - this.lastHere > 2000) this.sayHere(); else this.lastHere = this.env.now() - this.T.here + 1500; }
+        if (m.q && this.visible && this.acting) this.answerHere();
+        else if (!known && this.visible && this.acting) { if (this.env.now() - this.lastHere > 1000) this.sayHere(); else this.lastHere = this.env.now() - this.T.here + 500; }
       } else if (m.t === 'g' && !own) this.saw(seat, false);
       else if (m.t === 'r' && !own && isInt(m.n, 0, MAX_LOG)) { this.saw(seat, true); this.tell('got', { seat, n: m.n }); }
       else if (m.t === 'v') {
@@ -629,9 +633,16 @@ export class Table {
     });
   }
 
-  sayHere() {
+  answerHere() {
+    const now = this.env.now();
+    if (now - this.lastAnswer <= 250) { this.lastHere = now - this.T.here + 500; return; }
+    this.lastAnswer = now;
+    this.sayHere();
+  }
+
+  sayHere(ask) {
     this.lastHere = this.env.now();
-    this.port.live({ t: 'h', d: this.device, a: this.act, o: this.env.now() - this.tookAt, n: this.log_.length - 1, b: this.has ? undefined : 1 });
+    this.port.live({ t: 'h', d: this.device, a: this.act, o: this.env.now() - this.tookAt, n: this.log_.length - 1, b: this.has ? undefined : 1, q: ask ? 1 : undefined });
   }
 
   show_(on) {
@@ -647,18 +658,19 @@ export class Table {
       if (state === this.linkState) return;
       if (this.linkState === 'on' && this.ready) this.lostAt = this.env.now();
       this.linkState = state;
-      if (state !== 'on') { this.ready = false; for (const x of this.presence.values()) x.here = false; }
+      if (state !== 'on') { this.ready = false; this.presence.clear(); }
       this.tell('link', { link: state, unsent: this.unsent });
     });
   }
 
   caughtUp({ mineThere = false } = {}) {
     this.during(() => {
+      if (!this.ready) this.readyAt = this.env.now();
       this.ready = true;
       if (this.has && !this.top.end) for (const i of this.mine) if (this.tip.by === i && !this.led.signs(this.log_).some((x) => x.key === this.tip.seats[i].s && x.n === this.tip.n)) this.stamp(i, 0);
       if (this.acting && this.topAct >= this.act) this.act = this.topAct + 1;
       if (!mineThere && this.waitingOn()) { this.copyAt = this.env.now(); this.changed(); }
-      if (this.visible && this.acting) this.sayHere();
+      if (this.visible && this.acting) this.sayHere(true);
       this.review();
       this.think();
       this.settleUp();
@@ -786,6 +798,7 @@ export class Table {
       for (const x of [...this.wishes.values()]) if (x.kind === 'end' && !x.own) this.endedBy(x.seat, x.n);
       if (this.visible && this.acting && this.linkState === 'on' && now - this.lastHere >= this.T.here) this.sayHere();
       for (const [seat, x] of this.presence) if (x.here && now - x.at >= this.T.gone) { x.here = false; this.tell('seats', { seats: this.seats }); }
+      if (this.ready && this.readyAt !== null && now - this.readyAt >= this.T.settle) { this.readyAt = null; this.tell('seats', { seats: this.seats }); }
       this.think();
       this.clock(now);
       const w = this.top;

@@ -19,7 +19,7 @@
     const at = Math.max((kept.t && kept.t.moved) || 0, k.at || 0, (hint && hint.at) || 0);
     const con = k.con && (k.con.sure || !k.start) && contact ? contact(k.con.fp) : null;
     return {
-      id, game: k.g, name: (con && con.name) || names[0] || (k.lobby && k.lobby.n) || '', names, over, at, mine,
+      id, game: k.g, name: (con && con.name) || names[0] || (k.lobby && k.lobby.n) || '', names, over, at, mine, host: k.role === 'host',
       status: !k.start ? 'invited' : over ? 'over' : mine.includes(turn) ? 'your-turn' : 'their-turn',
       steps: hint ? hint.n : m.steps || 0, result: m.result || null, news: !!hint, again, accepted: again && !!k.next, held: !!(m.held || kept.opDue), unsent: !!(kept.t && (kept.t.unsent || kept.t.due)),
       recent: now - at < 8 * DAY,

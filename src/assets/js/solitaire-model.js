@@ -453,6 +453,22 @@
     return map;
   }
 
+  function plain(g) {
+    if (g.kind !== 'klondike') return [];
+    const n = g.piles.waste.length;
+    const opens = g.cols.map((from) => ({ from, i: headOf(g, from) })).filter(({ from, i }) => i > 0 && !g.up[g.piles[from][i - 1]]).sort((a, b) => b.i - a.i);
+    return opens.concat(n ? { from: 'waste', i: n - 1 } : []).map((h) => ({ ...h, to: targets(g, h.from, h.i)[0] })).filter((h) => h.to);
+  }
+
+  function after(p, h, auto) {
+    const q = { g: clone(p.g), turns: p.turns.slice(), past: [] };
+    turn(q, token(q.g, h.from, h.i, h.to));
+    for (let t = due(q.g, auto); t; t = due(q.g, auto)) also(q, t);
+    return q;
+  }
+
+  const lead = (g, h, steps, auto) => route(g, [h.from === 'waste' ? { talon: g.piles.waste[h.i], to: h.to } : h, ...steps], auto);
+
   function follow(g, map) {
     const s = map && map.get(whereabouts(g));
     if (!s) return null;
@@ -496,12 +512,13 @@
 
   const seen = (p) => new Set(p.past.map((kept) => key({ ...p.g, ...kept })));
 
-  const encode = (p, ms) => ({ v: 1, option: p.g.option, deal: p.g.deal, log: p.turns.join('.'), ms: Math.round(ms) });
+  const encode = (p, ms, { hints, again } = {}) => ({ v: 1, option: p.g.option, deal: p.g.deal, log: p.turns.join('.'), ms: Math.round(ms), ...(hints ? { hints } : {}), ...(again ? { again } : {}) });
 
   function decode(kind, raw) {
     if (!raw || typeof raw !== 'object' || raw.v !== 1 || !OPTIONS[kind].includes(raw.option) || typeof raw.log !== 'string') return null;
     if (!Number.isInteger(raw.deal) || raw.deal < 1 || raw.deal > TOP) return null;
     const p = begin({ kind, option: raw.option, deal: raw.deal });
+    const kept = () => ({ play: p, ms: timeOf(raw.ms), hints: Number.isInteger(raw.hints) && raw.hints > 0 ? raw.hints : 0, again: raw.again === true });
     for (const text of raw.log ? raw.log.split('.') : []) {
       let rest = text;
       let first = true;
@@ -510,13 +527,13 @@
         const done = m && (first ? !/[!*]/.test(m[0][0]) && turn(p, m[0]) : also(p, m[0]));
         if (!done) {
           if (!first) undo(p);
-          return { play: p, ms: timeOf(raw.ms) };
+          return kept();
         }
         rest = rest.slice(m[0].length);
         first = false;
       }
     }
-    return { play: p, ms: timeOf(raw.ms) };
+    return kept();
   }
   function progress(kind, raw) {
     const kept = decode(kind, raw);
@@ -601,6 +618,6 @@
 
   globalThis.SolitaireModel = {
     KINDS, OPTIONS, NEVER, TOP, random, create, clone, key, keep, put, pile, headOf, lift, room, fits, token, act, refusal, won, targets, tap, due, reachable, plan, moves, hints,
-    route, follow, quiet, begin, turn, also, undo, seen, encode, decode, progress, checked, pick, dealFor, stops, goals, stepTo, fmtTime, red, last
+    route, plain, after, lead, follow, quiet, begin, turn, also, undo, seen, encode, decode, progress, checked, pick, dealFor, stops, goals, stepTo, fmtTime, red, last
   };
 })();

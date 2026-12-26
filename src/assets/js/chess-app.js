@@ -359,7 +359,6 @@
     act('new').querySelector('span').textContent = T.new_game;
     act('new').disabled = online && !table;
     for (const name of ['undo', 'hint']) act(name).hidden = online;
-    act('draw').hidden = !online;
     act('draw').disabled = !table || !table.log.length || !!State.over || !!table.elsewhere || table.asked('draw') || table.offered('draw') >= 0 || table.phase !== 'playing' || table.givenAway;
     const talking = table && !['waiting', 'lobby'].includes(table.phase);
     all('button[data-tab="online"] .ch-cap, button[data-fold="online"] .ch-cap').forEach((el) => { el.textContent = talking ? P.panel.chat : ONLINE; });
@@ -368,6 +367,10 @@
     $('btn-rematch').firstElementChild.textContent = !online ? T.rematch : asked ? P.ask.again_sent : again && table.offered('again') >= 0 ? T.rematch : P.ask.again_offer;
     $('btn-rematch').disabled = online && !!asked;
     $('btn-rematch').hidden = online && !again;
+    act('draw').hidden = !online || !!again;
+    act('again').hidden = !online || !again;
+    act('again').disabled = !!asked;
+    act('again').querySelector('span').textContent = asked ? P.ask.again_sent : T.rematch;
     if (($('btn-rematch').disabled || $('btn-rematch').hidden) && document.activeElement === $('btn-rematch')) $('btn-see-board').focus({ preventScroll: true });
     act('undo').disabled = !State.history.length;
     act('hint').disabled = !!State.over || hinting || engineTurn();
@@ -837,16 +840,24 @@
   }
 
   let asking = false;
-  async function sure(text, danger) {
+  async function sure(text, danger, words) {
     if (asking) return false;
     if (!window.mentriaConfirm) return true;
     asking = true;
-    try { return await window.mentriaConfirm(text, { danger }); } catch (e) { return false; } finally { asking = false; }
+    try { return await window.mentriaConfirm(text, { danger, ...words }); } catch (e) { return false; } finally { asking = false; }
   }
   const inProgress = () => State.history.length > 0 && !State.over;
 
   async function requestNew() {
-    if (State.mode === 'online') { Friend.leave(); return; }
+    if (State.mode === 'online') {
+      const t = Friend.table;
+      if (t && !State.over && !t.result && ['waiting', 'playing'].includes(t.phase)) {
+        const name = t.phase === 'playing' ? Friend.friendName() : t.invited;
+        if (!(await sure(name ? say(P.ask.kept, { name }) : P.ask.kept_plain, true, { ok: P.ask.another, cancel: P.ask.keep })) || Friend.table !== t) return;
+      }
+      Friend.leave();
+      return;
+    }
     if (inProgress() && !(await sure(T.confirm_new, true))) return;
     newGame();
   }
@@ -1346,7 +1357,7 @@
     return true;
   }
 
-  const ACTIONS = { new: requestNew, undo, flip, hint: requestHint, resign, draw: () => Friend.draw() };
+  const ACTIONS = { new: requestNew, undo, flip, hint: requestHint, resign, draw: () => Friend.draw(), again: () => Friend.again() };
 
   function onClick(e) {
     const b = e.target.closest('button');

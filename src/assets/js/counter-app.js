@@ -24,7 +24,7 @@
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   const touch = window.matchMedia('(pointer: coarse)');
 
-  const prefs = Object.assign({ limit: null, dir: 'v', size: 400, pair: true, crlf: false, paper: JA }, (() => {
+  const prefs = Object.assign({ limit: null, dir: 'v', size: 400, pair: true, crlf: false, paper: JA, large: true }, (() => {
     const p = Store && Store.get('tools', 'counter_prefs');
     return p && typeof p === 'object' ? p : {};
   })());
@@ -162,6 +162,17 @@
     return have < l.min ? fill(T.need, { min: num(l.min), n: num(l.min - have) }) : '';
   }
 
+  function besideLimit(made) {
+    const l = prefs.limit;
+    const on = !!prefs.paper && !(l && l.unit === 'sheets');
+    show('cc-also-paper', on);
+    if (!on) return '';
+    const more = !!l && l.unit === 'chars' && made.value <= l.max && made.paper.lines > Math.ceil(l.max / COLS);
+    put('cc-also-paper-n', sheetWords(made.paper.lines));
+    $('cc-also-paper').classList.toggle('is-more', more);
+    return more ? $('cc-also-paper').textContent.trim().replace(/\s+/g, ' ') : '';
+  }
+
   let earlier = '';
   let fitted = 0;
   let wasOver = false;
@@ -193,6 +204,7 @@
       put(`cc-also-${side}-name`, T['also_' + unit]);
       put(`cc-also-${side}`, num(n[unit]));
     });
+    besideLimit(made);
     const say = remark(made);
     put('cc-say', say);
     show('cc-say', !!say);
@@ -238,7 +250,7 @@
     telling = setTimeout(() => {
       if (!app.made || app.stale) { tell(400); return; }
       const r = room(app.made);
-      const line = [`${$('cc-label').textContent}: ${$('cc-big').textContent}`, r && r.left, remark(app.made)].filter(Boolean).join('. ');
+      const line = [`${$('cc-label').textContent}: ${$('cc-big').textContent}`, r && r.left, besideLimit(app.made), remark(app.made)].filter(Boolean).join('. ');
       if (line !== app.told) { app.told = line; $('cc-live').textContent = line; }
     }, after);
   }
@@ -455,7 +467,7 @@
   const keyOf = (l) => (!l ? 'none' : l.own ? 'own' : l.unit === 'sms' ? 'sms-0' : `${l.unit}-${l.max}${l.guide ? '-jp' : ''}`);
   limits.querySelectorAll('[data-limit]').forEach((b) => {
     const [unit, max] = b.dataset.limit.split('-');
-    if (unit === 'none' || unit === 'sms') return;
+    if (unit === 'none' || unit === 'sms' || unit === 'sheets') return;
     const n = document.createElement(b.firstChild ? 'b' : 'span');
     n.textContent = b.firstChild ? num(Number(max)) : fill(T['x_' + unit], { n: num(Number(max)) });
     if (b.firstChild) b.append(' ');
@@ -513,6 +525,7 @@
   const strip = $('cc-strip');
   const reel = $('cc-reel');
   const sheets = new Map();
+  const HALF = 10;
   let size = null;
   const total = () => Math.max(1, app.made ? app.made.paper.sheets : 1);
 
@@ -521,7 +534,10 @@
     const lines = prefs.size / COLS;
     const upright = prefs.dir === 'v';
     const across = upright ? lines * 1.32 + 0.32 + 0.9 : COLS + 0.9;
-    const cell = Math.max(10, Math.min(upright ? 24 : 26, Math.floor(((wide - 2) / across) * 4) / 4));
+    const fit = (units) => Math.max(10, Math.min(upright ? 24 : 26, Math.floor(((wide - 2) / units) * 4) / 4));
+    const tight = upright && lines > HALF && fit(across) < 18;
+    show('cc-large-row', tight);
+    const cell = tight && prefs.large ? fit(HALF * 1.32 + 0.32 + 0.9) : fit(across);
     const gap = cell * 0.32;
     const pad = cell * 0.45;
     const block = lines * (cell + gap) + gap;
@@ -591,6 +607,14 @@
   const slack = () => strip.scrollWidth - strip.clientWidth;
   const slide = (x, smooth) => strip.scrollTo({ left: prefs.dir === 'v' ? -x : x, behavior: smooth && !calm.matches ? 'smooth' : 'auto' });
   const goTo = (k, smooth) => slide(Math.max(0, Math.min(total() - 1, k)) * size.step, smooth);
+  const rest = () => Math.max(0, size.width - size.wide);
+  function turnTo(way) {
+    const from = placeNow();
+    const k = Math.floor(from / size.step);
+    const stops = [k - 1, k, k + 1, k + 2].filter((n) => n >= 0 && n < total()).flatMap((n) => [n * size.step, n * size.step + rest()]);
+    const to = way > 0 ? stops.find((x) => x > from + 2) : stops.filter((x) => x < from - 2).pop();
+    slide(to === undefined ? (way > 0 ? slack() : 0) : to, true);
+  }
   function drawVisible() {
     if (!size || !app.made) return;
     const from = placeNow();
@@ -601,8 +625,9 @@
     for (let k = a; k <= b; k++) drawSheet(k);
     const room = slack();
     const end = room > 2 && from >= room - 2;
-    show('cc-turn', room > 2);
-    put('cc-at', fill(T.sheet_of, { a: num(end ? n : Math.min(n, Math.round(from / size.step) + 1)), b: num(n) }));
+    show('cc-turn', room > 2 && app.made.paper.lines > 0);
+    const near = rest() ? Math.floor((from + size.wide / 2) / size.step) : Math.round(from / size.step);
+    put('cc-at', fill(T.sheet_of, { a: num(end ? n : Math.min(n, near + 1)), b: num(n) }));
     $('cc-prev').disabled = from <= 2;
     $('cc-next').disabled = end;
   }
@@ -619,10 +644,14 @@
     reel.style.width = total() * size.step - 14 + 'px';
     reel.style.height = size.height + 'px';
     if (app.follow && made.paper.lines) {
-      const s = Paper.find(made.paper, text.selectionEnd).sheet;
-      const x = s * size.step;
+      const spot = Paper.find(made.paper, text.selectionEnd);
+      const x = spot.sheet * size.step;
       const from = placeNow();
-      if (x < from - 1) slide(x, false);
+      if (rest()) {
+        const edge = x + size.pad + (spot.line % (prefs.size / COLS)) * (size.cell + size.gap);
+        const end = edge + size.cell + size.gap * 2;
+        if (edge < from || end > from + size.wide) slide(end > x + size.wide ? x + rest() : x, false);
+      } else if (x < from - 1) slide(x, false);
       else if (x + size.width > from + size.wide + 1) slide(x + size.width - size.wide, false);
     }
     app.follow = false;
@@ -630,8 +659,8 @@
   }
   let scrolling = 0;
   strip.addEventListener('scroll', () => { cancelAnimationFrame(scrolling); scrolling = requestAnimationFrame(drawVisible); }, { passive: true });
-  $('cc-prev').addEventListener('click', () => { if (size) goTo(Math.ceil((placeNow() - 2) / size.step) - 1, true); });
-  $('cc-next').addEventListener('click', () => { if (size) goTo(Math.floor((placeNow() + 2) / size.step) + 1, true); });
+  $('cc-prev').addEventListener('click', () => { if (size) turnTo(-1); });
+  $('cc-next').addEventListener('click', () => { if (size) turnTo(1); });
   strip.addEventListener('click', (e) => {
     const line = e.target.closest('.cc__line');
     if (!line || !app.made) return;
@@ -653,20 +682,37 @@
     paper.hidden = !on;
     $('cc-paper-btn').setAttribute('aria-expanded', String(on));
     $('cc-paper-btn').classList.toggle('is-on', on);
+    if (app.made) besideLimit(app.made);
     if (!on) { sheets.forEach((el) => el.remove()); sheets.clear(); size = null; return; }
     if (app.made) drawPaper();
     if (go) paper.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
   }
-  $('cc-paper-btn').addEventListener('click', () => {
-    prefs.paper = paper.hidden;
+  function paperShows() {
+    const box = paper.getBoundingClientRect();
+    const head = $('cc-head').getBoundingClientRect();
+    const top = head.top < box.top ? Math.max(0, head.bottom) : 0;
+    return Math.min(box.bottom, window.innerHeight) - Math.max(box.top, top) >= Math.min(160, box.height);
+  }
+  function setPaper(on) {
+    prefs.paper = on;
     savePrefs();
-    openPaper(prefs.paper, true);
+    openPaper(on, true);
+  }
+  $('cc-paper-btn').addEventListener('click', () => {
+    if (paper.hidden || paperShows()) setPaper(paper.hidden);
+    else paper.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
+  });
+  $('cc-paper-hide').addEventListener('click', () => {
+    setPaper(false);
+    $('cc-paper-btn').focus({ preventScroll: true });
   });
   const redo = () => { savePrefs(); sheets.forEach((el) => el.remove()); sheets.clear(); size = null; strip.scrollLeft = 0; look(); };
   UI.segmented($('cc-dir'), (v) => { prefs.dir = v; strip.dataset.dir = v; redo(); }).set(prefs.dir);
   UI.segmented($('cc-size'), (v) => { prefs.size = Number(v); redo(); }).set(String(prefs.size));
   $('cc-pair').checked = prefs.pair;
   $('cc-pair').addEventListener('change', (e) => { prefs.pair = e.target.checked; savePrefs(); look(); });
+  $('cc-large').checked = prefs.large;
+  $('cc-large').addEventListener('change', (e) => { prefs.large = e.target.checked; redo(); });
   $('cc-crlf').checked = prefs.crlf;
   $('cc-crlf').addEventListener('change', (e) => { prefs.crlf = e.target.checked; savePrefs(); look(); });
 

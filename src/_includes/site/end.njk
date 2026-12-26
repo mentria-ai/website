@@ -2,7 +2,15 @@ try {
 (function () {
   if (window.self !== window.top) return;
   if (document.documentElement.classList.contains('is-standalone')) return;
-  if (document.documentElement.classList.contains('feed-layout')) return;
+  var GUIDE_KEY = 'mentria_pwa_install_guide';
+  var guided = false;
+  if (!window.__mentriaRedirecting) {
+    try {
+      guided = window.sessionStorage.getItem(GUIDE_KEY) === '1';
+      window.sessionStorage.removeItem(GUIDE_KEY);
+    } catch (_) {}
+  }
+  if (document.documentElement.classList.contains('feed-layout') && !guided) return;
   var returning = document.documentElement.classList.contains('app-chrome');
 
   var DISMISS_KEY   = 'mentria_pwa_install_dismissed_at';
@@ -231,6 +239,20 @@ try {
     }
   }
 
+  var manifestClosed = false;
+  function checkManifest() {
+    if (!isApplePlatform) return;
+    fetch('/manifest.json?v=' + Date.now(), { credentials: 'omit', cache: 'no-store' })
+      .then(function (r) { manifestClosed = !r.ok; })
+      .catch(function () {});
+  }
+
+  function goHomeForGuide() {
+    try { window.sessionStorage.setItem(GUIDE_KEY, '1'); } catch (_) { return false; }
+    window.location.assign({{ (localePrefix + "/") | dump | safe }});
+    return true;
+  }
+
   function install() {
     if (ls) ls.removeItem(SEEN_KEY);
     if (deferredPrompt) {
@@ -241,6 +263,7 @@ try {
       });
       return;
     }
+    if (manifestClosed && goHomeForGuide()) return;
     populateSheet();
     openSheet();
   }
@@ -285,11 +308,17 @@ try {
     if (offered || document.querySelector('[data-install-quiet]')) return;
     if (ls && ls.getItem(INSTALLED_KEY)) return;
     offered = true;
+    checkManifest();
     if (document.documentElement.classList.contains('is-fullscreen-tool') && showChip()) return;
     showBanner();
   }
-  window.addEventListener('mentria:success', offer);
-  if (returning) {
+  if (guided) {
+    populateSheet();
+    openSheet();
+  } else {
+    window.addEventListener('mentria:success', offer);
+  }
+  if (returning && !guided) {
     var engagedSpent = 0, engagedFrom = 0, engagedTimer = 0;
     var armEngaged = function () {
       clearTimeout(engagedTimer);

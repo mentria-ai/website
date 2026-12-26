@@ -490,7 +490,7 @@
       "h1": "Windthread: um jogo de luta de pipas com técnica de verdade",
       "lede": "Um botão só e física real de pipas. Puxe a linha, solte e corte a do rival antes que ele corte a sua. Oito lições ensinam a mão. Joga no navegador, até sem internet.",
       "tldr": "Windthread é um jogo de luta de pipas com um botão só, sobre os telhados ao anoitecer. Segure para puxar a linha, solte para dar linha. Antes de cada luta você escolhe a laje: a barlavento sua linha cai por cima da dele, então você deixa correr; a sotavento ela vem por baixo, então você puxa. A linha que fica parada é a que é cortada. As pipas, as linhas, o vento e o desgaste são simulados em unidades reais, e a técnica se baseia em como quem empina pipa luta de verdade. Vencer lutas e terminar lições abre mais pipas, linhas e estações. Dá para jogar por toque, mouse, teclado ou controle, de lado ou por trás de quem empina.",
-      "seo_title": "Windthread: jogo de luta de pipas de verdade",
+      "seo_title": "Jogo de pipa de combate no navegador: Windthread",
       "seo_description": "Lute com pipas sobre os telhados com um botão só. Vento, linha e técnica reais, dez pipas, nove linhas e oito lições. Grátis no navegador."
     },
     "invoice": {
@@ -640,8 +640,8 @@
     },
     "radio": {
       "title": "Rádio infinita",
-      "lede": "Música grátis de artistas independentes, tocando sem parar, com algumas faixas da Mentria feitas com IA. A rádio aprende seu gosto no seu dispositivo, e seu histórico fica neste navegador.",
-      "tldr": "Música grátis sem fim no seu navegador: chiptune, eletrônica, downtempo, techno, house e mais. A maioria das faixas é de artistas independentes que as compartilham com licenças abertas Creative Commons, e algumas são feitas pela Mentria com IA. Cada faixa mostra quem a fez e a licença, e as dos artistas têm link para a original. A música vem de um catálogo público, convertida para streaming, e suas curtidas e seu histórico ficam neste navegador, onde a rádio os usa para aprender seu gosto. Não precisa de conta.",
+      "lede": "Música grátis de artistas independentes, tocando sem parar. A rádio aprende seu gosto no seu dispositivo, e seu histórico fica neste navegador.",
+      "tldr": "Música grátis sem fim no seu navegador: chiptune, eletrônica, downtempo, techno, house e mais. Todas as faixas são de artistas independentes que as compartilham com licenças abertas Creative Commons. Cada faixa mostra quem a fez e a licença, e tem link para a original. A música vem de um catálogo público, convertida para streaming, e suas curtidas e seu histórico ficam neste navegador, onde a rádio os usa para aprender seu gosto. Não precisa de conta.",
       "seo_title": "Rádio infinita: música grátis de artistas independentes",
       "seo_description": "Rádio online grátis que nunca acaba: chiptune, eletrônica, downtempo e house de artistas independentes com licenças abertas. Sem conta, e aprende o seu gosto."
     },
@@ -826,15 +826,16 @@
       "title": "Teste da idade do ouvido",
       "lede": "Até que agudo você ouve? Três caixas acendem, uma tem um tom e você escolhe. Leva um minuto, é por diversão, sem microfone e sem instalar nada.",
       "tldr": "Um teste da idade do ouvido em que não adianta chutar. Três caixas acendem uma depois da outra e só uma tem um tom, então um chute acerta uma vez em três e o teste pergunta de novo. Primeiro você ajusta o volume com um tom comum; os tons do teste tocam em um nível fixo, mais forte que esse tom, e o nível não aumenta conforme o tom fica mais agudo. O resultado é o tom mais agudo que você distinguiu, em hertz, com uma faixa de idade ampla, nossa leitura de estudos publicados, como guia aproximado. É por diversão, não é um exame médico, e alto-falantes e fones fazem muita diferença.",
-      "seo_title": "Teste de audição online: a idade do seu ouvido",
+      "seo_title": "Teste de audição online por idade e frequência",
       "seo_description": "Teste de audição online em que não adianta chutar: três caixas e um só tom. Veja até que agudo você ouve e um guia de idade. Sem microfone, por diversão."
     },
     "compass": {
       "title": "Bússola",
+      "h1": "Bússola online",
       "lede": "Uma bússola online sem app para instalar: abra no navegador e leia seu rumo magnético direto do sensor do celular.",
       "tldr": "Aponte o celular e leia o rumo. Esta bússola funciona inteiramente no seu navegador usando o magnetômetro do aparelho, então não há nada para instalar, nenhuma conta, e as leituras não são enviadas. A rosa dos ventos gira para que o seu rumo fique sempre embaixo da marca do topo, e um toque trava o rumo que você quiser guardar. Ela aponta o norte magnético, que se afasta do norte geográfico conforme a declinação da sua região.",
-      "seo_title": "Bússola online: funciona no navegador do celular",
-      "seo_description": "Uma bússola online sem instalar app. Abra no navegador do celular para ler seu rumo magnético pelo sensor do aparelho, travar uma direção e seguir em frente."
+      "seo_title": "Bússola online grátis: norte e graus no celular",
+      "seo_description": "Bússola online grátis e sem app. Abra no celular para achar o norte, ver sua direção em graus e travar um rumo para seguir."
     },
     "speedometer": {
       "title": "Velocímetro GPS",
@@ -1846,8 +1847,7 @@
       "progress_aria": "Posição de reprodução",
       "retry": "Tentar novamente",
       "err_format": "Este navegador não reproduz o formato de áudio da rádio. No iPhone e iPad é preciso iOS 18.4 ou mais recente.",
-      "source": "Faixa original",
-      "made_with_ai": "feita com IA"
+      "source": "Faixa original"
     },
     "ai-chat": {
       "tldr_heading": "O que é AI Chat?",

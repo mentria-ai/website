@@ -42,7 +42,6 @@ eleventyComputed:
           <span class="rd__mood" id="rd-mood"></span>
           <a class="rd__credit" id="rd-license" target="_blank" rel="license noopener" hidden></a>
           <a class="rd__credit" id="rd-source" target="_blank" rel="noopener" hidden>{{ "tool.radio.source" | t }}</a>
-          <span class="rd__own" id="rd-own" hidden>{{ "tool.radio.made_with_ai" | t }}</span>
         </span>
       </div>
     </div>
@@ -120,7 +119,6 @@ window.RADIO_COPY = {
   sleepLeft:       {{ ("tool.radio.sleep_left"       | t) | dump | safe }},
   sleepMinutes:    {{ ("tool.radio.sleep_minutes"    | t) | dump | safe }},
   source:          {{ ("tool.radio.source"           | t) | dump | safe }},
-  madeWithAi:      {{ ("tool.radio.made_with_ai"     | t) | dump | safe }},
   floatDocTitle:   {{ ("tool.radio.float_doc_title"  | t) | dump | safe }},
   btnPlayAria:     {{ ("tool.radio.btn_play_aria"    | t) | dump | safe }},
   btnPauseAria:    {{ ("tool.radio.btn_pause_aria"   | t) | dump | safe }}
@@ -274,8 +272,7 @@ window.RADIO_COPY = {
 .rd__credit { padding: 0.25rem 0; color: var(--term-muted); }
 .rd__credit[href] { text-decoration: underline; text-underline-offset: 2px; }
 .rd__credit[href]:hover { color: var(--syn-cyan); }
-.rd__credit[hidden],
-.rd__own[hidden] { display: none; }
+.rd__credit[hidden] { display: none; }
 
 .rd__progress {
   width: 100%;

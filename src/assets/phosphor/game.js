@@ -13,9 +13,9 @@ const BOB_PER_METER = 2.1;
 const SWAY_TAU = 0.09;
 const SWAY_LOOK_GAIN = 0.55;
 const SWAY_LOOK_CLAMP = 0.35;
+const SWAY_FIRE_CLAMP = 0.1;
 const SWAY_IDLE_RATE = 1.7;
 const SWAY_IDLE_AMP = 0.024;
-const SPRINT_TAU = 0.12;
 const ADS_TAU = 0.18;
 const RECOIL_KICK = 0.42;
 const RECOIL_TAU = 0.09;
@@ -491,10 +491,14 @@ function onFire(e) {
   scene.muzzle = 1;
   const cam = scene.camera;
   basis(cam.yaw, cam.pitch);
-  const lat = MUZZLE_LAT * (1 - vm.adsBlend);
-  mFrom[0] = cam.pos[0] + fwd[0] * MUZZLE_FWD + rgt[0] * lat - upv[0] * MUZZLE_DOWN;
-  mFrom[1] = cam.pos[1] + fwd[1] * MUZZLE_FWD + rgt[1] * lat - upv[1] * MUZZLE_DOWN;
-  mFrom[2] = cam.pos[2] + fwd[2] * MUZZLE_FWD + rgt[2] * lat - upv[2] * MUZZLE_DOWN;
+  const eye = e.origin && e.origin.length > 2 ? e.origin : cam.pos;
+  const tip = call(renderer, 'muzzle');
+  const half = Math.tan(cam.fovY / 2) * MUZZLE_FWD;
+  const lat = tip ? tip[0] * half * aspect : MUZZLE_LAT * (1 - vm.adsBlend);
+  const rise = tip ? tip[1] * half : -MUZZLE_DOWN;
+  mFrom[0] = eye[0] + fwd[0] * MUZZLE_FWD + rgt[0] * lat + upv[0] * rise;
+  mFrom[1] = eye[1] + fwd[1] * MUZZLE_FWD + rgt[1] * lat + upv[1] * rise;
+  mFrom[2] = eye[2] + fwd[2] * MUZZLE_FWD + rgt[2] * lat + upv[2] * rise;
   const hit = e.hit;
   if (hit && hit.point && hit.point.length > 2) {
     mTo[0] = num(hit.point[0], mFrom[0]);
@@ -502,11 +506,10 @@ function onFire(e) {
     mTo[2] = num(hit.point[2], mFrom[2]);
     spawnSpark(mTo);
   } else {
-    const o = e.origin && e.origin.length > 2 ? e.origin : cam.pos;
     const d = e.dir && e.dir.length > 2 ? e.dir : fwd;
-    mTo[0] = num(o[0], 0) + num(d[0], 0) * TRACER_RANGE;
-    mTo[1] = num(o[1], 0) + num(d[1], 0) * TRACER_RANGE;
-    mTo[2] = num(o[2], 0) + num(d[2], 0) * TRACER_RANGE;
+    mTo[0] = num(eye[0], 0) + num(d[0], 0) * TRACER_RANGE;
+    mTo[1] = num(eye[1], 0) + num(d[1], 0) * TRACER_RANGE;
+    mTo[2] = num(eye[2], 0) + num(d[2], 0) * TRACER_RANGE;
   }
   spawnTracer(mFrom, mTo);
 }
@@ -561,13 +564,13 @@ function assembleScene(st, dt) {
   const lookRateY = dt > 0 ? localIntents.lookDy / dt : 0;
   const breathe = Math.sin(vm.bobPhase * 0.35 + runMs * 0.001 * SWAY_IDLE_RATE) * SWAY_IDLE_AMP * (0.25 + tired);
   const swayScale = (1 - 0.6 * vm.adsBlend) * (1 + 0.8 * tired);
-  const targetX = clamp(-lookRateX * SWAY_LOOK_GAIN * swayScale, -SWAY_LOOK_CLAMP, SWAY_LOOK_CLAMP);
-  const targetY = clamp((-lookRateY * SWAY_LOOK_GAIN * swayScale) + breathe, -SWAY_LOOK_CLAMP, SWAY_LOOK_CLAMP);
+  const swayCap = st && st.firing ? SWAY_FIRE_CLAMP : SWAY_LOOK_CLAMP;
+  const targetX = clamp(-lookRateX * SWAY_LOOK_GAIN * swayScale, -swayCap, swayCap);
+  const targetY = clamp((-lookRateY * SWAY_LOOK_GAIN * swayScale) + breathe, -swayCap, swayCap);
   vm.sway[0] = ease(vm.sway[0], targetX, SWAY_TAU, dt);
   vm.sway[1] = ease(vm.sway[1], targetY, SWAY_TAU, dt);
 
-  const sprinting = st && (st.move === 'sprint' || st.move === 'slide');
-  vm.sprintBlend = ease(vm.sprintBlend, sprinting ? 1 : 0, SPRINT_TAU, dt);
+  vm.sprintBlend = clamp(num(st && st.carry01, 0), 0, 1);
 
   const rel = st && typeof st.reloading01 === 'number' ? clamp(st.reloading01, 0, 1) : null;
   vm.reloadPhase = rel;

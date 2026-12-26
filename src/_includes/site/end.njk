@@ -59,6 +59,7 @@ try {
     deferredPrompt = null;
     banner.hidden = true;
     banner.classList.remove('pwa-install-banner--visible');
+    room(false);
     closeSheet();
     markMenu(false);
     paintEntries();
@@ -78,26 +79,15 @@ try {
     }).catch(function () {});
   }
 
-  var bannerDesc = banner.querySelector('.pwa-install-banner__desc');
-  var bannerDescInner = banner.querySelector('.pwa-install-banner__desc-inner');
-  function setupDescMarquee() {
-    if (!bannerDesc || !bannerDescInner || banner.hidden) return;
-    bannerDesc.classList.remove('is-marquee');
-    var overflow = bannerDescInner.scrollWidth - bannerDesc.clientWidth;
-    if (overflow > 2) {
-      bannerDesc.style.setProperty('--marquee-shift', (-overflow) + 'px');
-      bannerDesc.style.setProperty('--marquee-duration', Math.min(16, Math.max(7, 5 + overflow / 16)).toFixed(1) + 's');
-      bannerDesc.classList.add('is-marquee');
-    }
+  function room(on) {
+    var root = document.documentElement;
+    root.classList.toggle('has-install-bar', on);
+    if (on) root.style.setProperty('--install-bar-h', banner.offsetHeight + 'px');
   }
-  if (window.ResizeObserver) {
-    var descRO = new ResizeObserver(function () { setupDescMarquee(); });
-    if (bannerDesc) descRO.observe(bannerDesc);
-    if (bannerDescInner) descRO.observe(bannerDescInner);
-  }
+  if (window.ResizeObserver) new ResizeObserver(function () { if (!banner.hidden) room(banner.classList.contains('pwa-install-banner--visible')); }).observe(banner);
 
   function showBanner() {
-    if (document.querySelector('[data-install-quiet]')) return;
+    if (document.querySelector('[data-install-quiet], [data-install-nobar]')) return;
     if (!available()) return;
     var root = document.documentElement;
     if (root.classList.contains('is-fullscreen-tool')) {
@@ -108,6 +98,11 @@ try {
         showBanner();
       });
       wait.observe(root, { attributes: true, attributeFilter: ['class'] });
+      return;
+    }
+    var at = document.activeElement;
+    if (at && at.matches && at.matches('input, textarea, select, [contenteditable]')) {
+      document.addEventListener('focusout', function () { setTimeout(showBanner, 400); }, { once: true });
       return;
     }
     if (ls) {
@@ -122,7 +117,7 @@ try {
     banner.hidden = false;
     void banner.offsetHeight;
     banner.classList.add('pwa-install-banner--visible');
-    setupDescMarquee();
+    room(true);
   }
 
   function dismissBanner() {
@@ -131,6 +126,7 @@ try {
       try { ls.setItem(DISMISS_KEY, String(Date.now())); } catch (_) {}
     }
     banner.classList.remove('pwa-install-banner--visible');
+    room(false);
     setTimeout(function () { banner.hidden = true; }, 280);
   }
 
@@ -357,9 +353,9 @@ try {
     offered = true;
     checkManifest();
     var full = document.documentElement.classList.contains('is-fullscreen-tool');
-    var game = !!document.querySelector('.game-page');
-    if ((full || game) && markMenu(true)) return;
-    if (!game) showBanner();
+    var plain = !document.querySelector('.game-page, [data-install-nobar]');
+    if ((full || !plain) && markMenu(true)) return;
+    if (plain) showBanner();
   }
   if (guided) {
     populateSheet();

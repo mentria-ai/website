@@ -402,7 +402,7 @@
   },
   "pwa": {
     "banner_title": "Install Mentria",
-    "banner_desc": "Add to home screen — works offline.",
+    "banner_desc": "Install Mentria to open it like an app",
     "install_btn": "Install",
     "dismiss": "Dismiss",
     "sheet_title_ios": "Install Mentria on iPhone",

@@ -224,7 +224,8 @@ a:hover { color: #67e8f9; }
 .skip-link:focus { top: 0; }
 body:has(.deck) .site-header { display: none; }
 #main-content:focus { outline: none; }
-html:not(.is-fullscreen-tool):has(.pwa-install-banner--visible) { scroll-padding-bottom: 110px; }
+html.has-install-bar:not(.is-fullscreen-tool) { scroll-padding-bottom: calc(var(--install-bar-h, 62px) + 24px + var(--sab)); }
+html.has-install-bar:not(.is-fullscreen-tool) body { padding-bottom: calc(var(--install-bar-h, 62px) + 24px + var(--sab)); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto !important; }
 }
@@ -1127,7 +1128,8 @@ html.app-chrome .hero-scrim {
   transform: translateY(calc(100% + 24px));
   opacity: 0;
   transition: transform 0.32s var(--ease-out), opacity 0.24s ease;
-  max-width: 420px;
+  width: fit-content;
+  max-width: min(540px, calc(100vw - 24px));
   margin: 0 auto;
   /* Don't intercept taps until visible. */
   pointer-events: none;
@@ -1148,45 +1150,16 @@ html.app-chrome .hero-scrim {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 
-.pwa-install-banner__body {
-  flex: 1;
+.pwa-install-banner__text {
+  flex: 1 1 auto;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  line-height: 1.25;
-}
-
-.pwa-install-banner__title {
-  font-size: 13px;
-  font-weight: 700;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
   color: var(--term-fg-strong);
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.pwa-install-banner__desc {
-  font-size: 11.5px;
-  color: var(--term-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.pwa-install-banner__desc-inner { display: inline-block; white-space: nowrap; will-change: transform; }
-.pwa-install-banner__desc.is-marquee { text-overflow: clip; }
-.pwa-install-banner__desc.is-marquee .pwa-install-banner__desc-inner {
-  animation: pwa-desc-marquee var(--marquee-duration, 10s) ease-in-out infinite;
-}
-@keyframes pwa-desc-marquee {
-  0%, 15% { transform: translateX(0); }
-  50%, 65% { transform: translateX(var(--marquee-shift, 0px)); }
-  100% { transform: translateX(0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pwa-install-banner__desc.is-marquee { white-space: normal; overflow: visible; text-overflow: clip; }
-  .pwa-install-banner__desc.is-marquee .pwa-install-banner__desc-inner { white-space: normal; animation: none; }
+  text-wrap: balance;
 }
 
 .pwa-install-banner__cta {
@@ -1377,8 +1350,7 @@ body.pwa-sheet-open { overflow: hidden; }
 @media (max-width: 380px) {
   .pwa-install-banner { gap: 8px; padding: 8px 8px 8px 10px; }
   .pwa-install-banner__cta { padding: 7px 11px; font-size: 12px; }
-  .pwa-install-banner__title { font-size: 12.5px; }
-  .pwa-install-banner__desc { font-size: 11px; }
+  .pwa-install-banner__text { font-size: 13px; }
 }
 
 .launcher__pinned .launch-tile,

@@ -402,7 +402,7 @@
   },
   "pwa": {
     "banner_title": "Installer Mentria",
-    "banner_desc": "Ajouter à l’écran d’accueil — fonctionne hors ligne.",
+    "banner_desc": "Installez Mentria comme une appli",
     "install_btn": "Installer",
     "dismiss": "Fermer",
     "sheet_title_ios": "Installer Mentria sur iPhone",

@@ -402,7 +402,7 @@
   },
   "pwa": {
     "banner_title": "Instalar Mentria",
-    "banner_desc": "Añadir a la pantalla de inicio — funciona sin conexión.",
+    "banner_desc": "Instala Mentria y ábrela como una app",
     "install_btn": "Instalar",
     "dismiss": "Cerrar",
     "sheet_title_ios": "Instalar Mentria en iPhone",

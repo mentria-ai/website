@@ -2543,10 +2543,12 @@ const removeDevice = async (d) => {
   const next = await DEV.withoutDevice(trust, myDev, d.sigFp);
   devSet('devtrust', next);
   devSet('devices', next);
+  if (ownSync) ownSync.tell(d.spub, { devices: next });
   notice(fmt(T.devices.removed, { name: devLabel(d) }));
   paintDevices(next);
   bridge.hello().catch(() => {});
 };
+let devReady = null;
 const initDevices = async () => {
   myDev = await ensureDeviceKeys();
   await refreshDevices();
@@ -2683,18 +2685,68 @@ const openAiThread = async (t) => {
 const SAVE_OPENS_SHEET = IOS_DEVICE;
 let historySync = null;
 let ownSync = null;
-const OWN_KEYS = ['contacts', 'contacts_gone', 'devices', 'devjoin'];
-const ownRead = () => (myId ? Object.assign({ devices: devGet('devices') || undefined, devjoin: devGet('devjoin') || undefined }, CID.contactsForDevices()) : null);
-const ownTake = async (d) => {
-  if (!myId || !d || typeof d !== 'object') return;
-  const mtime = Date.now();
-  for (const [key, merge] of [['devices', DEV.mergeDeviceRecords], ['devjoin', DEV.mergeJoins]]) {
-    if (!d[key] || typeof d[key] !== 'object' || JSON.stringify(d[key]).length > 60000) continue;
-    const cur = devGet(key);
-    const next = merge(cur, d[key]);
-    if (next && Object.keys(next).length && JSON.stringify(next) !== JSON.stringify(cur)) { try { MentriaStore.set('comms', key, next, { remote: true, mtime }); } catch (_) {} }
+const OWN_KEYS = ['contacts', 'contacts_gone', 'devices', 'devtrust'];
+const OWN_LIST_MAX = 60000;
+const deviceIn = (list, sigFp) => (DEV.trustedFps(list).includes(sigFp) ? list.devices.find((d) => d.sigFp === sigFp) : null);
+const hasDevice = (list, spub) => DEV.trustedFps(list).some((fp) => samePubOf(deviceIn(list, fp).spub, spub));
+const stillMine = (list) => !!myDev && !!deviceIn(list, myDev.sign.sigFp);
+const ownMe = async () => { await (devReady || Promise.resolve()).catch(() => {}); return myDev ? { spub: myDev.sign.spub, signKey: myDev.sign.signKey } : null; };
+const ownTrusted = (spub) => { const trust = devTrust(); return stillMine(trust) && hasDevice(trust, spub); };
+const ownIntro = async () => { await ownMe(); const trust = devTrust(); return { size: DEV.trustedFps(trust).length, since: trust && trust.devices[0] ? trust.devices[0].added : 0 }; };
+const ownFamily = async () => { const list = devGet('devices'); return list && myDev && list.by !== myDev.sign.sigFp && (await DEV.verifyList(list)) ? list : null; };
+const ownAsk = async (spub, d) => {
+  const trust = devTrust();
+  if (!stillMine(trust) || trust.devices.length !== 1 || (trust.removed || []).length) return null;
+  const fp = myDev.sign.sigFp;
+  const family = await ownFamily();
+  if (family && ((family.removed || []).includes(fp) || !hasDevice(family, spub))) return null;
+  if (!family) {
+    const since = Number(d.since) || 0;
+    const mine = trust.devices[0].added;
+    const theirs = await sigFingerprint(spub);
+    if (!(Number(d.size) > 1 || since < mine || (since === mine && theirs < fp))) return null;
   }
-  if (await CID.takeContacts(d)) contactsMoved();
+  const joins = devGet('devjoin') || {};
+  if (joins[fp] && Date.now() - joins[fp].ts < DAY_MS) return joins[fp];
+  const invite = devGet('devinvite');
+  const join = await DEV.makeJoin(trust.devices[0], invite && invite.nonce, myDev);
+  devSet('devjoin', DEV.mergeJoins(joins, { [fp]: join }));
+  return join;
+};
+const ownJoin = async (spub, join) => {
+  if (!stillMine(devTrust())) return;
+  const cur = devGet('devjoin');
+  const next = DEV.mergeJoins(cur, { [join.entry.sigFp]: join });
+  if (JSON.stringify(next) !== JSON.stringify(cur)) { try { MentriaStore.set('comms', 'devjoin', next, { remote: true, mtime: Date.now() }); } catch (_) {} }
+};
+const ownDevices = async (list, { trusted, spub }) => {
+  if (!list || typeof list !== 'object' || JSON.stringify(list).length > OWN_LIST_MAX || !(await DEV.verifyList(list))) return;
+  const trust = devTrust();
+  if (trusted) {
+    if (!deviceIn(trust, list.by)) return;
+  } else {
+    const signer = stillMine(trust) ? await DEV.canAdopt(trust, list, myDev.sign.sigFp) : null;
+    const family = signer ? await ownFamily() : null;
+    if (!signer || !samePubOf(signer.spub, spub) || (family && !hasDevice(family, spub))) return;
+  }
+  const cur = devGet('devices');
+  const next = DEV.mergeDeviceRecords(cur, list);
+  if (JSON.stringify(next) !== JSON.stringify(cur)) { try { MentriaStore.set('comms', 'devices', next, { remote: true, mtime: Date.now() }); } catch (_) {} }
+};
+const ownTake = async (d, from) => {
+  if (!myId || !myDev) return;
+  await ownDevices(d.devices, from);
+  if (from.trusted && await CID.takeContacts(d)) contactsMoved();
+};
+const ownRead = () => (myId ? Object.assign({ devices: devTrust() || undefined }, CID.contactsForDevices()) : null);
+const keyDiffTold = new Set();
+const keyDiffText = async (c) => fmt(T.people.key_diff, { name: c.name || c.fp, fp: await sigFingerprint(c.spub) });
+const tellKeyDiffs = async () => {
+  for (const c of CID.getContacts()) {
+    if (!c.keyDiff || !c.spub || keyDiffTold.has(c.fp)) continue;
+    keyDiffTold.add(c.fp);
+    notice(await keyDiffText(c));
+  }
 };
 const contactsMoved = () => {
   if (currentDmContact) {
@@ -2704,6 +2756,7 @@ const contactsMoved = () => {
   if (!els.contactList.querySelector('.comms__room-rename')) renderContacts();
   subscribeUnread();
   updatePushStatus();
+  tellKeyDiffs();
 };
 window.addEventListener('mentria:write', (e) => {
   const d = e.detail || {};
@@ -2816,6 +2869,7 @@ const onFileChange = (id, extra) => {
   if (extra && extra.threadId === SELF_THREAD) {
     if (extra.hello && extra.device) { presence.seen(extra.device, true); selfPeers.set(extra.peerId, extra.device.id); if (inSelf()) { announcePeer(extra.peerId); renderPeerList(); } }
     if (extra.left) { if (aiHost) aiHost.peerLeft(extra.peerId); aiClient.peerLeft(extra.peerId); }
+    if (extra.left && ownSync) ownSync.left(extra.peerId);
     if (extra.left && selfPeers.has(extra.peerId)) { presence.gone(selfPeers.get(extra.peerId)); selfPeers.delete(extra.peerId); }
     refreshSelfHeader();
     if (inSelf()) for (const r of fileLines.keys()) paintAttach(r);
@@ -3024,7 +3078,7 @@ const startFiles = async (st) => {
   }
   if (!historySync) historySync = new HistorySync({ store: st, onChange: () => { refreshHomeThreads(); } });
   else historySync.setStore(st);
-  if (!ownSync) ownSync = new OwnSync({ read: ownRead, take: ownTake });
+  if (!ownSync) ownSync = new OwnSync({ me: ownMe, binding: bindingIn, trusted: ownTrusted, intro: ownIntro, onIntro: ownAsk, onJoin: ownJoin, read: ownRead, take: ownTake });
   if (!attach) attach = createAttach({ joinFilesRoom, threadInfo: threadInfoFor, knock: knockThread, onChange: onFileChange, device: myDevice, pinned: [SELF_THREAD], onRoom: (tid, r) => { if (tid === SELF_THREAD) { historySync.bind(r); ownSync.bind(r); aiClient.bind(r); if (aiHost) { aiHost.bind(r, { ownsPeers: false }); aiTakeLock(); } } }, onHello: (tid, peerId) => { if (tid === SELF_THREAD) { historySync.hello(peerId).catch(() => {}); ownSync.hello(peerId).catch(() => {}); if (aiHost) aiHost.peerJoined(peerId); } }, canServe: () => true, askRelay: (rec) => relayAsk({ self: rec.threadId === 'self', viaRelay: true, size: rec.size }) });
   if (!persistAsked && matchMedia('(display-mode: standalone)').matches && navigator.storage && navigator.storage.persist) { persistAsked = true; navigator.storage.persist().catch(() => {}); }
   try {
@@ -3485,14 +3539,16 @@ const publishChat = async (text, cmid, extra) => {
   }
 };
 
-const connBinding = (peerId) => {
+const bindingIn = (r, peerId) => {
   try {
-    const pc = room && room.getPeers ? room.getPeers()[peerId] : null;
+    const pc = r && r.getPeers ? r.getPeers()[peerId] : null;
     const local = pc && pc.localDescription ? certFingerprints(pc.localDescription.sdp) : '';
     const remote = pc && pc.remoteDescription ? certFingerprints(pc.remoteDescription.sdp) : '';
     return local && remote ? { local, remote } : null;
   } catch (_) { return null; }
 };
+
+const connBinding = (peerId) => bindingIn(room, peerId);
 
 const finishCheck = (peerId) => {
   const pend = pendingChecks.get(peerId);
@@ -3685,6 +3741,7 @@ const joinNew = async (roomName, b64Key = null, opts = {}) => {
   if (isDmRoom(roomName)) {
     sysTop(T.log.dm_note);
     if (currentDmContact && currentDmContact.waiting) sysTop(fmt(T.people.waiting_note, { name: whoNow() }));
+    if (currentDmContact && currentDmContact.keyDiff && currentDmContact.spub) keyDiffText(currentDmContact).then((text) => { if (seq === joinSeq) sysTop(text); });
   }
   else if (!opts.self) sysTop(myProfile.name ? fmt(T.log.alone_named, { name: myProfile.name, room: roomName }) : fmt(T.log.alone, { room: roomName }));
   if (chatKey && !isDmRoom(roomName) && !opts.self) sysTop(T.log.enc_note);
@@ -5439,7 +5496,8 @@ const initIdentity = async () => {
     myLegacyFp = await CID.legacyFingerprint(myId.publicJwk);
     try { mySign = await CID.ensureSigningKey(); } catch (_) { mySign = null; }
     if (mySign) { try { mySign.link = { spub: mySign.spub, s: await signLink(mySign.signKey, myId.publicJwk) }; } catch (_) { mySign.link = null; } }
-    initDevices().catch(() => {});
+    devReady = initDevices();
+    devReady.catch(() => {});
     if (els.idSig) { els.idSig.hidden = !mySign; els.idSig.textContent = mySign ? fmt(T.sign.my_key, { fp: mySign.sigFp }) : ''; }
     openHistory();
     try { await CID.migrateFingerprints(); } catch (_) {}

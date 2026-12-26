@@ -290,7 +290,7 @@ export const addContact = async (payload) => {
     if (typeof payload.annTs === 'number' && payload.annTs <= (entry.annTs || 0)) return entry;
     entry.name = String(payload.name || entry.name || '').slice(0, 32);
     if (payload.ring) entry.ring = String(payload.ring).slice(0, 64);
-    if (linked) { entry.spub = { x: payload.spub.x, y: payload.spub.y }; entry.ssig = payload.ssig; }
+    if (linked) { entry.spub = { x: payload.spub.x, y: payload.spub.y }; entry.ssig = payload.ssig; delete entry.keyDiff; }
     if (typeof payload.annTs === 'number') delete entry.waiting;
   } else {
     entry = {
@@ -353,8 +353,13 @@ const joinContact = (cur, inc) => {
   const out = Object.assign({}, cur, { name: pick('name') || '' });
   const ring = pick('ring');
   if (ring) out.ring = ring;
-  const from = newer && inc.spub ? inc : cur.spub ? cur : inc;
-  if (from.spub) { out.spub = from.spub; if (from.ssig) out.ssig = from.ssig; else delete out.ssig; }
+  if (inc.spub && cur.spub) {
+    if (samePub(cur.spub, inc.spub)) { delete out.keyDiff; if (!cur.ssig) out.ssig = inc.ssig; }
+    else out.keyDiff = true;
+  } else if (inc.spub) {
+    out.spub = inc.spub;
+    out.ssig = inc.ssig;
+  }
   if (inc.addedAt > (cur.addedAt || 0)) out.addedAt = inc.addedAt;
   if (newer) out.annTs = inc.annTs;
   if (!(cur.waiting && inc.waiting)) delete out.waiting;

@@ -547,10 +547,10 @@
     "fancy-text": {
       "title": "Letras bonitas",
       "h1": "Generador de letras bonitas",
-      "lede": "Escribe una vez y mira tu texto en negrita, cursiva, caligrafía, burbujas y más. Copia el estilo que te guste y pégalo en una bio, un nombre de usuario o un post.",
+      "lede": "Escribe una vez y mira tu texto en negrita, cursiva, caligrafía, burbujas y más. Copia el estilo que te guste y pégalo en una bio, un nombre visible o un post.",
       "tldr": "Una página que cambia las letras normales por caracteres especiales que parecen tener estilo: negrita, cursiva, caligrafía, gótica, doble trazo, burbujas, cuadros, versalitas, ancho completo, tachado, subrayado y al revés. Son caracteres, no formato, así que puedes pegarlos donde solo se admite texto normal. Tu texto se guarda en este dispositivo y sigue ahí cuando vuelves.",
       "seo_title": "Letras bonitas para copiar y pegar, en negrita",
-      "seo_description": "Escribe tu texto y cópialo en negrita, cursiva, caligrafía, burbujas, versalitas o al revés. Pégalo en tu bio, tu nombre de usuario o un post. Sin registro."
+      "seo_description": "Escribe tu texto y cópialo en negrita, cursiva, caligrafía, burbujas, versalitas o al revés. Pégalo en tu bio, tu nombre visible o un post. Sin registro."
     },
     "activity": {
       "downloading": "descargando",

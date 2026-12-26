@@ -547,10 +547,10 @@
     "fancy-text": {
       "title": "Texte stylé",
       "h1": "Générateur de texte stylé",
-      "lede": "Tapez une fois et voyez votre texte en gras, en italique, en cursive, en bulles et plus encore. Copiez le style qui vous plaît et collez-le dans une bio, un pseudo ou un post.",
+      "lede": "Tapez une fois et voyez votre texte en gras, en italique, en cursive, en bulles et plus encore. Copiez le style qui vous plaît et collez-le dans une bio, un nom affiché ou un post.",
       "tldr": "Une page qui remplace les lettres ordinaires par des caractères spéciaux qui semblent stylés : gras, italique, cursive, gothique, double trait, bulles, carrés, petites capitales, pleine chasse, barré, souligné et à l’envers. Ce sont des caractères et non une mise en forme : vous pouvez donc les coller là où seul le texte brut est accepté. Votre texte est conservé sur cet appareil et vous le retrouvez à la prochaine visite.",
       "seo_title": "Générateur de texte stylé : gras, cursive, bulles",
-      "seo_description": "Tapez votre texte et copiez-le en gras, en italique, en cursive, en bulles, en petites capitales ou à l’envers. Collez-le dans une bio, un pseudo ou un post."
+      "seo_description": "Tapez votre texte et copiez-le en gras, italique, cursive, bulles, petites capitales ou à l’envers. Collez-le dans une bio, un nom affiché ou un post."
     },
     "activity": {
       "downloading": "téléchargement",

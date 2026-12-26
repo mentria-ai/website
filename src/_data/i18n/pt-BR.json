@@ -547,10 +547,10 @@
     "fancy-text": {
       "title": "Letras diferentes",
       "h1": "Gerador de letras diferentes",
-      "lede": "Digite uma vez e veja seu texto em negrito, itálico, cursiva, bolhas e mais. Copie o estilo de que gostar e cole em uma bio, um nome de usuário ou um post.",
+      "lede": "Digite uma vez e veja seu texto em negrito, itálico, cursiva, bolhas e mais. Copie o estilo de que gostar e cole em uma bio, um nome de exibição ou um post.",
       "tldr": "Uma página que troca letras comuns por caracteres especiais que parecem ter estilo: negrito, itálico, cursiva, gótica, traço duplo, bolhas, quadrados, versalete, largura total, riscado, sublinhado e de cabeça para baixo. São caracteres, não formatação, então dá para colar onde só entra texto comum. Seu texto fica guardado neste aparelho e continua lá quando você volta.",
       "seo_title": "Letras diferentes para copiar e colar",
-      "seo_description": "Digite seu texto e copie em negrito, itálico, letra cursiva, bolhas, versalete ou de cabeça para baixo. Cole na bio, no nome de usuário ou em um post."
+      "seo_description": "Digite seu texto e copie em negrito, itálico, letra cursiva, bolhas, versalete ou de cabeça para baixo. Cole na bio, no nome de exibição ou em um post."
     },
     "activity": {
       "downloading": "baixando",

@@ -547,10 +547,10 @@
     "fancy-text": {
       "title": "Fancy Text",
       "h1": "Fancy Text Generator",
-      "lede": "Type once and see your text in bold, italic, cursive, bubble letters and more. Copy the one you like and paste it into a bio, a username or a post.",
+      "lede": "Type once and see your text in bold, italic, cursive, bubble letters and more. Copy the one you like and paste it into a bio, a display name or a post.",
       "tldr": "A page that swaps plain letters for special characters that look styled: bold, italic, cursive, Gothic, outline, bubbles, squares, small caps, full width, crossed out, underlined and upside down. They are characters, not formatting, so you can paste them where only plain text is allowed. Your text is kept on this device, so it’s there the next time you open the page.",
       "seo_title": "Fancy Text Generator: Bold, Italic and Cursive",
-      "seo_description": "Type your text and copy it in bold, italic, cursive, bubble letters, small caps or upside down. Paste it into a bio, a username or a post. No sign-up."
+      "seo_description": "Type your text and copy it in bold, italic, cursive, bubble letters, small caps or upside down. Paste it into a bio, a display name or a post. No sign-up."
     },
     "activity": {
       "downloading": "downloading",

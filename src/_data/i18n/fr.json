@@ -2792,7 +2792,6 @@
       "note_blocked": "Cette pièce ne peut pas bouger.",
       "note_must_here": "Cette pièce doit prendre.",
       "note_not_there": "Cette pièce ne peut pas aller là.",
-      "note_not_yours": "Cette pièce n’est pas à vous.",
       "note_pick": "Choisissez d’abord une de vos pièces.",
       "can_jump": "peut prendre",
       "jump_to": "{a} à {b}",

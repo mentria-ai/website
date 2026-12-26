@@ -2792,7 +2792,6 @@
       "note_blocked": "That piece can't move.",
       "note_must_here": "That piece has to jump.",
       "note_not_there": "That piece can't move there.",
-      "note_not_yours": "That piece isn't yours.",
       "note_pick": "Pick up one of your pieces first.",
       "can_jump": "can jump",
       "jump_to": "{a} to {b}",

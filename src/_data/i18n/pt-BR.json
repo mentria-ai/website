@@ -2792,7 +2792,6 @@
       "note_blocked": "Essa peça não tem para onde ir.",
       "note_must_here": "Essa peça precisa capturar.",
       "note_not_there": "Essa peça não pode ir para lá.",
-      "note_not_yours": "Essa peça não é sua.",
       "note_pick": "Escolha primeiro uma das suas peças.",
       "can_jump": "pode capturar",
       "jump_to": "{a} para {b}",

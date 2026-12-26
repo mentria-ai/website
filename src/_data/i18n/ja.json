@@ -2792,7 +2792,6 @@
       "note_blocked": "そのコマは動けません。",
       "note_must_here": "そのコマは、取る手しか選べません。",
       "note_not_there": "そのコマは、そこへは動けません。",
-      "note_not_yours": "それは相手のコマです。",
       "note_pick": "先に自分のコマを選んでください。",
       "can_jump": "取れます",
       "jump_to": "{a}から{b}",

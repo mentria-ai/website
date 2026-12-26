@@ -17,6 +17,7 @@
   const S = { m: null, mode: 'computer', level: 1, to: 3, cube: false, mirror: false, labels: true, single: true, auto: false, run: 0, phase: 'wait', picked: 0, ways: new Map(), hint: null, seat: 0 };
   const brain = Shell.engine([Bot.source()], Bot);
   const cup = Shell.engine([Dice.source()], { toss: Dice.toss });
+  const gate = new window.TurnGate(() => Clock.rate);
   const board = new window.BackgammonView.Board($('board'), { toss: (room) => cup.ask('toss', room) });
   $('board').prepend(board.canvas);
 
@@ -51,7 +52,7 @@
   }
   function ask(list, seat, far = false) {
     S.asked = { seat, far };
-    pills(list, seat);
+    pills(list.map(([label, act, main]) => [label, () => { if (!gate.press()) act(); }, main]), seat);
     place($('pills'), seat, far);
   }
   function tell(text, { seat = S.seat, far = true, ms = 0 } = {}) {
@@ -185,6 +186,7 @@
 
   function halt() {
     S.run++;
+    gate.open();
     S.picked = 0;
     S.ways = new Map();
     S.hint = null;
@@ -265,6 +267,7 @@
 
   function next() {
     const s = state();
+    if (S.mode === 'pair' && s.seat !== S.seat) gate.close();
     S.seat = s.seat;
     S.phase = 'wait';
     if (over() || s.phase === 'open') { finish(); return; }
@@ -801,7 +804,7 @@
     }
     return {
       ok: !wrong.length, wrong, busy, phase: S.phase, seat: s.seat, log: S.m.log.slice(), turn: turn && { dice: turn.dice, steps: turn.steps, left: turn.left }, state: s, at: turn ? turn.at : s.at,
-      legal: Match.legal(S.m).map((x) => `${x.from}/${x.to}`), picked: S.picked, to: [...S.ways.keys()], held: Shell.S.held, card: Shell.cardOpen(), pills: [...$('pills').children].map((b) => b.textContent), note: $('note').classList.contains('is-on') ? $('note').textContent : '', mode: S.mode, level: S.level, method: Shell.S.method, out: brain.out, undo: canUndo(), px: board.g.u * 0.95
+      legal: Match.legal(S.m).map((x) => `${x.from}/${x.to}`), picked: S.picked, to: [...S.ways.keys()], held: Shell.S.held, card: Shell.cardOpen(), pills: gate.early ? [] : [...$('pills').children].map((b) => b.textContent), note: $('note').classList.contains('is-on') ? $('note').textContent : '', mode: S.mode, level: S.level, method: Shell.S.method, out: brain.out, undo: canUndo(), px: board.g.u * 0.95
     };
   }
 
@@ -849,7 +852,7 @@
     all('.pb-piece', app).forEach((el) => { el.innerHTML = Art.checkerSvg(el.closest('#bar-top') ? 1 : 0); });
     new ResizeObserver(relayout).observe($('board'));
     document.fonts.ready.then(() => board.refresh());
-    if (params.get('qa') === '1') window.__tables = { check, S, board, brain, cup, Match, Clock, throwDice, showCard, calm };
+    if (params.get('qa') === '1') window.__tables = { check, S, gate, board, brain, cup, Match, Clock, throwDice, showCard, calm };
     relayout();
     if (filming) { film(); return; }
     Shell.wire({

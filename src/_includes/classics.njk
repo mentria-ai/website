@@ -329,15 +329,18 @@
   .cl-eval-fill { position: absolute; inset: 0; background: #7cc9d6; transform: scaleY(var(--e, 0.5)); transform-origin: bottom; transition: transform 420ms var(--ease-in-out); }
   .cl-app.is-turned .cl-eval-fill { transform-origin: top; }
 
-  .cl-bar { display: flex; align-items: center; gap: 0.5rem; height: 44px; min-width: 0; color: var(--term-muted); }
+  .cl-bar { --tone: var(--syn-cyan); --soft: #a5effc; position: relative; isolation: isolate; display: flex; align-items: center; gap: 0.5rem; height: 44px; min-width: 0; padding: 0 0.6rem; color: var(--term-muted); }
+  .cl-bar[data-side="-1"] { --tone: var(--syn-pink); --soft: #fbcfe8; }
+  .cl-bar::before { content: ""; position: absolute; inset: 4px 0; z-index: -1; border: 1px solid var(--tone); border-radius: var(--radius-md); background: color-mix(in srgb, var(--tone) 12%, transparent); opacity: 0; transition: opacity 200ms var(--ease-in-out); }
+  .cl-bar.is-turn::before { opacity: 1; }
   #bar-top { grid-area: above; }
   #bar-bot { grid-area: below; }
-  .pb-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: 0; transition: opacity 200ms var(--ease-in-out); }
+  .pb-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--tone); opacity: 0; transition: opacity 200ms var(--ease-in-out); }
   .cl-bar.is-turn .pb-dot { opacity: 1; }
   .pb-piece { flex: none; width: 28px; height: 28px; }
   .pb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.84rem; }
-  .cl-bar.is-turn .pb-name { color: var(--term-fg-strong); }
-  .pb-state { flex: none; font-size: 0.72rem; }
+  .cl-bar.is-turn .pb-name { color: var(--soft); font-weight: 600; }
+  .pb-state { flex: none; font-size: 0.78rem; color: var(--soft); }
   .pb-state.is-must { color: var(--syn-amber); }
   .pb-pile { flex: none; display: flex; margin-left: auto; }
   .pb-pile canvas { flex: none; width: 24px; height: 24px; }
@@ -450,6 +453,7 @@
     .cl-eval { width: 100%; height: 3px; align-self: start; border: 0; border-radius: 0; }
     .cl-eval-fill, .cl-app.is-turned .cl-eval-fill { transform: scaleX(var(--e, 0.5)); transform-origin: left; }
     .cl-bar { height: 42px; padding: 0 0.75rem; }
+    .cl-bar::before { inset: 3px 0.35rem; }
     .cl-under { flex: none; margin: 0; padding: 0; }
     .cl-acts { padding: 0 0.25rem; }
     .cl-acts button { border-radius: 0; }
@@ -535,7 +539,7 @@
 
 <script>
   window.CLASSICS_I18N = {
-{%- for key in ["cyan", "pink", "you", "computer", "level_0", "level_1", "level_2", "level_3", "to_move", "thinking", "must_jump", "keep_jumping", "no_moves", "ahead_label", "even", "ahead_little", "ahead_well", "ahead_winning", "over", "n_moves", "one_move", "you_win", "computer_wins", "color_wins", "draw", "why_taken", "why_blocked", "why_quiet", "why_repeat", "why_resigned", "why_stuck", "why_full", "why_full_four", "four_across", "four_up", "four_diagonal", "four_more", "ask_new", "ask_swap", "ask_rules", "ask_resign", "note_full", "note_skip", "note_skip_you", "note_skip_computer", "note_must", "note_must_most", "note_blocked", "note_two_ways", "note_no_trap", "note_taken", "note_chain", "hint_say", "hint_column", "column", "column_full", "board_checkers", "board_reversi", "board_four", "square", "square_light", "empty", "man", "king", "disc", "can_move", "turn_say", "you_first", "you_second", "you_are", "panel_open", "panel_close", "saved"] %}
+{%- for key in ["cyan", "pink", "you", "computer", "level_0", "level_1", "level_2", "level_3", "to_move", "thinking", "must_jump", "keep_jumping", "no_moves", "ahead_label", "even", "ahead_little", "ahead_well", "ahead_winning", "over", "n_moves", "one_move", "you_win", "computer_wins", "color_wins", "draw", "why_taken", "why_blocked", "why_quiet", "why_repeat", "why_resigned", "why_stuck", "why_full", "why_full_four", "four_across", "four_up", "four_diagonal", "four_more", "ask_new", "ask_swap", "ask_rules", "ask_resign", "note_full", "note_skip", "note_skip_you", "note_skip_computer", "note_must", "note_must_most", "note_blocked", "note_two_ways", "note_no_trap", "note_taken", "note_chain", "hint_say", "hint_column", "column", "column_full", "board_checkers", "board_reversi", "board_four", "square", "square_light", "empty", "man", "king", "disc", "can_move", "turn_say", "note_turn", "you_first", "you_second", "you_are", "panel_open", "panel_close", "saved"] %}
     {{ key }}: {{ (("tool.classics." + key) | t) | dump | safe }}{% if not loop.last %},{% endif %}
 {%- endfor %}
   };
@@ -546,5 +550,6 @@
 <script src="/assets/js/classics-fx.js?v={{ buildHash }}"></script>
 <script src="/assets/js/classics-art.js?v={{ buildHash }}"></script>
 <script src="/assets/js/classics-view.js?v={{ buildHash }}"></script>
+<script src="/assets/js/turn-gate.js?v={{ buildHash }}"></script>
 {% include "game-save.njk" %}
 <script src="/assets/js/classics-app.js?v={{ buildHash }}"></script>

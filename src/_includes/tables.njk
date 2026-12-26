@@ -263,15 +263,20 @@
   .tb-tag { position: absolute; left: 50%; top: calc(var(--seat, 60px) + 5px); transform: translateX(-50%); padding: 0.1rem 0.55rem; border-radius: 999px; background: #1b2429; color: var(--term-fg); font-size: 0.72rem; white-space: nowrap; animation: tb-in 160ms var(--ease-in-out); }
   .tb-stock { position: absolute; z-index: 1; transform: translateY(-50%); color: var(--term-muted); font-size: 0.78rem; pointer-events: none; font-variant-numeric: tabular-nums; }
 
-  .tb-bar { display: flex; align-items: center; gap: 0.5rem; height: 44px; min-width: 0; color: var(--term-muted); }
+  .tb-bar { --tone: var(--syn-cyan); --soft: #a5effc; position: relative; isolation: isolate; display: flex; align-items: center; gap: 0.5rem; height: 44px; min-width: 0; padding: 0 0.6rem; color: var(--term-muted); }
+  #bar-top { --tone: var(--syn-pink); --soft: #fbcfe8; }
+  .tb-bar::before { content: ""; position: absolute; inset: 4px 0; z-index: -1; border: 1px solid var(--tone); border-radius: var(--radius-md); background: color-mix(in srgb, var(--tone) 12%, transparent); opacity: 0; transition: opacity 200ms var(--ease-in-out); }
+  .tb-bar.is-turn::before { opacity: 1; }
   .pb-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: 0; transition: opacity 200ms var(--ease-in-out); }
   .is-turn > .pb-dot { opacity: 1; }
+  .tb-bar > .pb-dot { background: var(--tone); }
   .pb-piece { flex: none; width: 24px; height: 24px; }
   .pb-piece svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .pb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.84rem; }
   .is-turn > .pb-name { color: var(--term-fg-strong); }
+  .tb-bar.is-turn > .pb-name { color: var(--soft); font-weight: 600; }
   .tb-seat .pb-name { font-size: inherit; }
-  .pb-state { flex: none; color: var(--accent); font-size: 0.74rem; }
+  .pb-state { flex: none; color: var(--soft); font-size: 0.78rem; }
   .pb-pips { flex: none; margin-left: auto; font-size: 0.76rem; font-variant-numeric: tabular-nums; }
   .pb-score { flex: none; min-width: 2.4rem; color: var(--term-fg-strong); font-size: 0.86rem; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
   .pb-score:empty { display: none; }
@@ -395,7 +400,8 @@
     .tb-stage { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
     .tb-board { flex: 1 1 0; min-height: 0; height: auto; max-height: 147cqw; }
     .tb-app[data-game="dominoes"] .tb-board { max-height: none; border-radius: 0; box-shadow: inset 0 1px 0 var(--term-border-strong), inset 0 -1px 0 var(--term-border-strong); }
-    .tb-bar { flex: none; height: 40px; padding: 0 0.75rem 0 0.5rem; }
+    .tb-bar { flex: none; height: 40px; padding: 0 0.75rem; }
+    .tb-bar::before { inset: 3px 0.35rem; }
     .tb-bar .pb-name { font-size: clamp(0.6rem, calc(6cqw - 10px), 0.84rem); }
     .tb-under { flex: none; padding: 0; }
     .tb-acts { padding: 0 0.25rem; }
@@ -462,7 +468,9 @@
     .tb-app[data-game="dominoes"] .tb-top .tb-tabs button { padding: 0 0.25rem; font-size: clamp(0.56rem, 1.25cqw, 0.68rem); }
     .tb-app[data-game="dominoes"] #saved-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     #levels { display: none; }
-    .tb-bar { height: 34px; gap: 0.35rem; }
+    .tb-bar { height: 34px; gap: 0.35rem; padding: 0 0.3rem; }
+    .tb-bar::before { inset: 2px 0; }
+    .tb-bar > .pb-dot { display: none; }
     .tb-bar .pb-name { font-size: clamp(0.58rem, 1.45cqw, 0.84rem); }
     .tb-bar .pb-piece { width: 20px; height: 20px; }
     .tb-bar :is(.pb-state, .pb-pips) { font-size: clamp(0.62rem, 1.45cqw, 0.76rem); }
@@ -514,6 +522,7 @@
 <script src="/assets/js/backgammon-bot.js?v={{ buildHash }}"></script>
 <script src="/assets/js/backgammon-match.js?v={{ buildHash }}"></script>
 <script src="/assets/js/backgammon-view.js?v={{ buildHash }}"></script>
+<script src="/assets/js/turn-gate.js?v={{ buildHash }}"></script>
 <script src="/assets/js/tables-shell.js?v={{ buildHash }}"></script>
 <script src="/assets/js/backgammon-app.js?v={{ buildHash }}"></script>
 {%- else %}

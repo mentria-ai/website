@@ -24,8 +24,9 @@
 
   const State = {
     g: Model.create(), mode: 'ai', who: Model.seated('ai'), run: 0, auto: true, method: '', press: null, pick: null, stop: -1,
-    held: false, queue: []
+    held: false, queue: [], again: []
   };
+  const gate = new window.TurnGate(() => Fx.Clock.rate);
   const script = Model.REPLAY.steps.slice();
   const Luck = {
     die: () => 1 + Math.floor(Math.random() * 6),
@@ -279,6 +280,7 @@
     if (!next) return false;
     State.g = next;
     if (next.won >= 0) forget(true); else save();
+    $('btn-undo').disabled = !canUndo();
     return true;
   }
 
@@ -299,6 +301,7 @@
       const p = Model.current(State.g);
       const seat = seatOf(p);
       if (p !== last) {
+        if (last >= 0 && State.mode === 'hotseat') gate.close();
         last = p;
         face(p);
         roster();
@@ -308,7 +311,7 @@
         const thrown = await seat.roll(p, hits);
         if (off()) return;
         if (!thrown) { app.dataset.replay = 'done'; return; }
-        const value = State.queue.shift() || thrown;
+        const value = State.queue.shift() || State.again.pop() || thrown;
         if (!act({ kind: 'roll', value })) continue;
         hits = [];
         await dice.roll(value, { pace: seat.pace }).done;
@@ -372,6 +375,7 @@
     State.press = null;
     State.pick = null;
     State.stop = -1;
+    gate.open();
     rollBtn.classList.remove('is-asking');
     card.hidden = true;
     board.load(g.seats, g.pos);
@@ -385,6 +389,7 @@
     const inside = [card, saved, board.host].some((el) => el.contains(document.activeElement));
     const { count, quick, mode } = { ...State.g, mode: State.mode, ...setup };
     State.g = Model.create({ count, quick });
+    State.again.length = 0;
     State.mode = mode;
     State.who = Model.seated(mode);
     hold(false);
@@ -397,6 +402,7 @@
 
   function hold(on) {
     State.held = on;
+    $('btn-undo').disabled = !canUndo();
     saved.hidden = !on;
     rollBtn.parentElement.classList.toggle('is-held', on);
   }
@@ -406,6 +412,19 @@
     const inside = saved.contains(document.activeElement);
     hold(false);
     if (inside) rollBtn.focus({ preventScroll: true });
+    loop();
+  }
+
+  const canUndo = () => State.mode === 'hotseat' && !State.held && State.g.won < 0 && /\d/.test(State.g.log);
+  function undo() {
+    if (asking || !canUndo()) return;
+    const was = Model.back(State.g);
+    if (!was) return;
+    State.g = was.game;
+    State.again.push(was.die);
+    lay();
+    $('btn-undo').disabled = !canUndo();
+    save();
     loop();
   }
 
@@ -433,6 +452,7 @@
     mark('count-tabs', 'count', g.count);
     $('btn-quick').setAttribute('aria-checked', g.quick);
     $('btn-auto').setAttribute('aria-checked', State.auto);
+    $('btn-undo').hidden = State.mode !== 'hotseat' || filming;
   }
 
   function flipAuto() {
@@ -469,7 +489,7 @@
     paintMethod();
   }
 
-  const press = () => { if (State.press && card.hidden && !State.held && !blocked() && !helpOpen()) State.press(); };
+  const press = () => { if (!gate.press() && State.press && card.hidden && !State.held && !blocked() && !helpOpen()) State.press(); };
 
   function onClick(e) {
     const { x, y } = finger || { x: e.clientX, y: e.clientY };
@@ -488,6 +508,7 @@
     } else if (b.dataset.mode) { if (b.dataset.mode !== State.mode) change({ mode: b.dataset.mode }); }
     else if (b.dataset.count) { if (Number(b.dataset.count) !== State.g.count) change({ count: Number(b.dataset.count) }); }
     else if (b === rollBtn) press();
+    else if (b.id === 'btn-undo') undo();
     else if (b.id === 'btn-new' || b.id === 'btn-saved-new') change({});
     else if (b.id === 'btn-quick') change({ quick: !State.g.quick });
     else if (b.id === 'btn-auto') flipAuto();
@@ -535,6 +556,7 @@
     } else if (e.repeat) return;
     else if (k === '?') openHelp();
     else if (k.toLowerCase() === 'n') change({});
+    else if (k.toLowerCase() === 'u') undo();
   }
 
   function wirePad() {
@@ -551,12 +573,13 @@
     window.addEventListener('mentria:gamepad:button', (e) => {
       if (!e.detail || !e.detail.pressed || blocked()) return;
       const n = e.detail.name;
-      if (!['a', 'b', 'start'].includes(n)) return;
+      if (!['a', 'b', 'x', 'start'].includes(n)) return;
       setMethod('gamepad');
       if (helpOpen()) help.hidePopover();
       else if (n === 'start') openHelp();
       else if (!card.hidden) { if (n === 'b' || document.activeElement === $('btn-card-see')) seeBoard(); else fresh(); }
       else if (n === 'b') return;
+      else if (n === 'x') undo();
       else if (State.held) { if (document.activeElement === $('btn-saved-new')) change({}); else resume(); }
       else if (State.pick) confirmStop();
       else press();
@@ -603,7 +626,7 @@
     const { base, log, ...g } = State.g;
     return {
       ...g, mode: State.mode, turns: log.length, now: Model.current(g), moves: Model.moves(State.g), stops: board.stops, stop: State.stop, auto: State.auto, method: State.method,
-      ready: !!State.press, choosing: !!State.pick, held: State.held, card: !card.hidden, busy: Fx.Clock.live.size,
+      ready: !!State.press && !gate.early, choosing: !!State.pick, held: State.held, card: !card.hidden, busy: Fx.Clock.live.size,
       px: board.px, dice: dice.value, fallbacks: dice.fallbacks, who: $('say-who').textContent, what: $('say-what').textContent
     };
   }
@@ -659,6 +682,7 @@
   }
   function reopen(raw) {
     const kept = open(raw);
+    State.again.length = 0;
     hold(false);
     lay();
     ready(false);
@@ -676,7 +700,7 @@
     if (!filming) wire();
     paintMethod();
     setTimeout(() => board.warm(), 300);
-    if (params.get('qa') === '1') window.__ludo = { check, facts, queue: State.queue, board, dice, luck: Luck, seats: Seats };
+    if (params.get('qa') === '1') window.__ludo = { check, facts, gate, queue: State.queue, board, dice, luck: Luck, seats: Seats };
     if (filming) {
       app.inert = true;
       app.dataset.replay = 'playing';

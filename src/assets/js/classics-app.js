@@ -38,6 +38,7 @@
   const stageHost = document.createElement('div');
   $('board').append(stageHost);
   const stage = new window.ClassicsView.Stage(stageHost, { game: GAME, labels: false });
+  const gate = new window.TurnGate(() => Fx.Clock.rate);
   const pad = document.createElement('div');
   const cells = [];
 
@@ -417,6 +418,7 @@
 
   function halt() {
     run++;
+    gate.open();
     owed[1] = 0;
     owed[-1] = 0;
     tally = null;
@@ -509,6 +511,7 @@
     });
     render(false);
     const skip = !e.post.end && e.post.side === side;
+    if (S.mode === 'pair' && !over() && !skip) gate.close();
     say(over() ? `${who(side)}: ${spoken(e.text)}. ${endWords().join('. ')}` : `${who(side)}: ${spoken(e.text)}. ${skip ? '' : tint(T.turn_say, { color: e.post.side })}`);
     if (theirTurn() && !filming) ask(live(), S.level);
     film.then(() => {
@@ -821,7 +824,10 @@
     if (REVERSI) { note(live().b[i] ? T.note_taken : T.note_no_trap); return; }
     const list = routes();
     const v = (S.hop ? S.hop.state : live()).b[i];
-    if (v * live().side <= 0) return;
+    if (v * live().side <= 0) {
+      if (v) note(S.mode === 'pair' ? tint(T.note_turn, { color: live().side }) : tint(T.you_are, { color: S.human }), 1600);
+      return;
+    }
     if (S.hop) note(T.note_chain);
     else if (list.length && list[0].caps.length) note(S.match.options.rules === 'international' ? T.note_must_most : T.note_must);
     else note(T.note_blocked, 1600);
@@ -854,7 +860,7 @@
   const carried = (e) => { const p = locate(e); return { x: p.x - 0.5, y: p.y - 0.5 - (e.pointerType === 'touch' ? 0.45 : 0.05), h: 0.2 }; };
 
   function onDown(e) {
-    if (e.button || !e.isPrimary || filming) return;
+    if (e.button || !e.isPrimary || filming || gate.press()) return;
     if (S.held) resume();
     if (stage.film && canMove()) stage.skip();
     clearAim();
@@ -1009,6 +1015,7 @@
 
   function activate(k, jump) {
     if (S.held) { resume(); return; }
+    if (gate.press()) return;
     if (stage.film && canMove()) stage.skip();
     if (!canMove()) return;
     if (FOUR) {
@@ -1307,7 +1314,7 @@
     if (!stage.film) b.forEach((v, i) => { if (v !== s.b[i]) wrong.push(`${i}: ${v} not ${s.b[i]}`); });
     const saved = storeGet('games', SAVE);
     if (S.match.log.length && (!saved || String(saved.log) !== String(S.match.log))) wrong.push('the save is behind');
-    return { ok: !wrong.length, wrong, busy: !!stage.film, log: S.match.log.slice(), side: live().side, b: s.b, end: live().end, over: over(), mode: S.mode, level: S.level, human: S.human, selected: S.selected, hop: S.hop && S.hop.path, cursor: S.cursor, held: S.held, card: !card.hidden, can: canMove(), moves: legal().map(Rules.write), stops: stops(), focus: S.focus, method: S.method, flip: S.flip, jobs: brain.jobs.size, plain: brain.out };
+    return { ok: !wrong.length, wrong, busy: !!stage.film, log: S.match.log.slice(), side: live().side, b: s.b, end: live().end, over: over(), mode: S.mode, level: S.level, human: S.human, selected: S.selected, hop: S.hop && S.hop.path, cursor: S.cursor, held: S.held, card: !card.hidden, can: canMove() && !gate.early, moves: legal().map(Rules.write), stops: stops(), focus: S.focus, method: S.method, flip: S.flip, jobs: brain.jobs.size, plain: brain.out };
   }
 
   async function film() {
@@ -1373,7 +1380,7 @@
     new ResizeObserver(measure).observe(side);
     openSheet(false);
     paintMethod();
-    if (params.get('qa') === '1') window.__classics = { check, S, stage, brain, Fx, commit, newGame };
+    if (params.get('qa') === '1') window.__classics = { check, S, gate, stage, brain, Fx, commit, newGame };
     document.fonts.ready.then(() => stage.refresh());
     setTimeout(() => stage.warm(), 400);
     if (filming) { film(); return; }

@@ -569,15 +569,67 @@
 
   var APPLE_TOUCH = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var HAS_CLOSE_WATCHER = typeof window.CloseWatcher === 'function' && !APPLE_TOUCH;
+  var BACK_WAIT = 400;
   var backStack = [];
-  var backGuard = false;
+  var backHeld = [];
+  var backBusy = false;
+  var backTimer = 0;
+  var plainPush = null;
+  var plainReplace = null;
+
+  function backMark(st) {
+    return st && typeof st === 'object' && st.mOverlay > 0 ? st.mOverlay : 0;
+  }
+
+  function afterBack(fn) {
+    if (backBusy || backHeld.length) backHeld.push(fn);
+    else fn();
+  }
+
+  function heldWrite(real) {
+    return function (st, title, url) {
+      backHeld.push(function () {
+        if (backMark(st)) {
+          st = Object.assign({}, history.state, st);
+          delete st.mOverlay;
+        }
+        real.call(history, st, title || '', url);
+      });
+    };
+  }
+
+  function settleBack() {
+    clearTimeout(backTimer);
+    backBusy = false;
+    history.pushState = plainPush;
+    history.replaceState = plainReplace;
+    while (!backBusy && backHeld.length) {
+      try { backHeld.shift()(); } catch (e) { console.error(e); }
+    }
+  }
+
+  function stepBack(steps) {
+    backBusy = true;
+    plainPush = history.pushState;
+    plainReplace = history.replaceState;
+    history.pushState = heldWrite(plainPush);
+    history.replaceState = heldWrite(plainReplace);
+    backTimer = setTimeout(settleBack, BACK_WAIT);
+    try { if (steps > 1) history.go(-steps); else history.back(); } catch (e) { settleBack(); }
+  }
 
   if (!HAS_CLOSE_WATCHER) {
     window.addEventListener('popstate', function () {
-      if (backGuard) { backGuard = false; return; }
-      var fn = backStack.pop();
-      if (fn) { try { fn(); } catch (e) {} }
-    });
+      if (backBusy) { settleBack(); return; }
+      if (!backStack.length || backMark(history.state) >= backStack.length) return;
+      try { backStack.pop().close(); } catch (e) {}
+    }, true);
+    var dropSpare = function () {
+      var spare = backMark(history.state) - backStack.length;
+      if (spare > 0) stepBack(spare);
+    };
+    window.addEventListener('pageshow', function (e) { if (e.persisted) afterBack(dropSpare); });
+    dropSpare();
   }
 
   function backDismiss(closeFn) {
@@ -591,16 +643,20 @@
         return { release: function () { if (fired) return; try { w.destroy(); } catch (e) {} } };
       }
     }
-    try { history.pushState({ mOverlay: backStack.length + 1 }, ''); } catch (e) {}
-    backStack.push(closeFn);
+    var layer = { close: closeFn, pushed: false };
+    backStack.push(layer);
+    afterBack(function () {
+      if (backStack.indexOf(layer) === -1) return;
+      layer.pushed = true;
+      try { history.pushState({ mOverlay: backMark(history.state) + 1 }, ''); } catch (e) {}
+    });
     return {
       history: true,
       release: function () {
-        var i = backStack.lastIndexOf(closeFn);
+        var i = backStack.indexOf(layer);
         if (i === -1) return;
         backStack.splice(i, 1);
-        backGuard = true;
-        try { history.back(); } catch (e) { backGuard = false; }
+        if (layer.pushed) afterBack(function () { stepBack(1); });
       }
     };
   }
@@ -728,7 +784,6 @@
     wmenu.querySelector('.m-wmenu__cancel').textContent = uiCopy('windowCancel', 'common.dialog.cancel', 'Cancel');
     var list = wmenu.querySelector('.m-wmenu__rows');
     list.innerHTML = '';
-    var pushed = false;
     rows.forEach(function (r) {
       var btn = document.createElement('button');
       btn.type = 'button';
@@ -737,24 +792,12 @@
       btn.querySelector('.m-wmenu__label').textContent = r.label;
       btn.querySelector('.m-wmenu__hint').textContent = r.hint;
       btn.addEventListener('click', function () {
-        var done = false;
-        function go() {
-          if (done) return;
-          done = true;
-          window.removeEventListener('popstate', go);
-          r.dot.click();
-        }
-        if (pushed) {
-          window.addEventListener('popstate', go);
-          setTimeout(go, 400);
-        }
         wmenuModal.close();
-        if (!pushed) go();
+        afterBack(function () { r.dot.click(); });
       });
       list.appendChild(btn);
     });
     wmenuModal.open();
-    pushed = !!(history.state && history.state.mOverlay);
   }
 
   var tabbed = false;
@@ -819,6 +862,7 @@
     modal: modal,
     overlay: overlay,
     backDismiss: backDismiss,
+    afterBack: afterBack,
     toolTitle: toolTitle,
     localePrefix: localePrefix,
     windowMenu: windowMenu,

@@ -1970,11 +1970,9 @@ html.rl-ov-on .app-bar { display: none !important; }
 
   function closeOverlay() {
     var held = ovBack;
-    var after = calBack && calBack.history;
     ovBack = null;
     openCal(false);
-    if (held && after) window.addEventListener('popstate', held.release, { once: true });
-    else if (held) held.release();
+    if (held) held.release();
     ov.hidden = true;
     document.documentElement.classList.remove('rl-ov-on');
     renderStatus();

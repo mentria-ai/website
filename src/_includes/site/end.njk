@@ -437,7 +437,8 @@ try {
           document.removeEventListener('keydown', trapKey, true);
           var o = opener; opener = null;
           if (o && document.contains(o)) { try { o.focus(); } catch (_) {} }
-          if (r) r(result);
+          var answer = function () { if (r) r(result); };
+          if (window.MentriaUI && window.MentriaUI.afterBack) window.MentriaUI.afterBack(answer); else answer();
           if (queue.length) setTimeout(function () { show(true); }, 0);
         }
         okBtn.addEventListener('click', function () {

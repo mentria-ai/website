@@ -120,20 +120,20 @@ unlockTool: true
   <div class="comms__lock" id="comms-id-locked" hidden>
     <p class="comms__lock-link" id="comms-lock-link" hidden><strong>{{ 'unlock.link_title' | t }}</strong> {{ 'unlock.link_body' | t }}</p>
     <p class="comms__lock-h" id="comms-lock-title">{{ 'tool.comms.lock.title' | t }}</p>
+    <p class="comms__lock-link" id="comms-lock-unfinished" hidden>{{ 'tool.comms.lock.unfinished' | t }}</p>
     <p class="comms__lock-link" id="comms-lock-cc" hidden>{{ 'tool.comms.cc.unlock' | t }}</p>
     <p class="comms__lock-waiting" id="comms-lock-waiting" hidden></p>
     <div class="comms__card-slot" id="comms-id-card-slot" hidden></div>
     <button class="comms__btn comms__btn--ghost" id="comms-lock-old" type="button" aria-expanded="false" aria-controls="comms-id-passkey comms-lock-alt" hidden>{{ 'tool.comms.lock.old_unlock' | t }}</button>
     <button class="comms__btn comms__btn--big" id="comms-id-passkey" type="button" hidden>{{ 'tool.comms.lock.unlock' | t }}</button>
     <details class="comms__lock-alt" id="comms-lock-alt">
-      <summary>{{ 'tool.comms.lock.use_code' | t }}</summary>
+      <summary id="comms-lock-code">{{ 'tool.comms.lock.use_code' | t }}</summary>
       <div class="comms__lock-row">
         <input class="comms__input" id="comms-id-pass" type="password" placeholder="{{ 'tool.comms.lock.code_placeholder' | t }}" autocomplete="current-password">
         <button class="comms__btn" id="comms-id-unlock" type="button">{{ 'tool.comms.lock.unlock' | t }}</button>
       </div>
     </details>
     <span class="comms__id-note" id="comms-id-err"></span>
-    <p class="comms__lock-link" id="comms-lock-unfinished" hidden>{{ 'tool.comms.lock.unfinished' | t }}</p>
     <button class="comms__btn comms__btn--ghost" id="comms-lock-over" type="button" hidden>{{ 'tool.comms.lock.start_over' | t }}</button>
   </div>
 
@@ -986,7 +986,7 @@ const els = {
   obErr: $('comms-onboard-err'), obFrom: $('comms-onboard-from'), obHint: $('comms-onboard-hint'), obMethod: $('comms-onboard-method'), obBody: $('comms-onboard-body'),
   obCode: $('comms-onboard-code'), obCopy: $('comms-onboard-copy'), obContinue: $('comms-onboard-continue'),
   setupHere: $('comms-id-setup-here'), lockAlt: $('comms-lock-alt'), lockOld: $('comms-lock-old'),
-  lockOver: $('comms-lock-over'), lockUnfinished: $('comms-lock-unfinished'),
+  lockOver: $('comms-lock-over'), lockCode: $('comms-lock-code'), lockUnfinished: $('comms-lock-unfinished'),
   leave: $('comms-leave'), peersN: $('comms-peers-n'), shareT: $('comms-id-share-t'),
   addToggle: $('comms-add-toggle'), addToggleT: $('comms-add-toggle-t'), addBox: $('comms-add'),
   scan: $('comms-scan'), scanWrap: $('comms-scan-wrap'), scanVideo: $('comms-scan-video'),
@@ -5191,6 +5191,7 @@ const refreshIdUI = () => {
   const oldHere = cardMode && krHasOld();
   if (!oldHere) krOldOpen = false;
   els.idPasskey.hidden = (cardMode && !krOldOpen) || state !== 'locked' || !(window.MentriaIdentity && MentriaIdentity.hasPasskey());
+  els.lockCode.textContent = els.idPasskey.hidden && !cardMode ? T.lock.type_code : T.lock.use_code;
   els.lockAlt.open = state === 'locked' && (!(window.MentriaIdentity && MentriaIdentity.hasPasskey()) || (!!KR && krTyping()));
   if (KR) krRefreshUI(state, cardMode, oldHere);
   const unsaved = state === 'locked' && !cardMode && MentriaIdentity.isUnsaved();

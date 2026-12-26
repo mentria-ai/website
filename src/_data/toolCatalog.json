@@ -87,6 +87,14 @@
     "added": "2026-12-25"
   },
   {
+    "slug": "fancy-text",
+    "title": "Fancy Text",
+    "summary": "Type once and copy your text in bold, italic, cursive, Gothic, bubbles, small caps, strikethrough, upside down and more, ready to paste into a bio, a username or a post.",
+    "category": "Productivity",
+    "group": "Create",
+    "added": "2026-12-26"
+  },
+  {
     "slug": "base64-codec",
     "title": "Base64 Codec",
     "summary": "Encode and decode text or files (including images) to and from Base64. All processing stays in your browser.",

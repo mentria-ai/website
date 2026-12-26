@@ -1,0 +1,113 @@
+---
+layout: base.njk
+pagination:
+  data: locales
+  size: 1
+  alias: locale
+permalink: "{{ locale.pathPrefix }}/tools/fancy-text/index.html"
+eleventyComputed:
+  lang: "{{ locale.code }}"
+  title: "{{ 'tools.fancy-text.title' | t }}"
+  seoTitle: "{{ 'tools.fancy-text.seo_title' | t }}"
+  description: "{{ 'tools.fancy-text.lede' | t }}"
+  seoDescription: "{{ 'tools.fancy-text.seo_description' | t }}"
+localeReload: true
+relatedInFrame: true
+clearView: true
+---
+{% set c = "tool.fancy-text." %}
+<section class="hero" style="padding-top:1rem;">
+  <p class="eyebrow eyebrow--crumbs"><a class="eyebrow__link" href="{{ locale.pathPrefix }}/" aria-label="{{ 'nav.home' | t }}">~</a><span class="eyebrow__sep">/</span><a class="eyebrow__link" href="{{ locale.pathPrefix }}/tools/">tools</a><span class="eyebrow__sep">/</span><span class="eyebrow__current">fancy-text</span></p>
+  <h1>{{ "tools.fancy-text.h1" | t }}</h1>
+  <p>{{ "tools.fancy-text.lede" | t }}</p>
+  {% include "tldr.njk" %}
+</section>
+
+{% include "terminal-frame-open.njk" %}
+<section class="ft" id="ft">
+  <div class="ft__write">
+    <label class="ft__hide" for="ft-text">{{ "tool.fancy-text.text_label" | t }}</label>
+    <textarea class="ft__text" id="ft-text" rows="2" placeholder="{{ 'tool.fancy-text.placeholder' | t }}" autocomplete="off" autocapitalize="sentences" spellcheck="false" aria-describedby="ft-kept"></textarea>
+    <script>
+      (function () {
+        var was = window.MentriaStore && MentriaStore.get('tools', 'fancy_text_draft');
+        if (typeof was === 'string') document.getElementById('ft-text').value = was;
+      })();
+    </script>
+    <div class="ft__foot">
+      <span class="ft__kept" id="ft-kept">{{ "tool.fancy-text.kept" | t }}</span>
+      <button type="button" class="ft__clear" id="ft-clear" hidden>{{ "tool.fancy-text.clear" | t }}</button>
+    </div>
+    <p class="ft__same" id="ft-same" role="status" hidden>{{ "tool.fancy-text.same" | t }}</p>
+    <div class="ft__note">
+      <h2 class="ft__h">{{ "tool.fancy-text.note_title" | t }}</h2>
+      <p>{{ "tool.fancy-text.note" | t }}</p>
+    </div>
+  </div>
+
+  <div class="ft__pick">
+    <h2 class="ft__h" id="ft-list-title">{{ "tool.fancy-text.list_title" | t }}</h2>
+    <ul class="ft__list" role="list" aria-labelledby="ft-list-title">
+      {% for id in ["bold", "italic", "serif-bold", "serif-italic", "script", "gothic", "outline", "bubble", "square", "small-caps", "wide", "strike", "under", "upside-down"] %}{% set name = (c + "s_" + (id | replace("-", "_"))) | t %}
+      <li class="ft__row" data-style="{{ id }}">
+        <span class="ft__name">{{ name }}</span>
+        <span class="ft__view" aria-hidden="true"></span>
+        <button type="button" class="m-btn m-btn--ghost ft__copy" disabled><span class="ft__do">{{ "tool.fancy-text.copy" | t }}</span><span class="ft__done"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ "tool.fancy-text.done" | t }}</span></button>
+      </li>{% endfor %}
+    </ul>
+    <p class="ft__small">{{ "tool.fancy-text.covers" | t }}</p>
+  </div>
+  <div class="ft__hide" id="ft-live" role="status" aria-live="polite"></div>
+</section>
+{% include "terminal-frame-close.njk" %}
+{% include "tool-schema.njk" %}
+
+{% set words = ["kept", "not_kept", "cleared", "sample", "copy_name", "copied", "copy_failed"] %}
+<script>
+  window.FANCY_WORDS = {
+    {% for w in words %}{{ w }}: {{ ((c + w) | t) | dump | safe }}{% if not loop.last %},{% endif %}
+    {% endfor %}
+  };
+</script>
+<script src="/assets/js/fancy-text-model.js?v={{ buildHash }}"></script>
+<script src="/assets/js/fancy-text-app.js?v={{ buildHash }}"></script>
+
+<style>
+.ft { display: grid; gap: 1.1rem 2rem; grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 1080px; margin: 0 auto; font-family: var(--font-body); }
+.ft [hidden] { display: none !important; }
+.ft__write, .ft__pick { min-width: 0; }
+.ft__hide { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ft__h { margin: 0; font-family: var(--font-body); font-size: 1rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--term-fg-strong); }
+
+.ft__text { display: block; width: 100%; box-sizing: border-box; min-height: 5.2rem; max-height: 40svh; padding: 0.8rem 0.95rem; border: 1px solid var(--field-border); border-radius: var(--radius-md); background: var(--term-bg-raised); color: var(--term-fg); font-family: var(--font-body); font-size: 1.125rem; line-height: 1.6; resize: none; overflow-wrap: anywhere; }
+.ft__text::placeholder { color: var(--term-muted); opacity: 1; }
+.ft__text:focus { outline: 2px solid var(--syn-cyan); outline-offset: -1px; border-color: transparent; }
+.ft__foot { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 2.75rem; }
+.ft__kept { min-width: 0; color: var(--term-muted); font-size: 0.85rem; line-height: 1.4; }
+.ft__kept.is-bad, .ft__same { color: var(--syn-amber); }
+.ft__same { margin: 0 0 0.75rem; font-size: 0.88rem; line-height: 1.5; }
+.ft__clear { flex: 0 0 auto; min-height: 2.75rem; padding: 0 0.6rem; margin-inline-end: -0.6rem; border: 0; background: transparent; color: var(--syn-cyan); font-family: var(--font-body); font-size: 0.9rem; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.ft__note { padding: 0.75rem 0.95rem; border: 1px solid var(--term-border); border-radius: var(--radius-md); background: var(--term-bg-raised); }
+.ft__note .ft__h { font-size: 0.88rem; }
+.ft__note p { margin: 0.2rem 0 0; color: var(--term-muted); font-size: 0.85rem; line-height: 1.55; }
+
+.ft__list { list-style: none; margin: 0.35rem 0 0; padding: 0; }
+.ft__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 0.9rem; margin: 0; padding: 0.55rem 0; border-bottom: 1px solid var(--term-border); }
+.ft__name { grid-column: 1; color: var(--term-muted); font-size: 0.8rem; line-height: 1.4; }
+.ft__view { grid-column: 1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; min-height: 1.6em; color: var(--term-fg-strong); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; font-size: 1.2rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.ft.is-empty .ft__view { color: var(--term-muted); }
+.ft__copy { grid-column: 2; grid-row: 1 / span 2; display: inline-grid; place-items: center; min-width: 5.5rem; min-height: 2.75rem; padding: 0.4rem 0.8rem; font-family: var(--font-body); font-size: 0.9rem; color: var(--term-fg); border-color: var(--term-border-strong); }
+.ft__copy, .ft__copy:active { transform: none; }
+.ft__copy:focus-visible, .ft__clear:focus-visible { outline: 2px solid var(--syn-cyan); outline-offset: 2px; }
+.ft__do, .ft__done { grid-area: 1 / 1; }
+.ft__done { display: inline-flex; align-items: center; gap: 0.3rem; visibility: hidden; }
+.is-copied .ft__do { visibility: hidden; }
+.is-copied .ft__done { visibility: visible; }
+.is-copied .ft__copy { color: var(--accent); border-color: var(--accent); }
+.ft__small { margin: 0.8rem 0 0; color: var(--term-muted); font-size: 0.82rem; line-height: 1.55; }
+
+@media (min-width: 900px) {
+  .ft { grid-template-columns: 22rem minmax(0, 1fr); align-items: start; }
+  .ft__text { min-height: 9rem; resize: vertical; }
+}
+</style>

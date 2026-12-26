@@ -2406,7 +2406,19 @@ const presence = new Presence();
 let myDev = null;
 let devAsk = null;
 let devAdopt = null;
-const devHidden = new Set();
+const HIDE_MS = 7 * 24 * 3600 * 1000;
+const devHiddenNow = () => {
+  const m = devGet('devhidden');
+  const now = Date.now();
+  return Object.entries(m && typeof m === 'object' && !Array.isArray(m) ? m : {}).filter(([, until]) => Number(until) > now && until <= now + HIDE_MS);
+};
+const devHidden = {
+  has: (k) => devHiddenNow().some(([x]) => x === k),
+  add: (k) => { devSet('devhidden', Object.fromEntries(devHiddenNow().filter(([x]) => x !== k).concat([[k, Date.now() + HIDE_MS]]).slice(-40))); }
+};
+const listsHidden = new Set();
+const listKey = (list) => list.by + ':' + list.ver;
+const askKey = (a) => (a.contested ? 'twice:' : '') + a.sigFp;
 let devBusy = null;
 let devAgain = false;
 const DAY_MS = 24 * 3600 * 1000;
@@ -2451,7 +2463,7 @@ const paintDevices = (list) => {
   note.textContent = (list.removed || []).includes(fp) ? T.devices.removed_here : mine ? T.devices.keys_note : T.devices.waiting;
   paintSelfBar();
   const bar = document.getElementById('comms-devjoin');
-  const ask = mine && devAsk && !devHidden.has(devAsk.sigFp) ? devAsk : null;
+  const ask = mine && devAsk && !devHidden.has(askKey(devAsk)) ? devAsk : null;
   bar.hidden = !ask && !devAdopt;
   if (devAdopt) {
     document.getElementById('comms-devjoin-text').textContent = fmt(T.devices.adopt_ask, { name: devLabel(devAdopt.signer), fp: devAdopt.signer.sigFp });
@@ -2500,7 +2512,7 @@ const refreshDevicesOnce = async () => {
         bridge.hello().catch(() => {});
       } else {
         const signer = await DEV.canAdopt(trust, shared, fp);
-        if (signer && !devHidden.has('adopt:' + shared.by + ':' + shared.ver)) devAdopt = { list: shared, signer };
+        if (signer && !listsHidden.has(listKey(shared))) devAdopt = { list: shared, signer };
         else if (!signer) {
           const real = await DEV.verifyList(shared);
           const alone = trust.devices.length === 1 && !DEV.trustedFps(shared).includes(fp);
@@ -2528,7 +2540,7 @@ const refreshDevicesOnce = async () => {
       bridge.hello().catch(() => {});
       notice(fmt(T.devices.added, { name: devLabel(r.added) }));
     }
-    const asks = r.asks.filter((a) => !devHidden.has(a.entry.sigFp)).map((a) => Object.assign({}, a.entry, { contested: a.contested, coded: a.coded }));
+    const asks = r.asks.map((a) => Object.assign({}, a.entry, { contested: a.contested, coded: a.coded })).filter((a) => !devHidden.has(askKey(a)));
     devAsk = (devAsk && asks.find((a) => a.sigFp === devAsk.sigFp)) || asks[0] || devAsk;
     const kept = devGet('devjoin') || {};
     const left = DEV.openJoins(kept, trust, fp);
@@ -2585,7 +2597,7 @@ document.getElementById('comms-devjoin-add').addEventListener('click', async () 
   } catch (_) {}
   refreshDevices();
 });
-document.getElementById('comms-devjoin-later').addEventListener('click', () => { if (devAdopt) devHidden.add('adopt:' + devAdopt.list.by + ':' + devAdopt.list.ver); else if (devAsk) devHidden.add(devAsk.sigFp); devAdopt = null; devAsk = null; paintDevices(devTrust()); });
+document.getElementById('comms-devjoin-later').addEventListener('click', () => { if (devAdopt) listsHidden.add(listKey(devAdopt.list)); else if (devAsk) devHidden.add(askKey(devAsk)); devAdopt = null; devAsk = null; paintDevices(devTrust()); });
 window.addEventListener('mentria:write', (e) => { const d = e.detail || {}; if (myDev && d.remote && d.ns === 'comms' && (d.key === 'devices' || d.key === 'devjoin' || d.key === 'devinvite')) refreshDevices(); });
 const AI_HOSTING = myDevice.kind !== 'iphone' && myDevice.kind !== 'ipad';
 const aiLocal = AI_HOSTING ? createLocalEngine() : null;

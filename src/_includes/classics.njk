@@ -155,7 +155,7 @@
         <button type="button" class="cl-grip" id="btn-sheet" aria-expanded="false" aria-controls="sheet" aria-label="{{ 'tool.classics.panel_open' | t }}"></button>
         <div class="cl-tabs" role="group" aria-label="{{ 'tool.classics.panel_label' | t }}">
           <button type="button" data-tab="moves">{{ "tool.classics.tab_moves" | t }}</button>
-          <button type="button" data-tab="computer">{{ "tool.classics.computer" | t }}</button>
+          <button type="button" data-tab="computer" data-for="computer">{{ "tool.classics.computer" | t }}</button>
         </div>
       </div>
       <div class="cl-sheet-body cl-quiet">
@@ -163,7 +163,7 @@
           <h2 class="cl-sec-h" id="moves-h">{{ "tool.classics.tab_moves" | t }}</h2>
           <div class="cl-moves" id="moves"></div>
         </section>
-        <section class="cl-sec" data-sec="computer" aria-labelledby="computer-h">
+        <section class="cl-sec" data-sec="computer" data-for="computer" aria-labelledby="computer-h">
           <h2 class="cl-sec-h" id="computer-h">{{ "tool.classics.computer" | t }}</h2>
           <p class="cl-say" id="ahead"></p>
           <dl class="cl-stats" id="stats"><div><dt>{{ "tool.classics.looked_ahead" | t }}</dt><dd data-stat="depth">–</dd></div><div><dt>{{ "tool.classics.positions" | t }}</dt><dd data-stat="nodes">–</dd></div><div><dt>{{ "tool.classics.time" | t }}</dt><dd data-stat="time">–</dd></div></dl>
@@ -436,7 +436,7 @@
     .terminal-frame .terminal-frame__help { width: 32px; height: 32px; margin-right: 0.4rem; }
     .cl-app { container-type: size; height: calc(100svh - 46px - var(--app-bar-h, 0px)); }
     html.is-fullscreen-tool .cl-app { flex: 1; min-height: 0; height: auto; margin: 0; }
-    .cl-grid, html.is-fullscreen-tool .cl-grid { --b: min(100cqw, 100cqh - 234px); --open: min(100cqh - 86px, 470px); display: flex; flex-direction: column; align-items: stretch; height: 100%; padding: 0; overflow: hidden; }
+    .cl-grid, html.is-fullscreen-tool .cl-grid { --b: min(100cqw, 100cqh - 234px); --open: min(100cqh - 142px, 470px); display: flex; flex-direction: column; align-items: stretch; height: 100%; padding: 0; overflow: hidden; }
     .cl-top { flex: none; min-height: 42px; gap: 0; padding: 0 0.35rem 0 0.35rem; }
     .cl-top .cl-tabs { flex: 1; min-width: 0; }
     .cl-top .cl-tabs button { min-height: 40px; padding: 0 clamp(0.28rem, 2cqw, 0.5rem); font-size: clamp(0.6rem, calc(4cqw - 3.2px), 0.78rem); }
@@ -454,7 +454,9 @@
     .cl-eval-fill, .cl-app.is-turned .cl-eval-fill { transform: scaleX(var(--e, 0.5)); transform-origin: left; }
     .cl-bar { height: 42px; padding: 0 0.75rem; }
     .cl-bar::before { inset: 3px 0.35rem; }
-    .cl-under { flex: none; margin: 0; padding: 0; }
+    .cl-under { flex: none; z-index: 76; margin: 0; padding: 0; transition: transform 300ms var(--ease-in-out); }
+    .cl-app.is-up .cl-under { transform: translateY(calc(var(--rest, 50px) - var(--open))); background: #0b0c0c; }
+    .cl-app.is-up[data-stepped="1"] .cl-under .cl-quiet { opacity: 1; }
     .cl-acts { padding: 0 0.25rem; }
     .cl-acts button { border-radius: 0; }
     .cl-acts button:hover { background: transparent; color: var(--term-fg); }
@@ -463,7 +465,7 @@
     .cl-links--side { display: none; }
     .cl-sheet { inset: auto 0 0; height: var(--open); transform: translateY(calc(var(--open) - var(--rest, 50px))); border-top: 1px solid var(--term-border-strong); border-radius: 14px 14px 0 0; background: #131313; }
     .cl-sheet.is-moving { transition: transform 300ms var(--ease-in-out); }
-    .cl-app[data-tab="computer"] .cl-grid { --open: min(100cqh - 86px, max(var(--rest, 50px), 190px)); }
+    .cl-app[data-tab="computer"] .cl-grid { --open: min(100cqh - 142px, max(var(--rest, 50px), 160px)); }
     .cl-sheet.is-open { transform: none; box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.55); }
     .cl-sheet.is-drag { transition: none; }
     .cl-sheet-bar { display: block; position: relative; flex: none; height: 50px; padding-top: 8px; touch-action: none; }
@@ -531,7 +533,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .cl-sheet.is-moving, .cl-quiet, .cl-eval-fill, .cl-switch i, .cl-arrow { transition: none; }
+    .cl-sheet.is-moving, .cl-app .cl-under, .cl-quiet, .cl-eval-fill, .cl-switch i, .cl-arrow { transition: none; }
     .cl-set, .cl-end { animation: cl-in 160ms var(--ease-in-out); }
     .cl-score i { animation: none; }
   }

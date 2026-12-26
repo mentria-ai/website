@@ -651,6 +651,7 @@
 
   function setMode(mode) {
     if (mode === S.mode) return;
+    Shell.set('tools', 'board_players', mode);
     S.mode = mode;
     Shell.hold(false);
     keepSettings();
@@ -844,7 +845,8 @@
     const set0 = Shell.get('tools', 'backgammon_set') || {};
     const clean = Rules.options({ to: set0.to === undefined ? 3 : set0.to, cube: set0.cube === true }) || Rules.options();
     S.level = [0, 1, 2].includes(set0.level) ? set0.level : 1;
-    S.mode = set0.mode === 'pair' ? 'pair' : 'computer';
+    const mode = (Shell.get('tools', 'board_players') || set0.mode) === 'pair' ? 'pair' : 'computer';
+    S.mode = mode;
     Object.assign(S, clean, { mirror: set0.mirror === true, labels: set0.labels !== false, single: set0.single !== false, auto: set0.auto === true });
     board.mirror = S.mirror;
     board.labels = S.labels;
@@ -873,6 +875,7 @@
     host.addEventListener('pointerup', onUp);
     host.addEventListener('pointercancel', onUp);
     if (!adopt(saves.take())) { newMatch(); return; }
+    if (!over() && !begun()) S.mode = mode;
     if (begun() && state().phase !== 'open') Shell.hold(true);
     start();
   }

@@ -218,7 +218,7 @@
   const Seats = {
     local: {
       pace: 1,
-      rest: { bust: 1300, none: 900 },
+      rest: { bust: 1300, none: 2500 },
       async roll(p) {
         invite(p);
         await pressed();
@@ -324,7 +324,7 @@
       if (!moves.length) {
         const bust = sixes > 2;
         if (bust) say(p, T.three_sixes, T.three_sixes_end);
-        else say(p, rolled, human(p) ? T.no_move_you : T.no_move_bot);
+        else say(p, rolled, !human(p) ? T.no_move_bot : State.g.pos[p].some((v) => v >= 0 && v < HOME) ? T.no_move_you : T.no_six);
         await Fx.wait(bust ? seat.rest.bust : seat.rest.none);
         if (off()) return;
         act({ kind: 'pass' });
@@ -438,6 +438,7 @@
       asking = false;
       if (!yes) return;
     }
+    if (setup.mode) prefSet('board_players', setup.mode === 'hotseat' ? 'pair' : 'computer');
     fresh(setup);
   }
 
@@ -453,10 +454,19 @@
     $('btn-quick').setAttribute('aria-checked', g.quick);
     $('btn-auto').setAttribute('aria-checked', State.auto);
     $('btn-undo').hidden = State.mode !== 'hotseat' || filming;
+    app.dataset.mode = State.mode;
+  }
+
+  let toldTimer = 0;
+  function explain(which) {
+    clearTimeout(toldTimer);
+    Object.assign(app.dataset, { hint: which, told: '1' });
+    toldTimer = setTimeout(() => { delete app.dataset.told; }, 4000);
   }
 
   function flipAuto() {
     State.auto = !State.auto;
+    explain('auto');
     prefSet('ludo_auto_move', State.auto);
     tabs();
   }
@@ -510,7 +520,10 @@
     else if (b === rollBtn) press();
     else if (b.id === 'btn-undo') undo();
     else if (b.id === 'btn-new' || b.id === 'btn-saved-new') change({});
-    else if (b.id === 'btn-quick') change({ quick: !State.g.quick });
+    else if (b.id === 'btn-quick') {
+      explain('quick');
+      change({ quick: !State.g.quick });
+    }
     else if (b.id === 'btn-auto') flipAuto();
     else if (b.id === 'btn-card-new') fresh();
     else if (b.id === 'btn-card-see') seeBoard();
@@ -660,12 +673,15 @@
     return { ok: !wrong.length, wrong, off, ...facts() };
   }
 
-  function open(raw) {
-    const kept = Model.decodeSave(raw);
+  function open(raw, first) {
+    let kept = Model.decodeSave(raw);
     const setup = prefGet('ludo_setup') || {};
-    State.mode = kept ? kept.mode : setup.mode === 'hotseat' ? 'hotseat' : 'ai';
-    State.who = kept ? kept.who : Model.seated(State.mode);
-    State.g = kept ? kept.game : Model.create({ count: [2, 3, 4].includes(setup.players) ? setup.players : 4, quick: setup.quick === true });
+    const liked = first ? prefGet('board_players') : null;
+    const mode = liked ? (liked === 'pair' ? 'hotseat' : 'ai') : setup.mode === 'hotseat' ? 'hotseat' : 'ai';
+    if (kept && liked && !kept.game.rolls && kept.mode !== mode) kept = null;
+    State.mode = kept ? kept.mode : mode;
+    State.who = kept ? kept.who : Model.seated(mode);
+    State.g = kept ? kept.game : Model.create({ count: [2, 3, 4].includes(setup.players) ? setup.players : liked === 'pair' ? 2 : 4, quick: setup.quick === true });
     return !!kept;
   }
   function greet(kept) {
@@ -691,7 +707,7 @@
   }
 
   function boot() {
-    const kept = open(filming ? Model.REPLAY.save : saver.take());
+    const kept = open(filming ? Model.REPLAY.save : saver.take(), !filming);
     State.auto = prefGet('ludo_auto_move') !== false;
     State.method = prefGet('ludo_last_input') || '';
     lay();

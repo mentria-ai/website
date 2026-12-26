@@ -81,7 +81,7 @@ localeReload: true
   </div>
 </div>
 
-<div class="ld-app" id="ludo-app">
+<div class="ld-app" id="ludo-app" data-hint="auto">
   <div class="ld-grid">
     <div class="ld-top">
       <div class="ld-tabs" id="mode-tabs" role="group" aria-label="{{ 'tool.ludo.mode' | t }}">
@@ -123,7 +123,7 @@ localeReload: true
         <button type="button" class="ld-act ld-switch" id="btn-quick" role="switch" aria-checked="false" aria-label="{{ 'tool.ludo.quick_label' | t }}" title="{{ 'tool.ludo.quick_label' | t }}"><i aria-hidden="true"></i><span>{{ "tool.ludo.quick" | t }}</span></button>
         <button type="button" class="ld-act ld-switch" id="btn-auto" role="switch" aria-checked="true" aria-label="{{ 'tool.ludo.auto_move_label' | t }}" title="{{ 'tool.ludo.auto_move_label' | t }}"><i aria-hidden="true"></i><span>{{ "tool.ludo.auto_move" | t }}</span></button>
       </div>
-      <p class="ld-hint">{{ "tool.ludo.quick_label" | t }}</p>
+      <div class="ld-hints"><p class="ld-hint" data-hint="auto">{{ "tool.ludo.auto_move_label" | t }}</p><p class="ld-hint" data-hint="quick">{{ "tool.ludo.quick_label" | t }}</p></div>
     </div>
   </div>
   <div id="ludo-summary" class="sr-only"></div>
@@ -217,7 +217,8 @@ main { max-width: 1180px; }
 .ld-switch i::before { content: ""; position: absolute; left: 3px; top: 3px; width: 10px; height: 10px; border-radius: 50%; background: currentColor; transition: transform 160ms var(--ease-in-out); }
 .ld-switch[aria-checked="true"] { color: var(--syn-cyan); }
 .ld-switch[aria-checked="true"] i::before { transform: translateX(12px); }
-.ld-hint { margin: -0.3rem 0 0; text-align: center; font-size: 0.72rem; line-height: 1.4; color: var(--term-subtle); }
+.ld-hints { margin: -0.3rem 0 0; text-align: center; font-size: 0.72rem; line-height: 1.4; color: var(--term-muted); }
+.ld-hint { margin: 0; }
 
 .ld-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 0; min-height: 44px; padding: 0.3rem 0.5rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: transparent; color: var(--term-fg); font-size: 0.78rem; line-height: 1.25; cursor: pointer; transition: color 140ms var(--ease-in-out), border-color 140ms var(--ease-in-out), background-color 140ms var(--ease-in-out); }
 .ld-btn:hover { border-color: var(--cyan-30); color: var(--syn-cyan); }
@@ -306,7 +307,13 @@ html.is-fullscreen-tool .ld-app { flex: 1; height: auto; min-height: 0; }
   .ld-tray { flex: 1; min-width: 0; height: 100%; }
   .ld-acts { gap: 0; }
   .ld-act { min-height: 50px; font-size: 0.7rem; }
-  .ld-hint { margin-top: -0.35rem; }
+  .ld-hints { margin-top: -0.35rem; }
+}
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .ld-app[data-mode="hotseat"] .ld-act { justify-content: flex-start; gap: 3px; padding-top: 3px; font-size: min(0.7rem, 2.75cqw); }
+}
+@media (max-width: 760px), (max-width: 1000px) and (orientation: portrait), (max-height: 500px) and (pointer: coarse) {
+  .ld-app[data-hint="auto"] .ld-hint[data-hint="quick"], .ld-app[data-hint="quick"] .ld-hint[data-hint="auto"] { display: none; }
 }
 @media (max-width: 760px) and (max-height: 760px) {
   .ld-grid { gap: 0.3rem; padding: 0.1rem 0 0.2rem; }
@@ -314,7 +321,9 @@ html.is-fullscreen-tool .ld-app { flex: 1; height: auto; min-height: 0; }
   .ld-tabs button { min-height: 38px; }
   .ld-player { min-height: 38px; gap: 0.2rem; }
   .ld-act { min-height: 46px; }
-  .ld-hint { display: none; }
+  .ld-side { position: relative; }
+  .ld-hints { position: absolute; left: 0.5rem; right: 0.5rem; bottom: 50px; z-index: 5; margin: 0; padding: 0.45rem 0.6rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: #101112; color: var(--term-fg); opacity: 0; pointer-events: none; transition: opacity 180ms var(--ease-in-out); }
+  .ld-app[data-told] .ld-hints { opacity: 1; }
   .ld-say { flex-basis: 52%; gap: 0; }
   .ld-say b { font-size: 0.95rem; }
   .ld-say span { font-size: 0.76rem; }
@@ -342,7 +351,9 @@ html.is-fullscreen-tool .ld-app { flex: 1; height: auto; min-height: 0; }
   .ld-tray { flex: 1; align-self: stretch; min-width: 0; height: auto; }
   .ld-acts { gap: 0; }
   .ld-act { min-height: 46px; font-size: 0.7rem; }
-  .ld-hint { display: none; }
+  .ld-side { position: relative; }
+  .ld-hints { position: absolute; left: 0.5rem; right: 0.5rem; bottom: 50px; z-index: 5; margin: 0; padding: 0.45rem 0.6rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: #101112; color: var(--term-fg); opacity: 0; pointer-events: none; transition: opacity 180ms var(--ease-in-out); }
+  .ld-app[data-told] .ld-hints { opacity: 1; }
 }
 @media (max-height: 500px) and (pointer: coarse) and (min-width: 560px) and (max-width: 760px) {
   .ld-top { flex-wrap: wrap; gap: 0.1rem; }
@@ -391,6 +402,7 @@ html.is-fullscreen-tool .ld-app { flex: 1; height: auto; min-height: 0; }
     only_move: {{ ("tool.ludo.only_move" | t) | dump | safe }},
     moving: {{ ("tool.ludo.moving" | t) | dump | safe }},
     no_move_you: {{ ("tool.ludo.no_move_you" | t) | dump | safe }},
+    no_six: {{ ("tool.ludo.no_six" | t) | dump | safe }},
     no_move_bot: {{ ("tool.ludo.no_move_bot" | t) | dump | safe }},
     three_sixes: {{ ("tool.ludo.three_sixes" | t) | dump | safe }},
     three_sixes_end: {{ ("tool.ludo.three_sixes_end" | t) | dump | safe }},

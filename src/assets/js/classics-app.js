@@ -316,6 +316,7 @@
     press(all('[data-tab]', $('sheet')), (b) => b.dataset.tab === app.dataset.tab);
     all('[data-rules-help]').forEach((el) => { el.hidden = el.dataset.rulesHelp !== S.rules; });
     all('[data-switch]', app).forEach((b) => b.setAttribute('aria-checked', S[b.dataset.switch]));
+    if (S.mode === 'pair') app.dataset.tab = 'moves';
     $('levels').hidden = S.mode !== 'computer';
     all('[data-for="computer"]', app).forEach((el) => { el.hidden = S.mode !== 'computer'; });
     act('undo').disabled = !canUndo();
@@ -720,6 +721,7 @@
 
   function setMode(mode) {
     if (mode === S.mode) return;
+    storeSet('tools', 'board_players', mode);
     if (over()) { S.mode = mode; newGame(); return; }
     halt();
     hold(false);
@@ -1055,6 +1057,7 @@
 
   const sheet = $('sheet');
   const side = sheet.parentNode;
+  const under = document.querySelector('.cl-under');
   const strip = sheet.querySelector('.cl-sheet-bar');
   let sheetOpen = false;
   let sheetTimer = 0;
@@ -1074,6 +1077,8 @@
     sheet.classList.toggle('is-open', on);
     if (on) sheet.classList.remove('is-rest');
     else if (!slides) sheet.classList.add('is-rest');
+    app.classList.toggle('is-up', on);
+    under.style.cssText = '';
     $('btn-sheet').setAttribute('aria-expanded', on);
     $('btn-sheet').setAttribute('aria-label', on ? T.panel_close : T.panel_open);
     if (on) drawMoves();
@@ -1106,6 +1111,7 @@
       slide.last = e.clientY;
       slide.now = Math.max(0, Math.min(slide.full, slide.from + e.clientY - slide.y));
       sheet.style.transform = `translateY(${slide.now}px)`;
+      under.style.cssText = `transform: translateY(${slide.now - slide.full}px); transition: none`;
     });
     const letGo = (e) => {
       if (!slide || slide.id !== e.pointerId) return;
@@ -1149,7 +1155,10 @@
     if (!b) { if (e.target === $('scrim')) openSettings(false); return; }
     if (strip.contains(b) && strip.dataset.moved) return;
     const d = b.dataset;
-    if (d.act) ACTIONS[d.act]();
+    if (d.act) {
+      if (phone.matches && ['new', 'turn', 'hint'].includes(d.act)) openSheet(false);
+      ACTIONS[d.act]();
+    }
     else if (d.ply) { if (phone.matches) openSheet(false); review(+d.ply); }
     else if (d.mode) setMode(d.mode);
     else if (d.level) setLevel(+d.level);
@@ -1338,10 +1347,11 @@
     app.dataset.replay = 'done';
   }
 
-  function open(raw) {
+  function open(raw, fresh) {
     const set = storeGet('tools', SET) || {};
     const kept = raw ? Match.decode(GAME, raw) : null;
-    S.mode = kept ? kept.mode : set.mode === 'pair' ? 'pair' : 'computer';
+    const liked = (fresh && storeGet('tools', 'board_players')) || (kept ? kept.mode : set.mode);
+    S.mode = kept && kept.match.log.length ? kept.mode : liked === 'pair' ? 'pair' : 'computer';
     S.human = kept ? kept.human : set.human === -1 ? -1 : 1;
     S.picked = CHECKERS && typeof set.rules === 'string' ? set.rules : '';
     S.rules = CHECKERS ? (kept && kept.match.log.length ? kept.match.options.rules : Match.rulesFor(filming ? '' : lang, S.picked)) : '';
@@ -1372,7 +1382,7 @@
     S.level = [0, 1, 2, 3].includes(set.level) ? set.level : 1;
     S.show = set.show !== false;
     S.labels = typeof set.labels === 'boolean' ? set.labels : REVERSI;
-    const kept = open(saved.take());
+    const kept = open(saved.take(), true);
     buildCells();
     if (filming) S.show = false;
     lean(0.5, T.even);

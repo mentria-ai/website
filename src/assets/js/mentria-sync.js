@@ -195,7 +195,9 @@ const COPY_FALLBACK = {
   'about.sync_vault_identity': 'This device has its own Mentria identity, and the other device has a different one. Replace it with the other device’s? This device’s identity will be lost, and the other device’s passphrase will unlock it.',
   'about.sync_vault_keyring': 'This device has its own one unlock, and the other device has a different one. Replace this device’s with the other device’s? The other device’s recovery code will unlock it. Notes, codes, chats and finances set up with this device’s unlock won’t open here until you bring that unlock back in from About. It is kept on this device.',
   'about.sync_vault_keep': 'Keep this device’s',
-  'about.sync_vault_replace': 'Replace'
+  'about.sync_vault_replace': 'Replace',
+  'about.sync_confirm_newer': 'The other device has newer copies of these:\n\n{list}\n\nUse them here? Everything else saved here stays.',
+  'about.sync_item': '{name}: here {here}, there {there}'
 };
 
 const copyText = (key, fallback) => {
@@ -208,6 +210,41 @@ const copyText = (key, fallback) => {
 };
 
 const confirmReplaceText = (areas) => copyText('about.sync_confirm_replace', CONFIRM_FALLBACK).replace('{areas}', areas);
+
+const SLUG_ALIAS = { msw: 'minesweeper', klondike: 'solitaire', spider: 'spider-solitaire' };
+const itemName = (suffix) => {
+  const { ns, key } = splitSuffix(suffix);
+  if (ns === 'games' || ns === 'tools' || ns === 'tool') {
+    const tools = (window.MENTRIA_PALETTE_DATA && window.MENTRIA_PALETTE_DATA.tools) || [];
+    const word = key.replace(/_/g, '-');
+    const slug = SLUG_ALIAS[word.split('-')[0]] || word;
+    const hit = tools.filter((x) => x && x.slug && (slug === x.slug || slug.indexOf(x.slug + '-') === 0)).sort((a, b) => b.slug.length - a.slug.length)[0];
+    if (hit && hit.title) return hit.title;
+  }
+  return areaList([suffix]);
+};
+const itemNames = (suffixes) => Array.from(new Set((suffixes || []).map(itemName)));
+
+const when = (ms) => {
+  if (typeof ms !== 'number') return '–';
+  try { return new Intl.DateTimeFormat(document.documentElement.lang || undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(ms)); } catch (_) { return new Date(ms).toISOString().slice(0, 16).replace('T', ' '); }
+};
+const NEWER_CAP = 5;
+const newerText = (items) => {
+  const groups = new Map();
+  items.forEach((x) => {
+    const name = itemName(x.suffix);
+    const g = groups.get(name) || { name, here: null, there: null };
+    const here = localMtimeOf(x.ns, x.key);
+    if (here != null && (g.here == null || here > g.here)) g.here = here;
+    if (x.mtime != null && (g.there == null || x.mtime > g.there)) g.there = x.mtime;
+    groups.set(name, g);
+  });
+  const rows = Array.from(groups.values()).sort((a, b) => (b.there || 0) - (a.there || 0));
+  const lines = rows.slice(0, NEWER_CAP).map((g) => copyText('about.sync_item').replace('{name}', g.name).replace('{here}', when(g.here)).replace('{there}', when(g.there)));
+  if (rows.length > NEWER_CAP) lines.push('+' + (rows.length - NEWER_CAP));
+  return copyText('about.sync_confirm_newer').replace('{list}', lines.join('\n'));
+};
 
 const collectConflicts = (payload) => {
   const local = window.MentriaStore.exportAll();
@@ -554,10 +591,10 @@ const restoreRescue = async () => {
   return { restored };
 };
 
-const approveReplace = (suffixes) => {
+const approveReplace = (suffixes, newer) => {
   if (!state.approval) {
     const decision = new Promise((resolve) => {
-      resolve(typeof window.mentriaConfirm === 'function' ? window.mentriaConfirm(confirmReplaceText(areaList(suffixes)), { danger: true, act: 'replace', keep: 'keep_here' }) : false);
+      resolve(typeof window.mentriaConfirm === 'function' ? window.mentriaConfirm(newer ? newerText(newer) : confirmReplaceText(areaList(suffixes)), { danger: true, act: newer ? 'use_newer' : 'replace', keep: 'keep_here' }) : false);
     }).catch(() => false).then((ok) => {
       if (ok && state.approval === decision) state.applyApproved = true;
       return !!ok;
@@ -695,7 +732,7 @@ const mergeV2 = async (msg, isBack) => {
   const meta = (msg.meta && typeof msg.meta === 'object') ? msg.meta : {};
   const localTombs = loadTombs();
   const incomingTombs = (msg.tombs && typeof msg.tombs === 'object') ? msg.tombs : {};
-  const summary = { applied: 0, kept: 0, merged: 0, removed: 0, flagged: [] };
+  const summary = { applied: 0, kept: 0, merged: 0, removed: 0, flagged: [], took: [], stayed: [] };
   let core = null;
   if (incoming[KEYRING] != null) {
     try { core = await loadCore(); } catch (_) { core = null; }
@@ -806,7 +843,7 @@ const mergeV2 = async (msg, isBack) => {
   });
 
   if (lwwReplace.length && !state.applyApproved) {
-    const ok = await approveReplace(lwwReplace.map((x) => x.suffix));
+    const ok = await approveReplace(lwwReplace.map((x) => x.suffix), lwwReplace);
     if (!ok) {
       lwwReplace.forEach((x) => { keeps.push(x.suffix); summary.kept++; });
       lwwReplace.length = 0;
@@ -904,6 +941,8 @@ const mergeV2 = async (msg, isBack) => {
     }
   }
 
+  summary.took = additions.map((a) => a.ns + '.' + a.key).concat(lwwReplace.concat(vaultReplace, unions, keyrings).map((x) => x.suffix));
+  summary.stayed = Array.from(new Set(keeps));
   state.syncedSinceConnect += (summary.applied + summary.merged + summary.removed);
   emit('synced', { restored: summary.applied + summary.merged, summary });
 };
@@ -999,12 +1038,12 @@ const handleMessage = async (payload, from) => {
       value = window.MentriaStore.mergeNotes(window.MentriaStore.get(msg.ns, msg.key), value, del && typeof del === 'object' ? del : {});
       window.MentriaStore.set(msg.ns, msg.key, value, { remote: true, mtime: Date.now() });
       state.syncedSinceConnect++;
-      emit('synced', { restored: 1 });
+      emit('synced', { restored: 1, item: suffix });
       return;
     }
     window.MentriaStore.set(msg.ns, msg.key, value, { remote: true, mtime: msg.mtime });
     state.syncedSinceConnect++;
-    emit('synced', { restored: 1 });
+    emit('synced', { restored: 1, item: suffix });
     return;
   }
   if (msg.op === 'remove' && typeof msg.ns === 'string' && typeof msg.key === 'string') {
@@ -1354,6 +1393,6 @@ const status = () => ({
 
 window.MentriaSync = {
   start, joinWithCode, joinWithIdentity, disconnect, on, status,
-  formatCode, normalizeCode, restoreRescue, rescueInfo,
+  formatCode, normalizeCode, restoreRescue, rescueInfo, itemNames,
   applySnapshot: (msg) => mergeV2(msg, true)
 };

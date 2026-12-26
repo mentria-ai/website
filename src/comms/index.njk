@@ -869,7 +869,8 @@ import { renderBody, renderParts, updateParts, addToAlbum } from '/assets/js/com
 import { createGames } from '/assets/js/comms/games.js';
 import { openStore } from '/assets/js/comms/store.js';
 import { secretCopy } from '/assets/js/comms/identity.js';
-import { homeRows, aiHref } from '/assets/js/comms/threads.js';
+import { homeRows, aiHref, messageLine } from '/assets/js/comms/threads.js';
+import { OwnSync } from '/assets/js/comms/own-sync.js';
 import { HANDOFF_KEY, mentionQuery, matchTargets, splitTarget, insertTag } from '/assets/js/comms/mention.js';
 import { createAttach } from '/assets/js/comms/attach.js';
 import { acceptFor, relayAsk, viaRelay, blankedCopy, importPlan, shownState } from '/assets/js/comms/files.js';
@@ -1413,7 +1414,7 @@ const setConnUI = () => {
   els.send.classList.toggle('comms__send--offline', offline);
   els.status.classList.toggle('comms__badge--offline', offline);
   if (currentRoomName) {
-    els.status.textContent = offline ? T.chat.reconnecting : (isDmRoom(currentRoomName) ? T.chat.private : inSelf() ? (selfStatus() || T.devices.title) : fmt(T.chat.room, { room: currentRoomName }));
+    els.status.textContent = offline ? T.chat.reconnecting : (isDmRoom(currentRoomName) ? dmStatus() : inSelf() ? (selfStatus() || T.devices.title) : fmt(T.chat.room, { room: currentRoomName }));
   }
 };
 window.addEventListener('offline', setConnUI);
@@ -2031,6 +2032,22 @@ const signerName = (signer) => {
   return c ? (c.name || null) : null;
 };
 
+const paintDmStatus = () => {
+  if (!currentDmContact || !currentRoomName || !isDmRoom(currentRoomName)) return;
+  els.status.textContent = dmStatus();
+};
+const dmStatus = () => (currentDmContact && currentDmContact.waiting ? T.people.not_yet : T.chat.private);
+const heardFrom = (contact) => {
+  if (!contact || !contact.waiting || !CID.setWaiting(contact.fp, false)) return;
+  if (currentDmContact && currentDmContact.fp === contact.fp) {
+    currentDmContact = freshContact(contact.fp) || currentDmContact;
+    paintDmStatus();
+    sys(fmt(T.people.accepted, { name: whoNow() }));
+  }
+  renderContacts();
+};
+const saidIn = (item) => messageLine(item.parts, T, PLAY.names) || item.text;
+
 const renderRemoteChat = (item, opts = {}) => {
   const files = mediaParts(item.parts).length > 0;
   const card = files || !!gameIn(item.parts);
@@ -2042,7 +2059,7 @@ const renderRemoteChat = (item, opts = {}) => {
     return;
   }
   let who = displayName(item.senderId);
-  if (currentDmContact && sentBy(item, currentDmContact)) who = currentDmContact.name || who;
+  if (currentDmContact && sentBy(item, currentDmContact)) { who = currentDmContact.name || who; if (item.ts > (currentDmContact.addedAt || 0)) heardFrom(currentDmContact); }
   let verified = !!(item.signer && item.signer.fp);
   const signedName = verified ? signerName(item.signer) : null;
   if (signedName) who = signedName;
@@ -2058,7 +2075,7 @@ const renderRemoteChat = (item, opts = {}) => {
   if (!opts.silent) {
     playPing(880);
     const target = notifTargetNow();
-    notifyLocal({ tag: target.tag, title: who, body: item.text, url: target.url });
+    notifyLocal({ tag: target.tag, title: who, body: saidIn(item), url: target.url });
   }
 };
 
@@ -2456,7 +2473,11 @@ const refreshDevicesOnce = async () => {
       } else {
         const signer = await DEV.canAdopt(trust, shared, fp);
         if (signer && !devHidden.has('adopt:' + shared.by + ':' + shared.ver)) devAdopt = { list: shared, signer };
-        else if (!signer && (shared.ver <= trust.ver || !(await DEV.verifyList(shared)))) devSet('devices', trust);
+        else if (!signer) {
+          const real = await DEV.verifyList(shared);
+          const alone = trust.devices.length === 1 && !DEV.trustedFps(shared).includes(fp);
+          if (!real || (shared.ver <= trust.ver && !alone)) devSet('devices', trust);
+        }
       }
     }
   }
@@ -2635,6 +2656,38 @@ const openAiThread = async (t) => {
   await view.open(t);
 };
 let historySync = null;
+let ownSync = null;
+const OWN_KEYS = ['contacts', 'contacts_gone', 'devices', 'devjoin'];
+const ownRead = () => (myId ? Object.assign({ devices: devGet('devices') || undefined, devjoin: devGet('devjoin') || undefined }, CID.contactsForDevices()) : null);
+const ownTake = async (d) => {
+  if (!myId || !d || typeof d !== 'object') return;
+  const mtime = Date.now();
+  for (const [key, merge] of [['devices', DEV.mergeDeviceRecords], ['devjoin', DEV.mergeJoins]]) {
+    if (!d[key] || typeof d[key] !== 'object' || JSON.stringify(d[key]).length > 60000) continue;
+    const cur = devGet(key);
+    const next = merge(cur, d[key]);
+    if (next && Object.keys(next).length && JSON.stringify(next) !== JSON.stringify(cur)) { try { MentriaStore.set('comms', key, next, { remote: true, mtime }); } catch (_) {} }
+  }
+  if (await CID.takeContacts(d)) contactsMoved();
+};
+const contactsMoved = () => {
+  if (currentDmContact) {
+    const fresh = freshContact(currentDmContact.fp);
+    if (fresh) { currentDmContact = fresh; paintDmStatus(); }
+  }
+  if (!els.contactList.querySelector('.comms__room-rename')) renderContacts();
+  subscribeUnread();
+  updatePushStatus();
+};
+window.addEventListener('mentria:write', (e) => {
+  const d = e.detail || {};
+  if (ownSync && d.ns === 'comms' && !d.remote && OWN_KEYS.includes(d.key)) ownSync.push();
+});
+window.addEventListener('storage', (e) => {
+  if (!myId || !e.key || !OWN_KEYS.concat('requests').some((k) => e.key === 'mentria.store.comms.' + k)) return;
+  if (e.key.endsWith('.contacts') || e.key.endsWith('.requests')) contactsMoved();
+  if (ownSync) ownSync.push();
+});
 const selfPeers = new Map();
 const oldSelfNames = new Set();
 const tidOf = (name) => ((selfRoom && name === selfRoom.roomName) || oldSelfNames.has(name) ? SELF_THREAD : name);
@@ -2940,7 +2993,8 @@ const startFiles = async (st) => {
   }
   if (!historySync) historySync = new HistorySync({ store: st, onChange: () => { refreshHomeThreads(); } });
   else historySync.setStore(st);
-  if (!attach) attach = createAttach({ joinFilesRoom, threadInfo: threadInfoFor, knock: knockThread, onChange: onFileChange, device: myDevice, pinned: [SELF_THREAD], onRoom: (tid, r) => { if (tid === SELF_THREAD) { historySync.bind(r); aiClient.bind(r); if (aiHost) { aiHost.bind(r, { ownsPeers: false }); aiTakeLock(); } } }, onHello: (tid, peerId) => { if (tid === SELF_THREAD) { historySync.hello(peerId).catch(() => {}); if (aiHost) aiHost.peerJoined(peerId); } }, canServe: () => true, askRelay: (rec) => relayAsk({ self: rec.threadId === 'self', viaRelay: true, size: rec.size }) });
+  if (!ownSync) ownSync = new OwnSync({ read: ownRead, take: ownTake });
+  if (!attach) attach = createAttach({ joinFilesRoom, threadInfo: threadInfoFor, knock: knockThread, onChange: onFileChange, device: myDevice, pinned: [SELF_THREAD], onRoom: (tid, r) => { if (tid === SELF_THREAD) { historySync.bind(r); ownSync.bind(r); aiClient.bind(r); if (aiHost) { aiHost.bind(r, { ownsPeers: false }); aiTakeLock(); } } }, onHello: (tid, peerId) => { if (tid === SELF_THREAD) { historySync.hello(peerId).catch(() => {}); ownSync.hello(peerId).catch(() => {}); if (aiHost) aiHost.peerJoined(peerId); } }, canServe: () => true, askRelay: (rec) => relayAsk({ self: rec.threadId === 'self', viaRelay: true, size: rec.size }) });
   if (!persistAsked && matchMedia('(display-mode: standalone)').matches && navigator.storage && navigator.storage.persist) { persistAsked = true; navigator.storage.persist().catch(() => {}); }
   try {
     await attach.start(st);
@@ -3585,7 +3639,7 @@ const joinNew = async (roomName, b64Key = null, opts = {}) => {
   if (opts.contact) currentDmContact = opts.contact;
   els.chatTitle.textContent = opts.self ? T.devices.title : opts.contact ? (opts.contact.name || opts.contact.fp) : ((roomNotifyEntry(roomName) || {}).label || roomName);
   paintAvatar(els.chatAvatar, opts.contact ? (opts.contact.name || opts.contact.fp) : '#', opts.contact ? opts.contact.fp : roomName);
-  els.status.textContent = isDmRoom(roomName) ? T.chat.private : opts.self ? (selfStatus() || T.devices.title) : fmt(T.chat.room, { room: roomName });
+  els.status.textContent = isDmRoom(roomName) ? dmStatus() : opts.self ? (selfStatus() || T.devices.title) : fmt(T.chat.room, { room: roomName });
   els.leave.hidden = false;
   setView('chat');
   setConnUI();
@@ -3596,7 +3650,10 @@ const joinNew = async (roomName, b64Key = null, opts = {}) => {
   els.go.disabled = false;
   updatePeers();
   updateCallUI();
-  if (isDmRoom(roomName)) sysTop(T.log.dm_note);
+  if (isDmRoom(roomName)) {
+    sysTop(T.log.dm_note);
+    if (currentDmContact && currentDmContact.waiting) sysTop(fmt(T.people.waiting_note, { name: whoNow() }));
+  }
   else if (!opts.self) sysTop(myProfile.name ? fmt(T.log.alone_named, { name: myProfile.name, room: roomName }) : fmt(T.log.alone, { room: roomName }));
   if (chatKey && !isDmRoom(roomName) && !opts.self) sysTop(T.log.enc_note);
 
@@ -4764,12 +4821,13 @@ const publishToInbox = async (theirPub, payload) => {
   } catch (_) { return false; }
 };
 
-const announceToContact = async (contact) => {
+const announceToContact = async (contact, ask) => {
   if (!myId || !contact || !contact.pub) return;
   const payload = { v: 1, name: (myProfile && myProfile.name) || '', pub: { x: myId.publicJwk.x, y: myId.publicJwk.y }, ts: Date.now() };
   if (ringToken) payload.ring = ringToken;
+  if (ask) payload.ask = 1;
   if (mySign && mySign.link) { payload.spub = mySign.spub; payload.ssig = mySign.link.s; }
-  await publishToInbox(contact.pub, payload);
+  return publishToInbox(contact.pub, payload);
 };
 
 const subscribeInbox = async () => {
@@ -4844,11 +4902,13 @@ const handleSideMsg = async (msgEvent) => {
     const existing = CID.contactByPub(payload.pub);
     if (existing) {
       if (typeof payload.ts !== 'number' || payload.ts <= (existing.annTs || 0)) return;
+      heardFrom(existing);
       try {
         const updated = await CID.addContact({ name: payload.name, pub: payload.pub, ring: payload.ring, spub: payload.spub, ssig: payload.ssig, annTs: Math.min(payload.ts, Date.now()) });
         if (currentDmContact && currentDmContact.fp === existing.fp && updated) currentDmContact = updated;
         renderContacts();
         updatePushStatus();
+        if (payload.ask && updated) announceToContact(updated);
       } catch (_) {}
       return;
     }
@@ -4886,7 +4946,7 @@ const handleSideMsg = async (msgEvent) => {
         const key = await roomCryptoKey(savedRoom);
         const unpacked = key ? unpackChatPlain(await decryptText(key, content.enc)) : null;
         if (!unpacked || unpacked.ctl || sentByMe(unpacked)) return;
-        preview = unpacked.text;
+        preview = saidIn(unpacked);
       } catch (_) { return; }
       if (currentRoomName === savedRoom.room || ts <= unreadFloorOf(k, savedRoom.lastSeen)) return;
       countUnread(k, ts);
@@ -5120,7 +5180,7 @@ const maybeRingContact = () => {
   const fresh = freshContact(currentDmContact.fp);
   const ring = (fresh && fresh.ring) || currentDmContact.ring;
   if (fresh) currentDmContact = fresh;
-  if (!ring) { noticeNoToken(); return; }
+  if (!ring) { if (!currentDmContact.waiting) noticeNoToken(); return; }
   if (Date.now() - lastRingSentAt < 8000) return;
   lastRingSentAt = Date.now();
   if (window.MentriaPush && MentriaPush.ring) {
@@ -6191,7 +6251,7 @@ const contactRow = (c, info, missedMap) => {
   openBtn.type = 'button';
   openBtn.className = 'comms__contact-open';
   openBtn.setAttribute('aria-label', fmt(T.people.chat_with, { name: c.name || c.fp }));
-  const { mid } = rowMid(c.name || T.people.unnamed, info.preview || c.fp, info.ts);
+  const { mid } = rowMid(c.name || T.people.unnamed, c.waiting ? fmt(T.people.waiting, { name: c.name || c.fp }) : info.preview || c.fp, info.ts);
   openBtn.append(mid);
   row.append(av, openBtn);
   const missed = missedMap[c.fp];
@@ -6397,12 +6457,25 @@ const renderContacts = () => {
   }
 };
 
+const lastLines = new Map();
+const withLastLine = async (t) => {
+  if (!['dm', 'room', 'self'].includes(t.kind)) return t;
+  const sig = t.updatedAt + '|' + t.preview;
+  let hit = lastLines.get(t.id);
+  if (!hit || hit.sig !== sig) {
+    const [m] = await commsStore.listMessages(t.id, { limit: 1 }).catch(() => []);
+    hit = { sig, said: m ? messageLine(m.parts, T, PLAY.names) : '' };
+    lastLines.set(t.id, hit);
+  }
+  return hit.said ? Object.assign({}, t, { said: hit.said }) : t;
+};
+
 const refreshHomeThreads = () => {
   clearTimeout(homeThreadsTimer);
   homeThreadsTimer = setTimeout(async () => {
     const next = historyOn() ? await commsStore.listThreads().catch(() => null) : [];
     if (!next) return;
-    homeThreads = next;
+    homeThreads = await Promise.all(next.map(withLastLine));
     if (els.contactList && els.contactList.querySelector('.comms__room-rename')) return;
     renderContacts();
   }, 120);
@@ -6642,7 +6715,9 @@ els.contactAdd.addEventListener('click', async () => {
   try {
     const payload = CID.decodeContactCode(els.contactIn.value);
     if (mineOf(els.contactIn.value)) { showAddError(T.people.code_own); return; }
+    const asked = !!CID.contactByPub(payload.pub) || CID.getRequests().some((r) => samePubOf(r.pub, payload.pub));
     saved = await CID.addContact(payload);
+    if (!asked && CID.setWaiting(saved.fp, true)) saved.waiting = true;
   } catch (err) {
     showAddError(contactCodeError(err));
     els.contactIn.focus();
@@ -6653,7 +6728,7 @@ els.contactAdd.addEventListener('click', async () => {
   showAddNote('');
   renderContacts();
   subscribeUnread();
-  const reached = await announceToContact(saved);
+  const reached = await announceToContact(saved, true);
   notice(fmt(reached ? T.people.added_reached : T.people.added, { name: saved.name || saved.fp }));
 });
 els.contactIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); els.contactAdd.click(); } });

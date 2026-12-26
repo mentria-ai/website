@@ -7522,6 +7522,10 @@
         "code_own": "ese es tu propio código — sirve para que otras personas te añadan.",
         "link_from": "este enlace es de alguien que se hace llamar {name}. elige añadir para conectar.",
         "accept_failed": "no se pudo aceptar: {reason}",
+        "waiting": "esperando a que {name} acepte",
+        "not_yet": "aún sin aceptar",
+        "waiting_note": "esperando a que {name} acepte — recibirá lo que escribas aquí cuando lo haga.",
+        "accepted": "{name} aceptó — ya pueden hablar.",
         "wants_sys": "{name} quiere conectar — acepta la solicitud en tu lista de contactos.",
         "wants_card": "{name} quiere conectar — acepta la solicitud encima de tu código.",
         "someone": "alguien",
@@ -7833,7 +7837,17 @@
         "placeholder": "Escribe a quien quieras o pregunta a la IA",
         "placeholder_desk": "Escribe a quien quieras o pregunta a la IA. Escribe @ para elegir a quién.",
         "hint": "Sin @, se abre un chat nuevo con la IA en este dispositivo.",
-        "pick": "Elige un chat o empieza uno"
+        "pick": "Elige un chat o empieza uno",
+        "last": {
+          "photo": "Foto",
+          "photos": "{n} fotos",
+          "video": "Video",
+          "videos": "{n} videos",
+          "file": "Archivo",
+          "files": "{n} archivos",
+          "items": "{n} elementos",
+          "game": "Invitación: {game}"
+        }
       },
       "sheet": {
         "title": "Enviar",

@@ -159,6 +159,23 @@ const SRC = {
 check('home: requests stay on top', () => eq(H.homeRows(SRC, { filter: 'all', query: '' })[0].kind, 'request'));
 check('home: newest activity first', () => deepEq(H.homeRows(SRC, { filter: 'people', query: '' }).filter((r) => r.kind !== 'request').map((r) => r.key), ['fp-sam', 'room:trip', 'fp-noor']));
 check('home: the AI filter keeps AI chats only', () => ok(H.homeRows(SRC, { filter: 'ai', query: '' }).every((r) => r.kind === 'ai')));
+const LAST = { home: { last: { photo: 'Photo', photos: '{n} photos', video: 'Video', videos: '{n} videos', file: 'File', files: '{n} files', items: '{n} items', game: '{game} invite' } } };
+check('home: the last message says what it is, in this page\'s words', () => {
+  const line = (parts) => H.messageLine(parts, LAST, { chess: 'Chess' });
+  const pic = { type: 'image', ref: 'a' }, film = { type: 'video', ref: 'b' }, doc = { type: 'file', ref: 'c', name: '2. plan_for_june.txt' };
+  eq(line([doc]), '2. plan_for_june.txt');
+  eq(line([{ type: 'file', ref: 'c' }]), 'File');
+  eq(line([pic]), 'Photo');
+  eq(line([{ type: 'album', aid: 'x', n: 3, items: [pic, pic, pic] }]), '3 photos');
+  eq(line([{ type: 'album', aid: 'x', n: 2, items: [pic, film] }]), '2 items');
+  eq(line([{ type: 'text', text: 'look\nhere' }, pic]), 'Photo · look here');
+  eq(line([{ type: 'game', m: 'table', g: 'chess', tk: 't' }]), 'Chess invite');
+  eq(line([{ type: 'game', m: 'table', g: 'other', tk: 't' }]), '');
+  eq(line([{ type: 'text', text: 'hi' }]), '');
+  eq(line([{ type: 'unknown' }, pic]), '');
+  eq(line(null), '');
+  eq(H.homeRows({ contacts: [{ fp: 'c1', name: 'Sam' }], threads: [{ id: 'dm-1', kind: 'dm', meta: { fp: 'c1' }, updatedAt: 1, preview: 'Sent a file.', said: '2. plan_for_june.txt' }] }, {})[0].preview, '2. plan_for_june.txt');
+});
 check('home: search ignores case and reads previews', () => deepEq(H.homeRows(SRC, { filter: 'all', query: 'TENDON' }).map((r) => r.key), ['ai-1']));
 check('home: previews show plain text', () => eq(H.homeRows({ contacts: [], requests: [], rooms: [], threads: [{ id: 'ai-2', kind: 'model', title: 'T', meta: {}, updatedAt: 1, preview: '## **Bold** and `code`, a [link](https://x.y) and ![pic](https://x.y/p.png)\n- next' }], unread: {} }, { filter: 'all', query: '' })[0].preview, 'Bold and code, a link and pic next'));
 check('home: Annotate chats open in Annotate Image', () => eq(H.aiHref({ id: 'an-1', meta: { tool: 'annotate-image' } }, '/es'), '/es/tools/annotate-image/?thread=an-1'));
@@ -1020,6 +1037,65 @@ check('id: a contact link reads back, other addresses do not', () => {
   eq(CIDM.parseContactLink('#add=' + code + '.'), code);
   eq(CIDM.parseContactLink('#add=oops'), 'oops');
   for (const h of ['', '#', '#room:key', '#:i1.AAAAAAAAAAAAAAAAAAAAAA', '#' + code]) eq(CIDM.parseContactLink(h), null, h);
+});
+const pubPair = async () => { const kp = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']); const j = await crypto.subtle.exportKey('jwk', kp.publicKey); return { x: j.x, y: j.y }; };
+const onDevice = async (box, fn) => { const was = window.MentriaStore; window.MentriaStore = box; try { return await fn(); } finally { window.MentriaStore = was; } };
+const swap = async (a, b) => { const x = await onDevice(a, () => CIDM.contactsForDevices()); const y = await onDevice(b, () => CIDM.contactsForDevices()); return [await onDevice(a, () => CIDM.takeContacts(JSON.parse(JSON.stringify(y)))), await onDevice(b, () => CIDM.takeContacts(JSON.parse(JSON.stringify(x))))]; };
+const namesOn = (box) => onDevice(box, () => CIDM.getContacts().map((c) => c.name).sort().join());
+check('id: my own devices share accepted contacts, both ways', async () => {
+  const a = memStore(), b = memStore();
+  const sam = await pubPair(), ivy = await pubPair();
+  await onDevice(a, () => CIDM.addContact({ name: 'Sam', pub: sam, ring: 'r'.repeat(24) }));
+  await onDevice(b, async () => { await CIDM.saveRequest({ name: 'Sam', pub: sam }); await CIDM.addContact({ name: 'Ivy', pub: ivy }); });
+  deepEq(await swap(a, b), [true, true]);
+  eq(await namesOn(a), 'Ivy,Sam'); eq(await namesOn(b), 'Ivy,Sam');
+  eq(await onDevice(b, () => CIDM.getRequests().length), 0);
+  eq(await onDevice(b, () => CIDM.contactByPub(sam).ring), 'r'.repeat(24));
+  deepEq(await swap(a, b), [false, false]);
+});
+check('id: a contact removed on one device goes on the other and stays gone, until added again', async () => {
+  const a = memStore(), b = memStore();
+  const sam = await pubPair();
+  const c = await onDevice(a, () => CIDM.addContact({ name: 'Sam', pub: sam }));
+  await swap(a, b);
+  await onDevice(b, () => CIDM.removeContact(c.fp));
+  await swap(a, b); await swap(a, b);
+  eq(await namesOn(a), ''); eq(await namesOn(b), '');
+  await onDevice(a, () => CIDM.addContact({ name: 'Sam', pub: sam }));
+  await swap(a, b); await swap(a, b);
+  eq(await namesOn(a), 'Sam'); eq(await namesOn(b), 'Sam');
+});
+check('id: a shared contact never brings an unproven signing key or a bad entry', async () => {
+  window.MentriaStore = memStore();
+  const sam = await pubPair(), ivy = await pubPair();
+  const real = await memberSig(), other = await memberSig();
+  const proof = await SG.signLink(real.key, sam);
+  await CIDM.takeContacts({ list: [
+    { name: 'Sam', pub: sam, spub: other.spub, ssig: proof, addedAt: 5, ring: 'short' },
+    { name: 'Bad', pub: { x: 'nope', y: 'nope' }, addedAt: 5 }, null, 'x',
+    { name: 'Ivy'.repeat(30), pub: ivy, fp: 'aaaa-aaaa', addedAt: Date.now() + 9e9 }
+  ], gone: { junk: 5, __proto__: 4 } });
+  const list = CIDM.getContacts();
+  eq(list.length, 2);
+  eq(CIDM.contactByPub(sam).spub, undefined);
+  eq(CIDM.contactByPub(sam).ring, undefined);
+  eq(CIDM.contactByPub(ivy).fp, await CIDM.fingerprint(ivy));
+  ok(CIDM.contactByPub(ivy).addedAt <= Date.now() + 600000); eq(CIDM.contactByPub(ivy).name.length, 32);
+  await CIDM.takeContacts({ list: [{ name: 'Sam', pub: sam, spub: real.spub, ssig: proof, addedAt: 5 }] });
+  deepEq(CIDM.contactByPub(sam).spub, real.spub);
+  eq(await CIDM.takeContacts(null), false); eq(await CIDM.takeContacts({ list: 'x' }), false);
+});
+check('id: waiting ends when either device hears from them', async () => {
+  const a = memStore(), b = memStore();
+  const sam = await pubPair();
+  const c = await onDevice(a, () => CIDM.addContact({ name: 'Sam', pub: sam }));
+  await onDevice(a, () => CIDM.setWaiting(c.fp, true));
+  await swap(a, b);
+  eq(await onDevice(b, () => CIDM.contactByPub(sam).waiting), true);
+  await onDevice(b, () => CIDM.addContact({ name: 'Sammy', pub: sam, annTs: 50 }));
+  eq(await onDevice(b, () => CIDM.contactByPub(sam).waiting), undefined);
+  await swap(a, b);
+  eq(await onDevice(a, () => CIDM.contactByPub(sam).waiting), undefined); eq(await namesOn(a), 'Sammy');
 });
 check('id: contacts keep a signing key and a newer one replaces it', async () => {
   window.MentriaStore = memStore();

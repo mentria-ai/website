@@ -7522,6 +7522,10 @@
         "code_own": "that's your own code — it's for other people to add you.",
         "link_from": "this link is from someone who goes by {name}. choose add to connect.",
         "accept_failed": "could not accept: {reason}",
+        "waiting": "waiting for {name} to accept",
+        "not_yet": "not accepted yet",
+        "waiting_note": "waiting for {name} to accept — what you write here reaches them once they do.",
+        "accepted": "{name} accepted — you can talk now.",
         "wants_sys": "{name} wants to connect — accept them in your people list.",
         "wants_card": "{name} wants to connect — accept them above your code.",
         "someone": "someone",
@@ -7833,7 +7837,17 @@
         "placeholder": "Message anyone or ask AI",
         "placeholder_desk": "Message anyone or ask AI. Type @ to pick who.",
         "hint": "With no @, it starts a new AI chat on this device.",
-        "pick": "Pick a chat, or start one"
+        "pick": "Pick a chat, or start one",
+        "last": {
+          "photo": "Photo",
+          "photos": "{n} photos",
+          "video": "Video",
+          "videos": "{n} videos",
+          "file": "File",
+          "files": "{n} files",
+          "items": "{n} items",
+          "game": "{game} invite"
+        }
       },
       "sheet": {
         "title": "Send",

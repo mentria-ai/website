@@ -4,6 +4,10 @@ const NS = 'comms';
 const KEYS_KEY = 'idkeys';
 const PROFILE_KEY = 'profile';
 const CONTACTS_KEY = 'contacts';
+const GONE_KEY = 'contacts_gone';
+const MAX_SHARED = 500;
+const MAX_GONE = 200;
+const CLOCK_GAP_MS = 600000;
 const FP_ALPHA = 'abcdefghjkmnpqrstuvwxyz234567890';
 
 const te = new TextEncoder();
@@ -262,6 +266,18 @@ export const getContacts = () => {
   return Array.isArray(c) ? c : [];
 };
 
+const pubKey = (pub) => pub.x + '|' + pub.y;
+
+const goneMap = () => {
+  const g = store() && store().get(NS, GONE_KEY);
+  return g && typeof g === 'object' && !Array.isArray(g) ? Object.assign({}, g) : {};
+};
+
+const saveGone = (g, opts) => {
+  const keys = Object.keys(g).sort((a, b) => g[b] - g[a]).slice(0, MAX_GONE);
+  store().set(NS, GONE_KEY, Object.fromEntries(keys.map((k) => [k, g[k]])), opts);
+};
+
 export const contactByPub = (pub) => getContacts().find((c) => samePub(c.pub, pub)) || null;
 
 export const addContact = async (payload) => {
@@ -274,7 +290,8 @@ export const addContact = async (payload) => {
     if (typeof payload.annTs === 'number' && payload.annTs <= (entry.annTs || 0)) return entry;
     entry.name = String(payload.name || entry.name || '').slice(0, 32);
     if (payload.ring) entry.ring = String(payload.ring).slice(0, 64);
-    if (linked) entry.spub = { x: payload.spub.x, y: payload.spub.y };
+    if (linked) { entry.spub = { x: payload.spub.x, y: payload.spub.y }; entry.ssig = payload.ssig; }
+    if (typeof payload.annTs === 'number') delete entry.waiting;
   } else {
     entry = {
       fp,
@@ -282,7 +299,8 @@ export const addContact = async (payload) => {
       pub: { x: payload.pub.x, y: payload.pub.y },
       ring: payload.ring ? String(payload.ring).slice(0, 64) : undefined,
       spub: linked ? { x: payload.spub.x, y: payload.spub.y } : undefined,
-      addedAt: Date.now()
+      ssig: linked ? payload.ssig : undefined,
+      addedAt: Math.max(Date.now(), (goneMap()[pubKey(payload.pub)] || 0) + 1)
     };
     contacts.push(entry);
   }
@@ -291,7 +309,99 @@ export const addContact = async (payload) => {
   return entry;
 };
 
-const pubKey = (pub) => pub.x + '|' + pub.y;
+export const setWaiting = (fp, on) => {
+  const contacts = getContacts();
+  const c = contacts.find((x) => x.fp === fp);
+  if (!c || !!c.waiting === !!on) return false;
+  if (on) c.waiting = true;
+  else delete c.waiting;
+  return store().set(NS, CONTACTS_KEY, contacts) === true;
+};
+
+const COORD = /^[A-Za-z0-9_-]{43}$/;
+const RING = /^[A-Za-z0-9_-]{20,64}$/;
+const okCoords = (p) => !!p && COORD.test(p.x) && COORD.test(p.y);
+const stampOf = (v, now) => Math.min(Math.max(Number(v) || 0, 0), now + CLOCK_GAP_MS);
+
+export const contactsForDevices = () => ({
+  list: getContacts().filter((c) => okCoords(c.pub)).slice(0, MAX_SHARED).map((c) => ({
+    name: c.name || '', pub: { x: c.pub.x, y: c.pub.y }, ring: c.ring, spub: c.ssig ? c.spub : undefined, ssig: c.ssig, addedAt: c.addedAt || 0, annTs: c.annTs || 0, waiting: c.waiting ? true : undefined
+  })),
+  gone: goneMap()
+});
+
+const cleanShared = async (raw, now) => {
+  if (!raw || typeof raw !== 'object' || !okCoords(raw.pub)) return null;
+  const pub = { x: raw.pub.x, y: raw.pub.y };
+  const linked = validSpub(raw.spub) && typeof raw.ssig === 'string' && await verifyLink(pub, raw.spub, raw.ssig);
+  return {
+    fp: await fingerprint(pub),
+    name: String(raw.name || '').slice(0, 32),
+    pub,
+    ring: RING.test(raw.ring) ? raw.ring : undefined,
+    spub: linked ? { x: raw.spub.x, y: raw.spub.y } : undefined,
+    ssig: linked ? raw.ssig : undefined,
+    addedAt: stampOf(raw.addedAt, now),
+    annTs: stampOf(raw.annTs, now),
+    waiting: raw.waiting === true ? true : undefined
+  };
+};
+
+const joinContact = (cur, inc) => {
+  const newer = inc.annTs > (cur.annTs || 0);
+  const pick = (k) => (newer ? inc[k] || cur[k] : cur[k] || inc[k]);
+  const out = Object.assign({}, cur, { name: pick('name') || '' });
+  const ring = pick('ring');
+  if (ring) out.ring = ring;
+  const from = newer && inc.spub ? inc : cur.spub ? cur : inc;
+  if (from.spub) { out.spub = from.spub; if (from.ssig) out.ssig = from.ssig; else delete out.ssig; }
+  if (inc.addedAt > (cur.addedAt || 0)) out.addedAt = inc.addedAt;
+  if (newer) out.annTs = inc.annTs;
+  if (!(cur.waiting && inc.waiting)) delete out.waiting;
+  return out;
+};
+
+export const takeContacts = async (data) => {
+  if (!data || typeof data !== 'object' || !Array.isArray(data.list)) return false;
+  const now = Date.now();
+  const incoming = [];
+  for (const raw of data.list.slice(0, MAX_SHARED)) {
+    const c = await cleanShared(raw, now);
+    if (c) incoming.push(c);
+  }
+  const opts = { remote: true, mtime: now };
+  const gone = goneMap();
+  let goneChanged = false;
+  const theirs = data.gone && typeof data.gone === 'object' && !Array.isArray(data.gone) ? data.gone : {};
+  for (const k of Object.keys(theirs).slice(0, MAX_GONE)) {
+    const at = stampOf(theirs[k], now);
+    if (!/^[A-Za-z0-9_-]{43}\|[A-Za-z0-9_-]{43}$/.test(k) || at <= (gone[k] || 0)) continue;
+    gone[k] = at;
+    goneChanged = true;
+  }
+  const before = getContacts();
+  const merged = before.slice();
+  for (const inc of incoming) {
+    const i = merged.findIndex((c) => samePub(c.pub, inc.pub));
+    if (i >= 0) merged[i] = joinContact(merged[i], inc);
+    else merged.push(JSON.parse(JSON.stringify(inc)));
+  }
+  const after = merged.filter((c) => !c.pub || !((gone[pubKey(c.pub)] || 0) >= (c.addedAt || 0) && gone[pubKey(c.pub)]));
+  let changed = false;
+  if (JSON.stringify(after) !== JSON.stringify(before)) {
+    if (!store().set(NS, CONTACTS_KEY, after, opts)) return false;
+    changed = true;
+  }
+  if (goneChanged) saveGone(gone, opts);
+  const requests = getRequests();
+  const open = requests.filter((r) => !after.some((c) => samePub(c.pub, r.pub)));
+  if (open.length !== requests.length) {
+    store().set(NS, 'requests', open, opts);
+    changed = true;
+  }
+  return changed;
+};
+
 const hasPub = (item) => !!(item && item.pub && item.pub.x && item.pub.y);
 const has = (map, k) => Object.prototype.hasOwnProperty.call(map, k);
 const maxOf = (a, b, k) => Math.max((a && a[k]) || 0, (b && b[k]) || 0);
@@ -351,6 +461,9 @@ export const migrateFingerprints = async () => {
 };
 
 export const removeContact = (fp) => {
+  const gone = goneMap();
+  for (const c of getContacts()) if (c.fp === fp && hasPub(c)) gone[pubKey(c.pub)] = Math.max(Date.now(), (c.addedAt || 0) + 1);
+  saveGone(gone);
   const contacts = getContacts().filter((c) => c.fp !== fp);
   if (contacts.length) store().set(NS, CONTACTS_KEY, contacts);
   else store().remove(NS, CONTACTS_KEY);

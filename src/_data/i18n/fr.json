@@ -7522,6 +7522,10 @@
         "code_own": "c’est votre propre code — il sert aux autres pour vous ajouter.",
         "link_from": "ce lien vient de quelqu’un qui se présente comme {name}. choisissez ajouter pour vous connecter.",
         "accept_failed": "impossible d’accepter : {reason}",
+        "waiting": "en attente de l’accord de {name}",
+        "not_yet": "pas encore accepté",
+        "waiting_note": "en attente de l’accord de {name} — vos messages lui parviendront dès que ce sera fait.",
+        "accepted": "{name} a accepté — vous pouvez discuter.",
         "wants_sys": "{name} veut se connecter — acceptez la demande dans votre liste de contacts.",
         "wants_card": "{name} veut se connecter — acceptez la demande au-dessus de votre code.",
         "someone": "quelqu’un",
@@ -7833,7 +7837,17 @@
         "placeholder": "Écrivez à n’importe qui ou demandez à l’IA",
         "placeholder_desk": "Écrivez à n’importe qui ou demandez à l’IA. Tapez @ pour choisir le destinataire.",
         "hint": "Sans @, une nouvelle discussion avec l’IA démarre sur cet appareil.",
-        "pick": "Choisissez une discussion ou commencez-en une"
+        "pick": "Choisissez une discussion ou commencez-en une",
+        "last": {
+          "photo": "Photo",
+          "photos": "{n} photos",
+          "video": "Vidéo",
+          "videos": "{n} vidéos",
+          "file": "Fichier",
+          "files": "{n} fichiers",
+          "items": "{n} éléments",
+          "game": "Invitation : {game}"
+        }
       },
       "sheet": {
         "title": "Envoyer",

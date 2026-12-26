@@ -270,7 +270,7 @@ const setRing = (svg, have, total, done) => {
   const fillEl = svg.querySelector('.comms__pring-fill');
   const pct = total > 0 ? Math.max(0, Math.min(1, have / total)) : 0;
   if (fillEl) fillEl.setAttribute('stroke-dasharray', (pct * RING_C).toFixed(2) + ' ' + RING_C.toFixed(2));
-  svg.hidden = !!done;
+  svg.toggleAttribute('hidden', !!done);
 };
 
 const statusLine = (root) => {

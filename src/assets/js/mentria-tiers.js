@@ -230,6 +230,13 @@ const IS_IOS = typeof navigator !== 'undefined' &&
    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 const IS_ANDROID = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
 const IS_DESKTOP = !IS_IOS && !IS_ANDROID;
+const IS_WEBKIT = IS_IOS || (typeof navigator !== 'undefined' &&
+  /AppleWebKit\//.test(navigator.userAgent) &&
+  !/Chrome\/|Chromium\/|Edg\/|Android/.test(navigator.userAgent));
+
+export function engineInitOptions() {
+  return IS_WEBKIT ? { narrowSubgroups: false } : undefined;
+}
 
 let capsPromise = null;
 async function detectCaps() {
@@ -538,6 +545,7 @@ export async function loadOptionsFor(id, { vision = true } = {}) {
   if (vendor === 'nvidia' && t.nvidiaMaxSeq) { opts.residualFusion = true; opts.q1Decode = 'lut'; opts.q1Concat = 'all'; opts.bindGroupCache = true; opts.q1LutSkew = true; opts.prefillTile = 'arow'; opts.specSlots = 1; opts.residentTrim = 'all'; }
   if (vendor === 'apple' && t.appleMaxSeq) { opts.kvF16 = true; opts.flashDecode = true; opts.prefillTile = 'wmap+bn128'; opts.specSlots = 1; opts.residentTrim = 'all'; opts.loraFuse = 'epilogue'; }
   if (t.streamingLoad) opts.streamingLoad = true;
+  if (IS_WEBKIT) opts.noSubgroups = true;
   if (vision) {
     opts.visionModelUrl = shardBase;
     opts.visionShards = t.visionShards.slice();
@@ -700,7 +708,7 @@ async function loadChain(createEngine, startTier, { vision = true, onFallback = 
     const id = chain[i];
     const engine = createEngine();
     try {
-      await engine.init();
+      await engine.init(engineInitOptions());
       if (IS_IOS) await compactTier(TIERS[id], vision);
       const opts = await loadOptionsFor(id, { vision });
       const loadRes = await engine.loadModel(opts);

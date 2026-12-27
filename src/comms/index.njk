@@ -2475,7 +2475,7 @@ const paintDevices = (list) => {
     document.getElementById('comms-devjoin-text').textContent = fmt(T.devices.adopt_ask, { name: devLabel(devAdopt.signer), fp: devAdopt.signer.sigFp });
     document.getElementById('comms-devjoin-add').textContent = T.devices.adopt;
   } else if (ask) {
-    document.getElementById('comms-devjoin-text').textContent = fmt(ask.contested ? T.devices.add_ask_twice : ask.coded ? T.devices.add_ask_unchecked : T.devices.add_ask_uncoded, { name: devLabel(ask) + ' · ' + ask.sigFp });
+    document.getElementById('comms-devjoin-text').textContent = fmt(ask.contested ? T.devices.add_ask_twice : T.devices.add_ask_unconfirmed, { name: devLabel(ask) + ' · ' + ask.sigFp });
     document.getElementById('comms-devjoin-add').textContent = T.devices.add;
   }
 };
@@ -2546,7 +2546,7 @@ const refreshDevicesOnce = async () => {
       bridge.hello().catch(() => {});
       notice(fmt(T.devices.added, { name: devLabel(r.added) }));
     }
-    const asks = r.asks.map((a) => Object.assign({}, a.entry, { contested: a.contested, coded: a.coded })).filter((a) => !devHidden.has(askKey(a)));
+    const asks = r.asks.map((a) => Object.assign({}, a.entry, { contested: a.contested })).filter((a) => !devHidden.has(askKey(a)));
     devAsk = (devAsk && asks.find((a) => a.sigFp === devAsk.sigFp)) || asks[0] || devAsk;
     const kept = devGet('devjoin') || {};
     const left = DEV.openJoins(kept, trust, fp);

@@ -157,10 +157,10 @@ export const admitJoins = async (list, joins, invite, me, spent = []) => {
       if (live && await tagFits(invite.nonce, join)) { claims.push(entry); continue; }
       let again = false;
       for (const nonce of used) if (await tagFits(nonce, join)) again = true;
-      asks.push({ entry, contested: again, coded: !!join.tag });
+      asks.push({ entry, contested: again });
     }
     if (claims.length === 1) return { list: await withDevice(list, me, claims[0], id), added: claims[0], spent: true, asks };
-    return { list: null, added: null, spent: claims.length > 1, asks: claims.map((entry) => ({ entry, contested: true, coded: true })).concat(asks) };
+    return { list: null, added: null, spent: claims.length > 1, asks: claims.map((entry) => ({ entry, contested: true })).concat(asks) };
   } catch (_) { return none; }
 };
 

@@ -2033,12 +2033,13 @@ check('devices: my own request to join, made with the pairing code, stays until 
   const cut = await DV.withoutDevice(shared, A.me, me);
   eq(DV.needsJoin(cut, {}, invite, me), false); deepEq(DV.openJoins({ [me]: mine }, cut, A.entry.sigFp), {});
 });
-check('devices: a question says whether a pairing code came with it', async () => {
+check('devices: a question does not repeat what a device claims about its pairing code', async () => {
   fakeIdentity({ unlocked: true });
   const A = await newDevice('Mac', 'mac'), B = await newDevice('iPhone', 'iphone'), X = await newDevice('Lost', 'android');
   const trust = await DV.makeGenesis(A.me, A.entry), invite = await DV.makeInvite(A.me), other = await DV.makeInvite(X.me);
   const r = await DV.admitJoins(trust, [await DV.makeJoin(X.entry, '', X.me), await DV.makeJoin(B.entry, other.nonce, B.me)], invite, A.me, []);
-  deepEq(r.asks.map((a) => [a.entry.sigFp, a.coded, a.contested]), [[X.entry.sigFp, false, false], [B.entry.sigFp, true, false]]);
+  deepEq(r.asks, [{ entry: r.asks[0].entry, contested: false }, { entry: r.asks[1].entry, contested: false }]);
+  deepEq(r.asks.map((a) => a.entry.sigFp), [X.entry.sigFp, B.entry.sigFp]);
 });
 check('devices: a removed device is told with the list that removed it, not a newer one', async () => {
   fakeIdentity({ unlocked: true });

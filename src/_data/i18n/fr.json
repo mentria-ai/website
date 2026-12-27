@@ -547,8 +547,7 @@
       "lede": "Une seule touche et la vraie physique des cerfs-volants. Tirez le fil, laissez-le filer et coupez celui du rival avant qu’il ne coupe le vôtre. Huit leçons forment la main. Se joue dans le navigateur, même hors ligne.",
       "tldr": "Windthread est un jeu de combat de cerfs-volants à une seule touche, au-dessus des toits au crépuscule. Maintenez pour tirer le fil, relâchez pour en donner. Avant chaque combat, vous choisissez un toit : au vent, votre fil se pose sur le sien, alors vous le laissez filer ; sous le vent, il arrive par-dessous, alors vous tirez. Le fil qui reste immobile est celui qui casse. Les cerfs-volants, les fils, le vent et l’usure sont simulés en unités réelles, et la technique s’inspire de la façon dont les vrais pilotes combattent. Gagner des combats et finir des leçons ouvre d’autres formes, fils et saisons. Jouez au doigt, à la souris, au clavier ou à la manette, de côté ou derrière le pilote.",
       "seo_title": "Combat de cerfs-volants, jeu gratuit : Windthread",
-      "seo_description": "Combattez en cerf-volant au-dessus des toits, d’une seule touche. Vent, fil et technique réels, dix formes, neuf fils et huit leçons. Gratuit, en ligne.",
-      "purpose": "Un duel de cerfs-volants : coupez le fil adverse avant qu’il ne coupe le vôtre."
+      "seo_description": "Combattez en cerf-volant au-dessus des toits, d’une seule touche. Vent, fil et technique réels, dix formes, neuf fils et huit leçons. Gratuit, en ligne."
     },
     "invoice": {
       "title": "Générateur de factures",
@@ -796,8 +795,7 @@
       "lede": "Des sudokus de facile à expert, classés selon la façon dont ils se résolvent. Une seule solution, jamais besoin de deviner. Fonctionne dans votre navigateur, même hors ligne.",
       "tldr": "Le sudoku 9×9 classique, en quatre niveaux. Le niveau dépend du raisonnement que demande la grille, pas du nombre de chiffres de départ. Facile : un chiffre à la fois. Moyen : des paires, et des chiffres alignés dans un bloc. Difficile : des triplets, ou un X-Wing et ses cousins. Expert : un XY-Wing, un Swordfish ou une chaîne. Chaque grille a exactement une solution et ne demande jamais de deviner. Prenez des notes, annulez vos coups, utilisez jusqu’à trois indices et choisissez si les erreurs s’affichent en jouant, à la vérification ou jamais. Votre partie et vos records sont enregistrés sur votre appareil. Jouez au doigt, à la souris, au clavier ou à la manette. Une fois la page chargée, tout marche aussi hors ligne.",
       "seo_title": "Sudoku en ligne gratuit : de facile à expert",
-      "seo_description": "Sudoku gratuit en ligne, de facile à expert. Chaque grille a une seule solution et se résout sans deviner. Notes, indices et records, même hors ligne.",
-      "purpose": "Des sudokus, de facile à expert."
+      "seo_description": "Sudoku gratuit en ligne, de facile à expert. Chaque grille a une seule solution et se résout sans deviner. Notes, indices et records, même hors ligne."
     },
     "ludo": {
       "title": "Ludo",
@@ -812,8 +810,7 @@
       "lede": "Jouez aux dames classiques contre l’ordinateur à quatre niveaux, ou passez la main à un ami sur le même appareil. Les règles internationales sont à portée de doigt.",
       "tldr": "Le jeu de dames se joue ici sur les 32 cases foncées d’un damier de 8×8. Les pions avancent et prennent vers l’avant, la prise est obligatoire et le pion qui atteint la dernière rangée devient dame. Affrontez l’ordinateur à l’un des quatre niveaux, ou partagez l’écran avec un second joueur. Les règles internationales changent trois choses : les dames vont aussi loin qu’elles veulent en diagonale, les pions peuvent prendre en arrière et il faut prendre le plus de pièces possible. Indices, annulation, liste des coups et partie enregistrée sont inclus. Le jeu se joue au doigt, à la souris, au clavier ou à la manette, même hors ligne une fois la page chargée.",
       "seo_title": "Jeu de dames en ligne : ordinateur ou à deux",
-      "seo_description": "Jouez gratuitement aux dames dans votre navigateur : quatre niveaux, partie à deux sur un appareil, règles classiques ou internationales, indices.",
-      "purpose": "Jouez aux dames contre l’ordinateur ou avec quelqu’un à côté de vous."
+      "seo_description": "Jouez gratuitement aux dames dans votre navigateur : quatre niveaux, partie à deux sur un appareil, règles classiques ou internationales, indices."
     },
     "reversi": {
       "title": "Reversi",
@@ -829,8 +826,7 @@
       "lede": "Lâchez vos jetons et soyez le premier à en aligner quatre, à l’horizontale, à la verticale ou en diagonale. Jouez contre l’ordinateur à quatre niveaux, ou avec un ami sur le même appareil.",
       "tldr": "Quatre à la suite s’apprend vite, et on a du mal à s’arrêter. À tour de rôle, chacun lâche un jeton dans l’une des sept colonnes, et il tombe aussi bas que possible. Le premier qui aligne quatre jetons à l’horizontale, à la verticale ou en diagonale gagne. La colonne du milieu vaut la peine qu’on se batte pour elle, et deux menaces à la fois décident souvent de la partie. Affrontez l’ordinateur à l’un des quatre niveaux, ou partagez l’écran avec un second joueur. L’annulation, les indices et la liste des coups aident à voir où tout a basculé, et la partie est enregistrée quand vous fermez la page. Le jeu fonctionne aussi hors ligne une fois la page chargée.",
       "seo_title": "Quatre à la suite en ligne : ordinateur ou à deux",
-      "seo_description": "Jouez gratuitement à Quatre à la suite dans votre navigateur. Alignez quatre jetons contre l’ordinateur à quatre niveaux, ou à deux sur un appareil.",
-      "purpose": "Lâchez vos jetons et alignez-en quatre le premier."
+      "seo_description": "Jouez gratuitement à Quatre à la suite dans votre navigateur. Alignez quatre jetons contre l’ordinateur à quatre niveaux, ou à deux sur un appareil."
     },
     "backgammon": {
       "title": "Backgammon",
@@ -846,16 +842,14 @@
       "lede": "Accordez les chiffres, posez tous vos dominos le premier et marquez ce qui reste aux autres. Avec pioche ou blocage, de deux à quatre joueurs, contre l’ordinateur ou sur un seul appareil.",
       "tldr": "Les dominos se jouent avec vingt-huit pièces, du double blanc au double six. À tour de rôle, on pose un domino dont un chiffre correspond à l’un des bouts de la ligne. Le premier qui n’a plus de dominos marque tous les points restés dans les autres mains, et si plus personne ne peut jouer, la main la plus faible gagne la manche. Avec la pioche, vous tirez des dominos jusqu’à ce que l’un convienne. En blocage, il n’y a pas de pioche, alors chaque domino compte. On joue à deux, trois ou quatre, contre l’ordinateur à l’un des trois niveaux ou en se passant un appareil, avec un écran de passage entre les tours pour que personne ne voie vos dominos. Le premier à 50, 100 ou 150 points gagne. Les indices, l’annulation contre l’ordinateur et la partie enregistrée sont inclus, et tout fonctionne aussi sans connexion une fois la page chargée.",
       "seo_title": "Dominos en ligne : pioche, blocage, 2 à 4 joueurs",
-      "seo_description": "Jouez gratuitement aux dominos dans votre navigateur. Pioche ou blocage, deux à quatre joueurs, contre l’ordinateur à trois niveaux ou sur un appareil.",
-      "purpose": "Accordez les chiffres et posez tous vos dominos le premier."
+      "seo_description": "Jouez gratuitement aux dominos dans votre navigateur. Pioche ou blocage, deux à quatre joueurs, contre l’ordinateur à trois niveaux ou sur un appareil."
     },
     "chess": {
       "title": "Échecs",
       "lede": "Jouez aux échecs contre l’ordinateur à quatre niveaux, à deux sur le même appareil, ou avec un ami par lien, tout de suite ou sur quelques jours. Règles complètes, barre d’évaluation et indices.",
       "tldr": "Jouez aux échecs contre l’ordinateur à quatre niveaux, de Débutant à Brutal, à deux sur le même appareil, ou avec un ami par lien, en direct ou sur quelques jours. Faites glisser une pièce ou touchez-la pour la déplacer. Les indices, la barre d’évaluation et les meilleures suites de coups montrent où en est la partie. Vous pouvez revoir les coups, retourner l’échiquier, annuler ou abandonner. Toutes les règles y sont : roque, prise en passant, promotion, et parties nulles par pat, répétition, règle des 50 coups ou matériel insuffisant. Les coups sont écrits en notation standard. L’ordinateur est un moteur alpha-bêta qui tourne dans votre navigateur : le jeu fonctionne donc aussi hors ligne. Aucun compte n’est nécessaire.",
       "seo_title": "Échecs en ligne : contre l’ordinateur ou un ami",
-      "seo_description": "Jouez aux échecs gratuitement contre l’ordinateur, à quatre niveaux, ou avec un ami, sur le même appareil ou par lien. Règles complètes, indices et évaluation.",
-      "purpose": "Jouez contre l’ordinateur, à deux sur l’appareil ou avec un ami par lien."
+      "seo_description": "Jouez aux échecs gratuitement contre l’ordinateur, à quatre niveaux, ou avec un ami, sur le même appareil ou par lien. Règles complètes, indices et évaluation."
     },
     "solitaire": {
       "title": "Solitaire",
@@ -879,8 +873,7 @@
       "lede": "Toutes les cartes sont visibles dès le départ et vous n’avez que quatre cellules libres. Choisissez une donne par son numéro et réfléchissez bien.",
       "tldr": "Le FreeCell ne cache rien : les 52 cartes sont face visible, et c’est la réflexion qui compte, pas la chance. Formez des colonnes décroissantes en alternant rouge et noir, mettez des cartes de côté dans les quatre cellules et montez chaque couleur de l’as au roi. Les donnes portent les numéros classiques : la donne 617 est ici la même que partout ailleurs. Presque toutes peuvent être gagnées, et Nouveau jeu évite la seule, de 1 à 32000, qui ne peut pas l’être. Annulation, indices, montée automatique et parties enregistrées sont inclus.",
       "seo_title": "FreeCell gratuit en ligne, donnes numérotées",
-      "seo_description": "Jouez gratuitement au FreeCell dans votre navigateur. Ouvrez une donne classique par son numéro, avec annulation illimitée, indices et parties enregistrées.",
-      "purpose": "Toutes les cartes sont visibles : anticipez, avec quatre cellules libres."
+      "seo_description": "Jouez gratuitement au FreeCell dans votre navigateur. Ouvrez une donne classique par son numéro, avec annulation illimitée, indices et parties enregistrées."
     },
     "annotate-image": {
       "title": "Annoter une image",

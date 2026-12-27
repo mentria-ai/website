@@ -547,8 +547,7 @@
       "lede": "Un solo botón y física real de cometas. Recoge el hilo, deja que corra y corta el del rival antes de que corte el tuyo. Ocho lecciones te enseñan la mano. Se juega en el navegador, incluso sin conexión.",
       "tldr": "Windthread es un juego de peleas de cometas con un solo botón, sobre las azoteas al anochecer. Mantén pulsado para recoger hilo y suelta para darlo. Antes de cada pelea eliges azotea: a barlovento tu hilo cae encima del suyo, así que dejas que corra; a sotavento llega por debajo, así que tiras. El hilo que se queda quieto es el que se corta. Las cometas, los hilos, el viento y el desgaste se simulan en unidades reales, y la técnica se basa en cómo pelea la gente que vuela cometas de verdad. Al ganar peleas y terminar lecciones se abren más cometas, hilos y temporadas. Se juega con toque, ratón, teclado o mando, de lado o desde detrás de quien vuela.",
       "seo_title": "Juego de cometas de combate gratis: Windthread",
-      "seo_description": "Pelea con cometas sobre las azoteas con un solo botón. Viento, hilo y técnica reales, diez cometas, nueve hilos y ocho lecciones. Gratis en el navegador.",
-      "purpose": "Un duelo de cometas: corta el hilo de tu rival antes de que corte el tuyo."
+      "seo_description": "Pelea con cometas sobre las azoteas con un solo botón. Viento, hilo y técnica reales, diez cometas, nueve hilos y ocho lecciones. Gratis en el navegador."
     },
     "invoice": {
       "title": "Generador de facturas",
@@ -796,8 +795,7 @@
       "lede": "Sudokus de fácil a experto, clasificados por cómo se resuelven. Una sola solución y nunca hay que adivinar. Funciona en tu navegador, también sin conexión.",
       "tldr": "Sudoku clásico de 9×9 con cuatro niveles. El nivel depende del razonamiento que pide cada sudoku, no de cuántos números trae al empezar. Fácil: un número cada vez. Medio: pares y números alineados dentro de una caja. Difícil: tríos, o un X-Wing y sus variantes. Experto: un XY-Wing, un Swordfish o una cadena. Cada sudoku tiene exactamente una solución y nunca hay que adivinar. Toma notas, deshaz jugadas, usa hasta tres pistas y elige si los errores se ven al jugar, al revisar o nunca. Tu partida y tus mejores tiempos se guardan en tu dispositivo. Juega con el dedo, el ratón, el teclado o un mando. Sigue funcionando sin conexión una vez cargada la página.",
       "seo_title": "Sudoku online gratis: de fácil a experto",
-      "seo_description": "Juega al sudoku gratis en el navegador, de fácil a experto. Una sola solución y nunca hay que adivinar. Notas, pistas y mejores tiempos, también sin conexión.",
-      "purpose": "Sudokus, de fácil a experto."
+      "seo_description": "Juega al sudoku gratis en el navegador, de fácil a experto. Una sola solución y nunca hay que adivinar. Notas, pistas y mejores tiempos, también sin conexión."
     },
     "ludo": {
       "title": "Ludo",
@@ -812,8 +810,7 @@
       "lede": "Juega a las damas clásicas contra la máquina en cuatro niveles, o pásale el turno a un amigo en el mismo dispositivo. Las reglas internacionales están a un toque.",
       "tldr": "Las damas se juegan en las 32 casillas oscuras de un tablero de 8x8. Los peones avanzan y capturan hacia delante, capturar es obligatorio y el peón que llega a la última fila se convierte en dama. Juega contra la máquina en uno de cuatro niveles o comparte la pantalla con otra persona. Las reglas internacionales cambian tres cosas: las damas cruzan el tablero, los peones pueden capturar hacia atrás y hay que capturar todas las piezas posibles. Tienes pistas, deshacer, la lista de jugadas y la partida guardada. Se juega con el dedo, el ratón, el teclado o un mando, también sin conexión una vez cargada la página.",
       "seo_title": "Damas online: contra la máquina o dos jugadores",
-      "seo_description": "Juega gratis a las damas en tu navegador: cuatro niveles, dos jugadores en un dispositivo, reglas clásicas o internacionales, pistas y partida guardada.",
-      "purpose": "Juega a las damas contra la máquina o con alguien a tu lado."
+      "seo_description": "Juega gratis a las damas en tu navegador: cuatro niveles, dos jugadores en un dispositivo, reglas clásicas o internacionales, pistas y partida guardada."
     },
     "reversi": {
       "title": "Reversi",
@@ -829,8 +826,7 @@
       "lede": "Deja caer fichas y alinea cuatro antes que nadie, en horizontal, vertical o diagonal. Juega contra la máquina en cuatro niveles, o con un amigo en el mismo dispositivo.",
       "tldr": "Cuatro en raya se aprende enseguida y cuesta dejarlo. Por turnos, cada jugador deja caer una ficha en una de las siete columnas y la ficha baja hasta donde puede. Gana quien alinee antes cuatro en horizontal, vertical o diagonal. La columna del centro vale mucho, y dos amenazas a la vez suelen decidir la partida. Juega contra la máquina en uno de cuatro niveles o comparte la pantalla con otra persona. Deshacer, las pistas y la lista de jugadas te ayudan a ver dónde cambió todo, y la partida queda guardada al cerrar la página. También funciona sin conexión una vez cargada.",
       "seo_title": "Cuatro en raya online: contra la máquina o a dos",
-      "seo_description": "Juega gratis a cuatro en raya en tu navegador. Alinea cuatro fichas contra la máquina en cuatro niveles, o entre dos en un dispositivo. Con pistas.",
-      "purpose": "Suelta fichas y sé el primero en alinear cuatro."
+      "seo_description": "Juega gratis a cuatro en raya en tu navegador. Alinea cuatro fichas contra la máquina en cuatro niveles, o entre dos en un dispositivo. Con pistas."
     },
     "backgammon": {
       "title": "Backgammon",
@@ -846,16 +842,14 @@
       "lede": "Une los números, quédate sin fichas antes que nadie y anota lo que les quede a los demás. Con robo o bloqueo, de dos a cuatro jugadores, contra la máquina o en un solo dispositivo.",
       "tldr": "El dominó se juega con veintiocho fichas, de la doble blanca al doble seis. Por turnos se coloca una ficha cuyo número coincida con uno de los extremos de la línea. Quien se queda primero sin fichas anota todos los puntos que quedan en las otras manos y, si nadie puede mover, gana la ronda la mano más baja. En la variante con robo tomas fichas del pozo hasta que una encaje. En el bloqueo no hay pozo, así que cada ficha cuenta. Pueden jugar dos, tres o cuatro personas, contra la máquina en uno de tres niveles o pasándose un dispositivo, con una pantalla de cambio entre turnos para que nadie vea tus fichas. Gana quien llega antes a 50, 100 o 150 puntos. Hay pistas, se puede deshacer contra la máquina, la partida se guarda y también funciona sin conexión una vez cargada la página.",
       "seo_title": "Dominó online: robo o bloqueo, de 2 a 4 jugadores",
-      "seo_description": "Juega gratis al dominó en el navegador. Con robo o bloqueo, de dos a cuatro jugadores, contra la máquina en tres niveles o por turnos en un dispositivo.",
-      "purpose": "Une los números y quédate sin fichas antes que nadie."
+      "seo_description": "Juega gratis al dominó en el navegador. Con robo o bloqueo, de dos a cuatro jugadores, contra la máquina en tres niveles o por turnos en un dispositivo."
     },
     "chess": {
       "title": "Ajedrez",
       "lede": "Juega contra la máquina, con un amigo en el mismo dispositivo o con un amigo por enlace, ahora o a lo largo de unos días. Reglas completas, cuatro niveles, pistas y barra de evaluación.",
       "tldr": "Juega al ajedrez contra la máquina en cuatro niveles, de Principiante a Brutal, con alguien a tu lado en el mismo dispositivo o con un amigo por enlace, en directo o a lo largo de unos días. Arrastra una pieza o tócala para mover. Las pistas, la barra de evaluación y las mejores líneas te muestran cómo va la partida. Puedes repasar las jugadas, girar el tablero, deshacer o abandonar. Están todas las reglas: enroque, captura al paso, coronación y tablas por ahogado, repetición, regla de los 50 movimientos o material insuficiente. Las jugadas se escriben en notación estándar. La máquina es un motor alfa-beta que se ejecuta en tu navegador, así que el juego también funciona sin conexión. No hace falta cuenta.",
       "seo_title": "Ajedrez online: juega contra la máquina o un amigo",
-      "seo_description": "Juega al ajedrez gratis contra la máquina en cuatro niveles, o con un amigo en un mismo dispositivo o por enlace. Reglas completas, pistas y evaluación.",
-      "purpose": "Juega contra la máquina, con alguien a tu lado o con un amigo por enlace."
+      "seo_description": "Juega al ajedrez gratis contra la máquina en cuatro niveles, o con un amigo en un mismo dispositivo o por enlace. Reglas completas, pistas y evaluación."
     },
     "solitaire": {
       "title": "Solitario",
@@ -879,8 +873,7 @@
       "lede": "Todas las cartas están a la vista desde el principio y solo tienes cuatro celdas libres. Elige un juego por su número y piénsalo bien.",
       "tldr": "FreeCell, también llamado Carta Blanca, no esconde nada: las 52 cartas están boca arriba, así que lo que cuenta es planificar, no la suerte. Ordena las columnas de mayor a menor alternando colores, aparca cartas sueltas en las cuatro celdas libres y sube cada palo del as al rey. Los juegos llevan los números clásicos: el 617 de aquí es el mismo 617 de siempre. Casi todos se pueden ganar, y Nuevo juego se salta el único del 1 al 32000 que no tiene solución. Incluye deshacer, pistas, subida automática y partidas guardadas.",
       "seo_title": "FreeCell gratis online: Carta Blanca numerada",
-      "seo_description": "Juega gratis a FreeCell (Carta Blanca) en tu navegador. Abre cualquier juego clásico por su número, con deshacer ilimitado, pistas y partidas guardadas.",
-      "purpose": "Todas las cartas están a la vista: planea, con cuatro celdas libres de ayuda."
+      "seo_description": "Juega gratis a FreeCell (Carta Blanca) en tu navegador. Abre cualquier juego clásico por su número, con deshacer ilimitado, pistas y partidas guardadas."
     },
     "annotate-image": {
       "title": "Anotar imagen",

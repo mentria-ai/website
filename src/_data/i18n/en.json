@@ -547,8 +547,7 @@
       "lede": "One button and real kite physics. Pull the line in, let it run, and cut your rival's line before they cut yours. Eight lessons teach the hands. Plays in your browser, even offline.",
       "tldr": "Windthread is a one-button kite-fighting game over the rooftops at dusk. Hold to pull the line in, let go to give line. Before each fight you pick a roof: upwind, your line lands on top of theirs, so you let it run; downwind, it comes from underneath, so you pull. The line that stands still gets cut. The kites, threads, wind and wear are simulated in real units, and the technique is based on how real kite fliers fight. Winning fights and finishing lessons opens more kite shapes, threads and seasons. You can play by touch, mouse, keyboard or controller, from the side or from behind the flyer.",
       "seo_title": "Windthread: Kite-Fighting Game, Real Technique",
-      "seo_description": "Fight kites over the rooftops with one button. Real wind, line and cutting technique, ten kite shapes, nine threads and eight lessons. Free in your browser.",
-      "purpose": "A kite fight: cut your rival’s line before they cut yours."
+      "seo_description": "Fight kites over the rooftops with one button. Real wind, line and cutting technique, ten kite shapes, nine threads and eight lessons. Free in your browser."
     },
     "invoice": {
       "title": "Invoice Generator",
@@ -796,8 +795,7 @@
       "lede": "Sudoku puzzles from Easy to Expert, graded by how they solve. One solution each, never a guess. Runs in your browser and works offline.",
       "tldr": "Classic 9×9 Sudoku with four levels. A level is set by the thinking a puzzle needs, not by how many numbers it starts with. Easy: one number at a time. Medium: pairs, and numbers that line up inside a box. Hard: triples, or an X-Wing and its relatives. Expert: an XY-Wing, a Swordfish or a chain. Every puzzle has exactly one solution and never needs a guess. Write notes, undo moves, take up to three hints, and choose whether mistakes show as you play, when you check, or never. Your game and your best times are saved on your device. Play by touch, mouse, keyboard or controller. It keeps working offline once the page has loaded.",
       "seo_title": "Sudoku Online: Free Puzzles from Easy to Expert",
-      "seo_description": "Play free Sudoku in your browser, from Easy to Expert. Every puzzle has one solution and never needs a guess. Notes, hints and best times, even offline.",
-      "purpose": "Sudoku puzzles, from easy to expert."
+      "seo_description": "Play free Sudoku in your browser, from Easy to Expert. Every puzzle has one solution and never needs a guess. Notes, hints and best times, even offline."
     },
     "ludo": {
       "title": "Ludo",
@@ -812,8 +810,7 @@
       "lede": "Play classic checkers at four computer levels, or hand the turn to a friend on the same device. International rules are one tap away.",
       "tldr": "Checkers, also called draughts, is played on the 32 dark squares of an 8x8 board. Men move and capture forwards, a capture is never optional, and a man that reaches the far row becomes a king. Play the computer at one of four levels, or share the screen with a second player. The International setting changes three things: kings fly across the board, men may capture backwards, and you must take as many pieces as you can. Hints, undo, the full list of moves and a saved game are built in. You can play by touch, mouse, keyboard or controller, also offline once the page has loaded.",
       "seo_title": "Checkers Online: Vs Computer or Two Players",
-      "seo_description": "Play checkers (draughts) free in your browser: four computer levels, two players on one device, classic or international rules, hints and a saved game.",
-      "purpose": "Play checkers against the computer or someone beside you."
+      "seo_description": "Play checkers (draughts) free in your browser: four computer levels, two players on one device, classic or international rules, hints and a saved game."
     },
     "reversi": {
       "title": "Reversi",
@@ -829,8 +826,7 @@
       "lede": "Drop discs and be the first to line up four, across, up or on a diagonal. Play the computer at four levels, or a friend on the same device.",
       "tldr": "Four in a row is quick to learn and hard to stop. Players take turns dropping a disc into one of seven columns, and it falls as far as it can. The first to line up four discs across, up or on a diagonal wins. The middle column is worth fighting for, and two threats at once usually decide the game. Play the computer at one of four levels, or share the screen with a second player. Undo, hints and the list of moves help you see where a game turned, and your game is saved when you close the page. It also works offline once the page has loaded.",
       "seo_title": "Four in a Row Online: Vs Computer or Two Players",
-      "seo_description": "Play four in a row free in your browser. Drop discs and line up four against the computer at four levels, or two players on one device. Hints included.",
-      "purpose": "Drop discs and be the first to line up four."
+      "seo_description": "Play four in a row free in your browser. Drop discs and line up four against the computer at four levels, or two players on one device. Hints included."
     },
     "backgammon": {
       "title": "Backgammon",
@@ -846,16 +842,14 @@
       "lede": "Match the numbers, run out of tiles first and score what the others still hold. Draw or Block, for two to four players, against the computer or on one device.",
       "tldr": "Dominoes is played with twenty-eight tiles, from the double blank to the double six. Take turns laying a tile so that its number touches the same number at either end of the line. Whoever runs out first scores all the pips left in the other hands, and if nobody can move, the lowest hand wins the round. In Draw you take tiles from the pile until one fits. In Block there is no pile, so every tile you hold counts. Two, three or four can play, against the computer at one of three levels or by passing one device around, with a cover between turns so nobody sees your tiles. The first to 50, 100 or 150 points wins. Hints, undo against the computer and a saved game are built in, and it also works with no connection once the page has loaded.",
       "seo_title": "Dominoes Online: Draw and Block for 2 to 4 Players",
-      "seo_description": "Play dominoes free in your browser. Draw or Block, two to four players, against the computer at three levels or pass and play on one device. Saved as you go.",
-      "purpose": "Match the numbers and be the first to run out of tiles."
+      "seo_description": "Play dominoes free in your browser. Draw or Block, two to four players, against the computer at three levels or pass and play on one device. Saved as you go."
     },
     "chess": {
       "title": "Chess",
       "lede": "Play the computer, a friend on the same device, or a friend by link, now or over a few days. Full rules, four strengths, hints and an evaluation bar.",
       "tldr": "Play chess against the computer at four levels, from Beginner to Brutal, with someone beside you on the same device, or with a friend by link, live or over a few days. Drag a piece or tap it to move. Hints, an evaluation bar and the computer's best lines show how the game stands. You can step back through the moves, flip the board, undo or resign. All the rules are here: castling, en passant, promotion, and draws by stalemate, repetition, the 50-move rule or too few pieces. Moves are written in standard notation. The computer player is an alpha-beta engine that runs in your browser, so the game works offline too. No account needed.",
       "seo_title": "Chess Online: Play the Computer or a Friend",
-      "seo_description": "Play chess free in your browser: against the computer at four strengths, or with a friend on one device or by link. Full rules, hints and an evaluation bar.",
-      "purpose": "Play the computer, someone beside you, or a friend by link."
+      "seo_description": "Play chess free in your browser: against the computer at four strengths, or with a friend on one device or by link. Full rules, hints and an evaluation bar."
     },
     "solitaire": {
       "title": "Solitaire",
@@ -879,8 +873,7 @@
       "lede": "Every card is face up from the start, and four free cells are all the help you get. Pick a deal by its number and think it through.",
       "tldr": "FreeCell hides nothing: all 52 cards lie face up, so it is a game of planning, not luck. Build the columns down in alternating colours, park single cards in the four free cells, and send each suit up from ace to king. The deals carry the classic numbers, so deal 617 here is the same deal 617 people have shared for years. Nearly all of them can be won, and New deal leaves out the one from 1 to 32000 that can't. Undo, hints, auto-move and saved games are built in.",
       "seo_title": "FreeCell Online: Free, with Numbered Deals",
-      "seo_description": "Play FreeCell free in your browser. Open any classic deal by its number, with unlimited undo, hints, auto-move and saved games. Works offline too.",
-      "purpose": "Every card is face up: plan ahead, with four free cells to help."
+      "seo_description": "Play FreeCell free in your browser. Open any classic deal by its number, with unlimited undo, hints, auto-move and saved games. Works offline too."
     },
     "annotate-image": {
       "title": "Annotate Image",

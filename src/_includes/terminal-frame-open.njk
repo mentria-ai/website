@@ -22,7 +22,7 @@
         </div>
         {% set framePurpose = "tools." + page.fileSlug + ".purpose" %}
         {% set frameLede = "tools." + page.fileSlug + ".lede" %}
-        {% if (page.url | contains('/tools/')) and ((framePurpose | hasKey) or (frameLede | hasKey)) %}
+        {% if zoom !== false and (page.url | contains('/tools/')) and ((framePurpose | hasKey) or (frameLede | hasKey)) %}
         <p class="terminal-frame__purpose"><a href="{{ '/' | localeUrl(lang) }}">Mentria</a> <span>{% if framePurpose | hasKey %}{{ framePurpose | t }}{% else %}{{ frameLede | traw | opener }}{% endif %}</span></p>
         {% endif %}
         {% set frameName = "tools." + page.fileSlug + ".title" %}

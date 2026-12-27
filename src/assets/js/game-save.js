@@ -1,9 +1,84 @@
 (() => {
   'use strict';
   const LATE = 1500;
+  const WORDS = window.GAME_TABS_I18N;
+  const locks = window.navigator && window.navigator.locks;
   const textOf = (data) => (data === null || data === undefined ? '' : JSON.stringify(data));
 
-  function open({ key, get, set, remove, playing, pack, show, progress, same = () => false, idle = [], clock = () => {}, ready = () => true }) {
+  function seatAt(name, { lost, back }) {
+    let run = 0;
+    let end = null;
+    function ask(steal) {
+      const id = ++run;
+      const stop = steal ? null : new AbortController();
+      let mine = false;
+      if (stop) end = () => stop.abort();
+      locks.request(name, steal ? { steal } : { signal: stop.signal }, () => {
+        if (id !== run) return null;
+        mine = true;
+        if (!steal) setTimeout(() => { if (id === run && mine) back(); });
+        return new Promise((go) => { end = go; });
+      }).catch(() => {
+        if (id !== run || !mine) return;
+        mine = false;
+        lost();
+        ask(false);
+      });
+    }
+    function leave() {
+      run++;
+      if (end) end();
+      end = null;
+    }
+    function take() {
+      leave();
+      ask(true);
+    }
+    return { take, leave };
+  }
+
+  function curtain(press) {
+    const frame = document.querySelector('.terminal-frame__body');
+    const box = document.createElement('div');
+    const card = document.createElement('div');
+    const text = document.createElement('p');
+    const button = document.createElement('button');
+    let behind = [];
+    let held = null;
+    box.className = 'tab-veil';
+    card.className = 'tab-veil__card';
+    card.setAttribute('role', 'group');
+    card.setAttribute('aria-labelledby', 'tab-veil-text');
+    text.id = 'tab-veil-text';
+    button.type = 'button';
+    button.id = 'tab-veil-here';
+    button.textContent = WORDS.play_here;
+    button.addEventListener('click', press);
+    card.append(text, button);
+    box.append(card);
+    function show(word) {
+      if (text.textContent !== WORDS[word]) text.textContent = WORDS[word];
+      if (box.isConnected) return;
+      held = document.activeElement;
+      frame.querySelectorAll('[popover]').forEach((el) => { if (el.matches(':popover-open')) el.hidePopover(); });
+      behind = [...frame.children].filter((el) => !el.inert);
+      behind.forEach((el) => { el.inert = true; });
+      frame.classList.add('is-away');
+      frame.append(box);
+      if (held === document.body || frame.contains(held)) button.focus({ preventScroll: true });
+    }
+    function hide() {
+      if (!box.isConnected) return;
+      const inside = box.contains(document.activeElement);
+      box.remove();
+      frame.classList.remove('is-away');
+      behind.forEach((el) => { el.inert = false; });
+      if (inside && held && held.isConnected) held.focus({ preventScroll: true });
+    }
+    return { show, hide };
+  }
+
+  function open({ key, get, set, remove, playing, pack, show, progress, same = () => false, idle = [], clock = () => {}, ready = () => true, rest = () => {} }) {
     let known = '';
     let seen = '';
     let base = null;
@@ -13,6 +88,11 @@
     let timer = 0;
     let left = '';
     let since = 0;
+    let away = false;
+    let ours = true;
+    let sat = false;
+    let met = false;
+    let was = '';
 
     const core = (data) => (textOf(data) === '' ? '' : textOf(Object.fromEntries(Object.entries(data).filter(([name]) => !idle.includes(name)))));
     const ahead = (data, theirs) => textOf(theirs) === '' || progress(data) >= progress(theirs, data);
@@ -50,6 +130,9 @@
       base = shown && known !== '' ? core(pack()) : null;
       live = true;
       if (wanted) keep();
+      if (met) return;
+      met = true;
+      sit();
     }
 
     function check() {
@@ -129,10 +212,66 @@
       note(get());
     }
 
-    window.addEventListener('pageshow', check);
-    window.addEventListener('storage', (e) => { if (e.key === `mentria.store.games.${key}`) check(); });
-    document.addEventListener('visibilitychange', check);
-    return { take, begin, keep, drop, claim };
+    const seat = locks && WORDS ? seatAt(`mentria-game-${key}`, { lost: cover, back() { ours = true; look(); } }) : null;
+    const veil = seat && curtain(here);
+
+    function sit() {
+      if (!seat || !met || sat || document.hidden) return;
+      sat = true;
+      ours = true;
+      seat.take();
+      if (away) uncover(false);
+    }
+    function cover() {
+      ours = false;
+      if (!away) {
+        away = true;
+        const no = !ready() && document.getElementById('m-dialog-cancel');
+        if (no) no.click();
+        rest(true, false);
+        keep();
+        was = seen;
+        veil.show('open');
+      }
+      look();
+    }
+    function uncover(pressed) {
+      away = false;
+      veil.hide();
+      check();
+      rest(false, pressed);
+    }
+    function here() {
+      if (!away) return;
+      if (!ours) {
+        ours = true;
+        seat.take();
+      }
+      uncover(true);
+    }
+    function look() {
+      check();
+      if (!away || document.hidden) return;
+      const now = get();
+      const moved = core(now) !== was;
+      if (ours && !moved) uncover(false);
+      else veil.show(moved && textOf(now) === '' ? 'ended' : ours ? 'went_on' : 'open');
+    }
+
+    window.addEventListener('pageshow', () => { sit(); look(); });
+    window.addEventListener('storage', (e) => { if (e.key === `mentria.store.games.${key}`) look(); });
+    document.addEventListener('visibilitychange', () => { sit(); look(); });
+    if (seat) {
+      window.addEventListener('pagehide', () => {
+        if (!sat) return;
+        sat = false;
+        seat.leave();
+      });
+      window.addEventListener('mentria:gamepad:button', (e) => {
+        if (away && !document.hidden && e.detail && e.detail.pressed && ['a', 'start'].includes(e.detail.name)) setTimeout(here);
+      });
+    }
+    return { take, begin, keep, drop, claim, away: () => away };
   }
 
   window.GameSave = { open };

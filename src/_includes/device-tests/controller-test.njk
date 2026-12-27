@@ -15,6 +15,7 @@
       <h2>{{ "tool.controller-test.same_title" | t }}</h2>
       <p>{{ "tool.controller-test.same_body" | t }}</p>
       <div class="dt-acts"><button type="button" class="dt-btn dt-btn--main" id="ct-goon">{{ "tool.controller-test.same_go" | t }}</button><button type="button" class="dt-btn dt-btn--quiet" id="ct-fresh">{{ "tool.device-test.again" | t }}</button></div>
+      <p class="ct-samepad" id="ct-samepad">{{ "tool.controller-test.same_pad" | t }}</p>
     </div>
     <p class="ct-do" id="ct-do" data-on="live lost" hidden></p>
     <span class="ct-count" id="ct-count" aria-hidden="true" hidden></span>
@@ -78,7 +79,9 @@
 .ct-tab.is-lost { opacity: 0.6; }
 .ct-say { display: flex; align-items: center; justify-content: center; gap: 0.8rem; min-height: 46px; text-align: center; }
 .ct-ask h2 { margin: 0 0 0.3rem; font-size: 1.1rem; color: var(--term-fg-strong); }
-.ct-ask .dt-acts { justify-content: center; margin-top: var(--space-3); }
+.ct-ask .dt-acts, .ct-gone .dt-acts { justify-content: center; }
+.ct-ask .dt-acts { margin-top: var(--space-3); }
+.ct-ask .ct-samepad { margin-top: var(--space-3); }
 .dt[data-state="same"] #ct-known, .dt[data-state="same"] #ct-unknown { display: none; }
 .ct-ask p { margin: 0 auto; max-width: 46ch; font-family: var(--font-body); font-size: 0.92rem; line-height: 1.55; color: var(--term-muted); text-wrap: pretty; }
 .ct-do { margin: 0; font-size: 0.95rem; line-height: 1.4; color: var(--term-fg-strong); text-wrap: balance; }
@@ -94,6 +97,7 @@
 .ct-b[data-b="6"].is-down > rect, .ct-b[data-b="7"].is-down > rect { fill: rgba(110, 243, 197, 0.13); }
 .ct-b.is-absent, .ct-stick.is-absent { display: none; }
 .ct-b.is-stuck > rect, .ct-b.is-stuck > circle, .ct-b.is-stuck > path { fill: var(--syn-pink); stroke: var(--syn-pink); }
+.ct-b.is-broken > rect, .ct-b.is-broken > circle, .ct-b.is-broken > path, .ct-stick.is-broken .ct-well { stroke: var(--syn-pink); stroke-dasharray: 3 2.5; }
 .ct-fill { fill: var(--accent); fill-opacity: 0.55; transform-box: fill-box; transform-origin: bottom; transform: scaleY(0); }
 .ct-pad text { fill: var(--term-fg-strong); font-family: var(--font-mono); font-size: 11px; text-anchor: middle; font-variant-numeric: tabular-nums; }
 .dt[data-state="start"] .ct-pad { opacity: 0.55; }
@@ -117,6 +121,7 @@
 .ct-key { display: grid; place-items: center; height: 44px; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: var(--radius-md); color: var(--term-muted); font-size: var(--text-sm); transition: background-color 60ms linear, border-color 60ms linear, color 60ms linear; }
 .ct-key.is-seen { border-color: var(--accent); background: rgba(110, 243, 197, 0.13); color: var(--term-fg); }
 .ct-key.is-down { background: var(--accent); color: #06231a; }
+.ct-key.is-broken { border: 1px dashed var(--syn-pink); color: var(--syn-pink); }
 .ct-key.is-stuck { border-color: var(--syn-pink); background: var(--syn-pink); color: #2a0718; }
 .ct-axes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.5rem 1.4rem; }
 .ct-axis { display: grid; grid-template-columns: 4.6rem 1fr 3.6rem; align-items: center; gap: 0.6rem; font-size: var(--text-xs); color: var(--term-muted); font-variant-numeric: tabular-nums; }

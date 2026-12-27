@@ -24,12 +24,13 @@
 
   const S = {
     play: null, spent: 0, from: 0, ticking: false, begun: false, awake: false, over: false, auto: true, plan: null, turn: 0, next: null, still: false, held: null, left: [],
-    route: null, searched: null, nudge: 0, method: '', cursor: null, picked: null, result: null, wonAt: 0
+    route: null, searched: null, tried: new Map(), nudge: 0, hints: 0, again: false, method: '', cursor: null, picked: null, result: null, wonAt: 0
   };
   let asking = false;
   let covered = false;
   let dismissed = false;
   let toField = false;
+  let bared = [];
 
   const fill = (text, values) => Object.entries(values).reduce((s, [k, v]) => s.split(`{${k}}`).join(v), text);
   const STAYS = { klondike: T.no_from_top, spider: T.no_runs_stay, freecell: T.no_up_stays }[KIND];
@@ -66,7 +67,7 @@
     set: (data, opts) => storeSet('games', SAVE, data, opts),
     remove: () => storeRemove('games', SAVE),
     playing: () => !!S.play && !S.over,
-    pack: () => Model.encode(S.play, elapsed()),
+    pack: () => Model.encode(S.play, elapsed(), S),
     idle: ['ms'],
     clock(raw) {
       S.spent = Math.max(elapsed(), Number(raw.ms) || 0);
@@ -76,7 +77,8 @@
     progress: (raw) => Model.progress(KIND, raw),
     same: (raw) => raw.deal === S.play.g.deal && raw.option === S.play.g.option,
     ready: () => !asking,
-    show: (raw) => open(Model.decode(KIND, raw))
+    show: (raw) => open(Model.decode(KIND, raw)),
+    rest: () => beat()
   });
   const save = saved.keep;
 
@@ -125,7 +127,7 @@
   }
 
   function blocked() {
-    if (asking || covered) return true;
+    if (asking || covered || saved.away()) return true;
     const dialog = $('m-dialog');
     if (!dialog) return false;
     if (dialog.hasAttribute('data-open')) return true;
@@ -203,9 +205,25 @@
     const out = Model.turn(S.play, Model.token(g, from, i, to));
     if (!out) { table.sync('back'); carryOn(); return false; }
     commit();
-    announce(cap(fill(T.a11y_to, { card: nameOf(card0), place: placeName(to) })));
+    announce([cap(fill(T.a11y_to, { card: nameOf(card0), place: placeName(to) })), news(out)].filter(Boolean).join(' '));
     follow(table.sync(how, out), from[0] === 'f');
     return true;
+  }
+
+  function news(out) {
+    const { g } = S.play;
+    const ids = [...new Set(bared.concat(out ? out.turned : []))];
+    bared = [];
+    return ids.map((id) => {
+      const pile = g.cols.find((t) => last(g.piles[t]) === id);
+      return pile ? cap(fill(T.a11y_shows, { c: Number(pile[1]) + 1, card: nameOf(g.cards[id]) })) : '';
+    }).filter(Boolean).join(' ');
+  }
+
+  function also(t) {
+    const out = Model.also(S.play, t);
+    if (out) bared.push(...out.turned);
+    return out;
   }
 
   function follow(ms, still) {
@@ -220,11 +238,15 @@
       S.next = null;
       const t = Model.due(S.play.g, S.auto && !still);
       if (!t) { settle(); return; }
-      const out = Model.also(S.play, t);
+      const out = also(t);
       save();
       if (out.kind === 'run') {
         const left = S.play.g.founds.filter((f) => !S.play.g.piles[f].length).length;
-        if (left) tell(fill(T.run_done, { suit: T[`suit_${S.play.g.cards[out.ids[0]].s}`], n: left }));
+        if (left) {
+          const text = fill(T.run_done, { suit: T[`suit_${S.play.g.cards[out.ids[0]].s}`], n: left });
+          tell(text, false);
+          announce([text, news()].filter(Boolean).join(' '));
+        }
         follow(table.run(out), still);
       } else follow(Math.min(170, table.sync('auto', out)), still);
       if (S.cursor && table.host.contains(document.activeElement)) aimAgain();
@@ -234,7 +256,7 @@
 
   function complete(auto) {
     let some = false;
-    for (let t = Model.due(S.play.g, auto); t; t = Model.due(S.play.g, auto)) { Model.also(S.play, t); some = true; }
+    for (let t = Model.due(S.play.g, auto); t; t = Model.due(S.play.g, auto)) { also(t); some = true; }
     if (some) save();
     return some;
   }
@@ -267,6 +289,8 @@
 
   function settle() {
     if (S.over) return;
+    const text = news();
+    if (text) announce(text);
     S.plan = Model.plan(S.play.g);
     paint();
     if (byKeys() && S.cursor && table.host.contains(document.activeElement)) aimAgain();
@@ -287,16 +311,19 @@
   }
 
   function tap(pile, i) {
-    if (S.over) return;
-    if (pile === 'stock') { draw(); return; }
+    if (S.over) return false;
+    if (pile === 'stock') return draw();
     const { g } = S.play;
-    if (i < 0 || !g.piles[pile].length) return;
+    if (i < 0 || !g.piles[pile].length) return false;
     const go = Model.tap(g, pile, i);
-    if (go) { act(go.from, go.i, go.to, 'move'); return; }
-    if (pile[0] === 'f') { tell(STAYS); return; }
-    if (!Model.lift(g, pile, i)) { stuck(pile, i); return; }
-    table.refuse(pile, i);
-    tell(cap(fill(T.no_place, { card: nameOf(cardAt(pile, i)) })));
+    if (go) { act(go.from, go.i, go.to, 'move'); return true; }
+    if (pile[0] === 'f') tell(STAYS);
+    else if (!Model.lift(g, pile, i)) stuck(pile, i);
+    else {
+      table.refuse(pile, i);
+      tell(cap(fill(T.no_place, { card: nameOf(cardAt(pile, i)) })));
+    }
+    return false;
   }
 
   function draw() {
@@ -311,7 +338,7 @@
       carryOn();
       return false;
     }
-    if (why) { table.refuse('stock', -1); tell(T.no_stock); carryOn(); return false; }
+    if (why) { table.refuse('stock', -1); tell(KIND === 'spider' ? T.no_row : T.no_stock); carryOn(); return false; }
     const out = Model.turn(S.play, 's');
     commit();
     if (out.kind === 'draw') announce(cap(nameOf(g.cards[last(out.ids)])));
@@ -327,6 +354,7 @@
     S.held = null;
     S.turn++;
     if (solver.job) dropSolver();
+    bared = [];
     S.nudge = 0;
     Model.undo(S.play);
     table.sync('undo');
@@ -352,7 +380,7 @@
     solver.worker = null;
     endSearch();
   }
-  function ask(ms) {
+  function ask(ms, play = S.play) {
     if (solver.job) dropSolver();
     return new Promise((done) => {
       if (!solver.worker) {
@@ -361,12 +389,12 @@
         solver.worker.onerror = dropSolver;
       }
       solver.job = { id: ++solver.id, turn: S.turn, done, late: setTimeout(dropSolver, ms * 3 + 4000) };
-      solver.worker.postMessage({ id: solver.id, kind: KIND, ms, save: Model.encode(S.play, 0) });
+      solver.worker.postMessage({ id: solver.id, kind: KIND, ms, save: Model.encode(play, 0) });
     });
   }
   const searching = () => !!solver.job && solver.job.turn === S.turn;
 
-  function point(h, verdict = '') {
+  function point(h, { verdict = '', trap = null } = {}) {
     const { g } = S.play;
     const say = (text) => {
       tell(verdict || text, false);
@@ -374,17 +402,51 @@
     };
     if (h.stock) {
       table.hint('stock');
-      say(KIND === 'spider' ? T.hint_row : g.piles.stock.length ? T.hint_stock : T.hint_again);
+      const left = g.piles.stock.length > 0;
+      const why = trap && left ? cap(fill(T.hint_wait, { card: nameOf(cardAt(trap.from, trap.i)) })) : '';
+      say([KIND === 'spider' ? T.hint_row : left ? T.hint_stock : T.hint_again, why].filter(Boolean).join(' '));
       return;
     }
-    const values = { card: nameOf(cardAt(h.from, h.i)), on: '' };
+    const twins = KIND === 'spider';
+    const values = { card: nameOf(cardAt(h.from, h.i)), on: '', from: Number(h.from[1]) + 1, to: Number(h.to[1]) + 1 };
     const p = g.piles[h.to];
-    let text = T.hint_gap;
+    let text = twins ? T.hint_gap_col : T.hint_gap;
     if (h.to[0] === 'f') text = T.hint_up;
     else if (h.to[0] === 'c') text = T.hint_cell;
-    else if (p.length) { text = T.hint_onto; values.on = nameOf(g.cards[last(p)]); }
+    else if (p.length) { text = twins ? T.hint_onto_col : T.hint_onto; values.on = nameOf(g.cards[last(p)]); }
     say(cap(fill(text, values)));
     table.hint(h.from, h.i, h.to);
+  }
+
+  async function wayOn(turn) {
+    let step = Model.follow(S.play.g, S.route);
+    if (!step) {
+      const r = S.searched && S.searched.turn === turn ? S.searched : await ask(3500);
+      if (turn !== S.turn || S.over) return {};
+      if (r.steps) {
+        S.route = Model.route(S.play.g, r.steps, S.auto);
+        step = Model.follow(S.play.g, S.route);
+      } else S.searched = { turn, steps: null, whole: r.whole };
+    }
+    return step && step.stock ? inSight(turn, step) : { step };
+  }
+
+  async function inSight(turn, step) {
+    const { g, turns } = S.play;
+    const been = [turns.filter((t) => t !== 's').join('.'), g.option === 1 ? '' : g.piles.waste.length].join();
+    let trap = null;
+    for (const h of Model.plain(g)) {
+      const key = [been, h.from, h.i].join();
+      const r = S.tried.get(key) || await ask(700, Model.after(S.play, h, S.auto));
+      if (turn !== S.turn || S.over) return {};
+      if (r.steps) {
+        S.route = Model.lead(g, h, r.steps, S.auto);
+        return { step: Model.follow(g, S.route) };
+      }
+      S.tried.set(key, { steps: null, whole: r.whole });
+      if (r.whole && !trap) trap = h;
+    }
+    return { step, trap };
   }
 
   async function hint() {
@@ -394,27 +456,24 @@
     if (table.dealing) table.finish();
     hurry();
     if (S.over) return;
+    table.untip();
     if (S.plan) { tell(T.hint_finish); return; }
     const { turn } = S;
-    let step = Model.follow(S.play.g, S.route);
-    if (!step) {
-      const late = setTimeout(() => { if (turn === S.turn) tell(T.hint_looking); }, 350);
-      const r = S.searched && S.searched.turn === turn ? S.searched : await ask(3500);
-      clearTimeout(late);
-      if (turn !== S.turn || S.over) return;
-      if (r.steps) {
-        S.route = Model.route(S.play.g, r.steps, S.auto);
-        step = Model.follow(S.play.g, S.route);
-      } else S.searched = { turn, steps: null, whole: r.whole };
-    }
-    if (step) { point(step); return; }
+    const late = setTimeout(() => { if (turn === S.turn) tell(T.hint_looking); }, 350);
+    const found = await wayOn(turn);
+    clearTimeout(late);
+    if (turn !== S.turn || S.over) return;
+    S.hints++;
+    save();
+    if (found.step) { point(found.step, found); return; }
     const undoable = S.play.turns.length ? T.hint_undo : '';
     if (KIND === 'klondike' && S.searched && S.searched.turn === turn && S.searched.whole) { tell([T.hint_lost, undoable].filter(Boolean).join(' ')); return; }
     const list = Model.hints(S.play.g, Model.seen(S.play));
     if (!list.length) { tell(T.hint_none); return; }
-    point(list[S.nudge++ % list.length], KIND === 'spider' ? '' : [T.hint_unsure, undoable].filter(Boolean).join(' '));
+    point(list[S.nudge++ % list.length], { verdict: KIND === 'spider' ? '' : [T.hint_unsure, undoable].filter(Boolean).join(' ') });
   }
 
+  const excuse = () => (S.again ? T.best_known : S.hints ? T.best_helped : '');
   function record(moves) {
     const sec = Math.max(1, Math.floor(elapsed() / 1000));
     S.over = true;
@@ -425,8 +484,9 @@
     S.wonAt = performance.now();
     unpick();
     table.unpoint();
+    table.untip();
     const old = best();
-    const fresh = !filming && (old === null || sec < old);
+    const fresh = !filming && !excuse() && (old === null || sec < old);
     if (fresh) storeSet('games', bestKey(), sec);
     saved.drop(true);
     S.result = { sec, moves, old, fresh };
@@ -480,13 +540,17 @@
     const { sec, moves, old, fresh } = S.result;
     const { g } = S.play;
     write('card-sub', [NAME[g.option], fill(T.deal_n, { n: g.deal })].filter(Boolean).join(' · '));
-    const facts = filming ? [[T.moves, moves]] : [[T.time, Model.fmtTime(sec)], [T.moves, moves], [fresh && old !== null ? T.new_best : T.best, Model.fmtTime(fresh ? sec : old), fresh ? 'is-new' : '']];
+    const top = fresh ? sec : old;
+    const facts = filming ? [[T.moves, moves]] : [[T.time, Model.fmtTime(sec)], [T.moves, moves]];
+    if (!filming && top !== null) facts.push([fresh && old !== null ? T.new_best : T.best, Model.fmtTime(top), fresh ? 'is-new' : '']);
     $('card-facts').replaceChildren(...facts.map(([name, value, cls]) => {
       const row = document.createElement('div');
       row.className = cls || '';
       row.append(Object.assign(document.createElement('dt'), { textContent: name }), Object.assign(document.createElement('dd'), { textContent: value }));
       return row;
     }));
+    write('card-note', excuse());
+    $('card-note').hidden = !excuse();
     $('card-acts').hidden = filming;
     card.hidden = false;
     if (!filming && !busyElsewhere()) $('btn-next').focus({ preventScroll: true });
@@ -494,10 +558,11 @@
 
   function start(option, deal, { quiet = false, kept = null } = {}) {
     const inside = [table.host, card, $('btn-finish')].some((el) => el.contains(document.activeElement));
+    const known = !kept && !!S.play && S.play.g.deal === deal && S.play.g.option === option && (S.over || S.begun || S.hints > 0 || S.again);
     card.hidden = true;
     table.stop();
     if (solver.job) dropSolver();
-    Object.assign(S, { play: kept ? kept.play : Model.begin({ kind: KIND, option, deal }), spent: kept ? kept.ms : 0, ticking: false, over: false, plan: null, next: null, held: null, left: [], route: null, searched: null, nudge: 0, cursor: null, picked: null, result: null });
+    Object.assign(S, { play: kept ? kept.play : Model.begin({ kind: KIND, option, deal }), spent: kept ? kept.ms : 0, ticking: false, over: false, plan: null, next: null, held: null, left: [], route: null, searched: null, tried: new Map(), nudge: 0, hints: kept ? kept.hints : 0, again: kept ? kept.again : known, cursor: null, picked: null, result: null });
     S.begun = !!kept && (S.spent > 0 || S.play.turns.length > 0);
     S.awake = !kept;
     S.turn++;
@@ -515,43 +580,49 @@
     else if (inside) $('btn-new').focus({ preventScroll: true });
   }
 
-  async function sure(text) {
+  async function sure(text, act) {
     if (S.over || !S.play.turns.length || !window.mentriaConfirm) return true;
     if (asking) return false;
     asking = true;
     beat();
     let yes = false;
-    try { yes = !!(await window.mentriaConfirm(text, { danger: true })); } catch (e) { yes = false; }
+    try { yes = !!(await window.mentriaConfirm(text, { danger: true, act })); } catch (e) { yes = false; }
     asking = false;
     beat();
     return yes;
   }
   async function fresh() {
     const { option, deal } = S.play.g;
-    if (await sure(T.ask_new)) start(option, Model.pick(KIND, option, Math.random, deal));
+    if (await sure(T.ask_new, 'new_deal')) start(option, Model.pick(KIND, option, Math.random, deal));
   }
   async function again() {
     const { option, deal } = S.play.g;
-    if (await sure(T.ask_restart)) start(option, deal);
+    if (await sure(T.ask_restart, 'restart')) start(option, deal);
   }
   async function change(option) {
-    if (option === S.play.g.option || !(await sure(T.ask_change))) return;
+    if (option === S.play.g.option || !(await sure(T.ask_change, 'new_deal'))) return;
     storeSet('tools', CHOICE, option);
     start(option, Model.pick(KIND, option));
   }
   async function openDeal(deal, option = S.play.g.option) {
-    if (!(await sure(fill(T.ask_deal, { n: deal })))) return false;
+    if (!(await sure(fill(T.ask_deal, { n: deal }), 'open_deal'))) return false;
     start(option, deal);
     if (KIND === 'freecell' && deal === Model.NEVER) tell(fill(T.deal_never, { n: deal }));
     else if (!Model.checked(KIND, option, deal)) tell(fill(T.deal_unchecked, { n: deal }));
     return true;
   }
 
+  function shared() {
+    const tiles = storeGet('games', 'mahjong_prefs');
+    return tiles && tiles.look === 'ivory' ? 'paper' : 'line';
+  }
+
   function dress() {
-    const look = storeGet('tools', 'solitaire_cards') === 'paper' && !filming ? 'paper' : 'line';
+    const look = (storeGet('tools', 'solitaire_cards') || shared()) === 'paper' && !filming ? 'paper' : 'line';
     const four = KIND === 'spider' && storeGet('tools', 'spider_colours') === true;
     S.auto = KIND !== 'spider' && (filming || storeGet('tools', 'solitaire_auto') !== false);
     table.host.dataset.look = look;
+    help.querySelectorAll('[data-help-look]').forEach((el) => { el.hidden = el.dataset.helpLook !== look; });
     table.host.dataset.colours = four && S.play && S.play.g.option === 4 ? '4' : '2';
     $('card-suits').dataset.colours = table.host.dataset.colours;
     document.querySelectorAll('#set-cards button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cards === look));
@@ -597,6 +668,10 @@
     const { g } = S.play;
     const stops = stopsNow();
     const live = new Map(stops.map((s) => [table.elementOf(s), s]));
+    const order = ['stock', 'waste', ...g.cells, ...g.founds, ...g.cols];
+    const row = stops.slice().sort((a, b) => order.indexOf(a.pile) - order.indexOf(b.pile) || a.i - b.i).map((s) => table.elementOf(s));
+    row.forEach((el) => { el.id = el.id || (el.dataset.id ? `sol-card-${el.dataset.id}` : `sol-pile-${el.dataset.pile}`); });
+    table.host.setAttribute('aria-owns', row.map((el) => el.id).join(' '));
     const home = stops.find((s) => sameStop(s, S.cursor)) || (S.picked ? stops[0] : firstStop());
     const all = [...table.cards.map((c) => c.el), ...Object.values(table.marks)];
     for (const el of all) {
@@ -889,7 +964,7 @@
     const { g, turns } = S.play;
     return {
       kind: KIND, option: g.option, deal: g.deal, turns: turns.length, log: turns.join('.'), over: S.over, card: !card.hidden, dealing: !!table.dealing, busy: Fx.busy(), next: !!S.next, plan: S.plan ? S.plan.length : 0,
-      ms: elapsed(), ticking: S.ticking, auto: S.auto, method: S.method, cursor: S.cursor, picked: S.picked, note: $('note').textContent, w: table.w, low: table.low, side: table.side, piles: g.piles, up: g.up
+      ms: elapsed(), hints: S.hints, again: S.again, ticking: S.ticking, auto: S.auto, method: S.method, cursor: S.cursor, picked: S.picked, note: $('note').textContent, w: table.w, low: table.low, side: table.side, piles: g.piles, up: g.up
     };
   }
 

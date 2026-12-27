@@ -18,7 +18,7 @@ eleventyComputed:
 {% include "packs-catalog.njk" %}
 <script>
   window.MENTRIA_STREAM_DAILY = {{ daily | dump | safe }};
-  window.MENTRIA_STREAM_TOOLS = [{% for tool in tools %}{% if tool.category != "Game" and tool.slug != "extensions" and tool.slug != "search" and tool.slug != "files" and not tool.url and not tool.offline and not tool.requires and tool.starter !== false %}{{ { slug: tool.slug, title: (("tools." + tool.slug + ".title") | traw), summary: (("tools." + tool.slug + ".lede") | traw) } | dump | safe }},{% endif %}{% endfor %}];
+  window.MENTRIA_STREAM_TOOLS = [{% for tool in tools %}{% if tool.category != "Game" and tool.slug != "extensions" and tool.slug != "search" and tool.slug != "files" and not tool.url and not tool.offline and not tool.requires and tool.starter !== false %}{{ { slug: tool.slug, title: (("tools." + tool.slug + ".title") | traw), summary: ((("tools." + tool.slug + ".card") if (("tools." + tool.slug + ".card") | hasKey) else ("tools." + tool.slug + ".lede")) | traw) } | dump | safe }},{% endif %}{% endfor %}];
   window.MENTRIA_STREAM_I18N = {
     prefix: {{ locale.pathPrefix | dump | safe }},
     try_tool: {{ ("stream.try_tool" | t) | dump | safe }},
@@ -39,6 +39,8 @@ eleventyComputed:
     minutes_n: {{ ("learn.minutes_n" | t) | dump | safe }},
     progress_n: {{ ("learn.progress_n" | t) | dump | safe }},
     browse: {{ ("stream.browse" | t) | dump | safe }},
+    play_game: {{ ("stream.play_game" | t) | dump | safe }},
+    try_chat: {{ ("stream.try_chat" | t) | dump | safe }},
     start_today: {{ ("stream.start_today" | t) | dump | safe }},
     welcome_back: {{ ("stream.welcome_back" | t) | dump | safe }},
     continue: {{ ("stream.continue" | t) | dump | safe }},
@@ -49,7 +51,8 @@ eleventyComputed:
     puzzles_chip: {{ ("stream.puzzles_chip" | t) | dump | safe }},
     puzzles_title: {{ ("stream.puzzles_title" | t) | dump | safe }},
     puzzles_text: {{ ("stream.puzzles_text" | t) | dump | safe }},
-    puzzles_cta: {{ ("stream.puzzles_cta" | t) | dump | safe }}
+    puzzles_cta: {{ ("stream.puzzles_cta" | t) | dump | safe }},
+    play: { games: {{ playGames.slugs | dump | safe }}, title: {{ ("play.title" | t) | dump | safe }}, turn: {{ ("play.ask.turn" | t) | dump | safe }}, turn_plain: {{ ("play.ask.turn_plain" | t) | dump | safe }}, again: {{ ("play.ask.again" | t) | dump | safe }}, joined: {{ ("play.ask.joined_plain" | t) | dump | safe }}, friend: {{ ("play.panel.friend" | t) | dump | safe }}, all: {{ ("play.page.see_all" | t) | dump | safe }} }
   };
 </script>
 <script src="/assets/js/mentria-packs.js?v={{ buildHash }}"></script>
@@ -63,6 +66,10 @@ eleventyComputed:
       <p class="stream-hero__lede">{{ "stream.hero_lede" | t }}</p>
       <div class="stream-hero__actions">
         <a class="pack-btn pack-btn--primary" href="{{ locale.pathPrefix }}/learn/">{{ "stream.browse" | t }}</a>
+      </div>
+      <div class="stream-hero__quick">
+        <a class="stream-hero__tool" href="{{ locale.pathPrefix }}/tools/?shelf=games">{{ "stream.play_game" | t }}</a>
+        <a class="stream-hero__tool" href="{{ locale.pathPrefix }}/tools/ai-chat/">{{ "stream.try_chat" | t }}</a>
       </div>
     </div>
     <p class="stream-hero__hint" aria-hidden="true">{{ "stream.scroll_hint" | t }} ↓</p>
@@ -79,8 +86,8 @@ eleventyComputed:
       <div class="stream-chip stream-chip--{{ pack.collection }}">{% if pack.collection == "source" %}Source{% else %}Deep Cuts{% endif %}</div>
       <div class="feed-card__info">
         <p class="feed-card__caption">{% if pack.collection == "source" %}Source{% else %}Deep Cuts{% endif %} · {{ (("learn.cards_n_one" if pack.cards.length == 1 else "learn.cards_n") | t) | replace("{n}", pack.cards.length) }} · {{ ("learn.minutes_n" | t) | replace("{n}", pack.minutes) }}</p>
-        <h2 class="feed-card__title">{{ pack.title | tloc(locale.code) }}</h2>
-        <a class="pack-btn pack-btn--primary stream-card__cta" href="{{ locale.pathPrefix }}/feed/{{ pack.collection }}/{{ pack.id.slice(pack.collection.length + 1) }}/">{{ "stream.open" | t }}</a>
+        <h2 class="feed-card__title" id="sc-t-{{ pack.id }}">{{ pack.title | tloc(locale.code) }}</h2>
+        <a class="pack-btn pack-btn--primary stream-card__cta" id="sc-a-{{ pack.id }}" aria-labelledby="sc-a-{{ pack.id }} sc-t-{{ pack.id }}" href="{{ locale.pathPrefix }}/feed/{{ pack.collection }}/{{ pack.id.slice(pack.collection.length + 1) }}/">{{ "stream.open" | t }}</a>
       </div>
     </section>
     {% endfor %}

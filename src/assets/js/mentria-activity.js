@@ -18,6 +18,7 @@ const DEFAULT_COPY = {
   shardOf: 'shard {n} of {m}',
   mb: '{done} MB',
   mbOf: '{done} / {total} MB',
+  gbOf: '{done} / {total} GB',
   mbps: '{rate} MB/s',
   tensorsOf: '{done} / {total} tensors',
   gbpsToGpu: '{rate} GB/s to gpu',
@@ -35,6 +36,8 @@ const DEFAULT_COPY = {
   left: '{t} left',
   doneLine: '{n} tokens · {rate} tok/s · {s} s',
   retry: 'retry',
+  stop: 'stop',
+  keepOpen: 'keep this page open until it’s done',
   thisDevice: 'this device',
   thisAnswer: 'this answer',
   gpu: 'gpu',
@@ -82,7 +85,9 @@ const CSS = `
 .es__bit,.es__note{font-size:var(--text-2xs,.68rem);color:var(--term-muted);white-space:nowrap}
 .es__note{color:var(--term-subtle,var(--term-muted))}
 .es__time{flex:0 0 auto;font-size:var(--text-2xs,.68rem);color:var(--term-subtle,var(--term-muted))}
-.es__retry{position:relative;z-index:1;font:inherit;font-size:var(--text-2xs,.68rem);padding:.15rem .6rem;border:1px solid var(--syn-pink);border-radius:999px;background:none;color:var(--syn-pink);cursor:pointer}
+.es__retry,.es__stop{position:relative;z-index:1;font:inherit;font-size:var(--text-2xs,.68rem);padding:.15rem .6rem;border:1px solid var(--syn-pink);border-radius:999px;background:none;color:var(--syn-pink);cursor:pointer}
+.es__stop::after{content:'';position:absolute;inset:-10px 0}
+.es__stop[hidden]{display:none}
 .es__seg{display:flex;gap:2px;height:4px}
 .es__seg i{flex:1;border-radius:1px;background:var(--term-surface-3,rgba(255,255,255,.08));transition:background var(--dur-3,.3s) var(--ease-out,ease-out),box-shadow var(--dur-3,.3s) var(--ease-out,ease-out)}
 .es__seg i.is-on{background:var(--es-c)}
@@ -143,6 +148,7 @@ const PHASES = {
 const lang = () => (document.documentElement.lang || undefined);
 const fmtInt = (v) => Number(v).toLocaleString(lang());
 const fmt1 = (v) => Number(v).toLocaleString(lang(), { maximumFractionDigits: 1 });
+const fmtFixed = (v, digits) => Number(v).toLocaleString(lang(), { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const fmtMb = (bytes) => (bytes < 1e7 ? fmt1(bytes / 1e6) : fmtInt(Math.round(bytes / 1e6)));
 const fmtPct = (frac) => Number(frac).toLocaleString(lang(), { style: 'percent', maximumFractionDigits: 0 });
 let stripSeq = 0;
@@ -179,6 +185,31 @@ export function gpuLabel(info) {
   return [info.vendor, info.architecture].filter(Boolean).join(' · ');
 }
 
+const addUp = (list) => list.reduce((n, v) => n + v, 0);
+
+function filledBytes(files, units) {
+  const i = Math.max(0, Math.min(files.length, Math.floor(units)));
+  return addUp(files.slice(0, i)) + (files[i] || 0) * Math.max(0, units - i);
+}
+
+function labelBytes(label) {
+  const m = /([\d.]+)\s*(GB|MB)/i.exec(label || '');
+  return m ? Math.round(parseFloat(m[1]) * (m[2].toUpperCase() === 'GB' ? 1e9 : 1e6)) : null;
+}
+
+export function downloadPlan(tier, pictures) {
+  const t = tier || {};
+  const text = t.files && t.files.length ? t.files : (t.bytes ? [t.bytes] : []);
+  const pics = t.visionFiles || [];
+  const files = pictures ? pics : text;
+  const saved = !!(pictures ? t.visionCached : t.cached);
+  if (pics.length && !!t.cached !== !!t.visionCached) {
+    const shown = pictures ? Math.round(addUp(pics) / 1e7) * 1e7 : t.bytes;
+    return { files, before: 0, sum: addUp(files), shown, saved };
+  }
+  return { files, before: pictures ? addUp(text) : 0, sum: addUp(text) + addUp(pics), shown: pics.length ? labelBytes(t.sizeLabel) : t.bytes, saved };
+}
+
 export function createActivityStrip(host, opts = {}) {
   ensureStyle();
   host.classList.add('es-host');
@@ -186,12 +217,13 @@ export function createActivityStrip(host, opts = {}) {
   const el = document.createElement('div');
   el.className = 'es';
   el.hidden = true;
-  el.innerHTML = '<div class="es__row" id="' + uid + '-row"><span class="es__label"></span><span class="es__nums"></span><span class="es__right"><button type="button" class="es__retry" hidden></button><span class="es__time"></span></span></div><div class="es__seg" aria-hidden="true">' + Array.from({ length: SEGS }, (_, i) => '<i style="--i:' + i + '"></i>').join('') + '</div>';
+  el.innerHTML = '<div class="es__row" id="' + uid + '-row"><span class="es__label"></span><span class="es__nums"></span><span class="es__right"><span class="es__time"></span><button type="button" class="es__retry" hidden></button><button type="button" class="es__stop" hidden></button></span></div><div class="es__seg" aria-hidden="true">' + Array.from({ length: SEGS }, (_, i) => '<i style="--i:' + i + '"></i>').join('') + '</div>';
   host.appendChild(el);
   const labelEl = el.querySelector('.es__label');
   const numsEl = el.querySelector('.es__nums');
   const timeEl = el.querySelector('.es__time');
   const retryBtn = el.querySelector('.es__retry');
+  const stopBtn = el.querySelector('.es__stop');
   const segs = Array.from(el.querySelectorAll('.es__seg i'));
 
   let srEl = null;
@@ -214,11 +246,16 @@ export function createActivityStrip(host, opts = {}) {
   let panelEl = null;
   let tapBtn = null;
   const panelEnabled = opts.panel !== false;
-  const state = { phase: null, since: 0, tier: opts.tier || null, gpu: '', log: [], nowLog: null, onRetry: null, lastFrac: 0, samples: [], lastBytes: null, tokens: 0, tokStart: 0, hideTimer: 0, expanded: false, adapterAsked: false };
+  const state = { phase: null, since: 0, tier: opts.tier || null, gpu: '', log: [], nowLog: null, onRetry: null, onStop: null, lastFrac: 0, samples: [], lastBytes: null, tokens: 0, tokStart: 0, hideTimer: 0, expanded: false, adapterAsked: false };
   function setExpanded(on) {
     state.expanded = !!on;
     if (panelEl) panelEl.hidden = !state.expanded;
     if (tapBtn) tapBtn.setAttribute('aria-expanded', state.expanded ? 'true' : 'false');
+  }
+
+  function syncStop() {
+    stopBtn.hidden = !state.onStop;
+    stopBtn.textContent = tr('stop');
   }
 
   function setTone(tone, sweep) {
@@ -288,20 +325,22 @@ export function createActivityStrip(host, opts = {}) {
     return rate;
   }
 
-  function onDownload(p) {
+  function onDownload(p, pictures) {
     beginPhase('downloading');
     const total = p.total > 0 ? p.total : 1;
-    let frac = typeof p.progress === 'number' ? p.progress : (p.loaded != null ? p.loaded / total : 0);
+    const plan = downloadPlan(state.tier, pictures);
+    const share = typeof p.progress === 'number' ? p.progress : (p.loaded != null ? p.loaded / total : 0);
+    let frac = plan.sum ? (plan.before + filledBytes(plan.files, plan.files.length === total ? share * total : share * plan.files.length)) / plan.sum : share;
     frac = Math.max(0, Math.min(1, frac), state.maxFrac || 0);
     state.maxFrac = frac;
     const shards = p.total > 1 ? p.total : null;
-    const shard = shards ? Math.min(shards, Math.floor(frac * shards) + 1) : null;
+    const shard = shards ? Math.min(shards, Math.floor(share * shards) + 1) : null;
     const m = typeof p.message === 'string' ? p.message.match(/(\d+)\/(\d+)\s*MB/) : null;
     let prime, bits = [], time = '';
-    const tierBytes = state.tier && state.tier.bytes;
-    const fromCache = !!(state.tier && state.tier.cached);
+    const tierBytes = plan.shown;
+    const fromCache = plan.saved;
     if (tierBytes) {
-      prime = tr('mbOf', { done: fmtInt(Math.round(tierBytes * frac / 1e6)), total: fmtInt(Math.round(tierBytes / 1e6)) });
+      prime = sizeOf(tierBytes * frac, tierBytes);
     } else if (m) {
       prime = tr('mbOf', { done: fmtInt(m[1]), total: fmtInt(m[2]) });
     } else {
@@ -313,7 +352,7 @@ export function createActivityStrip(host, opts = {}) {
     const eta = etaFromFrac(frac);
     if (eta != null && eta > 1000 && frac < 1) time = tr('left', { t: fmtSecs(eta) });
     setFill(frac);
-    render(fromCache ? tr('fromDevice') : tr('downloading'), prime, bits, [], fromCache ? '' : tr('keptOnDevice'), time);
+    render(fromCache ? tr('fromDevice') : tr('downloading'), prime, bits, [], fromCache ? '' : tr('keepOpen'), time);
   }
 
   function onBytes(p, adapter) {
@@ -373,18 +412,24 @@ export function createActivityStrip(host, opts = {}) {
     render(tr('reading'), tr('tokensOf', { done: fmtInt(p.loaded), total: fmtInt(p.total) }), bits, more, '', time);
   }
 
+  const sizeOf = (done, total) => (total >= 1e9
+    ? tr('gbOf', { done: fmtFixed(done / 1e9, 2), total: fmtFixed(total / 1e9, 1) })
+    : tr('mbOf', { done: fmtInt(Math.round(done / 1e6)), total: fmtInt(Math.round(total / 1e6)) }));
+
   const api = {
     el,
     onProgress(p) {
       if (!p) return;
       const st = p.stage;
       if (st === 'download' && (p.adapter || p.total >= 4096)) onBytes(p, p.adapter || null);
+      else if (st === 'download-vision') onDownload(p, true);
       else if (st === 'download' || (typeof p.progress === 'number' && !st)) onDownload(p);
       else if (st === 'upload') onUpload(p);
       else if (st === 'init') onInit(p);
       else if (st === 'prefill') onPrefill(p);
     },
     setTier(tier) { state.tier = tier || null; renderPanel(); },
+    setStop(fn) { state.onStop = typeof fn === 'function' ? fn : null; syncStop(); },
     setDevice(name) { state.gpu = name || ''; renderPanel(); },
     phase(name, data) {
       beginPhase(name);
@@ -453,7 +498,9 @@ export function createActivityStrip(host, opts = {}) {
   };
 
   retryBtn.addEventListener('click', (e) => { e.stopPropagation(); if (state.onRetry) state.onRetry(); });
+  stopBtn.addEventListener('click', (e) => { e.stopPropagation(); if (state.onStop) state.onStop(); });
   document.addEventListener('mentria:localechange', () => {
+    syncStop();
     if (tapBtn) tapBtn.setAttribute('aria-label', tr('details'));
     if (srEl && state.phase === 'answering') srEl.textContent = tr('answering');
   });
@@ -534,7 +581,5 @@ export function createActivityStrip(host, opts = {}) {
 
 export function tierInfo(t, id) {
   if (!t) return { name: id || '', sizeLabel: '', bytes: null };
-  const m = /([\d.]+)\s*(GB|MB)/i.exec(t.sizeLabel || '');
-  const bytes = m ? Math.round(parseFloat(m[1]) * (m[2].toUpperCase() === 'GB' ? 1e9 : 1e6)) : null;
-  return { name: t.name || id || '', sizeLabel: t.sizeLabel || '', bytes };
+  return { name: t.name || id || '', sizeLabel: t.sizeLabel || '', bytes: labelBytes(t.sizeLabel) };
 }

@@ -60,6 +60,7 @@ localeReload: true
       <dl class="ld-help__rows">
         <div><dt><span class="kbd">{{ "common.key_space" | t }}</span><span class="kbd">ENTER</span></dt><dd>{{ "tool.ludo.help_both" | t }}</dd></div>
         <div><dt><span class="kbd">←</span><span class="kbd">↑</span><span class="kbd">↓</span><span class="kbd">→</span><span class="kbd">TAB</span></dt><dd>{{ "tool.ludo.help_choose" | t }}</dd></div>
+        <div><dt><span class="kbd">U</span></dt><dd>{{ "tool.ludo.help_undo" | t }}</dd></div>
         <div><dt><span class="kbd">N</span></dt><dd>{{ "tool.ludo.help_new" | t }}</dd></div>
         <div><dt><span class="kbd">?</span></dt><dd>{{ "tool.ludo.help_open" | t }}</dd></div>
       </dl>
@@ -73,13 +74,14 @@ localeReload: true
       <dl class="ld-help__rows">
         <div><dt><span class="kbd">A</span></dt><dd>{{ "tool.ludo.help_both" | t }}</dd></div>
         <div><dt><span class="kbd">D-PAD</span></dt><dd>{{ "tool.ludo.help_choose" | t }}</dd></div>
+        <div><dt><span class="kbd">X</span></dt><dd>{{ "tool.ludo.help_undo" | t }}</dd></div>
         <div><dt><span class="kbd">START</span></dt><dd>{{ "tool.ludo.help_open" | t }}</dd></div>
       </dl>
     </section>
   </div>
 </div>
 
-<div class="ld-app" id="ludo-app">
+<div class="ld-app" id="ludo-app" data-hint="auto">
   <div class="ld-grid">
     <div class="ld-top">
       <div class="ld-tabs" id="mode-tabs" role="group" aria-label="{{ 'tool.ludo.mode' | t }}">
@@ -116,11 +118,12 @@ localeReload: true
         </div>
       </div>
       <div class="ld-acts">
+        <button type="button" class="ld-act" id="btn-undo" disabled hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 4.5 9l4 4M4.8 9h9.4a5.2 5.2 0 0 1 0 10.4H9"/></svg><span>{{ "tool.ludo.undo" | t }}</span></button>
         <button type="button" class="ld-act" id="btn-new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1M19.5 4v4h-4"/></svg><span>{{ "tool.ludo.new_game" | t }}</span></button>
         <button type="button" class="ld-act ld-switch" id="btn-quick" role="switch" aria-checked="false" aria-label="{{ 'tool.ludo.quick_label' | t }}" title="{{ 'tool.ludo.quick_label' | t }}"><i aria-hidden="true"></i><span>{{ "tool.ludo.quick" | t }}</span></button>
         <button type="button" class="ld-act ld-switch" id="btn-auto" role="switch" aria-checked="true" aria-label="{{ 'tool.ludo.auto_move_label' | t }}" title="{{ 'tool.ludo.auto_move_label' | t }}"><i aria-hidden="true"></i><span>{{ "tool.ludo.auto_move" | t }}</span></button>
       </div>
-      <p class="ld-hint">{{ "tool.ludo.quick_label" | t }}</p>
+      <div class="ld-hints"><p class="ld-hint" data-hint="auto">{{ "tool.ludo.auto_move_label" | t }}</p><p class="ld-hint" data-hint="quick">{{ "tool.ludo.quick_label" | t }}</p></div>
     </div>
   </div>
   <div id="ludo-summary" class="sr-only"></div>
@@ -205,15 +208,17 @@ main { max-width: 1180px; }
 .ld-saved { display: flex; flex-direction: column; justify-content: center; gap: 0.8rem; padding: 0.75rem 0.9rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-lg); background: #0d0f10; text-align: center; }
 .ld-saved p { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--term-fg-strong); }
 
-.ld-acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.25rem; }
+.ld-acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.25rem; }
 .ld-act { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-width: 0; min-height: 54px; padding: 0 0.2rem; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--term-muted); font-size: 0.72rem; line-height: 1.2; cursor: pointer; transition: color 140ms var(--ease-in-out); }
 .ld-act:hover { color: var(--term-fg-strong); }
+.ld-act:disabled { color: var(--term-muted); opacity: 0.38; cursor: default; }
 .ld-act svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .ld-switch i { position: relative; width: 30px; height: 18px; margin: 1px 0; border: 1px solid currentColor; border-radius: 999px; }
 .ld-switch i::before { content: ""; position: absolute; left: 3px; top: 3px; width: 10px; height: 10px; border-radius: 50%; background: currentColor; transition: transform 160ms var(--ease-in-out); }
 .ld-switch[aria-checked="true"] { color: var(--syn-cyan); }
 .ld-switch[aria-checked="true"] i::before { transform: translateX(12px); }
-.ld-hint { margin: -0.3rem 0 0; text-align: center; font-size: 0.72rem; line-height: 1.4; color: var(--term-subtle); }
+.ld-hints { margin: -0.3rem 0 0; text-align: center; font-size: 0.72rem; line-height: 1.4; color: var(--term-muted); }
+.ld-hint { margin: 0; }
 
 .ld-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 0; min-height: 44px; padding: 0.3rem 0.5rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: transparent; color: var(--term-fg); font-size: 0.78rem; line-height: 1.25; cursor: pointer; transition: color 140ms var(--ease-in-out), border-color 140ms var(--ease-in-out), background-color 140ms var(--ease-in-out); }
 .ld-btn:hover { border-color: var(--cyan-30); color: var(--syn-cyan); }
@@ -302,7 +307,13 @@ html.is-fullscreen-tool .ld-app { flex: 1; height: auto; min-height: 0; }
   .ld-tray { flex: 1; min-width: 0; height: 100%; }
   .ld-acts { gap: 0; }
   .ld-act { min-height: 50px; font-size: 0.7rem; }
-  .ld-hint { margin-top: -0.35rem; }
+  .ld-hints { margin-top: -0.35rem; }
+}
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .ld-app[data-mode="hotseat"] .ld-act { justify-content: flex-start; gap: 3px; padding-top: 3px; font-size: min(0.7rem, 2.75cqw); }
+}
+@media (max-width: 760px), (max-width: 1000px) and (orientation: portrait), (max-height: 500px) and (pointer: coarse) {
+  .ld-app[data-hint="auto"] .ld-hint[data-hint="quick"], .ld-app[data-hint="quick"] .ld-hint[data-hint="auto"] { display: none; }
 }
 @media (max-width: 760px) and (max-height: 760px) {
   .ld-grid { gap: 0.3rem; padding: 0.1rem 0 0.2rem; }
@@ -310,7 +321,9 @@ html.is-fullscreen-tool .ld-app { flex: 1; height: auto; min-height: 0; }
   .ld-tabs button { min-height: 38px; }
   .ld-player { min-height: 38px; gap: 0.2rem; }
   .ld-act { min-height: 46px; }
-  .ld-hint { display: none; }
+  .ld-side { position: relative; }
+  .ld-hints { position: absolute; left: 0.5rem; right: 0.5rem; bottom: 50px; z-index: 5; margin: 0; padding: 0.45rem 0.6rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: #101112; color: var(--term-fg); opacity: 0; pointer-events: none; transition: opacity 180ms var(--ease-in-out); }
+  .ld-app[data-told] .ld-hints { opacity: 1; }
   .ld-say { flex-basis: 52%; gap: 0; }
   .ld-say b { font-size: 0.95rem; }
   .ld-say span { font-size: 0.76rem; }
@@ -338,7 +351,9 @@ html.is-fullscreen-tool .ld-app { flex: 1; height: auto; min-height: 0; }
   .ld-tray { flex: 1; align-self: stretch; min-width: 0; height: auto; }
   .ld-acts { gap: 0; }
   .ld-act { min-height: 46px; font-size: 0.7rem; }
-  .ld-hint { display: none; }
+  .ld-side { position: relative; }
+  .ld-hints { position: absolute; left: 0.5rem; right: 0.5rem; bottom: 50px; z-index: 5; margin: 0; padding: 0.45rem 0.6rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: #101112; color: var(--term-fg); opacity: 0; pointer-events: none; transition: opacity 180ms var(--ease-in-out); }
+  .ld-app[data-told] .ld-hints { opacity: 1; }
 }
 @media (max-height: 500px) and (pointer: coarse) and (min-width: 560px) and (max-width: 760px) {
   .ld-top { flex-wrap: wrap; gap: 0.1rem; }
@@ -387,6 +402,7 @@ html.is-fullscreen-tool .ld-app { flex: 1; height: auto; min-height: 0; }
     only_move: {{ ("tool.ludo.only_move" | t) | dump | safe }},
     moving: {{ ("tool.ludo.moving" | t) | dump | safe }},
     no_move_you: {{ ("tool.ludo.no_move_you" | t) | dump | safe }},
+    no_six: {{ ("tool.ludo.no_six" | t) | dump | safe }},
     no_move_bot: {{ ("tool.ludo.no_move_bot" | t) | dump | safe }},
     three_sixes: {{ ("tool.ludo.three_sixes" | t) | dump | safe }},
     three_sixes_end: {{ ("tool.ludo.three_sixes_end" | t) | dump | safe }},
@@ -412,5 +428,6 @@ html.is-fullscreen-tool .ld-app { flex: 1; height: auto; min-height: 0; }
 <script src="/assets/js/ludo-art.js?v={{ buildHash }}"></script>
 <script src="/assets/js/ludo-dice.js?v={{ buildHash }}"></script>
 <script src="/assets/js/ludo-view.js?v={{ buildHash }}"></script>
-<script src="/assets/js/game-save.js?v={{ buildHash }}"></script>
+<script src="/assets/js/turn-gate.js?v={{ buildHash }}"></script>
+{% include "game-save.njk" %}
 <script src="/assets/js/ludo-app.js?v={{ buildHash }}"></script>

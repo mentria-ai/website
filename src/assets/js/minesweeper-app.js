@@ -76,7 +76,8 @@
     progress: Model.progress,
     same: (raw) => Model.sameBoard(State.game, raw),
     ready: () => !asking,
-    show: (raw) => open(raw, true)
+    show: (raw) => open(raw, true),
+    rest: (on, here) => { if (on || here) setPaused(on); }
   });
   const save = saved.keep;
   const forget = saved.drop;
@@ -470,7 +471,7 @@
   const flipMode = () => useMode(State.mode === 'dig' ? 'flag' : 'dig');
 
   function blocked() {
-    if (asking || covered) return true;
+    if (asking || covered || saved.away()) return true;
     const dialog = $('m-dialog');
     if (!dialog) return false;
     if (dialog.hasAttribute('data-open')) return true;
@@ -483,7 +484,7 @@
     if (!running() || !window.mentriaConfirm) return true;
     if (asking) return false;
     asking = true;
-    try { return !!(await window.mentriaConfirm(T.confirm_new, { danger: true })); } catch (e) { return false; } finally { asking = false; }
+    try { return !!(await window.mentriaConfirm(T.confirm_new, { danger: true, act: 'new_game' })); } catch (e) { return false; } finally { asking = false; }
   }
   async function restart() { if (await sure()) fresh(); }
   async function pick(diff) {

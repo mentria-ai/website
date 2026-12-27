@@ -4,6 +4,7 @@ import * as audioMod from './audio.js';
 import * as inputMod from './input.js';
 import * as coursesMod from './courses.js';
 import * as ghostMod from './ghost.js';
+import { createSettings, emptyMap, loadPrefs } from './settings.js';
 
 const FIXED = 1 / 120;
 const MAX_FRAME = 0.25;
@@ -48,11 +49,15 @@ const GFX_KEY = 'phosphor_gfx';
 const DETAIL_KEY = 'phosphor_detail';
 const GFX_MODES = ['realistic', 'classic'];
 const DETAILS = ['auto', 'low', 'medium', 'high'];
-const QA = typeof location !== 'undefined' && new URLSearchParams(location.search).get('qa') === '1';
+const PARAMS = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
+const QA = PARAMS.get('qa') === '1';
+const DEV = PARAMS.get('dev') === '1';
 const FALLBACK_COURSE_IDS = ['c01', 'c02', 'c03', 'c04', 'c05'];
 const MEDALS = ['bronze', 'silver', 'gold', 'signal'];
 const MENU_DEAD = 0.55;
 const GHOST_MSG_MS = 4000;
+const RESULT_HOLD_MS = 700;
+const RESULT_HELD_MS = 4000;
 
 const FALLBACK_CONSTANTS = {
   walk: 4.5, sprint: 6.7, slideBurst: 9.0, slideDecay: 0.9, jumpVel: 4.6,
@@ -79,14 +84,15 @@ const scene = {
 const vm = scene.viewmodel;
 
 const settings = { fov: 100, quality: 1, glitchTest: 0, gfx: 'classic', detail: 'auto' };
-const sens = { mnk: 1, pad: 1, touch: 1, gyro: 1, adsMul: 0.75 };
-const levels = { master: 0.8, sfx: 0.9, ambient: 0.5 };
+const prefs = loadPrefs();
+const sens = {};
+const levels = {};
 
 const localIntents = {
   forward: 0, strafe: 0, jumpPressed: false, crouchHeld: false, sprintHeld: false,
   fireHeld: false, adsHeld: false, reloadPressed: false, restartPressed: false,
   pausePressed: false, lockPause: false, lookDx: 0, lookDy: 0,
-  navY: 0, padA: false, padB: false
+  navY: 0, navX: 0, padA: false, padB: false, padX: false
 };
 
 const completeEv = { t: 'run_complete', medal: null };
@@ -115,6 +121,12 @@ let renderer = null;
 let sim = null;
 let audio = null;
 let input = null;
+let settingsUi = null;
+let shownMethod = '';
+let pauseWhy = '';
+let holdPress = false;
+let plain = null;
+let runTuned = false;
 let devPanel = null;
 let devStatus = null;
 let devCourseSel = null;
@@ -131,6 +143,8 @@ let viewH = 720;
 let runMs = 0;
 let runActive = false;
 let runDone = false;
+let resultAt = 0;
+let resultOpen = false;
 let downCount = 0;
 let hitFlashUntil = 0;
 let killFlashUntil = 0;
@@ -235,9 +249,14 @@ function grabDom() {
   dom.detail = $('ph-detail');
   dom.detailPause = $('ph-detail-pause');
   dom.lookNote = $('ph-look-note');
+  dom.set = $('ph-set');
+  dom.selectHint = $('ph-select-hint');
+  dom.setOpen = $('ph-set-open');
+  dom.setPause = $('ph-set-pause');
   dom.lookNoteDone = $('ph-look-note-done');
   dom.readyClickText = dom.readyClick ? dom.readyClick.textContent : '';
   dom.readyStartText = dom.readyStart ? dom.readyStart.textContent : '';
+  dom.selectHintText = dom.selectHint ? dom.selectHint.textContent : '';
   dom.pauseNoteDefault = dom.pauseNote ? dom.pauseNote.textContent : '';
   dom.gyroLabel = dom.gyro ? dom.gyro.textContent : '';
 }
@@ -366,8 +385,10 @@ function copyIntents(src) {
     d.lookDx = 0;
     d.lookDy = 0;
     d.navY = 0;
+    d.navX = 0;
     d.padA = false;
     d.padB = false;
+    d.padX = false;
     return d;
   }
   d.forward = clamp(num(src.forward, 0), -1, 1);
@@ -384,8 +405,10 @@ function copyIntents(src) {
   d.lookDx = num(src.lookDx, 0);
   d.lookDy = num(src.lookDy, 0);
   d.navY = clamp(num(src.navY, 0), -1, 1);
+  d.navX = clamp(num(src.navX, 0), -1, 1);
   d.padA = !!src.padA;
   d.padB = !!src.padB;
+  d.padX = !!src.padX;
   return d;
 }
 
@@ -626,7 +649,7 @@ function updateHud(st, now) {
     }
   }
   if (dom.targets) {
-    const s = Math.max(0, targetTotal - downCount) + '/' + targetTotal;
+    const s = Math.min(targetTotal, downCount) + '/' + targetTotal;
     if (s !== hudCache.targets) {
       hudCache.targets = s;
       dom.targets.textContent = s;
@@ -639,8 +662,9 @@ function updateHud(st, now) {
       dom.fps.textContent = s;
     }
   }
+  const m = (input && call(input, 'method')) || 'mnk';
+  if (m !== shownMethod) showMethod(m);
   if (dom.method) {
-    const m = input ? call(input, 'method') : 'mnk';
     const s = m === 'pad' ? COPY.methodPad : m === 'touch' ? COPY.methodTouch : COPY.methodMnk;
     const label = s || String(m || 'mnk');
     if (label !== hudCache.method) {
@@ -689,6 +713,45 @@ function updateHud(st, now) {
   }
 }
 
+function showMethod(m) {
+  shownMethod = m;
+  const pad = m === 'pad';
+  if (dom.stage) dom.stage.dataset.method = m;
+  if (dom.selectHint) dom.selectHint.textContent = pad ? COPY.selectHintPad || '' : dom.selectHintText;
+  updateStartText();
+  updatePauseText();
+  showBinds();
+}
+
+function showBinds() {
+  if (!settingsUi || !dom.stage) return;
+  dom.stage.querySelectorAll('[data-key]').forEach((el) => {
+    el.textContent = settingsUi.nameOf(el.dataset.key);
+  });
+}
+
+function updateStartText() {
+  const busy = lookBusy();
+  const text = busy ? (COPY.lookLoading || '').split('{n}').join(String(Math.round(gfxState.progress * 100))) : '';
+  if (dom.readyClick) dom.readyClick.textContent = busy ? text : shownMethod === 'pad' ? COPY.readyPad || '' : dom.readyClickText;
+  if (dom.readyStart) {
+    dom.readyStart.textContent = busy ? text : dom.readyStartText;
+    dom.readyStart.disabled = busy;
+  }
+  [dom.lookNote, dom.lookNoteDone].forEach((n) => {
+    if (!n) return;
+    n.textContent = text;
+    n.hidden = !busy;
+  });
+}
+
+function updatePauseText() {
+  if (!dom.pauseNote) return;
+  dom.pauseNote.toggleAttribute('data-why', !!pauseWhy);
+  const pad = shownMethod === 'pad' && COPY.pausedHintPad && settingsUi;
+  dom.pauseNote.textContent = pauseWhy || (pad ? COPY.pausedHintPad.split('{b}').join(settingsUi.nameOf('pause')) : dom.pauseNoteDefault || '');
+}
+
 function showOverlays() {
   if (dom.boot) dom.boot.hidden = state !== 'boot';
   if (dom.ready) dom.ready.hidden = state !== 'ready';
@@ -706,7 +769,7 @@ function setState(next) {
   menuAxis = 2;
   call(renderer, 'setPlaying', next === 'playing');
   if (next === 'playing') call(renderer, 'keep');
-  if (next !== 'paused') setPadFocus(null);
+  setPadFocus(null);
   showOverlays();
 }
 
@@ -855,17 +918,7 @@ function onLook(next) {
   if (dom.stage) dom.stage.classList.toggle('is-gfx-realistic', settings.gfx === 'realistic');
   updateGfxBtns();
   const busy = lookBusy();
-  const text = busy ? (COPY.lookLoading || '').split('{n}').join(String(Math.round(gfxState.progress * 100))) : '';
-  if (dom.readyClick) dom.readyClick.textContent = busy ? text : dom.readyClickText;
-  if (dom.readyStart) {
-    dom.readyStart.textContent = busy ? text : dom.readyStartText;
-    dom.readyStart.disabled = busy;
-  }
-  [dom.lookNote, dom.lookNoteDone].forEach((n) => {
-    if (!n) return;
-    n.textContent = text;
-    n.hidden = !busy;
-  });
+  updateStartText();
   if (dom.resume) dom.resume.disabled = busy;
   if (dom.pauseRestart) dom.pauseRestart.disabled = busy;
   if (runWaiting && !busy) resetRun();
@@ -971,8 +1024,13 @@ function menuAxisOf(it) {
   return v > MENU_DEAD ? 1 : v < -MENU_DEAD ? -1 : 0;
 }
 
-function menuStep(it) {
-  const ax = menuAxisOf(it);
+function menuSideOf(it) {
+  return Math.abs(it.strafe) > MENU_DEAD ? Math.sign(it.strafe) : it.navX;
+}
+
+function menuStep(it, sideways) {
+  const side = sideways ? menuSideOf(it) : 0;
+  const ax = menuAxisOf(it) || -side;
   if (menuAxis === 2) {
     if (ax === 0) menuAxis = 0;
     return 0;
@@ -988,9 +1046,9 @@ function menuNav(it) {
   else if (ax === -1) moveSel(1);
 }
 
-function pauseButtons() {
-  if (!dom.pause || dom.pause.hidden) return [];
-  return Array.prototype.filter.call(dom.pause.querySelectorAll('.ph-stack .ph-btn'), (b) => !b.hidden && !b.disabled && b.getClientRects().length > 0);
+function menuButtons() {
+  const from = state === 'paused' ? dom.pause.querySelectorAll('.ph-stack .ph-btn') : dom.complete.querySelectorAll('.ph-btn');
+  return Array.prototype.filter.call(from, (b) => !b.hidden && !b.disabled && b.getClientRects().length > 0);
 }
 
 function setPadFocus(btn) {
@@ -1001,22 +1059,28 @@ function setPadFocus(btn) {
   try { padFocus.focus({ preventScroll: true }); } catch (_) {}
 }
 
-function pauseNav(it) {
-  const list = pauseButtons();
+function buttonNav(it, first) {
+  const list = menuButtons();
   if (!list.length) return;
-  const ax = menuStep(it);
+  const ax = menuStep(it, state === 'complete');
   if (ax !== 0) {
     const at = list.indexOf(padFocus);
-    const cur = at >= 0 ? at : Math.max(0, list.indexOf(dom.resume));
+    const cur = at >= 0 ? at : Math.max(0, list.indexOf(first));
     setPadFocus(list[(cur + (ax === 1 ? -1 : 1) + list.length) % list.length]);
   }
   if (it.padA) {
     it.jumpPressed = false;
-    const target = list.indexOf(padFocus) >= 0 ? padFocus : (dom.resume || list[0]);
+    const target = list.indexOf(padFocus) >= 0 ? padFocus : (first || list[0]);
     if (target) target.click();
-  } else if (it.padB) {
+  } else if (it.padB && state === 'paused') {
     resumeGame();
   }
+}
+
+function resultNav(it) {
+  if (!resultOpen || shownMethod !== 'pad') return;
+  if (menuButtons().indexOf(padFocus) < 0) setPadFocus(dom.completeRestart);
+  buttonNav(it, dom.completeRestart);
 }
 
 function setCourseError(on) {
@@ -1094,6 +1158,7 @@ function resetRunCore() {
   runMs = 0;
   runActive = false;
   runDone = false;
+  runTuned = isTuned();
   downCount = 0;
   for (const k in scene.targetsDown) delete scene.targetsDown[k];
   clearFx();
@@ -1101,6 +1166,12 @@ function resetRunCore() {
   hudCache.targets = '';
   hudCache.ammo = '';
   newRun();
+}
+
+function isTuned() {
+  if (!plain) return false;
+  for (const k in plain) if (constants[k] !== plain[k]) return true;
+  return false;
 }
 
 function sleepAudioSoon() {
@@ -1123,8 +1194,20 @@ function resetRun() {
   }
 }
 
+function watchResult(now) {
+  if (state !== 'complete' || resultOpen) return;
+  const shown = now - resultAt;
+  resultOpen = shown >= RESULT_HOLD_MS && (shown >= RESULT_HELD_MS || !call(input, 'held'));
+}
+
+function runAgain() {
+  if (state === 'complete' && !resultOpen) return;
+  resetRun();
+}
+
 function backToSelect() {
   if (state !== 'paused' && state !== 'complete') return;
+  if (state === 'complete' && !resultOpen) return;
   runWaiting = false;
   call(audio, 'stopAmbient');
   sleepAudioSoon();
@@ -1138,7 +1221,8 @@ function backToSelect() {
 
 function pauseGame(note) {
   if (state !== 'playing') return;
-  if (dom.pauseNote) dom.pauseNote.textContent = note || dom.pauseNoteDefault || '';
+  pauseWhy = note || '';
+  updatePauseText();
   setState('paused');
   call(input, 'exitPointerLock');
   call(audio, 'stopAmbient');
@@ -1175,6 +1259,7 @@ function firstGesture() {
   }
   resetRunCore();
   setState('playing');
+  holdPress = !qaDrive;
 }
 
 function buildParTable(finalMs) {
@@ -1217,6 +1302,11 @@ function showGhostCompare(finalMs) {
   const word = diff <= 0 ? COPY.ghostAhead || '' : COPY.ghostBehind || '';
   dom.ghostLine.textContent = (COPY.ghostTime || '') + ' ' + fmtTime(gd) + ' · ' + word + ' ' + fmtGap(diff);
   dom.ghostLine.hidden = false;
+}
+
+function skipRecord() {
+  if (dom.completeNew) dom.completeNew.hidden = true;
+  if (dom.completeBest) dom.completeBest.textContent = 'tuned run, not saved';
 }
 
 function persistRun(finalMs, medal) {
@@ -1268,7 +1358,7 @@ function completeRun() {
   runActive = false;
   const finalMs = runMs;
   scene.ghost.active = false;
-  const medal = medalForTime(finalMs);
+  const medal = runTuned ? null : medalForTime(finalMs);
 
   completeEv.medal = medal;
   if (audio) call(audio, 'event', completeEv);
@@ -1287,12 +1377,15 @@ function completeRun() {
   showGhostCompare(finalMs);
   setGhostMsg('');
 
-  let data = null;
-  if (recorder) data = call(recorder, 'finish', finalMs);
-  const improved = persistRun(finalMs, medal);
-  storeGhost(data, improved);
+  if (runTuned) skipRecord();
+  else {
+    const data = recorder ? call(recorder, 'finish', finalMs) : null;
+    storeGhost(data, persistRun(finalMs, medal));
+  }
   updateRaceBtn();
 
+  resultAt = performance.now();
+  resultOpen = false;
   setState('complete');
   call(input, 'exitPointerLock');
 }
@@ -1435,6 +1528,7 @@ function pickCourse(id) {
 }
 
 function nextCourse() {
+  if (state === 'complete' && !resultOpen) return;
   const i = courseIds.indexOf(courseId);
   if (i < 0 || i + 1 >= courseIds.length) return;
   const id = courseIds[i + 1];
@@ -1766,7 +1860,7 @@ function legacyCopy(text) {
 }
 
 const PADMAP_KEY = 'phosphor_padmap_v1';
-const padMap = { fireB: -1, fireA: -1, adsB: -1, adsA: -1, pauseB: -1, sprintB: -1, ryAxis: -1 };
+const padMap = emptyMap();
 const GYRO_SMOOTH_MAX = 0.95;
 const TOUCH_SMOOTH_MAX = 0.5;
 const look = { gyroSmooth: 0.5, touchSmooth: 0.35, gyroPolarity: 1 };
@@ -1799,23 +1893,59 @@ function savePadMap() {
   } catch (_) {}
 }
 
-function bindPadControl(which, done) {
-  call(input, 'capturePadButton', (hit) => {
-    if (!hit) return;
-    if (which === 'fire') {
-      padMap.fireB = hit.kind === 'button' ? hit.index : -1;
-      padMap.fireA = hit.kind === 'axis' ? hit.index : -1;
-    } else if (which === 'ads') {
-      padMap.adsB = hit.kind === 'button' ? hit.index : -1;
-      padMap.adsA = hit.kind === 'axis' ? hit.index : -1;
-    } else if (which === 'pause' && hit.kind === 'button') {
-      padMap.pauseB = hit.index;
-    } else if (which === 'sprint' && hit.kind === 'button') {
-      padMap.sprintB = hit.index;
+function applyPrefs() {
+  sens.mnk = prefs.mouse;
+  sens.pad = prefs.pad;
+  sens.touch = prefs.touch;
+  sens.gyro = prefs.gyro;
+  sens.adsMul = prefs.aim;
+  levels.master = prefs.sound ? prefs.volume : 0;
+  levels.sfx = prefs.effects;
+  levels.ambient = prefs.ambience;
+  settings.fov = prefs.fov;
+}
+
+function buildSettings() {
+  if (!dom.set) return;
+  settingsUi = createSettings({
+    root: dom.set,
+    copy: COPY.settings || {},
+    input: input,
+    prefs: prefs,
+    map: padMap,
+    touch: touchDevice,
+    gyroFlipped: () => look.gyroPolarity < 0,
+    onGyroFlip: (on) => {
+      look.gyroPolarity = on ? -1 : 1;
+      pushSens();
+      savePadMap();
+    },
+    onMap: () => {
+      savePadMap();
+      showBinds();
+      updatePauseText();
+    },
+    onChange: () => {
+      applyPrefs();
+      pushSens();
+      pushLevels();
+    },
+    onToggle: (on) => {
+      if (dom.ready) dom.ready.inert = on;
+      if (dom.pause) dom.pause.inert = on;
+      menuAxis = 2;
+      call(input, 'dropPresses');
     }
-    savePadMap();
-    if (isFn(done)) done(hit);
   });
+}
+
+function settingsOpen() {
+  return !!settingsUi && settingsUi.isOpen();
+}
+
+function openSettings(from) {
+  if (!settingsUi || (state !== 'ready' && state !== 'paused')) return;
+  settingsUi.open(from);
 }
 
 function pushSens() {
@@ -1901,32 +2031,7 @@ function buildDevPanel() {
     });
   }
 
-  devSection(body, 'camera');
-  devRow(body, 'fov (hip, deg)', 90, 110, 1, () => settings.fov, (v) => {
-    settings.fov = v;
-  });
-
-  devSection(body, 'sensitivity');
-  devRow(body, 'mnk', 0.05, 4, 0.01, () => sens.mnk, (v) => {
-    sens.mnk = v;
-    pushSens();
-  });
-  devRow(body, 'pad', 0.05, 4, 0.01, () => sens.pad, (v) => {
-    sens.pad = v;
-    pushSens();
-  });
-  devRow(body, 'touch', 0.05, 4, 0.01, () => sens.touch, (v) => {
-    sens.touch = v;
-    pushSens();
-  });
-  devRow(body, 'gyro', 0.05, 4, 0.01, () => sens.gyro, (v) => {
-    sens.gyro = v;
-    pushSens();
-  });
-  devRow(body, 'ads mul', 0.2, 1.2, 0.01, () => sens.adsMul, (v) => {
-    sens.adsMul = v;
-    pushSens();
-  });
+  devSection(body, 'smoothing');
   devRow(body, 'gyro smooth', 0, GYRO_SMOOTH_MAX, 0.01, () => look.gyroSmooth, (v) => {
     look.gyroSmooth = clamp(v, 0, GYRO_SMOOTH_MAX);
     pushSens();
@@ -1936,65 +2041,10 @@ function buildDevPanel() {
     pushSens();
   });
 
-  const polRow = document.createElement('div');
-  polRow.className = 'ph-dev__foot';
-  const polBtn = document.createElement('button');
-  polBtn.type = 'button';
-  const polLabel = () => 'gyro polarity: ' + (look.gyroPolarity < 0 ? 'inverted' : 'normal');
-  polBtn.textContent = polLabel();
-  polBtn.addEventListener('click', () => {
-    look.gyroPolarity = look.gyroPolarity < 0 ? 1 : -1;
-    pushSens();
-    savePadMap();
-    polBtn.textContent = polLabel();
-    if (devStatus) devStatus.textContent = polLabel();
-  });
-  polRow.appendChild(polBtn);
-  body.appendChild(polRow);
-
   devSection(body, 'gamepad');
   padDebugEl = document.createElement('div');
   padDebugEl.className = 'ph-dev__pad';
   body.appendChild(padDebugEl);
-  const bindRow = document.createElement('div');
-  bindRow.className = 'ph-dev__foot';
-  const mkBind = (label, which) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = 'bind ' + label;
-    b.addEventListener('click', () => {
-      if (devStatus) devStatus.textContent = 'press the pad control for ' + label + '…';
-      bindPadControl(which, (hit) => {
-        if (devStatus) devStatus.textContent = label + ' = ' + (hit.kind === 'axis' ? 'axis ' : 'b') + hit.index;
-      });
-    });
-    bindRow.appendChild(b);
-  };
-  mkBind('fire', 'fire');
-  mkBind('ads', 'ads');
-  mkBind('pause', 'pause');
-  mkBind('sprint', 'sprint');
-  const ryBtn = document.createElement('button');
-  ryBtn.type = 'button';
-  const ryLabel = () => 'ry: ' + (padMap.ryAxis < 0 ? 'auto' : 'a' + padMap.ryAxis);
-  ryBtn.textContent = ryLabel();
-  ryBtn.addEventListener('click', () => {
-    padMap.ryAxis = padMap.ryAxis >= 5 ? -1 : padMap.ryAxis < 3 ? 3 : padMap.ryAxis + 1;
-    savePadMap();
-    ryBtn.textContent = ryLabel();
-  });
-  bindRow.appendChild(ryBtn);
-  const clearBtn = document.createElement('button');
-  clearBtn.type = 'button';
-  clearBtn.textContent = 'clear binds';
-  clearBtn.addEventListener('click', () => {
-    for (const k in padMap) padMap[k] = -1;
-    savePadMap();
-    ryBtn.textContent = ryLabel();
-    if (devStatus) devStatus.textContent = 'pad binds cleared';
-  });
-  bindRow.appendChild(clearBtn);
-  body.appendChild(bindRow);
 
   devSection(body, 'render');
   devRow(body, 'quality scale', 0.5, 1, 0.05, () => settings.quality, (v) => {
@@ -2012,20 +2062,6 @@ function buildDevPanel() {
   body.appendChild(devAutoEl);
   devRow(body, 'glitch test', 0, 1, 0.01, () => settings.glitchTest, (v) => {
     settings.glitchTest = clamp(v, 0, 1);
-  });
-
-  devSection(body, 'audio');
-  devRow(body, 'master', 0, 1, 0.01, () => levels.master, (v) => {
-    levels.master = clamp(v, 0, 1);
-    pushLevels();
-  });
-  devRow(body, 'sfx', 0, 1, 0.01, () => levels.sfx, (v) => {
-    levels.sfx = clamp(v, 0, 1);
-    pushLevels();
-  });
-  devRow(body, 'ambient', 0, 1, 0.01, () => levels.ambient, (v) => {
-    levels.ambient = clamp(v, 0, 1);
-    pushLevels();
   });
 
   const foot = document.createElement('div');
@@ -2073,6 +2109,10 @@ function inDevPanel(node) {
   return devPanel.contains(node);
 }
 
+function onButton(node) {
+  return !!(node && isFn(node.closest) && node.closest('.ph-btn'));
+}
+
 function onKeyDown(e) {
   if (state === 'failed') return;
   if (inDevPanel(e.target)) {
@@ -2082,10 +2122,15 @@ function onKeyDown(e) {
     }
     return;
   }
+  if (settingsOpen() && (e.target === document.body || dom.stage.contains(e.target))) {
+    settingsUi.onKey(e);
+    call(input, 'dropPresses');
+    return;
+  }
   const tag = e.target && e.target.tagName ? e.target.tagName : '';
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   if (e.code === 'Escape' && (state === 'playing' || (state === 'paused' && !devOpen))) e.preventDefault();
-  if (e.code === 'Backquote') {
+  if (DEV && e.code === 'Backquote') {
     e.preventDefault();
     toggleDev(!devOpen);
     return;
@@ -2099,14 +2144,17 @@ function onKeyDown(e) {
     e.preventDefault();
     return;
   }
-  if (e.code === 'Enter' || e.code === 'Space') {
-    if (state === 'ready') {
-      e.preventDefault();
-      firstGesture();
-    } else if (state === 'complete') {
-      e.preventDefault();
-      resetRun();
+  if (e.code !== 'Enter' && e.code !== 'Space') return;
+  if (state === 'ready') {
+    if (onButton(e.target)) {
+      call(input, 'dropPresses');
+      return;
     }
+    e.preventDefault();
+    firstGesture();
+  } else if (state === 'complete' && !onButton(e.target)) {
+    e.preventDefault();
+    if (e.code === 'Enter' && !e.repeat) runAgain();
   }
 }
 
@@ -2128,21 +2176,41 @@ function frame(now) {
   const polled = input ? call(input, 'poll', dt) : null;
   const it = copyIntents(qaDrive ? qaDrive(sim && sim.getState(), dt, state) : polled);
 
+  if (settingsOpen()) {
+    it.menuY = menuAxisOf(it);
+    it.menuX = menuSideOf(it);
+    if (it.pausePressed) settingsUi.close();
+    else if (call(input, 'method') === 'pad') settingsUi.nav(it, now);
+    copyIntents(null);
+  } else if (it.padX && (state === 'ready' || state === 'paused')) {
+    openSettings(state === 'ready' ? dom.setOpen : dom.setPause);
+    copyIntents(null);
+  }
+
   let startedNow = false;
-  if (state === 'ready' && (it.fireHeld || it.jumpPressed || it.pausePressed)) {
+  if (state === 'ready' && (it.fireHeld || it.jumpPressed || it.padA || it.pausePressed)) {
     firstGesture();
     startedNow = state === 'playing';
   }
+  if (holdPress && state === 'playing') {
+    it.jumpPressed = false;
+    if (it.fireHeld) it.fireHeld = false;
+    else holdPress = false;
+  }
   if (state === 'ready' && !startedNow) menuNav(it);
-  else if (state === 'paused' && !devOpen) pauseNav(it);
+  else if (state === 'paused' && !devOpen) buttonNav(it, dom.resume);
+  else if (state === 'complete') resultNav(it);
   else if (state !== 'ready') menuAxis = 0;
 
-  if (it.restartPressed && (state === 'playing' || state === 'paused' || state === 'complete')) resetRun();
+  watchResult(now);
+  if (it.restartPressed && (state === 'playing' || state === 'paused' || state === 'complete')) runAgain();
   if (it.lockPause && state === 'playing') pauseGame(null);
   else if (it.pausePressed && !startedNow) {
     if (state === 'playing') pauseGame(null);
     else if (state === 'paused' && !devOpen) resumeGame();
   }
+
+  if (DEV && !runTuned && (state === 'playing' || state === 'paused')) runTuned = isTuned();
 
   if (state === 'playing') {
     ageFx(dt);
@@ -2237,6 +2305,8 @@ function exposeQa() {
     get down() { return downCount; },
     get world() { return world; },
     get renderer() { return renderer; },
+    get input() { return input; },
+    levels: levels,
     scene: scene,
     sim: () => sim,
     drive(f) { qaDrive = isFn(f) ? f : null; },
@@ -2251,7 +2321,7 @@ function wireUi() {
     dom.ready.addEventListener('pointerdown', (e) => {
       const t = e.target;
       if (t && t === dom.gyro) return;
-      if (t && (t === dom.gfx || t === dom.detail)) return;
+      if (onButton(t) && t.closest('.ph-btn') !== dom.readyStart) return;
       if (dom.sel && t && dom.sel.contains(t)) return;
       firstGesture();
     });
@@ -2270,7 +2340,7 @@ function wireUi() {
   }
   if (dom.resume) dom.resume.addEventListener('click', resumeGame);
   if (dom.pauseRestart) dom.pauseRestart.addEventListener('click', resetRun);
-  if (dom.completeRestart) dom.completeRestart.addEventListener('click', resetRun);
+  if (dom.completeRestart) dom.completeRestart.addEventListener('click', runAgain);
   if (dom.completeNext) dom.completeNext.addEventListener('click', nextCourse);
   if (dom.pauseCourses) dom.pauseCourses.addEventListener('click', backToSelect);
   if (dom.completeCourses) dom.completeCourses.addEventListener('click', backToSelect);
@@ -2310,18 +2380,28 @@ function wireUi() {
   if (dom.gfx) {
     dom.gfx.addEventListener('click', (e) => {
       e.stopPropagation();
+      if (e.detail) e.currentTarget.blur();
       toggleGraphics();
     });
   }
   if (dom.gfxPause) {
     dom.gfxPause.addEventListener('click', (e) => {
       e.stopPropagation();
+      if (e.detail) e.currentTarget.blur();
       toggleGraphics();
     });
   }
+  [dom.setOpen, dom.setPause].forEach((b) => {
+    if (b) b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (e.detail) b.blur();
+      openSettings(e.detail ? null : b);
+    });
+  });
   [dom.detail, dom.detailPause].forEach((b) => {
     if (b) b.addEventListener('click', (e) => {
       e.stopPropagation();
+      if (e.detail) b.blur();
       stepDetail();
     });
   });
@@ -2352,6 +2432,7 @@ function boot() {
   } catch (_) {
     touchDevice = 'ontouchstart' in window;
   }
+  dom.stage.classList.toggle('is-touch', touchDevice);
   settings.quality = touchDevice ? 0.8 : 1;
   scene.quality.scale = settings.quality;
   qualityCap = settings.quality;
@@ -2415,8 +2496,11 @@ function boot() {
   if (!isFn(coursesMod.loadCourse)) logOnce('courses.loadCourse', 'export missing');
   if (!isFn(ghostMod.createRecorder)) logOnce('ghost.createRecorder', 'export missing');
 
+  plain = DEV ? Object.assign({}, constants) : null;
+  applyPrefs();
   pushSens();
   loadPadMap();
+  buildSettings();
   try { window.mentriaPadCapture = true; } catch (_) {}
   if (audio) call(audio, 'setLevels', levels);
 
@@ -2424,13 +2508,17 @@ function boot() {
     call(renderer, 'onContextLost', () => {
       contextLost = true;
       if (state === 'playing') pauseGame(COPY.contextLost || null);
-      else if (dom.pauseNote) dom.pauseNote.textContent = COPY.contextLost || '';
+      else {
+        pauseWhy = COPY.contextLost || '';
+        updatePauseText();
+      }
     });
   }
   if (isFn(renderer.onContextRestored)) {
     call(renderer, 'onContextRestored', () => {
       contextLost = false;
-      if (dom.pauseNote) dom.pauseNote.textContent = dom.pauseNoteDefault || '';
+      pauseWhy = '';
+      updatePauseText();
       hudCache.gap = -1;
       onResize();
       if (world) call(renderer, 'compileWorld', world, courseId);
@@ -2445,7 +2533,7 @@ function boot() {
 
   buildSelect();
   for (let i = 0; i < courseIds.length; i++) loadBestFor(courseIds[i]);
-  buildDevPanel();
+  if (DEV) buildDevPanel();
   if (devCourseSel) devCourseSel.value = startId;
   wireUi();
   updateRaceBtn();

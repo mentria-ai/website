@@ -27,7 +27,7 @@ eleventyComputed:
     <div class="pp-go" id="pp-go"></div>
     <div class="pp-another" id="pp-another" hidden><h2>{{ 'play.join.title' | t }}</h2></div>
     <p class="pp-foot" id="pp-home" hidden>{{ ('play.page.home_tip' | traw) | replace('{game}', titleKey | traw) | replace('{mode}', ('tool.' + pair.slug + '.mode_online') | traw) }}</p>
-    <p class="pp-foot">{{ 'play.privacy' | t }}</p>
+    <details class="pt-how pp-foot"><summary>{{ 'play.privacy' | t }} <span>{{ 'play.how' | t }}</span></summary><p>{{ 'play.privacy_more' | t }}</p></details>
   </div>
   <p class="pp-foot"><a href="{{ pair.locale.pathPrefix }}/play/">{{ 'play.page.see_all' | t }}</a></p>
 </section>

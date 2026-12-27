@@ -26,6 +26,7 @@
   const filming = params.get('replay') === Match.CLIPS[GAME].name;
   const phone = window.matchMedia('(max-width: 640px), (max-width: 960px) and (orientation: portrait)');
   const fill = (text, values) => Object.entries(values).reduce((s, [k, v]) => s.split(`{${k}}`).join(v), text);
+  const tint = (text, sides) => fill(text, Object.fromEntries(Object.entries(sides).map(([k, side]) => [k, text.startsWith(`{${k}}`) ? NAMES[side] : NAMES[side].toLocaleLowerCase(lang)])));
   const beat = (ms) => new Promise((go) => setTimeout(go, ms));
 
   const S = {
@@ -37,6 +38,7 @@
   const stageHost = document.createElement('div');
   $('board').append(stageHost);
   const stage = new window.ClassicsView.Stage(stageHost, { game: GAME, labels: false });
+  const gate = new window.TurnGate(() => Fx.Clock.rate);
   const pad = document.createElement('div');
   const cells = [];
 
@@ -92,7 +94,12 @@
     idle: ['turned'],
     progress: (raw, mine) => Match.progress(GAME, raw, mine),
     ready: () => !asking,
-    show: reopen
+    show: reopen,
+    rest(on, here) {
+      if (on) { if (theirTurn()) halt(); }
+      else if (here && S.held) resume();
+      else if (!S.held && theirTurn()) start();
+    }
   });
   const save = saved.keep;
   const keepSettings = () => storeSet('tools', SET, { mode: S.mode, level: S.level, human: S.human, rules: S.picked, show: S.show, labels: S.labels });
@@ -191,6 +198,7 @@
       moves.forEach((m) => own.add(startOf(m)));
       moves.filter((m) => startOf(m) === S.selected).forEach((m) => m.path.slice(done()).forEach((p) => open.add(p)));
     } else moves.forEach((m) => open.add(FOUR ? m.col : m.at));
+    const must = CHECKERS && moves.length > 0 && moves[0].caps.length > 0;
     const cursor = S.method === 'keyboard' || S.method === 'gamepad';
     cells.forEach((el, k) => {
       const i = FOUR ? k : squareAt(k);
@@ -205,8 +213,8 @@
       }
       if (i < 0) { el.setAttribute('aria-label', T.square_light); return; }
       const v = s.b[i];
-      const piece = v ? fill(REVERSI ? T.disc : Math.abs(v) === 2 ? T.king : T.man, { color: NAMES[Math.sign(v)] }) : T.empty;
-      el.setAttribute('aria-label', [placeName(i), piece].concat(open.has(i) ? T.can_move : []).join(', '));
+      const piece = v ? tint(REVERSI ? T.disc : Math.abs(v) === 2 ? T.king : T.man, { color: Math.sign(v) }) : T.empty;
+      el.setAttribute('aria-label', [placeName(i), piece].concat(open.has(i) ? T.can_move : [], must && own.has(i) ? T.can_jump : []).join(', '));
       el.setAttribute('aria-selected', S.selected === i);
     });
   }
@@ -223,7 +231,10 @@
       const now = turn && S.cursor < 0;
       bar.dataset.side = side;
       bar.classList.toggle('is-turn', turn);
-      Art.badge(bar.querySelector('.pb-piece'), KIND, side);
+      const piece = bar.querySelector('.pb-piece');
+      Art.badge(piece, KIND, side);
+      piece.setAttribute('aria-label', NAMES[side]);
+      piece.setAttribute('aria-hidden', S.mode === 'pair');
       bar.querySelector('.pb-name').textContent = who(side);
       const moves = now ? routes() : [];
       const must = CHECKERS && moves.length > 0 && moves[0].caps.length > 0;
@@ -306,6 +317,7 @@
     press(all('[data-tab]', $('sheet')), (b) => b.dataset.tab === app.dataset.tab);
     all('[data-rules-help]').forEach((el) => { el.hidden = el.dataset.rulesHelp !== S.rules; });
     all('[data-switch]', app).forEach((b) => b.setAttribute('aria-checked', S[b.dataset.switch]));
+    if (S.mode === 'pair') app.dataset.tab = 'moves';
     $('levels').hidden = S.mode !== 'computer';
     all('[data-for="computer"]', app).forEach((el) => { el.hidden = S.mode !== 'computer'; });
     act('undo').disabled = !canUndo();
@@ -323,11 +335,11 @@
   }
 
   let noteTimer = 0;
-  function note(text, ms = 2400) {
+  function note(text, ms = 2400, spoken = text) {
     clearTimeout(noteTimer);
     $('note').textContent = text;
     $('note').classList.add('is-on');
-    say(text);
+    say(spoken);
     noteTimer = setTimeout(quiet, ms);
   }
   function quiet() {
@@ -388,9 +400,9 @@
   function report(d, state) {
     if (!d || d.plain) return;
     const lead = d.score * state.side / d.scale;
-    const color = NAMES[lead > 0 ? 1 : -1];
+    const color = lead > 0 ? 1 : -1;
     const far = Math.abs(lead);
-    lean(Math.max(0.02, Math.min(0.98, 0.5 + 0.5 * Math.tanh(lead / 1.6))), far < 0.25 ? T.even : fill(far > 100 ? T.ahead_winning : far > 1 ? T.ahead_well : T.ahead_little, { color }));
+    lean(Math.max(0.02, Math.min(0.98, 0.5 + 0.5 * Math.tanh(lead / 1.6))), far < 0.25 ? T.even : tint(far > 100 ? T.ahead_winning : far > 1 ? T.ahead_well : T.ahead_little, { color }));
     const put = (k, v) => { $('stats').querySelector(`[data-stat="${k}"]`).textContent = v; };
     put('depth', d.depth === 1 ? T.one_move : d.depth ? fill(T.n_moves, { n: d.depth }) : '\u2013');
     put('nodes', d.nodes.toLocaleString(lang));
@@ -408,6 +420,7 @@
 
   function halt() {
     run++;
+    gate.open();
     owed[1] = 0;
     owed[-1] = 0;
     tally = null;
@@ -472,6 +485,14 @@
 
   const spoken = (text) => (FOUR ? fill(T.column, { n: text, k: live().b.filter((v, q) => v && q % 7 === text - 1).length }) : text);
 
+  const either = typeof Intl.ListFormat === 'function' ? new Intl.ListFormat(lang, { type: 'disjunction' }) : { format: (list) => list.join(', ') };
+  function mustSay(from = -1) {
+    if (!CHECKERS || !canMove() || S.hop) return '';
+    const jumps = legal().filter((m) => m.caps.length && (from < 0 || m.from === from));
+    const list = [...new Set(jumps.map((m) => fill(T.jump_to, { a: Board.number(m.from), b: Board.number(lastOf(m)) })))];
+    return list.length ? fill(T.must_say, { list: either.format(list) }) : '';
+  }
+
   function commit(move, o = {}) {
     if (!move) return false;
     const e = Match.add(S.match, Rules.write(move));
@@ -500,7 +521,8 @@
     });
     render(false);
     const skip = !e.post.end && e.post.side === side;
-    say(over() ? `${who(side)}: ${spoken(e.text)}. ${endWords().join('. ')}` : `${who(side)}: ${spoken(e.text)}. ${skip ? '' : fill(T.turn_say, { color: NAMES[e.post.side] })}`);
+    if (S.mode === 'pair' && !over() && !skip) gate.close();
+    say(over() ? `${who(side)}: ${spoken(e.text)}. ${endWords().join('. ')}` : `${who(side)}: ${spoken(e.text)}. ${[skip ? '' : tint(T.turn_say, { color: e.post.side }), mustSay()].filter(Boolean).join(' ')}`);
     if (theirTurn() && !filming) ask(live(), S.level);
     film.then(() => {
       if (id !== run) return;
@@ -508,7 +530,7 @@
       owed[side] = 0;
       render(false);
       if (over()) { finish(id); return; }
-      if (skip) note(S.mode === 'pair' ? fill(T.note_skip, { color: NAMES[-side], other: NAMES[side] }) : side === S.human ? T.note_skip_computer : T.note_skip_you, 3000);
+      if (skip) note(S.mode === 'pair' ? tint(T.note_skip, { color: -side, other: side }) : side === S.human ? T.note_skip_computer : T.note_skip_you, 3000);
       next(id);
     });
     return true;
@@ -577,8 +599,7 @@
 
   function endWords() {
     const o = over();
-    const loser = NAMES[-o.won];
-    const title = !o.won ? T.draw : S.mode === 'pair' ? fill(T.color_wins, { color: NAMES[o.won] }) : o.won === S.human ? T.you_win : T.computer_wins;
+    const title = !o.won ? T.draw : S.mode === 'pair' ? tint(T.color_wins, { color: o.won }) : o.won === S.human ? T.you_win : T.computer_wins;
     if (o.reason === 'four') {
       const line = Board.line(live());
       const step = line[1] - line[0];
@@ -587,7 +608,7 @@
       return [title, fill(!straight ? T.four_more : step === 1 ? T.four_across : step === 7 ? T.four_up : T.four_diagonal, { n })];
     }
     const why = { taken: T.why_taken, blocked: T.why_blocked, quiet: T.why_quiet, repeat: T.why_repeat, resigned: T.why_resigned, stuck: T.why_stuck, full: FOUR ? T.why_full_four : T.why_full }[o.reason];
-    return [title, fill(why, { color: loser })];
+    return [title, o.won ? tint(why, { color: -o.won }) : why];
   }
 
   const card = $('end-card');
@@ -642,6 +663,10 @@
     if (over()) { lean(over().won > 0 ? 0.98 : over().won < 0 ? 0.02 : 0.5, T.over); showCard(); } else next(run);
   }
 
+  function meet() {
+    if (S.mode === 'computer' && !S.match.log.length && !filming) say(tint(S.human > 0 ? T.you_first : T.you_second, { color: S.human }));
+  }
+
   function newGame() {
     halt();
     hold(false);
@@ -653,14 +678,15 @@
     keepSettings();
     start();
     stage.fade();
+    meet();
   }
 
   let asking = false;
-  async function sure(text) {
+  async function sure(text, act = 'new_game') {
     if (asking) return false;
     if (typeof window.mentriaConfirm !== 'function') return true;
     asking = true;
-    try { return !!(await window.mentriaConfirm(text, { danger: true })); } catch (e) { return false; } finally { asking = false; }
+    try { return !!(await window.mentriaConfirm(text, { danger: true, act })); } catch (e) { return false; } finally { asking = false; }
   }
   async function requestNew() { if (!begun() || await sure(T.ask_new)) newGame(); }
   async function setHuman(side) {
@@ -677,7 +703,8 @@
     newGame();
   }
   async function resign() {
-    if (!begun() || !(await sure(T.ask_resign)) || !begun()) return;
+    const text = S.mode === 'pair' ? fill(T.ask_resign_as, { color: NAMES[live().side] }) : T.ask_resign;
+    if (!begun() || !(await sure(text, 'resign')) || !begun()) return;
     const loser = S.mode === 'pair' ? live().side : S.human;
     halt();
     hold(false);
@@ -704,6 +731,7 @@
 
   function setMode(mode) {
     if (mode === S.mode) return;
+    storeSet('tools', 'board_players', mode);
     if (over()) { S.mode = mode; newGame(); return; }
     halt();
     hold(false);
@@ -803,15 +831,21 @@
     aimTimer = setTimeout(() => { clearAim(); if (FOUR && mouseCol < 0) stage.hover(-1); drawMarks(true); }, 3200);
   }
 
-  function nudge(i) {
+  function nudge(i, keys) {
     if (!canMove() || FOUR || i < 0) return;
     if (REVERSI) { note(live().b[i] ? T.note_taken : T.note_no_trap); return; }
     const list = routes();
+    const must = list.length > 0 && list[0].caps.length > 0;
     const v = (S.hop ? S.hop.state : live()).b[i];
-    if (v * live().side <= 0) return;
     if (S.hop) note(T.note_chain);
-    else if (list.length && list[0].caps.length) note(S.match.options.rules === 'international' ? T.note_must_most : T.note_must);
-    else note(T.note_blocked, 1600);
+    else if (v * live().side > 0) {
+      if (must) note(S.match.options.rules === 'international' ? T.note_must_most : T.note_must, 2400, mustSay());
+      else note(T.note_blocked, 1600);
+    } else if (S.selected >= 0) {
+      if (must) note(T.note_must_here, 2400, `${T.note_must_here} ${mustSay(S.selected)}`);
+      else note(T.note_not_there, 1600);
+    } else if (v) note(S.mode === 'pair' ? tint(T.note_turn, { color: live().side }) : tint(T.you_are, { color: S.human }), 1600);
+    else if (keys) note(T.note_pick, 1600);
   }
 
   function select(i) {
@@ -841,7 +875,7 @@
   const carried = (e) => { const p = locate(e); return { x: p.x - 0.5, y: p.y - 0.5 - (e.pointerType === 'touch' ? 0.45 : 0.05), h: 0.2 }; };
 
   function onDown(e) {
-    if (e.button || !e.isPrimary || filming) return;
+    if (e.button || !e.isPrimary || filming || gate.press()) return;
     if (S.held) resume();
     if (stage.film && canMove()) stage.skip();
     clearAim();
@@ -930,6 +964,7 @@
     const spot = carried(e);
     stage.lifted = null;
     if (ok && i >= 0 && i !== d.i && advance(i, spot)) return;
+    if (ok && i !== d.i) nudge(i);
     const film = new Fx.Film();
     const home = stage.spot(d.i);
     film.part(0, Fx.still() ? 1 : 190, (q) => {
@@ -996,6 +1031,7 @@
 
   function activate(k, jump) {
     if (S.held) { resume(); return; }
+    if (gate.press()) return;
     if (stage.film && canMove()) stage.skip();
     if (!canMove()) return;
     if (FOUR) {
@@ -1007,7 +1043,7 @@
     if (REVERSI) { const move = legal().find((m) => m.at === i); if (move) commit(move); else nudge(i); return; }
     if (S.selected >= 0 && S.selected !== i && advance(i)) return;
     if (S.selected === i && deselect()) return;
-    if (!routes().some((m) => startOf(m) === i)) { nudge(i); return; }
+    if (!routes().some((m) => startOf(m) === i)) { nudge(i, true); return; }
     select(i);
     if (jump) goTo(stops()[0]);
   }
@@ -1035,6 +1071,7 @@
 
   const sheet = $('sheet');
   const side = sheet.parentNode;
+  const under = document.querySelector('.cl-under');
   const strip = sheet.querySelector('.cl-sheet-bar');
   let sheetOpen = false;
   let sheetTimer = 0;
@@ -1054,6 +1091,8 @@
     sheet.classList.toggle('is-open', on);
     if (on) sheet.classList.remove('is-rest');
     else if (!slides) sheet.classList.add('is-rest');
+    app.classList.toggle('is-up', on);
+    under.style.cssText = '';
     $('btn-sheet').setAttribute('aria-expanded', on);
     $('btn-sheet').setAttribute('aria-label', on ? T.panel_close : T.panel_open);
     if (on) drawMoves();
@@ -1086,6 +1125,7 @@
       slide.last = e.clientY;
       slide.now = Math.max(0, Math.min(slide.full, slide.from + e.clientY - slide.y));
       sheet.style.transform = `translateY(${slide.now}px)`;
+      under.style.cssText = `transform: translateY(${slide.now - slide.full}px); transition: none`;
     });
     const letGo = (e) => {
       if (!slide || slide.id !== e.pointerId) return;
@@ -1129,7 +1169,10 @@
     if (!b) { if (e.target === $('scrim')) openSettings(false); return; }
     if (strip.contains(b) && strip.dataset.moved) return;
     const d = b.dataset;
-    if (d.act) ACTIONS[d.act]();
+    if (d.act) {
+      if (phone.matches && ['new', 'turn', 'hint'].includes(d.act)) openSheet(false);
+      ACTIONS[d.act]();
+    }
     else if (d.ply) { if (phone.matches) openSheet(false); review(+d.ply); }
     else if (d.mode) setMode(d.mode);
     else if (d.level) setLevel(+d.level);
@@ -1147,7 +1190,7 @@
 
   let covered = false;
   function blocked() {
-    if (asking || covered || filming) return true;
+    if (asking || covered || filming || saved.away()) return true;
     const dialog = $('m-dialog');
     if (!dialog) return false;
     if (dialog.hasAttribute('data-open')) return true;
@@ -1172,7 +1215,7 @@
       list[(list.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + list.length) % list.length].focus();
       return;
     }
-    if (!$('settings').hidden) return;
+    if (!$('settings').hidden) { window.MentriaUI.keepTab(e, $('settings')); return; }
     const dir = ARROWS[k];
     if (dir) {
       e.preventDefault();
@@ -1294,7 +1337,7 @@
     if (!stage.film) b.forEach((v, i) => { if (v !== s.b[i]) wrong.push(`${i}: ${v} not ${s.b[i]}`); });
     const saved = storeGet('games', SAVE);
     if (S.match.log.length && (!saved || String(saved.log) !== String(S.match.log))) wrong.push('the save is behind');
-    return { ok: !wrong.length, wrong, busy: !!stage.film, log: S.match.log.slice(), side: live().side, b: s.b, end: live().end, over: over(), mode: S.mode, level: S.level, human: S.human, selected: S.selected, hop: S.hop && S.hop.path, cursor: S.cursor, held: S.held, card: !card.hidden, can: canMove(), moves: legal().map(Rules.write), stops: stops(), focus: S.focus, method: S.method, flip: S.flip, jobs: brain.jobs.size, plain: brain.out };
+    return { ok: !wrong.length, wrong, busy: !!stage.film, log: S.match.log.slice(), side: live().side, b: s.b, end: live().end, over: over(), mode: S.mode, level: S.level, human: S.human, selected: S.selected, hop: S.hop && S.hop.path, cursor: S.cursor, held: S.held, card: !card.hidden, can: canMove() && !gate.early, moves: legal().map(Rules.write), stops: stops(), focus: S.focus, method: S.method, flip: S.flip, jobs: brain.jobs.size, plain: brain.out };
   }
 
   async function film() {
@@ -1318,10 +1361,11 @@
     app.dataset.replay = 'done';
   }
 
-  function open(raw) {
+  function open(raw, fresh) {
     const set = storeGet('tools', SET) || {};
     const kept = raw ? Match.decode(GAME, raw) : null;
-    S.mode = kept ? kept.mode : set.mode === 'pair' ? 'pair' : 'computer';
+    const liked = (fresh && storeGet('tools', 'board_players')) || (kept ? kept.mode : set.mode);
+    S.mode = kept && kept.match.log.length ? kept.mode : liked === 'pair' ? 'pair' : 'computer';
     S.human = kept ? kept.human : set.human === -1 ? -1 : 1;
     S.picked = CHECKERS && typeof set.rules === 'string' ? set.rules : '';
     S.rules = CHECKERS ? (kept && kept.match.log.length ? kept.match.options.rules : Match.rulesFor(filming ? '' : lang, S.picked)) : '';
@@ -1352,7 +1396,7 @@
     S.level = [0, 1, 2, 3].includes(set.level) ? set.level : 1;
     S.show = set.show !== false;
     S.labels = typeof set.labels === 'boolean' ? set.labels : REVERSI;
-    const kept = open(saved.take());
+    const kept = open(saved.take(), true);
     buildCells();
     if (filming) S.show = false;
     lean(0.5, T.even);
@@ -1360,13 +1404,14 @@
     new ResizeObserver(measure).observe(side);
     openSheet(false);
     paintMethod();
-    if (params.get('qa') === '1') window.__classics = { check, S, stage, brain, Fx, commit, newGame };
+    if (params.get('qa') === '1') window.__classics = { check, S, gate, stage, brain, Fx, commit, newGame };
     document.fonts.ready.then(() => stage.refresh());
     setTimeout(() => stage.warm(), 400);
     if (filming) { film(); return; }
     wire();
     greet(kept);
     saved.begin(kept);
+    if (!S.held) meet();
   }
   boot();
 })();

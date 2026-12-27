@@ -14,6 +14,7 @@
   const BREAKS = /\r\n|[\n\r\u000b\u000c\u0085\u2028\u2029]/;
   const HIDDEN = /[\u0000-\u0008\u000e-\u001f\u007f-\u0084\u0086-\u009f\u00ad\u180e\u200b\u200e\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/g;
   const UNSEEN = /^[\s\u115f\u1160\u200c\u200d\u2800\u3164\ufe0e\ufe0f\uffa0]*$/;
+  const BULLET = /^\s*(?:[\u2022\u2023\u2043\u25e6\u2219\u25cf\u25cb\u25a0\u25a1\u25aa\u25ab\u00b7\u30fb\u2610\u2611]\s*|[-*\u2013\u2014\u2212]\s+)(?=\S)/;
   const HEADING = /^(first ?name|full ?name|last ?name|names?|student|pupil|player|nombres?|apellidos?|alumn[oa]s?|nomes?|alun[oa]s?|pr[ée]noms?|noms?|[ée]l[èe]ves?|名前|氏名|生徒|名)$/i;
 
   const mod = (x) => ((x % 360) + 360) % 360;
@@ -120,7 +121,10 @@
   }
 
   function digest(raw, { csv = false } = {}) {
-    const text = String(raw).replace(/\ufeff/g, '').split(BREAKS).join('\n');
+    const given = String(raw).replace(/\ufeff/g, '').split(BREAKS);
+    const said = given.filter((l) => clip(l));
+    const listed = said.length > 1 && HEADING.test(clip(said[0])) ? said.slice(1) : said;
+    const text = (listed.length && listed.every((l) => BULLET.test(l)) ? given.map((l) => l.replace(BULLET, '')) : given).join('\n');
     const full = text.split('\n').filter((l) => clip(l));
     if (full.length === 1) {
       const sep = ['\t', ';', '、', ',', '，'].find((s) => full[0].includes(s));
@@ -135,7 +139,8 @@
       const named = rows[0].findIndex((c) => HEADING.test(c));
       const wordy = Array.from({ length: width }, (_, i) => rows.slice(1).filter((r) => /\p{L}{2}/u.test(r[i] || '')).length);
       const pick = named >= 0 ? named : Math.max(0, wordy.findIndex((w) => w >= rows.length / 2));
-      return { rows, sep, width, heading: named >= 0, pick };
+      const both = wordy.flatMap((w, i) => (w >= rows.length / 2 ? [i] : []));
+      return { rows, sep, width, heading: named >= 0, pick, pair: both.length > 1 ? both.slice(0, 2) : null };
     }
     const list = csv ? cells(text, '').map((r) => r[0]) : full;
     if (list.length > 1 && HEADING.test(clip(list[0]))) list.shift();
@@ -145,7 +150,7 @@
   }
   function column({ rows, sep }, i, heading) {
     const body = heading ? rows.slice(1) : rows;
-    return gather(body.map((r) => (i < 0 ? r.filter(Boolean).join(sep === '\t' ? ' ' : `${sep} `) : r[i] || '')));
+    return gather(body.map((r) => (Array.isArray(i) ? i.map((c) => r[c]).filter(Boolean).join(' ') : i < 0 ? r.filter(Boolean).join(sep === '\t' ? ' ' : `${sep} `) : r[i] || '')));
   }
 
   function numbers(from, to) {
@@ -155,12 +160,13 @@
     const n = Math.abs(ends[1] - ends[0]) + 1;
     return n > MOST ? null : Array.from({ length: n }, (_, i) => String(lo + i));
   }
+  const key = (name) => name.normalize('NFC');
   function repeats(list) {
     const seen = new Map();
     const items = list.filter((name) => {
-      const key = name.normalize('NFC');
-      seen.set(key, (seen.get(key) || 0) + 1);
-      return seen.get(key) === 1;
+      const k = key(name);
+      seen.set(k, (seen.get(k) || 0) + 1);
+      return seen.get(k) === 1;
     });
     return { count: [...seen.values()].filter((c) => c > 1).length, items };
   }
@@ -208,30 +214,60 @@
     return { ...state, k, rot, hit: { i, k }, won: [...state.won, { k, n: state.items[i], h: state.hues[i], at: i, out: false }] };
   }
   const keep = (state) => (state.hit ? { ...state, hit: null } : state);
-  function take(state) {
-    if (!state.hit) return state;
+  const onWheel = (state, name) => state.items.reduce((n, x) => n + (key(x) === name ? 1 : 0), 0);
+  function kin(state) {
+    const groups = new Map();
+    state.won.forEach((w) => { if (w.out) groups.set(key(w.n), [...(groups.get(key(w.n)) || []), w]); });
+    return [...groups].map(([name, outs]) => {
+      const on = onWheel(state, name);
+      const left = Math.min(...outs.map((w) => w.left));
+      return { left: Math.max(left, on), off: outs.slice(0, Math.max(0, outs.length - Math.max(0, on - left))) };
+    });
+  }
+  function away(state) {
+    const off = new Set(kin(state).flatMap((g) => g.off));
+    return state.won.filter((w) => off.has(w));
+  }
+  const home = ({ left, ...w }) => ({ ...w, out: false });
+  function settle(state) {
+    if (!state.won.some((w) => w.out)) return state;
+    const left = new Map(kin(state).flatMap((g) => g.off.map((w) => [w, g.left])));
+    return { ...state, won: state.won.map((w) => (left.has(w) ? { ...w, left: left.get(w) } : w.out ? home(w) : w)) };
+  }
+  function take(given) {
+    if (!given.hit) return given;
+    const state = settle(given);
     const { i, k } = state.hit;
+    const name = key(state.items[i]);
+    const like = (w) => w.out && key(w.n) === name;
+    const other = state.won.find(like);
+    const left = (other ? other.left : onWheel(state, name)) - 1;
     const without = (list) => list.filter((_, j) => j !== i);
     const items = without(state.items);
     return {
       ...state, items, hues: tint(without(state.hues)), hit: null,
       rot: items.length ? mod(-i * 360 / items.length) : 0,
-      won: state.won.map((w) => (w.k === k ? { ...w, at: i, out: true } : w))
+      won: state.won.map((w) => (w.k === k ? { ...w, at: i, out: true, left } : like(w) ? { ...w, left } : w))
     };
   }
-  function back(state, k) {
+  function back(given, k) {
+    const state = settle(given);
     const w = state.won.find((x) => x.k === k);
-    if (!w || !w.out || state.items.length >= MOST) return state;
+    if (!w || !w.out || state.items.length >= MOST) return given;
     const at = Math.min(w.at, state.items.length);
     const put = (list, x) => [...list.slice(0, at), x, ...list.slice(at)];
     const items = put(state.items, w.n);
     const hit = state.hit && { ...state.hit, i: state.hit.i + (at <= state.hit.i ? 1 : 0) };
-    return { ...state, items, hues: tint(put(state.hues, state.hues.length ? w.h : null)), hit, rot: hit ? rest(items.length, hit.i, 0.5) : state.rot, won: state.won.map((x) => (x.k === k ? { ...x, out: false } : x)) };
+    const won = state.won.map((x) => (x.k === k ? home(x) : x.out && key(x.n) === key(w.n) ? { ...x, left: x.left + 1 } : x));
+    return { ...state, items, hues: tint(put(state.hues, state.hues.length ? w.h : null)), hit, rot: hit ? rest(items.length, hit.i, 0.5) : state.rot, won };
   }
-  const gone = (state) => state.won.filter((w) => w.out).reverse();
-  const backAll = (state) => gone(state).reduce((s, w) => back(s, w.k), state);
+  const gone = (state) => away(state).reverse();
+  const backAll = (state) => gone(state).reduce((s, w) => back(s, w.k), settle(state));
   const whole = (state) => gone(state).reduce((list, w) => { const at = Math.min(w.at, list.length); return [...list.slice(0, at), w.n, ...list.slice(at)]; }, state.items).slice(0, MOST);
-  const clearWon = (state) => ({ ...state, won: [], hit: null });
+  function clearWon(given) {
+    const state = backAll(given);
+    return { ...state, won: state.won.filter((w) => w.out), hit: null };
+  }
 
   const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
   const word = (v) => (typeof v === 'string' ? clip(v) : '');
@@ -246,7 +282,9 @@
       let k = Number.isInteger(w.k) && w.k > 0 && !seen.has(w.k) ? w.k : i + 1;
       while (seen.has(k)) k++;
       seen.add(k);
-      return { k, n: word(w.n), h: hue(w.h) ?? 0, at: Number.isInteger(w.at) && w.at >= 0 ? w.at : 0, out: w.out === true };
+      const n = word(w.n);
+      const out = w.out === true;
+      return { k, n, h: hue(w.h) ?? 0, at: Number.isInteger(w.at) && w.at >= 0 ? w.at : 0, out, ...(out ? { left: Number.isInteger(w.left) && w.left >= 0 ? w.left : onWheel({ items }, key(n)) } : {}) };
     });
     const top = Math.max(0, ...won.map((w) => w.k));
     const rot = Number.isFinite(raw.rot) ? mod(raw.rot) : 0;
@@ -262,6 +300,14 @@
     return items.length ? { name: word(raw.name), items, at: Number.isFinite(raw.at) ? raw.at : 0 } : null;
   }
   const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+  const fold = (name) => key(name).toLocaleLowerCase();
+  const named = (lists, name, but = null) => lists.find((l) => l.id !== but && fold(l.name) === fold(name)) || null;
+  function another(lists, name) {
+    for (let n = 2; ; n++) {
+      const next = `${[...name].slice(0, LONG - String(n).length - 1).join('').trim()} ${n}`;
+      if (!named(lists, next)) return next;
+    }
+  }
   function losable(state, lists) {
     if (state.won.length) return true;
     if (!state.items.length || state.kind !== 'own') return false;
@@ -340,6 +386,6 @@
 
   window.WheelModel = {
     MOST, LONG, HUES, TURNS, SAFE, mod, draw, spot, rest, under, edges, turn, tint, clip, lines, digest, column, numbers, repeats,
-    fresh, retype, replaces, order, drawn, keep, take, back, backAll, whole, clearWon, read, readList, losable, oldOptions, pack, unpack, oldLink, fromHash
+    fresh, retype, replaces, order, drawn, keep, take, back, away, backAll, whole, clearWon, read, readList, named, another, losable, oldOptions, pack, unpack, oldLink, fromHash
   };
 })();

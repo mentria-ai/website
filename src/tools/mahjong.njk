@@ -29,7 +29,7 @@ clearView: true
 
 <div id="mj-help" popover class="game-help mj-help">
   <div class="mj-help__bar">
-    <p class="game-help-title">{{ "tool.common.controls" | t }}</p>
+    <p class="game-help-title">{{ "tool.mahjong.help_title" | t }}</p>
     <button type="button" class="game-help-x" popovertarget="mj-help" popovertargetaction="hide" aria-label="{{ 'tool.mahjong.help_close' | t }}">{% include "icon-x.njk" %}</button>
   </div>
   <ul class="mj-help__rules">
@@ -62,8 +62,8 @@ clearView: true
         <div><dt><span class="kbd">←</span><span class="kbd">↑</span><span class="kbd">↓</span><span class="kbd">→</span></dt><dd>{{ "tool.mahjong.help_move" | t }}</dd></div>
         <div><dt><span class="kbd">ENTER</span><span class="kbd">{{ "common.key_space" | t }}</span></dt><dd>{{ "tool.mahjong.help_pick" | t }}</dd></div>
         <div><dt><span class="kbd">ESC</span></dt><dd>{{ "tool.mahjong.help_back" | t }}</dd></div>
-        <div><dt><span class="kbd">H</span></dt><dd>{{ "tool.mahjong.hint" | t }}</dd></div>
         <div><dt><span class="kbd">U</span></dt><dd>{{ "tool.mahjong.undo" | t }}</dd></div>
+        <div><dt><span class="kbd">H</span></dt><dd>{{ "tool.mahjong.hint" | t }}</dd></div>
       </dl>
     </section>
     <section class="mj-help__method" data-input="gamepad">
@@ -76,9 +76,9 @@ clearView: true
         <div><dt><span class="kbd">D-PAD</span></dt><dd>{{ "tool.mahjong.help_move" | t }}</dd></div>
         <div><dt><span class="kbd">A</span></dt><dd>{{ "tool.mahjong.help_pick" | t }}</dd></div>
         <div><dt><span class="kbd">B</span></dt><dd>{{ "tool.mahjong.help_back" | t }}</dd></div>
+        <div><dt><span class="kbd">X</span></dt><dd>{{ "tool.mahjong.undo" | t }}</dd></div>
         <div><dt><span class="kbd">Y</span></dt><dd>{{ "tool.mahjong.hint" | t }}</dd></div>
-        <div><dt><span class="kbd">X</span></dt><dd>{{ "tool.mahjong.shuffle" | t }}</dd></div>
-        <div><dt><span class="kbd">LB</span></dt><dd>{{ "tool.mahjong.undo" | t }}</dd></div>
+        <div><dt><span class="kbd">RB</span></dt><dd>{{ "tool.mahjong.shuffle" | t }}</dd></div>
         <div><dt><span class="kbd">START</span></dt><dd>{{ "tool.mahjong.help_help" | t }}</dd></div>
       </dl>
     </section>
@@ -116,7 +116,7 @@ clearView: true
 
   <div class="mj-tools">
     <button type="button" class="mj-tool mj-tool--fit" id="btn-fit" tabindex="-1" aria-hidden="true" aria-label="{{ 'tool.mahjong.fit_label' | t }}" title="{{ 'tool.mahjong.fit_label' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 11V8h3M16 13v3h-3"/></svg><span>{{ "tool.mahjong.fit" | t }}</span></button>
-    <button type="button" class="mj-tool" id="btn-settings" popovertarget="mj-settings" aria-label="{{ 'tool.mahjong.settings' | t }}" title="{{ 'tool.mahjong.settings' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+    <button type="button" class="mj-tool" id="btn-settings" popovertarget="mj-settings" aria-label="{{ 'tool.mahjong.settings' | t }}" title="{{ 'tool.mahjong.settings' | t }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="mj-tool__text" aria-hidden="true">{{ "tool.mahjong.settings" | t }}</span></button>
   </div>
 
   <div class="mj-stage" id="stage">
@@ -130,8 +130,8 @@ clearView: true
   </div>
 
   <div class="mj-acts" id="acts">
-    <button type="button" class="mj-act" id="btn-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 18h5M10.5 20.5h3M12 3.5a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.2 1.1 2h5c0-.8.4-1.4 1.1-2A6 6 0 0 0 12 3.5Z"/></svg><span>{{ "tool.mahjong.hint" | t }}</span></button>
     <button type="button" class="mj-act" id="btn-undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 4.5 9l4 4M4.5 9H14a5 5 0 0 1 0 10h-3.5"/></svg><span>{{ "tool.mahjong.undo" | t }}</span></button>
+    <button type="button" class="mj-act" id="btn-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 18h5M10.5 20.5h3M12 3.5a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.2 1.1 2h5c0-.8.4-1.4 1.1-2A6 6 0 0 0 12 3.5Z"/></svg><span>{{ "tool.mahjong.hint" | t }}</span></button>
     <button type="button" class="mj-act" id="btn-shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3c4.5 0 5.5 10 10 10h3M4 17h3c1.7 0 2.9-1.4 3.9-3.2M13.2 10C14.2 8.3 15.3 7 17 7h3M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5"/></svg><span>{{ "tool.mahjong.shuffle" | t }}</span></button>
     <button type="button" class="mj-act" id="btn-new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>{{ "tool.mahjong.new_game" | t }}</span></button>
   </div>
@@ -215,6 +215,7 @@ main { max-width: 1100px; }
 .mj-tools { grid-area: tools; display: flex; }
 .mj-tool { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--term-muted); font-size: 0.82rem; cursor: pointer; transition: color 140ms var(--ease-in-out); }
 .mj-tool:hover { color: var(--syn-cyan); }
+#btn-settings { padding: 0 0.6rem; }
 .mj-tool--fit { padding: 0 0.7rem; color: var(--syn-cyan); opacity: 0; visibility: hidden; transition: opacity 140ms var(--ease-in-out), visibility 140ms; }
 .is-near .mj-tool--fit { opacity: 1; visibility: visible; }
 
@@ -227,7 +228,7 @@ main { max-width: 1100px; }
 .mj-act { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; padding: 0 0.8rem; border: 0; border-radius: var(--radius-lg); background: transparent; color: var(--term-fg); font-size: 0.85rem; white-space: nowrap; cursor: pointer; transition: color 140ms var(--ease-in-out), opacity 140ms var(--ease-in-out); }
 .mj-act:hover { color: var(--syn-cyan); }
 .mj-act:disabled { opacity: 0.38; color: var(--term-fg); cursor: default; }
-.mj-hint { grid-area: hint; margin: 0.4rem 0 0; min-height: 1.4em; text-align: center; font-size: 0.75rem; line-height: 1.4; color: var(--term-muted); }
+.mj-hint { grid-area: hint; margin: 0.4rem 0 0; min-height: 1.4em; text-align: center; font-family: var(--font-body); font-size: 0.94rem; line-height: 1.4; color: var(--term-fg); }
 
 .is-stuck .mj-acts, .is-stuck .mj-hint { visibility: hidden; }
 .mj-stuck { grid-area: acts-start / 1 / hint-end / -1; align-self: center; display: flex; align-items: center; justify-content: center; gap: 0.75rem 1.25rem; }
@@ -262,6 +263,8 @@ html.is-fullscreen-tool .mj-stage { height: auto; }
   html.is-fullscreen-tool body .game-page .terminal-frame--fullscreen .terminal-frame__body { padding: 0; overflow: hidden; }
   html:not(.is-fullscreen-tool) .mj-app { height: calc(100svh - 46px - var(--app-bar-h, 0px)); }
   .mj-app .mj-stage { height: auto; margin-top: 0; }
+  #btn-settings { padding: 0; }
+  .mj-tool__text { display: none; }
   .mj-act { flex-direction: column; justify-content: flex-start; gap: 2px; min-width: 0; padding: 5px 1px 0; font-size: 0.68rem; line-height: 1.2; white-space: normal; }
   .mj-act span { max-width: 100%; text-align: center; }
 }
@@ -294,11 +297,17 @@ html.is-fullscreen-tool .mj-stage { height: auto; }
   .mj-acts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-top: 0.4rem; padding: 0 0.3rem; }
   .mj-act { min-height: 54px; }
   .mj-act svg { width: 22px; height: 22px; }
-  .mj-hint { margin: 0.25rem 0 0; padding: 0 0.75rem; min-height: 2.8em; font-size: 0.72rem; }
+  .mj-hint { margin: 0.25rem 0 0; padding: 0 0.75rem; min-height: 2.8em; }
   .mj-stuck { flex-direction: column; align-items: stretch; gap: 0.5rem; padding: 0 0.75rem; }
   .mj-stuck p { text-align: center; font-size: 0.82rem; }
   .mj-stuck__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mj-stuck .mj-btn { min-height: 44px; padding-inline: 0.3rem; }
+}
+@media (pointer: coarse) {
+  .mj-set .m-seg > button { min-height: 44px; }
+}
+@media (max-width: 380px) {
+  .mj-hint { padding: 0 0.5rem; font-size: 0.875rem; }
 }
 @media (max-width: 760px) and (min-height: 740px) {
   html.has-dock:not(.is-fullscreen-tool) .mj-app { height: calc(100svh - 46px - var(--app-bar-h) - 4.6rem); }
@@ -365,5 +374,5 @@ html.is-fullscreen-tool .mj-stage { height: auto; }
 <script src="/assets/js/mahjong-fx.js?v={{ buildHash }}"></script>
 <script src="/assets/js/mahjong-art.js?v={{ buildHash }}"></script>
 <script src="/assets/js/mahjong-view.js?v={{ buildHash }}"></script>
-<script src="/assets/js/game-save.js?v={{ buildHash }}"></script>
+{% include "game-save.njk" %}
 <script src="/assets/js/mahjong-app.js?v={{ buildHash }}"></script>

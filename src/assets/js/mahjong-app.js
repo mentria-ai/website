@@ -77,15 +77,18 @@
     $('mj-live').textContent = text;
   }
   let quiet = 0;
+  let warned = false;
   function rest() {
     clearTimeout(quiet);
     quiet = 0;
+    warned = false;
     app.classList.remove('is-saying');
-    const idle = S.method === 'gamepad' ? T.idle_pad : coarse.matches ? (view.roomy() ? T.idle_pinch : T.idle_touch) : S.method === 'keyboard' ? T.idle_keys : T.idle_mouse;
+    const idle = S.method === 'gamepad' ? T.idle_pad : coarse.matches ? T.idle_pinch : S.method === 'keyboard' ? T.idle_keys : T.idle_mouse;
     write('hint', S.over || filming ? '' : idle);
   }
   function say(text, ms = 2800) {
     clearTimeout(quiet);
+    warned = false;
     write('hint', text);
     app.classList.add('is-saying');
     tell(text);
@@ -96,7 +99,7 @@
   const open = (el) => { try { return el.matches(':popover-open'); } catch (e) { return false; } };
   const reading = () => open(help) || open(settings);
   function blocked() {
-    if (asking || covered) return true;
+    if (asking || covered || saved.away()) return true;
     const dialog = $('m-dialog');
     return !!dialog && (dialog.hasAttribute('data-open') || open(dialog));
   }
@@ -244,9 +247,11 @@
     if (!board.free(tile)) {
       board.refuse(tile);
       say(Model.covered(S.layout, board.at, tile.slot) ? T.covered : T.held);
+      warned = true;
       names();
       return;
     }
+    if (warned) rest();
     if (S.picked === tile) { putBack(); return; }
     if (S.picked && Model.same(S.faces, S.picked.id, tile.id)) { take(S.picked, tile); return; }
     if (!board.shown || !board.shown.includes(tile)) board.unpoint();
@@ -424,7 +429,7 @@
     if (!S.past.length || S.over || !window.mentriaConfirm) return true;
     if (asking) return false;
     asking = true;
-    try { return !!(await window.mentriaConfirm(T.confirm_new, { danger: true })); } catch (e) { return false; } finally { asking = false; }
+    try { return !!(await window.mentriaConfirm(T.confirm_new, { danger: true, act: 'new_game' })); } catch (e) { return false; } finally { asking = false; }
   }
   async function renew() { if (await sure()) deal(); }
   async function choose(layout) {
@@ -637,8 +642,8 @@
         else if (tile) act(tile);
       } else if (n === 'b') putBack();
       else if (n === 'y') hint();
-      else if (n === 'x') shuffle();
-      else if (n === 'lb' || n === 'back') undo();
+      else if (n === 'rb') shuffle();
+      else if (n === 'x' || n === 'lb' || n === 'back') undo();
     });
   }
 
@@ -773,7 +778,8 @@
   async function boot() {
     const kept = storeGet('mahjong_prefs') || {};
     if (Model.layoutOf(kept.layout)) prefs.layout = kept.layout;
-    if (kept.look === 'ivory') prefs.look = 'ivory';
+    const cards = kept.look || !window.MentriaStore ? '' : window.MentriaStore.get('tools', 'solitaire_cards');
+    if (kept.look === 'ivory' || cards === 'paper') prefs.look = 'ivory';
     if (typeof kept.marks === 'boolean') prefs.marks = kept.marks;
     if (typeof kept.free === 'boolean') prefs.free = kept.free;
     if (filming) Object.assign(prefs, { look: params.get('look') === 'ivory' ? 'ivory' : 'line', marks: true, free: false });

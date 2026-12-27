@@ -128,6 +128,7 @@ localeReload: true
         <button type="button" data-act="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg><span class="ch-cap">{{ "tool.chess.new_game" | t }}</span></button>
         <button type="button" data-act="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 4.5 9l4 4M4.8 9h9.4a5.2 5.2 0 0 1 0 10.4H9"/></svg><span class="ch-cap">{{ "tool.chess.undo" | t }}</span></button>
         <button type="button" data-act="draw" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg><span class="ch-cap">{{ "play.bar.draw" | t }}</span></button>
+        <button type="button" data-act="again" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12a6.5 6.5 0 0 1 11.1-4.6L19 9.8M19 5.2v4.6h-4.6M18.5 12a6.5 6.5 0 0 1-11.1 4.6L5 14.2M5 18.8v-4.6h4.6"/></svg><span class="ch-cap">{{ "tool.chess.rematch" | t }}</span></button>
         <button type="button" data-act="flip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 19.5v-15M4.5 8 8 4.5 11.5 8M16 4.5v15M12.5 16l3.5 3.5 3.5-3.5"/></svg><span class="ch-cap">{{ "tool.chess.flip" | t }}</span></button>
         <button type="button" data-act="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 17.2c0-1.9-3-3.4-3-7a5.7 5.7 0 0 1 11.4 0c0 3.6-3 5.1-3 7ZM10 20.3h4"/></svg><span class="ch-cap">{{ "tool.chess.hint" | t }}</span></button>
         <button type="button" data-act="resign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20.5V4.2M6 5h11.5l-2.7 3.9 2.7 3.9H6"/></svg><span class="ch-cap">{{ "tool.chess.resign" | t }}</span></button>
@@ -167,7 +168,7 @@ localeReload: true
   </aside>
 
   <div class="ch-scrim" id="settings-scrim" hidden></div>
-  <section class="ch-set" id="settings" role="dialog" aria-labelledby="settings-h" hidden>
+  <section class="ch-set" id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-h" hidden>
     <div class="ch-set-h"><h2 class="ch-cap" id="settings-h">{{ "tool.chess.settings" | t }}</h2><button type="button" class="ch-x" id="btn-settings-close" aria-label="{{ 'common.close' | t }}">{% include "icon-x.njk" %}</button></div>
     <div class="ch-set-row ch-set-row--skill" data-for="engine"><span class="ch-cap">{{ "tool.chess.skill" | t }}</span><div class="ch-tabs ch-tabs--box" id="settings-skills" role="group" aria-label="{{ 'tool.chess.skill' | t }}">
       <button type="button" data-skill="0">{{ "tool.chess.skill_beginner" | t }}</button>
@@ -221,7 +222,8 @@ localeReload: true
   .ch-grid { --side: 300px; --b: clamp(320px, min(100cqw - 48px - var(--side) - 28px - 40px, 100svh - 272px), 840px); position: relative; display: grid; grid-template-columns: calc(var(--b) + 40px) minmax(0, var(--side)); justify-content: center; column-gap: 28px; padding: 0 24px 16px; }
 
   .ch-quiet { transition: opacity 420ms var(--ease-in-out); }
-  .chess-app[data-stepped="1"] .ch-quiet { opacity: 0.5; }
+  .chess-app { --term-subtle: var(--term-muted); }
+  .chess-app[data-stepped="1"] .ch-quiet { opacity: 0.85; }
   .chess-app[data-stepped="1"] :is(.ch-top, .ch-under, .ch-side):is(.is-awake, :focus-within) .ch-quiet { opacity: 1; transition-duration: 160ms; }
   @media (hover: hover) {
     .chess-app[data-stepped="1"] :is(.ch-top, .ch-under, .ch-side):hover .ch-quiet { opacity: 1; transition-duration: 160ms; }
@@ -274,6 +276,7 @@ localeReload: true
   #bar-bot { grid-area: below; }
   .pb-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: 0; transition: opacity 200ms var(--ease-in-out); }
   .ch-bar.is-turn .pb-dot { opacity: 1; }
+  .chess-app[data-mode="online"] .pb-dot { width: 7px; height: 10px; margin-right: -1px; border-radius: 0; clip-path: polygon(0 0, 100% 50%, 0 100%); }
   .pb-piece { flex: none; width: 24px; height: 24px; }
   .pb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.84rem; }
   .ch-bar.is-turn .pb-name { color: var(--term-fg-strong); }
@@ -307,7 +310,11 @@ localeReload: true
   .chess-app[data-mode="online"] [data-sec="moves"] { flex: 1 1 30%; min-height: 96px; }
   .chess-app[data-mode="online"] #online.is-open { flex: 1 1 70%; }
   #online .ch-fold { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 4px 8px 0; }
-  .ch-count:not(:empty)::before { content: " \00b7 "; }
+  #modes [data-mode="online"] { position: relative; }
+  .ch-count:not(:empty) { position: absolute; top: 1px; right: 0; display: grid; place-items: center; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: var(--syn-cyan); color: #041016; font-size: 0.64rem; font-weight: 700; line-height: 1; }
+  #friend-panel, #friend-panel .pt-body { display: flex; flex-direction: column; flex: 1 0 auto; }
+  #online.is-open .ch-fold { display: flex; flex-direction: column; flex: 1 1 auto; }
+  .is-news .ch-cap::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 0.45rem; border-radius: 50%; background: var(--syn-pink); vertical-align: 1px; }
   .ch-bar.is-cut .pb-state { color: var(--syn-amber); }
   .ch-bar.is-friend .pb-name::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 0.5rem; border-radius: 50%; background: var(--term-subtle); vertical-align: 1px; }
   .ch-bar.is-here .pb-name::after { background: var(--syn-green); }
@@ -438,7 +445,7 @@ localeReload: true
     .ch-stats dd { font-size: 0.86rem; }
     .ch-pill { min-height: 42px; font-size: 0.78rem; }
     .chess-app[data-stepped="1"] .ch-sheet.is-open .ch-quiet { opacity: 1; }
-    .ch-sheet.is-rest .pt-chat { height: 54px; }
+    .ch-sheet.is-rest .pt-chat { flex: 0 0 54px; min-height: 54px; }
 
     .ch-scrim { display: block; position: absolute; inset: 0; z-index: 78; }
     .ch-set { position: absolute; inset: auto 0 0; margin: 0; padding: 0.7rem 1rem 1rem; border-width: 1px 0 0; border-radius: 14px 14px 0 0; animation: ch-up 260ms var(--ease-in-out); }
@@ -476,6 +483,8 @@ localeReload: true
     eyebrow_resigned: {{ ("tool.chess.eyebrow_resigned" | t) | dump | safe }},
     no_moves_yet: {{ ("tool.chess.no_moves_yet" | t) | dump | safe }},
     confirm_resign: {{ ("tool.chess.confirm_resign" | t) | dump | safe }},
+    confirm_resign_as: {{ ("tool.chess.confirm_resign_as" | t) | dump | safe }},
+    confirm_resign_friend: {{ ("tool.chess.confirm_resign_friend" | t) | dump | safe }},
     confirm_new_color: {{ ("tool.chess.confirm_new_color" | t) | dump | safe }},
     confirm_new: {{ ("tool.chess.confirm_new" | t) | dump | safe }},
     color_white: {{ ("tool.chess.color_white" | t) | dump | safe }},

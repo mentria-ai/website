@@ -93,7 +93,8 @@
     progress,
     same: (raw) => raw.pieces >= origin.pieces && raw.score >= origin.score,
     ready: () => !asking,
-    show: adopt
+    show: adopt,
+    rest: (on, here) => { if (on || here) pause(on); }
   });
   const save = saved.keep;
   function forget() {
@@ -430,7 +431,7 @@
       pause(true);
       asking = true;
       let sure = false;
-      try { sure = await window.mentriaConfirm(T.confirm_new, { danger: true }); } catch (e) { sure = false; } finally { asking = false; }
+      try { sure = await window.mentriaConfirm(T.confirm_new, { danger: true, act: 'new_game' }); } catch (e) { sure = false; } finally { asking = false; }
       if (!sure) return;
     }
     start();
@@ -533,7 +534,7 @@
 
   function helpOpen() { try { return help.matches(':popover-open'); } catch (e) { return false; } }
   function blocked() {
-    if (asking || covered) return true;
+    if (asking || covered || saved.away()) return true;
     const dialog = $('m-dialog');
     if (!dialog) return false;
     if (dialog.hasAttribute('data-open')) return true;
@@ -550,10 +551,13 @@
     paintMethod();
   }
 
+  const guides = document.querySelectorAll('[data-guide]');
   function setGuide(on, quiet) {
     well.setGuide(on);
-    $('btn-guide').setAttribute('aria-pressed', on);
-    $('guide-state').textContent = on ? T.on : T.off;
+    for (const b of guides) {
+      b.setAttribute('aria-pressed', on);
+      b.lastElementChild.textContent = on ? T.on : T.off;
+    }
     if (quiet) return;
     storeSet('tools', GUIDE, on);
     say(on ? T.a11y_guide_on : T.a11y_guide_off);
@@ -704,7 +708,11 @@
     app.addEventListener('pointerup', (e) => reader.up(e.pointerId, e.clientX, e.clientY, e.timeStamp));
     app.addEventListener('pointercancel', (e) => reader.cancel(e.pointerId));
     app.addEventListener('click', onTap);
-    $('btn-guide').addEventListener('click', () => setGuide(!well.guide));
+    for (const b of guides) b.addEventListener('click', (e) => {
+      if (e.detail) b.blur();
+      setGuide(!well.guide);
+    });
+    window.ScoreShare.wire($('btn-share'), () => fill(T.share_text, num(game.score)));
     document.addEventListener('keydown', onKey);
     document.addEventListener('keyup', (e) => {
       for (const code of new Set([nameOf(e), e.code])) if (MOVES[code]) release(MOVES[code], code);

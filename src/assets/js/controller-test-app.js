@@ -12,6 +12,8 @@
   const GONE_MOST = 12;
   const GONE_AFTER = 4;
   const SHOWN = 0.7;
+  const BROKEN_MOST = 4;
+  const KEEP = 'mentria.controller_test';
   const pads = [];
   let current = null;
   let raf = 0;
@@ -22,8 +24,8 @@
   const shell = window.DeviceTest.create({
     id: 'controller-test',
     again,
-    report: () => ({ verdict: V.controller(current.s), rows: rows(current) }),
-    stop: () => { for (const p of pads) { p.s.run = null; still(p); } }
+    report: () => ({ verdict: V.facts(V.controller(current.s, current.felt)), rows: rows(current) }),
+    stop: () => { for (const p of pads) { p.s.run = null; still(p); } keep(); }
   });
   const { T, say, word } = shell;
   const known = $('ct-known');
@@ -56,12 +58,42 @@
     if (back) {
       back.live = true;
       back.ask = true;
+      back.free = false;
       back.pad = pad;
       return back;
     }
-    const p = { n: pads.length ? Math.max(...pads.map((x) => x.n)) + 1 : 1, pad, live: true, ask: false, s: M.create(pad), felt: {}, asked: '', note: '', verdict: null, sign: '', full: '', fullAt: 0 };
+    const p = { n: pads.length ? Math.max(...pads.map((x) => x.n)) + 1 : 1, pad, live: true, ask: false, free: false, s: M.create(pad), motors: [], felt: {}, asked: '', note: '', verdict: null, sign: '', full: '', fullAt: 0 };
     pads.push(p);
     return p;
+  }
+
+  function keep() {
+    const list = pads.filter((p) => M.begun(p.s)).map((p) => ({ n: p.n, id: p.pad.id, felt: p.felt, s: M.pack(p.s) }));
+    try {
+      if (list.length) sessionStorage.setItem(KEEP, JSON.stringify(list));
+      else sessionStorage.removeItem(KEEP);
+    } catch (_) { return; }
+  }
+
+  function recall() {
+    let list = null;
+    try { list = JSON.parse(sessionStorage.getItem(KEEP) || 'null'); } catch (_) { return; }
+    if (!Array.isArray(list)) return;
+    for (const d of list) {
+      const s = d && typeof d.id === 'string' ? M.unpack(d.s) : null;
+      if (!s) continue;
+      const pad = { id: d.id, index: -1, mapping: s.standard ? 'standard' : '', connected: false, buttons: new Array(s.count).fill(null), axes: s.axes.map(() => 0) };
+      pads.push({ n: pads.length + 1, pad, live: false, ask: false, free: false, s, motors: [], felt: d.felt || {}, asked: '', note: '', verdict: null, sign: '', full: '', fullAt: 0 });
+    }
+    current = pads[0] || null;
+  }
+
+  function reply(p) {
+    const on = (i) => !!(p.pad.buttons[i] && p.pad.buttons[i].pressed);
+    if (!p.free) { p.free = !Array.from(p.pad.buttons).some((b) => b && b.pressed); return; }
+    if (p.pad.mapping !== 'standard') return;
+    if (on(0) || on(9)) answer(true);
+    else if (on(1)) answer(false);
   }
 
   function sync(list, now) {
@@ -83,7 +115,8 @@
       changed = true;
     }
     for (const p of pads) {
-      if (!p.live || p.ask) continue;
+      if (!p.live) continue;
+      if (p.ask) { if (p === current && !changed) reply(p); continue; }
       const r = M.read(p.s, p.pad, now);
       if (r.changes.length) pressed(p, r.changes);
       if (r.rested) lastRules = 0;
@@ -130,6 +163,7 @@
       }));
       if (had) box.querySelector(`[data-pad="${had}"]`)?.focus();
     }
+    if (current && current.live && current.ask) $('ct-samepad').hidden = current.pad.mapping !== 'standard';
     if (!current || (current.live && current.ask)) { shell.forget(); return; }
     const s = current.s;
     known.hidden = !s.standard;
@@ -184,6 +218,7 @@
         if (a.i >= s.count) continue;
         a.el.classList.toggle('is-down', s.down[a.i]);
         a.el.classList.toggle('is-seen', s.seen[a.i]);
+        a.el.classList.toggle('is-broken', s.broken.buttons.has(a.i));
         a.el.classList.toggle('is-stuck', stuck.includes(a.i) && s.down[a.i]);
         if (a.fill) {
           const text = word({ percent: Math.round(s.value[a.i] * 100) });
@@ -195,6 +230,7 @@
       }
       for (const c of caps) {
         const k = s.sticks.find((x) => x.id === c.id);
+        c.el.classList.toggle('is-broken', s.broken.sticks.has(c.id));
         if (k) c.cap.setAttribute('transform', `translate(${(k.x * 7).toFixed(2)} ${(k.y * 7).toFixed(2)})`);
       }
       for (const q of plots) plot(q, s.sticks.find((k) => k.id === q.id), s, now);
@@ -204,6 +240,7 @@
     s.down.forEach((on, i) => {
       keys[i].classList.toggle('is-down', on);
       keys[i].classList.toggle('is-seen', s.seen[i]);
+      keys[i].classList.toggle('is-broken', s.broken.buttons.has(i));
       keys[i].classList.toggle('is-stuck', stuck.includes(i) && on);
     });
     const bars = $('ct-axes').children;
@@ -301,7 +338,7 @@
 
   function rules(now) {
     const p = current;
-    const v = V.controller(p.s);
+    const v = V.controller(p.s, p.felt);
     const sign = v.tone + v.lines.map((l) => l[0]).join();
     const full = JSON.stringify(v.lines);
     if (full !== p.full) { p.full = full; p.fullAt = now; }
@@ -313,6 +350,8 @@
     }
     shell.rows(rows(p));
     let [key, vars] = guide(p);
+    if (key === 'do_done' && v.lines.some((l) => l[0] === 'be_sure')) key = 'do_sure';
+    else if (key === 'do_done' && p.motors.length && !Object.keys(p.felt).length) key = 'do_vib';
     if (key === 'do_let_go' && waiting && now - waiting > LONG_MS) key = 'do_settle';
     const text = say(key, vars);
     setText(doEl, text);
@@ -326,6 +365,7 @@
     const names = none.buttons.map((i) => ({ part: p.s.standard ? 'button' : 'plain', i })).concat(none.sticks.map((id) => ({ part: `${id}_stick` })), none.axes.map((i) => ({ part: 'axis', i })));
     goneEl.hidden = !names.length || names.length > GONE_MOST || p.s.seen.filter(Boolean).length < GONE_AFTER;
     if (!goneEl.hidden) setText(goneEl.firstElementChild, say('not_seen', { list: names }));
+    $('ct-fail').hidden = names.length > BROKEN_MOST;
     measureEl.disabled = !!p.s.run;
     setText(measureEl, p.s.rest ? T.measure_again : T.measure);
   }
@@ -336,11 +376,14 @@
     const missing = [];
     const all = M.need(s);
     for (const i of M.left(s).buttons) missing.push(nameOf(p, i));
-    const n = all - missing.length;
+    const bad = M.failed(s);
+    const n = all - missing.length - bad.buttons.length;
     const some = missing.length && missing.length <= 6;
     if (all) out.push([T.r_buttons, say(some ? 'v_missing' : 'v_buttons', { n, all, list: missing })]);
     const gone = [...s.gone.buttons].map((i) => nameOf(p, i)).concat([...s.gone.sticks].map((id) => T[`${id}_stick`]), [...s.gone.axes].map((i) => word({ part: 'axis', i })));
     if (gone.length) out.push([T.r_gone, shell.upper(word(gone))]);
+    const dead = bad.buttons.map((i) => nameOf(p, i)).concat(bad.sticks.map((id) => T[`${id}_stick`]), bad.axes.map((i) => word({ part: 'axis', i })));
+    if (dead.length) out.push([T.r_broken, shell.upper(word(dead))]);
     const rest = s.rest && !s.rest.moved ? s.rest : null;
     if (s.standard) {
       for (const k of M.present(s)) {
@@ -361,6 +404,7 @@
       const list = Object.keys(p.felt).filter((m) => p.felt[m] === answer).map((m) => T[`vib_${m}`]);
       if (list.length) out.push([T.r_vibration, say(key, { list })]);
     }
+    if (p.live && p.motors.length && !Object.keys(p.felt).length) out.push([T.r_vibration, say('v_not_tried')]);
     out.push([T.r_layout, say(s.standard ? 'v_standard' : 'v_unknown')]);
     out.push([T.r_name, p.pad.id]);
     return out;
@@ -392,10 +436,12 @@
     box.replaceChildren();
     feltEl.hidden = true;
     current.asked = '';
+    current.motors = [];
     const offered = !!(window.Gamepad && 'vibrationActuator' in window.Gamepad.prototype);
     if (!act || typeof act.playEffect !== 'function') { note(offered ? 'vib_no_pad' : 'vib_no_browser'); return; }
     const list = Object.keys(EFFECTS).filter((m) => can(EFFECTS[m][0]));
     note(list.length ? '' : 'vib_no_pad');
+    current.motors = list;
     box.append(...list.map((m) => {
       const b = document.createElement('button');
       b.type = 'button';
@@ -431,6 +477,12 @@
 
   $('ct-without').addEventListener('click', () => {
     M.without(current.s);
+    lastRules = 0;
+    measureEl.focus({ preventScroll: true });
+  });
+
+  $('ct-fail').addEventListener('click', () => {
+    M.fail(current.s);
     lastRules = 0;
     measureEl.focus({ preventScroll: true });
   });
@@ -495,6 +547,7 @@
     shell.show('unsupported');
     return;
   }
+  recall();
   place();
   window.addEventListener('gamepadconnected', wake);
   document.addEventListener('visibilitychange', wake);

@@ -53,7 +53,7 @@
     best: !filming && Number.isFinite(kept) && kept > 0 ? Math.floor(kept) : 0, fresh: false,
     method: read('tools', 'ringbreak_last_method') || (coarse.matches ? 'touch' : 'mouse'),
     touch: chosen('touch'), landing: chosen('landing'), sound: read('tools', 'ringbreak_sound') !== false,
-    frame: 0, last: 0, held: false, pad: false, clicked: false, saved: null, origin: { level: 1, score: 0 }
+    frame: 0, last: 0, held: false, pad: false, clicked: false, serves: 0, saved: null, origin: { level: 1, score: 0 }
   };
 
   const painter = new Painter($('arena'), { level: (n) => fill(T.level_n, n), number: num });
@@ -71,7 +71,11 @@
     progress,
     same: (raw) => raw.level >= State.origin.level && raw.score >= State.origin.score,
     ready: () => !State.asking,
-    show: reopen
+    show: reopen,
+    rest(on, here) {
+      if (on) rest();
+      else if (here) pause(false);
+    }
   });
   const forget = saver.drop;
   const slide = new Slide({ turn: (rad) => world.turnBy(rad), tap: () => launch() });
@@ -90,8 +94,9 @@
 
   function hint() {
     const how = { touch: State.touch === 'point' ? T.hint_point : T.hint_slide, keyboard: T.hint_keys, gamepad: T.hint_pad }[State.method] || T.hint_mouse;
-    const quiet = world.phase === 'over' || (world.phase === 'play' && world.level > 2);
-    put('hint', quiet ? '' : world.phase === 'play' ? T.hint_play : how);
+    const quiet = world.phase === 'over' || world.phase === 'play' || world.phase === 'clear';
+    put('hint', quiet ? '' : State.serves === 2 ? T.hint_play : how);
+    app.classList.toggle('is-quiet', quiet);
     app.dataset.phase = world.phase;
   }
 
@@ -125,6 +130,7 @@
       $('s-lives').querySelectorAll('i').forEach((el, i) => el.classList.toggle('is-on', i < d.lives));
       put('n-lives', String(d.lives));
     } else if (kind === 'serve') {
+      State.serves++;
       hint();
       save();
     } else if (kind === 'launch') hint();
@@ -161,7 +167,8 @@
     State.fresh = !!(from && from.fresh && from.score >= State.best);
     world.arc.half = world.wantHalf(from ? from.level : 1, 0);
     world.arc.owe = 0;
-    if (from) world.resume(from); else world.begin(1);
+    State.serves = 0;
+    if (from) world.resume(from); else world.begin(1, !filming);
     State.saved = from ? mark(pack(world, false)) : null;
     State.origin = from ? { level: from.level, score: from.score } : { level: 1, score: 0 };
     pause(world.phase === 'play', true);
@@ -209,7 +216,7 @@
       pause(true, true);
       State.asking = true;
       let yes = false;
-      try { yes = await window.mentriaConfirm(T.confirm_new, { danger: true }); } catch (e) { yes = false; }
+      try { yes = await window.mentriaConfirm(T.confirm_new, { danger: true, act: 'new_game' }); } catch (e) { yes = false; }
       State.asking = false;
       if (!yes) return;
     }
@@ -221,7 +228,7 @@
   }
 
   function blocked() {
-    if (State.asking || State.covered || helpOpen()) return true;
+    if (State.asking || State.covered || saver.away() || helpOpen()) return true;
     const dialog = $('m-dialog');
     if (!dialog) return false;
     if (dialog.hasAttribute('data-open')) return true;
@@ -453,6 +460,7 @@
   }
 
   function wireButtons() {
+    window.ScoreShare.wire($('btn-share'), () => fill(T.share_text, num(world.score)));
     app.addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b) return;

@@ -1452,7 +1452,7 @@
   async function applyRestore(data, copy) {
     const S = global.MentriaStore;
     copy = copy || {};
-    const ask = (msg, danger) => (typeof global.mentriaConfirm === 'function' ? global.mentriaConfirm(msg, { danger: danger !== false }) : Promise.resolve(false));
+    const ask = (msg, danger) => (typeof global.mentriaConfirm === 'function' ? global.mentriaConfirm(msg, danger === false ? {} : { danger: true, act: 'replace', keep: 'keep_here' }) : Promise.resolve(false));
     const full = !!(data && data.format === ARCHIVE_FORMAT);
     const local = full ? data.local : data;
     if (local && local.format === 'mentria-finance') throw new Error('finance backup file');

@@ -437,7 +437,6 @@
   const EDGE = 8;
   const GLIDE = 240;
   const CLOSER = 1.03;
-  const coarse = window.matchMedia('(pointer: coarse)');
 
   function listen(stage, board, o) {
     const live = new Map();
@@ -455,7 +454,7 @@
 
     const cam = () => board.cam;
     const tile = () => board.W * cam().k / board.ratio;
-    const most = () => Math.max(ROOMY, coarse.matches ? whole : whole * 1.6);
+    const most = () => Math.max(ROOMY, whole * 1.6);
     const even = (css) => Math.max(10, Math.round(css * board.ratio / 2) * 2);
 
     function clip() {
@@ -629,7 +628,7 @@
     stage.addEventListener('gesturechange', (e) => { e.preventDefault(); if (live.size || !base) return; const p = local(e); zoom(p.x, p.y, base * e.scale, hover.at); later(); });
     stage.addEventListener('gestureend', (e) => { e.preventDefault(); base = 0; });
 
-    return { layout, fit, reveal, roomy: () => most() > whole * 1.05, zoomed: () => near, whole: () => whole, tile, reset: () => { live.clear(); kind = ''; if (near) settle(whole); } };
+    return { layout, fit, reveal, zoomed: () => near, whole: () => whole, tile, reset: () => { live.clear(); kind = ''; if (near) settle(whole); } };
   }
 
   window.MahjongView = { Board, listen };

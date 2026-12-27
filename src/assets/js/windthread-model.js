@@ -12,6 +12,8 @@
   const BITE = 0.09;
   const STILL = 0.9;
   const SHORT = 26;
+  const OVERHEAD = 1.34;
+  const BAND = { far: [67, 46], end: [70, 66], steep: [1.3, 1.12], low: [0.66, 0.72], short: [36, 48], near: [SHORT, 34] };
   const WEARS = 0.02;
   const ASKS = ['climb', 'pull', 'line', 'get_under'];
   const TURN = 0.6;
@@ -147,6 +149,8 @@
     nosedive(k) { return cos(k.roll) < 0 && k.y < 30; }
 
     warn(k) { return k.strain > 0.16 || k.load > Body.limit(k) * 0.9 ? 'strain' : this.hold && this.nosedive(k) ? 'dive' : ''; }
+
+    urgent(key) { return key === 'strain' || (key === 'high' && this.me.beta > OVERHEAD); }
 
     advice(green = true) {
       const k = this.me;
@@ -288,7 +292,10 @@
       this.float(k);
     }
 
-    hint(k) { return k.beta > 1.3 ? 'high' : ''; }
+    hint(k) {
+      this.steep = k.beta > BAND.steep[this.steep ? 1 : 0];
+      return this.steep ? 'high' : '';
+    }
 
     float(k) {
       if (this.t > this.nextLoose) {
@@ -762,30 +769,29 @@
       const c = this.touching;
       const s = this.told || (this.told = {});
       const { coat } = THREADS[k.thread];
-      s.far = k.L > (s.far ? 46 : 67);
-      if (c && !c.over) {
-        s.near = this.view === 'rear' && k.L < (s.near ? 34 : SHORT);
-        s.steep = this.view === 'side' && k.beta > (s.steep ? 1.12 : 1.3);
-        return s.near ? 'near' : s.steep ? 'high' : 'under';
-      }
+      const side = this.view === 'side';
+      const past = (key, v) => (s[key] = v > BAND[key][s[key] ? 1 : 0]);
+      const below = (key, v) => (s[key] = v < BAND[key][s[key] ? 1 : 0]);
+      past('far', k.L);
+      past('steep', side ? k.beta : 0);
+      if (c && !c.over) return !side && below('near', k.L) ? 'near' : s.steep ? 'high' : 'under';
       if (c) {
         s.clear = !!coat && c.pa > coat - (s.clear ? 14 : 4);
-        if (s.clear || k.L > 70) return coat ? 'coat' : 'line';
+        if (s.clear || past('end', k.L)) return coat ? 'coat' : 'line';
         return 'top';
       }
-      s.clear = s.near = false;
-      if (this.view === 'side' && k.beta > 1.3) return 'high';
+      s.clear = s.near = s.end = false;
+      if (s.steep) return 'high';
       if (s.far) return 'line';
       if (this.rival && this.rival.mind.plan === 'rise' && this.waiting(this.rival)) {
-        s.slack = this.view === 'side' && (k.L < (s.slack ? 42 : 35) || k.beta > (s.slack ? 0.95 : 1.1));
+        s.slack = side && (k.L < (s.slack ? 42 : 35) || k.beta > (s.slack ? 0.95 : 1.1));
         return s.slack ? 'give' : 'climb';
       }
       if (!green) return '';
-      if (this.view === 'rear') return this.air <= 3 ? '' : this.upwind ? 'cross_high' : 'cross_low';
-      if (k.beta < 0.66 || k.y < 15) return 'pull';
+      if (!side) return this.air <= 3 ? '' : this.upwind ? 'cross_high' : 'cross_low';
+      if (below('low', k.beta) || k.y < 15) return 'pull';
       if (this.upwind) return 'get_over';
-      s.short = k.L < (s.short ? 42 : 36);
-      return s.short ? 'give' : 'get_under';
+      return below('short', k.L) ? 'give' : 'get_under';
     }
 
     saw(a, b) {
@@ -1470,5 +1476,18 @@
     return o.view === 'rear' ? new Rear(o) : new Fight(o);
   }
 
-  window.WindModel = { PACE, DT, WINDOW, PLANS, Fight, Rear, Climb, make, nameCut, nameLoss };
+  function steadyHint() {
+    let shown = '';
+    let left = 0;
+    return {
+      clear() { shown = ''; left = 0; },
+      say(text, real, rush, hold) {
+        left -= real;
+        if (text !== shown && (rush || left <= 0)) { shown = text; left = text ? hold : 0; }
+        return shown;
+      }
+    };
+  }
+
+  window.WindModel = { PACE, DT, WINDOW, PLANS, Fight, Rear, Climb, make, steadyHint, nameCut, nameLoss };
 })();

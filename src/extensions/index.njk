@@ -25,6 +25,7 @@ eleventyComputed:
   <li>{% include "extension-card.njk" %}</li>
   {%- endfor %}
 </ul>
+{% include "extension-states.njk" %}
 
 <section class="xs-sec" aria-labelledby="xs-build">
   <h2 class="xs-sec__h" id="xs-build">{{ "store.build_title" | t }}</h2>
@@ -44,7 +45,7 @@ eleventyComputed:
     "@type": "ItemList",
     "itemListElement": [
       {%- for e in extensions %}
-      { "@type": "ListItem", "position": {{ loop.index }}, "url": "{{ site.siteUrl }}{{ locale.pathPrefix }}/extensions/{{ e.id }}/", "name": {{ e.name | dump | safe }} }{% if not loop.last %},{% endif %}
+      { "@type": "ListItem", "position": {{ loop.index }}, "url": "{{ site.siteUrl }}{{ locale.pathPrefix }}/extensions/{{ e.id }}/", "name": {{ e | extName | dump | safe }} }{% if not loop.last %},{% endif %}
       {%- endfor %}
     ]
   }

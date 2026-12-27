@@ -4127,7 +4127,7 @@
       "play_again": "Jugar otra vez",
       "share_text": "Hice {n} puntos en Pivotfall. ¿Puedes superarlos?",
       "confirm_new": "¿Empezar una partida nueva? Se perderá la partida en curso.",
-      "hint_touch": "Toca para rotar, arrastra para mover, desliza hacia abajo para soltar.",
+      "hint_touch": "Toca para rotar, arrastra para mover, baja para soltar.",
       "level_n": "Nivel {n}",
       "well_label": "Pozo de juego",
       "a11y_hold": "Reservar la pieza",

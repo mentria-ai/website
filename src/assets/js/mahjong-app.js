@@ -693,6 +693,7 @@
     help.addEventListener('toggle', showMethod);
     coarse.addEventListener('change', rest);
     document.addEventListener('keydown', onKey);
+    window.ResultKeys.watch({ card, stage, main: () => $('card-new'), busy: () => blocked() || reading() });
     wirePad();
 
     let wait = 0;

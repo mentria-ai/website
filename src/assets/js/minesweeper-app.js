@@ -629,6 +629,7 @@
     });
     board.addEventListener('keyup', (e) => { if (e.key === ' ') e.preventDefault(); });
     document.addEventListener('keydown', onKey);
+    window.ResultKeys.watch({ card, stage, main: () => $('btn-card-main'), busy: () => blocked() || helpOpen() });
     wirePad();
 
     let wait = 0;

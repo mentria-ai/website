@@ -946,6 +946,7 @@
     });
     table.host.addEventListener('focusout', (e) => { if (!table.host.contains(e.relatedTarget) && document.hasFocus()) { unpick(); table.unpoint(); } });
     document.addEventListener('keydown', onKey);
+    window.ResultKeys.watch({ card, stage, main: () => $('btn-next'), busy: busyElsewhere });
     wirePad();
     [help, panel].forEach((el) => el.addEventListener('toggle', () => { paintMethod(); beat(); }));
     panel.addEventListener('toggle', (e) => { if (e.newState === 'open' && toField) $('deal-number').focus({ preventScroll: true }); });

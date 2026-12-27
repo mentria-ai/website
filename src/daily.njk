@@ -601,6 +601,6 @@ html.dy-moving::view-transition-old(root), html.dy-moving::view-transition-new(r
     }
   };
 </script>
-{% for file in ["minesweeper-model", "minesweeper-art", "minesweeper-view", "minesweeper-fx", "chess-engine", "chess-model", "chess-pieces", "chess-fx", "sudoku-maker", "sudoku-model", "sudoku-fx", "sudoku-art", "sudoku-view", "daily-core", "daily-mines-maker", "daily-chess-mate", "daily-chess-problems", "daily-puzzles", "daily-card", "daily-mines", "daily-chess", "daily-sudoku", "daily-app"] -%}
+{% for file in ["minesweeper-model", "minesweeper-art", "minesweeper-view", "minesweeper-fx", "chess-engine", "chess-model", "chess-pieces", "chess-fx", "sudoku-maker", "sudoku-model", "sudoku-fx", "sudoku-art", "sudoku-view", "daily-core", "daily-mines-maker", "daily-chess-mate", "daily-chess-problems", "daily-puzzles", "daily-card", "daily-mines", "daily-chess", "daily-sudoku", "result-keys", "daily-app"] -%}
 <script src="/assets/js/{{ file }}.js?v={{ buildHash }}"></script>
 {% endfor %}

@@ -626,6 +626,7 @@
       }
     });
     document.addEventListener('keydown', onKey);
+    window.ResultKeys.watch({ card, stage, main: () => $('btn-card-new'), busy: () => blocked() || helpOpen() });
     wirePad();
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) return;

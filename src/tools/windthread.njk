@@ -426,6 +426,7 @@ html.is-fullscreen-tool .wt-app { flex: 1; height: auto; min-height: 0; }
 </style>
 
 <script>window.WINDTHREAD_I18N = {{ "tool.windthread" | tsub | dump | safe }};</script>
+<script src="/assets/js/result-keys.js?v={{ buildHash }}"></script>
 {% for part in ["gear", "core", "model", "fx", "art", "view", "sound", "app"] %}
 <script src="/assets/js/windthread-{{ part }}.js?v={{ buildHash }}"></script>
 {%- endfor %}

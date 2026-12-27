@@ -938,7 +938,7 @@
     return [T.draw, { '50-move': T.draw_50move, insufficient: T.draw_insufficient, threefold: T.draw_threefold }[s.reason] || ''];
   }
 
-  const cardButtons = () => [...$('end-card').querySelectorAll('button')].filter((b) => !b.disabled);
+  const cardButtons = () => [...$('end-card').querySelectorAll('button')].filter((b) => !b.disabled && !b.hidden);
   let endReturn = null;
   let cardDue = false;
   function showDueCard() {
@@ -1497,6 +1497,7 @@
     });
     document.addEventListener('pointerdown', () => setInputMethod('pointer'), true);
     document.addEventListener('keydown', onKey);
+    window.ResultKeys.watch({ card: $('end-card'), stage: board, main: () => cardButtons()[0], busy: helpOpen });
     if (window.matchMedia('(hover: hover)').matches) {
       $('engine-lines').addEventListener('pointerover', (e) => {
         const l = e.pointerType === 'mouse' ? lineAt(e.target.closest('button')) : null;

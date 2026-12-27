@@ -538,6 +538,7 @@
     board.tabIndex = -1;
     wirePress();
     app.addEventListener('click', onClick);
+    board.addEventListener('click', (e) => { if (open && !e.target.closest('button')) focus(open.el.querySelector('button')); });
     $('hits').addEventListener('click', (e) => {
       const b = e.target.closest('.tb-hit');
       if (b && alone(e)) hooks.hit(b.dataset.key);

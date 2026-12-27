@@ -873,6 +873,7 @@
     });
 
     window.addEventListener('keydown', onKey);
+    window.ResultKeys.watch({ card: cards.ended, stage, main: () => $('btn-next'), shown: () => cards.ended.classList.contains('is-shown'), busy: () => blocked() || !!State.panel, page: true, pause: 600 });
     window.addEventListener('keyup', (e) => release(e.code));
     window.addEventListener('blur', pause);
     document.addEventListener('visibilitychange', () => {

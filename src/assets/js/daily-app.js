@@ -413,6 +413,10 @@
     if (e.key === '?') { helpOf(view).showPopover(); e.preventDefault(); return; }
     if (games[view].key(e)) e.preventDefault();
   });
+  GAMES.forEach((id) => {
+    const card = cardOf(id);
+    window.ResultKeys.watch({ card, stage: screens[id], main: () => $('[data-act="share"]', card), shown: () => !screens[id].hidden && !card.hidden && !card.classList.contains('is-down'), busy: shared.covered });
+  });
   app.addEventListener('keyup', (e) => { if (e.key === ' ' && e.target.closest('.tile, .cb-sq, .sd .c')) e.preventDefault(); });
 
   function stops() {

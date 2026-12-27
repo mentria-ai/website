@@ -1299,6 +1299,7 @@
     });
     document.addEventListener('pointerdown', () => setMethod('pointer'), true);
     document.addEventListener('keydown', onKey);
+    window.ResultKeys.watch({ card, stage: $('shell'), main: () => $('btn-rematch'), busy: () => blocked() || helpOpen() });
     document.addEventListener('mentria:overlay', (e) => { covered = !!(e.detail && e.detail.open); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) stage.skip(); });
     all('.cl-top, .cl-under, .cl-side').forEach((zone) => {

@@ -1201,7 +1201,10 @@ function watchResult(now) {
 }
 
 function runAgain() {
-  if (state === 'complete' && !resultOpen) return;
+  if (state === 'complete') {
+    if (!resultOpen) return;
+    holdPress = !qaDrive;
+  }
   resetRun();
 }
 
@@ -2152,9 +2155,9 @@ function onKeyDown(e) {
     }
     e.preventDefault();
     firstGesture();
-  } else if (state === 'complete' && !onButton(e.target)) {
+  } else if (state === 'complete' && (!onButton(e.target) || dom.completeRestart.contains(e.target))) {
     e.preventDefault();
-    if (e.code === 'Enter' && !e.repeat) runAgain();
+    if (!e.repeat) runAgain();
   }
 }
 
@@ -2406,6 +2409,7 @@ function wireUi() {
     });
   });
   window.addEventListener('keydown', onKeyDown);
+  window.ResultKeys.watch({ card: dom.complete, stage: dom.stage, main: () => dom.completeRestart, busy: () => settingsOpen() || devOpen });
   window.addEventListener('resize', onResize);
   window.addEventListener('orientationchange', onResize);
   document.addEventListener('fullscreenchange', onResize);

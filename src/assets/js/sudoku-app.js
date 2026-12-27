@@ -702,6 +702,7 @@
     $('mode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) useMode(b.dataset.mode); });
     $('show-seg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.show !== S.show && !S.waiting) useShow(b.dataset.show); });
     document.addEventListener('keydown', onKey);
+    window.ResultKeys.watch({ card, stage: $('stage'), main: () => $(S.over === 'won' ? 'card-new' : 'card-go'), busy: () => blocked() || helpOpen() });
     wirePad();
 
     let ran = false;

@@ -999,10 +999,11 @@
     try { window.dispatchEvent(new CustomEvent('mentria:success', { detail: { tool: tool || '' } })); } catch (_) {}
   }
 
-  function pageLinks(box, query) {
+  function pageLinks(box, query, tools) {
     var data = window.MENTRIA_PALETTE_DATA || {};
     var Rank = window.MentriaSearchRank;
     var hits = Rank ? Rank.find(query, (data.nav || []).filter(function (e) { return e.type === 'page'; }), data.locale).hits : [];
+    if (tools) hits = hits.filter(function (e) { return Rank.leads(query, e, tools); });
     if (!box) return 0;
     box.textContent = '';
     box.hidden = !hits.length;

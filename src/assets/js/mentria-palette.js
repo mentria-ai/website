@@ -289,7 +289,9 @@
       return skip.indexOf(e.id) === -1 && (e.titleN.indexOf(qN) === 0 || (e.titleN.indexOf(' ' + qN) > 0 && qN.length >= 2) || keyHit(e.kw, qN));
     }));
     var opens = function (x) { return norm(x.title).indexOf(qN) === 0; };
-    var first = tools.hits.length && opens(tools.hits[0]) ? [] : others.filter(opens);
+    var named = tools.hits.length && opens(tools.hits[0]);
+    var entries = tools.hits.map(function (x) { return x.entry; });
+    var first = others.filter(function (x) { return (x.entry && window.MentriaSearchRank.leads(query, x.entry, entries)) || (!named && opens(x)); });
     var hits = first.concat(tools.hits, others.filter(function (x) { return first.indexOf(x) === -1; }));
     return { hits: hits, near: hits.length ? [] : tools.near };
   }

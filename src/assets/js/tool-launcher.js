@@ -213,6 +213,7 @@
   var nearRow = document.getElementById('launcher-near-row');
   var nearSearch = document.getElementById('launcher-near-search');
   var nearPages = document.getElementById('launcher-near-pages');
+  var leadBox = document.getElementById('launcher-lead');
   function say(key, attr) {
     var I = window.MentriaI18n;
     return (I && typeof I.t === 'function' && I.t(key)) || near.getAttribute(attr) || '';
@@ -306,6 +307,7 @@
       shown++;
       if (q && place < top) { top = place; firstHit = tile; }
     });
+    if (window.MentriaUI.pageLinks(leadBox, q && shown ? raw : '', found.hits)) firstHit = leadBox.querySelector('a');
     stats.forEach(function (st, cat) {
       cat.hidden = st.shown === 0;
       cat.style.order = q && st.shown ? String(st.place) : '';

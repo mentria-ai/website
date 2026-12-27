@@ -61,6 +61,7 @@
     <div class="launcher__head"><h2 class="launcher__label">{{ "home.launcher.recents" | t }}</h2></div>
     <div class="launcher__grid" id="launcher-recents-row"></div>
   </div>
+  <p class="launcher__all launcher__lead" id="launcher-lead" hidden></p>
   <div class="launcher__pages" data-label-access="{{ 'store.full_access_badge' | t }}">
     {%- for g in groups %}
     {%- set catTools = (tools | groupby("group"))[g[0]] %}

@@ -278,9 +278,20 @@
     return fold(entry.title).indexOf(phrase) === 0;
   }
 
+  function leads(query, entry, tools) {
+    var phrase = clean(query);
+    if (!entry.leads || fold(entry.keywords).split(/\s*,\s*/).indexOf(phrase) === -1) return false;
+    var tight = CJK.test(phrase);
+    return !tools.some(function (t) {
+      var name = clean(t.title);
+      return tight ? phrase.indexOf(name) >= 0 : (' ' + phrase + ' ').indexOf(' ' + name + ' ') >= 0;
+    });
+  }
+
   function join(query, tools, others) {
     var phrase = clean(query);
-    var first = tools.length && opens(tools[0], phrase) ? [] : others.filter(function (e) { return opens(e, phrase); });
+    var named = tools.length && opens(tools[0], phrase);
+    var first = others.filter(function (e) { return leads(query, e, tools) || (!named && opens(e, phrase)); });
     return { first: first, last: others.filter(function (e) { return first.indexOf(e) === -1; }) };
   }
 
@@ -353,7 +364,7 @@
     return { results: kept.map(function (s) { return s.entry; }), close: partial ? 'near' : true };
   }
 
-  var api = { find: find, rank: rank, terms: terms, fold: fold };
+  var api = { find: find, rank: rank, leads: leads, terms: terms, fold: fold };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.MentriaSearchRank = api;
 })(typeof window !== 'undefined' ? window : globalThis);

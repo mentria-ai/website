@@ -19,7 +19,7 @@ for (const loc of locales) {
 const GAME_WORDS = { en: "game games play", es: "juego juegos jugar", fr: "jeu jeux jouer", ja: "ゲーム 遊ぶ", "pt-BR": "jogo jogos jogar" };
 
 const PAGES = [
-  { slug: "play", path: "/play/", title: "play.title", description: "play.lede" },
+  { slug: "play", path: "/play/", title: "play.title", description: "play.lede", leads: true },
   { slug: "sync", path: "/about/#add-device", title: "about.sync_section_title", description: "about.find_device_text", quiet: true },
   { slug: "backup", path: "/about/#backup", title: "about.data_export_title", description: "about.find_backup_text", quiet: true }
 ];
@@ -86,7 +86,8 @@ module.exports = function () {
         title: t(page.title),
         description: t(page.description),
         keywords: Array.from(new Set([own[loc.code], own.en])).join(", "),
-        quiet: page.quiet
+        quiet: page.quiet,
+        leads: page.leads
       });
     }
     for (const ch of chapters) {

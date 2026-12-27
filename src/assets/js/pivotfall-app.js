@@ -581,7 +581,7 @@
     if (at.closest('input, textarea, select, [contenteditable="true"]')) return;
     const enters = code === 'Space' || code === 'Enter' || code === 'NumpadEnter';
     const inCard = at.closest('.pf-card');
-    if (enters && at.closest('button, a[href], summary') && (tabbing() || (inCard && phase !== 'over'))) return;
+    if (enters && at.closest('button, a[href], summary') && (tabbing() || (inCard && (phase !== 'over' || at.closest('#btn-share'))))) return;
     if (phase === 'over' && (MOVES[code] || ACTS[code] || enters || code === 'KeyR') && (cards.over.hidden || performance.now() - ended < GUARD)) {
       e.preventDefault();
       return;
@@ -714,6 +714,7 @@
     });
     window.ScoreShare.wire($('btn-share'), () => fill(T.share_text, num(game.score)));
     document.addEventListener('keydown', onKey);
+    window.ResultKeys.watch({ card: cards.over, stage: app, main: () => cards.over.querySelector('.pf-btn--main'), busy: () => blocked() || helpOpen() });
     document.addEventListener('keyup', (e) => {
       for (const code of new Set([nameOf(e), e.code])) if (MOVES[code]) release(MOVES[code], code);
     });

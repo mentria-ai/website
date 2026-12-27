@@ -270,7 +270,7 @@ const setRing = (svg, have, total, done) => {
   const fillEl = svg.querySelector('.comms__pring-fill');
   const pct = total > 0 ? Math.max(0, Math.min(1, have / total)) : 0;
   if (fillEl) fillEl.setAttribute('stroke-dasharray', (pct * RING_C).toFixed(2) + ' ' + RING_C.toFixed(2));
-  svg.hidden = !!done;
+  svg.toggleAttribute('hidden', !!done);
 };
 
 const statusLine = (root) => {
@@ -283,17 +283,18 @@ const statusLine = (root) => {
   const done = states.filter((m) => m.state === 'done').length;
   const moving = states.filter((m) => m.state === 'moving' || m.state === 'queued');
   const paused = states.find((m) => m.state === 'paused');
+  const waits = paused && paused.waitFor != null;
   const status = root.querySelector('.comms__parts-status');
   const bar = root.querySelector('.comms__parts-paused');
   if (bar) {
     bar.hidden = !paused;
     if (paused) {
       const bytes = states.reduce((a, m) => a + (Number(m.bytes) || 0), 0);
-      bar.textContent = paused.note === 'space' ? (F.no_space || '') : fill(F.paused, { size: fmtBytes(bytes) });
+      bar.textContent = paused.note === 'space' ? (F.no_space || '') : waits ? (paused.waitFor ? fill(F.waiting_for, { name: paused.waitFor }) : F.waiting_any || '') : fill(F.paused, { size: fmtBytes(bytes) });
     }
   }
   if (!status) return;
-  if (done === items.length || (!moving.length && !paused)) { status.hidden = true; return; }
+  if (done === items.length || (!moving.length && (!paused || waits))) { status.hidden = true; return; }
   const rate = states.reduce((a, m) => a + (Number(m.rate) || 0), 0);
   const via = states.some((m) => m.via === 'relay') ? F.via_relay : F.direct;
   const tpl = st.me ? F.status_send : F.status_recv;

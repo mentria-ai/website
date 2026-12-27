@@ -149,7 +149,8 @@
         title: navTitle,
         hint: '',
         href: (n.raw ? '' : prefix) + n.href,
-        entry: n
+        entry: n,
+        quiet: !!n.quiet
       });
     }
 
@@ -239,7 +240,7 @@
     listEl.appendChild(qa);
     if (model.nav.length) {
       var ng = makeGroup(labels.pages || 'Pages');
-      for (i = 0; i < model.nav.length; i++) ng.appendChild(makeOption(model.nav[i]));
+      for (i = 0; i < model.nav.length; i++) if (!model.nav[i].quiet) ng.appendChild(makeOption(model.nav[i]));
       listEl.appendChild(ng);
     }
     var order = [];

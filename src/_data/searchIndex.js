@@ -20,8 +20,8 @@ const GAME_WORDS = { en: "game games play", es: "juego juegos jugar", fr: "jeu j
 
 const PAGES = [
   { slug: "play", path: "/play/", title: "play.title", description: "play.lede" },
-  { slug: "sync", path: "/about/#sync", title: "about.sync_section_title", description: "about.sync_section_lede" },
-  { slug: "backup", path: "/about/#backup", title: "about.data_export_title", description: "about.data_export_lede" }
+  { slug: "sync", path: "/about/#add-device", title: "about.sync_section_title", description: "about.find_device_text", quiet: true },
+  { slug: "backup", path: "/about/#backup", title: "about.data_export_title", description: "about.find_backup_text", quiet: true }
 ];
 
 const MORE_WORDS = {
@@ -85,7 +85,8 @@ module.exports = function () {
         path: page.path,
         title: t(page.title),
         description: t(page.description),
-        keywords: Array.from(new Set([own[loc.code], own.en])).join(", ")
+        keywords: Array.from(new Set([own[loc.code], own.en])).join(", "),
+        quiet: page.quiet
       });
     }
     for (const ch of chapters) {

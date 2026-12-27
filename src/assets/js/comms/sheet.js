@@ -20,6 +20,7 @@ export const estimate = (items, T) => {
   const list = (items || []).filter(Boolean);
   const total = list.reduce((a, it) => a + (it.kind === 'photo' && it.variant === 'standard' && it.std ? Math.min(it.std, it.size) : it.size), 0);
   const photos = list.filter((it) => it.kind === 'photo');
+  if (list.every((it) => it.kind === 'file')) return fmtSize(total);
   if (!photos.some((it) => it.variant === 'standard')) return fill(S.est_orig, { size: fmtSize(total) });
   if (photos.length === list.length) return fill(S.est_down, { n: photos.length, size: fmtSize(total) });
   return fill(S.est_mixed, { n: list.length, size: fmtSize(total) });

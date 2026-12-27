@@ -22,7 +22,7 @@
           { id: "learn", title: {{ ("learn.title" | t) | dump | safe }}, href: "/learn/" },
           { id: "about", title: {{ ("about.title" | t) | dump | safe }}, href: "/about/" }
           {%- for e in searchIndex[lang | default('en')] %}{% if e.type == "page" %},
-          {{ { type: e.type, id: e.slug, slug: e.slug, href: e.path, title: e.title, description: e.description, keywords: e.keywords } | dump | safe }}
+          {{ { type: e.type, id: e.slug, slug: e.slug, href: e.path, title: e.title, description: e.description, keywords: e.keywords, quiet: e.quiet } | dump | safe }}
           {%- endif %}{% endfor %}
           {%- if releaseTag == "beta" %},
           { id: "beta-unlock", title: "One unlock lab (beta)", href: "/beta/unlock/", raw: true }

@@ -501,6 +501,10 @@ async function seedCommsLegacy(page, name) {
   await commsOnboard(page, name);
   await waitVisible(page, '#comms-onboard-done', 40000);
   const code = await text(page, '#comms-onboard-code');
+  if (await visible(page, '#comms-onboard-passkey')) {
+    await page.click('#comms-onboard-passkey');
+    await until(async () => !(await visible(page, '#comms-onboard-passkey')) || (await text(page, '#comms-onboard-method')) === EN.tool.comms.onboard.method_failed, 15000, 'seed: device unlock');
+  }
   await page.click('#comms-onboard-continue');
   await waitVisible(page, '#comms-id-on');
   const fp = await fingerprint(page);
@@ -922,6 +926,9 @@ check('a page that cannot load the one unlock keeps the old comms flow', async (
   const code = await text(page, '#comms-onboard-code');
   assert(CODE_SHAPE.test(code), 'the 20-symbol code is shown', code);
   assert(!(await page.$('.m-ulayer')), 'no setup sheet');
+  assert(!(await readJson(page, IDENTITY)).prf, 'no passkey before it is asked for');
+  await page.click('#comms-onboard-passkey');
+  await waitHidden(page, '#comms-onboard-passkey', 15000);
   await page.click('#comms-onboard-continue');
   await waitVisible(page, '#comms-id-on');
   const vault = await readJson(page, IDENTITY);
@@ -1655,6 +1662,8 @@ check('comms carries a remembered identity over to Remember this device', async 
   await commsOnboard(page, 'Device Dee');
   await waitVisible(page, '#comms-onboard-done', 40000);
   const code = await text(page, '#comms-onboard-code');
+  await page.click('#comms-onboard-passkey');
+  await waitHidden(page, '#comms-onboard-passkey', 15000);
   await page.click('#comms-onboard-continue');
   await waitVisible(page, '#comms-id-on');
   const fp = await fingerprint(page);

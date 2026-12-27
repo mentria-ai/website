@@ -571,6 +571,7 @@
       wirePad();
       wireButtons();
       wireAway();
+      window.ResultKeys.watch({ card, stage, main: () => $('btn-again'), busy: blocked });
       saver.begin(reopen(saver.take()));
     }
     if (document.fonts && document.fonts.load) document.fonts.load('600 20px "JetBrains Mono"').catch(() => null);

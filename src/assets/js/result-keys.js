@@ -4,6 +4,7 @@
   const CONTROL = 'button, a[href], input, select, textarea, summary, pre, [contenteditable="true"]';
   const cards = [];
   let spent = '';
+  let spaced = -Infinity;
 
   const never = () => false;
   const live = (el) => !!el && !el.hidden && !el.disabled;
@@ -30,13 +31,16 @@
 
   function onKey(e) {
     if (e.key !== 'Enter' && e.key !== ' ') return;
+    const now = performance.now();
+    const rested = e.key === ' ' ? now - spaced : Infinity;
+    if (e.key === ' ') spaced = now;
     if (e.repeat && spent === e.key) { e.preventDefault(); return; }
     spent = '';
     const c = top();
     if (!c || e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
     const at = place(c, e.target);
-    if (at === 'away' || (at === 'around' && !(c.own && inSight(c)))) return;
-    if (e.repeat || performance.now() - c.since < GUARD) { e.preventDefault(); return; }
+    if (at === 'away' || (at === 'around' && !((c.own || c.page) && inSight(c)))) return;
+    if (e.repeat || now - c.since < GUARD || rested < c.pause) { e.preventDefault(); return; }
     spent = e.key;
     if (at === 'control') return;
     e.preventDefault();
@@ -51,8 +55,8 @@
     if (at === 'beside' || (at === 'around' && c.home.contains(e.target))) keep(c);
   }
 
-  function watch({ card, main, stage = card, busy = never, shown = () => !card.hidden }) {
-    const c = { card, main, stage, busy, shown, home: card.closest('.terminal-frame') || stage, since: 0, own: false, ring: false };
+  function watch({ card, main, stage = card, busy = never, shown = () => !card.hidden, page = false, pause = 0 }) {
+    const c = { card, main, stage, busy, shown, page, pause, home: card.closest('.terminal-frame') || stage, since: 0, own: false, ring: false };
     let up = false;
     const look = () => {
       if (shown() === up) return;
@@ -72,7 +76,10 @@
   }
 
   document.addEventListener('keydown', onKey, true);
-  document.addEventListener('keyup', (e) => { if (e.key === spent) spent = ''; }, true);
+  document.addEventListener('keyup', (e) => {
+    if (e.key === spent) spent = '';
+    if (e.key === ' ') spaced = performance.now();
+  }, true);
   window.addEventListener('blur', () => { spent = ''; });
   window.addEventListener('click', onClick);
 

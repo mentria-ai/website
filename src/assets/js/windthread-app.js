@@ -345,7 +345,7 @@
   function onEnded(from) {
     const now = performance.now();
     const pad = /^g\d+:(a|start)$/.exec(from);
-    if (settled() && (from === 'Enter' || from === 'Space' || (pad && (pad[1] === 'start' || now - State.mashedAt >= LOCK)))) $('btn-next').click();
+    if (settled() && (from === 'Enter' || (pad && (pad[1] === 'start' || now - State.mashedAt >= LOCK)))) $('btn-next').click();
     else State.mashedAt = now;
   }
 
@@ -873,7 +873,7 @@
     });
 
     window.addEventListener('keydown', onKey);
-    window.ResultKeys.watch({ card: cards.ended, stage, main: () => $('btn-next'), shown: () => cards.ended.classList.contains('is-shown'), busy: () => blocked() || !!State.panel });
+    window.ResultKeys.watch({ card: cards.ended, stage, main: () => $('btn-next'), shown: () => cards.ended.classList.contains('is-shown'), busy: () => blocked() || !!State.panel, page: true, pause: 600 });
     window.addEventListener('keyup', (e) => release(e.code));
     window.addEventListener('blur', pause);
     document.addEventListener('visibilitychange', () => {

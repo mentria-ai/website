@@ -29,11 +29,11 @@
     {
       "packs": ["source135", "source36", "source115", "source12", "source01", "source06"],
       "words": {
-        "en": "llm, llms, large language model, language model, chatgpt, gpt, chatbot, ai chat",
-        "es": "llm, modelo de lenguaje, modelos de lenguaje, chatgpt, gpt, chatbot, chat de ia",
-        "pt-BR": "llm, modelo de linguagem, modelos de linguagem, chatgpt, gpt, chatbot, chat de ia",
-        "fr": "llm, modèle de langage, modèles de langage, chatgpt, gpt, chatbot, chat ia",
-        "ja": "llm, 大規模言語モデル, 言語モデル, chatgpt, gpt, チャットボット, 生成ai"
+        "en": "llm, llms, large language model, language model, chatbot, ai chat",
+        "es": "llm, modelo de lenguaje, modelos de lenguaje, chatbot, chat de ia",
+        "pt-BR": "llm, modelo de linguagem, modelos de linguagem, chatbot, chat de ia",
+        "fr": "llm, modèle de langage, modèles de langage, chatbot, chat ia",
+        "ja": "llm, 大規模言語モデル, 言語モデル, チャットボット, 生成ai"
       }
     },
     {

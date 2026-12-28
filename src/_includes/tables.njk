@@ -9,7 +9,7 @@
   <h1>{{ (pageKey + ".h1") | t }}</h1>
   <p>{{ (pageKey + ".lede") | t }}</p>
   {% include "tldr.njk" %}
-  <nav class="tb-links" aria-label="{{ 'tool.tables.more_games' | t }}"><a href="{{ ('/tools/' + twin + '/') | localeUrl(lang) }}">{{ ("tools." + twin + ".title") | t }}</a></nav>
+  <nav class="tb-links" data-sister aria-label="{{ 'tool.tables.more_games' | t }}"><a href="{{ ('/tools/' + twin + '/') | localeUrl(lang) }}">{{ ("tools." + twin + ".title") | t }}</a></nav>
 </section>
 
 {% set terminalTitle = game %}
@@ -83,7 +83,6 @@
       <button type="button" data-mode="computer">{{ "tool.tables.mode_computer" | t }}</button>
       {%- if gammon %}
       <button type="button" data-mode="pair" aria-label="{{ 'tool.tables.mode_pair_long' | t }}">{{ "tool.tables.mode_pair" | t }}</button>
-      <span class="tb-soon"><span class="tb-soon__long">{{ "tool.tables.mode_friend" | t }}</span><span class="tb-soon__short" aria-hidden="true">{{ "tool.tables.mode_friend_short" | t }}</span> <em>{{ "tool.tables.soon" | t }}</em></span>
       {%- else %}
       <button type="button" data-mode="pair" aria-label="{{ 'tool.tables.mode_pass_long' | t }}">{{ "tool.tables.mode_pass" | t }}</button>
       {%- endif %}
@@ -122,7 +121,7 @@
   </div>
 
   <aside class="tb-side" aria-labelledby="panel-h">
-    <p class="tb-links tb-links--side tb-quiet"><a href="{{ ('/tools/' + twin + '/') | localeUrl(lang) }}">{{ ("tools." + twin + ".title") | t }}</a></p>
+    <p class="tb-links tb-links--side tb-quiet" data-sister><a href="{{ ('/tools/' + twin + '/') | localeUrl(lang) }}">{{ ("tools." + twin + ".title") | t }}</a></p>
     <div class="tb-sheet is-rest" id="sheet">
       <div class="tb-sheet-bar tb-quiet">
         <button type="button" class="tb-grip" id="btn-sheet" aria-expanded="false" aria-controls="sheet" aria-label="{{ 'tool.tables.panel_open' | t }}"></button>
@@ -136,7 +135,7 @@
   </aside>
 
   <div class="tb-scrim" id="scrim" hidden></div>
-  <section class="tb-set" id="settings" role="dialog" aria-labelledby="settings-h" hidden>
+  <section class="tb-set" id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-h" hidden>
     <div class="tb-set-h"><h2 id="settings-h">{{ "tool.tables.settings" | t }}</h2><button type="button" class="tb-x" id="btn-settings-close" aria-label="{{ 'common.close' | t }}">{% include "icon-x.njk" %}</button></div>
     <div class="tb-set-row tb-set-row--level" data-for="computer"><span>{{ "tool.tables.level" | t }}</span><div class="tb-tabs tb-tabs--box" role="group" aria-label="{{ 'tool.tables.level' | t }}">
       {%- for n in ["0", "1", "2"] %}
@@ -159,7 +158,7 @@
     <div class="tb-set-row"><span id="hue-l">{{ "tool.tables.hue" | t }}</span><button type="button" class="tb-switch" data-switch="hue" role="switch" aria-checked="true" aria-labelledby="hue-l"><i></i></button></div>
     <div class="tb-set-row"><span id="single-l">{{ "tool.tables.one_tap" | t }}</span><button type="button" class="tb-switch" data-switch="single" role="switch" aria-checked="true" aria-labelledby="single-l"><i></i></button></div>
     {%- endif %}
-    <p class="tb-set-more"><span>{{ "tool.tables.more_games" | t }}</span><a href="{{ ('/tools/' + twin + '/') | localeUrl(lang) }}">{{ ("tools." + twin + ".title") | t }}</a></p>
+    <p class="tb-set-more" data-sister><span>{{ "tool.tables.more_games" | t }}</span><a href="{{ ('/tools/' + twin + '/') | localeUrl(lang) }}">{{ ("tools." + twin + ".title") | t }}</a></p>
   </section>
 
 </div>
@@ -208,7 +207,8 @@
   .tb-app[data-game="dominoes"] .tb-grid { --room: calc(100svh - 228px); --shape: 1.14; }
 
   .tb-quiet { transition: opacity 420ms var(--ease-in-out); }
-  .tb-app[data-stepped="1"] .tb-quiet { opacity: 0.5; }
+  .tb-app { --term-subtle: var(--term-muted); }
+  .tb-app[data-stepped="1"] .tb-quiet { opacity: 0.85; }
   .tb-app[data-stepped="1"] :is(.tb-top, .tb-under, .tb-side):is(.is-awake, :focus-within) .tb-quiet { opacity: 1; transition-duration: 160ms; }
   @media (hover: hover) {
     .tb-app[data-stepped="1"] :is(.tb-top, .tb-under, .tb-side):hover .tb-quiet { opacity: 1; transition-duration: 160ms; }
@@ -219,9 +219,6 @@
   .tb-tabs button { min-height: 32px; padding: 0 0.7rem; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--term-muted); font-size: 0.8rem; white-space: nowrap; cursor: pointer; transition: color 140ms var(--ease-in-out), background-color 140ms var(--ease-in-out); }
   .tb-tabs button:hover { color: var(--term-fg-strong); }
   .tb-tabs button.is-on { color: var(--syn-cyan); background: var(--cyan-8); }
-  .tb-soon { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0 0.7rem; color: var(--term-muted); white-space: nowrap; cursor: default; }
-  .tb-soon em { padding: 0.12rem 0.45rem; border: 1px solid var(--term-border-strong); border-radius: 999px; font-style: normal; font-size: 0.68rem; line-height: 1.3; }
-  .tb-soon__short { display: none; }
   .tb-tabs--sub { padding-left: 1.1rem; border-left: 1px solid var(--term-border-strong); }
   .tb-tabs--sub button { font-size: 0.75rem; padding: 0 0.5rem; }
   .tb-tabs--box { border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); gap: 0; overflow: hidden; }
@@ -263,15 +260,20 @@
   .tb-tag { position: absolute; left: 50%; top: calc(var(--seat, 60px) + 5px); transform: translateX(-50%); padding: 0.1rem 0.55rem; border-radius: 999px; background: #1b2429; color: var(--term-fg); font-size: 0.72rem; white-space: nowrap; animation: tb-in 160ms var(--ease-in-out); }
   .tb-stock { position: absolute; z-index: 1; transform: translateY(-50%); color: var(--term-muted); font-size: 0.78rem; pointer-events: none; font-variant-numeric: tabular-nums; }
 
-  .tb-bar { display: flex; align-items: center; gap: 0.5rem; height: 44px; min-width: 0; color: var(--term-muted); }
+  .tb-bar { --tone: var(--syn-cyan); --soft: #a5effc; position: relative; isolation: isolate; display: flex; align-items: center; gap: 0.5rem; height: 44px; min-width: 0; padding: 0 0.6rem; color: var(--term-muted); }
+  #bar-top { --tone: var(--syn-pink); --soft: #fbcfe8; }
+  .tb-bar::before { content: ""; position: absolute; inset: 4px 0; z-index: -1; border: 1px solid var(--tone); border-radius: var(--radius-md); background: color-mix(in srgb, var(--tone) 12%, transparent); opacity: 0; transition: opacity 200ms var(--ease-in-out); }
+  .tb-bar.is-turn::before { opacity: 1; }
   .pb-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: 0; transition: opacity 200ms var(--ease-in-out); }
   .is-turn > .pb-dot { opacity: 1; }
+  .tb-bar > .pb-dot { background: var(--tone); }
   .pb-piece { flex: none; width: 24px; height: 24px; }
   .pb-piece svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .pb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.84rem; }
   .is-turn > .pb-name { color: var(--term-fg-strong); }
+  .tb-bar.is-turn > .pb-name { color: var(--soft); font-weight: 600; }
   .tb-seat .pb-name { font-size: inherit; }
-  .pb-state { flex: none; color: var(--accent); font-size: 0.74rem; }
+  .pb-state { flex: none; color: var(--soft); font-size: 0.78rem; }
   .pb-pips { flex: none; margin-left: auto; font-size: 0.76rem; font-variant-numeric: tabular-nums; }
   .pb-score { flex: none; min-width: 2.4rem; color: var(--term-fg-strong); font-size: 0.86rem; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
   .pb-score:empty { display: none; }
@@ -356,8 +358,6 @@
   html.is-fullscreen-tool .tb-app[data-game="dominoes"] .tb-grid { --room: calc(100svh - 206px); }
 
   @media (max-width: 1100px) {
-    .tb-soon__long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .tb-soon__short { display: inline; }
   }
   @media (max-width: 960px) {
     .tb-ask { gap: 0.4rem; padding: 0 0.4rem; font-size: min(0.86rem, 3.6cqw); line-height: 1.2; }
@@ -387,15 +387,14 @@
     .tb-top .tb-tabs { flex: 1; min-width: 0; }
     .tb-top .tb-tabs button { min-height: 40px; padding: 0 clamp(0.28rem, 2cqw, 0.7rem); font-size: clamp(0.6rem, calc(4cqw - 3.2px), 0.8rem); }
     .tb-top button:focus-visible { outline-offset: -2px; }
-    .tb-soon { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; min-width: 0; padding: 0 clamp(0.25rem, 1.6cqw, 0.6rem); font-size: clamp(0.56rem, calc(3.7cqw - 3px), 0.74rem); line-height: 1.25; }
-    .tb-soon em { padding: 0; border: 0; font-size: clamp(0.54rem, calc(3.3cqw - 2.4px), 0.66rem); color: var(--term-subtle); }
     .tb-tool { flex: none; min-width: 44px; min-height: 42px; justify-content: center; padding: 0; }
     .tb-tool span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .tb-app .tb-tool svg, .tb-app .tb-acts svg { width: 21px; height: 21px; }
     .tb-stage { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
     .tb-board { flex: 1 1 0; min-height: 0; height: auto; max-height: 147cqw; }
     .tb-app[data-game="dominoes"] .tb-board { max-height: none; border-radius: 0; box-shadow: inset 0 1px 0 var(--term-border-strong), inset 0 -1px 0 var(--term-border-strong); }
-    .tb-bar { flex: none; height: 40px; padding: 0 0.75rem 0 0.5rem; }
+    .tb-bar { flex: none; height: 40px; padding: 0 0.75rem; }
+    .tb-bar::before { inset: 3px 0.35rem; }
     .tb-bar .pb-name { font-size: clamp(0.6rem, calc(6cqw - 10px), 0.84rem); }
     .tb-under { flex: none; padding: 0; }
     .tb-acts { padding: 0 0.25rem; }
@@ -455,14 +454,14 @@
     .tb-top { grid-area: top; min-height: 36px; gap: 0.3rem; padding: 0; }
     .tb-top .tb-tabs { min-width: 0; }
     .tb-top .tb-tabs button { min-height: 36px; padding: 0 clamp(0.2rem, 0.75cqw, 0.5rem); font-size: clamp(0.62rem, 1.45cqw, 0.76rem); }
-    .tb-soon { flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; padding: 0 0.25rem; font-size: clamp(0.58rem, 1.3cqw, 0.7rem); line-height: 1.25; }
-    .tb-soon em { padding: 0; border: 0; font-size: clamp(0.56rem, 1.2cqw, 0.64rem); color: var(--term-subtle); }
     .tb-tool { flex: none; min-width: 40px; justify-content: center; padding: 0; }
     .tb-tool span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .tb-app[data-game="dominoes"] .tb-top .tb-tabs button { padding: 0 0.25rem; font-size: clamp(0.56rem, 1.25cqw, 0.68rem); }
     .tb-app[data-game="dominoes"] #saved-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     #levels { display: none; }
-    .tb-bar { height: 34px; gap: 0.35rem; }
+    .tb-bar { height: 34px; gap: 0.35rem; padding: 0 0.3rem; }
+    .tb-bar::before { inset: 2px 0; }
+    .tb-bar > .pb-dot { display: none; }
     .tb-bar .pb-name { font-size: clamp(0.58rem, 1.45cqw, 0.84rem); }
     .tb-bar .pb-piece { width: 20px; height: 20px; }
     .tb-bar :is(.pb-state, .pb-pips) { font-size: clamp(0.62rem, 1.45cqw, 0.76rem); }
@@ -483,7 +482,6 @@
   }
 
   @media (max-height: 500px) and (min-width: 560px) and (max-width: 700px) and (orientation: landscape) {
-    .tb-soon { display: none; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -514,6 +512,7 @@
 <script src="/assets/js/backgammon-bot.js?v={{ buildHash }}"></script>
 <script src="/assets/js/backgammon-match.js?v={{ buildHash }}"></script>
 <script src="/assets/js/backgammon-view.js?v={{ buildHash }}"></script>
+<script src="/assets/js/turn-gate.js?v={{ buildHash }}"></script>
 <script src="/assets/js/tables-shell.js?v={{ buildHash }}"></script>
 <script src="/assets/js/backgammon-app.js?v={{ buildHash }}"></script>
 {%- else %}

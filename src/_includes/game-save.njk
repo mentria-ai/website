@@ -1,0 +1,16 @@
+<style>
+  .terminal-frame__body.is-away > :not(.tab-veil) { opacity: 0.2; transition: opacity 160ms var(--ease-in-out); }
+  .tab-veil { position: absolute; inset: 0; z-index: 90; display: grid; justify-items: center; align-items: start; padding: clamp(5rem, 26svh, 15rem) 1rem 1rem; }
+  .tab-veil__card { position: sticky; top: 30svh; width: min(330px, 100%); padding: 1.1rem 1.1rem 1.2rem; border: 1px solid var(--term-border-strong); border-radius: 10px; background: #101112; box-shadow: var(--elev-3); font-family: var(--font-mono); text-align: center; }
+  .tab-veil__card p { margin: 0 0 0.9rem; font-size: 0.95rem; font-weight: 600; line-height: 1.45; text-wrap: balance; color: var(--term-fg-strong); }
+  .tab-veil__card button { min-width: 9rem; min-height: 44px; padding: 0.3rem 0.9rem; border: 1px solid var(--accent); border-radius: var(--radius-md); background: transparent; color: var(--accent); font-family: var(--font-mono); font-size: 0.82rem; cursor: pointer; transition: background-color 140ms var(--ease-in-out); }
+  .tab-veil__card button:hover { background: rgba(110, 243, 197, 0.09); }
+</style>
+<script>
+  window.GAME_TABS_I18N = {
+{%- for key in ["open", "went_on", "ended", "play_here"] %}
+    {{ key }}: {{ (("tool.common.tabs." + key) | t) | dump | safe }}{% if not loop.last %},{% endif %}
+{%- endfor %}
+  };
+</script>
+<script src="/assets/js/game-save.js?v={{ buildHash }}"></script>

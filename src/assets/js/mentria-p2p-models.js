@@ -232,9 +232,12 @@ async function fetchTier(Tiers, tierId, opts) {
   if (o.vision && t.visionShards) files.push(...t.visionShards);
   const out = [];
   halted = false;
-  for (const shard of files) {
+  for (const [i, shard] of files.entries()) {
     if (halted) break;
-    out.push(await ensureShardViaP2P(base + shard, o.onStatus));
+    const pictures = i >= t.shards.length;
+    const at = pictures ? i - t.shards.length : i;
+    const total = pictures ? files.length - t.shards.length : t.shards.length;
+    out.push(await ensureShardViaP2P(base + shard, o.onStatus && ((st) => o.onStatus(Object.assign({}, st, { pictures, loaded: at + (st.progress || 0), total })))));
   }
   return { base, results: out };
 }

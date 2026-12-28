@@ -609,18 +609,18 @@
 
     reelOf(k, x, y, span) {
       const c = this.ctx;
-      const out = clamp(k.L / k.longest);
-      const low = clamp((out - 0.82) / 0.14);
+      const left = clamp(1 - k.L / k.longest);
+      const low = clamp((0.18 - left) / 0.14);
       c.fillStyle = rgba(mix(INK.muted, INK.rose, low));
       c.textAlign = 'left';
       c.fillText(this.words.line, x, y);
       c.textAlign = 'right';
-      c.fillText(this.words.metres.replace('{n}', Math.round(k.L)), x + span, y);
+      c.fillText(this.words.metres.replace('{n}', Math.round(left * k.longest)), x + span, y);
       c.textAlign = 'left';
       c.fillStyle = 'rgba(255,255,255,.14)';
       c.fillRect(x, y + 6, span, 2);
       c.fillStyle = rgba(mix(INK.cyan, INK.pink, low), 0.8);
-      c.fillRect(x, y + 6, span * out, 2);
+      c.fillRect(x, y + 6, span * left, 2);
     }
 
     trace(sim, k, x, y, span) {

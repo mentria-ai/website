@@ -122,6 +122,7 @@ const getIce = async () => {
 const RESCUE_KEY = 'mentria-sync-rescue';
 const RESCUE_MS = 14 * 24 * 3600 * 1000;
 const VAULTS = ['totp.vault', 'identity.vault', 'keyring.vault'];
+const DEVICE_INVITE = 'comms.devinvite';
 const HELLO_FALLBACK_MS = 4000;
 const KEYRING = 'keyring.vault';
 const KEYRING_LOCAL = 'mentria.keyring.local';
@@ -151,6 +152,9 @@ const state = {
   syncedSinceConnect: 0,
   partner: null,
   exchanged: false,
+  waiting: [],
+  early: [],
+  typed: false,
   joinTimer: 0,
   helloTimer: 0,
   refused: false,
@@ -195,7 +199,11 @@ const COPY_FALLBACK = {
   'about.sync_vault_identity': 'This device has its own Mentria identity, and the other device has a different one. Replace it with the other device’s? This device’s identity will be lost, and the other device’s passphrase will unlock it.',
   'about.sync_vault_keyring': 'This device has its own one unlock, and the other device has a different one. Replace this device’s with the other device’s? The other device’s recovery code will unlock it. Notes, codes, chats and finances set up with this device’s unlock won’t open here until you bring that unlock back in from About. It is kept on this device.',
   'about.sync_vault_keep': 'Keep this device’s',
-  'about.sync_vault_replace': 'Replace'
+  'about.sync_vault_replace': 'Replace',
+  'about.sync_confirm_newer': 'The other device has newer copies of these:\n\n{list}\n\nUse them here? Everything else saved here stays.',
+  'about.sync_item': '{name}: here {here}, there {there}',
+  'about.sync_stop_note': 'If you stop, nothing is copied to or from this device.',
+  'about.sync_stop': 'Stop pairing'
 };
 
 const copyText = (key, fallback) => {
@@ -208,6 +216,41 @@ const copyText = (key, fallback) => {
 };
 
 const confirmReplaceText = (areas) => copyText('about.sync_confirm_replace', CONFIRM_FALLBACK).replace('{areas}', areas);
+
+const SLUG_ALIAS = { msw: 'minesweeper', klondike: 'solitaire', spider: 'spider-solitaire' };
+const itemName = (suffix) => {
+  const { ns, key } = splitSuffix(suffix);
+  if (ns === 'games' || ns === 'tools' || ns === 'tool') {
+    const tools = (window.MENTRIA_PALETTE_DATA && window.MENTRIA_PALETTE_DATA.tools) || [];
+    const word = key.replace(/_/g, '-');
+    const slug = SLUG_ALIAS[word.split('-')[0]] || word;
+    const hit = tools.filter((x) => x && x.slug && (slug === x.slug || slug.indexOf(x.slug + '-') === 0)).sort((a, b) => b.slug.length - a.slug.length)[0];
+    if (hit && hit.title) return hit.title;
+  }
+  return areaList([suffix]);
+};
+const itemNames = (suffixes) => Array.from(new Set((suffixes || []).map(itemName)));
+
+const when = (ms) => {
+  if (typeof ms !== 'number') return '–';
+  try { return new Intl.DateTimeFormat(document.documentElement.lang || undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(ms)); } catch (_) { return new Date(ms).toISOString().slice(0, 16).replace('T', ' '); }
+};
+const NEWER_CAP = 5;
+const newerText = (items) => {
+  const groups = new Map();
+  items.forEach((x) => {
+    const name = itemName(x.suffix);
+    const g = groups.get(name) || { name, here: null, there: null };
+    const here = localMtimeOf(x.ns, x.key);
+    if (here != null && (g.here == null || here > g.here)) g.here = here;
+    if (x.mtime != null && (g.there == null || x.mtime > g.there)) g.there = x.mtime;
+    groups.set(name, g);
+  });
+  const rows = Array.from(groups.values()).sort((a, b) => (b.there || 0) - (a.there || 0));
+  const lines = rows.slice(0, NEWER_CAP).map((g) => copyText('about.sync_item').replace('{name}', g.name).replace('{here}', when(g.here)).replace('{there}', when(g.there)));
+  if (rows.length > NEWER_CAP) lines.push('+' + (rows.length - NEWER_CAP));
+  return copyText('about.sync_confirm_newer').replace('{list}', lines.join('\n'));
+};
 
 const collectConflicts = (payload) => {
   const local = window.MentriaStore.exportAll();
@@ -554,10 +597,38 @@ const restoreRescue = async () => {
   return { restored };
 };
 
-const approveReplace = (suffixes) => {
+const joinsByCode = () => !!state.code && !state.isInitiator;
+
+const noStops = () => joinsByCode() && !state.typed;
+
+const stopDeclined = async (room) => {
+  if (state.room !== room) return;
+  await disconnect();
+  const err = new Error('declined');
+  err.code = 'declined';
+  emit('error', err);
+};
+
+const flushHeld = async () => {
+  const room = state.room;
+  const mine = state.waiting;
+  const theirs = state.early;
+  state.waiting = [];
+  state.early = [];
+  mine.forEach((e) => { onLocalWrite(e); });
+  for (const [payload, from] of theirs) {
+    if (state.room !== room) return;
+    await handleMessage(payload, from);
+  }
+};
+
+const approveReplace = (suffixes, newer) => {
   if (!state.approval) {
     const decision = new Promise((resolve) => {
-      resolve(typeof window.mentriaConfirm === 'function' ? window.mentriaConfirm(confirmReplaceText(areaList(suffixes)), { danger: true }) : false);
+      const ends = noStops();
+      const text = (newer ? newerText(newer) : confirmReplaceText(areaList(suffixes))) + (ends ? ' ' + copyText('about.sync_stop_note') : '');
+      const cancel = ends ? copyText('about.sync_stop') : undefined;
+      resolve(typeof window.mentriaConfirm === 'function' ? window.mentriaConfirm(text, { danger: true, act: newer ? 'use_newer' : 'replace', keep: 'keep_here', cancel }) : false);
     }).catch(() => false).then((ok) => {
       if (ok && state.approval === decision) state.applyApproved = true;
       return !!ok;
@@ -695,7 +766,11 @@ const mergeV2 = async (msg, isBack) => {
   const meta = (msg.meta && typeof msg.meta === 'object') ? msg.meta : {};
   const localTombs = loadTombs();
   const incomingTombs = (msg.tombs && typeof msg.tombs === 'object') ? msg.tombs : {};
-  const summary = { applied: 0, kept: 0, merged: 0, removed: 0, flagged: [] };
+  const summary = { applied: 0, kept: 0, merged: 0, removed: 0, flagged: [], took: [], stayed: [] };
+  const session = state.room;
+  const stops = noStops();
+  const marks = [];
+  const aside = [];
   let core = null;
   if (incoming[KEYRING] != null) {
     try { core = await loadCore(); } catch (_) { core = null; }
@@ -751,12 +826,12 @@ const mergeV2 = async (msg, isBack) => {
     if (isVault(suffix) && (suffix === 'totp.vault' || !sameVault(suffix, rawLocal, rawIn))) {
       if (state.vaultKept.has(suffix)) {
         keeps.push(suffix); summary.kept++;
-        if (suffix === KEYRING) keepOther(core, rawIn);
+        if (suffix === KEYRING) aside.push(rawIn);
       } else if (inMtime != null && localMtime != null && inMtime > localMtime) {
         vaultAsks.push({ suffix, ns, key, raw: rawIn, mtime: inMtime });
       } else {
         keeps.push(suffix); summary.kept++; summary.flagged.push(suffix);
-        if (suffix === KEYRING) keepOther(core, rawIn);
+        if (suffix === KEYRING) aside.push(rawIn);
       }
       return;
     }
@@ -801,17 +876,20 @@ const mergeV2 = async (msg, isBack) => {
       const localMtime = localMtimeOf(ns, key);
       if (localMtime == null || tm > localMtime) deletions.push({ suffix, ns, key, mtime: tm });
     } else {
-      recordTomb(ns, key, tm);
+      marks.push([ns, key, tm]);
     }
   });
 
   if (lwwReplace.length && !state.applyApproved) {
-    const ok = await approveReplace(lwwReplace.map((x) => x.suffix));
+    const ok = await approveReplace(lwwReplace.map((x) => x.suffix), lwwReplace);
+    if (stops && (!ok || state.room !== session)) return 'declined';
     if (!ok) {
       lwwReplace.forEach((x) => { keeps.push(x.suffix); summary.kept++; });
       lwwReplace.length = 0;
     }
   }
+  aside.forEach((raw) => keepOther(core, raw));
+  marks.forEach(([ns, key, tm]) => recordTomb(ns, key, tm));
 
   const vaultReplace = [];
   for (const v of vaultAsks) {
@@ -888,6 +966,7 @@ const mergeV2 = async (msg, isBack) => {
     noteHeld();
     replySuffixes.forEach((suffix) => {
       if (!(suffix in afterStore) || heldFromPeer(suffix, afterStore[suffix])) return;
+      if (!state.code && suffix === DEVICE_INVITE) return;
       const { ns, key } = splitSuffix(suffix);
       replyStore[suffix] = forPeer(suffix, afterStore[suffix]);
       replyMeta[suffix] = localMtimeOf(ns, key);
@@ -904,6 +983,8 @@ const mergeV2 = async (msg, isBack) => {
     }
   }
 
+  summary.took = additions.map((a) => a.ns + '.' + a.key).concat(lwwReplace.concat(vaultReplace, unions, keyrings).map((x) => x.suffix));
+  summary.stayed = Array.from(new Set(keeps));
   state.syncedSinceConnect += (summary.applied + summary.merged + summary.removed);
   emit('synced', { restored: summary.applied + summary.merged, summary });
 };
@@ -936,11 +1017,13 @@ const handleMessage = async (payload, from) => {
 
   if ((msg.op === 'snapshot' || msg.op === 'snapshot-back') && msg.v === 2 && msg.data) {
     const was = holding();
+    const session = state.room;
     markPeer(msg, from);
     holdEnded(was, msg.op === 'snapshot');
     try {
-      await mergeV2(msg, msg.op === 'snapshot-back');
+      if ((await mergeV2(msg, msg.op === 'snapshot-back')) === 'declined') { await stopDeclined(session); return; }
       state.exchanged = true;
+      await flushHeld();
     } catch (err) {
       emit('error', new Error('merge failed: ' + err.message));
     }
@@ -950,20 +1033,32 @@ const handleMessage = async (payload, from) => {
 
   if (msg.op === 'snapshot' && msg.data) {
     state.oldPeer = true;
+    const session = state.room;
+    const stops = noStops();
+    const conflictsNow = () => collectConflicts(msg.data).filter((k) => !window.MentriaStore.isLocalOnly(k) && !window.MentriaStore.isLocalLegacy(k));
+    if (stops && !state.applyApproved) {
+      const asks = conflictsNow().filter((k) => !isVault(k));
+      if (asks.length && (!(await approveReplace(asks)) || state.room !== session)) { await stopDeclined(session); return; }
+    }
     await notePeer(msg);
     try {
-      const conflicts = collectConflicts(msg.data).filter((k) => !window.MentriaStore.isLocalOnly(k) && !window.MentriaStore.isLocalLegacy(k));
+      const conflicts = conflictsNow();
       const vaultSkip = conflicts.filter(isVault);
       const oldStore = msg.data.store && typeof msg.data.store === 'object' ? msg.data.store : {};
       if (oldStore[KEYRING] != null && vaultSkip.indexOf(KEYRING) < 0 && !(await validKeyring(oldStore[KEYRING]))) vaultSkip.push(KEYRING);
       if (oldStore[KEYRING] != null && vaultSkip.indexOf(KEYRING) >= 0 && (await validKeyring(oldStore[KEYRING]))) keepIfOther(coreLoaded, String(oldStore[KEYRING]));
       const others = conflicts.filter((k) => !isVault(k));
-      if (!state.applyApproved && others.length && !(await approveReplace(others))) { emit('synced', { restored: 0, declined: true }); return; }
+      if (!state.applyApproved && others.length && !(await approveReplace(others))) {
+        if (stops) { await stopDeclined(session); return; }
+        emit('synced', { restored: 0, declined: true });
+        return;
+      }
       state.applyApproved = true;
       saveRescue(others.filter((k) => k.indexOf('mentria_') !== 0));
       const result = window.MentriaStore.importAll(msg.data, { mode: 'merge', skip: vaultSkip });
       state.syncedSinceConnect += result.restored;
       state.exchanged = true;
+      await flushHeld();
       emit('synced', { restored: result.restored });
     } catch (err) {
       emit('error', new Error('snapshot import failed: ' + err.message));
@@ -971,6 +1066,10 @@ const handleMessage = async (payload, from) => {
     return;
   }
 
+  if ((msg.op === 'set' || msg.op === 'remove') && joinsByCode() && !state.exchanged) {
+    if (state.early.length < 5000) state.early.push([payload, from]);
+    return;
+  }
   if ((msg.op === 'set' || msg.op === 'remove') && typeof msg.ns === 'string' && typeof msg.key === 'string' && window.MentriaStore.isLocalOnly(msg.ns + '.' + msg.key)) return;
   if (msg.op === 'set' && typeof msg.ns === 'string' && typeof msg.key === 'string') {
     let value = msg.value;
@@ -999,12 +1098,12 @@ const handleMessage = async (payload, from) => {
       value = window.MentriaStore.mergeNotes(window.MentriaStore.get(msg.ns, msg.key), value, del && typeof del === 'object' ? del : {});
       window.MentriaStore.set(msg.ns, msg.key, value, { remote: true, mtime: Date.now() });
       state.syncedSinceConnect++;
-      emit('synced', { restored: 1 });
+      emit('synced', { restored: 1, item: suffix });
       return;
     }
     window.MentriaStore.set(msg.ns, msg.key, value, { remote: true, mtime: msg.mtime });
     state.syncedSinceConnect++;
-    emit('synced', { restored: 1 });
+    emit('synced', { restored: 1, item: suffix });
     return;
   }
   if (msg.op === 'remove' && typeof msg.ns === 'string' && typeof msg.key === 'string') {
@@ -1045,7 +1144,9 @@ const onLocalWrite = async (event) => {
   if (d.remote) return;
   if (!d.ns || !d.key) return;
   if (d.op !== 'set' && d.op !== 'remove') return;
+  if (joinsByCode() && !state.exchanged) { state.waiting.push(event); return; }
   if (window.MentriaStore.isLocalOnly(d.ns + '.' + d.key)) return;
+  if (!state.code && d.ns + '.' + d.key === DEVICE_INVITE) return;
   if (state.vaultKept.has(d.ns + '.' + d.key)) return;
   if (d.op === 'set' && heldFromPeer(d.ns + '.' + d.key, d.value)) { state.heldSome = true; return; }
   if (d.op === 'set' && holding() && NOTE_LISTS.indexOf(d.ns + '.' + d.key) >= 0) {
@@ -1071,6 +1172,7 @@ const sendSnapshot = async () => {
   if (!state.action || !state.key) return;
   try {
     const snap = window.MentriaStore.exportAll();
+    if (!state.code && snap.store) delete snap.store[DEVICE_INVITE];
     noteHeld();
     if (holding() && snap.store) {
       Object.keys(snap.store).forEach((suffix) => {
@@ -1093,6 +1195,8 @@ const resetSession = () => {
   state.syncedSinceConnect = 0;
   state.partner = null;
   state.exchanged = false;
+  state.waiting = [];
+  state.early = [];
   state.refused = false;
   state.snapshotSent = false;
   state.oldPeer = false;
@@ -1174,6 +1278,7 @@ const joinRoomWithCode = async (codeRaw, opts) => {
   state.roomId = derived.roomId;
   state.key = derived.key;
   state.isInitiator = !!opts.initiator;
+  state.typed = opts.typed === true;
   resetSession();
 
   setStatus(opts.initiator ? 'pairing' : 'connecting');
@@ -1233,7 +1338,7 @@ const start = async () => {
   return code;
 };
 
-const joinWithCode = async (codeInput) => {
+const joinWithCode = async (codeInput, opts) => {
   if (state.status !== 'idle') {
     await disconnect();
   }
@@ -1241,7 +1346,7 @@ const joinWithCode = async (codeInput) => {
   if (normalized.length < Math.ceil(CODE_BYTES * 8 / 5)) {
     throw new Error('code too short');
   }
-  await joinRoomWithCode(codeInput, { initiator: false });
+  await joinRoomWithCode(codeInput, { initiator: false, typed: !!(opts && opts.typed === true) });
   return state.code;
 };
 
@@ -1327,6 +1432,9 @@ const disconnect = async () => {
   state.approval = null;
   state.partner = null;
   state.exchanged = false;
+  state.waiting = [];
+  state.early = [];
+  state.typed = false;
   state.snapshotSent = false;
   state.oldPeer = false;
   state.newPeers.clear();
@@ -1354,6 +1462,6 @@ const status = () => ({
 
 window.MentriaSync = {
   start, joinWithCode, joinWithIdentity, disconnect, on, status,
-  formatCode, normalizeCode, restoreRescue, rescueInfo,
+  formatCode, normalizeCode, restoreRescue, rescueInfo, itemNames,
   applySnapshot: (msg) => mergeV2(msg, true)
 };

@@ -54,7 +54,7 @@
   function collectionLabel(c) { return c === 'source' ? 'Source' : (c === 'deepcuts' ? 'Deep Cuts' : t('imported')); }
 
   var HERO_BG = 'url("/assets/img/stream-hero.svg")';
-  var heroCard = null, heroIntro = '';
+  var heroCard = null, heroIntro = '', back = false;
   var hero = { pickId: null, contId: null, cont: null };
 
   function toolUsage() {
@@ -138,12 +138,18 @@
     });
   }
 
+  function seenBefore() {
+    var today = P.dayKey(), first = S.get('ui', 'home_day');
+    if (typeof first === 'string') return first < today;
+    S.set('ui', 'home_day', today);
+    return false;
+  }
+
   function renderHero(cont) {
     var box = heroCard && heroCard.querySelector('.stream-hero');
     if (!box) return;
     hero.cont = cont || null;
-    var usage = toolUsage();
-    var returning = !!cont || touchedNative().length > 0 || Object.keys(usage).length > 0 || Object.keys(P.getDays() || {}).length > 0;
+    var returning = !!cont || back || touchedNative().length > 0 || Object.keys(P.getDays() || {}).length > 0;
     var pick = cont ? null : heroPick();
     if (!returning && !pick) return;
     hero.pickId = pick ? pick.id : null;
@@ -170,37 +176,45 @@
     if (cont) {
       var pct = Math.round((cont.seen / cont.total) * 100);
       html += '<p class="stream-hero__kicker">' + esc(t('welcome_back')) + '</p>' +
-        '<h1 class="stream-hero__title stream-hero__title--pack">' + esc(tx(cont.title)) + '</h1>' +
+        '<h1 class="stream-hero__title stream-hero__title--pack" id="sc-hero-t">' + esc(tx(cont.title)) + '</h1>' +
         '<p class="stream-hero__meta">' + esc(collectionLabel(cont.collection) + ' · ' + t('card_pos', { n: Math.min(cont.seen + 1, cont.total), total: cont.total })) + '</p>' +
         '<div class="stream-hero__bar" aria-hidden="true"><span style="width:' + pct + '%"></span></div>';
-      action = '<a class="pack-btn pack-btn--primary stream-hero__go" href="' + esc(cont.href) + '">' + esc(t('continue')) + '</a>';
+      action = '<a class="pack-btn pack-btn--primary stream-hero__go" id="sc-hero-a" aria-labelledby="sc-hero-a sc-hero-t" href="' + esc(cont.href) + '">' + esc(t('continue')) + '</a>';
     } else if (returning && !pick) {
       html += '<p class="stream-hero__kicker">' + esc(t('welcome_back')) + '</p>';
     } else if (returning) {
       html += '<p class="stream-hero__kicker">' + esc(t('welcome_back')) + '</p>' +
         '<p class="stream-chip stream-chip--today stream-hero__chip">' + esc(t('today')) + '</p>' +
-        '<h1 class="stream-hero__title stream-hero__title--pack">' + esc(tx(pick.title)) + '</h1>' +
+        '<h1 class="stream-hero__title stream-hero__title--pack" id="sc-hero-t">' + esc(tx(pick.title)) + '</h1>' +
         '<p class="stream-hero__meta">' + esc(metaFor(pick)) + '</p>';
-      action = '<a class="pack-btn pack-btn--primary stream-hero__go" href="' + esc(prefix + '/learn/' + pick.id + '/') + '">' + esc(t('start_today')) + '</a>';
+      action = '<a class="pack-btn pack-btn--primary stream-hero__go" id="sc-hero-a" aria-labelledby="sc-hero-a sc-hero-t" href="' + esc(prefix + '/learn/' + pick.id + '/') + '">' + esc(t('start_today')) + '</a>';
     } else {
       html += heroIntro +
-        '<p class="stream-hero__pick"><span class="stream-chip stream-chip--today">' + esc(t('today')) + '</span><span class="stream-hero__pick-title">' + esc(tx(pick.title)) + '</span><span class="stream-hero__pick-meta">' + esc(metaFor(pick)) + '</span></p>';
-      action = '<a class="pack-btn pack-btn--primary stream-hero__go" href="' + esc(prefix + '/learn/' + pick.id + '/') + '">' + esc(t('start_today')) + '</a>';
+        '<p class="stream-hero__pick"><span class="stream-chip stream-chip--today">' + esc(t('today')) + '</span><span class="stream-hero__pick-title" id="sc-hero-t">' + esc(tx(pick.title)) + '</span><span class="stream-hero__pick-meta">' + esc(metaFor(pick)) + '</span></p>';
+      action = '<a class="pack-btn pack-btn--primary stream-hero__go" id="sc-hero-a" aria-labelledby="sc-hero-a sc-hero-t" href="' + esc(prefix + '/learn/' + pick.id + '/') + '">' + esc(t('start_today')) + '</a>';
     }
     html += '<div class="stream-hero__actions">' + action + '<a class="pack-btn ' + (action ? 'pack-btn--ghost' : 'pack-btn--primary') + '" href="' + esc(prefix + '/learn/') + '">' + esc(t('browse')) + '</a></div>';
     if (returning) {
       var n = weekCount();
       html += '<p class="stream-hero__week">' + esc(n ? t('week_n', { n: n }) : t('week_zero')) + '</p>';
-      var recent = recentTools(4);
-      if (recent.length) {
-        html += '<div class="stream-hero__tools"><span class="stream-hero__tools-label">' + esc(t('your_tools')) + '</span>' +
-          recent.map(function (x) { return '<a class="stream-hero__tool" href="' + esc(prefix + (x.url || '/tools/' + x.slug + '/')) + '">' + esc(x.title) + '</a>'; }).join('') +
-          '</div>';
-      }
     }
+    var recent = recentTools(returning ? 4 : 2);
+    if (recent.length) {
+      html += '<div class="stream-hero__tools"><span class="stream-hero__tools-label">' + esc(t('your_tools')) + '</span>' +
+        recent.map(function (x) { return '<a class="stream-hero__tool" href="' + esc(prefix + (x.url || '/tools/' + x.slug + '/')) + '">' + esc(x.title) + '</a>'; }).join('') +
+        '</div>';
+    }
+    html += '<div class="stream-hero__quick"><a class="stream-hero__tool" href="' + esc(prefix + '/tools/?shelf=games') + '">' + esc(t('play_game')) + '</a><a class="stream-hero__tool" href="' + esc(prefix + '/tools/ai-chat/') + '">' + esc(t('try_chat')) + '</a></div>';
     box.innerHTML = html;
     box.classList.toggle('stream-hero--back', returning);
     guardOffline(box);
+    renderGames();
+  }
+
+  function renderGames() {
+    var box = heroCard && heroCard.querySelector('.stream-hero');
+    if (!box || !T.play || !S.list('play').some(function (k) { return k.slice(0, 2) === 'k_'; })) return;
+    import('/assets/js/play/home.js').then(function (m) { m.show(box, T.play, prefix); }).catch(function () {});
   }
 
   function mount() {
@@ -208,6 +222,7 @@
       var card = document.querySelector('.stream-card--hero');
       if (!card || heroCard) return;
       heroCard = card;
+      back = seenBefore();
       heroCard.style.setProperty('--feed-card-bg', HERO_BG);
       var box = heroCard.querySelector('.stream-hero');
       heroIntro = box ? ['kicker', 'title', 'lede'].map(function (k) { var n = box.querySelector('.stream-hero__' + k); return n ? n.outerHTML : ''; }).join('') : '';

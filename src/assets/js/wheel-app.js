@@ -133,11 +133,18 @@
     el.classList.toggle('is-on', !!at);
   }
 
-  function note() {
+  function noted() {
+    if (S.kind === 'sample') return ['sample', T.sample_note, T.sample_start];
+    const off = M.away(S).length;
+    if (off) return ['off', count('off', off), T.put_back_all];
     const again = M.repeats(S.items).count;
+    return again ? ['again', count('repeats', again), T.repeats_drop] : ['', '', ''];
+  }
+  function note() {
     const act = $('dw-note-do');
-    const [text, label] = S.kind === 'sample' ? [T.sample_note, T.sample_start] : again ? [count('repeats', again), T.repeats_drop] : ['', ''];
+    const [what, text, label] = noted();
     $('dw-note-text').textContent = text;
+    act.dataset.what = what;
     act.textContent = label;
     act.hidden = !label;
   }
@@ -145,6 +152,8 @@
   const winner = () => (S.hit ? S.won.find((w) => w.k === S.hit.k) : shown);
   const place = (w) => S.won.findIndex((x) => x.k === w.k) + 1;
 
+  const onward = () => (!S.items.length ? T.put_back_all : !S.hit || prefs.auto ? T.spin_again : S.items.length === 1 ? T.remove : T.remove_spin);
+  const lone = () => !!S.hit && S.items.length === 1;
   const heading = (w) => say('winner_n', { n: place(w) }) + (S.hit ? '' : ` · ${T.off_wheel}`);
 
   function paintAct() {
@@ -155,18 +164,20 @@
     $('dw-spin').setAttribute('aria-disabled', busy() || !n);
     const going = turn || (closing && closing.chained);
     $('dw-spin-text').textContent = going ? T.btn_turning : T.btn_spin;
-    $('dw-fair').textContent = n ? T.fair : T.empty;
+    const off = M.away(S).length;
+    $('dw-fair').textContent = off ? count('off', off) : n ? T.fair : T.empty;
     $('dw-wheel').setAttribute('aria-label', n ? count('spin', n) : T.spin_none);
     if (w) {
       $('dw-result-n').textContent = heading(w);
       sized($('dw-result-name'), w.n);
-      $('dw-next').textContent = !n ? T.put_back_all : !S.hit || prefs.auto ? T.spin_again : n === 1 ? T.remove : T.remove_spin;
+      $('dw-next').textContent = onward();
+      $('dw-remove').hidden = !S.hit || prefs.auto || lone();
       $('dw-keep').hidden = !S.hit || prefs.auto;
     }
     app.dataset.state = turn ? 'turning' : w ? 'result' : 'ready';
     document.querySelectorAll('[data-idle]').forEach((b) => { b.disabled = busy() || (b.hasAttribute('data-some') && !n); });
     box.readOnly = busy();
-    $('dw-back-all').disabled = busy() || !S.won.some((x) => x.out);
+    $('dw-back-all').disabled = busy() || !off;
     $('dw-won-clear').disabled = busy() || !S.won.length;
     $('dw-won-copy').disabled = !S.won.length;
     paintShow(w);
@@ -174,6 +185,7 @@
   }
   function paintWon() {
     const list = $('dw-won-list');
+    const off = new Set(M.away(S));
     list.textContent = '';
     S.won.forEach((w, i) => {
       const li = document.createElement('li');
@@ -182,7 +194,7 @@
       n.textContent = `${i + 1}.`;
       name.textContent = w.n;
       li.append(n, name);
-      if (w.out) {
+      if (off.has(w)) {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'dw-link';
@@ -227,10 +239,11 @@
   const notice = () => document.querySelector('.m-toast--undo:not(.m-toast--hide)');
   function seat() {
     const el = notice();
-    if (!el || Object.keys(panels).some((id) => id !== 'dw-show' && !$(id).hidden)) return;
+    if (!el) return;
     const box = (id) => $(id).getBoundingClientRect();
     const { innerWidth: wide, innerHeight: tall } = window;
-    const keep = (presenting ? ['dw-show-n', 'dw-show-name', 'dw-show-bar'] : ['dw-ready', 'dw-result', 'dw-wheel']).map(box).filter((r) => r.width);
+    const card = Object.keys(panels).filter((id) => id !== 'dw-show' && !$(id).hidden).map((id) => $(id).querySelector('.m-modal__card').getBoundingClientRect());
+    const keep = card.length ? card : (presenting ? ['dw-show-n', 'dw-show-name', 'dw-show-bar'] : ['dw-ready', 'dw-result', 'dw-wheel', 'dw-note-do']).map(box).filter((r) => r.width);
     const put = ({ x, top, most } = {}) => {
       el.style.maxWidth = most ? `${most}px` : '';
       el.style.left = x ? `${x}px` : '';
@@ -242,6 +255,10 @@
       const y = parseFloat(css.top);
       return at >= 0 && at + el.offsetWidth <= wide && y >= 4 && y + el.offsetHeight <= tall - 4 && keep.every((r) => at + el.offsetWidth <= r.left || at >= r.right || y + el.offsetHeight <= r.top || y >= r.bottom);
     };
+    if (card.length) {
+      if (![undefined, { top: (h) => tall - h - 8 }, { top: () => 8 }].some(put)) put();
+      return;
+    }
     const side = box(presenting ? 'dw-show-side' : 'dw-top');
     const x = side.left + side.width / 2;
     const act = box('dw-act');
@@ -364,7 +381,7 @@
     flush();
     clear();
     if (!S.items.length) {
-      shown = S.won.filter((w) => w.out).pop() || null;
+      shown = M.away(S).pop() || null;
       save();
       paint();
       return Promise.resolve(false);
@@ -456,7 +473,8 @@
     const held = document.activeElement;
     const finish = () => {
       if (then) { then(); return; }
-      if (!presenting && $('dw-act').contains(held)) $('dw-next').focus({ preventScroll: true });
+      if (presenting) { if ($('dw-show-bar').contains(held)) $('dw-show-spin').focus({ preventScroll: true }); }
+      else if ($('dw-act').contains(held)) $('dw-next').focus({ preventScroll: true });
     };
     if (calm.matches || document.hidden || !measure().size) { paint(); finish(); return; }
     if (then) shown = null;
@@ -471,18 +489,45 @@
     save();
     paint();
   }
+  function everyone() {
+    if (busy()) return;
+    const before = S;
+    change(M.backAll(S));
+    undoable(T.all_back, before);
+  }
   function main() {
-    if (!S.items.length) $('dw-back-all').click();
+    if (!S.items.length) everyone();
     else if (S.hit && !prefs.auto) remove(S.items.length > 1 ? { then: spin } : {});
     else spin();
   }
 
-  function add(found, { name = '' } = {}) {
+  function shifted({ value, a, b }) {
+    const now = box.value;
+    if (!a && b === value.length) return [0, now.length];
+    let p = 0;
+    while (p < value.length && p < now.length && value[p] === now[p]) p++;
+    let z = 0;
+    while (z < value.length - p && z < now.length - p && value[value.length - 1 - z] === now[now.length - 1 - z]) z++;
+    const to = (x) => (x <= p ? x : x >= value.length - z ? x + now.length - value.length : p);
+    return [to(a), to(b)];
+  }
+  function putOver(found, over) {
+    const before = S;
+    const had = tip;
+    paintBox();
+    const [a, b] = shifted(over);
+    box.focus({ preventScroll: true });
+    box.setSelectionRange(a, b);
+    insert(found.items.join('\n'));
+    if (S !== before && (!tip || tip === had)) undoable(count('added', found.items.length), before);
+  }
+  function add(found, { name = '', over = null } = {}) {
     if (!found.items.length) { ui.toast(T.file_none); return; }
     clear();
     const other = !S.items.length && !!emptied && M.replaces(emptied.items, found.items);
     const before = other ? emptied : S;
     const start = S.kind === 'sample' || !S.items.length;
+    if (over && !start) { putOver(found, over); return; }
     const room = start ? M.MOST : M.MOST - S.items.length;
     const items = found.items.slice(0, room);
     const out = found.out + found.items.length - items.length;
@@ -507,7 +552,12 @@
     const text = e.clipboardData && e.clipboardData.getData('text/plain');
     if (!text) return;
     const found = M.digest(text);
-    if (found.rows) { e.preventDefault(); askColumn(found); return; }
+    if (found.rows) {
+      const { value, selectionStart: a, selectionEnd: b } = box;
+      e.preventDefault();
+      askColumn(found, '', a < b && S.kind !== 'sample' ? { value, a, b } : null);
+      return;
+    }
     if (S.kind === 'sample' && !typing && box.selectionStart === box.selectionEnd) box.select();
     if (found.items.length < 2 && M.lines(text).items.length < 2) return;
     e.preventDefault();
@@ -546,8 +596,9 @@
     return panels[id];
   }
 
-  function askColumn(found, name) {
-    columns = { found, name, pick: found.pick };
+  function askColumn(found, name, over = null) {
+    columns = { found, name, over, pick: found.pick };
+    $('dw-cols-add').textContent = over ? T.col_replace : T.col_add;
     $('dw-cols-head').checked = found.heading;
     paintColumns();
     panel('dw-cols').open();
@@ -556,22 +607,27 @@
     const { found, pick } = columns;
     const head = $('dw-cols-head').checked;
     const list = $('dw-cols-list');
+    const title = (i) => (head && found.rows[0][i]) || say('col_n', { n: i + 1 });
+    const all = (i) => M.column(found, i, head).items;
     list.textContent = '';
-    const option = (i, title) => {
+    const option = (i, name) => {
       const b = document.createElement('button');
       const some = document.createElement('span');
       b.type = 'button';
       b.dataset.col = i;
       b.setAttribute('role', 'radio');
-      b.setAttribute('aria-checked', i === pick);
-      b.tabIndex = i === pick ? 0 : -1;
-      b.classList.toggle('is-active', i === pick);
-      b.textContent = title;
-      some.textContent = M.column(found, i, head).items.slice(0, 3).join(' · ');
+      const on = String(i) === String(pick);
+      b.setAttribute('aria-checked', on);
+      b.tabIndex = on ? 0 : -1;
+      b.classList.toggle('is-active', on);
+      b.textContent = name;
+      some.textContent = all(i).slice(0, 3).join(' · ');
       b.append(some);
       list.append(b);
     };
-    for (let i = 0; i < Math.min(found.width, 12); i++) option(i, (head && found.rows[0][i]) || say('col_n', { n: i + 1 }));
+    for (let i = 0; i < Math.min(found.width, 12); i++) option(i, title(i));
+    const both = found.pair ? [[...found.pair].reverse(), found.pair] : [];
+    both.filter((i) => !same(all(i), all(-1))).forEach((i) => option(i, i.map(title).join(' + ')));
     option(-1, T.col_whole);
   }
 
@@ -618,12 +674,47 @@
   function askName(id, name, li) {
     naming = { id };
     const form = $('dw-name-form');
+    clash('');
     $('dw-name-in').value = name;
     if (li) { li.textContent = ''; li.append(form); }
     else document.querySelector('.dw-now').append(form);
     form.hidden = false;
     $('dw-name-in').focus();
     $('dw-name-in').select();
+  }
+  function clash(name) {
+    const all = lists();
+    const had = name ? M.named(all, name, naming.id) : null;
+    const next = had ? M.another(all, name) : '';
+    Object.assign(naming, { had, next });
+    $('dw-name-bad').textContent = had ? say('name_used', { name: had.name }) : '';
+    $('dw-name-more').textContent = had ? say('name_more', { name: next }) : '';
+    $('dw-name-same').hidden = !had;
+    $('dw-name-over').hidden = !!naming.id;
+    return !!had;
+  }
+  function settleName(name, had = null) {
+    const { id, shut } = naming;
+    hideName();
+    if (!id) {
+      keepList(had ? had.id : freshId(), name, had);
+      if (shut) panel('dw-lists').close();
+      return;
+    }
+    const l = lists().find((x) => x.id === id);
+    if (l && name) {
+      put(LIST + id, { v: 1, name, items: l.items, at: l.at });
+      if (S.list === id) { S = { ...S, name }; save(); paint(); }
+    }
+    paintLists();
+  }
+  function saveNow() {
+    flush();
+    const mine = lists().find((l) => l.id === S.list);
+    if (mine) { keepList(mine.id, mine.name); return; }
+    openLists();
+    askName(null, S.kind === 'own' ? S.name : '');
+    naming.shut = true;
   }
   function hideName() {
     const form = $('dw-name-form');
@@ -632,15 +723,23 @@
     naming = null;
   }
   const freshId = () => Date.now().toString(36) + crypto.getRandomValues(new Uint16Array(1))[0].toString(36);
-  function keepList(id, name) {
+  function keepList(id, name, had = null) {
     const items = M.whole(S);
+    const { list, name: was, kind } = S;
     if (!put(LIST + id, { v: 1, name, items, at: Date.now() })) return;
-    const more = S.won.some((w) => w.out);
+    const more = M.away(S).length > 0;
     S = { ...S, list: id, name, kind: 'own' };
     save();
     paint();
     paintLists();
-    ui.toast(say(more ? 'saved_whole' : 'saved', { name: name || T.untitled }));
+    const told = say(more ? 'saved_whole' : 'saved', { name: name || T.untitled });
+    if (!had || same(had.items, items)) { ui.toast(told); return; }
+    stale();
+    tip = offer(told, () => {
+      put(LIST + id, { v: 1, name: had.name, items: had.items, at: had.at });
+      if (S.list === id) { S = { ...S, list, name: was, kind }; save(); paint(); }
+      paintLists();
+    });
   }
   function openLists() {
     flush();
@@ -670,7 +769,9 @@
   async function openShare() {
     flush();
     const name = S.kind === 'sample' ? '' : S.name;
-    const data = await M.pack({ name, items: S.items });
+    const items = M.whole(S);
+    $('dw-shared-what').textContent = count('share_what', items.length, { name: S.name || T.untitled });
+    const data = await M.pack({ name, items });
     link = `${location.origin}${location.pathname}#w=${data}`;
     const small = link.length <= 900;
     const why = $('dw-shared-why');
@@ -697,10 +798,11 @@
       pen.fillStyle = '#000';
       for (let y = 0; y < code.size; y++) for (let x = 0; x < code.size; x++) if (code.getModule(x, y)) pen.fillRect((x + 4) * px, (y + 4) * px, px, px);
       canvas.hidden = false;
+      seat();
     }, () => { loading = null; });
   }
 
-  const offerAs = (o) => { $('dw-offer').hidden = !o; asked = o; if (o) $('dw-offer-text').textContent = count('offer', o.items.length); };
+  const offerAs = (o) => { $('dw-offer').hidden = !o; asked = o; if (o) $('dw-offer-text').textContent = o.name ? count('offer_named', o.items.length, { name: o.name }) : count('offer', o.items.length); };
   function useShared(o) {
     offerAs(null);
     swap(M.fresh(o.items, { name: o.name }), say('opened', { name: o.name || T.untitled }));
@@ -730,9 +832,11 @@
     $('dw-show-n').textContent = w ? heading(w) : '';
     $('dw-show-name').textContent = w ? w.n : turn ? '' : S.name || T.untitled;
     $('dw-show-left').textContent = count('left', n);
-    $('dw-show-spin').textContent = turn ? T.btn_turning : T.btn_spin;
-    $('dw-show-spin').setAttribute('aria-disabled', busy() || !n);
-    $('dw-show-remove').disabled = busy() || !S.hit;
+    $('dw-show-spin').textContent = turn || (closing && closing.chained) ? T.btn_turning : w ? onward() : T.btn_spin;
+    $('dw-show-spin').setAttribute('aria-disabled', busy() || (!n && !w));
+    $('dw-show-remove').hidden = prefs.auto || lone();
+    $('dw-show-keep').hidden = prefs.auto;
+    ['dw-show-remove', 'dw-show-keep'].forEach((id) => { $(id).disabled = busy() || !S.hit; });
     const list = $('dw-show-won');
     list.textContent = '';
     const past = S.won.filter((x) => (turn ? x.k !== S.hit.k : !w || x.k !== w.k));
@@ -796,7 +900,8 @@
   }
 
   function paintSound() {
-    ['dw-sound', 'dw-show-sound'].forEach((id) => $(id).setAttribute('aria-pressed', soundOn));
+    $('dw-sound').setAttribute('aria-pressed', soundOn);
+    $('dw-show-sound').textContent = soundOn ? T.sound_on : T.sound_off;
   }
   function flipSound() {
     soundOn = !soundOn;
@@ -804,9 +909,11 @@
     sound.set(soundOn);
     paintSound();
   }
+  const paintAuto = () => ['dw-auto', 'dw-show-auto'].forEach((id) => { $(id).checked = prefs.auto; });
   function setAuto(on) {
     prefs.auto = on;
     put('wheel_prefs', { ...(get('wheel_prefs') || {}), ...prefs });
+    paintAuto();
     paintAct();
     arm();
   }
@@ -844,11 +951,13 @@
     wheel.addEventListener('pointerleave', () => { if (!busy()) paintRead(); });
     $('dw-spin').addEventListener('click', () => spin());
     $('dw-next').addEventListener('click', main);
+    $('dw-remove').addEventListener('click', () => remove());
     $('dw-keep').addEventListener('click', () => { change(M.keep(S)); $('dw-spin').focus({ preventScroll: true }); });
     $('dw-sound').addEventListener('click', flipSound);
     $('dw-present').addEventListener('click', present);
-    $('dw-show-spin').addEventListener('click', () => spin());
+    $('dw-show-spin').addEventListener('click', () => { if (!busy()) (winner() ? main : spin)(); });
     $('dw-show-remove').addEventListener('click', () => remove());
+    $('dw-show-keep').addEventListener('click', () => { change(M.keep(S)); $('dw-show-spin').focus({ preventScroll: true }); });
     $('dw-show-sound').addEventListener('click', flipSound);
     $('dw-show-exit').addEventListener('click', leave);
     ['names', 'won'].forEach((id) => $(`dw-tab-${id}`).addEventListener('click', () => tab(id)));
@@ -870,8 +979,11 @@
 
     $('dw-note-do').addEventListener('click', () => {
       if (busy()) return;
+      const { what } = $('dw-note-do').dataset;
       flush();
-      if (S.kind === 'sample') { change(M.fresh([], {})); box.focus(); return; }
+      if (noted()[0] !== what) return;
+      if (what === 'sample') { change(M.fresh([], {})); box.focus(); return; }
+      if (what === 'off') { everyone(); $('dw-tab-names').focus({ preventScroll: true }); return; }
       clear();
       const before = S;
       change(M.retype(S, M.repeats(S.items).items));
@@ -896,14 +1008,21 @@
       undoable(T.sorted, before);
     });
     $('dw-share').addEventListener('click', openShare);
+    $('dw-tool-save').addEventListener('click', saveNow);
     $('dw-copy').addEventListener('click', () => ui.copyText(link).then((ok) => ui.toast(ok ? T.share_copied : T.copy_failed)));
     $('dw-send').addEventListener('click', () => navigator.share({ title: S.name || document.title, url: link }).catch(() => {}));
 
-    $('dw-auto').addEventListener('change', (e) => setAuto(e.target.checked));
+    ['dw-auto', 'dw-show-auto'].forEach((id) => $(id).addEventListener('change', (e) => setAuto(e.target.checked)));
     $('dw-won-list').addEventListener('click', (e) => { const b = e.target.closest('[data-back]'); if (b && !busy()) { giveBack(Number(b.dataset.back)); $('dw-won-list').focus({ preventScroll: true }); } });
     $('dw-won-copy').addEventListener('click', () => { const list = turn ? S.won.slice(0, -1) : S.won; ui.copyText(list.map((w, i) => `${i + 1}. ${w.n}`).join('\n')).then((ok) => ui.toast(ok ? T.won_copied : T.copy_failed)); });
-    $('dw-back-all').addEventListener('click', () => { const before = S; change(M.backAll(S)); undoable(T.all_back, before); });
-    $('dw-won-clear').addEventListener('click', () => { const before = S; change(M.clearWon(S)); undoable(T.won_cleared, before); });
+    $('dw-back-all').addEventListener('click', everyone);
+    $('dw-won-clear').addEventListener('click', () => {
+      const before = S;
+      const next = M.clearWon(S);
+      const n = M.away(before).length - M.away(next).length;
+      change(next);
+      undoable(n ? count('won_back', n) : T.won_cleared, before);
+    });
 
     $('dw-lists-btn').addEventListener('click', openLists);
     $('dw-save').addEventListener('click', () => { const mine = lists().find((l) => l.id === S.list); if (mine) keepList(mine.id, mine.name); else askName(null, S.kind === 'own' ? S.name : ''); });
@@ -911,17 +1030,12 @@
     $('dw-new').addEventListener('click', () => { panel('dw-lists').close(); swap(M.fresh([]), T.new_done); box.focus({ preventScroll: true }); });
     $('dw-name-form').addEventListener('submit', (e) => {
       e.preventDefault();
-      const name = M.clip($('dw-name-in').value);
-      const id = naming && naming.id;
-      hideName();
-      if (!id) { keepList(freshId(), name || T.untitled); return; }
-      const l = lists().find((x) => x.id === id);
-      if (l && name) {
-        put(LIST + id, { v: 1, name, items: l.items, at: l.at });
-        if (S.list === id) { S = { ...S, name }; save(); paint(); }
-      }
-      paintLists();
+      const name = M.clip($('dw-name-in').value) || (naming.id ? '' : T.untitled);
+      if (!clash(name)) settleName(name);
     });
+    $('dw-name-in').addEventListener('input', () => { if (naming && naming.had) clash(''); });
+    $('dw-name-over').addEventListener('click', () => settleName(naming.had.name, naming.had));
+    $('dw-name-more').addEventListener('click', () => settleName(naming.next));
     $('dw-name-in').addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); hideName(); paintLists(); } });
     $('dw-saved').addEventListener('click', (e) => {
       const li = e.target.closest('li');
@@ -961,7 +1075,7 @@
     });
 
     $('dw-cols-head').addEventListener('change', paintColumns);
-    $('dw-cols-list').addEventListener('click', (e) => { const b = e.target.closest('[data-col]'); if (b) { columns.pick = Number(b.dataset.col); paintColumns(); $('dw-cols-list').querySelector('.is-active').focus(); } });
+    $('dw-cols-list').addEventListener('click', (e) => { const b = e.target.closest('[data-col]'); if (b) { const at = b.dataset.col.split(',').map(Number); columns.pick = at.length > 1 ? at : at[0]; paintColumns(); $('dw-cols-list').querySelector('.is-active').focus(); } });
     $('dw-cols-list').addEventListener('keydown', (e) => {
       const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
       if (!d) return;
@@ -969,7 +1083,12 @@
       const all = [...$('dw-cols-list').children];
       all[(all.findIndex((b) => b.classList.contains('is-active')) + d + all.length) % all.length].click();
     });
-    $('dw-cols-add').addEventListener('click', () => { panel('dw-cols').close(); add(M.column(columns.found, columns.pick, $('dw-cols-head').checked), { name: columns.name }); });
+    $('dw-cols-add').addEventListener('click', () => {
+      const had = columns;
+      const picked = M.column(had.found, had.pick, $('dw-cols-head').checked);
+      panel('dw-cols').close();
+      when(() => add(picked, had));
+    });
 
     $('dw-offer-open').addEventListener('click', () => { if (asked) when(() => useShared(asked)); });
     $('dw-offer-keep').addEventListener('click', () => { offerAs(null); $('dw-spin').focus({ preventScroll: true }); });
@@ -981,6 +1100,7 @@
       const open = !!(e.detail && e.detail.open);
       if (!open && presenting && show.hidden) { leave(); return; }
       covered = open;
+      seat();
     });
     document.addEventListener('fullscreenchange', () => { if (presenting && !document.fullscreenElement) leave(); });
     document.addEventListener('keydown', onKey);
@@ -999,7 +1119,7 @@
     window.addEventListener('pagehide', flush);
     window.addEventListener('storage', (e) => {
       if (!e.key || e.key.endsWith('.tools.wheel_session')) catchUp();
-      if (e.key && e.key.endsWith('.tools.wheel_prefs')) { readPrefs(); $('dw-auto').checked = prefs.auto; paintAct(); }
+      if (e.key && e.key.endsWith('.tools.wheel_prefs')) { readPrefs(); paintAuto(); paintAct(); }
     });
     ['pageshow', 'focus'].forEach((k) => window.addEventListener(k, catchUp));
     new ResizeObserver(() => { paintWheel(); fitName(); seat(); }).observe(wheel);
@@ -1047,7 +1167,7 @@
       if (rest.length) emptied = { ...S, items: rest, hues: M.tint(rest.map(() => null)), hit: null };
     }
     if (!kept || JSON.stringify(kept) !== JSON.stringify(S) || !!raw.moved !== moved || !held) save();
-    $('dw-auto').checked = prefs.auto;
+    paintAuto();
     wire();
     paintSound();
     paint();

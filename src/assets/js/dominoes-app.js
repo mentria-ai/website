@@ -533,6 +533,7 @@
     if (S[key] === value) return;
     if (begun() && !(await Shell.sure(T.ask_set))) { drawChrome(); return; }
     S[key] = value;
+    if (key === 'mode') Shell.set('tools', 'board_players', value);
     newMatch();
   }
   async function fresh() {
@@ -632,7 +633,8 @@
   function boot() {
     const set0 = Shell.get('tools', 'dominoes_set') || {};
     const pick = (value, list, other) => (list.includes(value) ? value : other);
-    S.mode = pick(set0.mode, ['computer', 'pair'], 'computer');
+    const mode = pick(Shell.get('tools', 'board_players') || set0.mode, ['computer', 'pair'], 'computer');
+    S.mode = mode;
     S.level = pick(set0.level, [0, 1, 2], 1);
     S.players = pick(set0.players, [2, 3, 4], 2);
     S.rules = pick(set0.rules, ['draw', 'block'], 'draw');
@@ -657,6 +659,11 @@
     host.addEventListener('pointercancel', onUp);
     document.addEventListener('visibilitychange', () => { if (document.hidden) hide(); });
     if (!adopt(saves.take())) { newMatch(); return; }
+    if (champion() < 0 && !begun() && S.mode !== mode) {
+      S.mode = mode;
+      newMatch();
+      return;
+    }
     if (begun() && !g().over && S.mode === 'computer') Shell.hold(true);
     start();
   }

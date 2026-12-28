@@ -1,9 +1,6 @@
-<aside id="pwaInstallBanner" class="pwa-install-banner" aria-labelledby="pwaInstallBannerTitle" hidden>
+<aside id="pwaInstallBanner" class="pwa-install-banner" aria-labelledby="pwaInstallBannerText" hidden>
   <img src="/assets/img/icon-192x192.png" alt="" class="pwa-install-banner__icon" width="40" height="40">
-  <div class="pwa-install-banner__body">
-    <div class="pwa-install-banner__title" id="pwaInstallBannerTitle">{{ "pwa.banner_title" | t }}</div>
-    <div class="pwa-install-banner__desc"><span class="pwa-install-banner__desc-inner">{{ "pwa.banner_desc" | t }}</span></div>
-  </div>
+  <p class="pwa-install-banner__text" id="pwaInstallBannerText">{{ "pwa.banner_desc" | t }}</p>
   <button type="button" id="pwaInstallBannerBtn" class="pwa-install-banner__cta">{{ "pwa.install_btn" | t }}</button>
   <button type="button" id="pwaInstallBannerClose" class="pwa-install-banner__close" aria-label="{{ 'pwa.dismiss' | t }}">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -25,14 +22,9 @@
     </button>
     <div class="pwa-install-sheet__body">
       <h2 class="pwa-install-sheet__title" id="pwaInstallSheetTitle">{{ "pwa.banner_title" | t }}</h2>
-      <video class="pwa-install-sheet__video" id="pwaInstallSheetVideo"
-             width="720" height="720"
-             data-poster="/assets/videos/mentria-install-poster.jpg"
-             muted playsinline loop controls preload="none" hidden>
-        <source src="/assets/videos/mentria-install.mp4" type="video/mp4">
-        <source src="/assets/videos/mentria-install.webm" type="video/webm">
-      </video>
-      <ol class="pwa-install-sheet__steps" id="pwaInstallSheetSteps"></ol>
+      <div class="pwa-install-sheet__pics" id="pwaInstallSheetPics" aria-hidden="true" hidden></div>
+      <ol class="pwa-install-sheet__steps" id="pwaInstallSheetSteps" aria-live="polite"></ol>
+      <button type="button" class="pwa-install-sheet__other" id="pwaInstallSheetOther" hidden>{{ "pwa.ios_other" | t }}</button>
       <p class="pwa-install-sheet__note" id="pwaInstallSheetNote"></p>
     </div>
   </div>

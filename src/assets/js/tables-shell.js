@@ -334,7 +334,7 @@
     if (asking) return false;
     if (typeof window.mentriaConfirm !== 'function') return true;
     asking = true;
-    try { return !!(await window.mentriaConfirm(text, { danger: true })); } catch (e) { return false; } finally { asking = false; }
+    try { return !!(await window.mentriaConfirm(text, { danger: true, act: 'new_match' })); } catch (e) { return false; } finally { asking = false; }
   }
 
   function hold(on) {
@@ -443,7 +443,10 @@
       focus(list[(list.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + list.length) % list.length]);
       return;
     }
-    if (!$('settings').hidden) return;
+    if (!$('settings').hidden) {
+      window.MentriaUI.keepTab(e, $('settings'));
+      return;
+    }
     if (ARROWS[k]) {
       if (from.closest('#list')) return;
       e.preventDefault();
@@ -535,6 +538,7 @@
     board.tabIndex = -1;
     wirePress();
     app.addEventListener('click', onClick);
+    board.addEventListener('click', (e) => { if (open && !e.target.closest('button')) focus(open.el.querySelector('button')); });
     $('hits').addEventListener('click', (e) => {
       const b = e.target.closest('.tb-hit');
       if (b && alone(e)) hooks.hit(b.dataset.key);

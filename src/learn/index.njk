@@ -25,6 +25,7 @@ localeReload: true
     <input type="search" id="learn-q" class="learn-input learn-search__input" placeholder="{{ 'learn.search_placeholder' | t }}" autocomplete="off" spellcheck="false" enterkeyhint="search">
 </div>
 <p class="learn-empty learn-search__none" id="learn-none" role="status" hidden></p>
+<p class="learn-search__none" id="learn-browse" hidden><button type="button" class="learn-btn">{{ "stream.browse" | t }}</button></p>
 
 {% set packsTiles = true %}
 {% include "packs-catalog.njk" %}
@@ -71,6 +72,7 @@ localeReload: true
     from_contact: {{ ("learn.from_contact" | t) | dump | safe }},
     finished: {{ ("learn.finish_kicker" | t) | dump | safe }},
     no_match: {{ ("learn.no_match" | t) | dump | safe }},
+    closest: {{ ("tool.search.closest_match" | t) | dump | safe }},
     see_all: {{ ("learn.see_all" | t) | dump | safe }},
     show_less: {{ ("learn.show_less" | t) | dump | safe }}
   };
@@ -87,6 +89,17 @@ localeReload: true
     <ul class="learn-grid learn-grid--row" id="learn-continue-list"></ul>
 </section>
 <script>if (window.MentriaLearnProgress) window.MentriaLearnProgress.boot();</script>
+
+<section class="learn-shelf learn-start" id="learn-start" aria-labelledby="learn-start-h">
+    <div class="learn-section-head">
+        <h2 id="learn-start-h">{{ "learn.start_shelf" | t }}</h2>
+        <p class="learn-section-lede">{{ "learn.start_lede" | t }}</p>
+    </div>
+    <ul class="learn-grid learn-grid--row learn-grid--native" data-collection="start">
+        {% for pick in learnStart %}{% for pack in packs %}{% if pack.id == pick.id %}{% set tileSay = pick.say %}{% set tileLevel = "" %}{% include "learn-tile.njk" %}{% endif %}{% endfor %}{% endfor %}
+    </ul>
+    <script>document.querySelectorAll('[data-collection="start"] > [data-pack-id] > a').forEach(function (a) { a.setAttribute('href', {{ (locale.pathPrefix + "/learn/") | dump | safe }} + a.parentNode.getAttribute('data-pack-id') + '/'); });</script>
+</section>
 
 <section class="learn-mine" id="learn-mine" aria-labelledby="learn-mine-h">
     <div class="learn-section-head">
@@ -123,14 +136,14 @@ localeReload: true
 {% for g in groups %}
 {% set shelfPacks = packs | where("collection", g.key) %}
 {% set rowMode = shelfPacks.length > 12 %}
-<section class="learn-shelf learn-shelf--native{% if rowMode %} is-row{% endif %}" aria-labelledby="learn-shelf-{{ g.key }}">
+<section class="learn-shelf learn-shelf--native{% if rowMode %} is-row{% endif %}" data-words="{{ packWords.collections[g.key][lang] }}, {{ packWords.collections[g.key].en }}" aria-labelledby="learn-shelf-{{ g.key }}">
     <div class="learn-section-head">
         <h2 id="learn-shelf-{{ g.key }}">{{ g.title }}</h2>
         <button type="button" class="learn-btn learn-shelf__all" aria-expanded="false"{% if not rowMode %} hidden{% endif %}>{% if rowMode %}{{ ("learn.see_all" | t) | replace("{n}", shelfPacks.length) }}{% endif %}</button>
         <p class="learn-section-lede">{{ g.lede }}</p>
     </div>
     <ul class="learn-grid learn-grid--native" data-collection="{{ g.key }}">
-        {% for pack in shelfPacks %}{% set tileExtra = rowMode and loop.index0 >= 12 %}{% include "learn-tile.njk" %}{% endfor %}
+        {% for pack in shelfPacks %}{% set tileExtra = rowMode and loop.index0 >= 12 %}{% set tileSay = "" %}{% set tileLevel = packLevels[pack.id] %}{% include "learn-tile.njk" %}{% endfor %}
     </ul>
     <script>document.querySelectorAll('[data-collection="{{ g.key }}"] > [data-pack-id] > a').forEach(function (a) { a.setAttribute('href', {{ (locale.pathPrefix + "/learn/") | dump | safe }} + a.parentNode.getAttribute('data-pack-id') + '/'); });</script>
 </section>

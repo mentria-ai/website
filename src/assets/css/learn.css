@@ -34,6 +34,10 @@
 .learn-tile__body { display: flex; flex-direction: column; gap: 4px; padding: 10px 10px 12px; }
 .learn-tile__title { font-size: 0.86rem; line-height: 1.3; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .learn-tile__meta { font-family: var(--font-mono); font-size: 0.68rem; color: var(--term-muted); }
+.learn-tile__say { font-size: 0.72rem; line-height: 1.35; font-weight: 600; color: var(--accent); }
+.learn-tile__level { font-family: var(--font-mono); font-size: 0.68rem; color: var(--term-muted); }
+.learn-tile__level--easy { color: var(--accent); }
+.learn-grid--row.learn-grid--native > .learn-tile { flex-basis: 172px; }
 .learn-tile__progress { display: block; height: 3px; margin-top: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
 .learn-tile__progress[hidden] { display: none; }
 .learn-tile__progress-fill { display: block; height: 100%; background: var(--accent); }
@@ -53,7 +57,7 @@ html:not(.learn-js) .learn-shelf__all { display: none; }
 .learn-searching .learn-shelf.is-row .learn-grid--native { display: grid; overflow: visible; padding-bottom: 0; }
 .learn-searching .learn-shelf.is-row .learn-grid--native > .learn-tile { flex: none; }
 .learn-searching .learn-shelf.is-row .learn-grid--native > .learn-tile.is-extra { display: block; }
-.learn-searching .learn-continue, .learn-searching .learn-shelf__all, .learn-shelf.is-empty, .learn-mine.is-empty { display: none; }
+.learn-searching .learn-continue, .learn-searching .learn-start, .learn-searching .learn-shelf__all, .learn-shelf.is-empty, .learn-mine.is-empty { display: none; }
 .learn-tile.is-miss { display: none !important; }
 .learn-tile__badge { position: absolute; top: 8px; left: 8px; z-index: 1; font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 7px; border-radius: 999px; background: rgba(0, 0, 0, 0.72); color: var(--accent); border: 1px solid var(--accent); pointer-events: none; }
 .learn-tile.is-done .learn-tile__badge { background: var(--accent); color: #062018; border-color: transparent; }

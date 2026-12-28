@@ -2,6 +2,7 @@ const locales = require("./locales.js");
 const deepcuts = require("./deepcuts.json");
 const source = require("./source.json");
 const stories = require("./stories.json");
+const packWords = require("./packWords.json");
 
 function locText(value, code) {
   if (value == null) return "";
@@ -23,6 +24,12 @@ function strongTerms(deck, code) {
   return Array.from(seen).join(" ").slice(0, 280).replace(/[\uD800-\uDBFF]$/, "");
 }
 
+function wordsFor(id, code) {
+  const sets = packWords.topics.filter(t => t.packs.includes(id)).map(t => t.words);
+  const all = sets.map(w => w[code]).concat(sets.map(w => w.en)).filter(Boolean).join(", ");
+  return Array.from(new Set(all.split(", "))).join(", ");
+}
+
 function deckItem(deck, kind, loc) {
   const captions = (deck.slides || [])
     .map(slide => locText(slide.caption, loc.code))
@@ -37,6 +44,7 @@ function deckItem(deck, kind, loc) {
     url: `${loc.pathPrefix}/feed/${kind}/${deck.id}/`,
     title: locText(deck.subtitle, loc.code) || deck.title,
     description: captions,
+    keywords: wordsFor(deck.id, loc.code) || undefined,
     tldr: strongTerms(deck, loc.code),
     category: kind
   };

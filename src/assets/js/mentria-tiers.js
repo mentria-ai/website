@@ -201,14 +201,38 @@ export async function downloadLabel(id, opts) {
 }
 
 export async function missingLabel(id, { vision = false } = {}) {
-  if (vision && !(await isTierCached(id, { vision })) && await isTierCached(id)) return visionLabel(id);
-  return downloadLabel(id, { vision });
+  const t = TIERS[id];
+  if (!t) return '';
+  if (await isTierCached(id, { vision })) return '';
+  const files = t.shards.concat(vision ? t.visionShards || [] : []);
+  const base = await cachedBaseFor(t, cdnBaseFor(t));
+  const left = [];
+  for (const file of files) if (!base || !(await isFileSaved(base + file))) left.push(file);
+  if (left.length === files.length) return downloadLabel(id, { vision });
+  const manifest = await modelManifest();
+  const bytes = left.reduce((n, file) => n + ((manifest[file] && manifest[file].bytes) || 0), 0);
+  return bytes ? byteLabel(bytes) : downloadLabel(id, { vision });
 }
 
 export async function visionLabel(id) {
   const manifest = await modelManifest();
   const bytes = sizeFromManifest(manifest, id, { vision: true }) - sizeFromManifest(manifest, id);
   return bytes > 0 ? byteLabel(bytes) : '';
+}
+
+export async function fileSizes(id, { vision = false } = {}) {
+  const t = TIERS[id];
+  const manifest = await modelManifest();
+  const sizes = (files) => {
+    const out = (files || []).map((file) => (manifest[file] && manifest[file].bytes) || 0);
+    return out.every((n) => n > 0) ? out : [];
+  };
+  return { files: sizes(t && t.shards), visionFiles: sizes(vision && t ? t.visionShards : []) };
+}
+
+async function isFileSaved(url) {
+  const sep = url.includes('?') ? '&' : '?';
+  return !!((await caches.match(url + sep + 'mentria_seg=meta')) || (await caches.match(url + sep + 'mentria_seg=mig')) || (await caches.match(url)));
 }
 
 export function isLegacyTier(id) { return !!(TIERS[id] && TIERS[id].legacy); }
@@ -407,9 +431,7 @@ export async function isTierCached(id, { vision = false } = {}) {
     for (const b of bases) {
       let all = true;
       for (const shard of files) {
-        const u = b + shard;
-        const sep = u.includes('?') ? '&' : '?';
-        if (!((await caches.match(u + sep + 'mentria_seg=meta')) || (await caches.match(u + sep + 'mentria_seg=mig')) || (await caches.match(u)))) { all = false; break; }
+        if (!(await isFileSaved(b + shard))) { all = false; break; }
       }
       if (all) return true;
     }
@@ -685,15 +707,11 @@ export async function loadWithFallback(createEngine, startTier, opts) {
   }
 }
 
-async function loadChain(createEngine, startTier, { vision = true, onFallback = null, validate = null, aborted = null, onlyCached = false } = {}) {
-  const order = onlyCached ? TIER_CHAIN.concat(LEGACY_CHAIN) : TIER_CHAIN;
-  let chain = order.slice(Math.max(0, order.indexOf(startTier)));
-  if (onlyCached) {
-    const kept = [];
-    for (const id of chain) {
-      if (!kept.length || await isTierCached(id, { vision })) kept.push(id);
-    }
-    chain = kept;
+async function loadChain(createEngine, startTier, { vision = true, onFallback = null, validate = null, aborted = null, only = false } = {}) {
+  const order = TIER_CHAIN.concat(LEGACY_CHAIN);
+  const chain = [];
+  for (const id of order.slice(Math.max(0, order.indexOf(startTier)))) {
+    if (!chain.length || (!only && await isTierCached(id, { vision }))) chain.push(id);
   }
   let lastErr = null;
   for (let i = 0; i < chain.length; i++) {
@@ -712,7 +730,7 @@ async function loadChain(createEngine, startTier, { vision = true, onFallback = 
       if (!TIERS[id].legacy && proven && !TIERS[proven].legacy) purgeLegacyModels();
       return { engine, tier: id, maxSeq: (opts.config.attention && opts.config.attention.maxSeq) || 2048, decodeRoute: (loadRes && loadRes.decodeRoute) || null };
     } catch (err) {
-      lastErr = err;
+      lastErr = err && typeof err === 'object' ? err : new Error(String(err));
       try { engine.terminate(); } catch (_) {}
       if (aborted && aborted()) throw err;
       if (await wasNetwork(err, id, vision)) {
@@ -726,7 +744,7 @@ async function loadChain(createEngine, startTier, { vision = true, onFallback = 
       const next = chain[i + 1];
       const lower = TIERS[id].legacy ? null : TIER_CHAIN[TIER_CHAIN.indexOf(id) + 1];
       console.warn('[mentria-tiers] load failed for ' + id +
-        (next ? ' — falling back to ' + next : ' — no tier left'), err);
+        (next ? ' — using the saved ' + next : ' — no saved model left'), err);
       if (lower) setTierCap(lower);
       if (next && onFallback) { try { onFallback(id, next, err); } catch (_) {} }
     }

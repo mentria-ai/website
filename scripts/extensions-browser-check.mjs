@@ -199,7 +199,7 @@ check('opening a catalog page adds it to your tools once', async (page) => {
   await open(page, '/extensions/' + CATALOG + '/');
   await mounted(page);
   await page.waitForFunction(() => !!document.querySelector('.m-toast--undo:not(.m-toast--hide)'), { timeout: 30000 });
-  if (await undoBar(page) !== 'Added to your tools') throw new Error('first open bar: ' + await undoBar(page));
+  if (!/^\S.* added to your tools$/.test(await undoBar(page))) throw new Error('first open bar: ' + await undoBar(page));
   const published = await page.$eval('#xs-data', (el) => JSON.parse(el.textContent).sha256);
   if (await registrySha(page, CATALOG) !== published) throw new Error('first open did not record the published hash');
   await shot(page, 'store-added-1280');

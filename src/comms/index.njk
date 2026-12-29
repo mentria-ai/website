@@ -4963,7 +4963,7 @@ const subscribeUnread = async () => {
     try {
       const { roomName, b64Key } = await CID.deriveDm(myId.privateKey, c.pub);
       const topic = await chatTopicFor(roomName, b64Key);
-      if (topic) byDm.set(topic, { fp: c.fp, key: b64Key });
+      if (topic) byDm.set(topic, { fp: c.fp, key: b64Key, room: roomName });
     } catch (_) {}
   }
   for (const r of savedRooms()) {
@@ -5046,7 +5046,9 @@ const handleSideMsg = async (msgEvent) => {
     if (!fp && !savedRoom) return;
     let content;
     try { content = JSON.parse(ev.content); } catch { return; }
-    const ts = (content && typeof content.ts === 'number') ? content.ts : (ev.created_at || 0) * 1000;
+    const evTs = (ev.created_at || 0) * 1000;
+    let ts = (content && typeof content.ts === 'number' && content.ts > 0) ? content.ts : evTs;
+    if (evTs > 0 && Math.abs(ts - evTs) > 120000) ts = evTs;
     if (savedRoom) {
       const k = roomUnreadKey(savedRoom.room);
       if (currentRoomName === savedRoom.room) {
@@ -5087,7 +5089,8 @@ const handleSideMsg = async (msgEvent) => {
     if (ts <= unreadFloorOf(fp, 0)) return;
     try {
       const unpacked = unpackChatPlain(await decryptText(await roomCryptoKey(dm), content.enc));
-      if (unpacked.ctl || sentByMe(unpacked)) return;
+      if (unpacked.ctl) return;
+      if (sentByMe(unpacked) && (!mySign || isMySig(await verifyBody(unpacked.obj, dm.room, content.cmid)))) return;
     } catch (_) { return; }
     if ((currentDmContact && currentDmContact.fp === fp) || ts <= unreadFloorOf(fp, 0)) return;
     countUnread(fp, ts);
@@ -5124,9 +5127,9 @@ let krNoDeviceHere = false;
 let krLinkMode = null;
 let krOldOpen = false;
 let krDeclined = false;
-const KR_LATER_KEY = 'unlock_later';
-const krSaidLater = () => { try { return !!MentriaStore.get('comms', KR_LATER_KEY); } catch (_) { return false; } };
-const krSayLater = () => { try { MentriaStore.set('comms', KR_LATER_KEY, true); } catch (_) {} };
+const KR_LATER_KEY = 'mentria.comms.unlock_later';
+const krSaidLater = () => { try { return !!localStorage.getItem(KR_LATER_KEY); } catch (_) { return false; } };
+const krSayLater = () => { try { localStorage.setItem(KR_LATER_KEY, '1'); } catch (_) {} };
 let krEpoch = null;
 let krLateP = null;
 const KR_WAIT_MS = 5000;

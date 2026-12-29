@@ -21,7 +21,7 @@ eleventyComputed:
   <p>{{ "support.lede" | t }}</p>
 </section>
 
-<div class="support" data-support-page>
+<div class="support">
   <p class="support__what">{{ "support.what" | t }}</p>
 
   {%- if site.social.sponsors %}
@@ -49,11 +49,6 @@ eleventyComputed:
     <h2 id="support-follow">{{ "support.follow_h" | t }}</h2>
     <p>{{ "support.follow_p" | t }}</p>
     {% include "follow-row.njk" %}
-    <div class="support__updates" id="updates" data-updates hidden>
-      <div class="support__say"><b id="support-updates">{{ "audience.updates" | t }}</b><span data-updates-note></span></div>
-      <button type="button" class="m-switch" role="switch" aria-checked="false" aria-labelledby="support-updates" data-updates-switch hidden><i></i></button>
-      <span data-updates-install hidden><button type="button" class="support__install" data-install-open hidden>{{ "pwa.install_btn" | t }}</button></span>
-    </div>
   </section>
 </div>
 
@@ -80,12 +75,7 @@ eleventyComputed:
   .support__say { display: grid; gap: 1px; flex: 1; min-width: 0; line-height: 1.45; }
   .support__say b { font-weight: 600; color: var(--term-fg-strong); }
   .support__say span { font-size: 0.9rem; color: var(--term-muted); }
-  .support__updates { display: flex; align-items: center; gap: 14px; justify-self: stretch; margin-top: 0.5rem; padding: 0.9rem 1rem; border: 1px solid var(--term-border-strong); border-radius: 12px; scroll-margin-top: 6rem; }
-  .support__updates[hidden] { display: none; }
-  .support__install { min-height: 40px; padding: 0 16px; border: 1px solid var(--accent); border-radius: 999px; background: none; color: var(--accent); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
-  .support__install:hover { background: rgba(110, 243, 197, 0.12); }
-  .support__install[hidden] { display: none; }
-  @media print { .support__updates, .support__go { display: none; } }
+  @media print { .support__go { display: none; } }
 </style>
 <script>
   (function () {

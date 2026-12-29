@@ -147,78 +147,8 @@
     } catch (_) { return { ok: false, reason: 'network' }; }
   }
 
-  function newsKept() {
-    var v = global.MentriaStore ? global.MentriaStore.get('ui', 'news') : null;
-    return v && typeof v === 'object' ? v : {};
-  }
-  function newsKeep(v) {
-    if (!global.MentriaStore) return;
-    if (v) global.MentriaStore.set('ui', 'news', v);
-    else global.MentriaStore.remove('ui', 'news');
-  }
-  function newsState() {
-    if (!supported()) {
-      var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      return ios && !navigator.standalone && !global.matchMedia('(display-mode: standalone)').matches ? 'install' : 'none';
-    }
-    if (Notification.permission === 'denied') return 'blocked';
-    return Notification.permission === 'granted' && newsKept().on ? 'on' : 'off';
-  }
-  function soon(promise, ms) {
-    return new Promise(function (resolve, reject) {
-      var timer = setTimeout(function () { reject(new Error('timeout')); }, ms);
-      promise.then(resolve, reject).then(function () { clearTimeout(timer); });
-    });
-  }
-  async function newsPost(sub) {
-    var r = await soon(fetch(BASE + '/news', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscription: subJson(sub) }) }), 10000);
-    if (!r.ok) throw new Error('http-' + r.status);
-    newsKeep({ on: sub.endpoint });
-  }
-  async function newsDrop(endpoint) {
-    try {
-      var r = await soon(fetch(BASE + '/news', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: endpoint }) }), 10000);
-      return r.ok || r.status === 404;
-    } catch (_) { return false; }
-  }
-  async function newsOn() {
-    if (!supported()) return 'failed';
-    try {
-      var perm = Notification.permission;
-      if (perm === 'default') perm = await Notification.requestPermission();
-      if (perm !== 'granted') return perm === 'denied' ? 'denied' : 'dismissed';
-      await newsPost(await soon(getSubscription(), 15000));
-      return 'on';
-    } catch (_) { return 'failed'; }
-  }
-  async function newsOff() {
-    var endpoint = newsKept().on || newsKept().off;
-    if (!endpoint) return;
-    newsKeep({ off: endpoint });
-    if (await newsDrop(endpoint) && newsKept().off === endpoint) newsKeep(null);
-  }
-  async function newsRefresh() {
-    var kept = newsKept();
-    if (navigator.onLine === false) return false;
-    if (kept.off) { await newsOff(); return false; }
-    if (!kept.on || !supported()) return false;
-    if (Notification.permission !== 'granted') {
-      newsKeep({ off: kept.on });
-      await newsOff();
-      return true;
-    }
-    try {
-      var sub = await soon(getSubscription(), 15000);
-      if (sub.endpoint === kept.on) return false;
-      await newsPost(sub);
-      await newsDrop(kept.on);
-    } catch (_) {}
-    return false;
-  }
-
   global.MentriaPush = {
     isSupported: supported, permission: permission, requestPermission: requestPermission,
-    schedule: schedule, cancel: cancel, ringRegister: ringRegister, ring: ring,
-    news: { state: newsState, on: newsOn, off: newsOff, refresh: newsRefresh }
+    schedule: schedule, cancel: cancel, ringRegister: ringRegister, ring: ring
   };
 })(typeof window !== 'undefined' ? window : self);

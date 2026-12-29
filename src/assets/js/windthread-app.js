@@ -647,7 +647,7 @@
     view.lead += (lead - view.lead) * (still() || !real ? 1 : 1 - Math.exp(-real / 0.16));
     if (State.since < 1) State.rise = room();
     view.lift += (State.rise - view.lift) * (still() || !real || State.since < 0.05 ? 1 : 1 - Math.exp(-real / 0.2));
-    if (State.is === 'ended' && !cards.ended.classList.contains('is-shown') && State.since > (still() ? 0.5 : sim.over && sim.over.won && State.mode === 'fight' ? 1.7 : 1.15)) { cards.ended.classList.add('is-shown'); State.shownAt = performance.now(); if (State.mode === 'fight' && sim.over && sim.over.won) window.MentriaUI.goodMoment('windthread', cards.ended); }
+    if (State.is === 'ended' && !cards.ended.classList.contains('is-shown') && State.since > (still() ? 0.5 : sim.over && sim.over.won && State.mode === 'fight' ? 1.7 : 1.15)) { cards.ended.classList.add('is-shown'); State.shownAt = performance.now(); }
     view.draw(alpha, dt * sim.pace);
     if (State.is === 'film') roll(real);
     if (!flying) return;

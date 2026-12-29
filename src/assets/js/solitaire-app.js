@@ -553,7 +553,6 @@
     $('card-note').hidden = !excuse();
     $('card-acts').hidden = filming;
     card.hidden = false;
-    window.MentriaUI.goodMoment(KIND, card);
     if (!filming && !busyElsewhere()) $('btn-next').focus({ preventScroll: true });
   }
 

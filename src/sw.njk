@@ -401,7 +401,6 @@ const ASSETS = [
   '/assets/js/mentria-gamepad.js',
   '/assets/js/mentria-push-db.js',
   '/assets/js/mentria-push.js',
-  '/assets/js/mentria-audience.js',
   '/assets/js/mentria-comms-nav.js',
   '/assets/js/mentria-input-help.js',
   '/assets/img/shortcuts/comms.png',
@@ -774,7 +773,7 @@ self.addEventListener('activate', event => {
 
 const NOTIF_STRINGS = {
 {%- for l in locales %}
-  {{ l.code | dump | safe }}: { one: {{ "pwa.notif_message_one" | tlang(l.code) | dump | safe }}, many: {{ "pwa.notif_message_many" | tlang(l.code) | dump | safe }}, ring: {{ "pwa.notif_ring" | tlang(l.code) | dump | safe }}, games: {{ "pwa.notif_games" | tlang(l.code) | dump | safe }}, reminder: {{ "pwa.notif_reminder" | tlang(l.code) | dump | safe }}, news: {{ "audience.news_title" | tlang(l.code) | dump | safe }}, comms: {{ (l.pathPrefix + "/comms/") | dump | safe }} }{% if not loop.last %},{% endif %}
+  {{ l.code | dump | safe }}: { one: {{ "pwa.notif_message_one" | tlang(l.code) | dump | safe }}, many: {{ "pwa.notif_message_many" | tlang(l.code) | dump | safe }}, ring: {{ "pwa.notif_ring" | tlang(l.code) | dump | safe }}, games: {{ "pwa.notif_games" | tlang(l.code) | dump | safe }}, reminder: {{ "pwa.notif_reminder" | tlang(l.code) | dump | safe }}, comms: {{ (l.pathPrefix + "/comms/") | dump | safe }} }{% if not loop.last %},{% endif %}
 {%- endfor %}
 };
 
@@ -850,16 +849,6 @@ self.addEventListener('push', event => {
         data: { url: S.comms },
         renotify: true
       });
-      return;
-    }
-    if (data.kind === 'news') {
-      let loc = '';
-      try { loc = await self.MentriaPushDB.kvGet('locale'); } catch (_) {}
-      const titles = data.titles && typeof data.titles === 'object' ? data.titles : {};
-      const S = await notifStrings();
-      const body = [titles[loc], data.title, S.news].find((v) => typeof v === 'string' && v);
-      const url = typeof data.url === 'string' && /^\/(?![\/\\])/.test(data.url) ? data.url : '/';
-      await self.registration.showNotification('Mentria', { body, tag: 'news', icon: '/assets/img/icon-192x192.png', badge: '/assets/img/badge.svg', data: { url }, renotify: true });
       return;
     }
     if (data.kind === 'play') {

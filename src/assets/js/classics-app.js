@@ -626,9 +626,7 @@
     const o = over();
     lean(o.won > 0 ? 0.98 : o.won < 0 ? 0.02 : 0.5, T.over);
     await beat(live().end === 'four' ? 850 : 350);
-    if (id !== run || !over() || S.cursor >= 0) return;
-    showCard();
-    if (o.won && o.reason !== 'resigned' && (S.mode === 'pair' || o.won === S.human)) window.MentriaUI.goodMoment(GAME, card);
+    if (id === run && over() && S.cursor < 0) showCard();
   }
 
   function showCard() {

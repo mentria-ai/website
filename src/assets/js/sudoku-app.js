@@ -297,9 +297,7 @@
     const track = board.solve(i, 520);
     tell(fill(T.a11y_win, { time: Model.fmtTime(seconds) }));
     await track.done;
-    if (epoch !== S.epoch) return;
-    showCard();
-    window.MentriaUI.goodMoment('sudoku', card);
+    if (epoch === S.epoch) showCard();
   }
   async function lose(track) {
     finish('lost');

@@ -9451,7 +9451,8 @@
       "leaving_you": "Vous partez après ce tour. Ensuite, l’ordinateur joue pour vous.",
       "returning_you": "Vous rejouez dès le prochain tour.",
       "thrown": "Temps écoulé. L’ordinateur a lancé pour {name}.",
-      "thrown_you": "Temps écoulé. L’ordinateur a lancé pour vous."
+      "thrown_you": "Temps écoulé. L’ordinateur a lancé pour vous.",
+      "leaving": "{name} part après ce tour."
     }
   },
   "audience": {

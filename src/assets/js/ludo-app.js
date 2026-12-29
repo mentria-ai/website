@@ -107,11 +107,10 @@
   }
 
   function announce(text) {
-    const all = leadIn ? `${leadIn} ${text}` : text;
+    if (!leadIn && text === spoken) return;
+    $('ludo-live').textContent = leadIn ? `${leadIn} ${text}` : text;
     leadIn = '';
-    if (all === spoken) return;
-    spoken = all;
-    $('ludo-live').textContent = all;
+    spoken = text;
   }
 
   function write(id, text) {

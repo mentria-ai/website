@@ -9451,7 +9451,8 @@
       "leaving_you": "Você sai depois desta vez. Aí o computador joga por você.",
       "returning_you": "Você volta a jogar na próxima vez.",
       "thrown": "O tempo acabou. O computador rolou por {name}.",
-      "thrown_you": "O tempo acabou. O computador rolou por você."
+      "thrown_you": "O tempo acabou. O computador rolou por você.",
+      "leaving": "{name} sai depois desta vez."
     }
   },
   "audience": {

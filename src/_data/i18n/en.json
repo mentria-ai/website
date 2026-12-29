@@ -9451,7 +9451,8 @@
       "leaving_you": "You're leaving after this turn. Then the computer plays for you.",
       "returning_you": "You're back from the next turn.",
       "thrown": "Time's up. The computer threw for {name}.",
-      "thrown_you": "Time's up. The computer threw for you."
+      "thrown_you": "Time's up. The computer threw for you.",
+      "leaving": "{name} is leaving after this turn."
     }
   },
   "audience": {

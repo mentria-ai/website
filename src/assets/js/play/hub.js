@@ -969,6 +969,8 @@ export class PlayTable extends Events {
       this.k = { ...this.k, re: { k: b64u(random(16)), sec: b64u(random(32)), z, until: this.hub.channel.secs() + INVITE_DAYS * DAY } };
       if (!this.saveKeys()) throw fault('full');
       this.lone = false;
+      this.l = { ...this.l, claimed: undefined };
+      this.save();
       this.invAt = 0;
       await this.waitSeat();
     } else if (!this.reLink) await this.waitSeat();

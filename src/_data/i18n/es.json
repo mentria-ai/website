@@ -9451,7 +9451,8 @@
       "leaving_you": "Sales después de este turno. Luego la máquina juega por ti.",
       "returning_you": "Vuelves a jugar en el próximo turno.",
       "thrown": "Se acabó el tiempo. La máquina tiró por {name}.",
-      "thrown_you": "Se acabó el tiempo. La máquina tiró por ti."
+      "thrown_you": "Se acabó el tiempo. La máquina tiró por ti.",
+      "leaving": "{name} sale después de este turno."
     }
   },
   "audience": {

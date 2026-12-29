@@ -21,6 +21,7 @@
     let cue = null;
     let step = 0;
     let came = [];
+    let going = '';
 
     const F = () => mode().friend;
     const table = () => mode().table;
@@ -44,6 +45,8 @@
     const turnText = (seat) => (seat === F().mine ? T.turn_you : fill(P.panel.their_turn, { name: F().nameOf(seat) }));
     const cutText = (t) => (!t.cut || t.result ? '' : t.cut === 'offline' ? (t.size > 2 ? P.panel.offline_many : P.panel.offline) : P.panel.reconnecting);
     const holdText = (t) => cutText(t) || (t.standing.length ? fill(P.lobby.away_two, { name: window.MentriaPlay.together(t.standing.map((i) => F().nameOf(i))) }) : '');
+
+    const goingText = (t) => t.seats.filter((s) => s.kind === 'friend' && s.leaving).map((s) => fill(P.skip.leaving, { name: F().nameOf(s.seat) })).join(' ');
 
     function speak(text) {
       const all = heard.splice(0).slice(-3).concat(text || []).join(' ');
@@ -147,7 +150,7 @@
       else if (me.leaving || me.returning) say(p, who, cutText(t) || (me.leaving ? P.skip.leaving_you : P.skip.returning_you), false);
       else if (hold) say(p, who, hold, false);
       else if (thrown) say(p, fill(P.lobby.rolled, { name: nameOf(p), n: g().die }), forced === t.log.length ? fill(P.skip.thrown, { name: nameOf(p) }) : '', false);
-      else say(p, who, s.kind === 'friend' && s.gone && !s.away ? P.bar.away : '', false);
+      else say(p, who, goingText(t) || (s.kind === 'friend' && s.gone && !s.away ? P.bar.away : ''), false);
       const id = `${t.id}|${t.turn}`;
       const more = [spokenTurn !== id && !thrown ? `${who}.` : '', hold && hold !== spokenHold ? hold : ''].filter(Boolean);
       if (!thrown) spokenTurn = id;
@@ -366,6 +369,9 @@
       over,
       seats() {
         if (!table().state || F().busy || table().result) { roster(); return; }
+        const text = goingText(table());
+        if (text && text !== going) told(text);
+        going = text;
         const { leaving } = own();
         if (F().myTurn && leaving && !parked) { stop(); parked = true; waiting(); } else if (parked && !leaving) view.idle();
         else if (parked || !F().myTurn) waiting();

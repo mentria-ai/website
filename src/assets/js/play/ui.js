@@ -422,7 +422,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
   const refocus = () => {
     const same = [...body.querySelectorAll('button, input, a')].find((e) => (want.id ? e.id === want.id : e.tagName === want.tag && e.textContent === want.text));
     const to = same || (want.view === 'start' && view === 'invite' && !busy ? body.querySelector('.pt-ready') : view === 'start' && want.view !== 'start' ? body.querySelector('.pt-label') : null);
-    if (!to && view === 'game' && want.view !== 'game') { want = null; setTimeout(() => { if (!document.activeElement || document.activeElement === document.body) unfocus(); }); return; }
+    if (!to && view === 'game' && want.view !== 'game') { want = null; setTimeout(() => { const at = document.activeElement; if (!at || at === document.body || at.disabled) unfocus(); }); return; }
     if (!to || to.disabled) return;
     if (!same) to.tabIndex = -1;
     to.focus({ preventScroll: true });

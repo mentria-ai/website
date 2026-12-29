@@ -1172,14 +1172,14 @@ export function createCameraRig(camera, terrain, opts = {}) {
 
   const free = { yaw: 0, pitch: 0, ty: 0, tp: 0, vy: 0, vp: 0, drag: null, pad: false, ok: false, q: new THREE.Quaternion(), e: new THREE.Euler(0, 0, 0, 'YXZ'), off: new THREE.Vector3(), aim: new THREE.Vector3(), ax: new THREE.Vector3() };
   function freeDown(e) {
-    if (!free.ok || (e.button !== 2 && e.button !== 0) || !e.target || e.target.tagName !== 'CANVAS') return;
+    if (!free.ok || e.button !== 2 || !e.target || e.target.tagName !== 'CANVAS') return;
     free.drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
   }
   function freeMove(e) {
     const d = free.drag;
     if (!d || e.pointerId !== d.id) return;
-    free.ty = clamp(free.ty - (e.clientX - d.x) * 0.006, -2.6, 2.6);
-    free.tp = clamp(free.tp - (e.clientY - d.y) * 0.004, -0.6, 0.75);
+    free.ty = clamp(free.ty - (e.clientX - d.x) * 0.0045, -1.3, 1.3);
+    free.tp = clamp(free.tp - (e.clientY - d.y) * 0.0035, -0.6, 0.75);
     d.x = e.clientX; d.y = e.clientY;
   }
   function freeUp(e) { if (free.drag && e.pointerId === free.drag.id) free.drag = null; }
@@ -1443,7 +1443,7 @@ export function createCameraRig(camera, terrain, opts = {}) {
     lens: 0,
     lensScale: 1,
     get introActive() { return intro.on; },
-    get freeLook() { return { yaw: +free.yaw.toFixed(3), pitch: +free.pitch.toFixed(3), active: !!(free.drag || free.pad) }; },
+    get freeLook() { return { yaw: +free.yaw.toFixed(3), pitch: +free.pitch.toFixed(3), active: !!(free.drag || free.pad), mouse: !!free.drag }; },
     get introInfo() { return intro.on ? { t: +intro.t.toFixed(2), end: intro.plan.end, shot: intro.idx >= 0 ? intro.plan.shots[intro.idx].name : null, card: intro.card } : null; },
     intro(d) {
       if (!d || !d.pos) return null;
@@ -1644,7 +1644,9 @@ export function createCameraRig(camera, terrain, opts = {}) {
         free.pitch += (free.tp - free.pitch) * fk;
         free.vy = 0; free.vp = 0;
       } else if (rdt > 0) {
-        const w = CHASE.lookBack, a = 1 + 2 * rdt * w, h2 = rdt * rdt * w * w, inv = 1 / (a + h2);
+        const inp = ctx.input;
+        const steering = !!inp && (Math.abs(inp.roll || 0) > 0.3 || Math.abs(inp.pitch || 0) > 0.3);
+        const w = CHASE.lookBack * (steering ? 2 : 1), a = 1 + 2 * rdt * w, h2 = rdt * rdt * w * w, inv = 1 / (a + h2);
         const ny = (a * free.yaw + rdt * free.vy) * inv, np = (a * free.pitch + rdt * free.vp) * inv;
         free.vy = (free.vy - rdt * w * w * free.yaw) * inv; free.vp = (free.vp - rdt * w * w * free.pitch) * inv;
         free.yaw = ny; free.pitch = np;

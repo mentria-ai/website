@@ -117,6 +117,7 @@ html.reduce-motion .wf-s.on .wf-in { animation: none; }
 .wf-row { position: relative; display: flex; justify-content: space-between; align-items: center; gap: calc(var(--m) * 16); min-height: max(36px, calc(var(--m) * 50)); padding: calc(var(--m) * 6) calc(var(--m) * 18) calc(var(--m) * 6) calc(var(--m) * 20); font-family: var(--display); font-stretch: 87.5%; font-size: var(--fs-l); font-weight: 650; letter-spacing: 0.07em; text-transform: uppercase; color: rgba(242, 239, 232, 0.86); background: rgba(9, 13, 18, 0.28); border-left: max(2px, calc(var(--m) * 3)) solid transparent; transition: background 120ms ease, color 120ms ease, border-color 120ms ease; }
 .wf-row > span { font-family: var(--text); font-size: var(--fs-xs); font-weight: 550; letter-spacing: 0.04em; text-transform: none; color: var(--dim); text-align: right; }
 .wf-row.focus { background: rgba(242, 239, 232, 0.12); color: var(--ink); border-left-color: var(--accent); }
+.wf-row.fly { font-size: calc(var(--fs-l) * 1.15); letter-spacing: 0.1em; color: var(--ink); }
 .wf-row.focus > span { color: rgba(242, 239, 232, 0.86); }
 .wf-row.arm { border-left-color: var(--red); }
 .wf-row.set > span { display: flex; align-items: center; gap: calc(var(--m) * 4); font-family: var(--display); font-stretch: 87.5%; font-size: var(--fs-m); font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); }
@@ -273,6 +274,16 @@ html.reduce-motion #veil .wv-s { animation: none; }
   .wf-settings .wf-row { min-height: max(30px, calc(var(--m) * 42)); padding-top: calc(var(--m) * 3); padding-bottom: calc(var(--m) * 3); }
   .wf-settings .wf-nav { gap: max(2px, calc(var(--m) * 3)); }
   .wf-settings .wf-hint { margin-top: calc(var(--m) * 10); min-height: calc(var(--m) * 36); }
+}
+@media (max-height: 620px) {
+  .wf-title .wf-col { top: calc(50% - max(10px, 3vh)); max-height: calc(100vh - max(56px, 15vh)); }
+  .wf-title .wf-word { font-size: clamp(30px, 9vh, calc(var(--m) * 70)); }
+  .wf-title .wf-rule { margin: max(6px, 1.6vh) 0 max(5px, 1.2vh); }
+  .wf-title .wf-place { margin-bottom: max(8px, 2.4vh); }
+  .wf-title .wf-nav { gap: 2px; }
+  .wf-title .wf-row { min-height: max(26px, 6.8vh); padding-top: 2px; padding-bottom: 2px; font-size: max(14px, 3.4vh); }
+  .wf-title .wf-row.fly { font-size: max(16px, 3.9vh); }
+  .wf-title .wf-prog { display: none; }
 }
 @media (max-height: 680px) {
   .wf-free .wf-lrow { grid-template-columns: minmax(0, 1fr) auto; }
@@ -640,12 +651,19 @@ export function createFront(opts) {
     tNav.textContent = '';
     const fsn = seasonOfItem(-1);
     const lx = freeExits[lastExitIdx()];
-    row(tNav, 'freeplay', 'Free flight', (lx ? lx.name + ' · ' : '') + cap(fsn) + ' · no clock');
+    const freeSub = freeExits.length + ' exits · no clock';
     const tut = tutorialIdx();
     const rec = recommendedIdx();
-    if (rec >= 0 && rec === tut) { const b = row(tNav, 'first', lines[rec].name, 'new pilots · guided · 1 min'); b.dataset.i = String(rec); }
-    else if (lastIdx != null && lastIdx >= 0 && lastIdx < lines.length) { const b = row(tNav, 'first', 'Continue', lines[lastIdx].name + ' · ' + cap(seasonOfItem(lastIdx))); b.dataset.i = String(lastIdx); }
-    else if (rec >= 0) { const b = row(tNav, 'first', lines[rec].name, 'next challenge'); b.dataset.i = String(rec); }
+    if (rec >= 0 && rec === tut) {
+      const b = row(tNav, 'first', 'Fly', lines[rec].name + ' · guided · 1 min'); b.dataset.i = String(rec); b.classList.add('fly');
+      row(tNav, 'freeplay', 'Free flight', freeSub);
+    } else {
+      const fb = row(tNav, lx ? 'flyfree' : 'freeplay', 'Fly', (lx ? lx.name + ' · ' : '') + cap(fsn) + ' · free flight'); fb.classList.add('fly');
+      if (lx) fb.dataset.k = String(lastExitIdx());
+      row(tNav, 'freeplay', 'Free flight', freeSub);
+      if (lastIdx != null && lastIdx >= 0 && lastIdx < lines.length) { const b = row(tNav, 'first', 'Continue', lines[lastIdx].name + ' · ' + cap(seasonOfItem(lastIdx))); b.dataset.i = String(lastIdx); }
+      else if (rec >= 0) { const b = row(tNav, 'first', lines[rec].name, 'next challenge'); b.dataset.i = String(rec); }
+    }
     const nLines = lines.filter((l, i) => i !== tut).length;
     row(tNav, 'play', 'Challenges', nLines + ' lines · rings · medals');
     setRow(tNav, 'season', 'Season');
@@ -1403,6 +1421,7 @@ export function createFront(opts) {
       if (screen === 'title') {
         if (a === 'first' && b.dataset.i != null) { const l = lines[Number(b.dataset.i)]; if (l) { p = l.exit; art = lineArt(infoOf(Number(b.dataset.i)).key, seasonOfItem(Number(b.dataset.i))); } }
         else if (a === 'play') { const i = itemAt(defaultPos()); if (i >= 0 && lines[i]) { p = lines[i].exit; art = lineArt(infoOf(i).key, seasonOfItem(i)); } }
+        else if (a === 'flyfree') { p = freeExits[Number(b.dataset.k)] || freeExits[lastExitIdx()]; art = lineArt('free', seasonOfItem(-1)); }
         else if (a === 'freeplay' || !intentKey) { p = lastWasDrop && dropPt ? dropPt : freeExits[lastExitIdx()]; art = lineArt('free', seasonOfItem(-1)); }
       } else if (screen === 'free') {
         p = isDropRow() ? dropPt : freeExits[focus];

@@ -18,7 +18,7 @@
     let spokenHold = '';
     let forced = -1;
     let parked = false;
-    let prompt = null;
+    let cue = null;
     let step = 0;
     let came = [];
 
@@ -68,7 +68,7 @@
 
     function stop() {
       run++;
-      prompt = null;
+      cue = null;
       rest();
       mayReturn();
     }
@@ -108,7 +108,7 @@
 
     function draw(t, why) {
       run++;
-      prompt = null;
+      cue = null;
       parked = false;
       if (why === 'opened') { heard = []; spokenTurn = spokenHold = ''; forced = -1; came = t.seats.filter((s) => s.kind === 'friend').map((s) => s.name || P.panel.friend); }
       sees();
@@ -139,7 +139,7 @@
       const me = own();
       const who = turnText(t.turn);
       wanted = false;
-      prompt = null;
+      cue = null;
       face(p);
       if (!thrown) dice.glow(0);
       roster();
@@ -166,22 +166,22 @@
         dice.glow(0);
         if (!wanted) {
           lead(heard.splice(0).slice(-3).join(' '));
-          prompt = () => { const hold = holdText(table()); if (hold) say(p, T.turn_you, hold); else invite(p); };
-          prompt();
+          cue = () => { const hold = holdText(table()); if (hold) say(p, T.turn_you, hold); else invite(p); };
+          cue();
           await pressed();
           if (off()) return;
         }
         wanted = true;
-        prompt = null;
+        cue = null;
         let here = false;
         F().wait(() => {
           if (here || off()) return;
-          prompt = () => { const t = table(); const list = t.waitsFor; say(p, T.you, holdText(t) || (list.length === 1 ? fill(P.panel.waiting_dice, { name: F().nameOf(list[0]) }) : P.panel.waiting_dice_all)); };
-          prompt();
+          cue = () => { const t = table(); const list = t.waitsFor; say(p, T.you, holdText(t) || (list.length === 1 ? fill(P.panel.waiting_dice, { name: F().nameOf(list[0]) }) : P.panel.waiting_dice_all)); };
+          cue();
         }, 700);
         const got = await F().roll();
         here = true;
-        if (!off()) prompt = null;
+        if (!off()) cue = null;
         if (!got || off()) return;
         wanted = false;
         State.g = Model.apply(g(), { kind: 'roll', value: got[0] });
@@ -369,7 +369,7 @@
         const { leaving } = own();
         if (F().myTurn && leaving && !parked) { stop(); parked = true; waiting(); } else if (parked && !leaving) view.idle();
         else if (parked || !F().myTurn) waiting();
-        else { roster(); if (prompt) prompt(); }
+        else { roster(); if (cue) cue(); }
       },
       link() { if (table().state && !F().busy && !table().result) view.seats(); else if (table().phase === 'playing' && !table().state) say(0, P.lobby.deciding, cutText(table()), false); },
       bars: () => roster(),

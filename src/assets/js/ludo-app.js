@@ -553,7 +553,13 @@
     for (const part of side.querySelectorAll(':scope > .ld-throw, :scope > .ld-acts')) { const r = part.getBoundingClientRect(); part.inert = r.top + r.height / 2 > edge; }
   }
 
-  function openPanel(on, focus = false) {
+  let homeless = false;
+  function toDie() {
+    rollBtn.focus({ preventScroll: true });
+    homeless = document.activeElement !== rollBtn;
+  }
+
+  function openPanel(on, focus = false, byItself = false) {
     const el = $('panel');
     if (el.hidden === !on) { chrome(); return; }
     const inside = el.contains(document.activeElement);
@@ -564,12 +570,14 @@
     cover();
     chrome();
     if (on && (focus || under)) $('panel-h').focus({ preventScroll: true });
-    else if (!on && inside) (online() ? $('btn-friends') : rollBtn).focus({ preventScroll: true });
+    else if (!on && (inside || homeless)) (online() && !byItself && !homeless ? $('btn-friends') : rollBtn).focus({ preventScroll: true });
+    if (!on) homeless = false;
   }
 
   function goOnline(id) {
     if (!online()) {
       spoken = '';
+      $('ludo-live').textContent = '';
       State.local = { g: State.g, mode: State.mode, who: State.who, held: State.held, again: State.again.slice() };
       save();
       hold(false);
@@ -610,7 +618,7 @@
     lead: (text) => { leadIn = text; },
     hint: (text) => write('say-what', text),
     told,
-    panel: (on, focus) => openPanel(on, focus),
+    panel: (on, focus) => openPanel(on, focus, true),
     ring(q) {
       const el = $('clock');
       el.style.opacity = q ? 1 : 0;
@@ -637,7 +645,7 @@
 
   const mode = window.FriendMode.create({
     rules: Online.rules, strings: P, name: GAME_NAME, prefix: PREFIX, online,
-    show: (text) => told(text, 5000), changed: () => chrome(), announce, unfocus: () => rollBtn.focus({ preventScroll: true }),
+    show: (text) => told(text, 5000), changed: () => chrome(), announce, unfocus: toDie,
     mount: (lib) => ({
       view: { ...Online.view, ask: (d) => { mode.ask(d); }, list: chrome, tell: told, showPanel: (on) => openPanel(on), bars: () => { if (online()) { roster(); chrome(); } }, clear: () => { if (online()) Online.blank(); } },
       setup: Online.setup(lib), together: true, colours: Online.names, tones: Online.tones, most: 14,

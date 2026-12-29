@@ -123,6 +123,7 @@ localeReload: true
         </div>
       </div>
       <div class="ld-acts">
+        <p class="ld-note" id="chat-note" aria-hidden="true"></p>
         <button type="button" class="ld-act" id="btn-friends" aria-controls="panel" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5h15v10.500h-8l-4 3.500v-3.500h-3z"/></svg><span>{{ "play.bar.friends" | t }}</span></button>
         <button type="button" class="ld-act" id="btn-undo" disabled hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 4.5 9l4 4M4.8 9h9.4a5.2 5.2 0 0 1 0 10.4H9"/></svg><span>{{ "tool.ludo.undo" | t }}</span></button>
         <button type="button" class="ld-act" id="btn-new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1M19.5 4v4h-4"/></svg><span>{{ "tool.ludo.new_game" | t }}</span></button>
@@ -131,7 +132,6 @@ localeReload: true
         <button type="button" class="ld-act" id="btn-resign" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20.5V4.500M6 5h11.500l-2.600 4 2.600 4H6"/></svg><span>{{ "play.bar.resign" | t }}</span></button>
         <div class="ld-ask" id="ask" role="group" aria-labelledby="ask-text" hidden><span id="ask-text"></span><button type="button" class="ld-btn ld-btn--main" id="btn-accept">{{ "play.ask.accept" | t }}</button><button type="button" class="ld-btn" id="btn-decline">{{ "play.ask.decline" | t }}</button></div>
       </div>
-      <p class="ld-note" id="chat-note" aria-hidden="true"></p>
       <div class="ld-hints"><p class="ld-hint" data-hint="auto">{{ "tool.ludo.auto_move_label" | t }}</p><p class="ld-hint" data-hint="quick">{{ "tool.ludo.quick_label" | t }}</p></div>
     </div>
     <section class="ld-panel" id="panel" aria-labelledby="panel-h" hidden>
@@ -308,8 +308,7 @@ main { max-width: 1180px; }
 .ld-reason { margin: 0.3rem 0 0; font-size: 0.8rem; color: var(--term-muted); }
 .ld-act.is-news span::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 0.35rem; border-radius: 50%; background: var(--syn-pink); }
 .ld-acts { position: relative; }
-.ld-side { position: relative; }
-.ld-note { position: absolute; left: 0.5rem; right: 0.5rem; bottom: 62px; z-index: 5; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 0; padding: 0.55rem 0.75rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: #121314; color: var(--term-fg-strong); font-family: var(--font-body); font-size: 0.86rem; line-height: 1.4; overflow-wrap: anywhere; opacity: 0; pointer-events: none; transition: opacity 180ms var(--ease-in-out); }
+.ld-note { position: absolute; left: 0; right: 0; bottom: calc(100% + 0.4rem); z-index: 5; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 0; padding: 0.55rem 0.75rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: #121314; color: var(--term-fg-strong); font-family: var(--font-body); font-size: 0.86rem; line-height: 1.4; overflow-wrap: anywhere; opacity: 0; pointer-events: none; transition: opacity 180ms var(--ease-in-out); }
 .ld-note.is-on { opacity: 1; }
 .ld-ask { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0 0.4rem; border-radius: var(--radius-md); background: #0d0f10; font-family: var(--font-body); font-size: 0.84rem; line-height: 1.3; color: var(--term-fg-strong); }
 .ld-ask span { min-width: 0; }

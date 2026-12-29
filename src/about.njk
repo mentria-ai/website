@@ -44,6 +44,7 @@ localeReload: true
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>
         <span class="about-refresh__label">{{ "pwa.banner_title" | t }}</span>
       </button>
+      <p class="about-install-none" id="about-install-none" tabindex="-1" hidden>{{ "about.install_none" | t }}</p>
     </div>
   </div>
 
@@ -476,6 +477,9 @@ localeReload: true
   .about-whatsnew__star { color: var(--syn-amber); }
   .about-whatsnew__star:hover { color: var(--term-fg-strong); }
   .about-refresh--go { color: var(--accent); border-color: var(--accent); }
+  .about-refresh.is-here { box-shadow: 0 0 0 4px rgba(110, 243, 197, 0.22); }
+  .about-install-none { flex-basis: 100%; margin: 0; font-size: 0.85rem; line-height: 1.5; color: var(--term-muted); }
+  .about-install-none:focus { outline: none; }
   .about-copyright { font-size: 12px; }
   .about-refresh { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: 12px; padding: 7px 14px; border: 1px solid var(--term-border); border-radius: 999px; background: transparent; color: var(--term-fg); cursor: pointer; transition: color 120ms, border-color 120ms, box-shadow 150ms; }
   .about-refresh:hover { color: var(--syn-cyan); border-color: var(--syn-cyan); box-shadow: var(--glow-cyan-soft); }
@@ -1837,9 +1841,21 @@ localeReload: true
     }
 
     var SPOTS = { advanced: 'about-advanced', data: 'about-data', backup: 'about-data', sync: 'about-sync', identity: 'about-identity-card', 'add-device': 'about-pair-card', 'join-device': 'about-join-card' };
+    function whenLoaded(fn) {
+      if (document.readyState === 'complete') fn();
+      else window.addEventListener('load', fn, { once: true });
+    }
+    function goToInstall() {
+      var spot = document.getElementById('about-install');
+      if (spot.hidden) { spot = document.getElementById('about-install-none'); spot.hidden = false; }
+      spot.scrollIntoView({ block: 'center' });
+      spot.focus({ preventScroll: true });
+      spot.classList.add('is-here');
+    }
     function goTo(hash) {
       var link = /^#pair=(?:mentria-sync:\/\/)?([A-Za-z2-7-]{16,24})$/.exec(hash);
       var name = link ? 'join-device' : hash.slice(1);
+      if (name === 'install') { whenLoaded(goToInstall); return; }
       var spot = Object.prototype.hasOwnProperty.call(SPOTS, name) ? document.getElementById(SPOTS[name]) : null;
       if (!spot) return;
       document.getElementById('about-advanced').open = true;

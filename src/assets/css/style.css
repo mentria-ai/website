@@ -1404,6 +1404,13 @@ html:not(.app-chrome):not(.is-fullscreen-tool) .terminal-frame__info { display: 
   cursor: pointer;
 }
 .pwa-install-sheet__other[hidden] { display: none; }
+.pwa-install-sheet__when { margin: 0 0 12px; text-align: center; font-size: 14px; line-height: 1.5; color: var(--term-fg); }
+.pwa-install-sheet__when .pwa-inline-icon { display: inline-block; vertical-align: -3px; color: var(--syn-cyan); }
+.pwa-install-sheet__copy { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 12px; margin: 0 0 4px; }
+.pwa-install-sheet__copy[hidden] { display: none; }
+.pwa-install-sheet__link { padding: 8px 12px; border: 1px solid var(--term-border-strong); border-radius: 8px; font-family: var(--font-mono); font-size: 13px; color: var(--term-fg-strong); overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
+.pwa-install-sheet__hint { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: var(--term-fg); }
+.pwa-install-sheet__hint:empty { display: none; }
 @media (hover: hover) { .pwa-install-sheet__other:hover { color: var(--term-fg); } }
 @media (max-height: 700px) {
   .pwa-install-sheet__pics { margin-bottom: 12px; }

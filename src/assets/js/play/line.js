@@ -115,7 +115,7 @@ export class Line {
     this.after(async () => {
       const m = await openFrom(chan, author, ev.content);
       if (!m || this.closed || (info.stored && m.t !== 'v')) return;
-      this.table.fromLive(seat, m, own);
+      this.table.fromLive(seat, m, own, !!info.stored);
     });
   }
 

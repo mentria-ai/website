@@ -545,11 +545,14 @@
     });
   }
 
+  const stepBack = window.MentriaUI && window.MentriaUI.backLayer ? window.MentriaUI.backLayer(() => openPanel(false)) : () => {};
+
   function cover() {
     const el = $('panel');
     const side = document.querySelector('.ld-side');
     const edge = el.hidden ? Infinity : getComputedStyle(side).visibility === 'hidden' ? -Infinity : app.getBoundingClientRect().top + el.offsetTop;
     for (const part of side.querySelectorAll(':scope > .ld-throw, :scope > .ld-acts')) { const r = part.getBoundingClientRect(); part.inert = r.top + r.height / 2 > edge; }
+    stepBack(!el.hidden && getComputedStyle(el).position === 'absolute');
   }
 
   let homeless = false;

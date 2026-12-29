@@ -15,6 +15,7 @@ window.mentriaOneTap = (function () {
       e.stopImmediatePropagation();
       return;
     }
+    held = null;
     last = tap && { x: tap.x, y: tap.y, t: e.timeStamp };
   }, true);
   document.addEventListener('keydown', function (e) {

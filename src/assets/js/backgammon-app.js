@@ -788,6 +788,7 @@
       Shell.S.apart = true;
       Shell.hold(false);
       S.mode = 'online';
+      say('');
       empty();
     }
     Shell.openTab('online', !id);

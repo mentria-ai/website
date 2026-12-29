@@ -147,6 +147,7 @@ relatedInFrame: true
 </section>
 {% include "terminal-frame-close.njk" %}
 {% include "tool-schema.njk" %}
+{% include "one-tap.njk" %}
 
 <script>
 (() => {
@@ -605,6 +606,7 @@ relatedInFrame: true
   }
 
   toggleBtn.addEventListener('click', () => {
+    mentriaOneTap();
     if (running) stopTracking(false);
     else if (sessionElapsed > 0) beginTracking();
     else start();
@@ -612,6 +614,7 @@ relatedInFrame: true
 
   document.querySelectorAll('[data-sc-back]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      mentriaOneTap();
       showPanel(null);
       toggleBtn.textContent = sessionElapsed > 0 ? COPY.btnResume : COPY.btnStart;
       hintEl.hidden = true;
@@ -619,6 +622,7 @@ relatedInFrame: true
   });
 
   permBtn.addEventListener('click', async () => {
+    mentriaOneTap();
     try {
       const res = await askMotion();
       if (res === 'granted') {

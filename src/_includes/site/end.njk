@@ -446,10 +446,33 @@ try {
         if (!dlg) return;
         var native = typeof dlg.showPopover === 'function';
         var scrim = null;
+        var shield = null;
         if (!native) dlg.hidden = true;
         function isShown() { return native ? dlg.matches(':popover-open') : !dlg.hidden; }
+        function makeShield() {
+          var el = document.createElement('div');
+          el.className = 'm-dialog-shield';
+          el.setAttribute('popover', 'manual');
+          el.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;touch-action:none';
+          ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu', 'touchstart', 'touchmove', 'touchend', 'wheel'].forEach(function (t) {
+            el.addEventListener(t, function (e) {
+              e.stopPropagation();
+              if (t === 'mousedown' || t === 'contextmenu' || t === 'wheel') e.preventDefault();
+            }, { passive: t.indexOf('touch') === 0 });
+          });
+          document.body.insertBefore(el, dlg);
+          return el;
+        }
+        dlg.addEventListener('mousedown', function (e) {
+          if (!e.target.closest('button, label, input')) e.preventDefault();
+        });
         function reveal() {
-          if (native) { dlg.showPopover(); return; }
+          if (native) {
+            shield = shield || makeShield();
+            shield.showPopover();
+            dlg.showPopover();
+            return;
+          }
           scrim = document.createElement('div');
           scrim.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483646;background:rgba(0,0,0,.55)';
           document.body.appendChild(scrim);
@@ -458,7 +481,7 @@ try {
           dlg.hidden = false;
         }
         function conceal() {
-          if (native) { dlg.hidePopover(); return; }
+          if (native) { dlg.hidePopover(); shield.hidePopover(); return; }
           dlg.hidden = true;
           dlg.removeAttribute('data-open');
           dlg.style.cssText = '';
@@ -512,8 +535,10 @@ try {
           return (typeof o.cancel === 'string' && o.cancel) || acts[o.keep] || (PLAY.indexOf(o.act) !== -1 ? acts.keep_playing : '') || '';
         }
         function trapKey(e) {
-          if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); settle(false); return; }
+          e.stopPropagation();
+          if (e.key === 'Escape') { e.preventDefault(); settle(false); return; }
           if (e.key === 'Enter' && e.repeat && forDownload) { e.preventDefault(); return; }
+          if ((e.key === 'Enter' || e.key === ' ') && !dlg.contains(document.activeElement)) { e.preventDefault(); safeBtn.focus(); return; }
           if (e.key !== 'Tab') return;
           var focusables = [checkRow && !checkRow.hidden ? checkBox : null, cancelBtn, okBtn].filter(function (b) { return b && !b.hidden; });
           if (!focusables.length) return;

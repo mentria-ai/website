@@ -32,6 +32,7 @@ export class Table {
     this.resumed = 0;
     this.awayFrom = env.now();
     this.freshTill = 0;
+    this.caughtAt = 0;
     this.pool = new Map();
     this.refused = new Set();
     this.noted = new Set();
@@ -131,18 +132,19 @@ export class Table {
     const id = this.rollId;
     if (w.end || !this.led.need(w) || (this.full && this.full.id === id) || !this.contributes(w).every((i) => this.opened(w, i))) return;
     const now = this.env.now();
-    this.full = { id, at: this.ready ? now : Math.max(this.times[this.times.length - 1], Math.min(this.lostAt, now)), low: this.lowest(this.lows[this.lows.length - 1]) };
+    this.full = { id, at: this.ready ? now : Math.max(this.times[this.times.length - 1], Math.min(this.lostAt, now)), low: this.contributes(w).some((i) => this.heard.get(`${w.seats[i].s}|${w.h}|${w.roll}`) > this.caughtAt) && this.ready ? now : this.lowest(this.lows[this.lows.length - 1], this.tip.h) };
   }
 
   get stepAt() { return Math.max(this.times[this.times.length - 1], this.resumed); }
 
-  get base() {
+  baseOf(h) {
     const now = this.env.now();
     if (this.current_() < now) return this.lostAt;
-    return this.readyAt !== null || now <= this.freshTill ? Math.min(now, this.awayFrom) : now;
+    const old = !this.met.has(h) || this.met.get(h) <= this.caughtAt;
+    return old && (this.readyAt !== null || now <= this.freshTill) ? Math.min(now, this.awayFrom) : now;
   }
 
-  lowest(from) { return Math.min(this.env.now(), Math.max(from, this.base)); }
+  lowest(from, h) { return Math.min(this.env.now(), Math.max(from, this.baseOf(h))); }
 
   restart() {
     const now = this.env.now();
@@ -459,6 +461,7 @@ export class Table {
     this.led.hold([w]);
     this.times = this.times.concat(this.env.now());
     this.lows = this.lows.concat(this.env.now());
+    this.met.set(w.h, this.env.now());
     if (seat !== undefined) this.stamp(seat, 0);
     if (this.movable(w)) this.movedAt = this.copyAt = this.env.now();
     this.turned(w.up.state === w.state);
@@ -483,7 +486,7 @@ export class Table {
     this.led.hold(fresh);
     this.times = this.times.slice(0, k + 1).concat(fresh.map(() => now));
     this.lows = this.lows.slice(0, k + 1);
-    for (const w of fresh) this.lows.push(this.lowest(Math.min(now, this.lows[this.lows.length - 1] + (w.entry.k === 'late' ? this.limit : 0))));
+    for (const w of fresh) this.lows.push(this.lowest(Math.min(now, this.lows[this.lows.length - 1] + (w.entry.k === 'late' ? this.limit : 0)), w.h));
     if (fresh.some((w) => this.movable(w))) this.movedAt = this.copyAt = now;
     this.led.forget([this.log_].concat(this.versions(), dropped.length ? [old] : []));
     this.turned(!dropped.length && fresh.every((w) => w.up.state === w.state));
@@ -549,8 +552,8 @@ export class Table {
       const limit = turn ? this.limit + (e.k === 'late' && e.x !== undefined ? 0 : this.T.grace) + pos * this.T.step : e.k === 'away' && !e.b ? this.patience(w, line, pos, e.z, true) : this.T.values + pos * this.T.step;
       const first = i === k + 1;
       owed += limit;
-      const absent = this.mine.includes(named) ? this.base < now : this.settled && this.lostFor(named, true) >= 0;
-      const due = (first ? this.beganAt(w, k, turn, absent) + limit : (absent ? this.base : now) + owed) - this.T.slack;
+      const absent = this.mine.includes(named) ? this.baseOf(next[i - 1].h) < now : this.settled && this.lostFor(named, true) >= 0;
+      const due = (first ? this.beganAt(w, k, turn, absent) + limit : (absent ? this.baseOf(next[i - 1].h) : now) + owed) - this.T.slack;
       const met = Math.max(due, this.met.has(next[i].h) ? this.met.get(next[i].h) : now);
       if (e.k === 'away') {
         if (!(e.b && turn) && this.heardBefore(w, e.z, met)) return { at: i, never: true };
@@ -583,7 +586,7 @@ export class Table {
 
   patience(w, line, pos, z, judging) {
     const gave = (i) => this.heard.has(`${w.seats[i].s}|${w.h}|${w.roll}`);
-    if (this.lostFor(z, judging) < this.T.glance - (judging ? this.T.slack : 0) || z === line[0] || gave(z) || gave(line[0])) return this.T.values + pos * this.T.step;
+    if (this.lostFor(z, judging) < this.T.glance - (judging ? this.T.slack : 0) || gave(z) || gave(line[0])) return this.T.values + pos * this.T.step;
     return this.T.lost + line.slice(0, pos).filter((i) => i !== z && this.lostFor(i, judging) < 0).length * this.T.step;
   }
 
@@ -813,7 +816,7 @@ export class Table {
 
   caughtUp({ mineThere = false } = {}) {
     this.during(() => {
-      if (!this.ready) { this.readyAt = this.env.now(); this.awayFrom = this.lostAt; this.restart(); }
+      if (!this.ready) { this.readyAt = this.env.now(); this.awayFrom = this.lostAt; this.caughtAt = this.readyAt; this.restart(); }
       this.ready = true;
       if (this.has && !this.top.end) for (const i of this.mine) if (this.tip.by === i && !this.led.signs(this.log_).some((x) => x.key === this.tip.seats[i].s && x.n === this.tip.n)) this.stamp(i, 0);
       if (this.acting && this.topAct >= this.act) this.act = this.topAct + 1;

@@ -9264,7 +9264,8 @@
       "seat_wait": "Esperando {name}. O lugar é seu quando {name} abrir a Mentria.",
       "chat_missed": "Não entregue a {name}",
       "left_game": "{name} removeu esta partida e não vê mais seus lances.",
-      "score_match": "Disputas vencidas: você {a}, {name} {b}"
+      "score_match": "Disputas vencidas: você {a}, {name} {b}",
+      "link_closed": "{name} voltou, então o novo link não funciona mais."
     },
     "ask": {
       "draw_offer": "Propor empate",

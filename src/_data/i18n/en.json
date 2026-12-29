@@ -9264,7 +9264,8 @@
       "seat_wait": "Waiting for {name}. You get the seat when they open Mentria.",
       "chat_missed": "Not delivered to {name}",
       "left_game": "{name} removed this game and can't see your moves any more.",
-      "score_match": "Matches won: you {a}, {name} {b}"
+      "score_match": "Matches won: you {a}, {name} {b}",
+      "link_closed": "{name} is back, so the new invite link is closed."
     },
     "ask": {
       "draw_offer": "Offer a draw",

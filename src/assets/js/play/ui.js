@@ -417,6 +417,14 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
     return [live, fill(S.their_turn, { name })];
   };
 
+  const linkClosed = () => {
+    const s = extra.length > 5 ? table.seats[Number(extra.slice(5))] : friendOf(table);
+    extra = '';
+    if (!invite || !s || s.given !== undefined || !s.here || table.result) return;
+    const text = told = fill(S.link_closed, { name: nameAt(s.seat) });
+    setTimeout(() => { if (told === text) { told = ''; draw(); } }, 8000);
+  };
+
   let sig = '';
   let want = null;
   const refocus = () => {
@@ -429,9 +437,9 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
     want = null;
   };
   const draw = () => {
+    if (extra.startsWith('again') && table && !table.reopened) linkClosed();
     const [kind, text] = statusNow();
     say(kind, text);
-    if (extra.startsWith('again') && table && !table.reopened) extra = '';
     const next = !table ? 'start' : table.phase === 'waiting' || table.phase === 'lobby' ? 'invite' : 'game';
     const f = table && friendOf(table);
     const now = JSON.stringify([next, side, extra, !!busy, invite && invite.url, sentTo, table && [table.id, table.phase, table.elsewhere, table.fault, table.missing, table.givenAway, !!table.result, !!table.late, table.expired, table.log.length > 0, table.myTurn, table.cut, table.size > 2 ? table.seats.map((s) => [s.kind, s.name, s.here, s.gone, s.away, s.given, s.leaving, s.returning]) : f && [f.here, f.gone, f.name, f.given], table.phase === 'lobby' && !!busy, talk().length > 0, table.nameless, table.quietFor >= 7 * 86400000, table.score, table.result && table.result.winner, table.left, table.few, table.refusals, table.phase === 'lobby' && table.unanswered, !!table.l.al, !!table.l.noAlerts], next !== 'game' && game.tables().map((t) => [t.id, t.name, t.status, t.news, t.over, t.again, t.held, t.left, t.opening, t.declined])]);

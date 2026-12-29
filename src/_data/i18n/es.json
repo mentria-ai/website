@@ -9264,7 +9264,8 @@
       "seat_wait": "Esperando a {name}. Tendrás el puesto cuando abra Mentria.",
       "chat_missed": "No entregado a {name}",
       "left_game": "{name} quitó esta partida y ya no ve tus jugadas.",
-      "score_match": "Encuentros ganados: tú {a}, {name} {b}"
+      "score_match": "Encuentros ganados: tú {a}, {name} {b}",
+      "link_closed": "{name} ha vuelto, así que el enlace nuevo ya no sirve."
     },
     "ask": {
       "draw_offer": "Ofrecer tablas",

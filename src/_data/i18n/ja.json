@@ -9264,7 +9264,8 @@
       "seat_wait": "{name}さんを待っています。{name}さんがMentriaを開くと、席に着けます。",
       "chat_missed": "{name}さんには届いていません",
       "left_game": "{name}さんはこのゲームを削除しました。あなたの手はもう届きません。",
-      "score_match": "勝った試合: あなた {a}、{name}さん {b}"
+      "score_match": "勝った試合: あなた {a}、{name}さん {b}",
+      "link_closed": "{name}さんが戻ったので、新しい招待リンクは使えなくなりました。"
     },
     "ask": {
       "draw_offer": "引き分けを提案",

@@ -9264,7 +9264,8 @@
       "seat_wait": "En attente de {name}. Vous aurez la place à sa prochaine visite sur Mentria.",
       "chat_missed": "Non remis à {name}",
       "left_game": "{name} a retiré cette partie et ne voit plus vos coups.",
-      "score_match": "Matchs gagnés : vous {a}, {name} {b}"
+      "score_match": "Matchs gagnés : vous {a}, {name} {b}",
+      "link_closed": "{name} est de retour, le nouveau lien ne marche donc plus."
     },
     "ask": {
       "draw_offer": "Proposer la nulle",

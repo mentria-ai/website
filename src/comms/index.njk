@@ -5114,6 +5114,9 @@ let krNoDeviceHere = false;
 let krLinkMode = null;
 let krOldOpen = false;
 let krDeclined = false;
+const KR_LATER_KEY = 'unlock_later';
+const krSaidLater = () => { try { return !!MentriaStore.get('comms', KR_LATER_KEY); } catch (_) { return false; } };
+const krSayLater = () => { try { MentriaStore.set('comms', KR_LATER_KEY, true); } catch (_) {} };
 let krEpoch = null;
 let krLateP = null;
 const KR_WAIT_MS = 5000;
@@ -5176,7 +5179,7 @@ const krRefreshUI = (state, cardMode, oldHere) => {
   els.idErr.hidden = cardMode && !oldShown;
   els.lockOld.hidden = !oldHere;
   els.lockOld.setAttribute('aria-expanded', oldShown ? 'true' : 'false');
-  els.lockLink.hidden = !(on && state === 'locked' && !cardMode && !krBroken && I && !krHas());
+  els.lockLink.hidden = !(on && state === 'locked' && !cardMode && !krBroken && I && KR.state().setUp && !krHas());
   krSlot(els.idCardSlot, cardMode && !els.idLocked.hidden, () => { krOpen(); });
   els.idLock.hidden = !(on && state === 'unlocked' && krOpened);
   const mode = on && state === 'unlocked' && I && !krOpened && !krBroken ? krLinkMode : null;
@@ -5738,7 +5741,7 @@ const krVerifyOld = async (code) => {
 const krSetupLegacy = async ({ typed, verify } = {}) => {
   const I = window.MentriaIdentity;
   if (!krOn() || krBroken || !I.isUnlocked() || krHas()) return;
-  const opts = { service: 'identity', secret: new Uint8Array(I.getSecret()) };
+  const opts = { service: 'identity', secret: new Uint8Array(I.getSecret()), onLater: krSayLater };
   let ok = false;
   try {
     const code = krSavedCode(typed);
@@ -5761,6 +5764,7 @@ const krSetupLegacy = async ({ typed, verify } = {}) => {
     krLinkMode = null;
     await krKeepRemembered();
   } else if (KR.state().unlocked) await krLinkNow();
+  if (krLinkMode === 'offer' && krSaidLater()) krLinkMode = null;
   refreshIdUI();
   refreshPasskeyOffer(false);
 };
@@ -5777,6 +5781,7 @@ const krAfterLegacy = async (opts) => {
   }
   if (s.unlocked) { await krLinkNow(); return; }
   if (s.setUp) { krLinkMode = 'card'; refreshIdUI(); return; }
+  if (krSaidLater()) return;
   if (opts.auto) { krLinkMode = 'offer'; refreshIdUI(); return; }
   await krSetupLegacy(opts);
 };
@@ -5805,7 +5810,7 @@ const krCreateIdentity = async () => {
     let ok = false;
     try {
       krSetupBusy = true;
-      try { ok = await ui.showSetup({ service: 'identity', secret: bytes, chats: true }); } catch (_) { ok = false; }
+      try { ok = await ui.showSetup({ service: 'identity', secret: bytes, chats: true, onLater: krSayLater }); } catch (_) { ok = false; }
       krSetupBusy = false;
       if (!ok || !krHas()) {
         if (!ok && !KR.state().setUp) krDeclined = true;
@@ -5905,6 +5910,7 @@ els.linkGo.addEventListener('click', () => {
   krSetupLegacy({ verify: true }).finally(() => { els.linkGo.disabled = false; });
 });
 els.linkLater.addEventListener('click', () => {
+  if (krLinkMode === 'offer') krSayLater();
   krLinkMode = null;
   refreshIdUI();
 });

@@ -6,6 +6,13 @@
     "fr": "jouer avec un ami, jouer en ligne, multijoueur, inviter un ami, deux appareils, parties, amis, jouer avec des amis, jouer ensemble, parties entre amis, échecs en ligne, mes parties",
     "ja": "友達と遊ぶ, 友達と対戦, オンライン対戦, マルチプレイ, 友達を招待, いっしょにあそぶ, 友だちと遊ぶ, いっしょに遊ぶ, 一緒に遊ぶ, オンラインチェス, 招待, 自分のゲーム"
   },
+  "install": {
+    "en": "install, install app, install the app, install mentria, add to home screen, add to my home screen, add mentria to home screen, home screen, put on home screen, download app, download the app, download mentria, get the app, desktop app, phone app, app icon, shortcut, pwa",
+    "es": "instalar, instalar app, instalar la app, instalar la aplicación, instalar mentria, añadir a pantalla de inicio, añadir a la pantalla de inicio, agregar a la pantalla de inicio, agregar a inicio, pantalla de inicio, descargar app, descargar la app, descargar la aplicación, acceso directo, icono de la app, pwa",
+    "pt-BR": "instalar, instalar app, instalar o app, instalar aplicativo, instalar o aplicativo, instalar mentria, adicionar à tela de início, adicionar à tela inicial, tela de início, tela inicial, baixar app, baixar o app, baixar o aplicativo, atalho, ícone do app, pwa",
+    "fr": "installer, installer l'appli, installer l'application, installer l'app, installer mentria, ajouter à l'écran d'accueil, sur l'écran d'accueil, écran d'accueil, télécharger l'appli, télécharger l'application, raccourci, icône de l'appli, pwa",
+    "ja": "インストール, アプリをインストール, mentriaをインストール, ホーム画面, ホーム画面に追加, ホーム画面に追加する, ホーム画面に置く, アプリをダウンロード, アプリ化, ショートカット, pwa"
+  },
   "sync": {
     "en": "sync, synchronise, synchronize, pair devices, pair, second device, another device, new phone, move my data, transfer data, devices, add a device, pairing code, my devices, link a device, second phone, connect phone and computer",
     "es": "sincronizar, sincronización, emparejar, segundo dispositivo, otro dispositivo, móvil nuevo, celular nuevo, pasar mis datos, añadir un dispositivo, dispositivos, mis dispositivos, vincular teléfono, conectar teléfono y computadora, sync",

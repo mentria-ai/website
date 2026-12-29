@@ -46,6 +46,11 @@ try {
   var sheetNote    = document.getElementById('pwaInstallSheetNote');
   var sheetPics    = document.getElementById('pwaInstallSheetPics');
   var sheetOther   = document.getElementById('pwaInstallSheetOther');
+  var sheetWhen    = document.getElementById('pwaInstallSheetWhen');
+  var sheetHint    = document.getElementById('pwaInstallSheetHint');
+  var sheetCopy    = document.getElementById('pwaInstallSheetCopy');
+  var sheetLink    = document.getElementById('pwaInstallSheetLink');
+  var sheetCopyBtn = document.getElementById('pwaInstallSheetCopyBtn');
 
   var deferredPrompt = null;
 
@@ -188,10 +193,14 @@ try {
   var version = /Version\/(\d+)(?:\.(\d+))?/.exec(ua);
   var safari = version ? Number(version[1]) : 0;
   var actions = safari >= 27 || (safari === 26 && Number(version[2]) >= 5) ? 'down' : safari === 26 ? 'more' : 'list';
-  var flows = isIpad ? ['top'] : safari >= 27 ? ['menu', 'bar'] : safari === 26 ? ['dots', 'bar'] : ['bar', 'menu', 'dots'];
+  var otherBrowser = /CriOS|FxiOS|EdgiOS/.test(ua);
+  var inApp = isIos && !otherBrowser && (!version || /GSA\//.test(ua));
+  var flows = otherBrowser ? ['browser'] : isIpad ? ['top'] : safari >= 27 ? ['menu', 'bar'] : safari === 26 ? ['dots', 'bar'] : ['bar'];
   var flowAt = 0;
+  var hinted = false;
 
   function actionsFor(flow) {
+    if (flow === 'browser') return 'list';
     if (flow === 'menu') return 'down';
     if (flow === 'dots' && safari !== 26) return 'more';
     return actions;
@@ -228,6 +237,14 @@ try {
     iosDown:     {{ ("pwa.ios_step2_down" | t) | dump | safe }},
     iosMore:     {{ ("pwa.ios_step2_more" | t) | dump | safe }},
     iosAdd:      {{ ("pwa.ios_step3"  | t) | dump | safe }},
+    iosBrowser:  {{ ("pwa.ios_step1_browser" | t) | dump | safe }},
+    whenBar:     {{ ("pwa.ios_when_bar" | t) | dump | safe }},
+    whenRow:     {{ ("pwa.ios_when_row" | t) | dump | safe }},
+    hint:        {{ ("pwa.ios_hint"   | t) | dump | safe }},
+    inApp1:      {{ ("pwa.inapp_step1" | t) | dump | safe }},
+    inApp2:      {{ ("pwa.inapp_step2" | t) | dump | safe }},
+    copyLink:    {{ ("pwa.copy_link"  | t) | dump | safe }},
+    linkCopied:  {{ ("pwa.link_copied" | t) | dump | safe }},
     menuName:    {{ ("pwa.ios_page_menu" | t) | dump | safe }},
     dotsName:    {{ ("pwa.ios_dots"   | t) | dump | safe }},
     macosStep1:  {{ ("pwa.macos_step1"| t) | dump | safe }},
@@ -238,11 +255,18 @@ try {
     note:        {{ ("pwa.note"       | t) | dump | safe }}
   };
 
-  function step(text) {
-    return '<li>' + text.replace(/ ?\{(\w+)\}([.,。、]?)/g, function (all, name, mark, at) {
+  function rich(text) {
+    return text.replace(/ ?\{(\w+)\}([.,。、]?)/g, function (all, name, mark, at) {
       var label = text.charAt(at - 1) !== '>' && (name === 'menu' ? COPY.menuName : COPY.dotsName);
       return '<span class="pwa-inline-icon-wrap">&nbsp;<svg class="pwa-inline-icon" data-icon="' + name + '" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ' + (label ? 'role="img" aria-label="' + label + '"' : 'aria-hidden="true"') + '>' + ICONS[name] + '</svg>' + mark + '</span>';
-    }) + '</li>';
+    });
+  }
+
+  function step(text) { return '<li>' + rich(text) + '</li>'; }
+
+  function installLink() {
+    var pre = window.MentriaUI && window.MentriaUI.localePrefix ? window.MentriaUI.localePrefix() : '';
+    return window.location.origin + pre + '/about/#install';
   }
 
   function populateSheet() {
@@ -250,16 +274,23 @@ try {
     var noteHtml  = '';
     var title     = '';
     var picsHtml  = '';
+    var whenHtml  = '';
 
-    if (isIos) {
+    if (inApp) {
+      title = isIpad ? COPY.ipadTitle : COPY.iosTitle;
+      stepsHtml = step(COPY.inApp1) + step(COPY.inApp2);
+      sheetLink.textContent = installLink().replace(/^https?:\/\//, '');
+      sheetCopyBtn.textContent = COPY.copyLink;
+    } else if (isIos) {
       var flow = flows[flowAt];
       var second = actionsFor(flow);
       title = isIpad ? COPY.ipadTitle : COPY.iosTitle;
       stepsHtml =
-        step({ bar: COPY.iosBar, menu: COPY.iosMenu, dots: COPY.iosDots, top: COPY.iosTop }[flow]) +
+        step({ bar: COPY.iosBar, menu: COPY.iosMenu, dots: COPY.iosDots, top: COPY.iosTop, browser: COPY.iosBrowser }[flow]) +
         step({ list: COPY.iosList, down: COPY.iosDown, more: COPY.iosMore }[second]) +
         step(COPY.iosAdd);
-      if (!isIpad) picsHtml = [flow, second, 'add'].map(picture).join('');
+      if (PICS[flow]) picsHtml = [flow, second, 'add'].map(picture).join('');
+      if (flows.length > 1) whenHtml = rich(flow === 'bar' ? COPY.whenBar : COPY.whenRow);
       noteHtml = COPY.note;
     } else if (isApplePlatform) {
       title = COPY.macosTitle;
@@ -282,12 +313,27 @@ try {
     sheetNote.hidden       = !noteHtml;
     sheetPics.innerHTML    = picsHtml;
     sheetPics.hidden       = !picsHtml;
-    sheetOther.hidden      = !picsHtml;
+    sheetWhen.innerHTML    = whenHtml;
+    sheetWhen.hidden       = !whenHtml;
+    sheetCopy.hidden       = !inApp;
+    sheetHint.innerHTML    = hinted ? rich(COPY.hint) : '';
+    sheetOther.hidden      = !isIos || inApp || (hinted && flows.length === 1);
   }
 
   sheetOther.addEventListener('click', function () {
     flowAt = (flowAt + 1) % flows.length;
+    if (!flowAt) hinted = true;
     populateSheet();
+    if (sheetOther.hidden) { var x = sheet.querySelector('.pwa-install-sheet__close'); if (x) x.focus(); }
+  });
+
+  sheetCopyBtn.addEventListener('click', function () {
+    var put = window.MentriaUI && window.MentriaUI.copyText;
+    if (!put) return;
+    put(installLink()).then(function (ok) {
+      if (ok) sheetCopyBtn.textContent = COPY.linkCopied;
+      else { var pick = window.getSelection(); if (pick) pick.selectAllChildren(sheetLink); }
+    });
   });
 
   var manifestClosed = false;
@@ -311,6 +357,7 @@ try {
   function guide() {
     if (manifestClosed && goHomeForGuide()) return;
     flowAt = 0;
+    hinted = false;
     populateSheet();
     openSheet();
   }
@@ -431,6 +478,8 @@ try {
       iosTitle: 'pwa.sheet_title_ios', ipadTitle: 'pwa.sheet_title_ipad', macosTitle: 'pwa.sheet_title_macos', chromeTitle: 'pwa.sheet_title_chrome',
       iosBar: 'pwa.ios_step1', iosMenu: 'pwa.ios_step1_menu', iosDots: 'pwa.ios_step1_dots', iosTop: 'pwa.ipad_step1',
       iosList: 'pwa.ios_step2', iosDown: 'pwa.ios_step2_down', iosMore: 'pwa.ios_step2_more', iosAdd: 'pwa.ios_step3',
+      iosBrowser: 'pwa.ios_step1_browser', whenBar: 'pwa.ios_when_bar', whenRow: 'pwa.ios_when_row', hint: 'pwa.ios_hint',
+      inApp1: 'pwa.inapp_step1', inApp2: 'pwa.inapp_step2', copyLink: 'pwa.copy_link', linkCopied: 'pwa.link_copied',
       menuName: 'pwa.ios_page_menu', dotsName: 'pwa.ios_dots',
       macosStep1: 'pwa.macos_step1', macosStep2: 'pwa.macos_step2', macosStep3: 'pwa.macos_step3',
       chromeStep1: 'pwa.chrome_step1', chromeStep2: 'pwa.chrome_step2', note: 'pwa.note'
@@ -446,10 +495,33 @@ try {
         if (!dlg) return;
         var native = typeof dlg.showPopover === 'function';
         var scrim = null;
+        var shield = null;
         if (!native) dlg.hidden = true;
         function isShown() { return native ? dlg.matches(':popover-open') : !dlg.hidden; }
+        function makeShield() {
+          var el = document.createElement('div');
+          el.className = 'm-dialog-shield';
+          el.setAttribute('popover', 'manual');
+          el.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:hidden;touch-action:none';
+          ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu', 'touchstart', 'touchmove', 'touchend', 'wheel'].forEach(function (t) {
+            el.addEventListener(t, function (e) {
+              e.stopPropagation();
+              if (t === 'mousedown' || t === 'contextmenu' || t === 'wheel') e.preventDefault();
+            }, { passive: t.indexOf('touch') === 0 });
+          });
+          document.body.insertBefore(el, dlg);
+          return el;
+        }
+        dlg.addEventListener('mousedown', function (e) {
+          if (!e.target.closest('button, label, input')) e.preventDefault();
+        });
         function reveal() {
-          if (native) { dlg.showPopover(); return; }
+          if (native) {
+            shield = shield || makeShield();
+            shield.showPopover();
+            dlg.showPopover();
+            return;
+          }
           scrim = document.createElement('div');
           scrim.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483646;background:rgba(0,0,0,.55)';
           document.body.appendChild(scrim);
@@ -458,7 +530,7 @@ try {
           dlg.hidden = false;
         }
         function conceal() {
-          if (native) { dlg.hidePopover(); return; }
+          if (native) { dlg.hidePopover(); shield.hidePopover(); return; }
           dlg.hidden = true;
           dlg.removeAttribute('data-open');
           dlg.style.cssText = '';
@@ -512,8 +584,10 @@ try {
           return (typeof o.cancel === 'string' && o.cancel) || acts[o.keep] || (PLAY.indexOf(o.act) !== -1 ? acts.keep_playing : '') || '';
         }
         function trapKey(e) {
-          if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); settle(false); return; }
+          e.stopPropagation();
+          if (e.key === 'Escape') { e.preventDefault(); settle(false); return; }
           if (e.key === 'Enter' && e.repeat && forDownload) { e.preventDefault(); return; }
+          if ((e.key === 'Enter' || e.key === ' ') && !dlg.contains(document.activeElement)) { e.preventDefault(); safeBtn.focus(); return; }
           if (e.key !== 'Tab') return;
           var focusables = [checkRow && !checkRow.hidden ? checkBox : null, cancelBtn, okBtn].filter(function (b) { return b && !b.hidden; });
           if (!focusables.length) return;
@@ -856,7 +930,7 @@ try {
             var previous = controlledBy;
             controlledBy = navigator.serviceWorker.controller;
             if (reloaded) return;
-            if (requested) { reloaded = true; location.reload(); return; }
+            if (requested) { reloaded = true; keepDrafts(); location.reload(); return; }
             if (!previous) return;
             staleTab = true;
             if (!pending) setPending(controlledBy);
@@ -867,11 +941,77 @@ try {
           });
           var pending = null;
           var registration = null;
-          var setUpdateChip = function (chip, on) {
-            chip.hidden = !on;
-            document.documentElement.classList.toggle('m-update-on', on);
-            if (on) document.documentElement.style.setProperty('--m-update-h', chip.offsetHeight + 'px');
+          var wanted = false;
+          var root = document.documentElement;
+          var titleBar = function () {
+            var bar = root.classList.contains('is-fullscreen-tool') ? document.querySelector('.terminal-frame--fullscreen .terminal-frame__titlebar') : null;
+            return bar && bar.getClientRects().length && getComputedStyle(bar).visibility !== 'hidden' ? bar : null;
           };
+          var paintChip = function (chip) {
+            var on = wanted && navigator.onLine !== false && !root.classList.contains('dy-cover');
+            var bar = on ? titleBar() : null;
+            var home = bar || document.body;
+            if (on && chip.parentNode !== home) {
+              if (chip.parentNode) chip.parentNode.classList.remove('has-update');
+              var name = bar && bar.querySelector('.terminal-frame__filename');
+              home.insertBefore(chip, name ? name.nextSibling : null);
+            }
+            if (chip.parentNode) chip.parentNode.classList.toggle('has-update', !!bar);
+            chip.classList.toggle('m-update--bar', !!bar);
+            chip.hidden = !on;
+            root.classList.toggle('m-update-on', on && !bar);
+            if (on && !bar && chip.offsetHeight) root.style.setProperty('--m-update-h', chip.offsetHeight + 'px');
+          };
+          var setUpdateChip = function (chip, on) {
+            wanted = on;
+            paintChip(chip);
+          };
+          var repaintChip = function () {
+            var chip = document.getElementById('m-update');
+            if (chip && wanted) paintChip(chip);
+          };
+          window.addEventListener('online', repaintChip);
+          window.addEventListener('offline', repaintChip);
+          if (window.MutationObserver) {
+            var shape = function () { return root.classList.contains('is-fullscreen-tool') + '|' + root.classList.contains('dy-cover'); };
+            var held = shape();
+            new MutationObserver(function () {
+              if (shape() === held) return;
+              held = shape();
+              repaintChip();
+            }).observe(root, { attributes: true, attributeFilter: ['class'] });
+          }
+          var DRAFT_KEY = 'mentria.draft';
+          var DRAFTS = '#ac-input, #cs-input, #jf-input, #b64-input, #b64-decode-input, #llm-demo-input';
+          var keepDrafts = function () {
+            var text = {}, any = false;
+            Array.prototype.forEach.call(document.querySelectorAll(DRAFTS), function (el) {
+              if (el.value) { text[el.id] = el.value; any = true; }
+            });
+            try {
+              sessionStorage.removeItem(DRAFT_KEY);
+              if (any) sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ at: location.pathname, text: text }));
+              return true;
+            } catch (_) { return false; }
+          };
+          (function () {
+            var kept = null;
+            try {
+              kept = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null');
+              sessionStorage.removeItem(DRAFT_KEY);
+            } catch (_) {}
+            if (!kept || kept.at !== location.pathname || !kept.text) return;
+            var put = function () {
+              Object.keys(kept.text).forEach(function (id) {
+                var el = document.getElementById(id);
+                if (!el || el.value) return;
+                el.value = kept.text[id];
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+              });
+            };
+            if (document.readyState === 'complete') setTimeout(put, 0);
+            else window.addEventListener('load', function () { setTimeout(put, 0); });
+          })();
           var setPending = function (sw) {
             pending = sw;
             var dots = document.querySelectorAll('[data-update-dot]');
@@ -881,11 +1021,20 @@ try {
           window.MentriaUpdate = {
             get pending() { return !!pending; },
             apply: function () {
-              if (staleTab) { reloaded = true; location.reload(); return; }
               var sw = pending || (registration && registration.waiting);
-              if (!sw) return;
-              requested = true;
-              sw.postMessage({ type: 'SKIP_WAITING' });
+              if (!staleTab && !sw) return;
+              var go = function () {
+                if (staleTab) { reloaded = true; location.reload(); return; }
+                requested = true;
+                sw.postMessage({ type: 'SKIP_WAITING' });
+              };
+              if (keepDrafts() || typeof window.mentriaConfirm !== 'function') { go(); return; }
+              var say = function (key, text) { return (window.MentriaI18n && window.MentriaI18n.t && window.MentriaI18n.t(key)) || text; };
+              window.mentriaConfirm(say('pwa.update_loses', {{ ("pwa.update_loses" | t) | dump | safe }}), { danger: true, ok: say('pwa.update_btn', {{ ("pwa.update_btn" | t) | dump | safe }}) }).then(function (yes) {
+                var chip = document.getElementById('m-update');
+                if (yes) go();
+                else if (chip) setUpdateChip(chip, true);
+              });
             },
             check: function () { return registration ? registration.update() : Promise.resolve(); }
           };
@@ -1108,10 +1257,13 @@ try {
           try { sessionStorage.setItem(SISTER, JSON.stringify({ to: a.pathname, from: from && from.origin === location.origin ? from.pathname + from.search + from.hash : '', t: Date.now() })); } catch (_) { return; }
           e.preventDefault();
           var href = a.href;
-          var over = history.state && Number(history.state.mOverlay) || 0;
-          if (!over) { location.replace(href); return; }
-          window.addEventListener('popstate', function () { setTimeout(function () { location.replace(href); }, 0); }, { once: true });
-          history.go(-over);
+          var hop = function () {
+            var over = history.state && Number(history.state.mOverlay) || 0;
+            if (!over) { location.replace(href); return; }
+            window.addEventListener('popstate', function () { setTimeout(function () { location.replace(href); }, 0); }, { once: true });
+            history.go(-over);
+          };
+          if (window.MentriaUI && window.MentriaUI.afterBack) window.MentriaUI.afterBack(hop); else hop();
         });
         window.MentriaNav = {
           from: function () {

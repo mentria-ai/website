@@ -2,7 +2,7 @@ import { Ledger, entriesOf, pack, unpack, MOVE } from './log.js';
 import { signer as realSigner, words } from './seal.js';
 import { canonical } from './hash.js';
 
-export const TIMES = { values: 20000, step: 20000, lost: 6000, glance: 15000, open: 5000, grace: 5000, slack: 5000, here: 10000, gone: 28000, settle: 2500, again: 4000, tick: 1000, end: 7 * 86400000 };
+export const TIMES = { values: 20000, step: 20000, lost: 6000, glance: 25000, open: 5000, grace: 5000, slack: 5000, here: 10000, gone: 28000, settle: 2500, again: 4000, tick: 1000, end: 7 * 86400000 };
 const TOLD = ['resign', 'draw', 'again', 'end', 'no', 'leave'];
 const SLOWEST = 120;
 const POOL = 8;
@@ -30,6 +30,8 @@ export class Table {
     this.lows = this.times.slice();
     this.byes = new Set();
     this.resumed = 0;
+    this.awayFrom = env.now();
+    this.freshTill = 0;
     this.pool = new Map();
     this.refused = new Set();
     this.noted = new Set();
@@ -134,7 +136,13 @@ export class Table {
 
   get stepAt() { return Math.max(this.times[this.times.length - 1], this.resumed); }
 
-  lowest(from) { const now = this.env.now(); return this.current_() < now ? Math.min(now, Math.max(from, this.lostAt)) : now; }
+  get base() {
+    const now = this.env.now();
+    if (this.current_() < now) return this.lostAt;
+    return this.readyAt !== null || now <= this.freshTill ? Math.min(now, this.awayFrom) : now;
+  }
+
+  lowest(from) { return Math.min(this.env.now(), Math.max(from, this.base)); }
 
   restart() {
     const now = this.env.now();
@@ -536,11 +544,13 @@ export class Table {
       const pos = line.indexOf(e.s);
       const roller = this.led.roller(w);
       const turn = !!w.state && (e.k === 'late' || (!!e.b && e.z === roller));
+      const named = e.k === 'away' ? e.z : roller;
+      if (this.led.signedAfter(next, i - 1).has(w.seats[named].g)) continue;
       const limit = turn ? this.limit + (e.k === 'late' && e.x !== undefined ? 0 : this.T.grace) + pos * this.T.step : e.k === 'away' && !e.b ? this.patience(w, line, pos, e.z, true) : this.T.values + pos * this.T.step;
       const first = i === k + 1;
       owed += limit;
-      const absent = this.settled && this.lostFor(e.k === 'away' ? e.z : roller, true) >= 0;
-      const due = (first ? this.beganAt(w, k, turn, absent) + limit : this.current_() + owed) - this.T.slack;
+      const absent = this.mine.includes(named) ? this.base < now : this.settled && this.lostFor(named, true) >= 0;
+      const due = (first ? this.beganAt(w, k, turn, absent) + limit : (absent ? this.base : now) + owed) - this.T.slack;
       const met = Math.max(due, this.met.has(next[i].h) ? this.met.get(next[i].h) : now);
       if (e.k === 'away') {
         if (!(e.b && turn) && this.heardBefore(w, e.z, met)) return { at: i, never: true };
@@ -573,7 +583,7 @@ export class Table {
 
   patience(w, line, pos, z, judging) {
     const gave = (i) => this.heard.has(`${w.seats[i].s}|${w.h}|${w.roll}`);
-    if (this.lostFor(z, judging) < this.T.glance - (judging ? this.T.slack : 0) || gave(z) || gave(line[0])) return this.T.values + pos * this.T.step;
+    if (this.lostFor(z, judging) < this.T.glance - (judging ? this.T.slack : 0) || z === line[0] || gave(z) || gave(line[0])) return this.T.values + pos * this.T.step;
     return this.T.lost + line.slice(0, pos).filter((i) => i !== z && this.lostFor(i, judging) < 0).length * this.T.step;
   }
 
@@ -803,7 +813,7 @@ export class Table {
 
   caughtUp({ mineThere = false } = {}) {
     this.during(() => {
-      if (!this.ready) { this.readyAt = this.env.now(); this.restart(); }
+      if (!this.ready) { this.readyAt = this.env.now(); this.awayFrom = this.lostAt; this.restart(); }
       this.ready = true;
       if (this.has && !this.top.end) for (const i of this.mine) if (this.tip.by === i && !this.led.signs(this.log_).some((x) => x.key === this.tip.seats[i].s && x.n === this.tip.n)) this.stamp(i, 0);
       if (this.acting && this.topAct >= this.act) this.act = this.topAct + 1;
@@ -951,13 +961,13 @@ export class Table {
       if (now - this.tickAt > 4 * this.T.tick && this.ready && this.linkState === 'on') { this.lostAt = this.tickAt; this.woke = now; }
       if (this.woke !== null && now - this.woke > this.T.values) this.woke = null;
       this.tickAt = now;
+      if (this.ready && this.readyAt !== null && now - this.readyAt >= this.T.settle) { this.readyAt = null; this.freshTill = now + 3 * this.T.tick; this.tell('seats', { seats: this.seats }); }
       this.noteFull();
       if (this.pool.size) this.review();
       for (const [seat, [raw, entries]] of [...this.later]) this.takeWishes(raw, entries, seat);
       for (const x of [...this.wishes.values()]) if (x.kind === 'end' && !x.own) this.endedBy(x.seat, x.n);
       if (this.visible && this.acting && this.linkState === 'on' && now - this.lastHere >= this.T.here) this.sayHere();
       for (const [seat, x] of this.presence) if (x.here && now - x.at >= this.T.gone) { x.here = false; this.tell('seats', { seats: this.seats }); }
-      if (this.ready && this.readyAt !== null && now - this.readyAt >= this.T.settle) { this.readyAt = null; this.tell('seats', { seats: this.seats }); }
       this.think();
       this.clock(now);
       const w = this.top;

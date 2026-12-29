@@ -330,7 +330,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
 
   const moveButton = () => button(P.move.title, () => { extra = 'move'; draw(); const i = root.querySelector('#pt-move'); if (i) i.focus({ preventScroll: true }); }, { quiet: true });
   const againLink = (name) => h('div', {}, h('p', { className: 'pt-note', text: fill(S.invite_again_note, { name }) }), h('div', { className: 'pt-acts' }, navigator.share ? button(S.share, () => share(gameName, fill(P.card.text_plain, { game: gameName }), invite.url), { main: true }) : null, button(S.copy, async (e) => { const b = e.currentTarget; flash(b, (await copy(invite.url)) ? S.copied : S.copy_failed); })));
-  const seatsAgain = () => friends().filter((s) => s.away || extra === `again${s.seat}`).flatMap((s) => {
+  const seatsAgain = () => friends().filter((s) => (s.away && !s.here) || extra === `again${s.seat}`).flatMap((s) => {
     const name = nameAt(s.seat);
     return [h('p', { className: 'pt-note', text: fill(P.skip.out, { name }) }), extra === `again${s.seat}` && invite ? againLink(name) : button(S.invite_again, () => run(S.making, async () => { invite = await table.invite(s.seat); extra = `again${s.seat}`; }), { quiet: true })];
   });

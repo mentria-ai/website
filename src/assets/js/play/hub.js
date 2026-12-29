@@ -589,7 +589,9 @@ export class PlayTable extends Events {
 
   pass(type, detail) {
     if (type === 'problem' && detail.code === 'found') { this.tell('sync', { state: this.state, log: this.log, from: 0, why: 'caught-up' }); return; }
-    if (type === 'move' || type === 'sync') { this.settled(); this.recount(); if (this.rejoined) this.closeAgain(); }
+    if (type === 'move' || type === 'sync') { this.settled(); this.recount(); }
+    if (type === 'seats' && this.k.re && !this.k.re.gone && !this.core.seats[this.k.re.z].here) { this.k = { ...this.k, re: { ...this.k.re, gone: true } }; this.saveKeys(); }
+    if (['move', 'sync', 'seats'].includes(type) && this.rejoined) this.closeAgain();
     if (this.heldClaim && ['move', 'sync', 'seats'].includes(type)) this.hub.env.later(0, () => { if (!this.closed) this.giveHeld(); });
     if (type === 'offer' && detail.declined && detail.kind === 'again' && this.size > 2) { const next = this.k.then && this.hub.open.get(this.k.then); if (next) next.heardNo(detail.by, this.seats[detail.by].name); return; }
     this.tell(type, type === 'seats' ? { seats: this.seats } : detail);
@@ -964,13 +966,18 @@ export class PlayTable extends Events {
     this.tell('over', { result: this.result });
   }
 
-  listenAgain() { return this.k.re.off ? this.closeAgain() : this.waitSeat(); }
+  listenAgain() {
+    const { re } = this.k;
+    if (re.off) return this.closeAgain();
+    if (!re.gone || !Number.isInteger(re.n)) { this.k = { ...this.k, re: { ...re, n: Number.isInteger(re.n) ? re.n : this.core.log_.length - 1, gone: true } }; this.saveKeys(); }
+    return this.waitSeat();
+  }
 
   get rejoined() {
     const { re } = this.k;
     if (!this.core || !re || re.off || !Number.isInteger(re.n)) return false;
     const { s } = this.core.top.seats[re.z];
-    return this.core.led.signs(this.core.log_).some((x) => x.key === s && x.n > re.n);
+    return (!!re.gone && this.core.seats[re.z].here) || this.core.led.signs(this.core.log_).some((x) => x.key === s && x.n > re.n);
   }
 
   async closeAgain() {
@@ -1006,7 +1013,7 @@ export class PlayTable extends Events {
     if (this.core.over || this.core.mine.includes(z) || !this.core.top.seats[z] || this.core.top.seats[z].g < 0) throw fault('seats');
     if (this.k.re && this.k.re.off) { await this.closeAgain(); if (this.k.re) throw fault('offline'); }
     if (!this.k.re || this.k.re.z !== z || this.k.re.until <= this.hub.channel.secs()) {
-      this.k = { ...this.k, re: { k: b64u(random(16)), sec: b64u(random(32)), z, n: this.core.log_.length - 1, until: this.hub.channel.secs() + INVITE_DAYS * DAY } };
+      this.k = { ...this.k, re: { k: b64u(random(16)), sec: b64u(random(32)), z, n: this.core.log_.length - 1, gone: !this.core.seats[z].here || undefined, until: this.hub.channel.secs() + INVITE_DAYS * DAY } };
       if (!this.saveKeys()) throw fault('full');
       this.lone = false;
       this.l = { ...this.l, claimed: undefined };

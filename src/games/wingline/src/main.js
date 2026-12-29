@@ -830,10 +830,11 @@ function fixCrashPose(subject, dt) {
 }
 
 function makeCtx() {
-  return { flyer, camera, renderer, scene, terrain, time: 0, realDt: 0, timeScale: 1, screen: 'title', mode, run, env, season, flyerMesh, quality: tier };
+  return { flyer, camera, renderer, scene, terrain, input, time: 0, realDt: 0, timeScale: 1, screen: 'title', mode, run, env, season, flyerMesh, quality: tier };
 }
 const liveCtx = makeCtx();
 const viewCtx = makeCtx();
+let mouseLookWas = false;
 
 let last = performance.now();
 let acc = 0;
@@ -909,6 +910,9 @@ function frame(now) {
   if (!menu) fixCrashPose(subject, dt);
   viewCtx.flyer = subject; viewCtx.time = now / 1000; viewCtx.realDt = dt; viewCtx.timeScale = vts; viewCtx.screen = cs; viewCtx.mode = mode; viewCtx.veil = veiled;
   if (!menu) camRig.update(dt, viewCtx);
+  const mouseLook = !menu && !!camRig.freeLook.mouse;
+  if (mouseLook && !mouseLookWas) hud.lookNote();
+  mouseLookWas = mouseLook;
   photo.update(dt, viewCtx);
   run.setReplay(replay.active);
   run.updateView(camera.position);

@@ -621,14 +621,14 @@ export function createHud(root) {
     if (!wOn && now >= wallWarnUntil) wallAway = '';
     cls(chipEl, 'tight', !!cueEl.__c_on);
   }
-  function showChip(title, sub) {
+  function showChip(title, sub, ms) {
     if (treeOn) return;
     if (!chipEl.firstChild || chipEl.firstChild.tagName !== 'B') putHtml(chipEl, '<b></b><span></span>');
     put(chipEl.firstChild, title);
     put(chipEl.lastChild, sub || '');
     cls(chipEl, 'on', true);
     if (chipTimer) clearTimeout(chipTimer);
-    chipTimer = setTimeout(() => { chipTimer = 0; cls(chipEl, 'on', false); keepDirty = true; }, 1300);
+    chipTimer = setTimeout(() => { chipTimer = 0; cls(chipEl, 'on', false); keepDirty = true; }, ms || 1300);
     keepDirty = true;
   }
   const ffwEl = el('div', 'wl-ffw sh wl-plate pl-s', wrap);
@@ -1867,6 +1867,11 @@ export function createHud(root) {
     const h = String(line.exitHint || '') + ' ' + String(line.missHint || '');
     return /\b(F|Space)\b[^.]*\bS\b|(F|Space) \+ S|(F|Space) and S/.test(h) ? 'float' : '';
   }
+  function lookNote() {
+    if ((tipsGet().look || 0) >= 2) return;
+    tipsBump('look');
+    showChip('Mouse looks around', 'Steer with W A S D', 3200);
+  }
   function tipDone() {
     if (!tip.id || tip.doneAt) return;
     tipsBump(tip.id);
@@ -2401,6 +2406,7 @@ export function createHud(root) {
     cinematic,
     attachOg,
     toast,
+    lookNote,
     setVisible(on) { hiddenByUser = !on; setVisible(on); },
     setQuality(level) { quality = level | 0; },
     get resultsOpen() { return res.classList.contains('on'); },

@@ -9379,6 +9379,8 @@
       "won": "You won",
       "lost": "{name} won",
       "closed": "This invite is closed",
+      "elsewhere": "On your other device",
+      "answered": "Already answered. If you're in the game, it's on your other device.",
       "attach": "Add to the chat",
       "file": "Photo or file",
       "game": "Game",

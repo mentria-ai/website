@@ -9379,6 +9379,8 @@
       "won": "Você venceu",
       "lost": "{name} venceu",
       "closed": "Este convite está encerrado",
+      "elsewhere": "No seu outro aparelho",
+      "answered": "Já respondido. Se você está na partida, ela está no seu outro aparelho.",
       "attach": "Adicionar à conversa",
       "file": "Foto ou arquivo",
       "game": "Jogo",

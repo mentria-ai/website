@@ -211,6 +211,8 @@
     paint();
     if (card && covers(root, card)) {
       root.classList.add('is-top');
+      var head = document.querySelector('.site-header');
+      if (head && !document.documentElement.classList.contains('is-fullscreen-tool')) root.style.top = Math.max(12, head.getBoundingClientRect().bottom + 10) + 'px';
       if (covers(root, card)) { root.remove(); return; }
     }
     save(M.shown(load(), kind, Date.now()));

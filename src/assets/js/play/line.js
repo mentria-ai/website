@@ -9,9 +9,15 @@ export const blankCopy = async (channel, chans, keys) => {
   return (await channel.insist((now) => eventFor(as.sk, as.s, chans.record, { at: now + 1, until: now + 1 + BLANK_KEEP, content }))).ok;
 };
 
+export const lastCopy = async (channel, chans, keys, payload) => {
+  const as = chans.signer(keys);
+  const content = await sealFor(chans.record, as.s, payload);
+  return !!content && (await channel.insist((now) => eventFor(as.sk, as.s, chans.record, { at: now + 1, until: now + 1 + KEEP, content }))).ok;
+};
+
 export class Line {
-  constructor({ table, channel, env, secretFor, farewells, onGone, extra, onExtra }) {
-    Object.assign(this, { table, channel, env, secretFor, extra, onExtra, farewells: farewells || (() => []), onGone: onGone || (() => {}) });
+  constructor({ table, channel, env, secretFor, farewells, onGone, extra, onExtra, stays }) {
+    Object.assign(this, { table, channel, env, secretFor, extra, onExtra, stays: stays || (() => true), farewells: farewells || (() => []), onGone: onGone || (() => {}) });
     this.id = `${table.id}|${Math.floor(env.random() * 1e9)}`;
     this.ownAt = new Map();
     this.newest = new Map();
@@ -98,6 +104,7 @@ export class Line {
     this.after(async () => {
       const p = await openFrom(chan, author, ev.content);
       if (!p || this.closed) return;
+      if (p.bye === 1 && (!own || this.stays())) this.table.goodbye(seat, own);
       if (p.v === 0) { this.know.add(s); this.clear(); return; }
       if (p.x && !own && this.onExtra) this.onExtra(s, p.x);
       this.table.fromRecord(seat < 0 ? this.table.start.s.findIndex((x) => x.s === s) : seat, p, own, seat >= 0);

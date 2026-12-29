@@ -758,7 +758,7 @@
     function focusable() {
       return Array.prototype.slice.call(
         el.querySelectorAll('button, a[href], area[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
-      ).filter(function (n) { return !n.disabled && !n.hidden && n.type !== 'hidden'; });
+      ).filter(function (n) { return !n.disabled && !n.hidden && n.type !== 'hidden' && n.getClientRects().length > 0; });
     }
     function onKey(e) {
       if (e.target && e.target.closest && e.target.closest('[popover]')) return;

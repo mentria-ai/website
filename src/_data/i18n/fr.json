@@ -65,7 +65,6 @@
     "maker_goal_sub": "de retour entre vos mains",
     "maker_support": "Si Mentria vous est utile, une étoile aide d’autres personnes à découvrir le projet, et un parrainage aide à le faire vivre.",
     "maker_star": "Mettre une étoile sur GitHub",
-    "maker_sponsor": "Soutenir",
     "ship_label": "ce que je publie",
     "ship_h": "Quatre étagères",
     "shelf_tools": "Outils",
@@ -235,7 +234,8 @@
     "release_notes": "Notes de version sur GitHub",
     "privacy": "Confidentialité",
     "seo_title": "À propos de Mentria : IA et outils de navigateur",
-    "stack_9": "parties entre amis signées avec noble-secp256k1 (mit)"
+    "stack_9": "parties entre amis signées avec noble-secp256k1 (mit)",
+    "support_label": "soutien"
   },
   "common": {
     "undo": "Annuler",
@@ -9357,5 +9357,34 @@
       "offline": "Hors ligne",
       "draw": "Nulle"
     }
+  },
+  "audience": {
+    "follow": "Suivre",
+    "support": "Soutenir Mentria",
+    "support_hint": "Des façons gratuites d’aider, et une de contribuer"
+  },
+  "support": {
+    "title": "Soutenir Mentria",
+    "seo_title": "Soutenir Mentria : des façons gratuites d’aider",
+    "seo_description": "Mentria est gratuit et indépendant. Partagez-le, mettez une étoile, suivez-nous, signalez un bug, proposez un outil ou contribuez une fois ou chaque mois.",
+    "lede": "Mentria est gratuit et indépendant. Si vous aimez ce que vous trouvez ici, voici comment donner un coup de main.",
+    "what": "Les outils, les jeux, les cartes et l’IA sont gratuits. Il n’y a ni publicité ni compte, et vos données restent privées. Rien n’est verrouillé, et contribuer n’y change rien.",
+    "give_h": "Contribuer",
+    "give_p": "Vous pouvez donner une fois ou chaque mois, le montant qui vous convient, et arrêter quand vous voulez.",
+    "give_btn": "Soutenir sur GitHub Sponsors",
+    "give_use": "Les contributions servent à faire vivre le site et à créer de nouveaux jeux et outils.",
+    "free_h": "Des façons gratuites d’aider",
+    "share_b": "Partager Mentria",
+    "share_p": "Envoyez le lien à quelqu’un à qui ça plairait.",
+    "star_p": "Une étoile aide d’autres personnes à découvrir le projet.",
+    "bug_b": "Signaler un bug",
+    "bug_p": "Dites-nous ce qui n’a pas marché, et où.",
+    "idea_b": "Proposer un outil",
+    "idea_p": "Dites-nous ce que vous aimeriez voir ici.",
+    "follow_h": "Nous suivre",
+    "follow_p": "Découvrez les nouveaux jeux et outils au fur et à mesure.",
+    "copied": "Lien copié",
+    "copy_failed": "Impossible de copier le lien",
+    "share_text": "Des outils, des jeux et une IA gratuits dans votre navigateur."
   }
 }

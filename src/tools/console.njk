@@ -875,7 +875,7 @@ eleventyComputed:
         const title = String(b.title || 'Issue in ' + app.title).slice(0, 100);
         const bodyText = '## Problem\n' + (b.actual || '') + '\n\n## Steps\n' + (b.steps || steps.join('\n')) + '\n\n## Expected\n' + (b.expected || '') + '\n\n## Actual\n' + (b.actual || '') + '\n\n## Impact\n' + (v.summary || '') + '\n\n_Found on `' + (app.url || '/') + '` at ' + new Date().toISOString().slice(0, 10) + '_';
         const sev = ['critical', 'major', 'minor'].includes(b.severity) ? b.severity : 'minor';
-        window.open('https://github.com/mentria-ai/website/issues/new?labels=' + encodeURIComponent('bug,auto-generated,severity:' + sev) + '&title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(bodyText.slice(0, 5000)), '_blank', 'noopener');
+        window.open('{{ site.social.github }}/issues/new?labels=' + encodeURIComponent('bug,auto-generated,severity:' + sev) + '&title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(bodyText.slice(0, 5000)), '_blank', 'noopener');
       });
       body.appendChild(btn);
     });

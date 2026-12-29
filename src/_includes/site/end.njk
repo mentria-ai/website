@@ -472,7 +472,7 @@ try {
         var checkBox = document.getElementById('m-dialog-check-box');
         var checkText = document.getElementById('m-dialog-check-text');
         var okLabel = {{ ("common.dialog.ok" | t) | dump | safe }};
-        window.MentriaUICopy = { undo: {{ ("common.undo" | t) | dump | safe }}, sendTo: {{ ("common.send_to" | t) | dump | safe }}, sendLabel: {{ ("common.send_to_label" | t) | dump | safe }}, sendNamed: {{ ("common.send_named" | t) | dump | safe }}, sendFailed: {{ ("common.send_failed" | t) | dump | safe }}, windowLabel: {{ ("common.window.label" | t) | dump | safe }}, windowClose: {{ ("common.close_tool" | t) | dump | safe }}, windowCloseHint: {{ ("common.window.close_hint" | t) | dump | safe }}, windowMinimize: {{ ("common.window.minimize" | t) | dump | safe }}, windowMinimizeHint: {{ ("common.window.minimize_hint" | t) | dump | safe }}, windowFull: {{ ("common.window.fullscreen" | t) | dump | safe }}, windowFullHint: {{ ("common.window.fullscreen_hint" | t) | dump | safe }}, windowExitFull: {{ ("common.window.exit_fullscreen" | t) | dump | safe }}, windowExitFullHint: {{ ("common.window.exit_fullscreen_hint" | t) | dump | safe }}, windowCancel: {{ ("common.dialog.cancel" | t) | dump | safe }}, install: {{ ("pwa.banner_title" | t) | dump | safe }}, installHint: {{ ("pwa.menu_hint" | t) | dump | safe }} };
+        window.MentriaUICopy = { undo: {{ ("common.undo" | t) | dump | safe }}, sendTo: {{ ("common.send_to" | t) | dump | safe }}, sendLabel: {{ ("common.send_to_label" | t) | dump | safe }}, sendNamed: {{ ("common.send_named" | t) | dump | safe }}, sendFailed: {{ ("common.send_failed" | t) | dump | safe }}, windowLabel: {{ ("common.window.label" | t) | dump | safe }}, windowClose: {{ ("common.close_tool" | t) | dump | safe }}, windowCloseHint: {{ ("common.window.close_hint" | t) | dump | safe }}, windowMinimize: {{ ("common.window.minimize" | t) | dump | safe }}, windowMinimizeHint: {{ ("common.window.minimize_hint" | t) | dump | safe }}, windowFull: {{ ("common.window.fullscreen" | t) | dump | safe }}, windowFullHint: {{ ("common.window.fullscreen_hint" | t) | dump | safe }}, windowExitFull: {{ ("common.window.exit_fullscreen" | t) | dump | safe }}, windowExitFullHint: {{ ("common.window.exit_fullscreen_hint" | t) | dump | safe }}, windowCancel: {{ ("common.dialog.cancel" | t) | dump | safe }}, install: {{ ("pwa.banner_title" | t) | dump | safe }}, installHint: {{ ("pwa.menu_hint" | t) | dump | safe }}, support: {{ ("audience.support" | t) | dump | safe }}, supportHint: {{ ("audience.support_hint" | t) | dump | safe }} };
         var confirmLabel = {{ ("common.dialog.confirm" | t) | dump | safe }};
         var acts = {{ ("common.dialog.act" | tsub) | dump | safe }};
         var PLAY = ['new_game', 'new_match', 'new_deal', 'open_deal', 'restart', 'resign', 'end_game'];
@@ -842,7 +842,7 @@ try {
 } catch (e) { console.error(e); }
 try {
       if (window.self === window.top && window.console && console.info) {
-        console.info('%c mentria %c This site is open source, built by one person. Read the code or leave a star: https://github.com/mentria-ai/website', 'background:#6ef3c5;color:#0a0a0a;font-weight:700;border-radius:3px;padding:1px 4px', 'color:inherit');
+        console.info('%c mentria %c This site is open source, built by one person. Read the code or leave a star: {{ site.social.github }}', 'background:#6ef3c5;color:#0a0a0a;font-weight:700;border-radius:3px;padding:1px 4px', 'color:inherit');
       }
 } catch (e) { console.error(e); }
 try {

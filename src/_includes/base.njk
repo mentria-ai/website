@@ -164,7 +164,9 @@
     {%- endif %}
 
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:site" content="@mentria_ai">
+    {%- if site.social.x %}
+    <meta name="twitter:site" content="@{{ site.social.x | replace('https://x.com/', '') }}">
+    {%- endif %}
     <meta name="twitter:url" content="{{ pageUrl }}">
     <meta name="twitter:title" content="{{ metaTitle }}">
     <meta name="twitter:description" content="{{ metaDescription }}">
@@ -217,8 +219,10 @@
           },
           "sameAs": [
             "https://github.com/mentria-ai",
-            "https://huggingface.co/mentriaai",
-            "https://x.com/mentria_ai"
+            "https://huggingface.co/mentriaai"
+            {%- for link in [site.social.x, site.social.instagram, site.social.youtube] %}{% if link %},
+            {{ link | dump | safe }}
+            {%- endif %}{% endfor %}
           ]
         },
         {
@@ -334,6 +338,9 @@
     <main id="main-content" tabindex="-1">
         {{ content | safe }}
     </main>
+    {%- if siteFoot %}
+    {% include "site-foot.njk" %}
+    {%- endif %}
 
     {% if not deckLayout %}
     <div class="tools-popup" id="tools-popup" hidden role="dialog" aria-modal="true" aria-label="{{ 'nav.tools' | t }}">

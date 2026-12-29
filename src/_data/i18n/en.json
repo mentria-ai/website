@@ -65,7 +65,6 @@
     "maker_goal_sub": "back in your hands",
     "maker_support": "If Mentria is useful to you, a star helps other people find it, and a sponsorship helps keep it going.",
     "maker_star": "Star on GitHub",
-    "maker_sponsor": "Sponsor",
     "ship_label": "what I ship",
     "ship_h": "Four shelves",
     "shelf_tools": "Tools",
@@ -235,7 +234,8 @@
     "update_now": "Update now",
     "release_notes": "Release notes on GitHub",
     "privacy": "Privacy",
-    "seo_title": "About Mentria: AI and Tools in Your Browser"
+    "seo_title": "About Mentria: AI and Tools in Your Browser",
+    "support_label": "support"
   },
   "common": {
     "undo": "Undo",
@@ -9357,5 +9357,34 @@
       "offline": "Offline",
       "draw": "Draw"
     }
+  },
+  "audience": {
+    "follow": "Follow",
+    "support": "Support Mentria",
+    "support_hint": "Free ways to help, and a way to chip in"
+  },
+  "support": {
+    "title": "Support Mentria",
+    "seo_title": "Support Mentria: Free Ways to Help",
+    "seo_description": "Mentria is free and independent. Share it, star it, follow along, report a bug, suggest a tool, or chip in once or monthly.",
+    "lede": "Mentria is free and independent. If you like what's here, this is how you can help it along.",
+    "what": "The tools, the games, the decks and the AI are free to use. There are no ads and no accounts, and your data stays private. Nothing is locked, and giving doesn't change that.",
+    "give_h": "Chip in",
+    "give_p": "You can give once or every month, in an amount that suits you, and stop whenever you like.",
+    "give_btn": "Support on GitHub Sponsors",
+    "give_use": "Support goes toward running the site and building new games and tools.",
+    "free_h": "Free ways to help",
+    "share_b": "Share Mentria",
+    "share_p": "Send the link to someone who'd like it.",
+    "star_p": "A star helps other people find the project.",
+    "bug_b": "Report a bug",
+    "bug_p": "Tell us what went wrong, and where.",
+    "idea_b": "Suggest a tool",
+    "idea_p": "Say what you'd like to see here next.",
+    "follow_h": "Follow along",
+    "follow_p": "See new games and tools as they come out.",
+    "copied": "Link copied",
+    "copy_failed": "Couldn't copy the link",
+    "share_text": "Free tools, games and AI in your browser."
   }
 }

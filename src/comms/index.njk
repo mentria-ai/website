@@ -4888,7 +4888,7 @@ const countUnread = (k, ts) => {
   queueUnreadFlush(true);
 };
 
-const games = createGames({ strings: PLAY.strings, names: PLAY.names, prefix: PREFIX, socket: () => ensureSideSocket(), onList: () => { renderContacts(); syncOsBadge(); } });
+const games = createGames({ strings: PLAY.strings, names: PLAY.names, prefix: PREFIX, socket: () => ensureSideSocket(), onList: () => { renderContacts(); syncOsBadge(); }, others: () => DEV.trustedFps(devTrust()).length > 1 });
 let sideOpens = 0;
 
 const ensureSideSocket = () => {

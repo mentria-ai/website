@@ -3748,7 +3748,7 @@
       "desktop_note": "Laptops and desktops without GPS get a coarse Wi-Fi position, so the speed may sit at 0 and the trip may not add up. Phones and tablets report real GPS speed.",
       "btn_stop": "Stop",
       "btn_reset": "Reset trip",
-      "btn_reset_confirm": "Tap again to reset",
+      "confirm_reset": "Reset this trip to zero?",
       "units_label": "Units",
       "unit_kmh": "km/h",
       "unit_mph": "mph",

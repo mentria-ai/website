@@ -3748,7 +3748,7 @@
       "desktop_note": "Les ordinateurs portables et fixes sans GPS obtiennent une position approximative par Wi-Fi : la vitesse peut rester à 0 et le trajet ne rien totaliser. Les téléphones et tablettes donnent une vraie vitesse GPS.",
       "btn_stop": "Arrêter",
       "btn_reset": "Réinitialiser le trajet",
-      "btn_reset_confirm": "Appuyez à nouveau pour réinitialiser",
+      "confirm_reset": "Réinitialiser ce trajet à zéro ?",
       "units_label": "Unités",
       "unit_kmh": "km/h",
       "unit_mph": "mph",

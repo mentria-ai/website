@@ -3748,7 +3748,7 @@
       "desktop_note": "Los portátiles y ordenadores sin GPS obtienen una posición aproximada por Wi-Fi, así que la velocidad puede quedarse en 0 y el trayecto no cuadrar. Los móviles y tablets sí dan velocidad GPS real.",
       "btn_stop": "Parar",
       "btn_reset": "Reiniciar trayecto",
-      "btn_reset_confirm": "Toca otra vez para reiniciar",
+      "confirm_reset": "¿Reiniciar este trayecto a cero?",
       "units_label": "Unidades",
       "unit_kmh": "km/h",
       "unit_mph": "mph",

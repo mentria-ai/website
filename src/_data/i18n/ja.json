@@ -3748,7 +3748,7 @@
       "desktop_note": "GPS のないノート PC やデスクトップは Wi-Fi による大まかな位置しか取得できないため、速度が 0 のままだったり走行距離が増えないことがあります。スマホやタブレットなら実際の GPS 速度が出ます。",
       "btn_stop": "停止",
       "btn_reset": "走行記録をリセット",
-      "btn_reset_confirm": "もう一度タップでリセット",
+      "confirm_reset": "この走行記録をゼロにリセットしますか?",
       "units_label": "単位",
       "unit_kmh": "km/h",
       "unit_mph": "mph",

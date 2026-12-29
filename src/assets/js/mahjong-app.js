@@ -345,9 +345,7 @@
     view.fit();
     board.glow(S.faces, far ? 260 : 60);
     await Clock.wait(board, calm.matches ? 500 : 1500);
-    if (run !== S.run) return;
-    result(time, record);
-    window.MentriaUI.goodMoment('mahjong', card);
+    if (run === S.run) result(time, record);
   }
 
   function result(time, record) {

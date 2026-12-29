@@ -1429,7 +1429,7 @@
     title = null;
   };
   window.addEventListener('beforeprint', () => { saveNow(); draw(); nameFile(); });
-  window.addEventListener('afterprint', () => { titleTimer = setTimeout(unname, 300); offerClient(); MentriaUI.goodMoment('invoice'); });
+  window.addEventListener('afterprint', () => { titleTimer = setTimeout(unname, 300); offerClient(); });
   $('iv-print').addEventListener('click', () => {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     saveNow();

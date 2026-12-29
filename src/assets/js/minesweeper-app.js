@@ -323,9 +323,7 @@
   async function finish(runs, isWin, isBest) {
     const { run } = State;
     await Promise.all(runs);
-    if (run !== State.run) return;
-    showCard(isWin, isBest);
-    if (isWin) window.MentriaUI.goodMoment('minesweeper', card);
+    if (run === State.run) showCard(isWin, isBest);
   }
 
   function lose() {

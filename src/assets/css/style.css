@@ -298,7 +298,6 @@ html.is-standalone .m-mini-dock.has-bar { --mini-base: calc(var(--app-bar-h, 52p
 .m-wmenu__dot--green { background: #28c840; }
 .m-wmenu__dot--install, .m-wmenu__dot--mark { width: 18px; height: 18px; margin: 0 -3px; border-radius: 0; color: var(--accent); }
 .m-wmenu__dot--install svg, .m-wmenu__dot--mark svg { display: block; width: 18px; height: 18px; }
-.m-wmenu__row .m-switch { margin-left: auto; pointer-events: none; }
 .m-wmenu__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .m-wmenu__label { font-family: var(--font-body); font-weight: 600; font-size: 0.95rem; color: var(--term-fg-strong); }
 .m-wmenu__hint { font-family: var(--font-body); font-size: 0.8rem; color: var(--term-muted); }
@@ -1746,29 +1745,6 @@ html:not(.is-fullscreen-tool):has(.pwa-install-banner--visible) .m-update { bott
 .m-ubar__icon { display: inline-flex; flex: 0 0 auto; color: var(--accent); }
 .m-ubar__icon svg, .m-ubar .m-update__x svg { display: block; width: 16px; height: 16px; }
 .m-ubar[aria-busy="true"] .m-update__btn { opacity: 0.6; cursor: progress; }
-.m-invite { max-width: min(600px, calc(100vw - 24px)); gap: 12px; padding: 10px 10px 10px 14px; opacity: 0; transform: translateY(10px); transition: opacity 180ms ease, transform 280ms var(--ease-out); }
-html .m-invite.is-top { top: calc(56px + env(safe-area-inset-top, 0px)); bottom: auto; transform: translateY(-10px); }
-html .m-invite.is-in { opacity: 1; transform: none; }
-.m-invite .m-ubar__icon svg { width: 20px; height: 20px; }
-.m-invite .m-update__text { font-family: var(--font-body); font-size: 0.875rem; font-weight: 500; line-height: 1.4; color: var(--term-fg-strong); text-wrap: pretty; }
-.m-invite__acts { display: flex; flex: none; gap: 6px; }
-.m-invite .m-update__btn { min-height: 36px; padding: 0 16px; font-family: var(--font-body); font-size: 0.84rem; font-weight: 600; white-space: nowrap; transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out); }
-.m-invite .m-invite__no { border-color: var(--term-border-strong); color: var(--term-fg); }
-.m-invite .m-invite__no:hover { background: rgba(255, 255, 255, 0.06); }
-@media (max-width: 560px) {
-  .m-invite { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 12px; width: auto; max-width: 440px; padding: 12px 12px 12px 14px; }
-  .m-invite__acts { grid-column: 1 / -1; gap: 8px; }
-  .m-invite .m-update__btn { flex: 1; min-height: 42px; padding: 0 10px; }
-}
-@media (prefers-reduced-motion: reduce) { html .m-invite, html .m-invite.is-top { transform: none; transition: opacity 120ms ease; } }
-.m-switch { position: relative; display: inline-block; flex: none; box-sizing: border-box; width: 40px; height: 24px; padding: 0; border: 1px solid var(--field-border, var(--term-border-strong)); border-radius: 999px; background: transparent; cursor: pointer; transition: background-color 160ms var(--ease-in-out), border-color 160ms var(--ease-in-out); }
-.m-switch[hidden] { display: none; }
-.m-switch i { position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--term-muted); transition: transform 160ms var(--ease-in-out), background-color 160ms var(--ease-in-out); }
-.m-switch::after { content: ""; position: absolute; inset: -11px; }
-[aria-checked="true"] > .m-switch, .m-switch[aria-checked="true"] { border-color: var(--accent); background: rgba(110, 243, 197, 0.16); }
-[aria-checked="true"] > .m-switch i, .m-switch[aria-checked="true"] i { transform: translateX(16px); background: var(--accent); }
-.m-switch[aria-busy="true"], [aria-busy="true"] > .m-switch { opacity: 0.55; cursor: progress; }
-@media (prefers-reduced-motion: reduce) { .m-switch, .m-switch i { transition: none; } }
 .follow { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .follow__link { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 44px; height: 44px; border: 1px solid var(--term-border-strong); border-radius: 10px; color: var(--term-fg); transition: color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out); }
 .follow__link:hover { border-color: var(--accent); color: var(--accent); }

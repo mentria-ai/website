@@ -217,7 +217,6 @@
   let cardNotes = null;
   function onEnd(id, date, r, from, notes) {
     if (view === id && date === playing) showCard(id, date, r, from, notes);
-    if (from && r.s) window.MentriaUI.goodMoment('daily', cardOf(id));
   }
 
   function nextFor(id, date) {

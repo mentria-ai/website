@@ -21,10 +21,10 @@
     "ja": "バックアップ, 復元, データの書き出し, データを保存, ふくげん, エクスポート, インポート, 機種変更, backup"
   },
   "support": {
-    "en": "support, donate, donation, sponsor, contribute, help mentria, tip, follow, social media, updates, notifications, news, new games, report a bug, suggest a tool",
-    "es": "apoyar, donar, donación, patrocinar, contribuir, ayudar, propina, seguir, redes sociales, novedades, notificaciones, reportar un error, sugerir una herramienta",
-    "pt-BR": "apoiar, doar, doação, patrocinar, contribuir, ajudar, gorjeta, seguir, redes sociais, novidades, notificações, relatar um erro, sugerir uma ferramenta",
-    "fr": "soutenir, don, faire un don, parrainer, contribuer, aider, pourboire, suivre, réseaux sociaux, nouveautés, notifications, signaler un bug, proposer un outil",
-    "ja": "応援, 支援, 寄付, スポンサー, 投げ銭, フォロー, お知らせ, 通知, 新着, バグ報告, ツールの提案"
+    "en": "support, donate, donation, sponsor, contribute, help mentria, tip, follow, social media, report a bug, suggest a tool",
+    "es": "apoyar, donar, donación, patrocinar, contribuir, ayudar, propina, seguir, redes sociales, reportar un error, sugerir una herramienta",
+    "pt-BR": "apoiar, doar, doação, patrocinar, contribuir, ajudar, gorjeta, seguir, redes sociais, relatar um erro, sugerir uma ferramenta",
+    "fr": "soutenir, don, faire un don, parrainer, contribuer, aider, pourboire, suivre, réseaux sociaux, signaler un bug, proposer un outil",
+    "ja": "応援, 支援, 寄付, スポンサー, 投げ銭, フォロー, バグ報告, ツールの提案"
   }
 }

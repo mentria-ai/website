@@ -603,9 +603,7 @@
     await Promise.all([board.clearDice(), board.fade(1 - last.winner, 0)]);
     if (!live(id)) return;
     await wait(160);
-    if (!live(id)) return;
-    showCard();
-    if (over() && human(last.winner)) window.MentriaUI.goodMoment('backgammon', $('card'));
+    if (live(id)) showCard();
   }
 
   function showCard() {

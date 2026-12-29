@@ -942,9 +942,7 @@
   let endReturn = null;
   let cardDue = false;
   function showDueCard() {
-    if (!cardDue || !State.over || State.cursor >= 0) return;
-    showEnd();
-    if (State.over.winner && (State.mode === 'hotseat' || State.over.winner === playerColor())) window.MentriaUI.goodMoment('chess', $('end-card'));
+    if (cardDue && State.over && State.cursor < 0) showEnd();
   }
 
   function showEnd() {

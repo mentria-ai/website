@@ -110,16 +110,3 @@ html.m-update-on:has(.m-ubar) .stream-card--pack .deck__slide-overlay { padding-
 .stream-card--daily .feed-card__caption { text-transform: none; letter-spacing: 0; font-family: var(--font-body, 'Inter', sans-serif); font-size: 0.95rem; line-height: 1.5; color: rgba(255, 255, 255, 0.8); }
 .stream-note .stream-chip { position: static; }
 .stream-note .stream-card__cta { align-self: center; }
-.stream-updates__follow { margin-top: 0.4rem; }
-.stream-updates__follow .follow { justify-content: center; }
-.stream-updates__follow .follow__link { border-color: rgba(255, 255, 255, 0.24); background: rgba(0, 0, 0, 0.35); color: #fff; }
-.stream-updates__follow .follow__link:hover { border-color: var(--pack-right); color: var(--pack-right); }
-.stream-updates__hint { margin-top: 0.2rem; font-size: 0.9rem; color: rgba(255, 255, 255, 0.8); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-color: rgba(255, 255, 255, 0.35); }
-.stream-updates__hint:hover { color: #fff; }
-.stream-updates__follow[hidden], .stream-updates__hint[hidden], .stream-card--updates .stream-card__cta[hidden] { display: none; }
-.stream-updates__no { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: transparent; color: rgba(255, 255, 255, 0.72); font: inherit; font-size: 0.92rem; cursor: pointer; }
-.stream-updates__no:hover { color: #fff; }
-.stream-updates__no:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
-.stream-card--updates .stream-card__cta[aria-busy="true"] { opacity: 0.65; cursor: progress; }
-.stream-card--updates { transition: opacity 180ms ease; }
-.stream-card--updates.is-leaving { opacity: 0; }

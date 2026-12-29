@@ -443,7 +443,7 @@
   function bodyScrolls(b) { return moreBtn() ? isExpanded() : b.scrollHeight - b.clientHeight > 1; }
   function overflows(node, sel) {
     var q = node && node.closest ? node.closest(sel) : null;
-    return !!q && (q.scrollHeight > q.clientHeight + 1 || q.scrollWidth > q.clientWidth + 1);
+    return !!q && (q.scrollHeight > q.clientHeight + 4 || q.scrollWidth > q.clientWidth + 4);
   }
 
   function slideImageUrl(s) {

@@ -274,7 +274,7 @@
   }
   function overflows(node, sel) {
     const q = node.closest(sel);
-    return !!q && (q.scrollHeight > q.clientHeight + 1 || q.scrollWidth > q.clientWidth + 1);
+    return !!q && (q.scrollHeight > q.clientHeight + 4 || q.scrollWidth > q.clientWidth + 4);
   }
   root.addEventListener('touchstart', (e) => {
     if (e.touches.length > 1 || zoomedIn()) { tStart = null; return; }

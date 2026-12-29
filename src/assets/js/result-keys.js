@@ -60,10 +60,16 @@
     if (at === 'beside' || (at === 'around' && c.home.contains(e.target))) keep(c);
   }
 
+  function echoes(e) {
+    if (!echo || Math.hypot(e.clientX - echo.x, e.clientY - echo.y) >= NEAR) return false;
+    const late = performance.now() - echo.until;
+    return late < 0 || (late < 1500 && e.timeStamp < echo.until);
+  }
+
   function onPointer(e) {
     const click = e.type === 'click';
     if ((click && !e.detail) || (e.type.startsWith('pointer') && !e.isPrimary)) return;
-    if (e.type === 'pointerdown') echoing = !!echo && e.timeStamp < echo.until && Math.hypot(e.clientX - echo.x, e.clientY - echo.y) < NEAR;
+    if (e.type === 'pointerdown') echoing = echoes(e);
     if (echoing) {
       e.stopImmediatePropagation();
       if (e.type !== 'touchstart' && e.cancelable) e.preventDefault();

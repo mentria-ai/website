@@ -131,6 +131,7 @@ localeReload: true
         <button type="button" class="ld-act" id="btn-resign" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20.5V4.500M6 5h11.500l-2.600 4 2.600 4H6"/></svg><span>{{ "play.bar.resign" | t }}</span></button>
         <div class="ld-ask" id="ask" role="group" aria-labelledby="ask-text" hidden><span id="ask-text"></span><button type="button" class="ld-btn ld-btn--main" id="btn-accept">{{ "play.ask.accept" | t }}</button><button type="button" class="ld-btn" id="btn-decline">{{ "play.ask.decline" | t }}</button></div>
       </div>
+      <p class="ld-note" id="chat-note" aria-hidden="true"></p>
       <div class="ld-hints"><p class="ld-hint" data-hint="auto">{{ "tool.ludo.auto_move_label" | t }}</p><p class="ld-hint" data-hint="quick">{{ "tool.ludo.quick_label" | t }}</p></div>
     </div>
     <section class="ld-panel" id="panel" aria-labelledby="panel-h" hidden>
@@ -298,6 +299,7 @@ main { max-width: 1180px; }
 .ld-told { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 0.6rem 1rem; border-radius: inherit; background: #0b0f11; color: var(--term-fg-strong); font-size: 0.88rem; line-height: 1.4; text-align: center; text-wrap: balance; opacity: 0; pointer-events: none; transition: opacity 200ms var(--ease-in-out); }
 .ld-told.is-on { opacity: 1; }
 .ld-player.is-away .ld-name { opacity: 0.6; }
+.ld-player.is-vague svg { visibility: hidden; }
 .ld-who { display: flex; align-items: center; gap: 0.45rem; min-width: 0; max-width: 100%; }
 .ld-dot { display: none; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--term-subtle); }
 .ld-player:is(.is-friend, .is-here, .is-gone) .ld-dot { display: block; }
@@ -306,6 +308,9 @@ main { max-width: 1180px; }
 .ld-reason { margin: 0.3rem 0 0; font-size: 0.8rem; color: var(--term-muted); }
 .ld-act.is-news span::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 0.35rem; border-radius: 50%; background: var(--syn-pink); }
 .ld-acts { position: relative; }
+.ld-side { position: relative; }
+.ld-note { position: absolute; left: 0.5rem; right: 0.5rem; bottom: 62px; z-index: 5; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 0; padding: 0.55rem 0.75rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: #121314; color: var(--term-fg-strong); font-family: var(--font-body); font-size: 0.86rem; line-height: 1.4; overflow-wrap: anywhere; opacity: 0; pointer-events: none; transition: opacity 180ms var(--ease-in-out); }
+.ld-note.is-on { opacity: 1; }
 .ld-ask { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0 0.4rem; border-radius: var(--radius-md); background: #0d0f10; font-family: var(--font-body); font-size: 0.84rem; line-height: 1.3; color: var(--term-fg-strong); }
 .ld-ask span { min-width: 0; }
 .ld-ask .ld-btn { flex: none; min-height: 40px; padding: 0.2rem 0.75rem; }
@@ -427,6 +432,7 @@ html.is-fullscreen-tool .ld-app { flex: 1; height: auto; min-height: 0; }
     p_pink: {{ ("tool.ludo.p_pink" | t) | dump | safe }},
     p_green: {{ ("tool.ludo.p_green" | t) | dump | safe }},
     you: {{ ("tool.ludo.you" | t) | dump | safe }},
+    players_n: {{ ("tool.ludo.players_n" | t) | dump | safe }},
     turn_you: {{ ("tool.ludo.turn_you" | t) | dump | safe }},
     turn_name: {{ ("tool.ludo.turn_name" | t) | dump | safe }},
     roll: {{ ("tool.ludo.roll" | t) | dump | safe }},

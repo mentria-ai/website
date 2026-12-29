@@ -38,12 +38,13 @@
   let dismissed = false;
   let finger = null;
   let spoken = '';
+  let leadIn = '';
 
   const fill = (text, values) => Object.entries(values).reduce((s, [k, v]) => s.split(`{${k}}`).join(v), text);
   const tint = (text, p, more = {}) => fill(text, { ...more, name: text.startsWith('{name}') ? NAMES[p] : NAMES[p].toLocaleLowerCase(root.lang || undefined) });
   const online = () => State.mode === 'online';
   const human = (p) => (online() ? you(p) : State.who[p] === 'local');
-  const you = (p) => (online() ? p === Online.mine() : State.mode === 'ai' && p === 0);
+  const you = (p) => (online() ? Online.isMe(p) : State.mode === 'ai' && p === 0);
   const nameOf = (p) => (you(p) ? T.you : online() ? Online.nameOf(p) : NAMES[p]);
 
   function storeGet(ns, key, old) {
@@ -106,9 +107,11 @@
   }
 
   function announce(text) {
-    if (text === spoken) return;
-    spoken = text;
-    $('ludo-live').textContent = text;
+    const all = leadIn ? `${leadIn} ${text}` : text;
+    leadIn = '';
+    if (all === spoken) return;
+    spoken = all;
+    $('ludo-live').textContent = all;
   }
 
   function write(id, text) {
@@ -140,17 +143,20 @@
   function roster() {
     const { g } = State;
     const goal = Model.goal(g);
-    const now = Model.current(g);
+    const now = online() && !Online.begun() ? -1 : Model.current(g);
+    const cut = online() && !!mode.table && !!mode.table.cut && !mode.table.result;
     $('players').replaceChildren(...g.seats.map((p) => {
       const n = Model.homeCount(g, p);
       const on = g.won < 0 ? p === now : p === g.won;
       const dots = Array.from({ length: goal }, (_, i) => `<i${i < n ? ' class="is-in"' : ''}></i>`).join('');
       const li = document.createElement('li');
       const s = online() ? Online.stands(p) : null;
-      const state = !s ? '' : s.kind === 'friend' ? (s.here ? ' is-here' : s.gone || s.away ? ' is-gone' : ' is-friend') : '';
-      li.className = `ld-player${on ? ' is-on' : ''}${s && s.away ? ' is-away' : ''}${state}`;
+      const out = !!s && (s.away || s.leaving);
+      const vague = online() && Online.unsure(p);
+      const state = !s ? '' : s.kind === 'me' ? (cut ? ' is-gone' : '') : s.kind === 'friend' && !cut ? (s.here && !out ? ' is-here' : s.gone || out ? ' is-gone' : ' is-friend') : '';
+      li.className = `ld-player${on ? ' is-on' : ''}${out ? ' is-away' : ''}${vague ? ' is-vague' : ''}${state}`;
       li.dataset.seat = p;
-      li.style.cssText = `--tone:${TONE[p].glow};--soft:${TONE[p].core}`;
+      li.style.cssText = vague ? '--tone:var(--term-border-strong);--soft:var(--term-fg)' : `--tone:${TONE[p].glow};--soft:${TONE[p].core}`;
       li.innerHTML = `${token(p)}<span class="ld-who"><span class="ld-name"></span><b class="ld-dot" aria-hidden="true"></b></span><span class="ld-home" role="img" aria-label="${fill(T.home_count, { n, goal })}">${dots}</span>`;
       li.querySelector('.ld-name').textContent = nameOf(p);
       return li;
@@ -448,6 +454,17 @@
     $('btn-card-new').disabled = asked;
   }
 
+  const newsWords = (on) => { const b = $('btn-friends'); b.classList.toggle('is-news', on); if (on) b.setAttribute('aria-label', `${P.bar.friends}. ${P.panel.chat_new}`); else b.removeAttribute('aria-label'); };
+  let noteTimer = 0;
+  function chatNote({ name, text }) {
+    const line = `${name}: ${text}`;
+    clearTimeout(noteTimer);
+    write('chat-note', line);
+    $('chat-note').classList.add('is-on');
+    announce(line);
+    noteTimer = setTimeout(() => $('chat-note').classList.remove('is-on'), 3000 + Math.min(4000, text.length * 40));
+  }
+
   const canUndo = () => State.mode === 'hotseat' && !State.held && State.g.won < 0 && /\d/.test(State.g.log);
   function undo() {
     if (asking || !canUndo()) return;
@@ -529,19 +546,30 @@
     });
   }
 
+  function cover() {
+    const el = $('panel');
+    const side = document.querySelector('.ld-side');
+    const edge = el.hidden ? Infinity : getComputedStyle(side).visibility === 'hidden' ? -Infinity : app.getBoundingClientRect().top + el.offsetTop;
+    for (const part of side.querySelectorAll(':scope > .ld-throw, :scope > .ld-acts')) { const r = part.getBoundingClientRect(); part.inert = r.top + r.height / 2 > edge; }
+  }
+
   function openPanel(on, focus = false) {
     const el = $('panel');
     if (el.hidden === !on) { chrome(); return; }
     const inside = el.contains(document.activeElement);
+    const under = document.querySelector('.ld-side').contains(document.activeElement);
     el.hidden = !on;
     app.dataset.panel = on ? '1' : '0';
+    if (on) $('chat-note').classList.remove('is-on');
+    cover();
     chrome();
-    if (on && focus) $('panel-h').focus({ preventScroll: true });
+    if (on && (focus || under)) $('panel-h').focus({ preventScroll: true });
     else if (!on && inside) (online() ? $('btn-friends') : rollBtn).focus({ preventScroll: true });
   }
 
   function goOnline(id) {
     if (!online()) {
+      spoken = '';
       State.local = { g: State.g, mode: State.mode, who: State.who, held: State.held, again: State.again.slice() };
       save();
       hold(false);
@@ -555,6 +583,9 @@
 
   function goHome() {
     const { held, again, ...was } = State.local;
+    spoken = '';
+    leadIn = '';
+    $('chat-note').classList.remove('is-on');
     State.run++;
     quiet();
     openPanel(false);
@@ -576,8 +607,10 @@
     T, P, State, board, dice, say, roster, lay, invite, pressed, chosen, ready, face, colours: NAMES,
     mode: () => mode,
     live: announce,
+    lead: (text) => { leadIn = text; },
+    hint: (text) => write('say-what', text),
     told,
-    panel: (on) => openPanel(on),
+    panel: (on, focus) => openPanel(on, focus),
     ring(q) {
       const el = $('clock');
       el.style.opacity = q ? 1 : 0;
@@ -606,10 +639,10 @@
     rules: Online.rules, strings: P, name: GAME_NAME, prefix: PREFIX, online,
     show: (text) => told(text, 5000), changed: () => chrome(), announce, unfocus: () => rollBtn.focus({ preventScroll: true }),
     mount: (lib) => ({
-      view: { ...Online.view, ask: () => { mode.ask(); }, list: chrome, tell: told, showPanel: (on) => openPanel(on), bars: () => { if (online()) { roster(); chrome(); } }, clear: () => { if (online()) Online.blank(); } },
+      view: { ...Online.view, ask: (d) => { mode.ask(d); }, list: chrome, tell: told, showPanel: (on) => openPanel(on), bars: () => { if (online()) { roster(); chrome(); } }, clear: () => { if (online()) Online.blank(); } },
       setup: Online.setup(lib), together: true, colours: Online.names, tones: Online.tones, most: 14,
       board: { label: T.see_board, show: () => openPanel(false) },
-      onNews: (on) => { $('btn-friends').classList.toggle('is-news', on); if (on) announce(P.panel.chat_new); }
+      onNews: newsWords, onSay: chatNote
     })
   });
 
@@ -715,8 +748,11 @@
 
   function onKey(e) {
     if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey || blocked() || helpOpen()) return;
-    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
     const k = e.key;
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]')) {
+      if (k === 'Escape' && !$('panel').hidden && from(e, '#panel')) { e.preventDefault(); openPanel(false); }
+      return;
+    }
     const free = e.target === document.body || e.target === root;
     const pawn = e.target.closest && e.target.closest('.tk.is-live');
     const go = k === 'Enter' || k === ' ';
@@ -780,6 +816,7 @@
     const dpr = window.devicePixelRatio || 1;
     const px = Math.floor(Math.min(w / 15, h / 15.3) * dpr) / dpr;
     if (px !== board.px || !board.scale) board.size(px);
+    if (!$('panel').hidden) cover();
   }
 
   function wire() {
@@ -845,7 +882,7 @@
     }
     const dots = [...$('players').children].map((li) => li.querySelectorAll('.is-in').length).join();
     if (!Fx.Clock.live.size && dots !== g.seats.map((p) => Model.homeCount(g, p)).join()) wrong.push(`dots ${dots}`);
-    if (!$('players').querySelector(`[data-seat="${g.won < 0 ? Model.current(g) : g.won}"].is-on`) && !Fx.Clock.live.size) wrong.push('player row');
+    if (!(online() && !Online.begun()) && !$('players').querySelector(`[data-seat="${g.won < 0 ? Model.current(g) : g.won}"].is-on`) && !Fx.Clock.live.size) wrong.push('player row');
     return { ok: !wrong.length, wrong, off, ...facts() };
   }
 

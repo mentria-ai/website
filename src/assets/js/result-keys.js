@@ -1,10 +1,15 @@
 (() => {
   'use strict';
   const GUARD = 700;
+  const ECHO = 400;
+  const NEAR = 48;
   const CONTROL = 'button, a[href], input, select, textarea, summary, pre, [contenteditable="true"]';
   const cards = [];
   let spent = '';
   let spaced = -Infinity;
+  let press = null;
+  let echo = null;
+  let echoing = false;
 
   const never = () => false;
   const live = (el) => !!el && !el.hidden && !el.disabled;
@@ -55,6 +60,26 @@
     if (at === 'beside' || (at === 'around' && c.home.contains(e.target))) keep(c);
   }
 
+  function onPointer(e) {
+    const click = e.type === 'click';
+    if ((click && !e.detail) || (e.type.startsWith('pointer') && !e.isPrimary)) return;
+    if (e.type === 'pointerdown') echoing = !!echo && e.timeStamp < echo.until && Math.hypot(e.clientX - echo.x, e.clientY - echo.y) < NEAR;
+    if (echoing) {
+      e.stopImmediatePropagation();
+      if (e.type !== 'touchstart' && e.cancelable) e.preventDefault();
+      return;
+    }
+    if (!click) return;
+    const c = cards.find((x) => x.shown() && x.card.contains(e.target));
+    press = c ? { c, x: e.clientX, y: e.clientY, at: performance.now() } : null;
+  }
+
+  function settle(c) {
+    const now = performance.now();
+    if (press && press.c === c && now - press.at < 1500) echo = { x: press.x, y: press.y, until: now + ECHO };
+    press = null;
+  }
+
   function watch({ card, main, stage = card, busy = never, shown = () => !card.hidden, page = false, pause = 0 }) {
     const c = { card, main, stage, busy, shown, page, pause, home: card.closest('.terminal-frame') || stage, since: 0, own: false, ring: false };
     let up = false;
@@ -62,7 +87,7 @@
       if (shown() === up) return;
       up = !up;
       if (up) c.since = performance.now();
-      else c.own = false;
+      else { c.own = false; settle(c); }
     };
     const watcher = new MutationObserver(look);
     for (const el of [card, stage]) watcher.observe(el, { attributes: true, attributeFilter: ['hidden', 'class'] });
@@ -82,6 +107,7 @@
   }, true);
   window.addEventListener('blur', () => { spent = ''; });
   window.addEventListener('click', onClick);
+  for (const type of ['pointerdown', 'touchstart', 'mousedown', 'pointerup', 'touchend', 'mouseup', 'click', 'dblclick']) window.addEventListener(type, onPointer, { capture: true, passive: type === 'touchstart' });
 
   window.ResultKeys = { watch };
 })();

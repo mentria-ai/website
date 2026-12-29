@@ -272,12 +272,16 @@
     view.addEventListener('resize', watchZoom);
     watchZoom();
   }
+  function overflows(node, sel) {
+    const q = node.closest(sel);
+    return !!q && (q.scrollHeight > q.clientHeight + 4 || q.scrollWidth > q.clientWidth + 4);
+  }
   root.addEventListener('touchstart', (e) => {
     if (e.touches.length > 1 || zoomedIn()) { tStart = null; return; }
     if (e.target.closest('.deck__eq')) return;
     if (e.target.closest('.deck__body') && isExpanded()) return;
     const t = e.touches[0];
-    tStart = { x: t.clientX, y: t.clientY, time: Date.now() };
+    tStart = { x: t.clientX, y: t.clientY, time: Date.now(), scrolls: overflows(e.target, '.deck__slide-overlay') };
   }, { passive: true });
 
   root.addEventListener('touchend', (e) => {
@@ -286,11 +290,13 @@
     const dx = t.clientX - tStart.x;
     const dy = t.clientY - tStart.y;
     const dt = Date.now() - tStart.time;
+    const { scrolls } = tStart;
     tStart = null;
     if (dt > 700) return;
     const ax = Math.abs(dx), ay = Math.abs(dy);
     if (Math.max(ax, ay) < 40) return; // too small — probably a tap
     if (ay > ax) {
+      if (scrolls) return;
       if (dy < 0) expandCurrent();
       else if (isExpanded()) collapseAll();
       else exit();
@@ -300,12 +306,23 @@
     }
   }, { passive: true });
 
+  let tap = null;
+  const marked = () => !!String(window.getSelection() || '');
+  root.addEventListener('pointerdown', (e) => { tap = { text: e.pointerType !== 'mouse' && !marked() }; }, true);
+  root.addEventListener('click', (e) => {
+    const words = slides[current].querySelector('.deck__slide-overlay');
+    if (!words || !tap || !tap.text || marked() || zoomedIn()) return;
+    if (e.clientY < words.getBoundingClientRect().top || e.target.closest('a, button')) return;
+    if (['.deck__eq', '.deck__code', '.deck__body'].some((sel) => overflows(e.target, sel))) return;
+    if (e.clientX < root.clientWidth / 2) prev(); else next();
+  });
+
   /* ── Long-press on caption area ───────────────────────── */
   let pressTimer = null;
   function bindLongPress(el) {
     el.addEventListener('pointerdown', (e) => {
       if (e.target.closest('button, a')) return;
-      pressTimer = setTimeout(expandCurrent, 450);
+      pressTimer = setTimeout(() => { if (tap) tap.text = false; expandCurrent(); }, 450);
     });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) =>
       el.addEventListener(ev, () => { clearTimeout(pressTimer); }));

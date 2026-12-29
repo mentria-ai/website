@@ -7771,6 +7771,8 @@
         "code_placeholder": "recovery code or passphrase",
         "waiting_one": "1 message waiting — unlock to read",
         "waiting_many": "{n} messages waiting — unlock to read",
+        "waiting_game": "1 game waiting — unlock to see it",
+        "waiting_games": "{n} games waiting — unlock to see them",
         "wrong": "wrong passphrase",
         "pk_timeout": "no passkey prompt appeared — open this page in your browser, or use your recovery code",
         "pk_gone": "this device has no passkey for comms any more — use your recovery code",

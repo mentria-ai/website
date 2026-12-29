@@ -7771,6 +7771,8 @@
         "code_placeholder": "código de recuperación o contraseña",
         "waiting_one": "1 mensaje en espera — desbloquea para leerlo",
         "waiting_many": "{n} mensajes en espera — desbloquea para leerlos",
+        "waiting_game": "1 partida en espera — desbloquea para verla",
+        "waiting_games": "{n} partidas en espera — desbloquea para verlas",
         "wrong": "contraseña incorrecta",
         "pk_timeout": "no apareció la solicitud de la llave de acceso — abre esta página en tu navegador o usa tu código de recuperación",
         "pk_gone": "este dispositivo ya no tiene una llave de acceso para comms — usa tu código de recuperación",

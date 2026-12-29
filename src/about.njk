@@ -1683,7 +1683,8 @@ localeReload: true
     function tellReport() {
       if (!report) return;
       var lines = reportLines();
-      var next = report.took.indexOf('keyring.vault') >= 0 && !commsLink.hidden ? [COPY.next] : [];
+      var open = !!(window.MentriaIdentity && window.MentriaIdentity.isUnlocked());
+      var next = report.took.indexOf('keyring.vault') >= 0 && !commsLink.hidden && !open ? [COPY.next] : [];
       setNote(lines.length ? next.concat(lines, COPY.after) : [COPY.keepOpen]);
     }
 
@@ -1721,6 +1722,8 @@ localeReload: true
       addTo(report.given, d.list);
       tellReport();
     }
+
+    document.addEventListener('mentria:identity-card', function () { if (report && !resting) tellReport(); });
 
     var statusRow = document.getElementById('about-sync-status');
     var pairCard = document.getElementById('about-pair-card');
@@ -2332,6 +2335,7 @@ localeReload: true
       var I = window.MentriaIdentity;
       var setUp = I && I.isSetUp();
       var unlocked = I && I.isUnlocked();
+      document.dispatchEvent(new Event('mentria:identity-card'));
       mountFor(null);
       setupBox.classList.remove('is-kr');
       createBtn.hidden = true;
@@ -2382,6 +2386,7 @@ localeReload: true
       var s = kr.state();
       var setUp = I.isSetUp();
       var unlocked = I.isUnlocked();
+      document.dispatchEvent(new Event('mentria:identity-card'));
       var linked = linkedHere();
       var ringLocked = s.setUp && !s.unlocked;
       var want = null;

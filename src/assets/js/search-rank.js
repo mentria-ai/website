@@ -276,8 +276,8 @@
     var got = seek(phrase, entries, code);
     var split = got.hits.length ? phrase : phrase.replace(/(^|\s)(\p{Script=Latin}{3,})(\p{N}+)(?=\s|$)/gu, '$1$2 $3');
     if (split === phrase) return got;
-    var again = seek(split, entries, code);
-    return again.hits.length ? again : got;
+    var games = counted(split, typed(split, code), entries, code);
+    return games.length ? { hits: games, near: [] } : got;
   }
 
   function seek(phrase, entries, code) {

@@ -577,6 +577,8 @@
   var backTimer = 0;
   var plainPush = null;
   var plainReplace = null;
+  var plainBack = null;
+  var plainGo = null;
   var rawReplace = history.replaceState;
   var seenUrl = location.href;
   var backUrl = '';
@@ -627,6 +629,8 @@
     backBusy = false;
     history.pushState = plainPush;
     history.replaceState = plainReplace;
+    history.back = plainBack;
+    history.go = plainGo;
     while (!backBusy && backHeld.length) {
       try { backHeld.shift()(); } catch (e) { console.error(e); }
     }
@@ -639,8 +643,12 @@
     plainReplace = history.replaceState;
     history.pushState = heldWrite(plainPush);
     history.replaceState = heldWrite(plainReplace);
+    plainBack = history.back;
+    plainGo = history.go;
+    history.back = function () { backHeld.push(function () { history.back(); }); };
+    history.go = function (n) { backHeld.push(function () { history.go(n); }); };
     backTimer = setTimeout(settleBack, BACK_WAIT);
-    try { if (steps > 1) history.go(-steps); else history.back(); } catch (e) { settleBack(); }
+    try { if (steps > 1) plainGo.call(history, -steps); else plainBack.call(history); } catch (e) { settleBack(); }
   }
 
   if (!HAS_CLOSE_WATCHER) {
@@ -698,7 +706,7 @@
       layer.pushed = true;
       layer.under = seenUrl = location.href;
       keepView(true);
-      try { history.pushState({ mOverlay: backMark(history.state) + 1 }, ''); } catch (e) {}
+      try { history.pushState(Object.assign({}, history.state, { mOverlay: backMark(history.state) + 1 }), ''); } catch (e) {}
     });
     return {
       history: true,
@@ -706,6 +714,7 @@
         var i = backStack.indexOf(layer);
         if (i === -1) return;
         backStack.splice(i, 1);
+        if (layer.pushed && backStack[i]) backStack[i].under = layer.under;
         if (layer.pushed) afterBack(function () { stepBack(1); });
       }
     };

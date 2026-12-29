@@ -948,7 +948,7 @@ try {
             return bar && bar.getClientRects().length && getComputedStyle(bar).visibility !== 'hidden' ? bar : null;
           };
           var paintChip = function (chip) {
-            var on = wanted && navigator.onLine !== false;
+            var on = wanted && navigator.onLine !== false && !root.classList.contains('dy-cover');
             var bar = on ? titleBar() : null;
             var home = bar || document.body;
             if (on && chip.parentNode !== home) {
@@ -960,7 +960,7 @@ try {
             chip.classList.toggle('m-update--bar', !!bar);
             chip.hidden = !on;
             root.classList.toggle('m-update-on', on && !bar);
-            if (on && !bar) root.style.setProperty('--m-update-h', chip.offsetHeight + 'px');
+            if (on && !bar && chip.offsetHeight) root.style.setProperty('--m-update-h', chip.offsetHeight + 'px');
           };
           var setUpdateChip = function (chip, on) {
             wanted = on;
@@ -973,10 +973,11 @@ try {
           window.addEventListener('online', repaintChip);
           window.addEventListener('offline', repaintChip);
           if (window.MutationObserver) {
-            var full = root.classList.contains('is-fullscreen-tool');
+            var shape = function () { return root.classList.contains('is-fullscreen-tool') + '|' + root.classList.contains('dy-cover'); };
+            var held = shape();
             new MutationObserver(function () {
-              if (root.classList.contains('is-fullscreen-tool') === full) return;
-              full = !full;
+              if (shape() === held) return;
+              held = shape();
               repaintChip();
             }).observe(root, { attributes: true, attributeFilter: ['class'] });
           }
@@ -988,6 +989,7 @@ try {
               if (el.value) { text[el.id] = el.value; any = true; }
             });
             try {
+              sessionStorage.removeItem(DRAFT_KEY);
               if (any) sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ at: location.pathname, text: text }));
               return true;
             } catch (_) { return false; }

@@ -563,6 +563,17 @@
       return { x: ox + (x - 0.5) * u, y: oy + (top ? g.top : g.mid + 0.05) * u, w: u, h: (g.mid - g.top - 0.05) * u };
     }
 
+    cubeAt() {
+      const { g, cube } = this;
+      return { x: g.barX, y: cube.owner < 0 ? g.mid : cube.owner ? g.top + 0.62 : g.bottom - 0.62 };
+    }
+    onCube(px, py) {
+      if (!this.cube) return false;
+      const p = this.unit(px, py);
+      const c = this.cubeAt();
+      return Math.abs(p.x - c.x) < 0.5 && Math.abs(p.y - c.y) < 0.5;
+    }
+
     grab(seat, r) {
       const list = this.stacks[seat].get(r);
       const a = this.homeOf(seat, r, 0, list.length);
@@ -738,8 +749,9 @@
       const { g } = this;
       const { u } = g;
       const { value, owner } = this.cube;
-      const x = g.barX * u;
-      const y = (owner < 0 ? g.mid : owner ? g.top + 0.62 : g.bottom - 0.62) * u;
+      const at = this.cubeAt();
+      const x = at.x * u;
+      const y = at.y * u;
       Art.round(c, x - 0.41 * u, y - 0.41 * u, 0.82 * u, 0.82 * u, 0.16 * u);
       c.fillStyle = '#14181b';
       c.fill();

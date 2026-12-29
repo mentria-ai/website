@@ -53,8 +53,10 @@
   }
 
   function say(text) {
-    $('tb-live').textContent = '';
-    $('tb-live').textContent = text;
+    const live = $('tb-live');
+    const again = live.textContent === text;
+    live.textContent = '';
+    live.textContent = again ? `${text}\u00a0` : text;
   }
 
   function engine(sources, fallback) {
@@ -395,7 +397,7 @@
   }
 
   function stops() {
-    if (open) return all('button', open.el);
+    if (open) return all('button:not(:disabled)', open.el);
     if (S.held) return [$('btn-resume'), $('btn-saved-new')];
     return [...$('pills').children, ...$('hits').children];
   }

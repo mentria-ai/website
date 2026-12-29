@@ -100,13 +100,23 @@
 
   function summary() {
     const { at } = board;
+    const own = S.mode === 'pair' ? state().seat : 0;
     return [0, 1].map((seat) => {
       const list = [];
       if (Board.count(at, seat, BAR) > 0) list.push(fill(T.sum_bar, { k: Board.count(at, seat, BAR) }));
-      for (let r = 24; r > 0; r--) if (Board.count(at, seat, r) > 0) list.push(fill(T.sum_point, { k: Board.count(at, seat, r), n: r }));
+      for (let n = 24; n > 0; n--) {
+        const k = Board.count(at, seat, seat === own ? n : 25 - n);
+        if (k > 0) list.push(fill(T.sum_point, { k, n }));
+      }
       if (at[Board.OFF + seat]) list.push(fill(T.sum_off, { k: at[Board.OFF + seat] }));
       return `${nameOf(seat)}: ${list.join(', ')}`;
     }).join('. ');
+  }
+
+  function sayTurn(seat) {
+    const { text } = Match.rows(S.m).at(-1);
+    const heard = seat && S.mode !== 'pair' ? text.replace(/(^|[ /])(\d+)/g, (all, lead, n) => lead + (25 - n)) : text;
+    say(`${nameOf(seat)}: ${heard || T.row_none}.`);
   }
 
   function drawList() {
@@ -197,13 +207,16 @@
     drawAgain();
   }
 
+  const spent = (b) => b.getAttribute('aria-disabled') === 'true';
   function drawAgain() {
     const b = $('card') && $('card').querySelector('[data-again]');
     const t = mode.table;
     if (!b || !t) return;
     const asked = t.asked('again') || !!t.k.then;
-    b.disabled = asked;
+    const now = asked && !spent(b);
+    b.setAttribute('aria-disabled', asked);
     b.textContent = asked ? P.ask.again_sent : t.offered('again') >= 0 ? P.ask.accept : P.ask.again_offer;
+    if (now) say(P.ask.again_sent);
   }
 
   function render() {
@@ -318,6 +331,7 @@
     const s = state();
     S.phase = 'roll';
     const list = [[T.roll, throwDice, true]];
+    if (s.crawford === 1 && S.m.list.filter((row) => row.game === s.game).length < 3) tell(T.note_crawford);
     if (s.phase === 'choose') list.push([fill(T.double_to, { n: s.value * 2 }), double]);
     ask(list, s.seat);
   }
@@ -410,8 +424,7 @@
       await wait(f.hit ? 240 : 70);
       if (!live(id)) return false;
     }
-    const last = Match.rows(S.m).at(-1);
-    say(`${nameOf(seat)}: ${last.text}.`);
+    sayTurn(seat);
     return true;
   }
 
@@ -479,7 +492,7 @@
     if (!text) return;
     save();
     S.phase = 'wait';
-    say(`${nameOf(seat)}: ${Match.rows(S.m).at(-1).text}.`);
+    sayTurn(seat);
     pills([]);
     await flown();
     if (live(id)) pass();
@@ -522,7 +535,8 @@
     if (way.two) { tell(T.note_two_ways, { ms: 3200 }); return false; }
     const id = S.run;
     const { seat } = state();
-    const path = Match.step(S.m, S.picked, to);
+    const start = S.picked;
+    const path = Match.step(S.m, start, to);
     save();
     quiet();
     S.picked = 0;
@@ -542,7 +556,13 @@
     }
     offer(String(to));
     drawBars();
+    if (S.phase === 'move' || (S.phase === 'done' && !S.auto)) sayStep(start, to, path.some((s) => s.hit));
     return true;
+  }
+
+  function sayStep(from, to, hit) {
+    const text = from === BAR ? fill(T.say_enter, { b: to }) : to === 0 ? fill(T.say_off, { a: from }) : fill(T.say_step, { a: from, b: to });
+    say(hit ? `${text}. ${T.say_hit}` : text);
   }
 
   function single() {
@@ -574,7 +594,9 @@
     board.light(S.m.turn.left);
     render();
     await board.morph(S.m.turn.at);
-    if (live(id)) offer();
+    if (!live(id)) return;
+    offer();
+    say(T.say_undo);
   }
 
   async function hint() {
@@ -616,7 +638,7 @@
     const s = state();
     const n = s.value * 2;
     if (human(s.seat)) {
-      tell(fill(T.note_doubles, { name: nameOf(1 - s.seat), n }), { seat: 1 - s.seat, far: false });
+      tell([fill(T.note_doubles, { name: nameOf(1 - s.seat), n }), fill(T.take_cost, { points: points(n) }), fill(T.drop_cost, { points: points(s.value) })].join('\n'), { seat: 1 - s.seat, far: false });
       ask([[T.take, () => reply('T'), true], [T.drop, () => reply('P')]], s.seat);
       return;
     }
@@ -795,7 +817,7 @@
     S.seat = s.seat;
     S.phase = 'theirs';
     if (s.phase === 'answer') tell(fill(T.friend_deciding, { name: friend() }), { seat: 0, far: true });
-    else if (s.roll) tell(`${opened()}\n${fill(T.start_name, { name: friend() })}`);
+    else if (s.roll) tell(`${opened()}\n${fill(T.start_name, { name: friend() })}${s.crawford === 1 ? `\n${T.note_crawford}` : ''}`);
     render();
   }
 
@@ -881,7 +903,7 @@
     board.mark({}, true);
     const sent = F.send({ kind: 'move', steps: S.m.turn.steps.map((s) => s.slice()) }, async () => {
       Match.close(S.m);
-      say(`${nameOf(seat)}: ${Match.rows(S.m).at(-1).text || T.row_none}.`);
+      sayTurn(seat);
       await before();
       if (live(id)) await pass();
     });
@@ -898,11 +920,12 @@
   }
 
   const another = () => mode.another(Shell.sure, () => Shell.openTab('online'));
-  const resign = () => mode.resign(Shell.sure);
+  const resign = () => mode.resign(Shell.sure, state().to > 1 ? T.ask_resign : '');
 
   function endCard(r) {
     const won = r.winner !== null && mode.table.mine.includes(r.winner);
-    const title = r.winner === null ? P.end.unfinished : won ? T.win_you : fill(T.win_name, { name: friend() });
+    const all = r.reason === 'resigned' && state().to > 1;
+    const title = r.winner === null ? P.end.unfinished : won ? (all ? T.match_you : T.win_you) : fill(all ? T.match_name : T.win_name, { name: friend() });
     const line = r.reason === 'resigned' ? (won ? fill(P.end.they_resigned, { name: friend() }) : P.end.you_resigned) : { split: P.end.split, older: P.end.older }[r.reason] || '';
     const main = r.reason === 'resigned' ? onlineAgain() : null;
     S.phase = 'over';
@@ -911,7 +934,11 @@
     say(`${title}. ${line}`);
     drawChrome();
   }
-  const onlineAgain = () => [P.ask.again_offer, () => { mode.friend.offer('again').then(drawAgain); drawAgain(); }, true, 'again'];
+  const onlineAgain = () => [P.ask.again_offer, () => {
+    if (spent($('card').querySelector('[data-again]'))) return;
+    mode.friend.offer('again').then(drawAgain);
+    drawAgain();
+  }, true, 'again'];
 
   const view = {
     stop() { if (online()) halt(); },
@@ -1020,11 +1047,14 @@
       const plan = Rules.options({ to: kept.to === undefined ? 3 : kept.to, cube: kept.cube === true }) || Rules.options();
       const keep = () => { Shell.set('tools', 'backgammon_online', { ...plan }); aside.hidden = !plan.cube || plan.to === 1; };
       const el = document.createElement('div');
+      const about = document.createElement('p');
       const aside = document.createElement('p');
       el.className = 'pt-plan';
+      about.className = 'pt-note pt-note--small';
+      about.textContent = T.cube_note;
       aside.className = 'pt-note pt-note--small';
       aside.textContent = P.panel.cube_note;
-      el.append(lib.choice(T.match_to, [1, 3, 5, 7].map((n) => [n, String(n)]), () => plan.to, (n) => { plan.to = n; keep(); }).el, lib.tick(T.cube, () => plan.cube, (on) => { plan.cube = on; keep(); }).el, aside);
+      el.append(lib.choice(T.match_to, [1, 3, 5, 7].map((n) => [n, String(n)]), () => plan.to, (n) => { plan.to = n; keep(); }).el, lib.tick(T.cube, () => plan.cube, (on) => { plan.cube = on; keep(); }).el, about, aside);
       aside.hidden = !plan.cube || plan.to === 1;
       return {
         view, together: true, setup: { el, plan: () => ({ options: { ...plan } }) },
@@ -1053,12 +1083,28 @@
     return b && { r: b.r, to: false };
   };
 
+  function onCube(p) {
+    if (!board.onCube(p.x, p.y)) return false;
+    const { seat } = state();
+    if (S.phase !== 'move' || Board.count(S.m.turn.at, seat, BAR) < 1) return true;
+    const a = board.grab(seat, BAR);
+    return p.x < a.x || p.x > a.x + a.w || p.y < a.y || p.y > a.y + a.h;
+  }
+  function aboutCube() {
+    const s = state();
+    if (S.blank || over() || (!['roll', 'move', 'done'].includes(S.phase) && $('note').classList.contains('is-on'))) return;
+    const own = S.mode === 'pair' ? s.seat : 0;
+    const mine = (s.owner < 0 || s.owner === own) && s.value < 64 && s.score[own] + s.value < s.to;
+    tell(`${fill(T.cube_worth, { points: points(s.value) })}${mine ? `\n${T.cube_yours}` : ''}`, { seat: own, far: S.phase !== 'done', ms: 5000 });
+  }
+
   function onDown(e) {
     if (e.button || !e.isPrimary || drag.get() || Shell.cardOpen() || e.target.closest('.tb-pills')) return;
     if (Shell.S.held) resume();
+    const p = Shell.spot(e);
+    if (onCube(p)) { aboutCube(); return; }
     if (S.phase !== 'move') return;
     if (S.hint) clearHint();
-    const p = Shell.spot(e);
     const at = lane(p);
     const held = e.pointerType === 'mouse' || full() || e.target.tagName === 'I';
     const d = drag.start(e, { at, held, was: S.picked });

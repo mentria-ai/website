@@ -94,7 +94,7 @@ html:has(.m-ubar) .stream-card--cover .feed-card__info,
 html:has(.m-ubar) .stream-card--note .stream-note { padding-bottom: calc(2rem + 72px); }
 html.has-dock.m-update-on .stream-card--hero { box-sizing: border-box; align-items: flex-start; overflow-y: auto; padding-top: calc(70px + env(safe-area-inset-top)); padding-bottom: calc(var(--app-bar-h) + 24px + var(--m-update-h, 54px)); }
 html.has-dock.m-update-on .stream-hero { margin-block: auto; }
-@media (max-height: 740px) { html.has-dock.m-update-on .stream-hero__quick { display: none; } }
+@media (max-height: 740px) { html.has-dock.m-update-on :is(.stream-hero__quick, .stream-hero__lede) { display: none; } }
 html.has-dock.m-update-on .stream-card--cover .feed-card__info,
 html.has-dock.m-update-on .stream-card--note .stream-note { padding-bottom: calc(var(--app-bar-h) + 1.5rem + 12px + var(--m-update-h, 54px)); }
 html.m-update-on .stream-card--pack .deck__slide-overlay,

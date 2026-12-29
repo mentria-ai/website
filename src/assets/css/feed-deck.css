@@ -330,6 +330,22 @@ html.feed-layout body { overflow: hidden; min-height: 0; padding-bottom: 0; }
 @media (orientation: landscape) and (max-height: 520px) {
   .deck__slide-overlay { max-height: 86vh; overflow-y: auto; pointer-events: auto; }
 }
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
+  .deck {
+    --picture-w: calc(100dvh * 832 / 1472);
+    --stage-w: min(100vw - 2 * max(env(safe-area-inset-left), env(safe-area-inset-right)), 760px);
+  }
+  .deck .deck__slide-img { right: auto; width: var(--picture-w); }
+  .deck .deck__slide-overlay {
+    left: var(--picture-w); bottom: calc(26px + env(safe-area-inset-bottom));
+    max-height: calc(100% - 98px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    padding: 0 18px; background: none !important; overscroll-behavior: contain; touch-action: pan-y pinch-zoom;
+  }
+  .deck .deck__slide-overlay .deck__eq { touch-action: pan-x pan-y pinch-zoom; }
+  .deck .deck__slide.is-expanded .deck__body { max-height: none; overflow: hidden; overscroll-behavior: auto; }
+  .deck .deck__hint { left: calc(50% - var(--stage-w) / 2 + var(--picture-w)); right: calc(50% - var(--stage-w) / 2); }
+  .deck .deck__chapter-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
 @media (max-width: 1023px) and (max-aspect-ratio: 1/1) {
   html:has(.m-mini-dock:not(.is-moved)) .deck { --mini-clear: 60px; }
   html:has(.m-mini-dock:not(.is-moved) > :nth-child(2)) .deck { --mini-clear: 122px; }

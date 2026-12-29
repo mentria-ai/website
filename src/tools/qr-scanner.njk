@@ -206,6 +206,7 @@ relatedInFrame: true
     modeScanBtn.setAttribute('aria-selected', String(scan));
     modeGenBtn.setAttribute('aria-selected', String(!scan));
     if (!scan) { stopCamera(); setState('idle'); }
+    keepDraft();
   }
   modeScanBtn.addEventListener('click', () => setMode('scan'));
   modeGenBtn.addEventListener('click', () => { setMode('generate'); genRender(); genInput.focus(); });
@@ -231,6 +232,21 @@ relatedInFrame: true
   let genText = '';
   let genTimer = 0;
 
+  const DRAFT = 'mentria-qr-draft';
+  function keepDraft() {
+    try { sessionStorage.setItem(DRAFT, JSON.stringify({ mode: qr.getAttribute('data-mode'), text: genInput.value })); } catch (_) {}
+  }
+  function restoreDraft() {
+    let d = null;
+    try { d = JSON.parse(sessionStorage.getItem(DRAFT) || 'null'); } catch (_) {}
+    if (!d || typeof d.text !== 'string') return;
+    genInput.value = d.text;
+    if (d.mode !== 'generate') return;
+    syncTabIndex(modeGenBtn, modeScanBtn);
+    setMode('generate');
+    genRender();
+  }
+
   function setGenActions(on) {
     genDl.disabled = !on;
     genCopy.disabled = !on;
@@ -255,6 +271,7 @@ relatedInFrame: true
   }
 
   function genRender() {
+    keepDraft();
     const text = genInput.value.trim();
     genText = text;
     genNote.hidden = true;
@@ -298,6 +315,7 @@ relatedInFrame: true
   });
 
   genInput.addEventListener('input', () => {
+    keepDraft();
     clearTimeout(genTimer);
     genTimer = setTimeout(genRender, 120);
   });
@@ -939,6 +957,7 @@ relatedInFrame: true
     applyZoom(parseFloat(zoomSlider.value));
   });
   againBtn.addEventListener('click', () => { hideNote(); setState('idle'); });
+  restoreDraft();
   if (window.MentriaUI && MentriaUI.consumeShared) MentriaUI.consumeShared((f) => { setMode('scan'); scanImage(f); }, (t) => {
     setMode('generate');
     genInput.value = t.trim().slice(0, 1000);

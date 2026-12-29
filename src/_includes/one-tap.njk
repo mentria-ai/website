@@ -1,0 +1,26 @@
+<script>
+window.mentriaOneTap = (function () {
+  var GAP = 500;
+  var REACH = 40;
+  var down = null;
+  var last = null;
+  var held = null;
+  document.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY }; }, true);
+  document.addEventListener('click', function (e) {
+    if (!e.isTrusted) return;
+    var tap = down;
+    down = null;
+    if (tap && held && e.timeStamp - held.t < GAP && Math.abs(tap.x - held.x) < REACH && Math.abs(tap.y - held.y) < REACH) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    held = null;
+    last = tap && { x: tap.x, y: tap.y, t: e.timeStamp };
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.repeat && e.key === 'Enter' && e.target.closest && e.target.closest('button')) e.preventDefault();
+  }, true);
+  return function () { held = last; };
+})();
+</script>

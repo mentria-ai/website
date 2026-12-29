@@ -5087,10 +5087,7 @@ const handleSideMsg = async (msgEvent) => {
       return;
     }
     if (!content || !content.enc) return;
-    if (typeof content.cmid === 'string') {
-      if (content.cmid.startsWith(selfId + ':')) return;
-      if (sentCmidsFor(fp).includes(content.cmid)) return;
-    }
+    if (typeof content.cmid === 'string' && sentCmidsFor(fp).includes(content.cmid)) return;
     if (ts <= unreadFloorOf(fp, 0)) return;
     try {
       const unpacked = unpackChatPlain(await decryptText(await roomCryptoKey(dm), content.enc));

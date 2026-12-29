@@ -27,6 +27,11 @@ const keep = async (contact, room, cmid, ts, text, parts) => {
   }
 };
 
+const device = async () => {
+  if (!window.MentriaStore.get('comms', 'devkey')) return null;
+  try { return (await (await import('./devkey.js')).ensureDeviceKeys()).sign; } catch (_) { return null; }
+};
+
 export const sendCard = async ({ channel, contact, text, part }) => {
   const me = await CID.ensureKeypair();
   const { roomName, b64Key } = await CID.deriveDm(me.privateKey, contact.pub);
@@ -34,7 +39,7 @@ export const sendCard = async ({ channel, contact, text, part }) => {
   if (!keys || !topic) return { sent: false, alert: false, reason: 'key' };
   const cmid = `${b64u(random(12))}:${b64u(random(8))}`;
   let body = packChatBody(text, { fp, legacyFp }, { p: [part] });
-  try { const ident = await CID.ensureSigningKey(); body = await signRoomBody(body, roomName, cmid, ident, null); } catch (_) { body = packChatBody(text, { fp, legacyFp }, { p: [part] }); }
+  try { const ident = await CID.ensureSigningKey(); body = await signRoomBody(body, roomName, cmid, ident, await device()); } catch (_) { body = packChatBody(text, { fp, legacyFp }, { p: [part] }); }
   const ts = Date.now();
   const enc = await encryptText(keys.chatKey, JSON.stringify(body));
   const once = seatKeys(random(32));

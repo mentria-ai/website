@@ -1,11 +1,11 @@
 import { b64u, bytesOf, random, sha256, canonical, isId, newId } from './hash.js';
-import { DAY, eventFor, seatKeys, shared, signer, words, sealTo, openTo, openFrom, linkKeys, tagOf, tableKeys, RECORD_KIND } from './seal.js';
+import { DAY, KEEP, eventFor, seatKeys, shared, signer, words, sealTo, openTo, openFrom, linkKeys, tagOf, tableKeys, RECORD_KIND } from './seal.js';
 import '../mentria-play.js';
 import { Ledger, cleanStart, cleanName, termsOf, MOVE, entriesOf } from './log.js';
 import { Table } from './table.js';
 import { Line, blankCopy, lastCopy } from './line.js';
 import { ask } from './channel.js';
-import { INVITE_DAYS, makeToken, readToken, inviteLink, newSeat, cleanInvite, peek, makeClaim, readClaim, hostMark, hostSure, seatMark, readSeat, newestOf, inviteEvent, newCode, putCode, hexOf, inviteIn, readCode, refusalId } from './invite.js';
+import { INVITE_DAYS, makeToken, readToken, inviteLink, newSeat, cleanInvite, peek, makeClaim, readClaim, hostMark, hostSure, seatMark, readSeat, newestOf, inviteEvent, newCode, putCode, hexOf, inviteIn, readCode, refusalId, cleanWho } from './invite.js';
 
 export const NS = 'play';
 export const MOST_OPEN = 20;
@@ -158,7 +158,7 @@ export class Hub extends Events {
       k.me = [mine];
       if (inv.op) l.op = inv.op;
     } else {
-      k.lobby = { a: inv.a, n: inv.n, h: inv.h, size: inv.size, seat: inv.t === 'seat', ...(inv.who ? { who: inv.who } : {}) };
+      k.lobby = { a: inv.a, n: inv.n, h: inv.h, size: inv.size, seat: inv.t === 'seat' };
       k.me = [];
     }
     this.keep(k, l);
@@ -232,6 +232,8 @@ export class Hub extends Events {
 
   running(id, k) { const t = k && k.start && k.sat && k.start.s.length === 2 ? this.info(id, k) : null; return !!t && !t.over; }
 
+  copyEnds(at) { return Math.floor((at + this.channel.offset) / 1000) + KEEP; }
+
   async lastWords(chans, me, l) {
     const m = l.m || {};
     const p = (l.t && l.t.p) || { l: [], e: [], r: [], w: [] };
@@ -239,7 +241,8 @@ export class Hub extends Events {
     const got = await this.channel.ask(ask(RECORD_KIND, [{ topic: chans.record.topic, authors: [name] }]));
     const ev = got && newestOf(got.filter((e) => e.pubkey === hexOf(name) && tagOf(e, 'x') === chans.record.topic && tagOf(e, 'd') === chans.record.topic));
     const kept = ev && await openFrom(chans.record, name, ev.content);
-    return kept && kept.v === 1 && Array.isArray(kept.l) && kept.l.length >= p.l.length ? kept : { ...p, v: 1, t: Number.isInteger(m.turn) ? m.turn : -1 };
+    if (kept && kept.v === 1 && Array.isArray(kept.l) && kept.l.length >= p.l.length) return { p: kept, until: Number(tagOf(ev, 'expiration')) };
+    return { p: { ...p, v: 1, t: Number.isInteger(m.turn) ? m.turn : -1 }, until: this.copyEnds((l.t && l.t.copy) || 0) };
   }
 
   async blank(k, l, { sure = false, own = !!l, bye = null } = {}) {
@@ -253,7 +256,7 @@ export class Hub extends Events {
     const secret = k.start && !k.lost && !m.given && (bye || !(sure && m.owed)) ? Hub.tableSecret(k, me, l) : null;
     const chans = secret && await tableKeys(secret.key);
     const all = !!chans && (sure ? !m.owed : await this.friendHasAll(chans, me, secret.others, k, l));
-    if (chans && bye) await lastCopy(channel, chans, me, { ...(all ? { v: 0 } : bye === true ? await this.lastWords(chans, me, l || {}) : bye), bye: 1 });
+    if (chans && bye) { const last = all ? { p: { v: 0 } } : bye === true ? await this.lastWords(chans, me, l || {}) : bye; await lastCopy(channel, chans, me, { ...last.p, bye: 1 }, last.until); }
     else if (all) await blankCopy(channel, chans, me);
     const inv = own && (k.re || (k.role === 'host' && !k.start ? k.inv : null));
     if (!inv) return false;
@@ -344,7 +347,7 @@ export class Hub extends Events {
       want.push({ id, topic: L.claim.topic, tags: true, authors: [L.s], take: async (ev) => { const c = await readClaim(L, mine, ev, { open: 1, contact: k.con && k.con.S }); return c ? { n: 0, t: null, ...(c.no ? { declined: true } : { joined: true }) } : null; } });
       return want;
     }
-    if (!over && k.re && k.start.s.length === 2 && k.re.until > this.channel.secs()) {
+    if (!over && k.re && !k.re.off && k.start.s.length === 2 && k.re.until > this.channel.secs()) {
       const L = await linkKeys(bytesOf(k.re.k, 16));
       const mine = this.seatKeysOf(k.re);
       want.push({ id, topic: L.claim.topic, tags: true, authors: [L.s], take: async (ev) => ((await readClaim(L, mine, ev, { open: 1 })) ? { claimed: true } : null) });
@@ -464,7 +467,7 @@ export class PlayTable extends Events {
     else if (this.k.role === 'host') await this.wait();
     if (this.k.role === 'guest' && !this.k.sat) await this.follow();
     if (this.k.go) this.sendGo();
-    if (this.k.start && this.k.re) await this.waitSeat();
+    if (this.k.start && this.k.re) await this.listenAgain();
     if (this.phase === 'lobby' && this.k.role === 'host' && this.k.from && !this.quiet) this.hub.load(this.rules, this.k.from, { quiet: true }).then((t) => this.hub.leave(t, 20000), () => {});
     if (!this.holding) await this.stolen();
   }
@@ -497,7 +500,7 @@ export class PlayTable extends Events {
       this.k = this.hub.get('k', this.id) || this.k;
       this.l = this.hub.get('l', this.id) || this.l;
       if (this.core) { const old = this.core; const line = this.line; this.core = null; line.close(); old.close(); }
-      if (this.k.start) { this.build(); this.tell('sync', { state: this.state, log: this.log, from: 0, why: 'caught-up' }); if (this.k.re) await this.waitSeat(); }
+      if (this.k.start) { this.build(); this.tell('sync', { state: this.state, log: this.log, from: 0, why: 'caught-up' }); if (this.k.re) await this.listenAgain(); }
       else if (!this.link_) await this.wait();
     }
     if (this.core) this.core.takeSeat();
@@ -586,7 +589,8 @@ export class PlayTable extends Events {
 
   pass(type, detail) {
     if (type === 'problem' && detail.code === 'found') { this.tell('sync', { state: this.state, log: this.log, from: 0, why: 'caught-up' }); return; }
-    if (type === 'move' || type === 'sync') { this.settled(); this.recount(); if (this.heldClaim) this.hub.env.later(0, () => { if (!this.closed) this.giveHeld(); }); }
+    if (type === 'move' || type === 'sync') { this.settled(); this.recount(); if (this.rejoined) this.closeAgain(); }
+    if (this.heldClaim && ['move', 'sync', 'seats'].includes(type)) this.hub.env.later(0, () => { if (!this.closed) this.giveHeld(); });
     if (type === 'offer' && detail.declined && detail.kind === 'again' && this.size > 2) { const next = this.k.then && this.hub.open.get(this.k.then); if (next) next.heardNo(detail.by, this.seats[detail.by].name); return; }
     this.tell(type, type === 'seats' ? { seats: this.seats } : detail);
     if (type === 'offer' && detail.kind === 'again') { this.tryAgain(); this.betterAgain(); }
@@ -652,7 +656,7 @@ export class PlayTable extends Events {
   get few() { return !!this.core && this.core.few; }
   get quit() { return !!this.core && this.core.quit; }
   get left() { return !!this.core && this.core.left; }
-  get reopened() { const { re } = this.k; return this.core && !this.core.over && re && re.until > this.hub.channel.secs() ? { seat: re.z, url: inviteLink(this.hub.origin, this.k.g, this.token), until: re.until * 1000 } : null; }
+  get reopened() { const { re } = this.k; return this.core && !this.core.over && re && !re.off && re.until > this.hub.channel.secs() ? { seat: re.z, url: inviteLink(this.hub.origin, this.k.g, this.token), until: re.until * 1000 } : null; }
   get link() { return this.core ? this.core.link : this.linkState; }
   get invited() { const c = this.k.con && !this.k.start ? this.hub.contactOf(this.k.con.fp) : null; return (c && c.name) || ''; }
   get nameless() { return !!this.core && this.k.start.s.length === 2 && this.seats.some((x) => x.kind === 'friend' && !x.name && x.given === undefined); }
@@ -744,6 +748,14 @@ export class PlayTable extends Events {
 
   who() { return { g: this.guests.map((c) => [c.seats[0].n, seatMark(c.seats[0].s)]), c: this.k.plan.filter((x) => x.kind === 'computer').length }; }
 
+  async whoFor(keys) {
+    const who = this.who();
+    this.toldWho = JSON.stringify(who);
+    const out = {};
+    for (const c of this.guests.slice()) out[c.d] = await sealTo(c.seats[0].e, `who|${keys.invite.topic}`, who);
+    return out;
+  }
+
   inviteBody() {
     const { k } = this;
     const inv = k.re || k.inv;
@@ -756,7 +768,6 @@ export class PlayTable extends Events {
     body.size = k.plan.length;
     body.open = Math.min(3, k.plan.filter((x) => x.kind === 'open').length);
     if (this.l.op) body.op = this.l.op;
-    if (k.plan.length > 2) { body.who = this.who(); this.toldWho = JSON.stringify(body.who); }
     const al = this.hub.alerts ? this.hub.alerts.guestToken(this) : '';
     if (al) body.al = al;
     return body;
@@ -778,7 +789,8 @@ export class PlayTable extends Events {
     if (this.posting) { this.repost = true; return this.posting; }
     const op = this.l.op;
     const keys = this.k.re ? this.reLink : this.link_;
-    this.posting = this.post(keys, this.inviteBody(), (this.k.re || this.k.inv).until).then((ok) => {
+    const send = async () => { const body = this.inviteBody(); if (!this.k.re && this.k.plan.length > 2) body.who = await this.whoFor(keys); return this.post(keys, body, (this.k.re || this.k.inv).until); };
+    this.posting = send().then((ok) => {
       this.posting = null;
       this.there = ok;
       if (ok && op && this.l.opDue) { this.l = { ...this.l, opDue: undefined }; this.save(); }
@@ -892,7 +904,7 @@ export class PlayTable extends Events {
     const look = async (ev) => {
       const body = cleanInvite(await openFrom(L.invite, t.s, ev.content), t.s, channel.secs());
       if (!body || this.closed || this.k.sat || this.k.lost) return;
-      if (!body.done) { if (body.op && this.core && !this.l.op) this.takeOpening(body.op); this.askedFor = true; this.meet(body.who); return; }
+      if (!body.done) { if (body.op && this.core && !this.l.op) this.takeOpening(body.op); this.askedFor = true; await this.meet(body.who, L); return; }
       this.askedFor = false;
       if (!body.done.some(([d, m]) => d === this.k.claim.d && m === seatMark(this.seat.keys.s))) { this.lose(body.done.length ? 'seat-taken' : 'gone'); return; }
       if (this.k.lobby && !this.core) {
@@ -911,8 +923,10 @@ export class PlayTable extends Events {
     channel.follow(`${this.id}|f`, { kind: RECORD_KIND, topic: L.invite.topic, authors: [t.s], onEvent: (ev) => { this.looking = (this.looking || Promise.resolve()).then(() => look(ev)); }, onCaught: () => this.stillThere(L) });
   }
 
-  meet(who) {
-    if (!who || !this.k.lobby || this.core || canonical(who) === canonical(this.k.lobby.who || null)) return;
+  async meet(boxes, L) {
+    const box = boxes && this.k.lobby && boxes[this.k.claim.d];
+    const who = box ? cleanWho(await openTo(this.seat.keys.ek, this.seat.keys.e, `who|${L.invite.topic}`, box), this.k.lobby.size) : null;
+    if (!who || this.closed || this.core || this.k.lost || canonical(who) === canonical(this.k.lobby.who || null)) return;
     this.k = { ...this.k, lobby: { ...this.k.lobby, who } };
     this.saveKeys();
     this.tell('seats', { seats: this.seats });
@@ -950,6 +964,31 @@ export class PlayTable extends Events {
     this.tell('over', { result: this.result });
   }
 
+  listenAgain() { return this.k.re.off ? this.closeAgain() : this.waitSeat(); }
+
+  get rejoined() {
+    const { re } = this.k;
+    if (!this.core || !re || re.off || !Number.isInteger(re.n)) return false;
+    const { s } = this.core.top.seats[re.z];
+    return this.core.led.signs(this.core.log_).some((x) => x.key === s && x.n > re.n);
+  }
+
+  async closeAgain() {
+    const { re } = this.k;
+    if (!re || this.shutting || this.closed) return;
+    this.shutting = true;
+    this.heldClaim = null;
+    if (!re.off) { this.k = { ...this.k, re: { ...re, off: true } }; this.saveKeys(); this.tell('seats', { seats: this.seats }); }
+    let ok = false;
+    try { ok = await this.shut(await linkKeys(bytesOf(re.k, 16)), [], re.until, undefined, this.hub.seatKeysOf(re)); } catch (_) { ok = false; }
+    this.shutting = false;
+    if (this.closed || !this.k.re || this.k.re.k !== re.k) return;
+    if (!ok) { this.hub.env.later(5000, () => this.closeAgain()); return; }
+    this.k = { ...this.k, re: undefined };
+    this.reLink = null;
+    this.saveKeys();
+  }
+
   async waitSeat() {
     if (this.l.claimed) { this.l = { ...this.l, claimed: { ...this.l.claimed, tried: true } }; this.save(); }
     this.reLink = await linkKeys(bytesOf(this.k.re.k, 16));
@@ -965,8 +1004,9 @@ export class PlayTable extends Events {
     }
     const z = seat === undefined ? this.core.top.seats.findIndex((x) => x.g >= 0 && !this.core.keys.has(x.s)) : seat;
     if (this.core.over || this.core.mine.includes(z) || !this.core.top.seats[z] || this.core.top.seats[z].g < 0) throw fault('seats');
+    if (this.k.re && this.k.re.off) { await this.closeAgain(); if (this.k.re) throw fault('offline'); }
     if (!this.k.re || this.k.re.z !== z || this.k.re.until <= this.hub.channel.secs()) {
-      this.k = { ...this.k, re: { k: b64u(random(16)), sec: b64u(random(32)), z, until: this.hub.channel.secs() + INVITE_DAYS * DAY } };
+      this.k = { ...this.k, re: { k: b64u(random(16)), sec: b64u(random(32)), z, n: this.core.log_.length - 1, until: this.hub.channel.secs() + INVITE_DAYS * DAY } };
       if (!this.saveKeys()) throw fault('full');
       this.lone = false;
       this.l = { ...this.l, claimed: undefined };
@@ -978,16 +1018,19 @@ export class PlayTable extends Events {
     return { url: inviteLink(this.hub.origin, this.k.g, this.token), until: this.k.re.until * 1000 };
   }
 
-  get mayGive() { const w = this.core.top; return w.seats.length === 2 || (this.core.myTurn && !!this.k.re && !w.here[this.k.re.z]); }
+  get mayGive() { const w = this.core.top; return this.core.settled && (w.seats.length === 2 || (this.core.myTurn && !!this.k.re && !w.here[this.k.re.z])); }
 
   giveHeld() {
-    if (!this.heldClaim || !this.k.re || this.core.over || !this.mayGive) return;
+    if (this.rejoined) { this.closeAgain(); return; }
+    if (!this.heldClaim || !this.k.re || this.k.re.off || this.core.over || !this.mayGive) return;
     const c = this.heldClaim;
     this.heldClaim = null;
     this.replace(c);
   }
 
   async replace(c) {
+    if (this.k.re.off) return;
+    if (this.rejoined) { this.closeAgain(); return; }
     if (!this.mayGive) { this.heldClaim = c; return; }
     const { z, until } = this.k.re;
     const who = { ...c.seats[0], g: this.core.freeGroup() };
@@ -1190,7 +1233,7 @@ export class PlayTable extends Events {
     if (this.core && this.holding) this.core.store();
     const { m } = this.l;
     const sure = !!this.core && this.core.has && this.core.ready;
-    const bye = hub.running(this.id, k) && (sure ? this.core.payload() : true);
+    const bye = hub.running(this.id, k) && (sure ? { p: this.core.payload(), until: hub.copyEnds(this.core.copyAt) } : true);
     this.holding = false;
     this.close();
     for (const kind of 'klr') hub.drop(kind, this.id);

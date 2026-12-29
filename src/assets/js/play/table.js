@@ -2,7 +2,7 @@ import { Ledger, entriesOf, pack, unpack, MOVE } from './log.js';
 import { signer as realSigner, words } from './seal.js';
 import { canonical } from './hash.js';
 
-export const TIMES = { values: 20000, step: 20000, lost: 6000, open: 5000, grace: 5000, slack: 5000, here: 10000, gone: 28000, settle: 2500, again: 4000, tick: 1000, end: 7 * 86400000 };
+export const TIMES = { values: 20000, step: 20000, lost: 6000, glance: 15000, open: 5000, grace: 5000, slack: 5000, here: 10000, gone: 28000, settle: 2500, again: 4000, tick: 1000, end: 7 * 86400000 };
 const TOLD = ['resign', 'draw', 'again', 'end', 'no', 'leave'];
 const SLOWEST = 120;
 const POOL = 8;
@@ -539,7 +539,8 @@ export class Table {
       const limit = turn ? this.limit + (e.k === 'late' && e.x !== undefined ? 0 : this.T.grace) + pos * this.T.step : e.k === 'away' && !e.b ? this.patience(w, line, pos, e.z, true) : this.T.values + pos * this.T.step;
       const first = i === k + 1;
       owed += limit;
-      const due = (first ? this.beganAt(w, k, turn) + limit : this.current_() + owed) - this.T.slack;
+      const absent = this.settled && this.lostFor(e.k === 'away' ? e.z : roller, true) >= 0;
+      const due = (first ? this.beganAt(w, k, turn, absent) + limit : this.current_() + owed) - this.T.slack;
       const met = Math.max(due, this.met.has(next[i].h) ? this.met.get(next[i].h) : now);
       if (e.k === 'away') {
         if (!(e.b && turn) && this.heardBefore(w, e.z, met)) return { at: i, never: true };
@@ -552,24 +553,27 @@ export class Table {
     return null;
   }
 
-  beganAt(w, k, turn) {
+  get settled() { return this.ready && this.readyAt === null; }
+
+  beganAt(w, k, turn, absent) {
     const { full } = this;
-    if (!turn || !this.led.need(w)) return this.lows[k];
-    if (full && full.id === `${w.h}|${w.roll}`) return Math.max(this.lows[k], full.low);
-    return k === this.log_.length - 1 ? this.env.now() : this.lows[k];
+    const list = absent ? this.lows : this.times;
+    if (!turn || !this.led.need(w)) return list[k];
+    if (full && full.id === `${w.h}|${w.roll}`) return Math.max(list[k], absent ? full.low : full.at);
+    return k === this.log_.length - 1 ? this.env.now() : list[k];
   }
 
   lostFor(seat, judging) {
     const x = this.presence.get(seat);
-    if (!x) return judging && !this.mine.includes(seat) ? Infinity : -1;
+    if (!x) return judging && this.settled && !this.mine.includes(seat) ? Infinity : -1;
     const past = this.env.now() - x.at;
     if (x.here && past < this.T.gone) return -1;
-    return x.told || judging ? past : past - this.T.gone - this.T.here + this.T.lost;
+    return x.told || judging || past > this.T.gone + this.T.here ? past : -1;
   }
 
   patience(w, line, pos, z, judging) {
     const gave = (i) => this.heard.has(`${w.seats[i].s}|${w.h}|${w.roll}`);
-    if (this.lostFor(z, judging) < 0 || gave(z) || gave(line[0])) return this.T.values + pos * this.T.step;
+    if (this.lostFor(z, judging) < this.T.glance - (judging ? this.T.slack : 0) || gave(z) || gave(line[0])) return this.T.values + pos * this.T.step;
     return this.T.lost + line.slice(0, pos).filter((i) => i !== z && this.lostFor(i, judging) < 0).length * this.T.step;
   }
 
@@ -717,6 +721,8 @@ export class Table {
     const { since } = this;
     this.tell('roll', { seat: t, dice, auto: (live && !this.few && since !== null && this.env.now() - since > this.limit - this.T.open - 300) || undefined });
   }
+
+  copied(at) { this.during(() => { if (at <= this.copyAt || at > this.env.now()) return; this.copyAt = at; this.unkept = true; this.settleUp(); }); }
 
   goodbye(seat, own) { this.during(() => { if (own) this.changed(); else this.byeFrom(seat, true); this.settleUp(); }); }
 
@@ -963,7 +969,7 @@ export class Table {
   clock(now) {
     const w = this.top;
     if (!this.ready || !this.acting || w.end || this.stop || !this.has) return;
-    if (this.readyAt === null && this.leaveAlone()) return;
+    if (this.settled && this.leaveAlone()) return;
     const need = this.led.need(w);
     if (this.few) { if (need) this.rescue(w, now); return; }
     const line = this.led.line(w);
@@ -986,8 +992,7 @@ export class Table {
     if (missing.length) {
       if (pos === 0 && this.stamped(me, w.roll)) return;
       const z = missing.sort((a, b) => (a === line[0]) - (b === line[0]))[0];
-      const lost = this.lostFor(z);
-      if (held <= this.patience(w, line, pos, z) || (lost >= 0 && lost <= this.T.lost)) return;
+      if (held <= this.patience(w, line, pos, z)) return;
       const out = this.marked({ k: 'away', s: me, z }, w);
       if (w.state && pos > 0 && this.opened(w, line[0])) out.f = 1;
       this.wrote(this.push(out, me));
@@ -1112,7 +1117,7 @@ export class Table {
       for (const i of this.mine) { this.wants.set(`leave|${i}`, this.tip.n); this.wishes.delete(`back|${i}`); }
       this.changed();
       this.think();
-      if (this.ready && this.readyAt === null) this.leaveAlone();
+      if (this.settled) this.leaveAlone();
       this.tell('seats', { seats: this.seats });
       this.settleUp();
       return true;
@@ -1184,7 +1189,7 @@ export class Table {
 
   end() {
     return this.during(() => {
-      if (this.over || (this.quietFor < this.T.end && !this.left)) return false;
+      if (this.over || this.quietFor < this.T.end) return false;
       if (this.has && this.mine.length) this.wish('end', this.mine[0]);
       this.stop = 'unfinished';
       this.store();

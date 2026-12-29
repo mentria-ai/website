@@ -9155,7 +9155,7 @@
     "title": "Jogar juntos",
     "lede": "Suas partidas com amigos. Abra uma, escaneie ou cole um convite, ou traga uma partida de outro aparelho.",
     "privacy": "Os lances passam pelo servidor da Mentria, lacrados antes no seu aparelho.",
-    "privacy_more": "Uma cópia lacrada fica lá por até 7 dias depois do último lance. O servidor ainda vê os endereços IP, quais jogadores estão na mesma partida, e quando e quanto eles enviam. Ele também consegue saber que as partidas e conversas abertas num aparelho são da mesma pessoa.",
+    "privacy_more": "Uma cópia lacrada fica lá por até 7 dias depois do último lance. Se seu amigo ainda não o viu, seu aparelho envia de novo na sua próxima visita. O servidor ainda vê os endereços IP, quais jogadores estão na mesma partida, e quando e quanto eles enviam. Ele também consegue saber que as partidas e conversas abertas num aparelho são da mesma pessoa.",
     "how": "Como funciona",
     "panel": {
       "your_name": "Seu nome",
@@ -9264,7 +9264,8 @@
       "stay": "Ficar",
       "resign_ok": "Desistir",
       "leave_two": "Sair da mesa? A partida termina, porque só resta uma pessoa.",
-      "again_declined": "{name} não pode jogar a revanche agora"
+      "again_declined": "{name} não pode jogar a revanche agora",
+      "leave_alone": "Sair da mesa? Não há mais ninguém, então a partida termina aqui. Se seus amigos voltarem, o computador joga por você."
     },
     "end": {
       "unfinished": "Não terminada",

@@ -55,7 +55,7 @@ export const isRefusal = (keys, d) => { const b = bytesOf(d, 16); return !!b && 
 export const pubOk = (k) => plainObject(k) && isSignKey(k.s) && isSealKey(k.e) && !!bytesOf(k.c, 32);
 export const nameOk = (n) => typeof n === 'string' && cleanName(n) === n;
 
-const cleanWho = (raw, size) => {
+export const cleanWho = (raw, size) => {
   if (!plainObject(raw) || !Array.isArray(raw.g)) return null;
   const g = raw.g.filter((x) => Array.isArray(x) && nameOk(x[0]) && isId(x[1])).slice(0, size - 1).map((x) => [x[0], x[1]]);
   return { g, c: Number.isInteger(raw.c) && raw.c > 0 ? Math.min(raw.c, size - 1 - g.length) : 0 };
@@ -71,8 +71,7 @@ export const cleanInvite = (raw, s, nowS) => {
   const terms = cleanTerms(raw.a, raw.size);
   if (!terms) return null;
   const inv = { ...out, t: again ? 'seat' : 'new', a: terms, size: raw.size };
-  const who = !again && raw.size > 2 ? cleanWho(raw.who, raw.size) : null;
-  if (who) inv.who = who;
+  if (!again && raw.size > 2 && plainObject(raw.who)) inv.who = raw.who;
   if (raw.op !== undefined) {
     if (again || !plainObject(raw.op) || typeof raw.op.x !== 'string' || !MOVE.test(raw.op.x) || raw.size !== 2 || !signer.verify(words.open(termsOf({ ...terms, ...out.h, n: raw.n }), raw.op.x), raw.op.sig, s)) return null;
     inv.op = { x: raw.op.x, sig: raw.op.sig };

@@ -9155,7 +9155,7 @@
     "title": "Jouer ensemble",
     "lede": "Vos parties entre amis. Ouvrez-en une, scannez ou collez une invitation, ou reprenez ici une partie d’un autre appareil.",
     "privacy": "Les coups passent par le relais de Mentria, scellés d’abord sur votre appareil.",
-    "privacy_more": "Une copie scellée y attend jusqu’à 7 jours après le dernier coup. Le relais voit tout de même les adresses IP, quels joueurs partagent une partie, et quand et combien ils envoient. Il peut aussi savoir que les parties et les chats ouverts sur un appareil sont à la même personne.",
+    "privacy_more": "Une copie scellée y attend jusqu’à 7 jours après le dernier coup. Si votre ami ne l’a pas encore vu, votre appareil le renvoie à votre prochaine visite. Le relais voit tout de même les adresses IP, quels joueurs partagent une partie, et quand et combien ils envoient. Il peut aussi savoir que les parties et les chats ouverts sur un appareil sont à la même personne.",
     "how": "Comment ça marche",
     "panel": {
       "your_name": "Votre nom",
@@ -9264,7 +9264,8 @@
       "stay": "Rester",
       "resign_ok": "Abandonner",
       "leave_two": "Quitter la table ? La partie s’arrête, car il ne reste qu’une personne.",
-      "again_declined": "{name} ne peut pas jouer la revanche maintenant"
+      "again_declined": "{name} ne peut pas jouer la revanche maintenant",
+      "leave_alone": "Quitter la table ? Personne d’autre n’est là, la partie s’arrête donc ici. Si vos amis reviennent, l’ordinateur joue pour vous."
     },
     "end": {
       "unfinished": "Non terminée",

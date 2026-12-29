@@ -74,7 +74,7 @@ const gameOf = (k) => {
   }
   if (k.key !== undefined) { need(bytesOf(k.key, 32)); out.key = k.key; }
   if (k.keys !== undefined) { need(plain(k.keys) && Object.entries(k.keys).every(([n, x]) => /^\d{1,4}$/.test(n) && bytesOf(x, 32))); out.keys = { ...k.keys }; }
-  if (k.re !== undefined) { need(out.start && plain(k.re) && whole(k.re.z, 0, out.start.s.length - 1) && bytesOf(k.re.sec, 32)); out.re = { ...linkOf(k.re), sec: k.re.sec, z: k.re.z }; }
+  if (k.re !== undefined) { need(out.start && plain(k.re) && whole(k.re.z, 0, out.start.s.length - 1) && bytesOf(k.re.sec, 32)); out.re = { ...linkOf(k.re), sec: k.re.sec, z: k.re.z, n: whole(k.re.n, 0) ? k.re.n : undefined, off: k.re.off === true || undefined }; }
   if (k.next !== undefined) {
     need(plain(k.next) && bytesOf(k.next.sec, 32) && bytesOf(k.next.c, 32));
     const next = seatKeys(bytesOf(k.next.sec, 32));

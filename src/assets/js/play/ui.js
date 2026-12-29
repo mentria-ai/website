@@ -339,7 +339,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
     if (!me) return [];
     if (me.returning) return [h('p', { className: 'pt-note', text: P.skip.returning_you })];
     if (me.away || me.leaving) return [h('p', { className: 'pt-note', text: me.away ? P.skip.out_you : P.skip.leaving_you }), button(P.bar.back, () => { table.back(); draw(); }, { main: me.away, props: { id: 'pt-return' } })];
-    return [button(P.bar.leave, async () => { const t = table; if ((await ask(!table.few && friends().some((s) => s.here && !s.away) ? P.ask.leave : P.ask.leave_two, '', { ok: P.ask.leave_ok, cancel: P.ask.stay })) && table === t) { await t.leave(); draw(); } }, { quiet: true, props: { id: 'pt-leave' } })];
+    return [button(P.bar.leave, async () => { const t = table; if ((await ask(table.few ? P.ask.leave_two : friends().some((s) => s.here && !s.away) ? P.ask.leave : P.ask.leave_alone, '', { ok: P.ask.leave_ok, cancel: P.ask.stay })) && table === t) { await t.leave(); draw(); } }, { quiet: true, props: { id: 'pt-leave' } })];
   };
 
   const nickForm = () => {
@@ -364,7 +364,7 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
       if (ALERTS_ON && table.l.al) parts.push(button(P.alerts.mute, () => run('', () => table.alerts(false)), { quiet: true }));
       if (inSafariTab() && Date.now() - table.k.at > 86400000 && table.log.length) parts.push(h('p', { className: 'pt-note', text: S.safari_note }));
       if (!table.left && table.quietFor >= 7 * 86400000) parts.push(h('p', { className: 'pt-note', text: fill(table.myTurn || table.size > 2 ? S.quiet_note : S.quiet_wait, { name }) }));
-      if (table.left || table.quietFor >= 7 * 86400000) parts.push(button(S.end_game, async () => { if (await ask(S.confirm_end, 'end_game', { ok: S.end_game })) { table.end(); draw(); } }, { warn: true }));
+      if (table.quietFor >= 7 * 86400000) parts.push(button(S.end_game, async () => { if (await ask(S.confirm_end, 'end_game', { ok: S.end_game })) { table.end(); draw(); } }, { warn: true }));
       if (!table.left) parts.push(...chatParts());
       if (table.size > 2) { parts.push(...seatsAgain(), ...leaving()); if (extra !== 'move') parts.push(moveButton()); else parts.push(moveOn()); parts.push(backButton()); return parts; }
       if (f.gone && f.contact) parts.push(button(fill(S.chat_comms, { name }), () => { sessionStorage.setItem('mentria.play.dm', f.contact); location.href = `${prefix}/comms/`; }, { quiet: true }));

@@ -9155,7 +9155,7 @@
     "title": "Jugar juntos",
     "lede": "Tus partidas con amigos. Abre una, escanea o pega una invitación, o trae una partida de otro dispositivo.",
     "privacy": "Las jugadas pasan por el servidor de Mentria, selladas antes en tu dispositivo.",
-    "privacy_more": "Una copia sellada espera allí hasta 7 días después de la última jugada. El servidor sí ve las direcciones IP, qué jugadores comparten partida, y cuándo y cuánto envían. También puede saber que las partidas y los chats abiertos en un dispositivo son de la misma persona.",
+    "privacy_more": "Una copia sellada espera allí hasta 7 días después de la última jugada. Si tu amigo aún no la ha visto, tu dispositivo la vuelve a enviar la próxima vez que entres. El servidor sí ve las direcciones IP, qué jugadores comparten partida, y cuándo y cuánto envían. También puede saber que las partidas y los chats abiertos en un dispositivo son de la misma persona.",
     "how": "Cómo funciona",
     "panel": {
       "your_name": "Tu nombre",
@@ -9264,7 +9264,8 @@
       "stay": "Quedarme",
       "resign_ok": "Abandonar",
       "leave_two": "¿Salir de la mesa? La partida termina, porque solo queda una persona.",
-      "again_declined": "{name} no puede jugar la revancha ahora"
+      "again_declined": "{name} no puede jugar la revancha ahora",
+      "leave_alone": "¿Salir de la mesa? No hay nadie más, así que la partida termina aquí. Si tus amigos vuelven, la máquina juega por ti."
     },
     "end": {
       "unfinished": "Sin terminar",

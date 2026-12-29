@@ -9155,7 +9155,7 @@
     "title": "Play together",
     "lede": "Your games with friends. Open one, scan or paste an invite, or bring a game here from another device.",
     "privacy": "Moves go through Mentria's relay, sealed on your device first.",
-    "privacy_more": "A sealed copy waits there for up to 7 days after the latest move. The relay can still see IP addresses, which players share a game, and when and how much they send. It can also tell that the games and chats open on one device belong to the same person.",
+    "privacy_more": "A sealed copy waits there for up to 7 days after the latest move. If your friend hasn't seen that move by then, your device sends it again when you're next here. The relay can still see IP addresses, which players share a game, and when and how much they send. It can also tell that the games and chats open on one device belong to the same person.",
     "how": "How it works",
     "panel": {
       "your_name": "Your name",
@@ -9264,7 +9264,8 @@
       "stay": "Stay",
       "resign_ok": "Resign",
       "leave_two": "Leave the table? The game ends, because only one of you is left.",
-      "again_declined": "{name} can't play a rematch now"
+      "again_declined": "{name} can't play a rematch now",
+      "leave_alone": "Leave the table? Nobody else is here, so the game ends here. If your friends come back, the computer plays for you."
     },
     "end": {
       "unfinished": "Not finished",

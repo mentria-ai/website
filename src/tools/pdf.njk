@@ -964,6 +964,7 @@ async function savePdf(share) {
   if (!made || !(await handOver(made.name, made.bytes, share))) return;
   if (made.gen === st.gen && made.edits === st.edits) { setUnsaved(false); noticeEdits(); }
   toast(C.saved);
+  window.MentriaUI.goodMoment('pdf');
 }
 async function makePdf() {
   finishItems();
@@ -1289,7 +1290,9 @@ async function pageAction(act) {
   if (job) return;
   if (act === 'add') { $('pdf-files').dataset.purpose = 'add'; $('pdf-files').click(); return; }
   const made = await work(act, () => changePages(act));
-  if (made && await deliver(made.files)) toast(made.done);
+  if (!made || !(await deliver(made.files))) return;
+  toast(made.done);
+  if (act !== 'images') window.MentriaUI.goodMoment('pdf');
 }
 async function changePages(act) {
   const sel = selected();

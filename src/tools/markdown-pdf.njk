@@ -442,6 +442,7 @@ function downloadPDF() {
   const name = fromInput ? slugify(fromInput) : slugify(deriveTitle());
   document.title = name;
   if (renderTimer) { clearTimeout(renderTimer); render(); }
+  window.addEventListener('afterprint', () => MentriaUI.goodMoment('markdown-pdf'), { once: true });
   window.print();
   setTimeout(() => { document.title = original; }, 1000);
 }

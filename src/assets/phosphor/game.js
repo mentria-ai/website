@@ -1391,6 +1391,7 @@ function completeRun() {
   resultOpen = false;
   setState('complete');
   call(input, 'exitPointerLock');
+  window.MentriaUI.goodMoment('phosphor', dom.complete);
 }
 
 function failCourse() {

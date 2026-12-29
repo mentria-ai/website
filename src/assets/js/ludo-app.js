@@ -356,6 +356,7 @@
     write('card-takes', String(State.mode === 'ai' ? g.takes[0] : g.takes.reduce((sum, n) => sum + n, 0)));
     write('card-takes-name', State.mode === 'ai' ? T.captures_you : T.captures);
     card.hidden = false;
+    if (State.mode !== 'ai' || you(p)) window.MentriaUI.goodMoment('ludo', card);
     if (!blocked() && !helpOpen()) $('btn-card-new').focus({ preventScroll: true });
   }
 

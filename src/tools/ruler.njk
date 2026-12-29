@@ -1602,6 +1602,7 @@ html.rl-ov-on .app-bar { display: none !important; }
     sizePicked = true;
     renderStatus();
     if (window.MentriaUI && MentriaUI.success) MentriaUI.success('ruler');
+    window.MentriaUI.goodMoment('ruler');
   }
 
   function renderStatus() {
@@ -2143,6 +2144,7 @@ html.rl-ov-on .app-bar { display: none !important; }
     renderAll();
     toast(COPY.applied);
     if (window.MentriaUI && MentriaUI.success) MentriaUI.success('ruler');
+    window.MentriaUI.goodMoment('ruler');
   });
 
   clearBtn.addEventListener('click', function () {

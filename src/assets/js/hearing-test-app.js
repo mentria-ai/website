@@ -319,6 +319,7 @@
     if (r.hz) {
       grow();
       if (window.MentriaUI && MentriaUI.success) MentriaUI.success('hearing-test');
+      window.MentriaUI.goodMoment('hearing-test');
     }
   }
 

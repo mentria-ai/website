@@ -403,7 +403,9 @@
     drawList();
     drawBars();
     await wait(blocked ? 1200 : 900);
-    if (live(id)) showCard();
+    if (!live(id)) return;
+    showCard();
+    if (champion() >= 0 && human(champion())) window.MentriaUI.goodMoment('dominoes', $('card'));
   }
 
   function showCard() {

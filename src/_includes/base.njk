@@ -9,9 +9,7 @@
     {%- if zoom !== false %}
     <script>if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.querySelector('meta[name="viewport"]').content += ', maximum-scale=1';</script>
     {%- endif %}
-    {%- if usesThree %}
     {% include "site/importmap.njk" %}
-    {%- endif %}
     <script type="speculationrules">
       { "prefetch": [{ "source": "document", "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }
     </script>

@@ -2,7 +2,7 @@ import { Ledger, entriesOf, pack, unpack, MOVE } from './log.js';
 import { signer as realSigner, words } from './seal.js';
 import { canonical } from './hash.js';
 
-export const TIMES = { values: 20000, step: 20000, lost: 3000, open: 5000, grace: 5000, slack: 5000, here: 10000, gone: 28000, settle: 2500, again: 4000, tick: 1000, end: 7 * 86400000 };
+export const TIMES = { values: 20000, step: 20000, lost: 6000, open: 5000, grace: 5000, slack: 5000, here: 10000, gone: 28000, settle: 2500, again: 4000, tick: 1000, end: 7 * 86400000 };
 const TOLD = ['resign', 'draw', 'again', 'end', 'no', 'leave'];
 const SLOWEST = 120;
 const POOL = 8;
@@ -536,7 +536,7 @@ export class Table {
       const pos = line.indexOf(e.s);
       const roller = this.led.roller(w);
       const turn = !!w.state && (e.k === 'late' || (!!e.b && e.z === roller));
-      const limit = turn ? this.limit + (e.k === 'late' && e.x !== undefined ? 0 : this.T.grace) + pos * this.T.step : e.k === 'away' && !e.b ? this.patience(line, pos, e.z, true) : this.T.values + pos * this.T.step;
+      const limit = turn ? this.limit + (e.k === 'late' && e.x !== undefined ? 0 : this.T.grace) + pos * this.T.step : e.k === 'away' && !e.b ? this.patience(w, line, pos, e.z, true) : this.T.values + pos * this.T.step;
       const first = i === k + 1;
       owed += limit;
       const due = (first ? this.beganAt(w, k, turn) + limit : this.current_() + owed) - this.T.slack;
@@ -564,11 +564,12 @@ export class Table {
     if (!x) return judging && !this.mine.includes(seat) ? Infinity : -1;
     const past = this.env.now() - x.at;
     if (x.here && past < this.T.gone) return -1;
-    return x.told || judging ? past : past - this.T.gone - this.T.here;
+    return x.told || judging ? past : past - this.T.gone - this.T.here + this.T.lost;
   }
 
-  patience(line, pos, z, judging) {
-    if (this.lostFor(z, judging) < 0) return this.T.values + pos * this.T.step;
+  patience(w, line, pos, z, judging) {
+    const gave = (i) => this.heard.has(`${w.seats[i].s}|${w.h}|${w.roll}`);
+    if (this.lostFor(z, judging) < 0 || gave(z) || gave(line[0])) return this.T.values + pos * this.T.step;
     return this.T.lost + line.slice(0, pos).filter((i) => i !== z && this.lostFor(i, judging) < 0).length * this.T.step;
   }
 
@@ -986,7 +987,7 @@ export class Table {
       if (pos === 0 && this.stamped(me, w.roll)) return;
       const z = missing.sort((a, b) => (a === line[0]) - (b === line[0]))[0];
       const lost = this.lostFor(z);
-      if (held <= this.patience(line, pos, z) || (lost >= 0 && lost <= this.T.lost)) return;
+      if (held <= this.patience(w, line, pos, z) || (lost >= 0 && lost <= this.T.lost)) return;
       const out = this.marked({ k: 'away', s: me, z }, w);
       if (w.state && pos > 0 && this.opened(w, line[0])) out.f = 1;
       this.wrote(this.push(out, me));

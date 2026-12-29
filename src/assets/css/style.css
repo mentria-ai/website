@@ -1742,6 +1742,22 @@ html:not(.is-fullscreen-tool):has(.pwa-install-banner--visible) .m-update { bott
   justify-content: center;
 }
 .m-update__x:hover { color: var(--term-fg); }
+.terminal-frame__titlebar .m-update--bar { position: static; flex: none; width: auto; max-width: none; margin: 0 0 0 0.75rem; padding: 0 2px 0 12px; gap: 8px; border-radius: 999px; box-shadow: none; font-size: 0.72rem; line-height: 1; }
+.m-update--bar .m-update__new { display: none; }
+.m-update--bar .m-update__btn, .m-update--bar .m-update__x { position: relative; }
+.m-update--bar .m-update__btn { padding: 0.35rem 0.7rem; }
+.m-update--bar .m-update__btn::after, .m-update--bar .m-update__x::after { content: ''; position: absolute; inset: -9px 0; }
+@media (max-width: 640px) {
+  .terminal-frame__titlebar .m-update--bar { margin: 0 auto 0 0; padding: 0; gap: 2px; border-color: transparent; background: none; }
+  .m-update--bar .m-update__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .m-update--bar .m-update__btn { padding: 0.4rem 0.55rem; font-size: 0.7rem; }
+  .m-update--bar .m-update__x { width: 28px; }
+  .terminal-frame__titlebar.has-update .terminal-frame__filename, .terminal-frame__titlebar.has-update .terminal-frame__daily-short { display: none; }
+  .terminal-frame__titlebar.has-update .terminal-frame__daily { justify-content: center; width: 34px; padding: 0; }
+  .terminal-frame__titlebar.has-update .terminal-frame__daily svg { display: block; width: 18px; height: 18px; }
+  .terminal-frame__titlebar.has-update .terminal-frame__info { width: 32px; padding: 0; }
+  .terminal-frame__titlebar.has-update .terminal-frame__help { margin-left: 0.2rem; }
+}
 .m-ubar__icon { display: inline-flex; flex: 0 0 auto; color: var(--accent); }
 .m-ubar__icon svg, .m-ubar .m-update__x svg { display: block; width: 16px; height: 16px; }
 .m-ubar[aria-busy="true"] .m-update__btn { opacity: 0.6; cursor: progress; }

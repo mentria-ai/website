@@ -881,7 +881,7 @@ try {
             var previous = controlledBy;
             controlledBy = navigator.serviceWorker.controller;
             if (reloaded) return;
-            if (requested) { reloaded = true; location.reload(); return; }
+            if (requested) { reloaded = true; keepDrafts(); location.reload(); return; }
             if (!previous) return;
             staleTab = true;
             if (!pending) setPending(controlledBy);
@@ -892,11 +892,75 @@ try {
           });
           var pending = null;
           var registration = null;
-          var setUpdateChip = function (chip, on) {
-            chip.hidden = !on;
-            document.documentElement.classList.toggle('m-update-on', on);
-            if (on) document.documentElement.style.setProperty('--m-update-h', chip.offsetHeight + 'px');
+          var wanted = false;
+          var root = document.documentElement;
+          var titleBar = function () {
+            var bar = root.classList.contains('is-fullscreen-tool') ? document.querySelector('.terminal-frame--fullscreen .terminal-frame__titlebar') : null;
+            return bar && bar.getClientRects().length && getComputedStyle(bar).visibility !== 'hidden' ? bar : null;
           };
+          var paintChip = function (chip) {
+            var on = wanted && navigator.onLine !== false;
+            var bar = on ? titleBar() : null;
+            var home = bar || document.body;
+            if (on && chip.parentNode !== home) {
+              if (chip.parentNode) chip.parentNode.classList.remove('has-update');
+              var name = bar && bar.querySelector('.terminal-frame__filename');
+              home.insertBefore(chip, name ? name.nextSibling : null);
+            }
+            if (chip.parentNode) chip.parentNode.classList.toggle('has-update', !!bar);
+            chip.classList.toggle('m-update--bar', !!bar);
+            chip.hidden = !on;
+            root.classList.toggle('m-update-on', on && !bar);
+            if (on && !bar) root.style.setProperty('--m-update-h', chip.offsetHeight + 'px');
+          };
+          var setUpdateChip = function (chip, on) {
+            wanted = on;
+            paintChip(chip);
+          };
+          var repaintChip = function () {
+            var chip = document.getElementById('m-update');
+            if (chip && wanted) paintChip(chip);
+          };
+          window.addEventListener('online', repaintChip);
+          window.addEventListener('offline', repaintChip);
+          if (window.MutationObserver) {
+            var full = root.classList.contains('is-fullscreen-tool');
+            new MutationObserver(function () {
+              if (root.classList.contains('is-fullscreen-tool') === full) return;
+              full = !full;
+              repaintChip();
+            }).observe(root, { attributes: true, attributeFilter: ['class'] });
+          }
+          var DRAFT_KEY = 'mentria.draft';
+          var DRAFTS = '#ac-input, #cs-input, #jf-input, #b64-input, #b64-decode-input, #llm-demo-input';
+          var keepDrafts = function () {
+            var text = {}, any = false;
+            Array.prototype.forEach.call(document.querySelectorAll(DRAFTS), function (el) {
+              if (el.value) { text[el.id] = el.value; any = true; }
+            });
+            try {
+              if (any) sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ at: location.pathname, text: text }));
+              return true;
+            } catch (_) { return false; }
+          };
+          (function () {
+            var kept = null;
+            try {
+              kept = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null');
+              sessionStorage.removeItem(DRAFT_KEY);
+            } catch (_) {}
+            if (!kept || kept.at !== location.pathname || !kept.text) return;
+            var put = function () {
+              Object.keys(kept.text).forEach(function (id) {
+                var el = document.getElementById(id);
+                if (!el || el.value) return;
+                el.value = kept.text[id];
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+              });
+            };
+            if (document.readyState === 'complete') setTimeout(put, 0);
+            else window.addEventListener('load', function () { setTimeout(put, 0); });
+          })();
           var setPending = function (sw) {
             pending = sw;
             var dots = document.querySelectorAll('[data-update-dot]');
@@ -906,11 +970,20 @@ try {
           window.MentriaUpdate = {
             get pending() { return !!pending; },
             apply: function () {
-              if (staleTab) { reloaded = true; location.reload(); return; }
               var sw = pending || (registration && registration.waiting);
-              if (!sw) return;
-              requested = true;
-              sw.postMessage({ type: 'SKIP_WAITING' });
+              if (!staleTab && !sw) return;
+              var go = function () {
+                if (staleTab) { reloaded = true; location.reload(); return; }
+                requested = true;
+                sw.postMessage({ type: 'SKIP_WAITING' });
+              };
+              if (keepDrafts() || typeof window.mentriaConfirm !== 'function') { go(); return; }
+              var say = function (key, text) { return (window.MentriaI18n && window.MentriaI18n.t && window.MentriaI18n.t(key)) || text; };
+              window.mentriaConfirm(say('pwa.update_loses', {{ ("pwa.update_loses" | t) | dump | safe }}), { danger: true, ok: say('pwa.update_btn', {{ ("pwa.update_btn" | t) | dump | safe }}) }).then(function (yes) {
+                var chip = document.getElementById('m-update');
+                if (yes) go();
+                else if (chip) setUpdateChip(chip, true);
+              });
             },
             check: function () { return registration ? registration.update() : Promise.resolve(); }
           };

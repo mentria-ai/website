@@ -954,7 +954,7 @@ localeReload: true
           await Promise.race([reg.update(), new Promise(function (_, stop) { setTimeout(function () { stop(new Error('timeout')); }, 15000); })]);
         } catch (_) { failed = true; }
       }
-      if (reg.installing || reg.waiting) onFound();
+      if (navigator.onLine !== false && (reg.installing || reg.waiting)) onFound();
       function settle(label, hold) {
         checking = false;
         setLabel(label);

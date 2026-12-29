@@ -487,6 +487,7 @@
     "update_btn": "Update",
     "update_whats_new": "What’s new",
     "update_later": "Later",
+    "update_loses": "The text on this page is too long to keep. Update now and lose it?",
     "notif_games": "There's news in one of your games.",
     "menu_hint": "Open it like an app"
   },

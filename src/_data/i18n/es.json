@@ -487,6 +487,7 @@
     "update_btn": "Actualizar",
     "update_whats_new": "Novedades",
     "update_later": "Más tarde",
+    "update_loses": "El texto de esta página es demasiado largo para conservarlo. ¿Actualizar ahora y perderlo?",
     "notif_games": "Hay novedades en una de tus partidas.",
     "menu_hint": "Para abrirla como una app"
   },

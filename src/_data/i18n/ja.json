@@ -487,6 +487,7 @@
     "update_btn": "更新",
     "update_whats_new": "更新内容",
     "update_later": "あとで",
+    "update_loses": "このページの文章は長すぎて残せません。今更新して、文章を消しますか？",
     "notif_games": "ゲームに動きがありました。",
     "menu_hint": "アプリのように開けます"
   },

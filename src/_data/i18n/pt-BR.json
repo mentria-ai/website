@@ -806,10 +806,10 @@
     },
     "ludo": {
       "title": "Ludo",
-      "lede": "Leve os quatro peões para casa e vença. Tire um seis para sair da base, capture os adversários para mandá-los de volta e descanse nas estrelas seguras. Jogue contra os bots ou com amigos no mesmo aparelho.",
-      "tldr": "Ludo é o clássico jogo de corrida no tabuleiro em cruz, para 2 a 4 jogadores. Tire um seis para um peão sair da base, ande em sentido horário, pare na casa de um adversário para mandar o peão dele de volta à base e descanse nas estrelas seguras. Um seis, uma captura ou um peão em casa dão direito a jogar de novo, e três seis seguidos encerram a sua vez. Jogue contra bots ou em revezamento no mesmo aparelho, em um jogo completo ou em um rápido, que termina com dois peões em casa. O jogo é salvo enquanto você joga, então dá para voltar depois. Funciona com toque, mouse, teclado ou controle, e também offline.",
+      "lede": "Leve os quatro peões para casa e vença. Tire um seis para sair da base, capture os adversários para mandá-los de volta e descanse nas estrelas seguras. Jogue contra os bots, com amigos no mesmo aparelho ou convide até três amigos por link.",
+      "tldr": "Ludo é o clássico jogo de corrida no tabuleiro em cruz, para 2 a 4 jogadores. Tire um seis para um peão sair da base, ande em sentido horário, pare na casa de um adversário para mandar o peão dele de volta à base e descanse nas estrelas seguras. Um seis, uma captura ou um peão em casa dão direito a jogar de novo, e três seis seguidos encerram a sua vez. Jogue contra bots, em revezamento no mesmo aparelho ou com até três amigos por link, cada um no seu celular, em um jogo completo ou em um rápido, que termina com dois peões em casa. O jogo é salvo enquanto você joga, então dá para voltar depois. Funciona com toque, mouse, teclado ou controle, e também offline.",
       "seo_title": "Ludo online: jogue contra bots ou amigos",
-      "seo_description": "Jogue ludo, o clássico jogo de tabuleiro, de 2 a 4 jogadores. Leve quatro peões para casa contra bots ou em revezamento. Jogo completo ou rápido, mesmo offline."
+      "seo_description": "Jogue ludo, o clássico jogo de tabuleiro, de 2 a 4 jogadores. Leve quatro peões para casa contra bots, em revezamento ou com amigos por link."
     },
     "checkers": {
       "title": "Damas",
@@ -838,10 +838,10 @@
     "backgammon": {
       "title": "Gamão",
       "h1": "Gamão contra o computador ou um amigo",
-      "lede": "Role os dados, leve suas quinze peças para casa e retire todas antes do adversário. Jogue contra o computador em três níveis ou divida o aparelho com um amigo.",
-      "tldr": "O gamão é uma corrida para dois. Cada lado move quinze peças pelas vinte e quatro casas do tabuleiro, leva todas para casa e as retira, e vence quem esvaziar o tabuleiro primeiro. Dois dados decidem quanto você anda, e você decide com quais peças. Uma peça sozinha pode ser capturada e precisa entrar de novo pela barra, então cada jogada é uma escolha entre correr, se proteger e atacar. Jogue contra o computador em um de três níveis ou divida a tela com outra pessoa. A disputa vai até 1, 3, 5 ou 7 pontos, um gammon vale o dobro e o cubo de dobra está lá se você quiser. Dá para desfazer até o fim da sua vez, pedir uma dica e voltar depois a uma partida salva. Funciona com toque, mouse, teclado ou controle, e também sem conexão depois que a página carrega.",
+      "lede": "Role os dados, leve suas quinze peças para casa e retire todas antes do adversário. Jogue contra o computador em três níveis, divida o aparelho com um amigo ou mande um link e joguem ao vivo ou ao longo de alguns dias.",
+      "tldr": "O gamão é uma corrida para dois. Cada lado move quinze peças pelas vinte e quatro casas do tabuleiro, leva todas para casa e as retira, e vence quem esvaziar o tabuleiro primeiro. Dois dados decidem quanto você anda, e você decide com quais peças. Uma peça sozinha pode ser capturada e precisa entrar de novo pela barra, então cada jogada é uma escolha entre correr, se proteger e atacar. Jogue contra o computador em um de três níveis, divida a tela com outra pessoa ou jogue com um amigo por link, ao vivo ou ao longo de alguns dias. A disputa vai até 1, 3, 5 ou 7 pontos, um gammon vale o dobro e o cubo de dobra está lá se você quiser. Dá para desfazer até o fim da sua vez, pedir uma dica e voltar depois a uma partida salva. Funciona com toque, mouse, teclado ou controle, e também sem conexão depois que a página carrega.",
       "seo_title": "Gamão online: contra o computador ou a dois",
-      "seo_description": "Jogue gamão grátis no navegador: três níveis de computador ou dois jogadores em um aparelho, disputas com gammon e cubo de dobra, dicas e partida salva."
+      "seo_description": "Jogue gamão grátis no navegador: três níveis de computador, dois jogadores em um aparelho ou um amigo por link, com gammon e cubo de dobra."
     },
     "dominoes": {
       "title": "Dominó",
@@ -3032,7 +3032,12 @@
       "do_arrows": "Ir de um lance a outro",
       "do_act": "Rolar, levantar ou jogar",
       "do_back": "Deixar onde estava",
-      "do_help": "Abrir e fechar a ajuda"
+      "do_help": "Abrir e fechar a ajuda",
+      "open_friend": "Você {a}, {name} {b}",
+      "friend_deciding": "{name} está decidindo",
+      "friend_takes": "{name} aceita. A partida vale {n}",
+      "friend_drops": "{name} desiste da partida",
+      "friend_opens": "{name} rola para a próxima partida"
     },
     "chess": {
       "engine": "motor",
@@ -9217,7 +9222,13 @@
       "chat_comms": "Falar com {name} no Comms",
       "invite_again": "Convidar de novo",
       "invite_again_note": "Quem abrir este link fica com o lugar de {name}. Isso aparece até o fim da partida.",
-      "safari_note": "O Safari pode apagar esta partida se você ficar 7 dias sem entrar. Se a Mentria está na tela de início, continue por lá."
+      "safari_note": "O Safari pode apagar esta partida se você ficar 7 dias sem entrar. Se a Mentria está na tela de início, continue por lá.",
+      "not_here_both": "{name} não está aqui. A partida continua quando os dois estiverem de volta.",
+      "waiting_dice": "Esperando o aparelho de {name} para rolar junto com você",
+      "waiting_dice_all": "Esperando os outros aparelhos para rolar junto com você",
+      "first_dice": "Os primeiros dados são rolados quando os dois estiverem aqui.",
+      "cube_note": "Com o cubo de dobra, seu amigo precisa estar aqui em quase todas as jogadas de dados.",
+      "chat_empty_all": "O chat funciona enquanto seus amigos estão aqui. Não fica salvo."
     },
     "ask": {
       "draw_offer": "Propor empate",
@@ -9237,7 +9248,15 @@
       "accept": "Aceitar",
       "decline": "Recusar",
       "joined": "{name} entrou",
-      "elsewhere": "Você já jogou em outro aparelho"
+      "elsewhere": "Você já jogou em outro aparelho",
+      "again_many": "Alguém quer revanche",
+      "started": "Sua partida com amigos começou",
+      "resign": "Desistir da partida? {name} vence. A partida terminada fica salva para os dois.",
+      "leave": "Sair da mesa? O computador joga por você até você voltar.",
+      "leave_ok": "Sair da mesa",
+      "stay": "Ficar",
+      "resign_ok": "Desistir",
+      "leave_two": "Sair da mesa? A partida termina, porque só resta uma pessoa."
     },
     "end": {
       "unfinished": "Não terminada",
@@ -9245,7 +9264,9 @@
       "older": "Não terminada: começou em uma versão antiga",
       "agreed": "de comum acordo",
       "you_resigned": "Você desistiu",
-      "they_resigned": "{name} desistiu"
+      "they_resigned": "{name} desistiu",
+      "left": "{name} saiu, então a partida termina aqui.",
+      "you_left": "Você saiu da mesa, então a partida termina aqui."
     },
     "why": {
       "offline": "Não foi possível falar com o servidor. Verifique a conexão.",
@@ -9267,7 +9288,8 @@
       "card": "A mensagem não saiu. Envie o link.",
       "code": "Esse código não é válido. Os códigos duram 15 minutos.",
       "removed": "Esta partida não está mais neste aparelho.",
-      "refused": "Não foi possível adicionar esta partida aqui. Ela continua no seu outro aparelho."
+      "refused": "Não foi possível adicionar esta partida aqui. Ela continua no seu outro aparelho.",
+      "turn": "Não é mais a sua vez."
     },
     "list": {
       "invited": "Esperando",
@@ -9281,7 +9303,8 @@
       "with_friend": "Jogar com um amigo",
       "remove": "Remover",
       "confirm_remove": "Remover esta partida deste aparelho?",
-      "confirm_remove_friend": "Remover esta partida deste aparelho? {name} continua com a própria cópia."
+      "confirm_remove_friend": "Remover esta partida deste aparelho? {name} continua com a própria cópia.",
+      "started": "Começou"
     },
     "page": {
       "invites": "{name} convida você para jogar {game}",
@@ -9355,7 +9378,53 @@
     "bar": {
       "away": "Ausente",
       "offline": "Sem conexão",
-      "draw": "Empate"
+      "draw": "Empate",
+      "resign": "Desistir",
+      "leave": "Sair",
+      "back": "Voltei",
+      "friends": "Amigos"
+    },
+    "mode": "Amigo online",
+    "lobby": {
+      "players": "Jogadores",
+      "friend": "Amigo",
+      "computer": "Computador",
+      "open": "Livre",
+      "timer": "Tempo por vez",
+      "secs": "{n} s",
+      "timer_note": "Se alguém demorar mais, a vez passa ou o computador joga por ele.",
+      "need_friend": "Um dos outros lugares precisa ser de um amigo.",
+      "link_note": "Um link serve para todos os lugares livres, por 7 dias.",
+      "start": "Começar a partida",
+      "need_one": "Você pode começar quando um amigo entrar.",
+      "open_note": "O computador joga os lugares livres.",
+      "waiting": "Esperando os amigos",
+      "wait_host": "Esperando {name} começar",
+      "wait_host_note": "Você tem um lugar. A partida começa sozinha quando a pessoa iniciar.",
+      "others": "Outros ainda podem entrar",
+      "deciding": "Os dados decidem quem começa",
+      "ready": "Tudo pronto",
+      "rolled": "{name} tirou {n}",
+      "captured": "{name} capturou {other}",
+      "captured_you": "{name} capturou você",
+      "away_two": "A partida espera {name}"
+    },
+    "skip": {
+      "pass": "{name} não rolou a tempo. A vez passa.",
+      "pass_you": "Você não rolou a tempo. Sua vez passa.",
+      "late": "O tempo acabou. O computador jogou por {name}.",
+      "late_you": "O tempo acabou. O computador jogou por você.",
+      "out": "O computador joga por {name} até a volta.",
+      "out_you": "O computador joga por você até você voltar.",
+      "left": "{name} saiu. O computador joga no lugar.",
+      "dropped": "{name} caiu. O computador joga no lugar.",
+      "dropped_pass": "{name} caiu enquanto o dado era lançado. A vez de {other} passa.",
+      "dropped_pass_you": "{name} caiu enquanto o dado era lançado. Sua vez passa.",
+      "auto": "O computador joga por {name}",
+      "auto_you": "O computador joga por você",
+      "back": "{name} voltou.",
+      "back_you": "Você voltou.",
+      "secs": "Faltam {n} segundos"
     }
   },
   "audience": {

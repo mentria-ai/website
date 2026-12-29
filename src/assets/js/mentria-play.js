@@ -5,6 +5,12 @@
   const DAY = 86400000;
   const ID = /^[A-Za-z0-9_-]{22}$/;
 
+  const together = (names) => {
+    const list = names.filter(Boolean);
+    if (list.length < 2) return list[0] || '';
+    try { return new Intl.ListFormat((root.document && root.document.documentElement.lang) || undefined, { type: 'conjunction' }).format(list); } catch (_) { return list.join(', '); }
+  };
+
   const describe = (id, k, l, now, contact) => {
     const kept = l || {};
     const m = kept.m || {};
@@ -19,7 +25,7 @@
     const at = Math.max((kept.t && kept.t.moved) || 0, k.at || 0, (hint && hint.at) || 0);
     const con = k.con && (k.con.sure || !k.start) && contact ? contact(k.con.fp) : null;
     return {
-      id, game: k.g, name: (con && con.name) || names[0] || (typeof k.nick === 'string' && k.nick) || (k.lobby && k.lobby.n) || '', names, over, at, mine, host: k.role === 'host',
+      id, game: k.g, many: seats.length > 2 || (!k.start && ((k.plan && k.plan.length > 2) || (!!k.lobby && k.lobby.size > 2))), name: (con && con.name) || together(names) || (typeof k.nick === 'string' && k.nick) || (k.lobby && k.lobby.n) || '', names, over, at, mine, host: k.role === 'host',
       status: !k.start ? 'invited' : over ? 'over' : mine.includes(turn) ? 'your-turn' : 'their-turn',
       steps: hint ? hint.n : m.steps || 0, result: m.result || null, news: !!hint, again, accepted: again && !!k.next, held: !!(m.held || kept.opDue), unsent: !!(kept.t && (kept.t.unsent || kept.t.due)),
       recent: now - at < 8 * DAY,
@@ -119,8 +125,25 @@
     await h.watch();
   };
 
+  const wire = ({ rules, prefix, go, current }) => {
+    const { location: at } = root;
+    const read = () => {
+      const a = arrival(at);
+      if (a.kind === 'invite') at.replace(`${prefix}/play/${rules.id}/${at.hash}`);
+      else if (a.kind === 'table' && a.id !== current()) go(a.id);
+      else if (a.kind === 'start') { root.history.replaceState(null, '', at.pathname + at.search); go(null); }
+      return a;
+    };
+    const first = read();
+    root.addEventListener('hashchange', read);
+    const worker = root.navigator && root.navigator.serviceWorker;
+    if (worker) worker.addEventListener('message', (e) => { const d = e.data || {}; if (d.type === 'open-play' && ID.test(d.id || '') && d.id !== current()) go(d.id); });
+    flush(game(rules), () => current() || (first.kind === 'table' ? first.id : ''));
+    return first.kind;
+  };
+
   root.MentriaPlay = {
-    game, tables, flush, follow, waitingFor, describe, order, arrival, contactOf, load, hub,
+    game, wire, together, tables, flush, follow, waitingFor, describe, order, arrival, contactOf, load, hub,
     waiting: (id) => waitingFor(id).length,
     takeOver: async () => { const m = await load(); return m.takeOver(await m.hub()); }
   };

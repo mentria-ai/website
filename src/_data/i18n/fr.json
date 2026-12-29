@@ -806,10 +806,10 @@
     },
     "ludo": {
       "title": "Ludo",
-      "lede": "Ramenez vos quatre pions à la maison pour gagner. Faites un six pour sortir, tombez sur les autres pour les renvoyer à leur base et abritez-vous sur les étoiles. Affrontez les bots ou jouez à tour de rôle sur un même appareil.",
-      "tldr": "Le ludo est un grand classique des jeux de parcours, cousin des petits chevaux, de 2 à 4 joueurs. Faites un six pour sortir un pion de sa base, avancez dans le sens horaire, tombez sur un pion adverse pour le renvoyer à sa base et abritez-vous sur les étoiles. Un six, une capture ou un pion arrivé donnent droit à un nouveau lancer, et trois six de suite mettent fin à votre tour. Jouez contre les bots ou à tour de rôle sur un même appareil, en partie complète ou en partie rapide, gagnée avec deux pions à la maison. La partie est enregistrée au fil du jeu : vous pouvez la reprendre plus tard. Le jeu se joue au doigt, à la souris, au clavier ou à la manette, et aussi hors ligne.",
+      "lede": "Ramenez vos quatre pions à la maison pour gagner. Faites un six pour sortir, tombez sur les autres pour les renvoyer à leur base et abritez-vous sur les étoiles. Affrontez les bots, jouez à tour de rôle sur un même appareil ou invitez jusqu’à trois amis par lien.",
+      "tldr": "Le ludo est un grand classique des jeux de parcours, cousin des petits chevaux, de 2 à 4 joueurs. Faites un six pour sortir un pion de sa base, avancez dans le sens horaire, tombez sur un pion adverse pour le renvoyer à sa base et abritez-vous sur les étoiles. Un six, une capture ou un pion arrivé donnent droit à un nouveau lancer, et trois six de suite mettent fin à votre tour. Jouez contre les bots, à tour de rôle sur un même appareil ou avec un à trois amis par lien, chacun sur son téléphone, en partie complète ou en partie rapide, gagnée avec deux pions à la maison. La partie est enregistrée au fil du jeu : vous pouvez la reprendre plus tard. Le jeu se joue au doigt, à la souris, au clavier ou à la manette, et aussi hors ligne.",
       "seo_title": "Ludo en ligne : jouez contre des bots ou des amis",
-      "seo_description": "Jouez au ludo, ce classique des jeux de société, de 2 à 4 joueurs. Ramenez vos quatre pions, contre les bots ou à tour de rôle. Partie complète ou rapide."
+      "seo_description": "Jouez au ludo, ce classique des jeux de société, de 2 à 4 joueurs. Ramenez vos quatre pions, contre les bots, à tour de rôle ou avec des amis par lien."
     },
     "checkers": {
       "title": "Dames",
@@ -838,10 +838,10 @@
     "backgammon": {
       "title": "Backgammon",
       "h1": "Backgammon contre l’ordinateur ou un ami",
-      "lede": "Lancez les dés, ramenez vos quinze pions chez vous et sortez-les le premier. Jouez contre l’ordinateur à trois niveaux, ou partagez un appareil avec un ami.",
-      "tldr": "Le backgammon est une course à deux. Chaque camp déplace quinze pions sur les vingt-quatre flèches du plateau, les ramène chez lui puis les sort, et le premier qui vide le plateau gagne. Deux dés décident de la distance, et vous décidez avec quels pions. Un pion seul peut être frappé et doit rentrer depuis la barre, alors chaque lancer est un choix entre courir, se protéger et attaquer. Affrontez l’ordinateur à l’un des trois niveaux, ou partagez l’écran avec un second joueur. Un match se joue en 1, 3, 5 ou 7 points, un gammon compte double, et le videau est là si vous le voulez. Vous pouvez annuler jusqu’à la fin de votre tour, demander un indice et reprendre plus tard une partie enregistrée. Il fonctionne au doigt, à la souris, au clavier ou à la manette, et aussi sans connexion une fois la page chargée.",
+      "lede": "Lancez les dés, ramenez vos quinze pions chez vous et sortez-les le premier. Jouez contre l’ordinateur à trois niveaux, partagez un appareil avec un ami, ou envoyez-lui un lien et jouez en direct ou sur plusieurs jours.",
+      "tldr": "Le backgammon est une course à deux. Chaque camp déplace quinze pions sur les vingt-quatre flèches du plateau, les ramène chez lui puis les sort, et le premier qui vide le plateau gagne. Deux dés décident de la distance, et vous décidez avec quels pions. Un pion seul peut être frappé et doit rentrer depuis la barre, alors chaque lancer est un choix entre courir, se protéger et attaquer. Affrontez l’ordinateur à l’un des trois niveaux, partagez l’écran avec un second joueur, ou jouez avec un ami par lien, en direct ou sur plusieurs jours. Un match se joue en 1, 3, 5 ou 7 points, un gammon compte double, et le videau est là si vous le voulez. Vous pouvez annuler jusqu’à la fin de votre tour, demander un indice et reprendre plus tard une partie enregistrée. Il fonctionne au doigt, à la souris, au clavier ou à la manette, et aussi sans connexion une fois la page chargée.",
       "seo_title": "Backgammon en ligne : ordinateur ou à deux",
-      "seo_description": "Jouez gratuitement au backgammon dans votre navigateur : trois niveaux ou deux joueurs sur un appareil, matchs avec gammon et videau, partie enregistrée."
+      "seo_description": "Jouez gratuitement au backgammon dans votre navigateur : trois niveaux, à deux sur un appareil ou avec un ami par lien, avec gammon et videau."
     },
     "dominoes": {
       "title": "Dominos",
@@ -3032,7 +3032,12 @@
       "do_arrows": "Aller d’un coup à l’autre",
       "do_act": "Lancer, soulever ou jouer",
       "do_back": "Le reposer",
-      "do_help": "Ouvrir et fermer l’aide"
+      "do_help": "Ouvrir et fermer l’aide",
+      "open_friend": "Vous {a}, {name} {b}",
+      "friend_deciding": "{name} hésite",
+      "friend_takes": "{name} accepte. La partie vaut {n}",
+      "friend_drops": "{name} abandonne la partie",
+      "friend_opens": "{name} lance pour la partie suivante"
     },
     "chess": {
       "engine": "Ordinateur",
@@ -9217,7 +9222,13 @@
       "chat_comms": "Écrire à {name} dans Comms",
       "invite_again": "Inviter à nouveau",
       "invite_again_note": "La personne qui ouvre ce lien prend la place de {name}. Ce sera visible jusqu’à la fin de la partie.",
-      "safari_note": "Safari peut effacer cette partie après 7 jours sans visite. Si Mentria est sur votre écran d’accueil, continuez là-bas."
+      "safari_note": "Safari peut effacer cette partie après 7 jours sans visite. Si Mentria est sur votre écran d’accueil, continuez là-bas.",
+      "not_here_both": "{name} n’est pas là. La partie reprend quand vous serez là tous les deux.",
+      "waiting_dice": "En attente de l’appareil de {name} pour lancer avec vous",
+      "waiting_dice_all": "En attente des autres appareils pour lancer avec vous",
+      "first_dice": "Les premiers dés sont lancés quand vous êtes là tous les deux.",
+      "cube_note": "Avec le videau, votre ami doit être là pour presque tous les lancers.",
+      "chat_empty_all": "Le chat marche tant que vos amis sont là. Il n’est pas enregistré."
     },
     "ask": {
       "draw_offer": "Proposer la nulle",
@@ -9237,7 +9248,15 @@
       "accept": "Accepter",
       "decline": "Refuser",
       "joined": "{name} a rejoint la partie",
-      "elsewhere": "Vous avez déjà joué sur un autre appareil"
+      "elsewhere": "Vous avez déjà joué sur un autre appareil",
+      "again_many": "Quelqu’un veut une revanche",
+      "started": "Votre partie entre amis a commencé",
+      "resign": "Abandonner la partie ? {name} gagne. Vous gardez tous les deux la partie terminée.",
+      "leave": "Quitter la table ? L’ordinateur joue pour vous jusqu’à votre retour.",
+      "leave_ok": "Quitter la table",
+      "stay": "Rester",
+      "resign_ok": "Abandonner",
+      "leave_two": "Quitter la table ? La partie s’arrête, car il ne reste qu’une personne."
     },
     "end": {
       "unfinished": "Non terminée",
@@ -9245,7 +9264,9 @@
       "older": "Non terminée : commencée avec une ancienne version",
       "agreed": "d’un commun accord",
       "you_resigned": "Vous avez abandonné",
-      "they_resigned": "{name} a abandonné"
+      "they_resigned": "{name} a abandonné",
+      "left": "{name} est parti, la partie s’arrête donc ici.",
+      "you_left": "Vous avez quitté la table, la partie s’arrête donc ici."
     },
     "why": {
       "offline": "Relais injoignable. Vérifiez votre connexion.",
@@ -9267,7 +9288,8 @@
       "card": "Le message n’est pas parti. Envoyez le lien.",
       "code": "Ce code n’est pas valable. Les codes durent 15 minutes.",
       "removed": "Cette partie n’est plus sur cet appareil.",
-      "refused": "Impossible d’ajouter cette partie ici. Elle est toujours sur votre autre appareil."
+      "refused": "Impossible d’ajouter cette partie ici. Elle est toujours sur votre autre appareil.",
+      "turn": "Ce n’est plus à vous de jouer."
     },
     "list": {
       "invited": "En attente",
@@ -9281,7 +9303,8 @@
       "with_friend": "Jouer avec un ami",
       "remove": "Retirer",
       "confirm_remove": "Retirer cette partie de cet appareil ?",
-      "confirm_remove_friend": "Retirer cette partie de cet appareil ? {name} garde sa copie."
+      "confirm_remove_friend": "Retirer cette partie de cet appareil ? {name} garde sa copie.",
+      "started": "Commencée"
     },
     "page": {
       "invites": "{game} : {name} vous invite à jouer",
@@ -9355,7 +9378,53 @@
     "bar": {
       "away": "Absent",
       "offline": "Hors ligne",
-      "draw": "Nulle"
+      "draw": "Nulle",
+      "resign": "Abandonner",
+      "leave": "Quitter",
+      "back": "Je suis là",
+      "friends": "Amis"
+    },
+    "mode": "Ami en ligne",
+    "lobby": {
+      "players": "Joueurs",
+      "friend": "Ami",
+      "computer": "Ordinateur",
+      "open": "Libre",
+      "timer": "Temps par tour",
+      "secs": "{n} s",
+      "timer_note": "Si quelqu’un met plus longtemps, son tour passe ou l’ordinateur le joue.",
+      "need_friend": "L’une des autres places doit être pour un ami.",
+      "link_note": "Un seul lien pour toutes les places libres, pendant 7 jours.",
+      "start": "Commencer la partie",
+      "need_one": "Vous pourrez commencer dès qu’un ami aura rejoint.",
+      "open_note": "L’ordinateur joue les places libres.",
+      "waiting": "En attente de vos amis",
+      "wait_host": "{name} va lancer la partie",
+      "wait_host_note": "Vous avez une place. La partie démarre toute seule quand l’hôte la lance.",
+      "others": "D’autres peuvent encore rejoindre",
+      "deciding": "Les dés décident qui commence",
+      "ready": "Tout est prêt",
+      "rolled": "{name} a fait {n}",
+      "captured": "{name} a capturé {other}",
+      "captured_you": "{name} vous a capturé",
+      "away_two": "La partie attend {name}"
+    },
+    "skip": {
+      "pass": "{name} n’a pas lancé à temps. Son tour passe.",
+      "pass_you": "Vous n’avez pas lancé à temps. Votre tour passe.",
+      "late": "Temps écoulé. L’ordinateur a joué pour {name}.",
+      "late_you": "Temps écoulé. L’ordinateur a joué pour vous.",
+      "out": "L’ordinateur joue pour {name} jusqu’à son retour.",
+      "out_you": "L’ordinateur joue pour vous jusqu’à votre retour.",
+      "left": "{name} a quitté la table. L’ordinateur prend le relais.",
+      "dropped": "{name} n’est plus là. L’ordinateur prend le relais.",
+      "dropped_pass": "{name} a disparu pendant le lancer du dé. Le tour de {other} passe.",
+      "dropped_pass_you": "{name} a disparu pendant le lancer du dé. Votre tour passe.",
+      "auto": "L’ordinateur joue pour {name}",
+      "auto_you": "L’ordinateur joue pour vous",
+      "back": "{name} est de retour.",
+      "back_you": "Vous êtes de retour.",
+      "secs": "Plus que {n} secondes"
     }
   },
   "audience": {

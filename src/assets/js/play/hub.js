@@ -77,7 +77,7 @@ export class Hub extends Events {
     const o = rules.options(options === undefined ? undefined : JSON.parse(JSON.stringify(options)));
     const by = seats.findIndex((x) => x.kind === 'me');
     const open = seats.filter((x) => x.kind === 'open').length;
-    if (!o || by < 0 || !open || seats.length < rules.seats[0] || seats.length > rules.seats[1] || seats.some((x) => x.kind === 'local' || (x.kind === 'computer' && seats.length === 2))) throw fault('options');
+    if (!o || by < 0 || !open || seats.length < rules.seats[0] || seats.length > rules.seats[1] || seats.some((x) => x.kind === 'local' || (x.kind === 'computer' && seats.length === 2)) || !Number.isInteger(wait) || wait < (seats.length > 2 ? 30 : 0) || wait > 600) throw fault('options');
     const secret = random(32);
     const me = await newSeat(secret, rules.max);
     const id = newId();
@@ -286,7 +286,7 @@ export class Hub extends Events {
     const want = [];
     const k = this.get('k', id);
     const l = this.get('l', id) || {};
-    if (!k || (over && (!recent || !k.start || k.start.s.length !== 2 || k.then || (l.m && l.m.given)))) return want;
+    if (!k || (over && (!recent || !k.start || k.then || (l.m && l.m.given)))) return want;
     if (k.claim && !k.sat) {
       const t = readToken(k.claim.u);
       const L = await linkKeys(t.link);
@@ -511,8 +511,8 @@ export class PlayTable extends Events {
     let w = this.core.tip;
     while (w && w.n > given.at) w = w.up;
     const box = w && w.entry && w.entry.b && w.entry.b[this.mine[0]];
-    if (!box || this.opening === box) return;
-    this.opening = box;
+    if (!box || this.unsealing === box) return;
+    this.unsealing = box;
     openTo(this.seat.keys.ek, this.seat.keys.e, `key|${this.id}|${given.seat}`, box).then((x) => {
       if (!x || !bytesOf(x.k, 32)) return;
       this.k.keys = { ...(this.k.keys || {}), [given.at]: x.k };
@@ -523,7 +523,7 @@ export class PlayTable extends Events {
 
   pass(type, detail) {
     if (type === 'problem' && detail.code === 'found') { this.tell('sync', { state: this.state, log: this.log, from: 0, why: 'caught-up' }); return; }
-    if (type === 'move' || type === 'sync') { this.settled(); this.recount(); }
+    if (type === 'move' || type === 'sync') { this.settled(); this.recount(); if (this.heldClaim) this.hub.env.later(0, () => { if (!this.closed) this.giveHeld(); }); }
     this.tell(type, type === 'seats' ? { seats: this.seats } : detail);
     if (type === 'offer' && detail.kind === 'again') this.tryAgain();
     this.hub.tell('tables', { id: this.id });
@@ -553,7 +553,20 @@ export class PlayTable extends Events {
     this.hub.tell('tables', { id: this.id });
   }
 
-  get phase() { return this.k.lost ? 'lost' : this.core ? (this.core.over ? 'over' : 'playing') : this.k.role === 'host' && this.k.plan.length > 2 ? 'lobby' : 'waiting'; }
+  get phase() { return this.k.lost ? 'lost' : this.core ? (this.core.over ? 'over' : 'playing') : (this.k.role === 'host' ? this.k.plan.length : this.k.lobby && !this.k.lobby.seat ? this.k.lobby.size : 2) > 2 ? 'lobby' : 'waiting'; }
+  get terms() { return this.k.start || this.k.a || (this.k.lobby && this.k.lobby.a) || null; }
+  get version() { return this.terms ? this.terms.v : 0; }
+  get options() { return this.terms ? this.rules.options(this.terms.o) : null; }
+  get size() { return this.k.start ? this.k.start.s.length : this.k.plan ? this.k.plan.length : this.k.lobby ? this.k.lobby.size : 2; }
+  get opening() { let w = this.core && this.core.top; while (w && !w.opening) w = w.up; return w ? w.opening : null; }
+  stateAt(n) { const { log_, top } = this.core; return n < log_.length - 1 ? log_[n + 1].up.state : top.state; }
+  markAt(n) { const w = this.core && this.core.log_[n]; return w ? w.h : ''; }
+  get clock() {
+    if (!this.core || this.core.over || !this.core.top.state || this.core.since === null) return null;
+    const w = this.core.top;
+    if (this.core.led.groups(w).size < 3 || !w.here[this.core.turn]) return null;
+    return { limit: this.core.limit, since: this.core.since };
+  }
   get mine() { return this.core ? this.core.mine : this.k.me; }
   get link() { return this.core ? this.core.link : this.linkState; }
   get invited() { const c = this.k.con && !this.k.start ? this.hub.contactOf(this.k.con.fp) : null; return (c && c.name) || ''; }
@@ -609,10 +622,15 @@ export class PlayTable extends Events {
   get seats() {
     if (this.core) {
       return this.core.seats.map(({ key, ...x }) => {
-        const con = this.k.con && x.kind === 'friend' && x.given === undefined ? this.k.con : null;
+        const con = this.k.con && x.kind === 'friend' && x.given === undefined && (this.size === 2 || x.seat === this.k.start.by) ? this.k.con : null;
         const who = con && con.sure ? this.hub.contactOf(con.fp) : null;
         return { ...x, name: (who && who.name) || x.name || (x.kind === 'friend' && x.given === undefined && this.k.nick) || '', verified: !!(con && con.sure), ...(con ? { contact: con.fp } : {}) };
       });
+    }
+    if (this.k.lobby && !this.k.lobby.seat) {
+      const { a, n, size } = this.k.lobby;
+      const mine = a.by === 0 ? 1 : 0;
+      return Array.from({ length: size }, (_, seat) => ({ seat, name: seat === a.by ? n : seat === mine ? this.k.n : '', kind: seat === a.by ? 'friend' : seat === mine ? 'me' : 'open', here: seat === mine, away: false, verified: false, unsure: seat !== a.by }));
     }
     const plan = this.k.plan || Array.from({ length: this.k.lobby ? this.k.lobby.size : 2 }, () => ({ kind: 'open' }));
     let g = 0;
@@ -686,6 +704,10 @@ export class PlayTable extends Events {
     const re = !!this.k.re;
     const events = this.found.splice(0).sort((a, b) => a.created_at - b.created_at || (a.id < b.id ? -1 : 1));
     const claims = await Promise.all(events.map((ev) => readClaim(re ? this.reLink : this.link_, this.inviter, ev, { open: 1, contact: !re && this.k.con && this.k.con.S })));
+    events.forEach((ev, i) => {
+      const gone = claims[i] || re || this.k.start ? -1 : this.guests.findIndex((g) => g.d === tagOf(ev, 'd') && ev.created_at >= g.at);
+      if (gone >= 0) { this.guests.splice(gone, 1); this.tell('seats', { seats: this.seats }); }
+    });
     const open = re ? 1 : this.k.plan.filter((x) => x.kind === 'open').length;
     for (const c of claims.filter(Boolean).sort((a, b) => !!b.sure - !!a.sure)) {
       if (this.closed || (!re && this.k.start) || (re && !this.k.re)) break;
@@ -837,7 +859,17 @@ export class PlayTable extends Events {
     return { url: inviteLink(this.hub.origin, this.k.g, this.token), until: this.k.re.until * 1000 };
   }
 
+  get mayGive() { const w = this.core.top; return w.seats.length === 2 || (this.core.myTurn && !!this.k.re && !w.here[this.k.re.z]); }
+
+  giveHeld() {
+    if (!this.heldClaim || !this.k.re || this.core.over || !this.mayGive) return;
+    const c = this.heldClaim;
+    this.heldClaim = null;
+    this.replace(c);
+  }
+
   async replace(c) {
+    if (!this.mayGive) { this.heldClaim = c; return; }
     const { z, until } = this.k.re;
     const who = { ...c.seats[0], g: this.core.freeGroup() };
     let boxes;
@@ -917,7 +949,8 @@ export class PlayTable extends Events {
   async offer(kind) {
     if (!this.core) return false;
     if (kind !== 'again') return this.core.offer(kind);
-    if (!this.core.top.end || this.core.top.seats.length !== 2) return false;
+    if (!this.core.top.end) return false;
+    if (this.core.top.seats.length > 2) return this.againAll();
     if (!this.k.next) {
       const secret = random(32);
       const seat = await newSeat(secret, this.rules.max);
@@ -935,8 +968,38 @@ export class PlayTable extends Events {
     return this.offer(kind);
   }
 
+  async againAll() {
+    if (this.k.then || this.againDone) return false;
+    this.againDone = true;
+    try {
+      const from = this.core.offered('again');
+      const table = from >= 0 ? await this.joinAgain(this.core.wishes.get(`again|${from}`).extra) : await this.hostAgain();
+      this.k = { ...this.k, then: table.id };
+      this.saveKeys();
+      this.tell('again', { table });
+      this.hub.tell('tables', { id: this.id });
+      return true;
+    } finally { this.againDone = false; }
+  }
+
+  async hostAgain() {
+    const { start, n } = this.k;
+    const me = this.mine[0];
+    const seats = start.s.map((x, i) => ({ kind: i === me ? 'me' : x.g < 0 ? 'computer' : 'open' }));
+    const table = await this.hub.host(this.rules, { seats, options: start.o, first: 'random', wait: start.w, name: n });
+    try { await table.invite(); } catch (e) { await table.forget(); throw e; }
+    this.core.offer('again', table.token);
+    return table;
+  }
+
+  async joinAgain(token) {
+    if (!readToken(token)) throw fault('gone');
+    const { id } = await this.hub.claim(token, { name: this.k.n });
+    return this.hub.load(this.rules, id);
+  }
+
   async tryAgain() {
-    if (this.againDone || this.k.then || !this.core || !this.k.next) return;
+    if (this.againDone || this.k.then || !this.core || !this.k.next || this.core.top.seats.length !== 2) return;
     const w = this.core.top;
     const list = [0, 1].map((i) => this.core.wishes.get(`again|${i}`));
     if (!w.end || !list.every((x, i) => x && x.s === w.seats[i].s)) return;

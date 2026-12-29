@@ -151,7 +151,7 @@
       li.className = `ld-player${on ? ' is-on' : ''}${s && s.away ? ' is-away' : ''}${state}`;
       li.dataset.seat = p;
       li.style.cssText = `--tone:${TONE[p].glow};--soft:${TONE[p].core}`;
-      li.innerHTML = `${token(p)}<span class="ld-who"><span class="ld-name"></span><i class="ld-dot" aria-hidden="true"></i></span><span class="ld-home" role="img" aria-label="${fill(T.home_count, { n, goal })}">${dots}</span>`;
+      li.innerHTML = `${token(p)}<span class="ld-who"><span class="ld-name"></span><b class="ld-dot" aria-hidden="true"></b></span><span class="ld-home" role="img" aria-label="${fill(T.home_count, { n, goal })}">${dots}</span>`;
       li.querySelector('.ld-name').textContent = nameOf(p);
       return li;
     }));

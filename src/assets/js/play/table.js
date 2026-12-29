@@ -335,7 +335,7 @@ export class Table {
     if (from !== undefined) { if (missed) this.later.set(from, [raw, entries]); else this.later.delete(from); }
   }
 
-  declined(kind, sig, own) { return this.start.s.length === 2 && [...this.wishes.values()].some((x) => x.own !== own && x.kind === 'no' && x.extra === `${kind}|${sig}`); }
+  declined(kind, sig, own) { return (this.start.s.length === 2 || !own) && [...this.wishes.values()].some((x) => x.own !== own && x.kind === 'no' && x.extra === `${kind}|${sig}`); }
 
   refusedBy(extra) {
     const [kind, sig] = extra.split('|');
@@ -818,6 +818,7 @@ export class Table {
   }
 
   letLeave(w, need, line) {
+    if (w.seats.length < 3) return false;
     const going = [...this.wishes.values()].filter((x) => x.kind === 'leave' && !x.own && w.here[x.seat] && x.s === w.seats[x.seat].s && this.led.noteOk(w, x.seat, 'leave', x.n, x.sig, w.since[x.seat]));
     if (!going.length) return false;
     const few = this.led.groups(w).size < 3;
@@ -1033,10 +1034,10 @@ export class Table {
     });
   }
 
-  offered(kind) {
+  offered(kind, dead = []) {
     const w = this.top;
-    const x = [...this.wishes.values()].find((d) => d.kind === kind && !d.own && d.s === w.seats[d.seat].s && (kind !== 'draw' || d.n === w.n));
-    return x ? x.seat : -1;
+    const list = [...this.wishes.values()].filter((d) => d.kind === kind && !d.own && d.s === w.seats[d.seat].s && (kind !== 'draw' || d.n === w.n) && !dead.includes(d.sig));
+    return list.length ? Math.min(...list.map((d) => d.seat)) : -1;
   }
 
   asked(kind) {
@@ -1055,9 +1056,9 @@ export class Table {
     });
   }
 
-  decline(kind) {
+  decline(kind, dead) {
     return this.during(() => {
-      const seat = this.offered(kind);
+      const seat = this.offered(kind, dead);
       if (seat < 0) return false;
       const { sig } = this.wishes.get(`${kind}|${seat}`);
       this.wishes.delete(`${kind}|${seat}`);

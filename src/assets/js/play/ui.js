@@ -250,7 +250,9 @@ export const mountPanel = (root, { play, game, strings: P, gameName, sides, pref
     if (table.expired) return [h('p', { className: 'pt-note', text: P.why.expired }), backButton()];
     if (lobby && table.k.role === 'guest') return [...lobbyView({ table, strings: P, colours, tones }), backButton()];
     if (table.k.role === 'guest') return [h('p', { className: 'pt-note', text: P.page.takes_seat }), backButton()];
-    if (table.late) return [h('p', { className: 'pt-note', text: S.looking }), backButton()];
+    const seated = lobby && table.seats.some((s) => s.kind === 'friend');
+    if (table.late && !seated) return [h('p', { className: 'pt-note', text: S.looking }), backButton()];
+    if (table.late) return [...lobbyView({ table, strings: P, colours, tones, busy: !!busy, share: [], onStart: () => run(S.opening, () => table.start()) }), backButton(), takeBack()];
     if (url) {
       parts.push(h('p', { className: 'pt-ready', text: sentTo ? fill(S.sent_to, { name: sentTo }) : S.ready }));
       parts.push(h('p', { className: 'pt-note', text: sentTo ? fill(S.sent_note, { name: sentTo }) : lobby ? P.lobby.link_note : S.ready_note }));

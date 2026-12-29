@@ -27,7 +27,7 @@
     return {
       id, game: k.g, many: seats.length > 2 || (!k.start && ((k.plan && k.plan.length > 2) || (!!k.lobby && k.lobby.size > 2))), name: (con && con.name) || together(names) || (typeof k.nick === 'string' && k.nick) || (k.lobby && k.lobby.n) || '', names, over, at, mine, host: k.role === 'host',
       status: !k.start ? 'invited' : over ? 'over' : mine.includes(turn) ? 'your-turn' : 'their-turn',
-      steps: hint ? hint.n : m.steps || 0, result: m.result || null, news: !!hint, again, accepted: again && !!k.next, held: !!(m.held || kept.opDue), unsent: !!(kept.t && (kept.t.unsent || kept.t.due)),
+      steps: hint ? hint.n : m.steps || 0, result: m.result || null, news: !!hint, again, accepted: again && !!k.next, held: !!(m.held || kept.opDue || k.go), unsent: !!(kept.t && (kept.t.unsent || kept.t.due)),
       recent: now - at < 8 * DAY,
       stale: !over && now - at > 30 * DAY, contact: k.con ? k.con.fp : null
     };

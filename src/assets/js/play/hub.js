@@ -233,10 +233,20 @@ export class Hub extends Events {
     return (await channel.insist((now) => inviteEvent(keys, k.re ? this.seatKeysOf(k.re) : me, { v: 1, done: [] }, now + 1, Math.max(inv.until, now + 61)))).ok;
   }
 
+  unlink(k) {
+    const old = k && k.from ? this.get('k', k.from) : null;
+    if (!old || old.then !== k.id) return;
+    const next = { ...old, then: undefined, thenBy: undefined };
+    this.set('k', old.id, next);
+    const t = this.open.get(old.id);
+    if (t) t.k = { ...t.k, then: undefined, thenBy: undefined };
+  }
+
   async remove(id) {
     const t = this.open.get(id);
     if (t) { await t.forget(); return; }
     const k = this.get('k', id);
+    if (k && !k.start) this.unlink(k);
     const l = this.get('l', id);
     for (const kind of 'klr') this.drop(kind, id);
     this.tell('tables', { id });
@@ -402,14 +412,15 @@ export class PlayTable extends Events {
     if (this.k.start) this.build();
     else if (this.k.role === 'host') await this.wait();
     if (this.k.role === 'guest' && !this.k.sat) await this.follow();
+    if (this.k.go) this.sendGo();
     if (this.k.role === 'host' && this.k.start && this.k.re) await this.waitSeat();
     if (!this.holding) await this.stolen();
   }
 
   letGo() {
-    if (this.closed || !this.holding || !this.held) { this.close(); return; }
+    if (this.closed || !this.holding || !(this.held || this.k.thenBy !== undefined)) { this.close(); return; }
     this.quiet = true;
-    this.hub.leave(this, 1000);
+    this.hub.leave(this, this.k.thenBy === undefined ? 1000 : 20000);
     if (this.core) this.core.show_(false);
   }
 
@@ -525,7 +536,7 @@ export class PlayTable extends Events {
     if (type === 'problem' && detail.code === 'found') { this.tell('sync', { state: this.state, log: this.log, from: 0, why: 'caught-up' }); return; }
     if (type === 'move' || type === 'sync') { this.settled(); this.recount(); if (this.heldClaim) this.hub.env.later(0, () => { if (!this.closed) this.giveHeld(); }); }
     this.tell(type, type === 'seats' ? { seats: this.seats } : detail);
-    if (type === 'offer' && detail.kind === 'again') this.tryAgain();
+    if (type === 'offer' && detail.kind === 'again') { this.tryAgain(); this.betterAgain(); }
     this.hub.tell('tables', { id: this.id });
   }
 
@@ -583,7 +594,7 @@ export class PlayTable extends Events {
   get cut() { const { cut, down } = this.hub.channel; return !cut ? '' : down ? 'offline' : 'lost'; }
   get due() { return this.core ? this.core.version > this.core.sentVersion : this.unsent; }
   get unsent() { return this.core ? this.core.unsent : !!this.l.opDue; }
-  get held() { return this.core ? this.core.held : !!this.l.opDue; }
+  get held() { return !!this.k.go || (this.core ? this.core.held : !!this.l.opDue); }
   get result() { return this.k.lost ? { winner: null, reason: this.k.lost } : this.core ? this.core.result : null; }
   get dice() { return this.core ? this.core.dice : null; }
   get elsewhere() { return this.core ? this.core.elsewhere : this.holding ? null : 'tab'; }
@@ -765,15 +776,32 @@ export class PlayTable extends Events {
     });
     const start = cleanStart({ ...k.a, s });
     if (!start) throw fault('seats');
-    const boxes = {};
-    for (const [c, z] of taken) boxes[c.d] = await sealTo(c.seats[0].e, `go|${this.link_.invite.topic}`, { k: b64u(key), start, z });
-    const next = { ...k, start, key: b64u(key), sat: true };
+    const next = { ...k, start, key: b64u(key), sat: true, go: taken.map(([c, z]) => [c.d, z]) };
     if (!this.hub.set('k', this.id, next)) throw fault('full');
     this.k = next;
     this.build();
     this.tell('seats', { seats: this.seats });
     this.tell('sync', { state: this.state, log: this.log, from: 0, why: 'joined' });
-    await this.shut(this.link_, taken.map(([c]) => c), k.inv.until, boxes);
+    this.hub.tell('tables', { id: this.id });
+    await this.sendGo();
+  }
+
+  async sendGo() {
+    const { k, hub } = this;
+    if (!k.go || this.going || this.closed) return;
+    this.going = true;
+    let ok = false;
+    try {
+      const link = this.link_ || await linkKeys(bytesOf(k.inv.k, 16));
+      const boxes = {};
+      for (const [d, z] of k.go) boxes[d] = await sealTo(k.start.s[z].e, `go|${link.invite.topic}`, { k: k.key, start: k.start, z });
+      ok = await this.shut(link, k.go.map(([d, z]) => ({ d, seats: [k.start.s[z]] })), k.inv.until, boxes, this.seat.keys);
+    } catch (_) { ok = false; }
+    this.going = false;
+    if (this.closed) return;
+    if (!ok) { hub.env.later(3000, () => this.sendGo()); return; }
+    this.k = { ...this.k, go: undefined };
+    this.saveKeys();
   }
 
   async follow() {
@@ -880,7 +908,7 @@ export class PlayTable extends Events {
       boxes = await Promise.all(seats.map((x, i) => (i === z ? sealTo(who.e, `key|${this.id}|${z}`, { k: b64u(key) }) : x.e ? sealTo(x.e, `key|${this.id}|${z}`, { k: b64u(key) }) : '')));
     }
     const at = this.core.giveSeat(z, who, boxes);
-    if (!at) { this.tell('problem', { code: 'seat', n: 0 }); return; }
+    if (!at) { if (seats.length > 2) this.heldClaim = c; else this.tell('problem', { code: 'seat', n: 0 }); return; }
     const link = this.reLink;
     const me = this.inviter;
     if (this.hub.alerts) this.hub.alerts.seated(this);
@@ -943,8 +971,8 @@ export class PlayTable extends Events {
   async nudge() { return this.hub.alerts ? this.hub.alerts.nudge(this) : false; }
   async handOver(code) { return (await import('./move.js')).handOver(this, code); }
 
-  offered(kind) { return this.core ? this.core.offered(kind) : -1; }
-  asked(kind) { return this.core ? this.core.asked(kind) : false; }
+  offered(kind) { return this.core ? this.core.offered(kind, this.l.dead) : -1; }
+  asked(kind) { return this.core ? this.core.asked(kind) && (this.size === 2 || kind !== 'again' || !!this.k.then) : false; }
 
   async offer(kind) {
     if (!this.core) return false;
@@ -964,7 +992,7 @@ export class PlayTable extends Events {
 
   async answer(kind, yes) {
     if (!this.core) return false;
-    if (!yes) return this.core.decline(kind);
+    if (!yes) return this.core.decline(kind, this.l.dead);
     return this.offer(kind);
   }
 
@@ -972,14 +1000,48 @@ export class PlayTable extends Events {
     if (this.k.then || this.againDone) return false;
     this.againDone = true;
     try {
-      const from = this.core.offered('again');
-      const table = from >= 0 ? await this.joinAgain(this.core.wishes.get(`again|${from}`).extra) : await this.hostAgain();
-      this.k = { ...this.k, then: table.id };
-      this.saveKeys();
+      let table = null;
+      let by = this.mine[0];
+      while (!table) {
+        const from = this.offered('again');
+        if (from < 0) { table = await this.hostAgain(); break; }
+        try { table = await this.joinAgain(from); by = from; } catch (e) { if (!this.deadOffer(from, e)) throw e; }
+      }
+      this.movedTo(table, by);
       this.tell('again', { table });
       this.hub.tell('tables', { id: this.id });
       return true;
     } finally { this.againDone = false; }
+  }
+
+  deadOffer(seat, e) {
+    const x = this.core.wishes.get(`again|${seat}`);
+    if (!x || !['gone', 'answered'].includes(e.code)) return false;
+    this.l = { ...this.l, dead: (this.l.dead || []).concat(x.sig).slice(-8) };
+    this.save();
+    return true;
+  }
+
+  movedTo(table, by) {
+    this.k = { ...this.k, then: table.id, thenBy: by };
+    this.saveKeys();
+    table.k = { ...table.k, from: this.id };
+    table.saveKeys();
+  }
+
+  async betterAgain() {
+    const from = this.offered('again');
+    const now = this.k.then && this.hub.open.get(this.k.then);
+    if (from < 0 || !now || this.k.thenBy === undefined || from >= this.k.thenBy || now.phase !== 'lobby' || this.againDone) return;
+    this.againDone = true;
+    try {
+      const table = await this.joinAgain(from);
+      if (now.phase !== 'lobby') { await table.forget(); return; }
+      this.movedTo(table, from);
+      now.tell('again', { table });
+      now.k = { ...now.k, from: undefined };
+      await now.forget();
+    } catch (e) { this.deadOffer(from, e); } finally { this.againDone = false; }
   }
 
   async hostAgain() {
@@ -992,7 +1054,8 @@ export class PlayTable extends Events {
     return table;
   }
 
-  async joinAgain(token) {
+  async joinAgain(seat) {
+    const token = this.core.wishes.get(`again|${seat}`).extra;
     if (!readToken(token)) throw fault('gone');
     const { id } = await this.hub.claim(token, { name: this.k.n });
     return this.hub.load(this.rules, id);
@@ -1030,6 +1093,7 @@ export class PlayTable extends Events {
 
   async forget() {
     const { k, l, hub } = this;
+    if (!k.start) hub.unlink(k);
     if (this.core && this.holding) this.core.store();
     const { m } = this.l;
     const sure = !!this.core && this.core.has && this.core.ready;

@@ -290,6 +290,7 @@ export class Ledger {
     const last = w.seats.length - 1;
     if (!this.exact(entry, ['s', 'z', 'p', 'r', 'b', 'f']) || !this.onRoll(w, entry.r) || !isInt(s, 0, last) || !isInt(z, 0, last) || !w.here[z] || w.seats[z].g === w.seats[s].g) return null;
     if (p !== undefined && (!Array.isArray(p) || p.length !== 2 || !this.noteOk(w, z, 'leave', p[0], p[1], w.since[z]))) return null;
+    if (w.seats.length < 3) return null;
     const few = this.groups(w).size < 3;
     if (few && p !== undefined) return b === undefined && f === undefined && w.here[s] ? this.grow(w, entry, s, { here: set(w.here, z, false), end: { winner: null, reason: 'left' } }) : null;
     const back = b === undefined ? null : this.returning(w, b, true);

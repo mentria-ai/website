@@ -390,7 +390,7 @@ localeReload: true
     .catch(() => { $offline.hidden = false; return []; });
 
   fetch('/search-index.' + LANG + '.json').then(r => r.json()).then(idx => {
-    INDEX = idx;
+    INDEX = document.documentElement.classList.contains('is-standalone') ? idx.filter(e => e.type !== 'page' || e.slug !== 'install') : idx;
     const params = new URLSearchParams(location.search);
     const initial = params.get('q') || '';
     if (initial) { $input.value = initial; runQuery(initial); }

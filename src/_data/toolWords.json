@@ -9,7 +9,7 @@
   "step-counter": {
     "en": "pedometer, steps, walking, walk, fitness, daily steps",
     "es": "podómetro, cuentapasos, pasos, caminar, andar",
-    "pt-BR": "podômetro, contador de passos, passos, caminhada, andar",
+    "pt-BR": "podômetro, contador de passos, passos, caminhada, andar, pedômetro",
     "fr": "podomètre, compteur de pas, pas, marche, marcher",
     "ja": "歩数計, 万歩計, 歩数, ウォーキング, 散歩, ほすう, ほすうけい, まんぽけい, さんぽ"
   },
@@ -50,7 +50,7 @@
   },
   "unit-converter": {
     "en": "convert, conversion, units, metric, imperial, cm to inches, kg to lbs, miles to km, celsius to fahrenheit, length, weight, temperature",
-    "es": "convertir, conversión, unidades, medidas, cm a pulgadas, kg a libras, millas a km, longitud, peso, temperatura",
+    "es": "convertir, conversión, unidades, medidas, cm a pulgadas, kg a libras, millas a km, longitud, peso, temperatura, convertidor, convertidor de unidades, convertidor de medidas",
     "pt-BR": "converter, conversão, unidades, medidas, cm para polegadas, kg para libras, milhas para km, comprimento, peso, temperatura",
     "fr": "convertir, conversion, unités, mesures, cm en pouces, kg en livres, miles en km, longueur, poids, température",
     "ja": "変換, 換算, 単位, 長さ, 重さ, 温度, インチ, ポンド, マイル, センチ, へんかん, かんさん, たんい"

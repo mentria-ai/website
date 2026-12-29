@@ -58,3 +58,6 @@
           openPath: "Open {path}"{% endif %}
         }
       };
+      if (document.documentElement.classList.contains('is-standalone')) {
+        window.MENTRIA_PALETTE_DATA.nav = window.MENTRIA_PALETTE_DATA.nav.filter(function (e) { return e.id !== 'install'; });
+      }

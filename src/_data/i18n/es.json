@@ -1288,6 +1288,7 @@
     },
     "quick-notes": {
       "note_deleted": "Se eliminó «{name}».",
+      "notes_deleted": "Se eliminaron {n} notas.",
       "toggle_sidebar": "Alternar barra lateral",
       "notes_label": "Notas",
       "new_note_btn": "Nueva Nota",

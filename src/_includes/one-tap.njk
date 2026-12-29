@@ -1,0 +1,16 @@
+<script>
+window.mentriaOneTap = (function () {
+  var GAP = 500;
+  var seen = -GAP;
+  var until = 0;
+  document.addEventListener('click', function (e) {
+    if (!e.isTrusted) return;
+    if (e.timeStamp < until) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    seen = e.timeStamp;
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.repeat && e.key === 'Enter' && e.target.closest && e.target.closest('button')) e.preventDefault();
+  }, true);
+  return function () { until = seen + GAP; };
+})();
+</script>

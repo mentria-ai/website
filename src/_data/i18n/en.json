@@ -1288,6 +1288,7 @@
     },
     "quick-notes": {
       "note_deleted": "Deleted “{name}”.",
+      "notes_deleted": "Deleted {n} notes.",
       "toggle_sidebar": "Toggle sidebar",
       "notes_label": "Notes",
       "new_note_btn": "New Note",

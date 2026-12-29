@@ -1288,6 +1288,7 @@
     },
     "quick-notes": {
       "note_deleted": "「{name}」を削除しました。",
+      "notes_deleted": "{n}件のノートを削除しました。",
       "toggle_sidebar": "サイドバーを切り替え",
       "notes_label": "ノート",
       "new_note_btn": "新規ノート",

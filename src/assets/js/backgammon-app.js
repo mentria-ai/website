@@ -60,9 +60,15 @@
     place($('pills'), seat, far);
   }
   function tell(text, { seat = S.seat, far = true, ms = 0 } = {}) {
-    S.told = { seat, far };
+    S.told = { seat, far, ms };
     place($('note'), seat, far);
     note(text, ms);
+  }
+  const lasting = () => $('note').classList.contains('is-on') && !S.told.ms;
+  function hear(name, text) {
+    const line = `${name}: ${text}`;
+    if (!lasting() && !Shell.cardOpen()) tell(line.length > 90 ? `${line.slice(0, 88).trimEnd()}\u2026` : line, { seat: 0, far: true, ms: 4000 });
+    say(line);
   }
 
   function stateText(seat) {
@@ -216,7 +222,9 @@
     const now = asked && !spent(b);
     b.setAttribute('aria-disabled', asked);
     b.textContent = asked ? P.ask.again_sent : t.offered('again') >= 0 ? P.ask.accept : P.ask.again_offer;
-    if (now) say(P.ask.again_sent);
+    if (!now) return;
+    Shell.cardNews('');
+    say(P.ask.again_sent);
   }
 
   function render() {
@@ -919,7 +927,12 @@
     drawAgain();
   }
 
-  const another = () => mode.another(Shell.sure, () => Shell.openTab('online'));
+  async function another() {
+    await mode.another(Shell.sure, () => Shell.openTab('online'));
+    if (mode.table || document.activeElement !== document.body) return;
+    $('online-h').focus({ preventScroll: true });
+    if (document.activeElement === document.body) $('board').focus({ preventScroll: true });
+  }
   const resign = () => mode.resign(Shell.sure, state().to > 1 ? T.ask_resign : '');
 
   function endCard(r) {
@@ -1034,14 +1047,14 @@
     seats() { render(); },
     bars() { if (online()) render(); },
     list() { if (S.m) drawChrome(); },
-    ask() { mode.ask(); drawAgain(); },
+    ask(d) { mode.ask(d); drawAgain(); },
     tell(text, ms) { tell(text, { seat: 0, far: true, ms }); },
     showPanel(on) { if (on) Shell.openTab('online'); else Shell.openSheet(false); }
   };
 
   const mode = window.FriendMode.create({
     rules: Rules, strings: P, name: Play.name, prefix: Play.prefix, online,
-    show: (text) => tell(text, { seat: 0, far: true, ms: 5000 }), changed: () => { if (S.m) drawChrome(); }, announce: say, unfocus: () => $('board').focus({ preventScroll: true }),
+    show: (text) => { if (Shell.cardOpen()) Shell.cardNews(text); else tell(text, { seat: 0, far: true, ms: 5000 }); }, changed: () => { if (S.m) drawChrome(); }, announce: say, unfocus: () => $('board').focus({ preventScroll: true }),
     mount(lib) {
       const kept = Shell.get('tools', 'backgammon_online') || {};
       const plan = Rules.options({ to: kept.to === undefined ? 3 : kept.to, cube: kept.cube === true }) || Rules.options();
@@ -1059,7 +1072,13 @@
       return {
         view, together: true, setup: { el, plan: () => ({ options: { ...plan } }) },
         board: { label: T.see_board, show: () => Shell.openSheet(false) },
-        onNews: (on) => { for (const b of [$('tab-online').parentNode, $('online-h')]) b.classList.toggle('is-news', on); if (on) say(P.panel.chat_new); }
+        onNews: (on) => {
+          const tab = $('tab-online').parentNode;
+          for (const b of [tab, $('online-h')]) b.classList.toggle('is-news', on);
+          if (on) tab.setAttribute('aria-label', `${P.panel.chat}. ${P.panel.chat_new}`);
+          else tab.removeAttribute('aria-label');
+        },
+        onSay: ({ name, text }) => hear(name, text)
       };
     }
   });
@@ -1092,7 +1111,7 @@
   }
   function aboutCube() {
     const s = state();
-    if (S.blank || over() || (!['roll', 'move', 'done'].includes(S.phase) && $('note').classList.contains('is-on'))) return;
+    if (S.blank || over() || (!['roll', 'move', 'done'].includes(S.phase) && lasting())) return;
     const own = S.mode === 'pair' ? s.seat : 0;
     const mine = (s.owner < 0 || s.owner === own) && s.value < 64 && s.score[own] + s.value < s.to;
     tell(`${fill(T.cube_worth, { points: points(s.value) })}${mine ? `\n${T.cube_yours}` : ''}`, { seat: own, far: S.phase !== 'done', ms: 5000 });

@@ -132,16 +132,16 @@
     <div class="tb-sheet is-rest" id="sheet">
       <div class="tb-sheet-bar tb-quiet">
         <button type="button" class="tb-grip" id="btn-sheet" aria-expanded="false" aria-controls="sheet" aria-label="{{ 'tool.tables.panel_open' | t }}"></button>
-        <div class="tb-sheet-tabs"><button type="button" class="tb-sheet-title" data-tab="list">{{ ("tool.tables.moves" if gammon else "tool.tables.score") | t }}</button>{% if gammon %}<button type="button" class="tb-sheet-title" data-tab="online"><span id="tab-online">{{ "play.mode" | t }}</span></button>{% endif %}</div>
+        <div class="tb-sheet-tabs"><button type="button" class="tb-sheet-title" id="btn-panel" data-tab="list">{{ ("tool.tables.moves" if gammon else "tool.tables.score") | t }}</button>{% if gammon %}<button type="button" class="tb-sheet-title" data-tab="online"><span id="tab-online">{{ "play.mode" | t }}</span></button>{% endif %}</div>
       </div>
       <div class="tb-sheet-body tb-quiet">
         {%- if gammon %}
-        <section class="tb-sec" id="online" data-sec="online" aria-labelledby="online-h"><h2 class="tb-sec-h" id="online-h">{{ "play.mode" | t }}</h2><div class="tb-fold"><div id="friend-panel"></div></div></section>
+        <div class="tb-sec" id="online" data-sec="online"><h2 class="tb-sec-h" id="online-h">{{ "play.mode" | t }}</h2><div class="tb-fold"><div id="friend-panel"></div></div></div>
         {%- endif %}
-        <section class="tb-sec" data-sec="list" aria-labelledby="panel-h">
+        <div class="tb-sec" data-sec="list">
           <h2 class="tb-sec-h" id="panel-h">{{ ("tool.tables.moves" if gammon else "tool.tables.score") | t }}</h2>
           <div class="tb-list" id="list" role="region" aria-labelledby="panel-h" tabindex="0"></div>
-        </section>
+        </div>
       </div>
     </div>
   </aside>

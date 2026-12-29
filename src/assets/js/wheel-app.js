@@ -303,6 +303,7 @@
     tip = offer(message, () => when(() => change(before)));
   }
   function swap(next, message) {
+    mentriaOneTap();
     const before = S;
     const lost = M.losable(before, lists());
     change(next);
@@ -672,6 +673,7 @@
   }
   let naming = null;
   function askName(id, name, li) {
+    mentriaOneTap();
     naming = { id };
     const form = $('dw-name-form');
     clash('');
@@ -742,6 +744,7 @@
     });
   }
   function openLists() {
+    mentriaOneTap();
     flush();
     hideName();
     showNumbers(false);
@@ -1048,6 +1051,7 @@
         swap(M.fresh(l.items, { name: l.name, list: l.id }), say('opened', { name: l.name || T.untitled }));
       } else if (act.dataset.act === 'rename') { hideName(); paintLists(); askName(l.id, l.name, $('dw-saved').querySelector(`[data-id="${CSS.escape(l.id)}"]`)); }
       else {
+        mentriaOneTap();
         const { id, ...rest } = l;
         const was = S.list === id;
         store.remove(NS, LIST + id);

@@ -123,6 +123,7 @@ unlockTool: true
     <p class="comms__lock-link" id="comms-lock-unfinished" hidden>{{ 'tool.comms.lock.unfinished' | t }}</p>
     <p class="comms__lock-link" id="comms-lock-cc" hidden>{{ 'tool.comms.cc.unlock' | t }}</p>
     <p class="comms__lock-waiting" id="comms-lock-waiting" hidden></p>
+    <p class="comms__lock-waiting" id="comms-lock-games" hidden></p>
     <div class="comms__card-slot" id="comms-id-card-slot" hidden></div>
     <button class="comms__btn comms__btn--ghost" id="comms-lock-old" type="button" aria-expanded="false" aria-controls="comms-id-passkey comms-lock-alt" hidden>{{ 'tool.comms.lock.old_unlock' | t }}</button>
     <button class="comms__btn comms__btn--big" id="comms-id-passkey" type="button" hidden>{{ 'tool.comms.lock.unlock' | t }}</button>
@@ -1002,7 +1003,7 @@ const els = {
   scanZoom: $('comms-scan-zoom'), scanZoomWrap: $('comms-scan-zoom-wrap'), scanTorch: $('comms-scan-torch'),
   chatTitle: $('comms-chat-title'), chatAvatar: $('comms-chat-avatar'), profAvatar: $('comms-prof-avatar'),
   notif: $('comms-notif'), notifEnable: $('comms-notif-enable'), notifDismiss: $('comms-notif-dismiss'),
-  lockWaiting: $('comms-lock-waiting'), pushStatus: $('comms-push-status'),
+  lockWaiting: $('comms-lock-waiting'), lockGames: $('comms-lock-games'), pushStatus: $('comms-push-status'),
   pushTest: $('comms-push-test'), pushTestLog: $('comms-push-test-log'),
   pkOffer: document.querySelector('#comms-pk-upgrade .comms__upgrade-text'),
   lockTitle: $('comms-lock-title'), lockLink: $('comms-lock-link'), idCardSlot: $('comms-id-card-slot'), idLock: $('comms-id-lock'),
@@ -1173,6 +1174,9 @@ const updateLockWaiting = async () => {
     ? (total > 1 ? fmt(T.lock.waiting_many, { n: total }) : T.lock.waiting_one)
     : '';
   els.lockWaiting.hidden = total === 0;
+  const news = games.fresh();
+  els.lockGames.textContent = news > 0 ? (news > 1 ? fmt(T.lock.waiting_games, { n: news }) : T.lock.waiting_game) : '';
+  els.lockGames.hidden = news === 0;
 };
 
 const setView = (v) => {
@@ -2723,6 +2727,11 @@ const OWN_LIST_MAX = 60000;
 const stillMine = (list) => !!myDev && DEV.isIn(list, myDev.sign.sigFp);
 const ownMe = async () => { await (devReady || Promise.resolve()).catch(() => {}); return myDev ? { spub: myDev.sign.spub, signKey: myDev.sign.signKey } : null; };
 const ownTrusted = (spub) => { const trust = devTrust(); return stillMine(trust) && DEV.hasDevice(trust, spub); };
+const fromMyDevice = async ({ sg, dsg, ...body }, room, cmid) => {
+  if (!dsg || !(await ownMe())) return false;
+  const v = await verifyBody({ ...body, sg: dsg }, room, cmid);
+  return v.ok && ownTrusted(v.spub);
+};
 const ownParting = async (spub) => {
   const list = (devGet('devparting') || {})[await sigFingerprint(spub)];
   return list && stillMine(devTrust()) ? { devices: list } : null;
@@ -4851,7 +4860,7 @@ let sideOpen = null;
 let inboxSubId = null;
 let unreadSubId = null;
 let myInboxTopic = null;
-const topicToFp = new Map();
+const topicToDm = new Map();
 const topicToRoom = new Map();
 const seenInboxIds = new Set();
 let unreadMap = {};
@@ -4884,7 +4893,7 @@ const countUnread = (k, ts) => {
   queueUnreadFlush(true);
 };
 
-const games = createGames({ strings: PLAY.strings, names: PLAY.names, prefix: PREFIX, socket: () => ensureSideSocket(), onList: () => { renderContacts(); syncOsBadge(); } });
+const games = createGames({ strings: PLAY.strings, names: PLAY.names, prefix: PREFIX, socket: () => ensureSideSocket(), onList: () => { renderContacts(); syncOsBadge(); }, others: () => DEV.trustedFps(devTrust()).length > 1 });
 let sideOpens = 0;
 
 const ensureSideSocket = () => {
@@ -4953,28 +4962,28 @@ const subscribeInbox = async () => {
 const subscribeUnread = async () => {
   if (!myId) return;
   const contacts = CID.getContacts();
-  const byFp = new Map();
+  const byDm = new Map();
   const byRoom = new Map();
   for (const c of contacts) {
     try {
       const { roomName, b64Key } = await CID.deriveDm(myId.privateKey, c.pub);
       const topic = await chatTopicFor(roomName, b64Key);
-      if (topic) byFp.set(topic, c.fp);
+      if (topic) byDm.set(topic, { fp: c.fp, key: b64Key, room: roomName });
     } catch (_) {}
   }
   for (const r of savedRooms()) {
     const topic = await chatTopicFor(r.room, r.key, r.kv === 2 ? 2 : 1);
     if (topic) byRoom.set(topic, r);
   }
-  topicToFp.clear();
-  byFp.forEach((fp, topic) => topicToFp.set(topic, fp));
+  topicToDm.clear();
+  byDm.forEach((dm, topic) => topicToDm.set(topic, dm));
   topicToRoom.clear();
   byRoom.forEach((r, topic) => topicToRoom.set(topic, r));
-  const topics = Array.from(byFp.keys()).concat(Array.from(byRoom.keys()));
+  const topics = Array.from(byDm.keys()).concat(Array.from(byRoom.keys()));
   if (unreadSubId) await sideSend(JSON.stringify(['CLOSE', unreadSubId]));
   if (!topics.length) { unreadSubId = null; return; }
   unreadFloor.clear();
-  topicToFp.forEach((fp) => unreadFloor.set(fp, (unreadMap[fp] && unreadMap[fp].lastTs) || 0));
+  topicToDm.forEach(({ fp }) => unreadFloor.set(fp, (unreadMap[fp] && unreadMap[fp].lastTs) || 0));
   topicToRoom.forEach((r) => { const k = roomUnreadKey(r.room); unreadFloor.set(k, unreadMap[k] ? (unreadMap[k].lastTs || 0) : (r.lastSeen || 0)); });
   unreadSubId = 'mu-' + Math.random().toString(36).slice(2);
   const since = Math.floor(Date.now() / 1000) - HISTORY_LOOKBACK_SEC;
@@ -5036,12 +5045,15 @@ const handleSideMsg = async (msgEvent) => {
 
   if (msg[1] === unreadSubId) {
     const tag = (ev.tags || []).find((t) => t && t[0] === 'x');
-    const fp = tag && topicToFp.get(tag[1]);
+    const dm = tag && topicToDm.get(tag[1]);
+    const fp = dm ? dm.fp : null;
     const savedRoom = !fp && tag ? topicToRoom.get(tag[1]) : null;
     if (!fp && !savedRoom) return;
     let content;
     try { content = JSON.parse(ev.content); } catch { return; }
-    const ts = (content && typeof content.ts === 'number') ? content.ts : (ev.created_at || 0) * 1000;
+    const evTs = (ev.created_at || 0) * 1000;
+    let ts = (content && typeof content.ts === 'number' && content.ts > 0) ? content.ts : evTs;
+    if (evTs > 0 && Math.abs(ts - evTs) > 120000) ts = evTs;
     if (savedRoom) {
       const k = roomUnreadKey(savedRoom.room);
       if (currentRoomName === savedRoom.room) {
@@ -5075,11 +5087,14 @@ const handleSideMsg = async (msgEvent) => {
       return;
     }
     if (!content || !content.enc) return;
-    if (typeof content.cmid === 'string') {
-      if (content.cmid.startsWith(selfId + ':')) return;
-      if (sentCmidsFor(fp).includes(content.cmid)) return;
-    }
+    if (typeof content.cmid === 'string' && sentCmidsFor(fp).includes(content.cmid)) return;
     if (ts <= unreadFloorOf(fp, 0)) return;
+    try {
+      const unpacked = unpackChatPlain(await decryptText(await roomCryptoKey(dm), content.enc));
+      if (unpacked.ctl) return;
+      if (sentByMe(unpacked) && await fromMyDevice(unpacked.obj, dm.room, content.cmid)) return;
+    } catch (_) { return; }
+    if ((currentDmContact && currentDmContact.fp === fp) || ts <= unreadFloorOf(fp, 0)) return;
     countUnread(fp, ts);
   }
 };
@@ -5114,6 +5129,9 @@ let krNoDeviceHere = false;
 let krLinkMode = null;
 let krOldOpen = false;
 let krDeclined = false;
+const KR_LATER_KEY = 'mentria.comms.unlock_later';
+const krSaidLater = () => { try { return !!localStorage.getItem(KR_LATER_KEY); } catch (_) { return false; } };
+const krSayLater = () => { try { localStorage.setItem(KR_LATER_KEY, '1'); } catch (_) {} };
 let krEpoch = null;
 let krLateP = null;
 const KR_WAIT_MS = 5000;
@@ -5176,7 +5194,7 @@ const krRefreshUI = (state, cardMode, oldHere) => {
   els.idErr.hidden = cardMode && !oldShown;
   els.lockOld.hidden = !oldHere;
   els.lockOld.setAttribute('aria-expanded', oldShown ? 'true' : 'false');
-  els.lockLink.hidden = !(on && state === 'locked' && !cardMode && !krBroken && I && !krHas());
+  els.lockLink.hidden = !(on && state === 'locked' && !cardMode && !krBroken && I && KR.state().setUp && !krHas());
   krSlot(els.idCardSlot, cardMode && !els.idLocked.hidden, () => { krOpen(); });
   els.idLock.hidden = !(on && state === 'unlocked' && krOpened);
   const mode = on && state === 'unlocked' && I && !krOpened && !krBroken ? krLinkMode : null;
@@ -5381,12 +5399,13 @@ const noticeNoToken = () => {
 };
 
 const syncOsBadge = async () => {
+  if (CID.idState() === 'locked') return;
   let total = 0;
   for (const fp of Object.keys(unreadMap)) total += (unreadMap[fp] && unreadMap[fp].n) || 0;
   try { window.dispatchEvent(new CustomEvent('mentria:comms:unread', { detail: { total } })); } catch (_) {}
-  total += games.fresh();
   try {
     if (window.MentriaPushDB) MentriaPushDB.kvSet('comms-msg-count', total).catch(() => {});
+    total += games.fresh();
     if (total > 0) {
       if (navigator.setAppBadge) await navigator.setAppBadge(total);
       return;
@@ -5738,7 +5757,7 @@ const krVerifyOld = async (code) => {
 const krSetupLegacy = async ({ typed, verify } = {}) => {
   const I = window.MentriaIdentity;
   if (!krOn() || krBroken || !I.isUnlocked() || krHas()) return;
-  const opts = { service: 'identity', secret: new Uint8Array(I.getSecret()) };
+  const opts = { service: 'identity', secret: new Uint8Array(I.getSecret()), onLater: krSayLater };
   let ok = false;
   try {
     const code = krSavedCode(typed);
@@ -5761,6 +5780,7 @@ const krSetupLegacy = async ({ typed, verify } = {}) => {
     krLinkMode = null;
     await krKeepRemembered();
   } else if (KR.state().unlocked) await krLinkNow();
+  if (krLinkMode === 'offer' && krSaidLater()) krLinkMode = null;
   refreshIdUI();
   refreshPasskeyOffer(false);
 };
@@ -5777,6 +5797,7 @@ const krAfterLegacy = async (opts) => {
   }
   if (s.unlocked) { await krLinkNow(); return; }
   if (s.setUp) { krLinkMode = 'card'; refreshIdUI(); return; }
+  if (krSaidLater()) return;
   if (opts.auto) { krLinkMode = 'offer'; refreshIdUI(); return; }
   await krSetupLegacy(opts);
 };
@@ -5805,7 +5826,7 @@ const krCreateIdentity = async () => {
     let ok = false;
     try {
       krSetupBusy = true;
-      try { ok = await ui.showSetup({ service: 'identity', secret: bytes, chats: true }); } catch (_) { ok = false; }
+      try { ok = await ui.showSetup({ service: 'identity', secret: bytes, chats: true, onLater: krSayLater }); } catch (_) { ok = false; }
       krSetupBusy = false;
       if (!ok || !krHas()) {
         if (!ok && !KR.state().setUp) krDeclined = true;
@@ -5905,6 +5926,7 @@ els.linkGo.addEventListener('click', () => {
   krSetupLegacy({ verify: true }).finally(() => { els.linkGo.disabled = false; });
 });
 els.linkLater.addEventListener('click', () => {
+  if (krLinkMode === 'offer') krSayLater();
   krLinkMode = null;
   refreshIdUI();
 });

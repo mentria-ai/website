@@ -296,7 +296,7 @@
       const away = !!other && other.kind === 'friend' && other.gone && !State.over;
       const news = online && color === Friend.color ? Friend.sending() : '';
       bar.classList.toggle('is-cut', !!news);
-      bar.querySelector('.pb-state').textContent = news || (check ? T.a11y_check : away ? P.bar.away : !turn ? '' : engineTurn() && State.cursor < 0 ? T.thinking : T.to_move);
+      bar.querySelector('.pb-state').textContent = news || (check ? T.a11y_check : other && other.left && !State.over ? P.list.left : away ? P.bar.away : !turn ? '' : engineTurn() && State.cursor < 0 ? T.thinking : T.to_move);
     }
   }
 
@@ -1165,7 +1165,9 @@
             sideOf: (v) => (v === 'r' ? { first: 'random' } : { first: v === 'w' ? 0 : 1 }),
             onTable: (t) => { if (t) this.show(t); else this.clear(); },
             onList: () => drawChrome(),
-            onNews: (on) => { all('button[data-tab="online"], button[data-fold="online"]').forEach((b) => b.classList.toggle('is-news', on)); if (on) announce(P.panel.chat_new); },
+            onNews: (on) => { all('button[data-tab="online"], button[data-fold="online"]').forEach((b) => { b.classList.toggle('is-news', on); if (on) b.setAttribute('aria-label', `${P.panel.chat}. ${P.panel.chat_new}`); else b.removeAttribute('aria-label'); }); },
+            onSay: ({ name, text }) => tell(`${name}: ${text}`, 3000 + Math.min(4000, text.length * 40)),
+            unfocus: () => focusSquare(State.focusSq),
             board: { label: $('btn-see-board').textContent.trim(), show: () => { if (phone.matches) openSheet(false); } }
           });
           return this.panel;
@@ -1302,7 +1304,10 @@
       const kind = next ? 'turn' : t && t.offered('draw') >= 0 && !State.over ? 'draw' : t && t.offered('again') >= 0 && t.phase === 'over' && !t.asked('again') ? 'again' : '';
       const strip = $('ask');
       const held = strip.contains(document.activeElement);
+      const beside = [...strip.parentNode.children].filter((e) => e !== strip);
+      const under = beside.some((e) => e.contains(document.activeElement));
       strip.hidden = !kind;
+      for (const e of beside) e.inert = !!kind;
       strip.dataset.kind = kind;
       strip.dataset.id = next ? next.id : '';
       $('btn-accept').firstElementChild.textContent = next ? P.card.open : P.ask.accept;
@@ -1310,8 +1315,9 @@
       if (kind) {
         const text = !next ? say(P.ask[kind], { name: this.friendName() }) : next.status === 'invited' ? P.ask.joined_plain : next.again ? say(P.ask.again, { name: next.name || P.panel.friend }) : next.name ? say(P.ask.turn, { name: next.name }) : P.ask.turn_plain;
         if ($('ask-text').textContent !== text) { $('ask-text').textContent = text; announce(text); }
+        if (under) $('btn-accept').focus({ preventScroll: true });
       } else { $('ask-text').textContent = ''; if (held) focusSquare(State.focusSq); }
-      if (d.declined && d.kind === 'draw') tell(say(P.ask.draw_declined, { name: this.friendName() }), 4000);
+      if (d.declined) tell(say(d.kind === 'draw' ? P.ask.draw_declined : P.ask.again_declined, { name: this.friendName() }), 4000);
       drawChrome();
     },
 
@@ -1347,6 +1353,7 @@
       if (t) t.letGo();
       history.replaceState(null, '', location.pathname + location.search);
       $('ask').hidden = true;
+      for (const e of $('ask').parentNode.children) e.inert = false;
       if (State.mode !== 'online') return;
       closeEnd();
       freshBoard();
@@ -1405,8 +1412,11 @@
 
   function onKey(e) {
     if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
     const k = e.key;
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]')) {
+      if (k === 'Escape' && sheetOpen && phone.matches && e.target.closest('#sheet')) { e.preventDefault(); openSheet(false); }
+      return;
+    }
     if (helpOpen()) {
       if (k === 'Escape' && !NATIVE_HELP) { e.preventDefault(); openHelp(false); }
       return;

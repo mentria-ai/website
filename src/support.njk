@@ -1,0 +1,107 @@
+---
+layout: base.njk
+clearView: true
+pagination:
+  data: locales
+  size: 1
+  alias: locale
+permalink: "{{ locale.pathPrefix }}/support/index.html"
+eleventyComputed:
+  lang: "{{ locale.code }}"
+  title: "{{ 'support.title' | t }}"
+  seoTitle: "{{ 'support.seo_title' | t }}"
+  description: "{{ 'support.lede' | t }}"
+  seoDescription: "{{ 'support.seo_description' | t }}"
+---
+{%- set line = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' %}
+{%- set go = '<svg class="support__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8M9.5 8H16v6.5"/></svg>' %}
+<section class="hero support-hero">
+  <p class="eyebrow eyebrow--crumbs eyebrow--start"><a class="eyebrow__link" href="{{ locale.pathPrefix }}/" aria-label="{{ 'nav.home' | t }}">~</a><span class="eyebrow__sep">/</span><span class="eyebrow__current">support</span></p>
+  <h1>{{ "support.title" | t }}</h1>
+  <p>{{ "support.lede" | t }}</p>
+</section>
+
+<div class="support" data-support-page>
+  <p class="support__what">{{ "support.what" | t }}</p>
+
+  {%- if site.social.sponsors %}
+  <section class="support__part" aria-labelledby="support-give">
+    <h2 id="support-give">{{ "support.give_h" | t }}</h2>
+    <p>{{ "support.give_p" | t }}</p>
+    <a class="support__give" href="{{ site.social.sponsors }}" target="_blank" rel="noopener"><svg {{ line | safe }}><path d="M12 20c-5.4-4-8.4-7.2-8.4-10.8A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.4 2.6C20.4 12.8 17.4 16 12 20z"/></svg><span>{{ "support.give_btn" | t }}</span></a>
+    <p class="support__use">{{ "support.give_use" | t }}</p>
+  </section>
+  {%- endif %}
+
+  <section class="support__part" aria-labelledby="support-free">
+    <h2 id="support-free">{{ "support.free_h" | t }}</h2>
+    <ul class="support__ways">
+      <li><button type="button" class="support__way" id="support-share"><svg {{ line | safe }}><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="m8.4 13.4 7.2 4.2M15.6 6.4 8.4 10.6"/></svg><span class="support__say"><b>{{ "support.share_b" | t }}</b><span>{{ "support.share_p" | t }}</span></span></button></li>
+      {%- if site.social.github %}
+      <li><a class="support__way" href="{{ site.social.github }}" target="_blank" rel="noopener"><svg {{ line | safe }}><path d="m12 3.4 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg><span class="support__say"><b>{{ "about.maker_star" | t }}</b><span>{{ "support.star_p" | t }}</span></span>{{ go | safe }}</a></li>
+      <li><a class="support__way" href="{{ site.social.github }}/issues/new" target="_blank" rel="noopener"><svg {{ line | safe }}><path d="M8 9.5a4 4 0 0 1 8 0V15a4 4 0 0 1-8 0zM12 10v9M8 12H4M20 12h-4M8.3 8.2 5.5 6M15.7 8.2 18.5 6M8.3 16.5 5.5 19M15.7 16.5l2.8 2.5"/></svg><span class="support__say"><b>{{ "support.bug_b" | t }}</b><span>{{ "support.bug_p" | t }}</span></span>{{ go | safe }}</a></li>
+      <li><a class="support__way" href="{{ site.social.github }}/issues/new?title=Tool%20idea%3A%20" target="_blank" rel="noopener"><svg {{ line | safe }}><path d="M9.2 17.5c0-2.3-3-3.5-3-7.3a5.8 5.8 0 0 1 11.6 0c0 3.8-3 5-3 7.3zM9.8 20.5h4.4"/></svg><span class="support__say"><b>{{ "support.idea_b" | t }}</b><span>{{ "support.idea_p" | t }}</span></span>{{ go | safe }}</a></li>
+      {%- endif %}
+    </ul>
+  </section>
+
+  <section class="support__part" id="follow" aria-labelledby="support-follow">
+    <h2 id="support-follow">{{ "support.follow_h" | t }}</h2>
+    <p>{{ "support.follow_p" | t }}</p>
+    {% include "follow-row.njk" %}
+    <div class="support__updates" id="updates" data-updates hidden>
+      <div class="support__say"><b id="support-updates">{{ "audience.updates" | t }}</b><span data-updates-note></span></div>
+      <button type="button" class="m-switch" role="switch" aria-checked="false" aria-labelledby="support-updates" data-updates-switch hidden><i></i></button>
+      <span data-updates-install hidden><button type="button" class="support__install" data-install-open hidden>{{ "pwa.install_btn" | t }}</button></span>
+    </div>
+  </section>
+</div>
+
+<style>
+  .support-hero { max-width: 640px; margin-inline: auto; padding-top: 1rem; text-align: left; }
+  .support-hero h1 { font-size: clamp(1.7rem, 5.4vw, 2.3rem); text-wrap: balance; }
+  .support-hero p:last-child { margin-inline: 0; }
+  .support { max-width: 640px; margin: 0 auto 2rem; display: grid; gap: 2.4rem; line-height: 1.6; }
+  .support p { margin: 0; text-wrap: pretty; }
+  .support__part { display: grid; gap: 0.8rem; justify-items: start; scroll-margin-top: 1.5rem; }
+  .support__part h2 { margin: 0; font-size: 1.15rem; }
+  .support__use { font-size: 0.9rem; color: var(--term-muted); }
+  .support__give { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; margin: 0.35rem 0; padding: 0 20px; box-sizing: border-box; border-radius: 12px; background: var(--accent); color: #04130d; font-weight: 600; font-size: 0.95rem; transition: background-color var(--dur-3) var(--ease-out); }
+  .support__give svg { flex: none; width: 19px; height: 19px; }
+  .support__give:hover { background: #93f7d5; color: #04130d; }
+  .support__give:focus-visible { outline: 2px solid var(--term-fg-strong); outline-offset: 3px; }
+  .support__ways { justify-self: stretch; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--term-border); }
+  .support__ways li { border-bottom: 1px solid var(--term-border); }
+  .support__way { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; margin: 0; padding: 0.7rem 0.4rem; box-sizing: border-box; border: 0; border-radius: 8px; background: transparent; color: var(--term-fg); font: inherit; text-align: left; cursor: pointer; transition: background-color var(--dur-2) var(--ease-out); -webkit-tap-highlight-color: transparent; }
+  .support__way:hover { background: var(--term-surface-2); color: var(--term-fg); }
+  .support__way:focus-visible { outline-offset: -2px; }
+  .support__way > svg { flex: none; width: 22px; height: 22px; color: var(--accent); }
+  .support__way > .support__go { width: 17px; height: 17px; color: var(--term-subtle); }
+  .support__say { display: grid; gap: 1px; flex: 1; min-width: 0; line-height: 1.45; }
+  .support__say b { font-weight: 600; color: var(--term-fg-strong); }
+  .support__say span { font-size: 0.9rem; color: var(--term-muted); }
+  .support__updates { display: flex; align-items: center; gap: 14px; justify-self: stretch; margin-top: 0.5rem; padding: 0.9rem 1rem; border: 1px solid var(--term-border-strong); border-radius: 12px; scroll-margin-top: 6rem; }
+  .support__updates[hidden] { display: none; }
+  .support__install { min-height: 40px; padding: 0 16px; border: 1px solid var(--accent); border-radius: 999px; background: none; color: var(--accent); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+  .support__install:hover { background: rgba(110, 243, 197, 0.12); }
+  .support__install[hidden] { display: none; }
+  @media print { .support__updates, .support__go { display: none; } }
+</style>
+<script>
+  (function () {
+    var btn = document.getElementById('support-share');
+    var copy = { text: {{ ("support.share_text" | t) | dump | safe }}, copied: {{ ("support.copied" | t) | dump | safe }}, copy_failed: {{ ("support.copy_failed" | t) | dump | safe }} };
+    function say(key, k) {
+      var v = window.MentriaI18n && window.MentriaI18n.t ? window.MentriaI18n.t(key) : null;
+      return typeof v === 'string' ? v : copy[k];
+    }
+    btn.addEventListener('click', function () {
+      var url = {{ site.siteUrl | dump | safe }} + window.MentriaUI.localePrefix() + '/';
+      if (navigator.share) {
+        navigator.share({ title: 'Mentria', text: say('support.share_text', 'text'), url: url }).catch(function () {});
+        return;
+      }
+      window.MentriaUI.copyText(url).then(function (ok) { window.MentriaUI.toast(ok ? say('support.copied', 'copied') : say('support.copy_failed', 'copy_failed')); });
+    });
+  })();
+</script>

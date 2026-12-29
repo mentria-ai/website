@@ -20,6 +20,7 @@ const GAME_WORDS = { en: "game games play", es: "juego juegos jugar", fr: "jeu j
 
 const PAGES = [
   { slug: "play", path: "/play/", title: "play.title", description: "play.lede", leads: true },
+  { slug: "support", path: "/support/", title: "support.title", description: "support.lede", quiet: true },
   { slug: "sync", path: "/about/#add-device", title: "about.sync_section_title", description: "about.find_device_text", quiet: true },
   { slug: "backup", path: "/about/#backup", title: "about.data_export_title", description: "about.find_backup_text", quiet: true }
 ];

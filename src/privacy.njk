@@ -11,6 +11,7 @@ eleventyComputed:
   seoTitle: "{{ 'privacy.seo_title' | t }}"
   description: "{{ 'privacy.desc' | t }}"
   seoDescription: "{{ 'privacy.seo_description' | t }}"
+siteFoot: true
 ---
 <section class="hero" style="padding-top:1rem;">
   <p class="eyebrow eyebrow--crumbs"><a class="eyebrow__link" href="{{ locale.pathPrefix }}/" aria-label="{{ 'nav.home' | t }}">~</a><span class="eyebrow__sep">/</span><span class="eyebrow__current">privacy</span></p>
@@ -44,6 +45,7 @@ eleventyComputed:
   <section class="privacy__part" aria-labelledby="privacy-keep">
     <h2 id="privacy-keep">{{ "privacy.keep_h" | t }}</h2>
     <p>{{ "privacy.keep_none" | t }}</p>
+    <p>{{ "privacy.keep_updates" | t }}</p>
   </section>
 
   <section class="privacy__part" aria-labelledby="privacy-check">
@@ -53,13 +55,13 @@ eleventyComputed:
       {%- for n in [1, 2, 3] %}
       <li>{{ ("privacy.check_step_" ~ n) | t }}</li>
       {%- endfor %}
-      <li>{{ "privacy.check_step_4" | t }} <a href="https://github.com/mentria-ai/website" rel="noopener">github.com/mentria-ai/website</a></li>
+      <li>{{ "privacy.check_step_4" | t }} <a href="{{ site.social.github }}" rel="noopener">{{ site.social.github | replace("https://", "") }}</a></li>
     </ol>
   </section>
 
   <section class="privacy__part" aria-labelledby="privacy-ask">
     <h2 id="privacy-ask">{{ "privacy.ask_h" | t }}</h2>
-    <p>{{ "privacy.ask_body" | t }} <a href="https://github.com/mentria-ai/website/issues" rel="noopener">{{ "privacy.ask_github" | t }}</a> · <a href="https://x.com/mentria_ai" rel="noopener">{{ "privacy.ask_x" | t }}</a></p>
+    <p>{{ "privacy.ask_body" | t }} <a href="{{ site.social.github }}/issues" rel="noopener">{{ "privacy.ask_github" | t }}</a> · <a href="{{ site.social.x }}" rel="noopener">{{ "privacy.ask_x" | t }}</a></p>
     <p class="privacy__updated">{{ "privacy.updated" | t }}</p>
   </section>
 </div>

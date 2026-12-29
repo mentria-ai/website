@@ -11,6 +11,7 @@ eleventyComputed:
   title: "{{ 'learn.format_link' | t: locale.code }}"
   description: "{{ 'learn.format_desc' | t: locale.code }}"
 localeReload: true
+siteFoot: true
 ---
 
 <section class="hero" style="padding-top:1rem;">

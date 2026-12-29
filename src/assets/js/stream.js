@@ -166,6 +166,7 @@
     items = items.concat(dailyItems);
     open.forEach(function (entry) { items.push({ kind: 'next', entry: entry }); });
     items = items.concat(toolItems);
+    if (window.MentriaAudience && window.MentriaAudience.wantsCard()) items.push({ kind: 'updates' });
     return { items: items, packs: packs };
   }
 
@@ -190,6 +191,12 @@
         var again = packSection(tailEl, it.pick.id);
         if (again) again.remove();
         frag.appendChild(coverCard({ id: it.pick.id, title: it.pick.title, cover: it.pick.cover, meta: metaFor(it.pick), cta: t('start') }, 'today', t('today')));
+        return;
+      }
+      if (it.kind === 'updates') {
+        var ask = window.MentriaAudience.homeCard();
+        if (window.MentriaBackdrop) { window.MentriaBackdrop.apply(ask, 'daily/updates', { dim: 0.8 }); ask.style.setProperty('--feed-card-bg', ask.style.backgroundImage); }
+        frag.appendChild(ask);
         return;
       }
       if (it.kind === 'daily') {

@@ -24,6 +24,7 @@ speeds:
   - { name: "Ternary Bonsai 2 4B", device: "Mac · Chrome", ttft: "1.62", speed: "88.3" }
   - { name: "Ternary Bonsai 2 9B", device: "Mac · Chrome", ttft: "3.1", speed: "57.4–58.4" }
   - { name: "Bonsai 27B", device: "Mac · Chrome", ttft: "1.2", speed: "39" }
+siteFoot: true
 ---
 {%- set G = "guide_llm" | tsub -%}
 {%- set P = locale.pathPrefix -%}
@@ -55,7 +56,7 @@ speeds:
         <div><dt id="llm-demo-ttft-label">{{ G.demo.stat_ttft }}</dt><dd id="llm-demo-ttft"></dd></div>
         <div><dt>{{ G.demo.stat_speed }}</dt><dd id="llm-demo-speed"></dd></div>
       </dl>
-      <a class="llm-demo__share" id="llm-demo-share" href="https://github.com/mentria-ai/website/discussions/categories/show-and-tell" target="_blank" rel="noopener" hidden>{{ G.demo.share }}</a>
+      <a class="llm-demo__share" id="llm-demo-share" href="{{ site.social.github }}/discussions/categories/show-and-tell" target="_blank" rel="noopener" hidden>{{ G.demo.share }}</a>
     </div>
     <p class="guide__note">{{ G.privacy_note | replace("{p}", P) | safe }}</p>
   </section>
@@ -313,7 +314,7 @@ if (!navigator.gpu) {
         const gpu = await gpuName();
         if (gpu) lines.push('**GPU:** ' + gpu);
         lines.push('**Device:** (add your device, for example: MacBook Air M2, 16 GB)', '', 'Measured with the demo on https://mentria.ai/guides/run-llm-in-browser/');
-        shareEl.href = 'https://github.com/mentria-ai/website/discussions/new?category=show-and-tell&title=' + encodeURIComponent('Benchmark: ' + model + ' at ' + speed) + '&body=' + encodeURIComponent(lines.join('\n'));
+        shareEl.href = '{{ site.social.github }}/discussions/new?category=show-and-tell&title=' + encodeURIComponent('Benchmark: ' + model + ' at ' + speed) + '&body=' + encodeURIComponent(lines.join('\n'));
         shareEl.hidden = false;
       }
     } catch (e) {

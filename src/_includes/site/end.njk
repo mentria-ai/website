@@ -1133,10 +1133,13 @@ try {
           try { sessionStorage.setItem(SISTER, JSON.stringify({ to: a.pathname, from: from && from.origin === location.origin ? from.pathname + from.search + from.hash : '', t: Date.now() })); } catch (_) { return; }
           e.preventDefault();
           var href = a.href;
-          var over = history.state && Number(history.state.mOverlay) || 0;
-          if (!over) { location.replace(href); return; }
-          window.addEventListener('popstate', function () { setTimeout(function () { location.replace(href); }, 0); }, { once: true });
-          history.go(-over);
+          var hop = function () {
+            var over = history.state && Number(history.state.mOverlay) || 0;
+            if (!over) { location.replace(href); return; }
+            window.addEventListener('popstate', function () { setTimeout(function () { location.replace(href); }, 0); }, { once: true });
+            history.go(-over);
+          };
+          if (window.MentriaUI && window.MentriaUI.afterBack) window.MentriaUI.afterBack(hop); else hop();
         });
         window.MentriaNav = {
           from: function () {

@@ -577,6 +577,10 @@
   var backTimer = 0;
   var plainPush = null;
   var plainReplace = null;
+  var rawReplace = history.replaceState;
+  var seenUrl = location.href;
+  var backUrl = '';
+  var hushedUrl = '';
 
   function backMark(st) {
     return st && typeof st === 'object' && st.mOverlay > 0 ? st.mOverlay : 0;
@@ -607,9 +611,19 @@
     setTimeout(function () { if (!backMark(history.state)) keepView(false); }, 60);
   }
 
+  function keepAddress(left) {
+    var landed = location.href;
+    if (left === landed) return;
+    try { rawReplace.call(history, history.state, '', left); } catch (e) { return; }
+    seenUrl = left;
+    hushedUrl = landed;
+    setTimeout(function () { hushedUrl = ''; }, 200);
+  }
+
   function settleBack() {
     clearTimeout(backTimer);
     letGoOfView();
+    keepAddress(backUrl);
     backBusy = false;
     history.pushState = plainPush;
     history.replaceState = plainReplace;
@@ -620,6 +634,7 @@
 
   function stepBack(steps) {
     backBusy = true;
+    backUrl = location.href;
     plainPush = history.pushState;
     plainReplace = history.replaceState;
     history.pushState = heldWrite(plainPush);
@@ -629,12 +644,33 @@
   }
 
   if (!HAS_CLOSE_WATCHER) {
+    history.replaceState = function (st, title, url) {
+      var mark = backStack.length ? backMark(history.state) : 0;
+      if (mark && !backMark(st) && (!st || typeof st === 'object')) st = Object.assign({}, st, { mOverlay: mark });
+      rawReplace.call(history, st, title || '', url);
+      seenUrl = location.href;
+    };
     window.addEventListener('popstate', function () {
       if (backBusy) { settleBack(); return; }
+      var left = seenUrl;
+      seenUrl = location.href;
       letGoOfView();
       if (!backStack.length || backMark(history.state) >= backStack.length) return;
-      try { backStack.pop().close(); } catch (e) {}
+      var layer = backStack.pop();
+      if (layer.under === location.href) keepAddress(left);
+      try { layer.close(); } catch (e) {}
     }, true);
+    window.addEventListener('hashchange', function (e) {
+      if (hushedUrl && e.newURL === hushedUrl) e.stopImmediatePropagation();
+      hushedUrl = '';
+    }, true);
+    window.addEventListener('click', function (e) {
+      if (!backBusy || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+      e.preventDefault();
+      afterBack(function () { location.assign(a.href); });
+    });
     var dropSpare = function () {
       var spare = backMark(history.state) - backStack.length;
       if (spare > 0) stepBack(spare);
@@ -660,6 +696,7 @@
     afterBack(function () {
       if (backStack.indexOf(layer) === -1) return;
       layer.pushed = true;
+      layer.under = seenUrl = location.href;
       keepView(true);
       try { history.pushState({ mOverlay: backMark(history.state) + 1 }, ''); } catch (e) {}
     });
@@ -673,6 +710,30 @@
       }
     };
   }
+
+  function backLayer(closeFn) {
+    var handle = null;
+    return function (on) {
+      if (!!on === !!handle) return;
+      if (on) { handle = backDismiss(function () { handle = null; closeFn(); }); return; }
+      var held = handle;
+      handle = null;
+      held.release();
+    };
+  }
+
+  var popBacks = new WeakMap();
+  if (!HAS_CLOSE_WATCHER) document.addEventListener('beforetoggle', function (e) {
+    var pop = e.target;
+    if (!pop || !pop.hasAttribute || !pop.hasAttribute('popover') || pop.getAttribute('popover') === 'manual') return;
+    var held = popBacks.get(pop);
+    if (e.newState === 'open') {
+      if (!held) popBacks.set(pop, backDismiss(function () { popBacks.delete(pop); pop.hidePopover(); }));
+    } else if (held) {
+      popBacks.delete(pop);
+      held.release();
+    }
+  }, true);
 
   function overlay(open, kind) {
     try { document.dispatchEvent(new CustomEvent('mentria:overlay', { detail: { open: !!open, kind: kind || '' } })); } catch (_) {}
@@ -940,6 +1001,7 @@
     keepTab: keepTab,
     overlay: overlay,
     backDismiss: backDismiss,
+    backLayer: backLayer,
     afterBack: afterBack,
     toolTitle: toolTitle,
     localePrefix: localePrefix,

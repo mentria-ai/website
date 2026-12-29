@@ -2727,6 +2727,11 @@ const OWN_LIST_MAX = 60000;
 const stillMine = (list) => !!myDev && DEV.isIn(list, myDev.sign.sigFp);
 const ownMe = async () => { await (devReady || Promise.resolve()).catch(() => {}); return myDev ? { spub: myDev.sign.spub, signKey: myDev.sign.signKey } : null; };
 const ownTrusted = (spub) => { const trust = devTrust(); return stillMine(trust) && DEV.hasDevice(trust, spub); };
+const fromMyDevice = async ({ sg, dsg, ...body }, room, cmid) => {
+  if (!dsg || !(await ownMe())) return false;
+  const v = await verifyBody({ ...body, sg: dsg }, room, cmid);
+  return v.ok && ownTrusted(v.spub);
+};
 const ownParting = async (spub) => {
   const list = (devGet('devparting') || {})[await sigFingerprint(spub)];
   return list && stillMine(devTrust()) ? { devices: list } : null;
@@ -5090,7 +5095,7 @@ const handleSideMsg = async (msgEvent) => {
     try {
       const unpacked = unpackChatPlain(await decryptText(await roomCryptoKey(dm), content.enc));
       if (unpacked.ctl) return;
-      if (sentByMe(unpacked) && (!mySign || isMySig(await verifyBody(unpacked.obj, dm.room, content.cmid)))) return;
+      if (sentByMe(unpacked) && await fromMyDevice(unpacked.obj, dm.room, content.cmid)) return;
     } catch (_) { return; }
     if ((currentDmContact && currentDmContact.fp === fp) || ts <= unreadFloorOf(fp, 0)) return;
     countUnread(fp, ts);

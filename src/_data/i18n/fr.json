@@ -7767,6 +7767,8 @@
         "code_placeholder": "code de récupération ou phrase secrète",
         "waiting_one": "1 message en attente — déverrouillez pour le lire",
         "waiting_many": "{n} messages en attente — déverrouillez pour les lire",
+        "waiting_game": "1 partie en attente — déverrouillez pour la voir",
+        "waiting_games": "{n} parties en attente — déverrouillez pour les voir",
         "wrong": "phrase secrète incorrecte",
         "pk_timeout": "aucune demande de clé d’accès n’est apparue — ouvrez cette page dans votre navigateur, ou utilisez votre code de récupération",
         "pk_gone": "cet appareil n’a plus de clé d’accès pour comms — utilisez votre code de récupération",

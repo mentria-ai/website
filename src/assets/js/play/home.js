@@ -21,7 +21,7 @@ const draw = () => {
     const a = document.createElement('a');
     a.className = 'stream-hero__tool';
     a.href = `${prefix}/tools/${t.game}/#t=${t.id}`;
-    a.textContent = t.status === 'invited' ? words.joined : t.again ? fill(words.again, t.name || words.friend) : t.name ? fill(words.turn, t.name) : words.turn_plain;
+    a.textContent = t.status === 'invited' ? (t.host ? words.joined : words.started) : t.again ? (t.many ? words.again_many : fill(words.again, t.name || words.friend)) : t.name ? fill(words.turn, t.name) : words.turn_plain;
     return a;
   });
   const all = document.createElement('a');

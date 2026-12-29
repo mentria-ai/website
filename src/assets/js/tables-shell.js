@@ -10,7 +10,7 @@
   const phone = window.matchMedia('(max-width: 640px), (max-width: 960px) and (orientation: portrait)');
   const fill = (text, values) => Object.entries(values).reduce((s, [k, v]) => s.split(`{${k}}`).join(v), text);
 
-  const S = { filming: false, held: false, method: 'pointer', last: '', hooks: {} };
+  const S = { filming: false, apart: false, held: false, method: 'pointer', last: '', hooks: {} };
 
   function get(ns, key) {
     if (S.filming) return null;
@@ -36,9 +36,9 @@
       held = stamp(raw);
       return raw;
     }
-    function check() { if (!S.filming && moved()) reopen(take()); }
+    function check() { if (!S.filming && !S.apart && moved()) reopen(take()); }
     function put(data) {
-      if (S.filming) return;
+      if (S.filming || S.apart) return;
       if (moved()) {
         setTimeout(check, 0);
         return;
@@ -49,7 +49,7 @@
     window.addEventListener('storage', (e) => { if (!e.key || e.key.endsWith(key)) check(); });
     window.addEventListener('pageshow', check);
     document.addEventListener('visibilitychange', check);
-    return { take, put };
+    return { take, put, check };
   }
 
   function say(text) {
@@ -319,6 +319,12 @@
     phone.addEventListener('change', () => openSheet(false));
   }
 
+  function openTab(name, lift = true) {
+    app.dataset.tab = name;
+    all('[data-tab]', sheet).forEach((b) => b.classList.toggle('is-on', b.dataset.tab === name));
+    if (lift && phone.matches) openSheet(true);
+  }
+
   let asking = false;
   let covered = false;
   function blocked() {
@@ -330,11 +336,11 @@
   }
   const modal = () => !!open || S.held || !$('settings').hidden;
 
-  async function sure(text) {
+  async function sure(text, words = { act: 'new_match' }) {
     if (asking) return false;
     if (typeof window.mentriaConfirm !== 'function') return true;
     asking = true;
-    try { return !!(await window.mentriaConfirm(text, { danger: true, act: 'new_match' })); } catch (e) { return false; } finally { asking = false; }
+    try { return !!(await window.mentriaConfirm(text, { danger: true, ...words })); } catch (e) { return false; } finally { asking = false; }
   }
 
   function hold(on) {
@@ -448,7 +454,7 @@
       return;
     }
     if (ARROWS[k]) {
-      if (from.closest('#list')) return;
+      if (from.closest('#list, #friend-panel')) return;
       e.preventDefault();
       setMethod('keyboard');
       hop(ARROWS[k]);
@@ -500,7 +506,6 @@
     'btn-settings': () => openSettings($('settings').hidden),
     'btn-settings-close': () => openSettings(false),
     'btn-sheet': () => openSheet(!sheetOpen),
-    'btn-panel': () => openSheet(!sheetOpen),
     'btn-resume': () => S.hooks.resume(),
     'btn-saved-new': () => S.hooks.fresh()
   };
@@ -511,7 +516,9 @@
       return;
     }
     if (strip.contains(b) && strip.dataset.moved) return;
-    if (b.dataset.act) S.hooks[{ new: 'fresh', undo: 'undo', hint: 'hint' }[b.dataset.act]]();
+    if (b.closest('#friend-panel')) return;
+    if (b.dataset.act) S.hooks[{ new: 'fresh', undo: 'undo', hint: 'hint', resign: 'resign' }[b.dataset.act]]();
+    else if (b.dataset.tab) { if (sheetOpen && app.dataset.tab === b.dataset.tab) openSheet(false); else openTab(b.dataset.tab); }
     else if (BUTTONS[b.id]) BUTTONS[b.id]();
     else if (!b.classList.contains('tb-hit')) S.hooks.set(b.dataset);
   }
@@ -593,6 +600,6 @@
 
   window.TablesShell = {
     S, T, $, all, params, app, board, phone, fill, get, set, saves, say, engine, note, quiet, pills, hits, card, dismiss, cardOpen: () => !!open,
-    settingsOpen: () => !$('settings').hidden, openSettings, openSheet, sure, hold, press, wire, boot, step, stops, drag, spot, blocked
+    settingsOpen: () => !$('settings').hidden, openSettings, openSheet, openTab, sure, hold, press, wire, boot, step, stops, drag, spot, blocked
   };
 })();

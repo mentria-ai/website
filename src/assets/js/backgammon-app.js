@@ -10,11 +10,13 @@
   const Art = window.TablesArt;
   const { Clock, wait, calm } = window.TablesFx;
   const { BAR } = Board;
+  const Play = window.TABLES_PLAY;
+  const P = Play.strings;
   const LEVELS = [T.level_0, T.level_1, T.level_2];
   const filming = params.get('replay') === 'race';
   Shell.S.filming = filming;
 
-  const S = { m: null, mode: 'computer', level: 1, to: 3, cube: false, mirror: false, labels: true, single: true, auto: false, run: 0, phase: 'wait', picked: 0, ways: new Map(), hint: null, seat: 0 };
+  const S = { m: null, mode: 'computer', level: 1, to: 3, cube: false, mirror: false, labels: true, single: true, auto: false, run: 0, phase: 'wait', picked: 0, ways: new Map(), hint: null, seat: 0, blank: false, local: null, going: false };
   const brain = Shell.engine([Bot.source()], Bot);
   const cup = Shell.engine([Dice.source()], { toss: Dice.toss });
   const gate = new window.TurnGate(() => Clock.rate);
@@ -33,16 +35,18 @@
     steps: () => brain.ask('finish', S.m.turn.at, state().seat, S.m.turn.left, S.level)
   };
   const human = (seat) => !filming && (S.mode === 'pair' || seat === 0);
-  const nameOf = (seat) => (S.mode === 'pair' ? [T.cyan, T.pink][seat] : seat ? T.the_computer : T.you);
+  const online = () => S.mode === 'online';
+  const friend = () => (mode.table ? mode.friend.nameOf(1 - mode.friend.mine) : P.panel.friend);
+  const nameOf = (seat) => (S.mode === 'pair' ? [T.cyan, T.pink][seat] : !seat ? T.you : online() ? friend() : T.the_computer);
   const state = () => S.m.state;
   const over = () => Rules.turn(state()) < 0;
-  const begun = () => !over() && (S.m.log.length > 0 || !!(S.m.turn && S.m.turn.steps.length));
+  const begun = () => !S.blank && !over() && (S.m.log.length > 0 || !!(S.m.turn && S.m.turn.steps.length));
   const live = (id) => id === S.run;
   const points = (n) => (n === 1 ? T.point_one : fill(T.point_other, { n }));
 
   const saves = Shell.saves('backgammon', reopen);
-  const save = () => saves.put(Match.encode(S.m, { mode: S.mode }));
-  const keepSettings = () => Shell.set('tools', 'backgammon_set', { mode: S.mode, level: S.level, to: S.to, cube: S.cube, mirror: S.mirror, labels: S.labels, single: S.single, auto: S.auto });
+  const save = () => { if (!online()) saves.put(Match.encode(S.m, { mode: S.mode })); };
+  const keepSettings = () => Shell.set('tools', 'backgammon_set', { mode: online() ? S.local.mode : S.mode, level: S.level, to: S.to, cube: S.cube, mirror: S.mirror, labels: S.labels, single: S.single, auto: S.auto });
 
   function place(el, seat, far) {
     const { g } = board;
@@ -62,6 +66,13 @@
   }
 
   function stateText(seat) {
+    if (S.blank) return '';
+    if (online() && mode.table) {
+      const F = mode.friend;
+      const news = F.stateOf(seat ? 1 - F.mine : F.mine);
+      if (news) return news;
+      if (seat && seat === S.seat && !over() && state().phase !== 'open' && !mode.table.result) return S.m.turn ? T.to_move : state().phase === 'answer' ? T.thinking : T.to_roll;
+    }
     if (seat !== S.seat || over() || state().phase === 'open' || Shell.S.held) return '';
     if (!human(seat)) return S.phase === 'think' && !filming ? T.thinking : '';
     if (S.phase === 'roll') return S.mode === 'pair' ? T.to_roll : T.your_roll;
@@ -74,12 +85,15 @@
     for (const seat of [0, 1]) {
       const bar = $(seat ? 'bar-top' : 'bar-bot');
       const put = (q, text) => { bar.querySelector(q).textContent = text; };
-      bar.classList.toggle('is-turn', !over() && s.phase !== 'open' && S.seat === seat);
+      bar.classList.toggle('is-turn', !S.blank && !over() && s.phase !== 'open' && S.seat === seat && !(online() && mode.table && mode.table.result));
       put('.pb-name', S.mode === 'computer' && seat ? `${T.computer} \u00b7 ${LEVELS[S.level]}` : nameOf(seat));
       put('.pb-state', stateText(seat));
       put('.pb-pips', fill(T.pips, { n: Board.pips(board.at, seat) }));
       put('.pb-score', s.to > 1 ? `${s.score[seat]}/${s.to}` : '');
     }
+    const other = online() && mode.table ? mode.friend.others[0] : null;
+    $('bar-top').classList.toggle('is-friend', !!other && other.kind === 'friend');
+    $('bar-top').classList.toggle('is-here', !!other && other.here);
     const s0 = summary();
     if ($('summary').textContent !== s0) $('summary').textContent = s0;
   }
@@ -125,7 +139,7 @@
     const caption = document.createElement('caption');
     caption.textContent = T.moves;
     const head = document.createElement('thead');
-    head.append(line(['', S.mode === 'pair' ? T.cyan : T.you, S.mode === 'pair' ? T.pink : T.computer], 'th'));
+    head.append(line(['', S.mode === 'pair' ? T.cyan : T.you, S.mode === 'pair' ? T.pink : online() ? friend() : T.computer], 'th'));
     const body = document.createElement('tbody');
     let game = 0;
     let n = 0;
@@ -169,6 +183,27 @@
     const act = (name) => document.querySelector(`#actions [data-act="${name}"]`);
     act('undo').disabled = !canUndo();
     act('hint').disabled = S.phase !== 'move';
+    const table = online() ? mode.table : null;
+    act('hint').hidden = online();
+    act('resign').hidden = !online();
+    act('resign').disabled = !table || !table.state || !!table.result || table.phase !== 'playing' || !!table.elsewhere || table.givenAway;
+    act('new').disabled = online() && !table;
+    all('[data-for="solo"]', app).forEach((el) => { el.hidden = online(); });
+    const talking = table && !['waiting', 'lobby'].includes(table.phase);
+    app.dataset.table = talking ? '1' : '0';
+    for (const id of ['tab-online', 'online-h']) if ($(id).textContent !== (talking ? P.panel.chat : P.mode)) $(id).textContent = talking ? P.panel.chat : P.mode;
+    const n = mode.waiting();
+    $('mode-count').textContent = n && !online() ? n : '';
+    drawAgain();
+  }
+
+  function drawAgain() {
+    const b = $('card') && $('card').querySelector('[data-again]');
+    const t = mode.table;
+    if (!b || !t) return;
+    const asked = t.asked('again') || !!t.k.then;
+    b.disabled = asked;
+    b.textContent = asked ? P.ask.again_sent : t.offered('again') >= 0 ? P.ask.accept : P.ask.again_offer;
   }
 
   function render() {
@@ -267,6 +302,7 @@
 
   function next() {
     const s = state();
+    if (online() && s.seat && s.phase !== 'open' && !over()) { theirs(); return; }
     if (S.mode === 'pair' && s.seat !== S.seat) gate.close();
     S.seat = s.seat;
     S.phase = 'wait';
@@ -298,6 +334,7 @@
   }
 
   async function throwDice() {
+    if (online()) { throwTogether(); return; }
     const id = S.run;
     const s = state();
     pills([]);
@@ -336,6 +373,7 @@
     S.phase = 'wait';
     render();
     tell(Board.count(S.m.turn.at, seat, BAR) > 0 ? T.note_shut : T.note_none);
+    if (online()) { sendTurn(() => wait(1500)); return; }
     Match.close(S.m);
     save();
     await wait(1500);
@@ -343,6 +381,13 @@
   }
 
   async function botMove(steps) {
+    const id = S.run;
+    if (!(await filmMoves(steps))) return;
+    await wait(420);
+    if (live(id)) pass();
+  }
+
+  async function filmMoves(steps) {
     const id = S.run;
     const { seat } = state();
     const at = S.m.turn.at.slice();
@@ -360,15 +405,14 @@
     for (const f of films) {
       board.light(f.left);
       await board.move(seat, f);
-      if (!live(id)) return;
+      if (!live(id)) return false;
       drawBars();
       await wait(f.hit ? 240 : 70);
-      if (!live(id)) return;
+      if (!live(id)) return false;
     }
     const last = Match.rows(S.m).at(-1);
     say(`${nameOf(seat)}: ${last.text}.`);
-    await wait(420);
-    if (live(id)) pass();
+    return true;
   }
 
   async function pass() {
@@ -381,7 +425,7 @@
     drawList();
     render();
     await board.clearDice();
-    if (live(id)) next();
+    if (live(id) && !online()) next();
   }
 
   function offer(keep) {
@@ -405,6 +449,7 @@
     board.mark({}, true);
     hits([]);
     if (Board.home(S.m.turn.at, seat)) {
+      if (online()) { sendTurn(flown); return; }
       Match.close(S.m);
       save();
       S.phase = 'wait';
@@ -429,6 +474,7 @@
     const id = S.run;
     if (S.phase !== 'done') return;
     const { seat } = state();
+    if (online()) { sendTurn(flown); return; }
     const text = Match.close(S.m);
     if (!text) return;
     save();
@@ -532,7 +578,7 @@
   }
 
   async function hint() {
-    if (S.phase !== 'move' || Shell.S.held) return;
+    if (S.phase !== 'move' || Shell.S.held || online()) return;
     const id = S.run;
     const { turn } = S.m;
     const n = turn.steps.length;
@@ -558,6 +604,7 @@
 
   function double() {
     pills([]);
+    if (online()) { put({ kind: 'double' }, 'D'); return; }
     Match.add(S.m, 'D');
     save();
     drawList();
@@ -584,6 +631,7 @@
     const id = S.run;
     pills([]);
     if (!ms) quiet();
+    if (online()) { put({ kind: text === 'T' ? 'take' : 'pass' }, text); return; }
     Match.add(S.m, text);
     save();
     syncCube();
@@ -609,29 +657,32 @@
   function showCard() {
     const s = state();
     const { winner, points: n, how } = s.last;
-    const you = S.mode === 'computer' && !winner;
+    const you = S.mode !== 'pair' && !winner;
     S.phase = 'over';
     board.dim[1 - winner] = 0;
     const title = over() && s.to > 1 ? (you ? T.match_you : fill(T.match_name, { name: nameOf(winner) })) : you ? T.win_you : fill(T.win_name, { name: nameOf(winner) });
     const kind = { off: '', gammon: T.kind_gammon, backgammon: T.kind_backgammon, passed: T.kind_passed }[how];
-    const line = kind ? `${kind}, ${points(n)}` : s.to > 1 ? points(n) : fill(T.ahead, { n: Board.pips(s.at, 1 - winner) });
-    const main = over() ? [T.new_game, newMatch, true] : [T.next_game, nextGame, true];
+    let line = kind ? `${kind}, ${points(n)}` : s.to > 1 ? points(n) : fill(T.ahead, { n: Board.pips(s.at, 1 - winner) });
+    if (online() && !over() && s.seat) line = `${line}. ${fill(T.friend_opens, { name: friend() })}`;
+    const main = online() ? onlineMain() : over() ? [T.new_game, newMatch, true] : [T.next_game, nextGame, true];
     const see = () => {
       dismiss();
-      ask([main], 0);
+      if (main && !main[3]) ask([main], 0);
       drawChrome();
     };
     card({
       tone: winner, title, line, close: see,
       stats: s.to > 1 ? [0, 1].map((seat) => [S.mode === 'computer' && seat ? T.computer : nameOf(seat), s.score[seat], seat === winner]) : [],
-      buttons: [main, [T.see_board, see]]
+      buttons: main ? [main, [T.see_board, see]] : [[T.see_board, see]]
     });
+    markAgain(main);
     drawChrome();
     say(`${title}. ${line}.`);
     if (filming) wait(2600).then(() => { app.dataset.replay = 'done'; });
   }
 
   function nextGame() {
+    if (online()) { openTogether(); return; }
     halt();
     Match.add(S.m, 'O', pair());
     save();
@@ -646,13 +697,20 @@
     newMatch();
   }
   async function fresh() {
+    if (online()) { another(); return; }
     if (!begun() || await Shell.sure(T.ask_new)) newMatch();
   }
 
-  function setMode(mode) {
-    if (mode === S.mode) return;
-    Shell.set('tools', 'board_players', mode);
-    S.mode = mode;
+  function setMode(to) {
+    if (to === S.mode) {
+      if (online()) Shell.openTab('online');
+      return;
+    }
+    if (to === 'online') { goOnline(null); return; }
+    if (online()) goHome();
+    if (to === S.mode) { start(); return; }
+    Shell.set('tools', 'board_players', to);
+    S.mode = to;
     Shell.hold(false);
     keepSettings();
     save();
@@ -692,6 +750,289 @@
       drawChrome();
     }
   }
+
+  function goOnline(id) {
+    if (!online()) {
+      halt();
+      S.local = { m: S.m, mode: S.mode, to: S.to, cube: S.cube, held: Shell.S.held };
+      Shell.S.apart = true;
+      Shell.hold(false);
+      S.mode = 'online';
+      empty();
+    }
+    Shell.openTab('online', !id);
+    mode.enter(id);
+  }
+  function goHome() {
+    halt();
+    const { m, mode: was, to, cube, held } = S.local;
+    Object.assign(S, { m, mode: was, to, cube, local: null, blank: false, going: false });
+    mode.quit();
+    Shell.openTab('list', false);
+    Shell.openSheet(false);
+    Shell.S.apart = false;
+    Shell.hold(held);
+    setTimeout(saves.check);
+  }
+
+  function empty() {
+    halt();
+    S.m = Match.create({ options: { to: 1 }, opening: [1, 2] });
+    S.m.turn = null;
+    S.m.state.roll = null;
+    S.blank = true;
+    S.going = false;
+    lay();
+    drawList();
+    render();
+  }
+
+  const seen = (dice) => (mode.friend.mine ? dice.slice().reverse() : dice);
+  const opened = () => fill(T.open_friend, { a: state().roll[0], b: state().roll[1], name: friend() });
+
+  function theirs() {
+    const s = state();
+    S.seat = s.seat;
+    S.phase = 'theirs';
+    if (s.phase === 'answer') tell(fill(T.friend_deciding, { name: friend() }), { seat: 0, far: true });
+    else if (s.roll) tell(`${opened()}\n${fill(T.start_name, { name: friend() })}`);
+    render();
+  }
+
+  async function throwTogether() {
+    const F = mode.friend;
+    pills([]);
+    quiet();
+    S.phase = 'wait';
+    if (state().phase === 'choose') {
+      S.going = true;
+      put({ kind: 'roll' }, 'R');
+      return;
+    }
+    S.going = false;
+    render();
+    const id = S.run;
+    let known = false;
+    F.wait(() => { if (!known && live(id)) tell(fill(P.panel.waiting_dice, { name: friend() })); }, 700);
+    const dice = await F.roll();
+    known = true;
+    if (!dice || !live(id)) return;
+    quiet();
+    Match.throwDice(S.m, dice);
+    render();
+    say(fill(T.say_roll, { name: nameOf(0), a: dice[0], b: dice[1] }));
+    await board.roll(0, dice);
+    if (live(id)) play();
+  }
+
+  async function openTogether() {
+    const F = mode.friend;
+    halt();
+    const id = S.run;
+    render();
+    let known = false;
+    F.wait(() => { if (!known && live(id)) tell(fill(P.panel.waiting_dice, { name: friend() })); }, 700);
+    const dice = await F.roll();
+    known = true;
+    if (!dice || !live(id)) return;
+    quiet();
+    if (!F.send({ kind: 'open' }, () => showOpening(dice))) F.redraw();
+  }
+
+  async function showOpening(dice) {
+    const id = S.run;
+    const [a, b] = seen(dice);
+    Match.add(S.m, 'O', [a, b]);
+    drawList();
+    if (a === b) {
+      tell(fill(T.open_friend, { a, b, name: friend() }), { seat: 0, far: true });
+      await wait(1400);
+      return;
+    }
+    S.seat = state().seat;
+    board.dim = [1, 1];
+    board.dice = [];
+    syncCube();
+    render();
+    await board.morph(state().at);
+    if (!live(id)) return;
+    await board.roll(S.seat, S.seat ? [b, a] : [a, b]);
+  }
+
+  function put(move, text) {
+    const F = mode.friend;
+    const sent = F.send(move, async () => {
+      Match.add(S.m, text);
+      syncCube();
+      drawList();
+      render();
+      if (text === 'P') await wait(500);
+    });
+    if (!sent) F.redraw();
+  }
+
+  function sendTurn(before) {
+    const F = mode.friend;
+    const id = S.run;
+    const { seat } = state();
+    S.phase = 'wait';
+    pills([]);
+    hits([]);
+    board.mark({}, true);
+    const sent = F.send({ kind: 'move', steps: S.m.turn.steps.map((s) => s.slice()) }, async () => {
+      Match.close(S.m);
+      say(`${nameOf(seat)}: ${Match.rows(S.m).at(-1).text || T.row_none}.`);
+      await before();
+      if (live(id)) await pass();
+    });
+    if (!sent) F.redraw();
+  }
+
+  function onlineMain() {
+    return over() ? onlineAgain() : state().seat ? null : [T.next_game, nextGame, true];
+  }
+  function markAgain(main) {
+    if (!main || main[3] !== 'again') return;
+    $('card').querySelector('.tb-card-row button').dataset.again = '1';
+    drawAgain();
+  }
+
+  const another = () => mode.another(Shell.sure, () => Shell.openTab('online'));
+  const resign = () => mode.resign(Shell.sure);
+
+  function endCard(r) {
+    const won = r.winner !== null && mode.table.mine.includes(r.winner);
+    const title = r.winner === null ? P.end.unfinished : won ? T.win_you : fill(T.win_name, { name: friend() });
+    const line = r.reason === 'resigned' ? (won ? fill(P.end.they_resigned, { name: friend() }) : P.end.you_resigned) : { split: P.end.split, older: P.end.older }[r.reason] || '';
+    const main = r.reason === 'resigned' ? onlineAgain() : null;
+    S.phase = 'over';
+    card({ tone: won ? 0 : 1, title, line, close: () => { dismiss(); drawChrome(); }, buttons: (main ? [main] : []).concat([[T.see_board, () => { dismiss(); drawChrome(); }]]) });
+    markAgain(main);
+    say(`${title}. ${line}`);
+    drawChrome();
+  }
+  const onlineAgain = () => [P.ask.again_offer, () => { mode.friend.offer('again').then(drawAgain); drawAgain(); }, true, 'again'];
+
+  const view = {
+    stop() { if (online()) halt(); },
+    lay(table, why) {
+      if (!online()) return;
+      const m = table.state ? Match.follow({ options: table.options, version: table.version, opening: table.opening, entries: table.log, seat: mode.friend.mine || 0 }) : null;
+      if (!m) {
+        empty();
+        if (why === 'opened' && table.phase === 'waiting') Shell.openTab('online');
+        if (table.k.start && !table.givenAway && !table.result) tell(P.panel.first_dice, { seat: 0, far: true });
+        return;
+      }
+      halt();
+      S.blank = false;
+      S.going = false;
+      S.m = m;
+      const { dice } = table;
+      if (dice && dice.length === 2 && state().phase === 'move' && !m.turn) Match.throwDice(m, dice);
+      lay();
+      drawList();
+      render();
+      if (['opened', 'joined', 'started'].includes(why) && table.phase === 'playing') Shell.openSheet(false);
+      if (why === 'moved-elsewhere') tell(P.ask.elsewhere, { seat: 0, far: true, ms: 5000 });
+    },
+    async entry(e, after, was) {
+      const id = S.run;
+      if (e.kind === 'seat') {
+        Match.heed(S.m, e, mode.friend.mine);
+        lay();
+        return;
+      }
+      if (e.kind !== 'move') return;
+      const { kind } = e.move;
+      if (kind === 'open') { await showOpening(e.dice); return; }
+      if (kind !== 'move') {
+        Match.add(S.m, e.text);
+        S.seat = state().seat;
+        syncCube();
+        drawList();
+        render();
+        if (kind === 'take') tell(fill(T.friend_takes, { name: friend(), n: state().value }), { seat: 0, far: true });
+        if (kind === 'pass') tell(fill(T.friend_drops, { name: friend() }), { seat: 0, far: true });
+        if (kind === 'take' || kind === 'pass') await wait(1200);
+        return;
+      }
+      S.seat = state().seat;
+      if (!S.m.turn) Match.throwDice(S.m, e.dice);
+      if (!was && !state().roll) {
+        render();
+        await board.roll(S.seat, e.dice);
+        if (!live(id)) return;
+      }
+      if (e.move.steps.length) {
+        await wait(200);
+        if (!live(id) || !(await filmMoves(e.move.steps))) return;
+        await wait(420);
+      } else {
+        tell(Board.count(S.m.turn.at, S.seat, BAR) > 0 ? T.note_shut : T.note_none);
+        Match.close(S.m);
+        await wait(1500);
+      }
+      if (live(id)) await pass();
+    },
+    async rolled(seat, dice) {
+      if (state().phase !== 'move' || S.m.turn || S.blank) return;
+      S.seat = state().seat;
+      Match.throwDice(S.m, dice);
+      render();
+      say(fill(T.say_roll, { name: friend(), a: dice[0], b: dice[1] }));
+      await board.roll(S.seat, dice);
+    },
+    idle() {
+      if (S.blank || !online()) return;
+      const s = state();
+      if (s.phase === 'open') {
+        const tied = S.m.log.at(-1) === 'O';
+        if (tied && !s.seat) openTogether(); else if (!tied) finish();
+        return;
+      }
+      if (s.seat) { theirs(); return; }
+      if (S.going) { throwTogether(); return; }
+      if (s.roll && !S.m.turn.steps.length) tell(`${opened()}\n${T.start_you}${s.crawford === 1 ? `\n${T.note_crawford}` : ''}`);
+      const keep = !!s.roll;
+      S.seat = 0;
+      if (S.m.turn) { play(null, keep); render(); } else next();
+    },
+    over(r) {
+      if (!online()) return;
+      if (Rules.turn(state()) < 0 && !S.blank) finish();
+      else if (['seat-taken', 'gone'].includes(r.reason) || mode.table.givenAway) { render(); Shell.openTab('online'); } else endCard(r);
+    },
+    clear() { if (online()) empty(); },
+    seats() { render(); },
+    bars() { if (online()) render(); },
+    list() { if (S.m) drawChrome(); },
+    ask() { mode.ask(); drawAgain(); },
+    tell(text, ms) { tell(text, { seat: 0, far: true, ms }); },
+    showPanel(on) { if (on) Shell.openTab('online'); else Shell.openSheet(false); }
+  };
+
+  const mode = window.FriendMode.create({
+    rules: Rules, strings: P, name: Play.name, prefix: Play.prefix, online,
+    show: (text) => tell(text, { seat: 0, far: true, ms: 5000 }), changed: () => { if (S.m) drawChrome(); }, announce: say, unfocus: () => $('board').focus({ preventScroll: true }),
+    mount(lib) {
+      const kept = Shell.get('tools', 'backgammon_online') || {};
+      const plan = Rules.options({ to: kept.to === undefined ? 3 : kept.to, cube: kept.cube === true }) || Rules.options();
+      const keep = () => { Shell.set('tools', 'backgammon_online', { ...plan }); aside.hidden = !plan.cube || plan.to === 1; };
+      const el = document.createElement('div');
+      const aside = document.createElement('p');
+      el.className = 'pt-plan';
+      aside.className = 'pt-note pt-note--small';
+      aside.textContent = P.panel.cube_note;
+      el.append(lib.choice(T.match_to, [1, 3, 5, 7].map((n) => [n, String(n)]), () => plan.to, (n) => { plan.to = n; keep(); }).el, lib.tick(T.cube, () => plan.cube, (on) => { plan.cube = on; keep(); }).el, aside);
+      aside.hidden = !plan.cube || plan.to === 1;
+      return {
+        view, together: true, setup: { el, plan: () => ({ options: { ...plan } }) },
+        board: { label: T.see_board, show: () => Shell.openSheet(false) },
+        onNews: (on) => { for (const b of [$('tab-online').parentNode, $('online-h')]) b.classList.toggle('is-news', on); if (on) say(P.panel.chat_new); }
+      };
+    }
+  });
 
   function resume() {
     if (!Shell.S.held) return;
@@ -793,9 +1134,11 @@
     const { turn } = S.m;
     const wrong = [];
     const busy = Clock.busy(board);
+    const table = online() ? mode.table : null;
+    if (table && table.state && !mode.friend.busy && JSON.stringify(mode.friend.mine ? Match.flip(table.state) : table.state) !== JSON.stringify(s)) wrong.push('not the table\'s position');
     if (!busy && !['wait', 'fly'].includes(S.phase)) wrong.push(...board.check(turn ? turn.at : s.at));
     const saved = Shell.get('games', 'backgammon');
-    if (!filming && (!saved || saved.log.join() !== S.m.log.join() || JSON.stringify(saved.turn && saved.turn.steps) !== JSON.stringify(turn ? turn.steps : null))) wrong.push('the save is behind');
+    if (!filming && !online() && (!saved || saved.log.join() !== S.m.log.join() || JSON.stringify(saved.turn && saved.turn.steps) !== JSON.stringify(turn ? turn.steps : null))) wrong.push('the save is behind');
     if (!busy && S.phase === 'move') {
       const want = [...new Set([...Match.legal(S.m).map((x) => x.from), ...S.ways.keys()])].sort((a, b) => b - a).join();
       const have = [...$('hits').children].map((b) => b.dataset.key).join();
@@ -845,8 +1188,8 @@
     const set0 = Shell.get('tools', 'backgammon_set') || {};
     const clean = Rules.options({ to: set0.to === undefined ? 3 : set0.to, cube: set0.cube === true }) || Rules.options();
     S.level = [0, 1, 2].includes(set0.level) ? set0.level : 1;
-    const mode = (Shell.get('tools', 'board_players') || set0.mode) === 'pair' ? 'pair' : 'computer';
-    S.mode = mode;
+    const liked = (Shell.get('tools', 'board_players') || set0.mode) === 'pair' ? 'pair' : 'computer';
+    S.mode = liked;
     Object.assign(S, clean, { mirror: set0.mirror === true, labels: set0.labels !== false, single: set0.single !== false, auto: set0.auto === true });
     board.mirror = S.mirror;
     board.labels = S.labels;
@@ -854,11 +1197,11 @@
     all('.pb-piece', app).forEach((el) => { el.innerHTML = Art.checkerSvg(el.closest('#bar-top') ? 1 : 0); });
     new ResizeObserver(relayout).observe($('board'));
     document.fonts.ready.then(() => board.refresh());
-    if (params.get('qa') === '1') window.__tables = { check, S, gate, board, brain, cup, Match, Clock, throwDice, showCard, calm };
+    if (params.get('qa') === '1') window.__tables = { check, S, mode, gate, board, brain, cup, Match, Clock, throwDice, showCard, calm };
     relayout();
     if (filming) { film(); return; }
     Shell.wire({
-      set, fresh, undo, hint, resume,
+      set, fresh, undo, hint, resume, resign,
       hit: (key) => choose(Number(key)),
       chrome: () => { if (S.m) drawChrome(); },
       back() {
@@ -874,10 +1217,11 @@
     host.addEventListener('pointermove', onMove);
     host.addEventListener('pointerup', onUp);
     host.addEventListener('pointercancel', onUp);
-    if (!adopt(saves.take())) { newMatch(); return; }
-    if (!over() && !begun()) S.mode = mode;
+    if (!adopt(saves.take())) { newMatch(); mode.begin(goOnline); return; }
+    if (!over() && !begun()) S.mode = liked;
     if (begun() && state().phase !== 'open') Shell.hold(true);
     start();
+    mode.begin(goOnline);
   }
   boot();
 })();

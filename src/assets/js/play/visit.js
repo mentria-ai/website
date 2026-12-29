@@ -51,8 +51,9 @@ export const openInvite = async ({ strings: P, gameName, slug, prefix, lang }) =
     const t = play.tables().find((x) => x.id === id);
     const friend = t && (t.name || '');
     const waiting = !t || (t.status === 'invited' && !t.news);
-    $('pp-title').textContent = waiting ? P.why.own : friend ? fill(P.page.yours, { name: friend }) : P.page.yours_plain;
-    say(waiting ? P.panel.waiting : t.status === 'their-turn' ? fill(P.panel.their_turn, { name: friend || P.panel.friend }) : rowText(P, t), button(P.card.open, () => go(id), { main: true }));
+    const guest = !!t && !t.host && waiting;
+    $('pp-title').textContent = guest ? fill(P.page.invites, { name: friend || P.panel.friend, game: gameName }) : waiting ? P.why.own : friend ? fill(P.page.yours, { name: friend }) : P.page.yours_plain;
+    say(guest ? fill(P.lobby.wait_host, { name: friend || P.panel.friend }) : waiting ? P.panel.waiting : t.status === 'their-turn' ? fill(P.panel.their_turn, { name: friend || P.panel.friend }) : rowText(P, t), button(P.card.open, () => go(id), { main: true }));
   };
 
   const look = async () => {

@@ -806,10 +806,10 @@
     },
     "ludo": {
       "title": "Ludo",
-      "lede": "Lleva tus cuatro fichas a la meta y ganas. Saca un seis para salir, cae sobre las fichas rivales para devolverlas a su base y descansa en las estrellas seguras. Juega contra los bots o con amigos en el mismo dispositivo.",
-      "tldr": "El ludo, primo del parchís, es el clásico juego de cruz y círculo para 2 a 4 jugadores. Saca un seis para que una ficha salga de su base, avanza en sentido horario, cae sobre una ficha rival para devolverla a su base y descansa en las estrellas seguras. Un seis, una captura o una ficha en la meta te dan otra tirada, y tres seises seguidos terminan tu turno. Juega contra bots o por turnos en un mismo dispositivo, en una partida completa o en una rápida que acaba con dos fichas en la meta. La partida se guarda mientras juegas, así que puedes volver a ella más tarde. Funciona con el dedo, el ratón, el teclado o un mando, y también sin conexión.",
+      "lede": "Lleva tus cuatro fichas a la meta y ganas. Saca un seis para salir, cae sobre las fichas rivales para devolverlas a su base y descansa en las estrellas seguras. Juega contra los bots, con amigos en el mismo dispositivo o invita hasta a tres amigos por enlace.",
+      "tldr": "El ludo, primo del parchís, es el clásico juego de cruz y círculo para 2 a 4 jugadores. Saca un seis para que una ficha salga de su base, avanza en sentido horario, cae sobre una ficha rival para devolverla a su base y descansa en las estrellas seguras. Un seis, una captura o una ficha en la meta te dan otra tirada, y tres seises seguidos terminan tu turno. Juega contra bots, por turnos en un mismo dispositivo o con hasta tres amigos por enlace, cada uno en su móvil, en una partida completa o en una rápida que acaba con dos fichas en la meta. La partida se guarda mientras juegas, así que puedes volver a ella más tarde. Funciona con el dedo, el ratón, el teclado o un mando, y también sin conexión.",
       "seo_title": "Ludo online: juega contra bots o con amigos",
-      "seo_description": "Juega al ludo, el clásico juego de mesa de 2 a 4 jugadores. Lleva tus cuatro fichas a la meta contra bots o por turnos. Partida completa o rápida, sin conexión."
+      "seo_description": "Juega al ludo, el clásico juego de mesa de 2 a 4 jugadores. Lleva tus cuatro fichas a la meta contra bots, por turnos o con amigos por enlace."
     },
     "checkers": {
       "title": "Damas",
@@ -838,10 +838,10 @@
     "backgammon": {
       "title": "Backgammon",
       "h1": "Backgammon contra la máquina o un amigo",
-      "lede": "Tira los dados, lleva a casa tus quince fichas y sácalas del tablero antes que el rival. Juega contra la máquina en tres niveles o comparte el dispositivo con un amigo.",
-      "tldr": "El backgammon es una carrera para dos. Cada lado mueve quince fichas por los veinticuatro puntos del tablero, las lleva a casa y las saca, y gana quien deja el tablero vacío primero. Dos dados deciden cuánto avanzas y tú decides con qué fichas. Una ficha sola puede ser golpeada y tiene que volver a entrar desde la barra, así que en cada tirada eliges entre correr, protegerte o atacar. Juega contra la máquina en uno de tres niveles o comparte la pantalla con otra persona. El encuentro va a 1, 3, 5 o 7 puntos, un gammon vale el doble y, si quieres, hay cubo de doblar. Puedes deshacer hasta que termine tu turno, pedir una pista y volver más tarde a una partida guardada. Funciona con el dedo, el ratón, el teclado o un mando, y también sin conexión una vez cargada la página.",
+      "lede": "Tira los dados, lleva a casa tus quince fichas y sácalas del tablero antes que el rival. Juega contra la máquina en tres niveles, comparte el dispositivo con un amigo o mándale un enlace para jugar en directo o a lo largo de unos días.",
+      "tldr": "El backgammon es una carrera para dos. Cada lado mueve quince fichas por los veinticuatro puntos del tablero, las lleva a casa y las saca, y gana quien deja el tablero vacío primero. Dos dados deciden cuánto avanzas y tú decides con qué fichas. Una ficha sola puede ser golpeada y tiene que volver a entrar desde la barra, así que en cada tirada eliges entre correr, protegerte o atacar. Juega contra la máquina en uno de tres niveles, comparte la pantalla con otra persona o juega con un amigo por enlace, en directo o a lo largo de unos días. El encuentro va a 1, 3, 5 o 7 puntos, un gammon vale el doble y, si quieres, hay cubo de doblar. Puedes deshacer hasta que termine tu turno, pedir una pista y volver más tarde a una partida guardada. Funciona con el dedo, el ratón, el teclado o un mando, y también sin conexión una vez cargada la página.",
       "seo_title": "Backgammon online: contra la máquina o a dos",
-      "seo_description": "Juega gratis al backgammon en el navegador: tres niveles o dos jugadores en un dispositivo, encuentros con gammon y cubo de doblar, y partida guardada."
+      "seo_description": "Juega gratis al backgammon en el navegador: tres niveles, dos jugadores en un dispositivo o un amigo por enlace, con gammon y cubo de doblar."
     },
     "dominoes": {
       "title": "Dominó",
@@ -3032,7 +3032,12 @@
       "do_arrows": "Ir de una jugada a otra",
       "do_act": "Tirar, levantar o jugar",
       "do_back": "Dejarla donde estaba",
-      "do_help": "Abrir y cerrar la ayuda"
+      "do_help": "Abrir y cerrar la ayuda",
+      "open_friend": "Tú {a}, {name} {b}",
+      "friend_deciding": "{name} se lo está pensando",
+      "friend_takes": "{name} acepta. La partida vale {n}",
+      "friend_drops": "{name} da la partida por perdida",
+      "friend_opens": "{name} tira para la siguiente partida"
     },
     "chess": {
       "engine": "Máquina",
@@ -9217,7 +9222,13 @@
       "chat_comms": "Escribir a {name} en Comms",
       "invite_again": "Invitar de nuevo",
       "invite_again_note": "Quien abra este enlace ocupará el puesto de {name}. Se verá durante el resto de la partida.",
-      "safari_note": "Safari puede borrar esta partida si no entras en 7 días. Si tienes Mentria en la pantalla de inicio, sigue allí."
+      "safari_note": "Safari puede borrar esta partida si no entras en 7 días. Si tienes Mentria en la pantalla de inicio, sigue allí.",
+      "not_here_both": "{name} no está. La partida sigue cuando estén los dos.",
+      "waiting_dice": "Esperando al dispositivo de {name} para tirar juntos",
+      "waiting_dice_all": "Esperando a los otros dispositivos para tirar juntos",
+      "first_dice": "Los primeros dados se tiran cuando estén los dos.",
+      "cube_note": "Con el cubo de doblar, tu amigo tiene que estar presente en casi todas las tiradas.",
+      "chat_empty_all": "El chat funciona mientras tus amigos están aquí. No se guarda."
     },
     "ask": {
       "draw_offer": "Ofrecer tablas",
@@ -9237,7 +9248,15 @@
       "accept": "Aceptar",
       "decline": "Rechazar",
       "joined": "{name} se unió",
-      "elsewhere": "Ya jugaste en otro dispositivo"
+      "elsewhere": "Ya jugaste en otro dispositivo",
+      "again_many": "Alguien quiere la revancha",
+      "started": "Tu partida con amigos ha empezado",
+      "resign": "¿Abandonar la partida? Gana {name}. La partida terminada queda guardada para los dos.",
+      "leave": "¿Salir de la mesa? La máquina juega por ti hasta que vuelvas.",
+      "leave_ok": "Salir de la mesa",
+      "stay": "Quedarme",
+      "resign_ok": "Abandonar",
+      "leave_two": "¿Salir de la mesa? La partida termina, porque solo queda una persona."
     },
     "end": {
       "unfinished": "Sin terminar",
@@ -9245,7 +9264,9 @@
       "older": "Sin terminar: empezó con una versión anterior",
       "agreed": "de mutuo acuerdo",
       "you_resigned": "Abandonaste",
-      "they_resigned": "{name} abandonó"
+      "they_resigned": "{name} abandonó",
+      "left": "{name} ha salido, así que la partida termina aquí.",
+      "you_left": "Has salido de la mesa, así que la partida termina aquí."
     },
     "why": {
       "offline": "No se puede conectar con el servidor. Revisa tu conexión.",
@@ -9267,7 +9288,8 @@
       "card": "El mensaje no salió. Envía el enlace.",
       "code": "Ese código no es válido. Los códigos duran 15 minutos.",
       "removed": "Esta partida ya no está en este dispositivo.",
-      "refused": "No se pudo añadir esta partida aquí. Sigue en tu otro dispositivo."
+      "refused": "No se pudo añadir esta partida aquí. Sigue en tu otro dispositivo.",
+      "turn": "Ya no es tu turno."
     },
     "list": {
       "invited": "En espera",
@@ -9281,7 +9303,8 @@
       "with_friend": "Jugar con un amigo",
       "remove": "Quitar",
       "confirm_remove": "¿Quitar esta partida de este dispositivo?",
-      "confirm_remove_friend": "¿Quitar esta partida de este dispositivo? {name} conserva su copia."
+      "confirm_remove_friend": "¿Quitar esta partida de este dispositivo? {name} conserva su copia.",
+      "started": "Ha empezado"
     },
     "page": {
       "invites": "{game}: {name} te invita a jugar",
@@ -9355,7 +9378,53 @@
     "bar": {
       "away": "Ausente",
       "offline": "Sin conexión",
-      "draw": "Tablas"
+      "draw": "Tablas",
+      "resign": "Abandonar",
+      "leave": "Salir",
+      "back": "Ya volví",
+      "friends": "Amigos"
+    },
+    "mode": "Amigo en línea",
+    "lobby": {
+      "players": "Jugadores",
+      "friend": "Amigo",
+      "computer": "Máquina",
+      "open": "Libre",
+      "timer": "Tiempo por turno",
+      "secs": "{n} s",
+      "timer_note": "Si alguien tarda más, su turno pasa o lo juega la máquina.",
+      "need_friend": "Uno de los otros puestos tiene que ser para un amigo.",
+      "link_note": "Un mismo enlace sirve para todos los puestos libres, durante 7 días.",
+      "start": "Empezar la partida",
+      "need_one": "Puedes empezar cuando se una un amigo.",
+      "open_note": "La máquina juega los puestos libres.",
+      "waiting": "Esperando a tus amigos",
+      "wait_host": "Esperando a que {name} empiece",
+      "wait_host_note": "Tienes un puesto. La partida empieza sola en cuanto pulse el botón.",
+      "others": "Aún puede unirse más gente",
+      "deciding": "Los dados deciden quién empieza",
+      "ready": "Todo listo",
+      "rolled": "{name} sacó un {n}",
+      "captured": "{name} capturó a {other}",
+      "captured_you": "{name} te capturó",
+      "away_two": "La partida espera a {name}"
+    },
+    "skip": {
+      "pass": "{name} no tiró a tiempo. Pierde el turno.",
+      "pass_you": "No tiraste a tiempo. Pierdes el turno.",
+      "late": "Se acabó el tiempo. La máquina movió por {name}.",
+      "late_you": "Se acabó el tiempo. La máquina movió por ti.",
+      "out": "La máquina juega por {name} hasta que vuelva.",
+      "out_you": "La máquina juega por ti hasta que vuelvas.",
+      "left": "{name} ha salido. La máquina juega en su lugar.",
+      "dropped": "{name} se ha desconectado. La máquina juega en su lugar.",
+      "dropped_pass": "{name} se desconectó mientras se tiraba el dado. {other} pierde el turno.",
+      "dropped_pass_you": "{name} se desconectó mientras se tiraba el dado. Pierdes el turno.",
+      "auto": "La máquina juega por {name}",
+      "auto_you": "La máquina juega por ti",
+      "back": "{name} ha vuelto.",
+      "back_you": "Has vuelto.",
+      "secs": "Quedan {n} segundos"
     }
   },
   "audience": {

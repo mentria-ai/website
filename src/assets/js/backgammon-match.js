@@ -145,6 +145,38 @@
 
   const rows = (m) => m.list;
 
+  const turned = (dice) => dice.slice().reverse();
+  const none = (v) => v || 0;
+
+  function flip(s) {
+    const { OFF, BAR } = Board;
+    const at = s.at.slice();
+    for (let i = 1; i < BAR; i++) at[i] = none(-s.at[BAR - i]);
+    [at[0], at[BAR], at[OFF], at[OFF + 1]] = [s.at[BAR], s.at[0], s.at[OFF + 1], s.at[OFF]];
+    return { ...s, at, score: turned(s.score), owner: s.owner < 0 ? s.owner : 1 - s.owner, seat: 1 - s.seat, roll: s.roll && turned(s.roll), last: s.last && { ...s.last, winner: 1 - s.last.winner } };
+  }
+
+  function pass(m) {
+    m.state = Rules.skip(m.state);
+    m.turn = null;
+  }
+
+  function follow({ options, version, opening, entries, seat }) {
+    const see = (dice) => (seat ? turned(dice) : dice.slice());
+    const m = create({ options, opening: see(opening), v: version });
+    return entries.every((e) => heed(m, e, seat)) ? m : null;
+  }
+
+  function heed(m, e, seat) {
+    if (e.kind === 'seat') {
+      if (e.passed) pass(m);
+      return true;
+    }
+    if (e.kind !== 'move') return true;
+    const dice = e.dice || [];
+    return !!add(m, e.text, seat && e.text === 'O' ? turned(dice) : dice);
+  }
+
   const encode = (m, extra) => ({ v: 1, rules: m.v, options: m.options, opening: m.opening, log: m.log.slice(), rolls: m.rolls.slice(), turn: m.turn && { dice: m.turn.dice, steps: m.turn.steps }, ...extra });
 
   function decode(raw) {
@@ -177,5 +209,5 @@
     rolls: '61 14 61 46 55 26 54 43 22 13 43 25 51 54 65 23 24 52 63 25 53 66 63 43 65 54 64 54 22 32 25 12 23 66 33 56 55 52 44'.split(' ')
   };
 
-  window.BackgammonMatch = { CLIP, parse, create, throwDice, legal, reach, step, back, close, add, rows, notation, encode, decode };
+  window.BackgammonMatch = { CLIP, parse, create, throwDice, legal, reach, step, back, close, add, rows, notation, encode, decode, flip, follow, heed };
 })();

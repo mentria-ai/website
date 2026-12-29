@@ -1,6 +1,7 @@
 import { hub as pageHub } from '../play/page.js';
 import { fill, h, button, gameRow, why, ask } from '../play/ui.js';
 import { rulesFor } from '../play/rules.js';
+import { GAMES as TABLES } from '../play/games.js';
 import { b64u, sha256 } from '../play/hash.js';
 import { inviteLink } from '../play/invite.js';
 import { bond } from '../play/contacts.js';
@@ -67,7 +68,8 @@ export const createGames = ({ strings: P, names, prefix, socket, onList }) => {
   const make = async (g, { fp, name }) => {
     const rules = await rulesFor(g);
     const b = fp ? bond(fp) : null;
-    const table = await start().host(rules, { first: 0, name, contact: b || undefined });
+    const seats = !fp && TABLES[g].seats > 2 ? [{ kind: 'me' }, { kind: 'open' }, { kind: 'open' }, { kind: 'open' }] : undefined;
+    const table = await start().host(rules, { seats, first: rules.skip ? 'random' : 0, name, contact: b || undefined });
     try { await table.invite(); } catch (e) { await table.forget(); throw e; }
     const { id, token } = table;
     table.close();
@@ -89,7 +91,7 @@ export const createGames = ({ strings: P, names, prefix, socket, onList }) => {
     let state = '';
     const act = (label, fn, main) => h('button', { type: 'button', className: `m-btn ${main ? 'm-btn--primary' : 'm-btn--ghost'}`, text: label, on: { click: fn } });
     const set = (text, ...buttons) => { const sig = text + buttons.map((b) => b.textContent).join(); if (sig === state) return; state = sig; line.textContent = text; acts.replaceChildren(...buttons); };
-    const isOver = (t) => (t.over && t.result ? (t.result.winner === null ? P.list.over : fill(t.mine.includes(t.result.winner) ? P.card.won : P.card.lost, { name: t.name || who })) : '');
+    const isOver = (t) => (t.over && t.result ? (t.result.winner === null || (t.many && !t.mine.includes(t.result.winner)) ? P.list.over : fill(t.mine.includes(t.result.winner) ? P.card.won : P.card.lost, { name: t.name || who })) : '');
     const look = async () => {
       set(P.page.checking);
       const got = await start().peek(part.tk);
@@ -114,7 +116,7 @@ export const createGames = ({ strings: P, names, prefix, socket, onList }) => {
       if (own) {
         if (own.k.lost) { set(P.why[own.k.lost] || P.card.closed); return; }
         const t = play.tables().find((x) => x.id === own.k.id);
-        const text = t && (isOver(t) || (t.status === 'invited' && !t.news ? P.card.mine : { 'your-turn': P.list.your_turn, 'their-turn': P.list.their_turn, invited: P.list.joined, over: P.list.over }[t.status]));
+        const text = t && (isOver(t) || (t.status === 'invited' && !t.news ? (t.host ? P.card.mine : P.list.invited) : { 'your-turn': P.list.your_turn, 'their-turn': P.list.their_turn, invited: t.host ? P.list.joined : P.list.started, over: P.list.over }[t.status]));
         set(text || P.card.closed, act(P.card.open, () => open(part.g, own.k.id), t && (t.status === 'your-turn' || t.news) && !t.over));
         return;
       }

@@ -876,7 +876,7 @@ export function showSetup(opts) {
   return setupP;
 }
 
-async function setup({ service, secret, knownCode, verifyCode, knownPassphrase, remember, onRemember, chats }) {
+async function setup({ service, secret, knownCode, verifyCode, knownPassphrase, remember, onRemember, onLater, chats }) {
   const supportP = prfSupport().catch(() => 'unknown');
   const T0 = await copy();
   await domReady();
@@ -928,10 +928,19 @@ async function setup({ service, secret, knownCode, verifyCode, knownPassphrase, 
     focusEl(form.querySelector('.m-usheet__title'));
   }
 
+  function saidLater() {
+    if (prog.created || closed || !onLater) return;
+    onLater();
+  }
+
   function later() {
     if (prog.created) return null;
     const b = button('not-now', 'not_now', false);
-    b.addEventListener('click', () => { if (!busy) finish(false); });
+    b.addEventListener('click', () => {
+      if (busy) return;
+      saidLater();
+      finish(false);
+    });
     return b;
   }
 
@@ -1239,6 +1248,7 @@ async function setup({ service, secret, knownCode, verifyCode, knownPassphrase, 
         wrapUp(false, true);
         return false;
       }
+      saidLater();
       finish(complete());
       if (keeping) toast(T.not_saved);
       return true;

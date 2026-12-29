@@ -7,7 +7,7 @@ export { choice, tick, seatPlanner } from './lobby.js';
 const EVENTS = ['move', 'sync', 'roll', 'seats', 'link', 'over', 'offer', 'again', 'problem'];
 const NONE = {};
 
-export const mountFriend = ({ rules, game, root, strings: P, gameName, prefix = '', sides, sideOf, setup, colours = null, tones = null, together = false, board, view, most = 1, onNews, mount = mountPanel, play = window.MentriaPlay, hidden = () => document.hidden, address = (id) => history.replaceState(null, '', `${location.pathname}${location.search}${id ? `#t=${id}` : ''}`), later = (fn, ms) => setTimeout(fn, ms) }) => {
+export const mountFriend = ({ rules, game, root, strings: P, gameName, prefix = '', sides, sideOf, setup, colours = null, tones = null, together = false, board, view, most = 1, onNews, onSay, unfocus, mount = mountPanel, play = window.MentriaPlay, hidden = () => document.hidden, address = (id) => history.replaceState(null, '', `${location.pathname}${location.search}${id ? `#t=${id}` : ''}`), later = (fn, ms) => setTimeout(fn, ms) }) => {
   let table = null;
   let off = [];
   let run = 0;
@@ -31,6 +31,9 @@ export const mountFriend = ({ rules, game, root, strings: P, gameName, prefix = 
 
   const mind = () => { at = table.log.length; mark = table.markAt(at); thrown = 0; };
 
+  const cast = () => { const { dice, turn: seat } = table; return !!dice && dice.length > 0 && seat >= 0 && !table.mine.includes(seat); };
+  const owed = () => !table.result && cast() && at === table.log.length && thrown !== at + 1 && !hidden();
+
   const rest = () => {
     if (!table || busy) return;
     could = table.myTurn;
@@ -44,6 +47,7 @@ export const mountFriend = ({ rules, game, root, strings: P, gameName, prefix = 
       return;
     }
     ended = '';
+    if (owed()) { rolled({ seat: table.turn, dice: table.dice }); return; }
     view.idle();
   };
 
@@ -53,6 +57,7 @@ export const mountFriend = ({ rules, game, root, strings: P, gameName, prefix = 
     busy = false;
     mind();
     view.lay(table, why);
+    if (cast()) thrown = at + 1;
     rest();
   };
 
@@ -86,13 +91,13 @@ export const mountFriend = ({ rules, game, root, strings: P, gameName, prefix = 
     if (at < table.log.length) { if (!busy) pump(); } else if (!busy) rest();
   };
 
-  const rolled = ({ seat, dice }) => {
+  const rolled = ({ seat, dice, auto }) => {
     if (!table || busy || at !== table.log.length || thrown === at + 1 || hidden()) return;
     const n = at + 1;
     pump(async () => {
       if (table.mine.includes(seat)) stop();
       thrown = n;
-      await view.rolled(seat, dice);
+      await view.rolled(seat, dice, !!auto);
     });
   };
 
@@ -121,10 +126,10 @@ export const mountFriend = ({ rules, game, root, strings: P, gameName, prefix = 
       seats: () => {
         if (!t.core) { if (t.phase === 'lobby') view.lay(t, 'seats'); view.bars(); return; }
         if (at < t.log.length) changed('');
-        else if (!busy && !t.result) { if (t.myTurn !== could) rest(); else view.seats(); }
+        else if (!busy && !t.result) { if (t.myTurn !== could || owed()) rest(); else view.seats(); }
         view.bars();
       },
-      link: () => view.bars(),
+      link: () => { view.bars(); if (view.link) view.link(); },
       over: () => { if (!busy) { if (at < t.log.length) changed(''); else rest(); } },
       offer: (d) => view.ask(d),
       again: (d) => { panel.set(d.table); show(d.table); },
@@ -143,7 +148,7 @@ export const mountFriend = ({ rules, game, root, strings: P, gameName, prefix = 
     view.clear();
   };
 
-  const panel = mount(root, { play, game, strings: P, gameName, prefix, sides, sideOf, setup, colours, tones, together, board, onNews, onTable: (t) => { if (t) show(t); else clear(); }, onList: () => view.list() });
+  const panel = mount(root, { play, game, strings: P, gameName, prefix, sides, sideOf, setup, colours, tones, together, board, onNews, onSay, unfocus, onTable: (t) => { if (t) show(t); else clear(); }, onList: () => view.list() });
 
   const F = {
     panel,
@@ -163,6 +168,7 @@ export const mountFriend = ({ rules, game, root, strings: P, gameName, prefix = 
       const s = table && table.seats[seat];
       if (!s) return '';
       if (s.kind === 'me') return F.sending;
+      if (s.left && !table.result) return P.list.left;
       return s.kind === 'friend' && s.gone && !table.cut && !table.result ? P.bar.away : '';
     },
     skip: (entry) => (table ? skipText(P, table, entry, (seat) => seatName(P, table, seat, colours && colours[table.size])) : ''),

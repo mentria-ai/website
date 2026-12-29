@@ -9210,7 +9210,7 @@
       "over": "Partie terminée",
       "play_here": "Jouer ici",
       "given": "{host} a donné cette place à une nouvelle invitation. {name} joue maintenant.",
-      "score": "Vous {a}, {name} {b}",
+      "score": "Parties gagnées : vous {a}, {name} {b}",
       "quiet_note": "Aucun coup depuis 7 jours. Vous pouvez terminer la partie ; personne ne gagne.",
       "end_game": "Terminer cette partie",
       "confirm_end": "Terminer cette partie sans résultat ?",
@@ -9226,9 +9226,16 @@
       "not_here_both": "{name} n’est pas là. La partie reprend quand vous serez là tous les deux.",
       "waiting_dice": "En attente de l’appareil de {name} pour lancer avec vous",
       "waiting_dice_all": "En attente des autres appareils pour lancer avec vous",
-      "first_dice": "Les premiers dés sont lancés quand vous êtes là tous les deux.",
+      "first_dice": "Les premiers dés sont lancés une fois que vous avez tous les deux ouvert la partie. Pas besoin d’être là en même temps.",
       "cube_note": "Avec le videau, votre ami doit être là pour presque tous les lancers.",
-      "chat_empty_all": "Le chat marche tant que vos amis sont là. Il n’est pas enregistré."
+      "chat_empty_all": "Le chat marche tant que vos amis sont là. Il n’est pas enregistré.",
+      "quiet_wait": "Aucun coup depuis 7 jours. Le dernier coup de {name} n’est peut-être pas arrivé. Il arrivera à sa prochaine visite sur Mentria. Vous pouvez aussi terminer la partie ; personne ne gagne.",
+      "your_turn_away": "À vous de jouer. {name} n’est pas là et verra votre coup plus tard.",
+      "offline_many": "Vous êtes hors ligne. Les autres continuent à jouer.",
+      "seat_wait": "En attente de {name}. Vous aurez la place à sa prochaine visite sur Mentria.",
+      "chat_missed": "Non remis à {name}",
+      "left_game": "{name} a retiré cette partie et ne voit plus vos coups.",
+      "score_match": "Matchs gagnés : vous {a}, {name} {b}"
     },
     "ask": {
       "draw_offer": "Proposer la nulle",
@@ -9256,7 +9263,8 @@
       "leave_ok": "Quitter la table",
       "stay": "Rester",
       "resign_ok": "Abandonner",
-      "leave_two": "Quitter la table ? La partie s’arrête, car il ne reste qu’une personne."
+      "leave_two": "Quitter la table ? La partie s’arrête, car il ne reste qu’une personne.",
+      "again_declined": "{name} ne peut pas jouer la revanche maintenant"
     },
     "end": {
       "unfinished": "Non terminée",
@@ -9289,7 +9297,12 @@
       "code": "Ce code n’est pas valable. Les codes durent 15 minutes.",
       "removed": "Cette partie n’est plus sur cet appareil.",
       "refused": "Impossible d’ajouter cette partie ici. Elle est toujours sur votre autre appareil.",
-      "turn": "Ce n’est plus à vous de jouer."
+      "turn": "Ce n’est plus à vous de jouer.",
+      "table_full": "La table de {name} est complète. Demandez-lui une autre invitation.",
+      "table_full_plain": "Cette table est complète. Demandez une autre invitation.",
+      "table_started": "La partie de {name} a déjà commencé. Demandez-lui une invitation pour la prochaine.",
+      "table_started_plain": "Cette partie a déjà commencé. Demandez une invitation pour la prochaine.",
+      "again-started": "La revanche a commencé sans vous."
     },
     "list": {
       "invited": "En attente",
@@ -9304,7 +9317,13 @@
       "remove": "Retirer",
       "confirm_remove": "Retirer cette partie de cet appareil ?",
       "confirm_remove_friend": "Retirer cette partie de cet appareil ? {name} garde sa copie.",
-      "started": "Commencée"
+      "started": "Commencée",
+      "first_dice": "Lancez les premiers dés",
+      "declined": "A dit pas maintenant",
+      "left": "A quitté la partie",
+      "confirm_remove_running": "Retirer cette partie en cours ? Vous ne pourrez plus y revenir, et {name} verra votre départ.",
+      "confirm_remove_running_plain": "Retirer cette partie en cours ? Vous ne pourrez plus y revenir, et votre ami verra votre départ.",
+      "confirm_remove_running_many": "Retirer cette partie en cours ? Vous ne pourrez plus y revenir. L’ordinateur joue pour vous."
     },
     "page": {
       "invites": "{game} : {name} vous invite à jouer",
@@ -9407,7 +9426,9 @@
       "rolled": "{name} a fait {n}",
       "captured": "{name} a capturé {other}",
       "captured_you": "{name} vous a capturé",
-      "away_two": "La partie attend {name}"
+      "away_two": "La partie attend {name}",
+      "all_here": "Tout le monde est là",
+      "no_answer": "Pas encore de réponse : {name}"
     },
     "skip": {
       "pass": "{name} n’a pas lancé à temps. Son tour passe.",
@@ -9424,7 +9445,11 @@
       "auto_you": "L’ordinateur joue pour vous",
       "back": "{name} est de retour.",
       "back_you": "Vous êtes de retour.",
-      "secs": "Plus que {n} secondes"
+      "secs": "Plus que {n} secondes",
+      "leaving_you": "Vous partez après ce tour. Ensuite, l’ordinateur joue pour vous.",
+      "returning_you": "Vous rejouez dès le prochain tour.",
+      "thrown": "Temps écoulé. L’ordinateur a lancé pour {name}.",
+      "thrown_you": "Temps écoulé. L’ordinateur a lancé pour vous."
     }
   },
   "audience": {

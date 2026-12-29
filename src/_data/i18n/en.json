@@ -9210,7 +9210,7 @@
       "over": "Game over",
       "play_here": "Play here",
       "given": "{host} gave this seat to a new invite. {name} plays it now.",
-      "score": "You {a}, {name} {b}",
+      "score": "Games won: you {a}, {name} {b}",
       "quiet_note": "No move for 7 days. You can end this game; nobody wins.",
       "end_game": "End this game",
       "confirm_end": "End this game as not finished?",
@@ -9226,9 +9226,16 @@
       "not_here_both": "{name} isn't here. The game goes on when you're both back.",
       "waiting_dice": "Waiting for {name}'s device to throw with you",
       "waiting_dice_all": "Waiting for the other devices to throw with you",
-      "first_dice": "The first dice are thrown when you're both here.",
+      "first_dice": "The first dice are thrown once you have both opened the game. You don't have to be here at the same time.",
       "cube_note": "With the doubling cube on, your friend has to be here for most rolls.",
-      "chat_empty_all": "Chat works while your friends are here. It isn't saved."
+      "chat_empty_all": "Chat works while your friends are here. It isn't saved.",
+      "quiet_wait": "No move for 7 days. {name}'s last move may not have arrived. It comes when they open Mentria again. You can also end this game; nobody wins.",
+      "your_turn_away": "Your turn. {name} isn't here and will see your move later.",
+      "offline_many": "You're offline. The others play on.",
+      "seat_wait": "Waiting for {name}. You get the seat when they open Mentria.",
+      "chat_missed": "Not delivered to {name}",
+      "left_game": "{name} removed this game and can't see your moves any more.",
+      "score_match": "Matches won: you {a}, {name} {b}"
     },
     "ask": {
       "draw_offer": "Offer a draw",
@@ -9256,7 +9263,8 @@
       "leave_ok": "Leave the table",
       "stay": "Stay",
       "resign_ok": "Resign",
-      "leave_two": "Leave the table? The game ends, because only one of you is left."
+      "leave_two": "Leave the table? The game ends, because only one of you is left.",
+      "again_declined": "{name} can't play a rematch now"
     },
     "end": {
       "unfinished": "Not finished",
@@ -9289,7 +9297,12 @@
       "code": "That code isn't valid. Codes last 15 minutes.",
       "removed": "This game is no longer on this device.",
       "refused": "This game couldn't be added here. It's still on your other device.",
-      "turn": "It isn't your turn any more."
+      "turn": "It isn't your turn any more.",
+      "table_full": "{name}'s table is full. Ask them for a new invite.",
+      "table_full_plain": "This table is full. Ask for a new invite.",
+      "table_started": "{name}'s game has already started. Ask them to invite you to the next one.",
+      "table_started_plain": "This game has already started. Ask for an invite to the next one.",
+      "again-started": "The rematch started without you."
     },
     "list": {
       "invited": "Waiting",
@@ -9304,7 +9317,13 @@
       "remove": "Remove",
       "confirm_remove": "Remove this game from this device?",
       "confirm_remove_friend": "Remove this game from this device? {name} keeps their copy.",
-      "started": "Started"
+      "started": "Started",
+      "first_dice": "Throw the first dice",
+      "declined": "Said not now",
+      "left": "Left the game",
+      "confirm_remove_running": "Remove this running game? You can't come back to it, and {name} will see that you left.",
+      "confirm_remove_running_plain": "Remove this running game? You can't come back to it, and your friend will see that you left.",
+      "confirm_remove_running_many": "Remove this running game? You can't come back to it. The computer plays for you."
     },
     "page": {
       "invites": "{name} invites you to play {game}",
@@ -9407,7 +9426,9 @@
       "rolled": "{name} rolled {n}",
       "captured": "{name} captured {other}",
       "captured_you": "{name} captured you",
-      "away_two": "The game waits for {name}"
+      "away_two": "The game waits for {name}",
+      "all_here": "Everyone is here",
+      "no_answer": "No answer yet: {name}"
     },
     "skip": {
       "pass": "{name} didn't throw in time. Their turn passes.",
@@ -9424,7 +9445,11 @@
       "auto_you": "The computer plays for you",
       "back": "{name} is back.",
       "back_you": "You're back.",
-      "secs": "{n} seconds left"
+      "secs": "{n} seconds left",
+      "leaving_you": "You're leaving after this turn. Then the computer plays for you.",
+      "returning_you": "You're back from the next turn.",
+      "thrown": "Time's up. The computer threw for {name}.",
+      "thrown_you": "Time's up. The computer threw for you."
     }
   },
   "audience": {

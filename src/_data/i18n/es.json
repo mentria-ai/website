@@ -9210,7 +9210,7 @@
       "over": "Partida terminada",
       "play_here": "Jugar aquí",
       "given": "{host} dio este puesto a una nueva invitación. Ahora juega {name}.",
-      "score": "Tú {a}, {name} {b}",
+      "score": "Partidas ganadas: tú {a}, {name} {b}",
       "quiet_note": "Sin jugadas en 7 días. Puedes terminar la partida; nadie gana.",
       "end_game": "Terminar esta partida",
       "confirm_end": "¿Terminar esta partida sin acabar?",
@@ -9226,9 +9226,16 @@
       "not_here_both": "{name} no está. La partida sigue cuando estén los dos.",
       "waiting_dice": "Esperando al dispositivo de {name} para tirar juntos",
       "waiting_dice_all": "Esperando a los otros dispositivos para tirar juntos",
-      "first_dice": "Los primeros dados se tiran cuando estén los dos.",
+      "first_dice": "Los primeros dados se tiran cuando los dos hayan abierto la partida. No hace falta estar a la vez.",
       "cube_note": "Con el cubo de doblar, tu amigo tiene que estar presente en casi todas las tiradas.",
-      "chat_empty_all": "El chat funciona mientras tus amigos están aquí. No se guarda."
+      "chat_empty_all": "El chat funciona mientras tus amigos están aquí. No se guarda.",
+      "quiet_wait": "Sin jugadas en 7 días. Puede que la última de {name} no haya llegado. Llegará cuando vuelva a abrir Mentria. También puedes terminar la partida; nadie gana.",
+      "your_turn_away": "Tu turno. {name} no está y verá tu jugada más tarde.",
+      "offline_many": "Estás sin conexión. Los demás siguen jugando.",
+      "seat_wait": "Esperando a {name}. Tendrás el puesto cuando abra Mentria.",
+      "chat_missed": "No entregado a {name}",
+      "left_game": "{name} quitó esta partida y ya no ve tus jugadas.",
+      "score_match": "Encuentros ganados: tú {a}, {name} {b}"
     },
     "ask": {
       "draw_offer": "Ofrecer tablas",
@@ -9256,7 +9263,8 @@
       "leave_ok": "Salir de la mesa",
       "stay": "Quedarme",
       "resign_ok": "Abandonar",
-      "leave_two": "¿Salir de la mesa? La partida termina, porque solo queda una persona."
+      "leave_two": "¿Salir de la mesa? La partida termina, porque solo queda una persona.",
+      "again_declined": "{name} no puede jugar la revancha ahora"
     },
     "end": {
       "unfinished": "Sin terminar",
@@ -9289,7 +9297,12 @@
       "code": "Ese código no es válido. Los códigos duran 15 minutos.",
       "removed": "Esta partida ya no está en este dispositivo.",
       "refused": "No se pudo añadir esta partida aquí. Sigue en tu otro dispositivo.",
-      "turn": "Ya no es tu turno."
+      "turn": "Ya no es tu turno.",
+      "table_full": "La mesa de {name} está llena. Pídele otra invitación.",
+      "table_full_plain": "Esta mesa está llena. Pide otra invitación.",
+      "table_started": "La partida de {name} ya ha empezado. Pídele que te invite a la próxima.",
+      "table_started_plain": "Esta partida ya ha empezado. Pide una invitación para la próxima.",
+      "again-started": "La revancha empezó sin ti."
     },
     "list": {
       "invited": "En espera",
@@ -9304,7 +9317,13 @@
       "remove": "Quitar",
       "confirm_remove": "¿Quitar esta partida de este dispositivo?",
       "confirm_remove_friend": "¿Quitar esta partida de este dispositivo? {name} conserva su copia.",
-      "started": "Ha empezado"
+      "started": "Ha empezado",
+      "first_dice": "Tira los primeros dados",
+      "declined": "Dijo que ahora no",
+      "left": "Dejó la partida",
+      "confirm_remove_running": "¿Quitar esta partida en curso? No podrás volver a ella y {name} verá que te fuiste.",
+      "confirm_remove_running_plain": "¿Quitar esta partida en curso? No podrás volver a ella y tu amigo verá que te fuiste.",
+      "confirm_remove_running_many": "¿Quitar esta partida en curso? No podrás volver a ella. La máquina juega por ti."
     },
     "page": {
       "invites": "{game}: {name} te invita a jugar",
@@ -9407,7 +9426,9 @@
       "rolled": "{name} sacó un {n}",
       "captured": "{name} capturó a {other}",
       "captured_you": "{name} te capturó",
-      "away_two": "La partida espera a {name}"
+      "away_two": "La partida espera a {name}",
+      "all_here": "Ya están todos",
+      "no_answer": "Aún sin respuesta: {name}"
     },
     "skip": {
       "pass": "{name} no tiró a tiempo. Pierde el turno.",
@@ -9424,7 +9445,11 @@
       "auto_you": "La máquina juega por ti",
       "back": "{name} ha vuelto.",
       "back_you": "Has vuelto.",
-      "secs": "Quedan {n} segundos"
+      "secs": "Quedan {n} segundos",
+      "leaving_you": "Sales después de este turno. Luego la máquina juega por ti.",
+      "returning_you": "Vuelves a jugar en el próximo turno.",
+      "thrown": "Se acabó el tiempo. La máquina tiró por {name}.",
+      "thrown_you": "Se acabó el tiempo. La máquina tiró por ti."
     }
   },
   "audience": {

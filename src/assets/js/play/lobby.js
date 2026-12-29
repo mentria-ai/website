@@ -1,4 +1,4 @@
-import { fill, h, button } from './dom.js';
+import { fill, h, button, cap, together } from './dom.js';
 
 export const seatName = (P, table, seat, colours) => {
   const s = table.seats[seat];
@@ -34,7 +34,7 @@ export const choice = (label, list, get, set) => {
       b.setAttribute('aria-pressed', String(on));
     }
   };
-  seg.append(...list.map(([value, text]) => h('button', { type: 'button', 'data-value': String(value), on: { click: () => { set(value); draw(); } } }, h('span', { text }))));
+  seg.append(...list.map(([value, text, name]) => h('button', { type: 'button', 'data-value': String(value), 'aria-label': name, on: { click: () => { set(value); draw(); } } }, h('span', { text: cap(text) }))));
   draw();
   return { el, draw };
 };
@@ -57,13 +57,13 @@ export const cleanPlan = (raw, sizes) => {
   return { count, kinds, wait: WAITS.includes(r.wait) ? r.wait : 60, quick: r.quick === true };
 };
 
-export const seatPlanner = ({ strings: P, sizes, colours, tones, quick, kept, keep = () => {} }) => {
+export const seatPlanner = ({ strings: P, sizes, colours, tones, quick, kept, counted, keep = () => {} }) => {
   const S = P.lobby;
   const plan = cleanPlan(kept, sizes);
   const seats = h('div', { className: 'pt-field' });
   const timer = h('div', { className: 'pt-timer' });
   const changed = () => { keep({ ...plan, kinds: plan.kinds.slice() }); draw(); };
-  const players = choice(S.players, sizes.map((n) => [n, String(n)]), () => plan.count, (n) => { Object.assign(plan, cleanPlan({ ...plan, count: n }, sizes)); changed(); });
+  const players = choice(S.players, sizes.map((n) => [n, String(n), counted && fill(counted, { n })]), () => plan.count, (n) => { Object.assign(plan, cleanPlan({ ...plan, count: n }, sizes)); changed(); });
   const waits = choice(S.timer, WAITS.map((n) => [n, fill(S.secs, { n })]), () => plan.wait, (n) => { plan.wait = n; changed(); });
   timer.append(waits.el, h('p', { className: 'pt-note pt-note--small', text: S.timer_note }));
   const quickly = quick ? tick(quick, () => plan.quick, (on) => { plan.quick = on; changed(); }) : null;
@@ -71,7 +71,7 @@ export const seatPlanner = ({ strings: P, sizes, colours, tones, quick, kept, ke
     const kind = plan.kinds[i - 1];
     const last = kind === 'open' && plan.kinds.slice(0, plan.count - 1).filter((k) => k === 'open').length === 1;
     const name = colours[plan.count][i];
-    return h('div', { className: 'pt-seat' }, dot(tones[plan.count][i]), h('span', { className: 'pt-seat-name', text: name }), h('div', { className: 'pt-seg', role: 'group', 'aria-label': name }, KINDS.map((k) => h('button', { type: 'button', 'data-seat': `${i}-${k}`, className: kind === k ? 'is-on' : '', 'aria-pressed': String(kind === k), disabled: last && k === 'computer', title: last && k === 'computer' ? S.need_friend : undefined, on: { click: () => { plan.kinds[i - 1] = k; changed(); } } }, h('span', { text: k === 'open' ? S.friend : S.computer })))));
+    return h('div', { className: 'pt-seat' }, dot(tones[plan.count][i]), h('span', { className: 'pt-seat-name', text: name }), h('div', { className: 'pt-seg', role: 'group', 'aria-label': name }, KINDS.map((k) => h('button', { type: 'button', 'data-seat': `${i}-${k}`, className: kind === k ? 'is-on' : '', 'aria-pressed': String(kind === k), disabled: last && k === 'computer', title: last && k === 'computer' ? S.need_friend : undefined, on: { click: () => { plan.kinds[i - 1] = k; changed(); } } }, h('span', { text: cap(k === 'open' ? S.friend : S.computer) })))));
   };
   const el = h('div', { className: 'pt-plan' }, players.el, seats, timer, quickly && quickly.el);
   function draw() {
@@ -99,19 +99,26 @@ export const seatList = ({ table, strings: P, colours, tones }) => {
   const S = P.lobby;
   const n = table.size;
   const who = (s) => (s.kind === 'me' ? P.panel.you : s.kind === 'computer' ? S.computer : s.kind === 'friend' ? s.name || P.panel.friend : S.open);
-  return h('ul', { className: 'pt-seats', id: 'pt-seats' }, table.seats.map((s) => h('li', { className: `pt-seat${s.kind === 'open' ? ' is-open' : ''}` },
+  const known = table.k.role === 'host' || !!table.k.lobby.who;
+  return h('ul', { className: 'pt-seats', id: 'pt-seats' }, table.seats.filter((s) => known || s.kind !== 'open').map((s) => h('li', { className: `pt-seat${s.kind === 'open' ? ' is-open' : ''}` },
     s.unsure ? dot('var(--term-border-strong)') : dot(tones[n][s.seat]),
     h('span', { className: 'pt-seat-name', text: who(s) }),
     s.unsure || s.kind === 'open' ? null : h('span', { className: 'pt-seat-who', text: colours[n][s.seat] }))));
 };
 
+export const timerText = (P, n) => `${P.lobby.timer} \u00b7 ${fill(P.lobby.secs, { n })}. ${P.lobby.timer_note}`;
+
+const answers = (P, table) => (table.refusals || []).map((name) => fill(P.ask.again_declined, { name: name || P.panel.friend })).concat((table.unanswered || []).length ? fill(P.lobby.no_answer, { name: together(table.unanswered.map((name) => name || P.panel.friend)) }) : []).map((text) => h('p', { className: 'pt-note', text }));
+
 export const lobbyView = ({ table, strings: P, colours, tones, busy, share, onStart }) => {
   const S = P.lobby;
   const parts = [seatList({ table, strings: P, colours, tones })];
   if (table.k.role === 'guest') {
-    parts.push(h('p', { className: 'pt-note', text: S.wait_host_note }));
+    if (!table.k.lobby.who) parts.push(h('p', { className: 'pt-note', text: S.others }));
+    parts.push(h('p', { className: 'pt-note', text: S.wait_host_note }), h('p', { className: 'pt-note', text: timerText(P, table.terms.w) }));
     return parts;
   }
+  parts.push(...answers(P, table));
   const joined = table.seats.some((s) => s.kind === 'friend');
   const open = table.seats.some((s) => s.kind === 'open');
   const start = button(S.start, onStart, { main: joined, props: { id: 'pt-start', disabled: !joined || busy } });

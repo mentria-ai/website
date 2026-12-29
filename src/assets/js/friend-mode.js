@@ -21,7 +21,7 @@
       if (friend) return Promise.resolve(friend);
       if (!loading) {
         loading = import('/assets/js/play/friend.js').then((lib) => {
-          friend = lib.mountFriend({ rules, game, root: $('friend-panel'), strings: P, gameName: name, prefix, ...mount(lib) });
+          friend = lib.mountFriend({ rules, game, root: $('friend-panel'), strings: P, gameName: name, prefix, unfocus, ...mount(lib) });
           return friend;
         });
         loading.catch(() => { loading = null; });
@@ -35,13 +35,17 @@
       return t.name ? say(P.ask.turn, { name: t.name }) : P.ask.turn_plain;
     }
 
-    function ask() {
+    const beside = () => [...strip.parentNode.children].filter((e) => e !== strip);
+
+    function ask(d) {
       const t = friend && friend.table;
       const next = waiting();
       const again = t && t.phase === 'over' && t.offered('again') >= 0 && !t.asked('again');
       const kind = next ? 'turn' : again ? 'again' : '';
       const held = strip.contains(document.activeElement);
+      const under = beside().some((e) => e.contains(document.activeElement));
       strip.hidden = !kind;
+      for (const e of beside()) e.inert = !!kind;
       strip.dataset.kind = kind;
       strip.dataset.id = next ? next.id : '';
       $('btn-accept').textContent = next ? P.card.open : P.ask.accept;
@@ -52,6 +56,8 @@
         if (text) announce(text);
       }
       if (!kind && held) unfocus();
+      else if (kind && under) $('btn-accept').focus({ preventScroll: true });
+      if (d && d.declined && d.kind === 'again') show(say(P.ask.again_declined, { name: d.name || (t && t.size === 2 && friend.nameOf(1 - friend.mine)) || P.panel.friend }));
       changed();
     }
 

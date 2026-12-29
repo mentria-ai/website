@@ -1,5 +1,9 @@
 export const fill = (text, vars = {}) => String(text == null ? '' : text).replace(/\{(\w+)\}/g, (all, k) => (vars[k] === undefined || vars[k] === null ? all : String(vars[k])));
 
+export const cap = (text) => { const s = String(text == null ? '' : text); const [c = ''] = s; return c.toLocaleUpperCase((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || undefined) + s.slice(c.length); };
+
+export const together = (names) => (globalThis.MentriaPlay ? globalThis.MentriaPlay.together(names) : names.join(', '));
+
 export const h = (tag, props = {}, ...kids) => {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {

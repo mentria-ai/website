@@ -116,8 +116,8 @@ export const createGames = ({ strings: P, names, prefix, socket, onList }) => {
       if (own) {
         if (own.k.lost) { set(P.why[own.k.lost] || P.card.closed); return; }
         const t = play.tables().find((x) => x.id === own.k.id);
-        const text = t && (isOver(t) || (t.status === 'invited' && !t.news ? (t.host ? P.card.mine : P.list.invited) : { 'your-turn': P.list.your_turn, 'their-turn': P.list.their_turn, invited: t.host ? P.list.joined : P.list.started, over: P.list.over }[t.status]));
-        set(text || P.card.closed, act(P.card.open, () => open(part.g, own.k.id), t && (t.status === 'your-turn' || t.news) && !t.over));
+        const text = t && (isOver(t) || (t.status === 'invited' && !t.news ? (t.host ? (t.declined ? P.why.declined : P.card.mine) : P.list.invited) : t.left ? P.list.left : t.opening ? P.list.first_dice : { 'your-turn': P.list.your_turn, 'their-turn': P.list.their_turn, invited: t.host ? P.list.joined : P.list.started, over: P.list.over }[t.status]));
+        set(text || P.card.closed, act(P.card.open, () => open(part.g, own.k.id), t && !t.over && !t.left && (t.status === 'your-turn' || (t.status === 'invited' && t.news))));
         return;
       }
       if (Date.now() - ts > WEEK) { set(P.card.closed); return; }
@@ -148,5 +148,5 @@ export const createGames = ({ strings: P, names, prefix, socket, onList }) => {
   };
   const forget = (id) => start().remove(id);
 
-  return { games: GAMES.filter((g) => names[g]), make, render, group, news, forget, fresh: () => list().filter((t) => t.news && (t.again || !t.over)).length, ask, button };
+  return { games: GAMES.filter((g) => names[g]), make, render, group, news, forget, fresh: () => list().filter((t) => t.news && (t.again || (!t.over && t.status !== 'their-turn'))).length, ask, button };
 };

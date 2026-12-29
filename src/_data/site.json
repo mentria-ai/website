@@ -11,5 +11,12 @@
   "socialImage": "/assets/img/social-card-v2.png",
   "robots": "index, follow, max-image-preview:large",
   "language": "en",
-  "indexNowKey": "a68ba7dfc1dc7cbfb9aab1d197d2aded"
+  "indexNowKey": "a68ba7dfc1dc7cbfb9aab1d197d2aded",
+  "social": {
+    "x": "https://x.com/Mentria_ai",
+    "instagram": "https://www.instagram.com/mentria.ai/",
+    "youtube": "https://www.youtube.com/@mentria-ai",
+    "github": "https://github.com/mentria-ai/website",
+    "sponsors": "https://github.com/sponsors/mentria-ai"
+  }
 }

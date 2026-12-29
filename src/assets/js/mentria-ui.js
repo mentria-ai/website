@@ -766,9 +766,9 @@
     }
     var offer = window.MentriaInstall;
     if (offer && offer.ready()) {
-      rows.push({ run: offer.open, color: 'install', label: uiCopy('install', 'pwa.banner_title', 'Install Mentria'), hint: uiCopy('installHint', 'pwa.menu_hint', 'Open it like an app') });
+      rows.push({ run: offer.open, color: 'install', icon: INSTALL_MARK, label: uiCopy('install', 'pwa.banner_title', 'Install Mentria'), hint: uiCopy('installHint', 'pwa.menu_hint', 'Open it like an app') });
     }
-    return rows;
+    return window.MentriaAudience ? rows.concat(window.MentriaAudience.menuRows()) : rows;
   }
 
   var INSTALL_MARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>';
@@ -807,9 +807,26 @@
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'm-wmenu__row';
-      btn.innerHTML = '<span class="m-wmenu__dot m-wmenu__dot--' + r.color + '" aria-hidden="true">' + (r.run ? INSTALL_MARK : '') + '</span><span class="m-wmenu__text"><span class="m-wmenu__label"></span><span class="m-wmenu__hint"></span></span>';
+      btn.innerHTML = '<span class="m-wmenu__dot m-wmenu__dot--' + r.color + '" aria-hidden="true">' + (r.icon || '') + '</span><span class="m-wmenu__text"><span class="m-wmenu__label"></span><span class="m-wmenu__hint"></span></span>' + (r.toggle ? '<span class="m-switch" aria-hidden="true"><i></i></span>' : '');
       btn.querySelector('.m-wmenu__label').textContent = r.label;
       btn.querySelector('.m-wmenu__hint').textContent = r.hint;
+      if (r.toggle) {
+        btn.setAttribute('role', 'switch');
+        btn.setAttribute('aria-checked', String(r.on));
+        btn.setAttribute('aria-label', r.label);
+        btn.querySelector('.m-wmenu__hint').setAttribute('aria-live', 'polite');
+        btn.addEventListener('click', function () {
+          if (btn.getAttribute('aria-busy') === 'true') return;
+          btn.setAttribute('aria-busy', 'true');
+          r.toggle().then(function (now) {
+            btn.setAttribute('aria-checked', String(now.on));
+            btn.querySelector('.m-wmenu__hint').textContent = now.hint;
+            btn.removeAttribute('aria-busy');
+          });
+        });
+        list.appendChild(btn);
+        return;
+      }
       btn.addEventListener('click', function () {
         wmenuModal.close();
         afterBack(function () {
@@ -999,6 +1016,11 @@
     try { window.dispatchEvent(new CustomEvent('mentria:success', { detail: { tool: tool || '' } })); } catch (_) {}
   }
 
+  function goodMoment(tool, card) {
+    if (/[?&]replay=/.test(location.search)) return;
+    try { window.dispatchEvent(new CustomEvent('mentria:goodmoment', { detail: { tool: tool || '', card: card || null } })); } catch (_) {}
+  }
+
   function pageLinks(box, query, tools) {
     var data = window.MENTRIA_PALETTE_DATA || {};
     var Rank = window.MentriaSearchRank;
@@ -1019,6 +1041,7 @@
 
   Object.assign(window.MentriaUI, {
     success: success,
+    goodMoment: goodMoment,
     pageLinks: pageLinks,
     formatNumber: formatNumber,
     formatSize: formatSize,

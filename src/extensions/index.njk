@@ -11,6 +11,7 @@ eleventyComputed:
   seoTitle: "{{ 'store.seo_title' | t }}"
   description: "{{ 'store.lede' | t }}"
   seoDescription: "{{ 'store.seo_description' | t }}"
+siteFoot: true
 ---
 <link rel="stylesheet" href="/assets/css/store.css?v={{ buildHash }}">
 {% set cardPrefix = locale.pathPrefix %}

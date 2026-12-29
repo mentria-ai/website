@@ -7771,6 +7771,8 @@
         "code_placeholder": "código de recuperação ou senha",
         "waiting_one": "1 mensagem esperando — desbloqueie para ler",
         "waiting_many": "{n} mensagens esperando — desbloqueie para ler",
+        "waiting_game": "1 partida esperando — desbloqueie para ver",
+        "waiting_games": "{n} partidas esperando — desbloqueie para ver",
         "wrong": "senha incorreta",
         "pk_timeout": "o pedido da chave de acesso não apareceu — abra esta página no navegador ou use seu código de recuperação",
         "pk_gone": "este aparelho não tem mais uma chave de acesso para o comms — use seu código de recuperação",

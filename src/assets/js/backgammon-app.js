@@ -929,7 +929,8 @@
 
   async function another() {
     await mode.another(Shell.sure, () => Shell.openTab('online'));
-    if (mode.table || document.activeElement !== document.body) return;
+    const on = document.activeElement;
+    if (mode.table || (on && on !== document.body && !on.disabled)) return;
     $('online-h').focus({ preventScroll: true });
     if (document.activeElement === document.body) $('board').focus({ preventScroll: true });
   }

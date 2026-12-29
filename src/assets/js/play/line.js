@@ -104,7 +104,7 @@ export class Line {
     this.after(async () => {
       const p = await openFrom(chan, author, ev.content);
       if (!p || this.closed) return;
-      if (p.bye === 1 && (!own || this.stays())) this.table.goodbye(seat, own);
+      if (own ? p.bye === 1 && this.stays() : p.bye === 1 || (p.v === 0 && !this.table.over)) this.table.goodbye(seat, own);
       if (p.v === 0) { this.know.add(s); this.clear(); return; }
       if (p.x && !own && this.onExtra) this.onExtra(s, p.x);
       this.table.fromRecord(seat < 0 ? this.table.start.s.findIndex((x) => x.s === s) : seat, p, own, seat >= 0);

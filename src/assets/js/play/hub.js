@@ -353,7 +353,7 @@ export class Hub extends Events {
     if (!secret) return want;
     const { record, author } = await tableKeys(secret.key);
     const steps = (l.m && l.m.steps) || 0;
-    want.push({ id, topic: record.topic, authors: secret.others.map(author), take: async (ev, s) => { const p = await openFrom(record, s, ev.content); return p && p.v === 1 && Array.isArray(p.l) && p.l.length <= 4096 ? hintOf(p, steps, k, l, over) : p && p.v === 0 && p.bye === 1 && !over ? hintOf({ l: [], bye: 1 }, steps, k, l, over) : null; } });
+    want.push({ id, topic: record.topic, authors: secret.others.map(author), take: async (ev, s) => { const p = await openFrom(record, s, ev.content); return p && p.v === 1 && Array.isArray(p.l) && p.l.length <= 4096 ? hintOf(p, steps, k, l, over) : p && p.v === 0 && !over ? hintOf({ l: [], bye: 1 }, steps, k, l, over) : null; } });
     return want;
   }
 

@@ -101,10 +101,10 @@
       friend.leave();
     }
 
-    async function resign(sure) {
+    async function resign(sure, question) {
       const t = online() && friend ? friend.table : null;
       if (!t || !t.state || t.result || t.size !== 2) return;
-      if (!(await sure(say(P.ask.resign, { name: friend.nameOf(1 - friend.mine) }), { ok: P.ask.resign_ok })) || friend.table !== t || t.result) return;
+      if (!(await sure(say(question || P.ask.resign, { name: friend.nameOf(1 - friend.mine) }), { ok: P.ask.resign_ok })) || friend.table !== t || t.result) return;
       friend.resign();
     }
 

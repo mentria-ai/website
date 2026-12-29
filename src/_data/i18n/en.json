@@ -193,6 +193,8 @@
     "sync_item": "{name}: here {here}, there {there}",
     "sync_keep_open": "Keep this page open on both devices while they copy.",
     "sync_took": "Copied here: {list}.",
+    "sync_given": "Copied to the other device: {list}.",
+    "sync_next": "Next: tap Open Comms and enter the recovery code you saved.",
     "sync_stayed": "Kept as it was here: {list}.",
     "sync_same": "Both devices already had the same copies.",
     "sync_after": "New changes keep copying while this page stays open on both devices.",

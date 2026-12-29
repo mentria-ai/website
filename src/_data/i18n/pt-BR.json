@@ -193,6 +193,8 @@
     "sync_item": "{name}: aqui {here}, lá {there}",
     "sync_keep_open": "Deixe esta página aberta nos dois aparelhos enquanto eles copiam.",
     "sync_took": "Copiado para cá: {list}.",
+    "sync_given": "Copiado para o outro aparelho: {list}.",
+    "sync_next": "Agora toque em Abrir o Comms e digite o código de recuperação que você guardou.",
     "sync_stayed": "Ficou como estava aqui: {list}.",
     "sync_same": "Os dois aparelhos já tinham as mesmas cópias.",
     "sync_after": "As novas mudanças continuam sendo copiadas enquanto esta página estiver aberta nos dois aparelhos.",

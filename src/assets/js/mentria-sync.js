@@ -140,6 +140,7 @@ const loadCore = () => corePromise || (corePromise = import(CORE_URL).then((m) =
 
 const state = {
   status: 'idle',
+  merging: 0,
   code: null,
   roomId: null,
   key: null,
@@ -757,6 +758,11 @@ const sendBack = async (store, meta, legacy, tombs) => {
   }
 };
 
+const tellTaken = async (list) => {
+  if (!state.action || !state.key || !state.code) return;
+  try { sendToPartner(await encryptPayload(state.key, { op: 'took', list })); } catch (_) {}
+};
+
 const mergeV2 = async (msg, isBack) => {
   const local = window.MentriaStore.exportAll();
   const localStore = local.store || {};
@@ -766,7 +772,7 @@ const mergeV2 = async (msg, isBack) => {
   const meta = (msg.meta && typeof msg.meta === 'object') ? msg.meta : {};
   const localTombs = loadTombs();
   const incomingTombs = (msg.tombs && typeof msg.tombs === 'object') ? msg.tombs : {};
-  const summary = { applied: 0, kept: 0, merged: 0, removed: 0, flagged: [], took: [], stayed: [] };
+  const summary = { applied: 0, kept: 0, merged: 0, removed: 0, flagged: [], took: [], stayed: [], back: !!isBack, sent: 0 };
   const session = state.room;
   const stops = noStops();
   const marks = [];
@@ -978,7 +984,8 @@ const mergeV2 = async (msg, isBack) => {
     });
 
     const replyTombs = loadTombs();
-    if (Object.keys(replyStore).length || Object.keys(replyLegacy).length || Object.keys(replyTombs).length) {
+    summary.sent = Object.keys(replyStore).length;
+    if (summary.sent || Object.keys(replyLegacy).length || Object.keys(replyTombs).length) {
       await sendBack(replyStore, replyMeta, replyLegacy, replyTombs);
     }
   }
@@ -987,6 +994,8 @@ const mergeV2 = async (msg, isBack) => {
   summary.stayed = Array.from(new Set(keeps));
   state.syncedSinceConnect += (summary.applied + summary.merged + summary.removed);
   emit('synced', { restored: summary.applied + summary.merged, summary });
+  const same = new Set(unions.filter((u) => JSON.stringify(u.value) === String(localStore[u.suffix])).map((u) => u.suffix));
+  return { taken: summary.took.filter((s) => s in incoming && !same.has(s)) };
 };
 
 const handleMessage = async (payload, from) => {
@@ -1015,17 +1024,29 @@ const handleMessage = async (payload, from) => {
     return;
   }
 
+  if (msg.op === 'took') {
+    if (!state.code || (joinsByCode() && !state.exchanged)) return;
+    if (!state.merging) state.exchanged = true;
+    emit('given', { list: (Array.isArray(msg.list) ? msg.list : []).filter((s) => typeof s === 'string' && s.length < 300).slice(0, 5000) });
+    return;
+  }
+
   if ((msg.op === 'snapshot' || msg.op === 'snapshot-back') && msg.v === 2 && msg.data) {
     const was = holding();
     const session = state.room;
     markPeer(msg, from);
     holdEnded(was, msg.op === 'snapshot');
+    state.merging++;
     try {
-      if ((await mergeV2(msg, msg.op === 'snapshot-back')) === 'declined') { await stopDeclined(session); return; }
+      const done = await mergeV2(msg, msg.op === 'snapshot-back');
+      if (done === 'declined') { await stopDeclined(session); return; }
       state.exchanged = true;
+      if (state.room === session) await tellTaken(done.taken);
       await flushHeld();
     } catch (err) {
       emit('error', new Error('merge failed: ' + err.message));
+    } finally {
+      state.merging--;
     }
     await notePeer(msg);
     return;
@@ -1457,6 +1478,7 @@ const status = () => ({
   peers: state.peers.size,
   syncedSinceConnect: state.syncedSinceConnect,
   handled: state.handled,
+  merging: state.merging > 0,
   selfId
 });
 

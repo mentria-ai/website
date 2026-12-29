@@ -192,6 +192,8 @@
     "sync_item": "{name} : ici {here}, là-bas {there}",
     "sync_keep_open": "Gardez cette page ouverte sur les deux appareils pendant la copie.",
     "sync_took": "Copié ici : {list}.",
+    "sync_given": "Copié sur l’autre appareil : {list}.",
+    "sync_next": "Ensuite, appuyez sur Ouvrir Comms et saisissez le code de récupération que vous avez gardé.",
     "sync_stayed": "Resté tel quel ici : {list}.",
     "sync_same": "Les deux appareils avaient déjà les mêmes copies.",
     "sync_after": "Les nouveaux changements continuent d’être copiés tant que cette page reste ouverte sur les deux appareils.",

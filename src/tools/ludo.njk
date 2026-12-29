@@ -331,10 +331,10 @@ html.is-fullscreen-tool .ld-app { flex: 1; height: auto; min-height: 0; }
   .game-page .hero p { font-size: 12px; }
   .ld-help__methods { grid-template-columns: minmax(0, 1fr); }
   .ld-grid { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.35rem 0 0.4rem; }
-  .ld-top { gap: 0.25rem; padding: 0 0.4rem; }
-  .ld-tabs button { min-height: 42px; padding: 0 clamp(0.18rem, 1.1cqw, 0.65rem); font-size: clamp(0.58rem, 2.85cqw, 0.8rem); }
-  .ld-count__label { display: none; }
-  .ld-count button { min-width: clamp(28px, 8.4cqw, 42px); padding: 0; font-size: 0.8rem; }
+  .ld-top { flex-wrap: wrap; gap: 0 0.25rem; padding: 0 0.4rem; }
+  .ld-tabs button { min-height: 42px; padding: 0 clamp(0.3rem, 1.8cqw, 0.65rem); font-size: clamp(0.7rem, 3.2cqw, 0.8rem); }
+  .ld-count { margin-left: auto; }
+  .ld-count button { min-width: 42px; padding: 0; }
   .ld-stage { flex: 1 1 0; min-height: 0; width: 100%; aspect-ratio: auto; }
   .ld-side { flex: none; gap: 0.5rem; padding: 0 0.5rem; }
   .ld-players { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.35rem; }
@@ -349,6 +349,7 @@ html.is-fullscreen-tool .ld-app { flex: 1; height: auto; min-height: 0; }
   .ld-acts { gap: 0; }
   .ld-act { min-height: 50px; font-size: 0.7rem; }
   .ld-hints { margin-top: -0.35rem; }
+  .ld-card { bottom: 0.35rem; padding: 0.8rem 1.1rem 0.9rem; }
   .ld-panel { position: absolute; inset: auto 0 0; width: auto; height: min(100% - 3.4rem, 560px); border-width: 1px 0 0; border-radius: 14px 14px 0 0; animation: ld-up 260ms var(--ease-in-out); }
   .ld-told { font-size: 0.82rem; }
   .ld-app[data-panel="1"] .ld-side { visibility: visible; }
@@ -382,9 +383,10 @@ html.is-fullscreen-tool .ld-app { flex: 1; height: auto; min-height: 0; }
   .ld-grid { display: grid; grid-template: "stage top" auto "stage side" minmax(0, 1fr) / auto minmax(0, 1fr); gap: 0.25rem 0.9rem; padding: 0.25rem 0.6rem 0.3rem; }
   .ld-stage { position: static; width: calc(100cqh - 0.55rem); aspect-ratio: 1; }
   .ld-card { left: calc(100cqh + 0.95rem); right: 0.6rem; top: 6rem; bottom: 0.3rem; display: flex; flex-direction: column; justify-content: center; width: auto; margin: 0; }
-  .ld-top { padding: 0; }
-  .ld-tabs button { min-height: 38px; padding: 0 clamp(0.25rem, 0.9cqw, 0.7rem); font-size: clamp(0.62rem, 1.45cqw, 0.82rem); }
-  .ld-count button { min-width: clamp(30px, 4.4cqw, 42px); padding: 0; }
+  .ld-top { flex-wrap: wrap; gap: 0 0.25rem; padding: 0; }
+  .ld-tabs button { min-height: 38px; padding: 0 0.5rem; font-size: 0.78rem; }
+  .ld-count { margin-left: auto; }
+  .ld-count button { min-width: 42px; padding: 0; }
   .ld-count__label { display: none; }
   .ld-side { gap: 0.4rem; padding: 0; }
   .ld-players { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.35rem; }

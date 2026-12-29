@@ -540,6 +540,24 @@
     }, true);
   }
 
+  function wireAside() {
+    const stage = app.querySelector('.tb-stage');
+    let shut = false;
+    stage.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary) return;
+      shut = phone.matches && sheetOpen;
+      if (!shut) return;
+      e.stopPropagation();
+      openSheet(false);
+    }, true);
+    stage.addEventListener('click', (e) => {
+      if (!shut || alone(e)) return;
+      shut = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+  }
+
   function wire(hooks) {
     S.hooks = hooks;
     board.tabIndex = -1;
@@ -566,6 +584,7 @@
       $('btn-help-close').addEventListener('click', () => openHelp(false));
     }
     wireSheet();
+    wireAside();
     wirePad();
   }
 

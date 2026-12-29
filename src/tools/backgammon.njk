@@ -13,4 +13,6 @@ eleventyComputed:
   seoTitle: "{{ 'tools.backgammon.seo_title' | t }}"
 localeReload: true
 ---
+<meta name="mentria-play" content="backgammon:1">
+<link rel="stylesheet" href="/assets/css/play.css?v={{ buildHash }}">
 {% include "tables.njk" %}

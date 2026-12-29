@@ -91,6 +91,7 @@ relatedInFrame: true
 </section>
 {% include "terminal-frame-close.njk" %}
 {% include "tool-schema.njk" %}
+{% include "one-tap.njk" %}
 
 <script src="/assets/js/qrcode.js?v={{ buildHash }}"></script>
 <script>
@@ -481,6 +482,7 @@ relatedInFrame: true
   }
 
   toggleBtn.addEventListener('click', function () {
+    mentriaOneTap();
     if (running) stop();
     else start();
   });
@@ -496,6 +498,7 @@ relatedInFrame: true
 
   if (permBtn) {
     permBtn.addEventListener('click', function () {
+      mentriaOneTap();
       var ask;
       try {
         ask = DeviceOrientationEvent.requestPermission();
@@ -519,6 +522,7 @@ relatedInFrame: true
   var backBtns = document.querySelectorAll('[data-cps-back]');
   for (var b = 0; b < backBtns.length; b++) {
     backBtns[b].addEventListener('click', function () {
+      mentriaOneTap();
       showPanel(null);
       toggleBtn.textContent = COPY.btnStart;
       setStatus('');

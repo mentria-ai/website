@@ -215,6 +215,7 @@
       modeWrap.appendChild(b);
     });
     modeWrap.hidden = avail.length < 2;
+    root.classList.toggle('has-modes', !modeWrap.hidden);
   }
 
   function startIndex() {
@@ -440,6 +441,10 @@
   function expandCurrent() { var m = moreBtn(); if (m && !isExpanded()) m.click(); }
   function collapseCurrent() { var m = moreBtn(); if (m && isExpanded()) m.click(); }
   function bodyScrolls(b) { return moreBtn() ? isExpanded() : b.scrollHeight - b.clientHeight > 1; }
+  function overflows(node, sel) {
+    var q = node && node.closest ? node.closest(sel) : null;
+    return !!q && (q.scrollHeight > q.clientHeight + 4 || q.scrollWidth > q.clientWidth + 4);
+  }
 
   function slideImageUrl(s) {
     var img = s.querySelector('img.deck__slide-img, img.pack-image__img');
@@ -525,7 +530,7 @@
       var tch = e.touches[0]; sx = tch.clientX; sy = tch.clientY; st = Date.now();
       var c = e.target.closest ? e.target : null;
       var b = c && c.closest('.pack-body');
-      scrolls = !!(c && c.closest('.pack-card, .pack-canvas, input, textarea')) || (!!b && bodyScrolls(b));
+      scrolls = !!(c && c.closest('.pack-card, .pack-canvas, input, textarea')) || (!!b && bodyScrolls(b)) || overflows(c, '.deck__slide-overlay');
       sideways = eqScrolls(c);
     }, { passive: true });
     root.addEventListener('touchend', function (e) {
@@ -544,6 +549,16 @@
         if (dx < 0) go(current + 1); else go(current - 1);
       }
     }, { passive: true });
+    var tap = null;
+    function marked() { return !!String(window.getSelection() || ''); }
+    root.addEventListener('pointerdown', function (e) { tap = { text: e.pointerType !== 'mouse' && !marked() }; }, true);
+    root.addEventListener('click', function (e) {
+      var words = slides[current] && slides[current].querySelector('.deck__slide-overlay');
+      if (!words || !tap || !tap.text || marked() || pinched || zoomedIn()) return;
+      if (e.clientY < words.getBoundingClientRect().top || e.target.closest('a, button, input, .pack-guess, .pack-hotspot-tip')) return;
+      if (['.deck__eq', 'pre', '.pack-body'].some(function (sel) { return overflows(e.target, sel); })) return;
+      go(e.clientX < root.clientWidth / 2 ? current - 1 : current + 1);
+    });
   }
 
   initExit();

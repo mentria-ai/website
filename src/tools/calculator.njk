@@ -166,7 +166,7 @@ eleventyComputed:
       return isDigit(c) || isLetter(c) || c === '.' || c === ')' || c === '%' || c === '!' || c === '\u03C0' || c === '\u00B2' || c === '\u00B3';
     }
 
-    function normalizeText(text, decimalComma) {
+    function normalizeText(text) {
       const src = String(text == null ? '' : text);
       let out = '';
       for (let i = 0; i < src.length; i++) {
@@ -181,8 +181,6 @@ eleventyComputed:
           c = '\u00D7';
         } else if (DIVIDE_CHARS.indexOf(c) !== -1) {
           c = '\u00F7';
-        } else if (c === ',' && decimalComma) {
-          c = '.';
         } else if ((c === 'x' || c === 'X') && !isLetter(out.charAt(out.length - 1)) && !isLetter(asciiAt(src, i + 1))) {
           c = '\u00D7';
         }
@@ -191,8 +189,38 @@ eleventyComputed:
       return out;
     }
 
-    function cleanPaste(raw, decimalComma) {
-      const text = normalizeText(raw, decimalComma);
+    function numberStyle(lang) {
+      const style = { decimal: '.', group: ',' };
+      try {
+        formatter(lang, 'grouped').formatToParts(12345.5).forEach((p) => { if (p.type in style) style[p.type] = p.value; });
+      } catch (_) {}
+      if (style.decimal !== ',') return { decimal: '.', group: ',' };
+      return { decimal: ',', group: style.group === '.' ? '.' : ' ' };
+    }
+
+    function toRaw(text, style) {
+      if (style.decimal !== ',') return text;
+      if (style.group === '.') return text.replace(/[.,]/g, (c) => (c === '.' ? ',' : '.'));
+      return text.replace(/,/g, '.').replace(/(\d) (?=\d{3}(?!\d))/g, '$1,');
+    }
+
+    function toLocal(text, style) {
+      if (style.decimal !== ',') return text;
+      return text.replace(/[.,]/g, (c) => (c === '.' ? ',' : style.group));
+    }
+
+    function tidy(text, style) {
+      const out = normalizeText(text);
+      return style.group === ' ' ? out.replace(/\./g, ',') : out;
+    }
+
+    function settle(raw, style) {
+      if (style.group !== '.') return raw;
+      return raw.replace(/[\d.,]+/g, (run) => (run.indexOf('.') !== -1 || run.split(',').length !== 2 || /^[1-9]\d{0,2},\d{3}$/.test(run) ? run : run.replace(',', '.')));
+    }
+
+    function cleanPaste(raw) {
+      const text = normalizeText(raw);
       let out = '';
       for (let i = 0; i < text.length; i++) {
         const c = text.charAt(i);
@@ -237,7 +265,7 @@ eleventyComputed:
           break;
         }
       }
-      if (count === 0 || s.charAt(i) === '.') {
+      if (count === 0 || s.charAt(i) === '.' || s.charAt(i) === ',') {
         while (i < s.length && (isDigit(s.charAt(i)) || s.charAt(i) === '.' || s.charAt(i) === ',')) i += 1;
         fail('number', s.slice(start, i));
       }
@@ -624,7 +652,7 @@ eleventyComputed:
 
     function evaluate(src, opts) {
       const o = opts || {};
-      const text = normalizeText(src, false).trim();
+      const text = normalizeText(src).trim();
       if (!text) return { ok: false, error: { code: 'empty', detail: '' } };
       if (text.length > MAX_LEN) return { ok: false, error: { code: 'too_long', detail: '' } };
       try {
@@ -664,16 +692,6 @@ eleventyComputed:
       if (!Number.isFinite(x) || x === 0) return x === 0 ? 0 : x;
       const r = Number(x.toPrecision(12));
       return r === 0 ? 0 : r;
-    }
-
-    function usesDecimalComma(lang) {
-      try {
-        const parts = formatter(lang, 'grouped').formatToParts(1.5);
-        for (let i = 0; i < parts.length; i++) {
-          if (parts[i].type === 'decimal') return parts[i].value === ',';
-        }
-      } catch (_) {}
-      return false;
     }
 
     function formatNumber(x, lang) {
@@ -839,7 +857,11 @@ eleventyComputed:
       evaluate: evaluate,
       round12: round12,
       formatNumber: formatNumber,
-      usesDecimalComma: usesDecimalComma,
+      numberStyle: numberStyle,
+      toRaw: toRaw,
+      toLocal: toLocal,
+      tidy: tidy,
+      settle: settle,
       insertText: insertText,
       pressKey: pressKey,
       backspace: backspace,
@@ -880,6 +902,7 @@ eleventyComputed:
   const recapEl = document.getElementById('calc-recap');
   const copyBtn = document.getElementById('calc-copy');
   const pad = document.getElementById('calc-pad');
+  const pointKey = pad.querySelector('[data-insert="."]');
   const angleEl = document.getElementById('calc-angle');
   const listEl = document.getElementById('calc-history-list');
   const emptyEl = document.getElementById('calc-history-empty');
@@ -891,7 +914,7 @@ eleventyComputed:
   const UI = window.MentriaUI || null;
 
   let lang = pageLang();
-  let decimalComma = engine.usesDecimalComma(lang);
+  let style = engine.numberStyle(lang);
   let angle = readAngle();
   let history = readHistory();
   let ans = history.length ? history[0].v : 0;
@@ -945,6 +968,10 @@ eleventyComputed:
     return out;
   }
 
+  const rawOf = (text) => engine.toRaw(text, style);
+  const localOf = (raw) => engine.toLocal(raw, style);
+  const settledText = () => engine.settle(rawOf(input.value), style);
+
   function announce(message) {
     statusEl.textContent = '';
     clearTimeout(announceTimer);
@@ -952,7 +979,7 @@ eleventyComputed:
   }
 
   function saveSum() {
-    const text = input.value;
+    const text = settledText();
     if (!text.trim()) {
       if (storeGet(SUM_KEY)) storeRemove(SUM_KEY);
       return;
@@ -982,7 +1009,7 @@ eleventyComputed:
 
   function errorMessage(err) {
     const code = err && err.code;
-    const detail = err && err.detail ? String(err.detail).slice(0, 24) : '';
+    const detail = err && err.detail ? localOf(String(err.detail)).slice(0, 24) : '';
     let key = ERROR_KEYS[code] || 'err_check';
     if (code === 'syntax') key = detail ? 'err_syntax' : 'err_check';
     if ((key === 'err_unknown' || key === 'err_number') && !detail) key = 'err_check';
@@ -1070,7 +1097,7 @@ eleventyComputed:
       copyBtn.disabled = true;
       return;
     }
-    const r = engine.evaluate(text, { angle: angle, ans: ans });
+    const r = engine.evaluate(settledText(), { angle: angle, ans: ans });
     if (r.ok) {
       previewValue = r.value;
       renderValue(r.value);
@@ -1082,7 +1109,7 @@ eleventyComputed:
   }
 
   function readState() {
-    const text = input.value;
+    const text = rawOf(input.value);
     let start = lastSel.start;
     let end = lastSel.end;
     if (document.activeElement === input && typeof input.selectionStart === 'number') {
@@ -1095,7 +1122,8 @@ eleventyComputed:
   }
 
   function writeState(state) {
-    if (input.value !== state.text) input.value = state.text;
+    const text = localOf(state.text);
+    if (input.value !== text) input.value = text;
     final = !!state.final;
     if (!final) finalValue = null;
     lastSel = { start: state.start, end: state.end };
@@ -1110,8 +1138,10 @@ eleventyComputed:
     refresh();
   }
 
-  function commit() {
-    const res = engine.submit(readState(), { angle: angle, ans: ans });
+  function commit(asIs) {
+    const state = readState();
+    if (!asIs) state.text = engine.settle(state.text, style);
+    const res = engine.submit(state, { angle: angle, ans: ans });
     if (res.kind === 'empty') return;
     if (res.kind === 'repeat') {
       if (finalValue !== null) announce(fill(COPY.announce_result, { value: spokenNumber(engine.formatNumber(finalValue, lang)) }));
@@ -1165,15 +1195,15 @@ eleventyComputed:
       const prev = state.final ? '' : state.text.charAt(state.start - 1);
       return isLetterChar(prev) ? data : '\u00D7';
     }
-    return engine.normalizeText(data, decimalComma);
+    return rawOf(engine.tidy(data, style));
   }
 
   function normalizeField() {
     const value = input.value;
-    const next = engine.normalizeText(value, decimalComma);
+    const next = engine.tidy(value, style);
     if (next === value) return;
     const caret = typeof input.selectionStart === 'number' ? input.selectionStart : value.length;
-    const at = engine.normalizeText(value.slice(0, caret), decimalComma).length;
+    const at = engine.tidy(value.slice(0, caret), style).length;
     input.value = next;
     lastSel = { start: at, end: at };
     if (document.activeElement === input) {
@@ -1221,7 +1251,7 @@ eleventyComputed:
       const expr = document.createElement('span');
       expr.className = 'calc__hist-expr';
       expr.setAttribute('dir', 'ltr');
-      expr.textContent = item.x;
+      expr.textContent = localOf(item.x);
       const val = document.createElement('span');
       val.className = 'calc__hist-val';
       val.setAttribute('dir', 'ltr');
@@ -1301,6 +1331,14 @@ eleventyComputed:
     angleSeg.set(angle);
   }
 
+  function numpadPoint(e) {
+    if (e.code !== 'NumpadDecimal' || style.decimal !== ',' || (e.key !== '.' && e.key !== ',')) return false;
+    e.preventDefault();
+    apply(engine.insertText(readState(), '.'));
+    return true;
+  }
+
+  pointKey.textContent = style.decimal;
   pad.addEventListener('mousedown', (e) => {
     if (keyFrom(e.target)) e.preventDefault();
   });
@@ -1321,6 +1359,7 @@ eleventyComputed:
   input.addEventListener('keydown', (e) => {
     if (e.isComposing || e.keyCode === 229) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (numpadPoint(e)) return;
     const k = e.key;
     if (k === 'Enter' || k === '=') {
       e.preventDefault();
@@ -1343,7 +1382,7 @@ eleventyComputed:
     if (type === 'insertText' && typeof e.data === 'string') {
       const state = readState();
       const text = typedText(e.data, state);
-      if (!final && text === e.data) return;
+      if (!final && localOf(text) === e.data) return;
       e.preventDefault();
       if (text) apply(engine.insertText(state, text));
       return;
@@ -1373,7 +1412,7 @@ eleventyComputed:
     const data = e.clipboardData ? e.clipboardData.getData('text/plain') : null;
     if (typeof data !== 'string') return;
     e.preventDefault();
-    const text = engine.cleanPaste(data, decimalComma);
+    const text = rawOf(engine.cleanPaste(data));
     if (text) apply(engine.insertText(readState(), text));
   });
 
@@ -1389,7 +1428,7 @@ eleventyComputed:
       const value = input.value;
       const tail = snap.text.length - snap.end;
       const typed = value.slice(snap.start, Math.max(snap.start, value.length - tail));
-      apply(engine.insertText(snap, engine.normalizeText(typed, decimalComma)));
+      apply(engine.insertText(snap, rawOf(engine.tidy(typed, style))));
       return;
     }
     normalizeField();
@@ -1412,6 +1451,7 @@ eleventyComputed:
     if (!neutral && !local) return;
     if (!neutral && isEditable(target)) return;
     if (overlayOpen()) return;
+    if (numpadPoint(e)) { focusInput(true); return; }
     const k = e.key;
     if (k === 'Enter') {
       if (!neutral) return;
@@ -1529,8 +1569,11 @@ eleventyComputed:
         if (typeof value === 'string') COPY[key] = value;
       });
     }
+    const raw = settledText();
     lang = pageLang();
-    decimalComma = engine.usesDecimalComma(lang);
+    style = engine.numberStyle(lang);
+    pointKey.textContent = style.decimal;
+    writeState({ text: raw, start: lastSel.start, end: lastSel.end, final: final });
     renderHistory();
     refresh();
   });
@@ -1545,13 +1588,13 @@ eleventyComputed:
     const bus = mod && mod.MentriaBus;
     if (!bus || typeof bus.provide !== 'function') return;
     bus.provide('calc.evaluate', (payload) => {
-      const expression = engine.cleanPaste(String((payload && payload.expression) || ''), false);
+      const expression = engine.cleanPaste(String((payload && payload.expression) || ''));
       if (!expression) throw new Error('expression is required');
       writeState({ text: expression, start: expression.length, end: expression.length, final: false });
       shownError = null;
-      commit();
+      commit(true);
       if (final && finalValue !== null) {
-        return { ok: true, expression: input.value, result: engine.formatNumber(finalValue, 'en').plain, angle: angle };
+        return { ok: true, expression: rawOf(input.value), result: engine.formatNumber(finalValue, 'en').plain, angle: angle };
       }
       return { ok: false, expression: expression, error: errorMessage(shownError) };
     }, {

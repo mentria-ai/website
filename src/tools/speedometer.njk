@@ -90,7 +90,7 @@ relatedInFrame: true
 
     <div class="spd__controls">
       <button class="m-btn m-btn--primary m-btn--pill" id="spd-toggle" type="button">{{ "tool.speedometer.start_btn" | t }}</button>
-      <button class="m-btn m-btn--ghost m-btn--pill spd__reset" id="spd-reset" type="button">{{ "tool.speedometer.btn_reset" | t }}</button>
+      <button class="m-btn m-btn--ghost m-btn--pill" id="spd-reset" type="button">{{ "tool.speedometer.btn_reset" | t }}</button>
     </div>
 
     <p class="spd__hint" id="spd-hint" hidden></p>
@@ -119,6 +119,7 @@ relatedInFrame: true
 </section>
 {% include "terminal-frame-close.njk" %}
 {% include "tool-schema.njk" %}
+{% include "one-tap.njk" %}
 
 <script>
 (function () {
@@ -127,8 +128,7 @@ relatedInFrame: true
   var COPY = {
     startBtn:    {{ ("tool.speedometer.start_btn"        | t) | dump | safe }},
     btnStop:     {{ ("tool.speedometer.btn_stop"         | t) | dump | safe }},
-    btnReset:    {{ ("tool.speedometer.btn_reset"        | t) | dump | safe }},
-    btnResetOk:  {{ ("tool.speedometer.btn_reset_confirm"| t) | dump | safe }},
+    confirmReset:{{ ("tool.speedometer.confirm_reset"    | t) | dump | safe }},
     unitKmh:     {{ ("tool.speedometer.unit_kmh"         | t) | dump | safe }},
     unitMph:     {{ ("tool.speedometer.unit_mph"         | t) | dump | safe }},
     unitKn:      {{ ("tool.speedometer.unit_kn"          | t) | dump | safe }},
@@ -271,7 +271,6 @@ relatedInFrame: true
   var lastFixAt = 0;
   var dirty = false;
   var lastPersistAt = 0;
-  var armTimer = null;
 
   function haversine(lat1, lon1, lat2, lon2) {
     var toRad = Math.PI / 180;
@@ -564,12 +563,6 @@ relatedInFrame: true
     beginTracking();
   }
 
-  function disarmReset() {
-    if (armTimer) { clearTimeout(armTimer); armTimer = null; }
-    resetBtn.classList.remove('is-armed');
-    resetBtn.textContent = COPY.btnReset;
-  }
-
   function resetTrip() {
     trip.distance = 0;
     trip.movingMs = 0;
@@ -578,31 +571,27 @@ relatedInFrame: true
     render();
   }
 
-  startBtn.addEventListener('click', tryStart);
+  startBtn.addEventListener('click', function () {
+    mentriaOneTap();
+    tryStart();
+  });
 
   toggleBtn.addEventListener('click', function () {
+    mentriaOneTap();
     if (tracking) stopTracking();
     else tryStart();
   });
 
-  resetBtn.addEventListener('click', function () {
-    if (armTimer) {
-      disarmReset();
-      resetTrip();
-      return;
-    }
-    resetBtn.classList.add('is-armed');
-    resetBtn.textContent = COPY.btnResetOk;
-    armTimer = setTimeout(function () {
-      armTimer = null;
-      resetBtn.classList.remove('is-armed');
-      resetBtn.textContent = COPY.btnReset;
-    }, 4000);
+  resetBtn.addEventListener('click', async function () {
+    if (!hasTrip()) return;
+    mentriaOneTap();
+    if (await mentriaConfirm(COPY.confirmReset, { danger: true, act: 'reset' })) resetTrip();
   });
 
   var backBtns = document.querySelectorAll('[data-spd-back]');
   for (var i = 0; i < backBtns.length; i++) {
     backBtns[i].addEventListener('click', function () {
+      mentriaOneTap();
       showView(hasTrip() ? 'live' : 'start');
     });
   }
@@ -792,11 +781,6 @@ relatedInFrame: true
   gap: 0.6rem;
   flex-wrap: wrap;
   justify-content: center;
-}
-
-.spd__reset.is-armed {
-  border-color: var(--syn-amber);
-  color: var(--syn-amber);
 }
 
 .spd__hint {

@@ -734,13 +734,13 @@ relatedInFrame: true
   }
 
   function estimateGap() {
-    const { ms, cadence } = gapWait;
+    const { ms, counted, cadence } = gapWait;
     const cadenceAfter = cadencePerMin(CONFIRM_MS, Date.now());
     const ratio = Math.abs(cadence - cadenceAfter) / Math.max(cadence, cadenceAfter);
     if (cadenceAfter < MIN_CADENCE || ratio > 0.15) { dropGapWait(); return; }
     gapWait = null;
     renderHint();
-    state.estSteps += Math.round(Math.min(cadence, cadenceAfter) * (ms / 60000));
+    state.estSteps += Math.max(0, Math.round(Math.min(cadence, cadenceAfter) * (ms / 60000)) - counted);
     persist();
     renderCount();
     renderHistory();
@@ -749,12 +749,14 @@ relatedInFrame: true
   function settleGap() {
     const mark = gapMark;
     gapMark = null;
-    if (!mark || !running || sessionSteps !== mark.steps) return;
+    if (!mark || !running) return;
     const ms = Date.now() - mark.at;
+    const counted = sessionSteps - mark.steps;
+    if (counted / (ms / 60000) >= MIN_CADENCE) return;
     blindMs += ms;
     if (ms < GAP_MIN_MS) return;
     dropGapWait();
-    if (mark.walking && ms <= GAP_MAX_MS) gapWait = { ms, cadence: mark.cadence, timer: setTimeout(estimateGap, CONFIRM_MS) };
+    if (mark.walking && ms <= GAP_MAX_MS) gapWait = { ms, counted, cadence: mark.cadence, timer: setTimeout(estimateGap, CONFIRM_MS) };
     else missedMs += ms;
     renderHint();
   }

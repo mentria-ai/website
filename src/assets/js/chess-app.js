@@ -11,7 +11,7 @@
   const all = (q) => [...document.querySelectorAll(q)];
   const params = new URLSearchParams(location.search);
   const filming = params.get('replay') === 'captures';
-  const phone = window.matchMedia('(max-width: 640px)');
+  const phone = window.matchMedia('(max-width: 559px), (max-width: 640px) and (min-height: 501px), (max-width: 640px) and (orientation: portrait)');
   const lang = document.documentElement.lang || undefined;
 
   const PIECE_NAMES = { K: T.piece_king, Q: T.piece_queen, R: T.piece_rook, B: T.piece_bishop, N: T.piece_knight, P: T.piece_pawn };
@@ -1032,6 +1032,7 @@
     if (on) { openSheet(false); $('btn-settings-close').focus({ preventScroll: true }); }
     else if (held) $('btn-settings').focus({ preventScroll: true });
     drawChrome();
+    trackBack();
   }
 
   function setFold(name, on) {
@@ -1044,6 +1045,8 @@
   const side = sheet.parentNode;
   const strip = sheet.querySelector('.ch-sheet-bar');
   let sheetOpen = false;
+  const stepBack = window.MentriaUI && window.MentriaUI.backLayer ? window.MentriaUI.backLayer(() => { openSettings(false); openSheet(false); }) : () => {};
+  const trackBack = () => stepBack(phone.matches && (sheetOpen || !$('settings').hidden));
 
   function openSheet(on) {
     const was = sheetOpen;
@@ -1056,6 +1059,7 @@
     $('btn-sheet').setAttribute('aria-expanded', on);
     $('btn-sheet').setAttribute('aria-label', on ? T.panel_close : T.panel_open);
     if (on || !was) drawMoves();
+    trackBack();
   }
 
   function setTab(name) {
@@ -1105,7 +1109,7 @@
     };
     window.addEventListener('pointerup', letGo);
     window.addEventListener('pointercancel', letGo);
-    phone.addEventListener('change', () => { openSheet(false); drawMoves(); });
+    phone.addEventListener('change', () => { openSheet(false); drawMoves(); trackBack(); });
     new ResizeObserver(([entry]) => app.style.setProperty('--rest', `${entry.contentRect.height}px`)).observe(side);
   }
 

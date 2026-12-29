@@ -22,7 +22,7 @@
     <button type="button" class="game-help-x" id="btn-help-close" popovertarget="tb-help" popovertargetaction="hide" aria-label="{{ 'common.close' | t }}">{% include "icon-x.njk" %}</button>
   </div>
   <ul class="tb-help__rules">
-    {%- for n in (["1", "2", "3", "4", "5", "6"] if gammon else ["1", "2", "3", "4", "5"]) %}
+    {%- for n in (["1", "2", "3", "4", "5", "6", "7"] if gammon else ["1", "2", "3", "4", "5"]) %}
     <li>{{ ("tool.tables.help_" + game + "_" + n) | t }}</li>
     {%- endfor %}
   </ul>
@@ -136,7 +136,7 @@
       </div>
       <div class="tb-sheet-body tb-quiet">
         {%- if gammon %}
-        <div class="tb-sec" id="online" data-sec="online"><h2 class="tb-sec-h" id="online-h">{{ "play.mode" | t }}</h2><div class="tb-fold"><div id="friend-panel"></div></div></div>
+        <div class="tb-sec" id="online" data-sec="online"><h2 class="tb-sec-h" id="online-h" tabindex="-1">{{ "play.mode" | t }}</h2><div class="tb-fold"><div id="friend-panel"></div></div></div>
         {%- endif %}
         <div class="tb-sec" data-sec="list">
           <h2 class="tb-sec-h" id="panel-h">{{ ("tool.tables.moves" if gammon else "tool.tables.score") | t }}</h2>
@@ -188,6 +188,7 @@
   .tb-links { display: flex; justify-content: center; margin-top: 0.4rem; font-family: var(--font-mono); font-size: 0.8rem; }
   .tb-links a { display: inline-flex; align-items: center; min-height: 32px; }
   .tb-links--side { position: absolute; left: 0; right: 0; top: -44px; justify-content: flex-start; align-items: center; height: 44px; margin: 0; font-size: 0.76rem; }
+  .tb-app[data-table="1"] .tb-links--side { display: none; }
   .tb-links--side a { color: var(--term-muted); text-decoration: none; }
   .tb-links--side a:hover { color: var(--syn-cyan); }
 
@@ -317,7 +318,7 @@
   .tb-bar.is-friend .pb-name::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 0.5rem; border-radius: 50%; background: var(--term-subtle); vertical-align: 1px; }
   .tb-bar.is-friend.is-here .pb-name::after { background: var(--syn-green); }
   .tb-sheet-title.is-news span::after, .tb-sec-h.is-news::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 0.4rem; border-radius: 50%; background: var(--syn-pink); }
-  .tb-card-row .tb-pill:disabled { opacity: 0.6; cursor: default; }
+  .tb-card-row .tb-pill[aria-disabled="true"] { opacity: 0.6; cursor: default; }
 
   .tb-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 6px; font-size: 0.76rem; line-height: 1.4; color: var(--term-fg); }
   .tb-list:focus { outline: none; }
@@ -349,6 +350,7 @@
   .tb-card dt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 0.3rem; font-size: 0.72rem; color: var(--term-muted); }
   .tb-card dd { margin: 0.1rem 0 0; font-size: 1.3rem; font-weight: 600; color: var(--term-muted); font-variant-numeric: tabular-nums; }
   .tb-card .is-on dd { color: var(--term-fg-strong); }
+  .tb-card .tb-card-news { margin-top: 0.8rem; color: var(--term-fg-strong); }
   .tb-card-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 1rem; }
 
   .tb-pill { min-height: 38px; padding: 0 0.9rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: transparent; color: var(--term-fg); font-size: 0.78rem; white-space: nowrap; cursor: pointer; transition: color 140ms var(--ease-in-out), border-color 140ms var(--ease-in-out); }
@@ -402,7 +404,7 @@
     .tb-set { max-height: calc(var(--bw) / var(--shape) + 134px); overflow-y: auto; }
   }
 
-  @media (max-width: 640px), (max-width: 960px) and (orientation: portrait) {
+  @media (max-width: 559px), (max-width: 640px) and (min-height: 501px), (max-width: 960px) and (orientation: portrait) {
     .tb-help__methods { grid-template-columns: minmax(0, 1fr); }
     html.is-fullscreen-tool body .game-page .terminal-frame--fullscreen .terminal-frame__body { padding: 0; overflow: hidden; }
     .terminal-frame .terminal-frame__help { width: 32px; height: 32px; margin-right: 0.4rem; }
@@ -506,6 +508,18 @@
     .tb-acts button { flex-direction: column; justify-content: center; gap: 1px; min-width: 0; height: 46px; padding: 0; font-size: 0.62rem; line-height: 1.1; white-space: normal; text-align: center; }
     .tb-side, .tb-app[data-game="dominoes"] .tb-side { grid-area: side; grid-column: 2; min-height: 60px; margin: 0; }
     .tb-links--side, .tb-sec-h { display: none; }
+    .tb-app[data-table="1"] .tb-sheet-bar { display: block; flex: none; padding: 0; }
+    .tb-app[data-table="1"] .tb-grip { display: none; }
+    .tb-sheet-tabs { display: flex; gap: 0.3rem; }
+    .tb-app .tb-sheet-title { flex: 1; min-width: 0; height: 30px; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--term-muted); font-size: 0.72rem; cursor: pointer; }
+    .tb-app[data-tab="online"] .tb-sheet-title[data-tab="online"], .tb-app[data-tab="list"] .tb-sheet-title[data-tab="list"] { background: var(--cyan-8); color: var(--syn-cyan); }
+    .tb-app[data-table="1"][data-tab="online"] .tb-sec[data-sec="list"], .tb-app[data-table="1"][data-tab="list"] #online { display: none; }
+    .tb-app[data-table="1"] .tb-sec[data-sec="list"] { min-height: 0; border: 0; }
+    .tb-app[data-table="1"] .tb-fold { container-type: size; padding-top: 0; }
+    .tb-app[data-table="1"] .pt-status { margin-bottom: 0.3rem; }
+    .tb-app[data-table="1"] .pt-body { gap: 0.4rem; }
+    .tb-app[data-table="1"] .pt-line :is(.pt-input, .pt-btn) { min-height: 38px; }
+    .tb-app[data-table="1"] .pt-chat { flex: none; height: max(2.8em, 100cqh - 76px); min-height: 0; }
     .tb-set { grid-column: 2; grid-row: 1 / -1; margin: 0; max-height: var(--bh); overflow-y: auto; }
     .tb-card { padding: 0.8rem 1rem 0.9rem; }
     .tb-card dl { margin-top: 0.5rem; }
@@ -521,6 +535,12 @@
     .tb-app[data-game="backgammon"] .tb-top .tb-tabs button { padding: 0 0.16rem; font-size: 0.58rem; }
   }
 
+  @media (max-height: 350px) and (min-width: 560px) and (orientation: landscape) {
+    .tb-bar { height: 30px; }
+    .tb-app[data-table="1"] .pt-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .tb-app[data-table="1"] .pt-chat { height: max(1.6em, 100cqh - 46px); }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .tb-sheet.is-moving, .tb-quiet, .tb-switch i { transition: none; }
     .tb-set, .tb-card { animation: tb-in 160ms var(--ease-in-out); }
@@ -528,7 +548,7 @@
 </style>
 
 {%- set words_shared = ["you", "the_computer", "computer", "cyan", "pink", "level_0", "level_1", "level_2", "thinking", "ask_new", "ask_set", "panel_open", "panel_close", "point_one", "point_other", "match_you", "match_name", "new_game"] %}
-{%- set words_backgammon = ["see_board", "no_moves", "pips", "roll", "done", "double_to", "take", "drop", "your_roll", "your_move", "to_roll", "to_move", "open_you", "open_two", "start_you", "start_name", "note_shut", "note_none", "note_two_ways", "note_deciding", "note_takes", "note_drops", "note_doubles", "note_crawford", "win_you", "win_name", "kind_gammon", "kind_backgammon", "kind_passed", "ahead", "next_game", "game_n", "row_double", "row_take", "row_pass", "row_none", "say_roll", "label_mine", "label_theirs", "label_empty", "label_bar", "label_off", "label_here", "label_up", "sum_point", "sum_bar", "sum_off", "moves", "open_friend", "friend_deciding", "friend_takes", "friend_drops", "friend_opens", "match_to", "cube"] %}
+{%- set words_backgammon = ["see_board", "no_moves", "pips", "roll", "done", "double_to", "take", "drop", "your_roll", "your_move", "to_roll", "to_move", "open_you", "open_two", "start_you", "start_name", "note_shut", "note_none", "note_two_ways", "note_deciding", "note_takes", "note_drops", "note_doubles", "note_crawford", "win_you", "win_name", "kind_gammon", "kind_backgammon", "kind_passed", "ahead", "next_game", "game_n", "row_double", "row_take", "row_pass", "row_none", "say_roll", "label_mine", "label_theirs", "label_empty", "label_bar", "label_off", "label_here", "label_up", "sum_point", "sum_bar", "sum_off", "moves", "open_friend", "friend_deciding", "friend_takes", "friend_drops", "friend_opens", "match_to", "cube", "cube_note", "ask_resign", "take_cost", "drop_cost", "cube_worth", "cube_yours", "say_step", "say_enter", "say_off", "say_hit", "say_undo"] %}
 {%- set words_dominoes = ["see_table", "no_rounds", "computer_n", "player_n", "draw", "pile", "spots", "your_turn", "lead_double", "lead_high", "lead_you", "lead_name", "none_fits", "you_pass", "draws", "passes", "pass", "choose_end", "try_tile", "blank", "tile", "blocked_two", "blocked_one", "tie", "tie_why", "round_you", "round_name", "why_out", "why_low", "next_round", "total", "cover_line", "cover_show", "label_play", "label_end", "label_start", "say_played", "sum_ends", "sum_hand", "sum_left", "score"] %}
 {%- set words_here = words_backgammon if gammon else words_dominoes %}
 <script>

@@ -37,13 +37,6 @@ html.has-dock .stream-hero__hint { bottom: calc(var(--app-bar-h) + 12px); }
   .stream-hero__lede { font-size: 0.95rem; line-height: 1.4; }
   .stream-hero:not(.stream-hero--back) .stream-hero__tools { display: none; }
 }
-@media (max-height: 480px) and (orientation: landscape) {
-  .stream-hero { gap: 0.4rem; }
-  .stream-hero__kicker, .stream-hero__lede, .stream-hero__week, .stream-hero__tools-label { display: none; }
-  .stream-hero__title:not(.stream-hero__title--pack), .stream-hero__title--pack { font-size: 1.2rem; }
-  .stream-hero__pick-title { font-size: 0.9rem; }
-  .stream-hero__actions { margin-top: 0; }
-}
 
 .stream-card--pack { display: block; }
 .stream-card--pack .deck__slide { display: flex; opacity: 1; position: absolute; inset: 0; width: auto; transform: none; }
@@ -110,3 +103,25 @@ html.m-update-on:has(.m-ubar) .stream-card--pack .deck__slide-overlay { padding-
 .stream-card--daily .feed-card__caption { text-transform: none; letter-spacing: 0; font-family: var(--font-body, 'Inter', sans-serif); font-size: 0.95rem; line-height: 1.5; color: rgba(255, 255, 255, 0.8); }
 .stream-note .stream-chip { position: static; }
 .stream-note .stream-card__cta { align-self: center; }
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .stream { --low-top: calc(74px + env(safe-area-inset-top)); --low-end: calc(1rem + env(safe-area-inset-bottom)); --low-left: max(1.5rem, env(safe-area-inset-left)); --low-right: max(1.5rem, env(safe-area-inset-right)); --low-art: calc(100dvh * 832 / 1472); }
+  html.has-dock .stream { --low-end: calc(var(--app-bar-h) + 0.75rem); }
+  html.m-update-on .stream { --low-end: calc(1.5rem + var(--m-update-h, 54px) + var(--sab)); }
+  .stream .feed-card { max-width: none; }
+  .stream .stream-card--hero, .stream .stream-card--note { box-sizing: border-box; align-items: flex-start; overflow-y: auto; padding: var(--low-top) var(--low-right) var(--low-end) var(--low-left); }
+  .stream .stream-card--note .stream-note { padding-bottom: 0; }
+  .stream-hero, .stream-note { max-width: 40rem; margin-block: auto; }
+  .stream-hero { gap: 0.4rem; }
+  .stream-hero__kicker, .stream-hero__lede, .stream-hero__week, .stream-hero__tools-label { display: none; }
+  .stream-hero__title:not(.stream-hero__title--pack), .stream-hero__title--pack { font-size: 1.2rem; }
+  .stream-hero__pick-title { font-size: 0.9rem; }
+  .stream-hero__actions { flex-flow: row wrap; justify-content: center; margin-top: 0; }
+  .stream .stream-hero__actions .pack-btn--primary { width: auto; min-height: 44px; }
+  .stream-card--cover .feed-card__media { left: env(safe-area-inset-left); right: auto; width: var(--low-art); }
+  .stream-card--cover .feed-card__gradient { display: none; }
+  .stream .stream-card--cover .feed-card__info { box-sizing: border-box; gap: 8px; padding: calc(var(--low-top) + 30px) var(--low-right) var(--low-end) calc(env(safe-area-inset-left) + var(--low-art) + 1.5rem); }
+  .stream-card--cover .stream-chip { top: var(--low-top); left: calc(env(safe-area-inset-left) + var(--low-art) + 1.5rem); }
+  .stream-card--cover .feed-card__title, .stream-note__title { font-size: 1.2rem; }
+  .stream .stream-card__cta { min-height: 44px; }
+}

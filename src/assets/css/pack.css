@@ -276,3 +276,18 @@ html:has(.deck--pack) .m-update { display: none; }
 .pack-next__t { font-size: 0.92rem; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .pack-next__go { font-size: 1.1rem; color: var(--pack-right); flex: 0 0 auto; }
 @media (prefers-reduced-motion: reduce) { .deck--pack .deck__slide-img { transition: none; } }
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
+  .deck--pack .deck__chapter-title { display: block; }
+  .deck--pack .pack-overlay > * { flex-shrink: 0; }
+  .deck--pack .pack-body:not(.is-collapsed) { max-height: none; overflow: hidden; overscroll-behavior: auto; }
+  .deck--pack .pack-image-wrap { right: auto; width: 50%; }
+  .deck--pack .pack-image-wrap .deck__slide-overlay { left: 100%; right: auto; width: 100%; }
+  .deck--pack.has-modes .deck__chapter-meta { max-width: calc(var(--stage-w) - 416px); }
+  .deck--pack .pack-mode { top: calc(21px + env(safe-area-inset-top)); left: auto; right: calc(50% - var(--stage-w) / 2 + 108px); }
+  .deck--pack .pack-card { top: calc(70px + env(safe-area-inset-top)); transform: translateX(-50%); max-height: calc(100% - 98px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .deck--pack .pack-slide--finish .pack-card { gap: 10px; padding: 12px 14px; max-height: calc(100% - 84px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .deck--pack .pack-canvas { padding-top: calc(70px + env(safe-area-inset-top)); }
+}
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) and (hover: hover) and (pointer: fine) {
+  .deck--pack { --stage-w: min(100vw - 140px, 760px); }
+}

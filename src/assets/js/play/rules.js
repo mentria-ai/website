@@ -1,9 +1,10 @@
 import { loadScript } from './ui.js';
-
-const RULES = { chess: { files: ['/assets/js/chess-engine.js', '/assets/js/chess-model.js'], get: () => window.ChessRules } };
+import { GAMES } from './games.js';
 
 export const rulesFor = async (g) => {
-  if (!RULES[g]) return null;
-  for (const f of RULES[g].files) await loadScript(f);
-  return RULES[g].get() || null;
+  if (!Object.hasOwn(GAMES, g)) return null;
+  const have = GAMES[g].rules();
+  if (have) return have;
+  for (const f of GAMES[g].files) await loadScript(f);
+  return GAMES[g].rules() || null;
 };

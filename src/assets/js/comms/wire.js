@@ -1,3 +1,5 @@
+import { GAMES as TABLES } from '../play/games.js';
+
 export const CHAT_TOPIC_V2 = 'mentria-comms-topic-v2|';
 export const CHAT_KIND = 3838;
 export const EPHEMERAL_PREFIX = '!';
@@ -103,7 +105,7 @@ export const decryptText = async (key, payload) => {
 
 const B64U = /^[A-Za-z0-9_-]+$/;
 const B64 = /^[A-Za-z0-9+/]+={0,2}$/;
-export const GAMES = ['chess'];
+export const GAMES = Object.keys(TABLES);
 const TOKEN = /^[A-Za-z0-9_-]{64}$/;
 const MAX_PARTS = 40;
 const MAX_ITEMS = 40;

@@ -93,6 +93,7 @@
     let sat = false;
     let met = false;
     let was = '';
+    let apart = false;
 
     const core = (data) => (textOf(data) === '' ? '' : textOf(Object.fromEntries(Object.entries(data).filter(([name]) => !idle.includes(name)))));
     const ahead = (data, theirs) => textOf(theirs) === '' || progress(data) >= progress(theirs, data);
@@ -138,7 +139,7 @@
     function check() {
       clearTimeout(timer);
       timer = 0;
-      if (!live || document.hidden || !ready()) return;
+      if (!live || apart || document.hidden || !ready()) return;
       const theirs = get();
       if (!strange(theirs)) return;
       if (textOf(theirs) !== '' && progress(theirs) < (playing() ? 0 : 1)) return;
@@ -169,6 +170,7 @@
     }
 
     function keep() {
+      if (apart) return;
       if (!live) { wanted = true; return; }
       if (!playing()) return;
       const theirs = get();
@@ -216,7 +218,7 @@
     const veil = seat && curtain(here);
 
     function sit() {
-      if (!seat || !met || sat || document.hidden) return;
+      if (!seat || !met || sat || apart || document.hidden) return;
       sat = true;
       ours = true;
       seat.take();
@@ -250,12 +252,27 @@
       uncover(true);
     }
     function look() {
+      if (apart) return;
       check();
       if (!away || document.hidden) return;
       const now = get();
       const moved = core(now) !== was;
       if (ours && !moved) uncover(false);
       else veil.show(moved && textOf(now) === '' ? 'ended' : ours ? 'went_on' : 'open');
+    }
+
+    function aside(on) {
+      if (apart === on) return;
+      apart = on;
+      if (on) {
+        clearTimeout(timer);
+        timer = 0;
+        if (seat && sat) seat.leave();
+        sat = false;
+        return;
+      }
+      sit();
+      look();
     }
 
     window.addEventListener('pageshow', () => { sit(); look(); });
@@ -271,7 +288,7 @@
         if (away && !document.hidden && e.detail && e.detail.pressed && ['a', 'start'].includes(e.detail.name)) setTimeout(here);
       });
     }
-    return { take, begin, keep, drop, claim, away: () => away };
+    return { take, begin, keep, drop, claim, aside, away: () => away };
   }
 
   window.GameSave = { open };

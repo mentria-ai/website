@@ -1,4 +1,4 @@
-import { b64u, bytesOf, random, canonical, isId, newId, sha256 } from './hash.js';
+import { b64u, bytesOf, random, canonical, isId, newId, sha256, hmac, concat, utf8 } from './hash.js';
 import { DAY, seatKeys, linkKeys, codeKeys, sealFor, openFrom, sealTo, openTo, eventFor, tagOf, handBytes, signer, words, isSignKey, isSealKey, mark, marked } from './seal.js';
 import { chainSlow } from './dice.js';
 import { cleanStart, cleanName, chainLength, termsOf, MOVE } from './log.js';
@@ -48,12 +48,22 @@ export const newSeat = async (secret, max) => {
 
 export const seatMark = (s) => b64u(sha256(`mentria-play-seat-v1|${s}`).subarray(0, 16));
 
+const noTail = (keys, head) => hmac(keys.sk, utf8(`mentria-play-no-v1|${b64u(head)}`)).subarray(0, 8);
+export const refusalId = (keys) => { const head = random(8); return b64u(concat(head, noTail(keys, head))); };
+export const isRefusal = (keys, d) => { const b = bytesOf(d, 16); return !!b && b64u(b.subarray(8)) === b64u(noTail(keys, b.subarray(0, 8))); };
+
 export const pubOk = (k) => plainObject(k) && isSignKey(k.s) && isSealKey(k.e) && !!bytesOf(k.c, 32);
 export const nameOk = (n) => typeof n === 'string' && cleanName(n) === n;
 
+export const cleanWho = (raw, size) => {
+  if (!plainObject(raw) || !Array.isArray(raw.g)) return null;
+  const g = raw.g.filter((x) => Array.isArray(x) && nameOk(x[0]) && isId(x[1])).slice(0, size - 1).map((x) => [x[0], x[1]]);
+  return { g, c: Number.isInteger(raw.c) && raw.c > 0 ? Math.min(raw.c, size - 1 - g.length) : 0 };
+};
+
 export const cleanInvite = (raw, s, nowS) => {
   if (!plainObject(raw) || raw.v !== 1) return null;
-  if (Array.isArray(raw.done)) return { done: raw.done.filter((x) => Array.isArray(x) && isId(x[0]) && isId(x[1])).slice(0, 4), boxes: plainObject(raw.boxes) ? raw.boxes : null };
+  if (Array.isArray(raw.done)) return { done: raw.done.filter((x) => Array.isArray(x) && isId(x[0]) && isId(x[1])).slice(0, 4), boxes: plainObject(raw.boxes) ? raw.boxes : null, n: nameOk(raw.n) ? raw.n : '', size: Number.isInteger(raw.size) && raw.size <= 4 ? raw.size : 0 };
   if (!Number.isSafeInteger(raw.until) || raw.until <= nowS || !nameOk(raw.n) || !plainObject(raw.h) || raw.h.s !== s || !plainObject(raw.a)) return null;
   const again = raw.t === 'seat';
   if (!pubOk(again ? { ...raw.h, c: spareC } : raw.h)) return null;
@@ -61,6 +71,7 @@ export const cleanInvite = (raw, s, nowS) => {
   const terms = cleanTerms(raw.a, raw.size);
   if (!terms) return null;
   const inv = { ...out, t: again ? 'seat' : 'new', a: terms, size: raw.size };
+  if (!again && raw.size > 2 && plainObject(raw.who)) inv.who = raw.who;
   if (raw.op !== undefined) {
     if (again || !plainObject(raw.op) || typeof raw.op.x !== 'string' || !MOVE.test(raw.op.x) || raw.size !== 2 || !signer.verify(words.open(termsOf({ ...terms, ...out.h, n: raw.n }), raw.op.x), raw.op.sig, s)) return null;
     inv.op = { x: raw.op.x, sig: raw.op.sig };
@@ -106,9 +117,9 @@ export const peek = async (channel, token) => {
   if (!ev) return { status: 'gone' };
   const invite = cleanInvite(await openFrom(L.invite, t.s, ev.content), t.s, channel.secs());
   if (!invite) return { status: 'gone' };
-  if (invite.done) return { status: invite.done.length ? 'answered' : 'gone', done: invite.done, boxes: invite.boxes, keys: L, host: t.s };
-  const taken = claims.filter((e) => tagOf(e, 'x') === L.claim.topic && e.pubkey === hexOf(L.s)).length;
-  return { status: taken >= invite.open ? 'answered' : 'found', invite, keys: L, host: t.s, taken: claims.map((e) => tagOf(e, 'd')) };
+  if (invite.done) return { status: invite.done.length ? 'answered' : 'gone', done: invite.done, boxes: invite.boxes, group: invite.done.length && invite.size > 2 ? { name: invite.n, started: true } : undefined, keys: L, host: t.s };
+  const taken = claims.filter((e) => tagOf(e, 'x') === L.claim.topic && e.pubkey === hexOf(L.s) && !isRefusal(L, tagOf(e, 'd'))).length;
+  return { status: taken >= invite.open ? 'answered' : 'found', invite, group: invite.t === 'new' && invite.size > 2 ? { name: invite.n, started: false } : undefined, keys: L, host: t.s, taken: claims.map((e) => tagOf(e, 'd')) };
 };
 
 const hexOf = (s) => Array.from(bytesOf(s, 32), (b) => b.toString(16).padStart(2, '0')).join('');

@@ -44,6 +44,7 @@ localeReload: true
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>
         <span class="about-refresh__label">{{ "pwa.banner_title" | t }}</span>
       </button>
+      <p class="about-install-none" id="about-install-none" tabindex="-1" hidden>{{ "about.install_none" | t }}</p>
     </div>
   </div>
 
@@ -367,7 +368,7 @@ localeReload: true
     </div>
 
     <div class="about-sync-status" id="about-sync-status">
-      <span class="about-sync-status__label" id="about-sync-status-label">{{ "about.sync_status_idle" | t }}</span>
+      <span class="about-sync-status__label" id="about-sync-status-label" role="status" tabindex="-1">{{ "about.sync_status_idle" | t }}</span>
       <a class="about-data-btn about-sync-status__go" id="about-sync-comms" href="{{ '/comms/' | localeUrl(lang) }}" hidden>{{ "about.sync_open_comms" | t }}</a>
       <button type="button" class="about-data-btn about-data-btn--ghost" id="about-sync-disconnect-btn" hidden>{{ "about.sync_disconnect" | t }}</button>
     </div>
@@ -476,6 +477,9 @@ localeReload: true
   .about-whatsnew__star { color: var(--syn-amber); }
   .about-whatsnew__star:hover { color: var(--term-fg-strong); }
   .about-refresh--go { color: var(--accent); border-color: var(--accent); }
+  .about-refresh.is-here { box-shadow: 0 0 0 4px rgba(110, 243, 197, 0.22); }
+  .about-install-none { flex-basis: 100%; margin: 0; font-size: 0.85rem; line-height: 1.5; color: var(--term-muted); }
+  .about-install-none:focus { outline: none; }
   .about-copyright { font-size: 12px; }
   .about-refresh { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: 12px; padding: 7px 14px; border: 1px solid var(--term-border); border-radius: 999px; background: transparent; color: var(--term-fg); cursor: pointer; transition: color 120ms, border-color 120ms, box-shadow 150ms; }
   .about-refresh:hover { color: var(--syn-cyan); border-color: var(--syn-cyan); box-shadow: var(--glow-cyan-soft); }
@@ -587,6 +591,13 @@ localeReload: true
   .about-sync-note p + p { margin-top: 0.35rem; }
   .about-data-card__p.about-sync-warn { padding: 10px 12px; color: var(--term-fg); background: color-mix(in srgb, var(--syn-amber) 12%, transparent); border: 1px solid color-mix(in srgb, var(--syn-amber) 40%, transparent); border-radius: 6px; }
   .about-sync-status__go { scroll-margin-bottom: 96px; }
+  .about-data-card .about-sync-status { margin-top: 12px; padding: 12px 14px; }
+  .about-data-card .about-sync-status__label { font-size: 13px; }
+  .about-sync-status__label:focus { outline: none; }
+  .about-data-card.is-linked > .about-data-card__p, .about-data-card.is-linked > .about-data-btn, .about-data-card.is-linked > .about-sync-code, .about-data-card.is-linked > .about-fold { display: none; }
+  .about-data-card.is-linked .about-sync-status { border-style: solid; border-color: color-mix(in srgb, var(--syn-green, #34c46a) 55%, transparent); }
+  .about-data-card.is-linked .about-sync-status__label { font-size: 15px; font-weight: 700; }
+  .about-data-card.is-linked .about-sync-status__label::before { content: "\2713\00a0"; }
   .about-sync-status__label { font-family: var(--font-mono); font-size: 12px; color: var(--term-muted); }
   .about-sync-status__label[data-tone="connected"] { color: var(--syn-green, #34c46a); }
   .about-sync-status__label[data-tone="pairing"]   { color: var(--syn-amber, #f7b015); }
@@ -954,7 +965,7 @@ localeReload: true
           await Promise.race([reg.update(), new Promise(function (_, stop) { setTimeout(function () { stop(new Error('timeout')); }, 15000); })]);
         } catch (_) { failed = true; }
       }
-      if (reg.installing || reg.waiting) onFound();
+      if (navigator.onLine !== false && (reg.installing || reg.waiting)) onFound();
       function settle(label, hold) {
         checking = false;
         setLabel(label);
@@ -1526,6 +1537,8 @@ localeReload: true
       keepOpen:        {{ ('about.sync_keep_open'        | t) | dump | safe }},
       took:            {{ ('about.sync_took'             | t) | dump | safe }},
       stayed:          {{ ('about.sync_stayed'           | t) | dump | safe }},
+      given:           {{ ('about.sync_given'            | t) | dump | safe }},
+      next:            {{ ('about.sync_next'             | t) | dump | safe }},
       same:            {{ ('about.sync_same'             | t) | dump | safe }},
       after:           {{ ('about.sync_after'            | t) | dump | safe }},
       ended:           {{ ('about.sync_ended'            | t) | dump | safe }},
@@ -1661,19 +1674,94 @@ localeReload: true
     function reportLines() {
       var out = [];
       if (report.took.length) out.push(COPY.took.replace('{list}', nameList(report.took)));
+      if (report.given.length) out.push(COPY.given.replace('{list}', nameList(report.given)));
       if (report.stayed.length) out.push(COPY.stayed.replace('{list}', nameList(report.stayed)));
-      if (!out.length) out.push(COPY.same);
+      if (!out.length && report.sure) out.push(COPY.same);
       return out;
+    }
+
+    function tellReport() {
+      if (!report) return;
+      var lines = reportLines();
+      var open = !!(window.MentriaIdentity && window.MentriaIdentity.isUnlocked());
+      var next = report.took.indexOf('keyring.vault') >= 0 && !commsLink.hidden && !open ? [COPY.next] : [];
+      setNote(lines.length ? next.concat(lines, COPY.after) : [COPY.keepOpen]);
+    }
+
+    function openReport() {
+      if (report) return;
+      var mine = report = { took: [], stayed: [], given: [], heard: false, sure: false };
+      var settle = function () {
+        if (report !== mine || mine.sure) return;
+        if (window.MentriaSync.status().merging) { setTimeout(settle, 1000); return; }
+        mine.sure = true;
+        if (!resting) tellReport();
+      };
+      setTimeout(settle, 4000);
+    }
+
+    function addTo(list, more) {
+      more.forEach(function (x) { if (list.indexOf(x) < 0) list.push(x); });
     }
 
     function addReport(d) {
       if (!d || (!d.summary && !d.item)) return;
-      if (!report) report = { took: [], stayed: [] };
-      var took = d.summary ? d.summary.took : [d.item];
-      took.forEach(function (x) { if (report.took.indexOf(x) < 0) report.took.push(x); });
-      if (d.summary) d.summary.stayed.forEach(function (x) { if (report.stayed.indexOf(x) < 0) report.stayed.push(x); });
+      openReport();
+      addTo(report.took, d.summary ? d.summary.took : [d.item]);
+      if (d.summary) addTo(report.stayed, d.summary.stayed);
+      if (report.heard || (d.summary && !d.summary.back && !d.summary.sent)) report.sure = true;
       report.stayed = report.stayed.filter(function (x) { return report.took.indexOf(x) < 0; });
-      setNote(reportLines().concat(COPY.after));
+      tellReport();
+      holdCard();
+    }
+
+    function addGiven(d) {
+      openReport();
+      report.heard = true;
+      if (!window.MentriaSync.status().merging) report.sure = true;
+      addTo(report.given, d.list);
+      tellReport();
+    }
+
+    document.addEventListener('mentria:identity-card', function () { if (report && !resting) tellReport(); });
+
+    var statusRow = document.getElementById('about-sync-status');
+    var pairCard = document.getElementById('about-pair-card');
+    var joinCard = document.getElementById('about-join-card');
+    var usedCard = null;
+    var dropHold = null;
+    function useCard(card) {
+      if (usedCard) usedCard.classList.remove('is-linked');
+      usedCard = card;
+      card.appendChild(statusRow);
+      card.appendChild(noteBox);
+    }
+    function linkCard(on) {
+      if (!usedCard) return;
+      var at = document.activeElement;
+      usedCard.classList.toggle('is-linked', on);
+      if (on && (at === document.body || (usedCard.contains(at) && !at.getClientRects().length))) statusLabel.focus({ preventScroll: true });
+      if (on) holdCard(true);
+    }
+    function holdCard(start) {
+      if (!usedCard || (!start && !dropHold)) return;
+      if (dropHold) dropHold(true);
+      var card = usedCard;
+      var show = function () { card.scrollIntoView({ block: 'center' }); };
+      var watch = typeof ResizeObserver === 'function' ? new ResizeObserver(show) : null;
+      var events = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+      var stop = function (again) {
+        if (again && again.target && again.target.closest && again.target.closest('#m-dialog')) return;
+        if (watch) watch.disconnect();
+        events.forEach(function (n) { window.removeEventListener(n, stop); });
+        clearTimeout(timer);
+        if (again !== true) dropHold = null;
+      };
+      var timer = setTimeout(function () { if (watch) watch.disconnect(); }, 6000);
+      dropHold = stop;
+      show();
+      if (watch) watch.observe(document.getElementById('about-advanced'));
+      events.forEach(function (n) { window.addEventListener(n, stop, { passive: true }); });
     }
 
     var commsLink = document.getElementById('about-sync-comms');
@@ -1682,11 +1770,13 @@ localeReload: true
       var has = !!window.MentriaStore.get('identity', 'vault') || !!(ring && ring.services && ring.services.identity && ring.services.identity.ct);
       var was = commsLink.hidden;
       commsLink.hidden = !has;
-      if (was && has) commsLink.scrollIntoView({ block: 'nearest' });
+      if (was && has && !usedCard) commsLink.scrollIntoView({ block: 'nearest' });
+      if (was && has) tellReport();
     }
 
     whenReady(function () {
       window.MentriaSync.on('synced', addReport);
+      window.MentriaSync.on('given', addGiven);
       window.MentriaSync.on('state', function (st) {
         if (st.status === 'idle') {
           if (!resting) setNote(report && !stopped ? reportLines().concat(COPY.ended) : []);
@@ -1701,17 +1791,20 @@ localeReload: true
           commsLink.hidden = true;
           disconnectBtn.hidden = true;
           codeBox.hidden = true;
+          linkCard(false);
           startBtn.disabled = false;
           joinBtn.disabled = false;
         } else if (st.status === 'pairing') {
           setStatus(COPY.statusPairing, 'pairing');
           disconnectBtn.hidden = false;
+          linkCard(false);
         } else if (st.status === 'connecting') {
           setStatus(COPY.statusConnecting, 'pairing');
           disconnectBtn.hidden = false;
         } else if (st.status === 'connected') {
           setStatus(connectedText(st.peers || 1), 'connected');
           disconnectBtn.hidden = false;
+          linkCard(true);
         }
       });
       window.MentriaSync.on('error', function (err) {
@@ -1763,6 +1856,7 @@ localeReload: true
         joinBtn.disabled = true;
         try {
           await writeDeviceInvite();
+          useCard(pairCard);
           var code = await window.MentriaSync.start();
           codeValue.textContent = code;
           renderQR(location.origin + location.pathname + '#pair=mentria-sync://' + code);
@@ -1806,6 +1900,7 @@ localeReload: true
         startBtn.disabled = true;
         joinBtn.disabled = true;
         codeBox.hidden = true;
+        useCard(joinCard);
         try {
           await window.MentriaSync.joinWithCode(raw, { typed: norm !== linkedCode });
           codeInput.value = '';
@@ -1837,9 +1932,21 @@ localeReload: true
     }
 
     var SPOTS = { advanced: 'about-advanced', data: 'about-data', backup: 'about-data', sync: 'about-sync', identity: 'about-identity-card', 'add-device': 'about-pair-card', 'join-device': 'about-join-card' };
+    function whenLoaded(fn) {
+      if (document.readyState === 'complete') fn();
+      else window.addEventListener('load', fn, { once: true });
+    }
+    function goToInstall() {
+      var spot = document.getElementById('about-install');
+      if (spot.hidden) { spot = document.getElementById('about-install-none'); spot.hidden = false; }
+      spot.scrollIntoView({ block: 'center' });
+      spot.focus({ preventScroll: true });
+      spot.classList.add('is-here');
+    }
     function goTo(hash) {
       var link = /^#pair=(?:mentria-sync:\/\/)?([A-Za-z2-7-]{16,24})$/.exec(hash);
       var name = link ? 'join-device' : hash.slice(1);
+      if (name === 'install') { whenLoaded(goToInstall); return; }
       var spot = Object.prototype.hasOwnProperty.call(SPOTS, name) ? document.getElementById(SPOTS[name]) : null;
       if (!spot) return;
       document.getElementById('about-advanced').open = true;
@@ -2228,6 +2335,7 @@ localeReload: true
       var I = window.MentriaIdentity;
       var setUp = I && I.isSetUp();
       var unlocked = I && I.isUnlocked();
+      document.dispatchEvent(new Event('mentria:identity-card'));
       mountFor(null);
       setupBox.classList.remove('is-kr');
       createBtn.hidden = true;
@@ -2278,6 +2386,7 @@ localeReload: true
       var s = kr.state();
       var setUp = I.isSetUp();
       var unlocked = I.isUnlocked();
+      document.dispatchEvent(new Event('mentria:identity-card'));
       var linked = linkedHere();
       var ringLocked = s.setUp && !s.unlocked;
       var want = null;

@@ -245,6 +245,14 @@
     return picked.concat(rows.filter(function (r) { return picked.indexOf(r) === -1; }));
   }
 
+  function counted(phrase, list, entries, code) {
+    var digits = phrase.split(' ').filter(function (w) { return /^\p{N}+$/u.test(w); });
+    if (list.length !== 1 || digits.length !== 1 || digits[0] === list[0]) return [];
+    return entries.filter(function (e) {
+      return e.category === 'Game' && prep(e, code).some(function (f) { return (f.name === 'title' || f.name === 'keywords') && f.words.indexOf(digits[0]) >= 0; });
+    });
+  }
+
   function sort(phrase, list, entries, code) {
     var got = weigh(phrase, list, entries, code);
     var size = list.length;
@@ -258,11 +266,21 @@
       else if (!idle && r.cover >= 0.3) rest.push(r);
     });
     var own = function (r) { return r.entry; };
+    var games = hits.length && hits[0].named === 1 ? [] : counted(phrase, list, entries, code);
+    if (games.length) return { hits: games.concat(hits.map(own).filter(function (e) { return games.indexOf(e) === -1; })), near: [] };
     return { hits: hits.map(own), near: apart(rest, list, code).slice(0, NEAR).map(own) };
   }
 
   function find(query, entries, code) {
     var phrase = clean(query);
+    var got = seek(phrase, entries, code);
+    var split = got.hits.length ? phrase : phrase.replace(/(^|\s)(\p{Script=Latin}{3,})(\p{N}+)(?=\s|$)/gu, '$1$2 $3');
+    if (split === phrase) return got;
+    var games = counted(split, typed(split, code), entries, code);
+    return games.length ? { hits: games, near: [] } : got;
+  }
+
+  function seek(phrase, entries, code) {
     var best = { hits: [], near: [] };
     if (!phrase) return best;
     readings(phrase, code).some(function (r) {

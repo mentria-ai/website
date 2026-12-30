@@ -2,7 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const locales = require("./locales.js");
 
-const GAMES = ["chess"];
+const GAMES = ["chess", "backgammon", "ludo"];
 const sprite = fs.readFileSync(path.join(__dirname, "../assets/img/tool-icons.svg"), "utf8");
 const artOf = (slug) => {
   const m = new RegExp(`<symbol id="tool-${slug}" viewBox="([^"]+)">([\\s\\S]*?)</symbol>`).exec(sprite);

@@ -22,7 +22,7 @@
     <button type="button" class="game-help-x" id="btn-help-close" popovertarget="tb-help" popovertargetaction="hide" aria-label="{{ 'common.close' | t }}">{% include "icon-x.njk" %}</button>
   </div>
   <ul class="tb-help__rules">
-    {%- for n in (["1", "2", "3", "4", "5", "6"] if gammon else ["1", "2", "3", "4", "5"]) %}
+    {%- for n in (["1", "2", "3", "4", "5", "6", "7"] if gammon else ["1", "2", "3", "4", "5"]) %}
     <li>{{ ("tool.tables.help_" + game + "_" + n) | t }}</li>
     {%- endfor %}
   </ul>
@@ -75,7 +75,7 @@
   </div>
 </div>
 
-<div class="tb-app" id="tb-app" data-game="{{ game }}" data-mode="computer" data-stepped="0">
+<div class="tb-app" id="tb-app" data-game="{{ game }}" data-mode="computer" data-tab="list" data-stepped="0">
 <div class="tb-grid">
 
   <div class="tb-top">
@@ -83,6 +83,7 @@
       <button type="button" data-mode="computer">{{ "tool.tables.mode_computer" | t }}</button>
       {%- if gammon %}
       <button type="button" data-mode="pair" aria-label="{{ 'tool.tables.mode_pair_long' | t }}">{{ "tool.tables.mode_pair" | t }}</button>
+      <button type="button" data-mode="online"><span>{{ "play.mode" | t }}</span><span class="tb-count" id="mode-count"></span></button>
       {%- else %}
       <button type="button" data-mode="pair" aria-label="{{ 'tool.tables.mode_pass_long' | t }}">{{ "tool.tables.mode_pass" | t }}</button>
       {%- endif %}
@@ -115,7 +116,13 @@
         <button type="button" data-act="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg><span>{{ "tool.tables.new_game" | t }}</span></button>
         <button type="button" data-act="undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 4.5 9l4 4M4.8 9h9.4a5.2 5.2 0 0 1 0 10.4H9"/></svg><span>{{ "tool.tables.undo" | t }}</span></button>
         <button type="button" data-act="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.3 17.2c0-1.9-3-3.4-3-7a5.7 5.7 0 0 1 11.4 0c0 3.6-3 5.1-3 7ZM10 20.3h4"/></svg><span>{{ "tool.tables.hint" | t }}</span></button>
+        {%- if gammon %}
+        <button type="button" data-act="resign" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20.5V4.5M6 5h11.5l-2.6 4 2.6 4H6"/></svg><span>{{ "play.bar.resign" | t }}</span></button>
+        {%- endif %}
       </div>
+      {%- if gammon %}
+      <div class="tb-ask" id="ask" role="group" aria-labelledby="ask-text" hidden><span id="ask-text"></span><button type="button" class="tb-pill tb-pill--on" id="btn-accept">{{ "play.ask.accept" | t }}</button><button type="button" class="tb-pill" id="btn-decline">{{ "play.ask.decline" | t }}</button></div>
+      {%- endif %}
       <div class="tb-ask" id="saved" role="group" aria-labelledby="saved-text" hidden><span id="saved-text">{{ "tool.tables.saved" | t }}</span><button type="button" class="tb-pill tb-pill--on" id="btn-resume">{{ "tool.tables.resume" | t }}</button><button type="button" class="tb-pill" id="btn-saved-new">{{ "tool.tables.new_game" | t }}</button></div>
     </div>
   </div>
@@ -125,11 +132,16 @@
     <div class="tb-sheet is-rest" id="sheet">
       <div class="tb-sheet-bar tb-quiet">
         <button type="button" class="tb-grip" id="btn-sheet" aria-expanded="false" aria-controls="sheet" aria-label="{{ 'tool.tables.panel_open' | t }}"></button>
-        <button type="button" class="tb-sheet-title" id="btn-panel">{{ ("tool.tables.moves" if gammon else "tool.tables.score") | t }}</button>
+        <div class="tb-sheet-tabs"><button type="button" class="tb-sheet-title" id="btn-panel" data-tab="list">{{ ("tool.tables.moves" if gammon else "tool.tables.score") | t }}</button>{% if gammon %}<button type="button" class="tb-sheet-title" data-tab="online"><span id="tab-online">{{ "play.mode" | t }}</span></button>{% endif %}</div>
       </div>
       <div class="tb-sheet-body tb-quiet">
-        <h2 class="tb-sec-h" id="panel-h">{{ ("tool.tables.moves" if gammon else "tool.tables.score") | t }}</h2>
-        <div class="tb-list" id="list" role="region" aria-labelledby="panel-h" tabindex="0"></div>
+        {%- if gammon %}
+        <div class="tb-sec" id="online" data-sec="online"><h2 class="tb-sec-h" id="online-h" tabindex="-1">{{ "play.mode" | t }}</h2><div class="tb-fold"><div id="friend-panel"></div></div></div>
+        {%- endif %}
+        <div class="tb-sec" data-sec="list">
+          <h2 class="tb-sec-h" id="panel-h">{{ ("tool.tables.moves" if gammon else "tool.tables.score") | t }}</h2>
+          <div class="tb-list" id="list" role="region" aria-labelledby="panel-h" tabindex="0"></div>
+        </div>
       </div>
     </div>
   </aside>
@@ -143,13 +155,13 @@
       {%- endfor %}
     </div></div>
     {%- if gammon %}
-    <div class="tb-set-row tb-set-row--pick"><span>{{ "tool.tables.match_to" | t }}</span><div class="tb-tabs tb-tabs--box" role="group" aria-label="{{ 'tool.tables.match_to' | t }}">{% for n in ["1", "3", "5", "7"] %}<button type="button" data-to="{{ n }}">{{ n }}</button>{% endfor %}</div></div>
+    <div class="tb-set-row tb-set-row--pick" data-for="solo"><span>{{ "tool.tables.match_to" | t }}</span><div class="tb-tabs tb-tabs--box" role="group" aria-label="{{ 'tool.tables.match_to' | t }}">{% for n in ["1", "3", "5", "7"] %}<button type="button" data-to="{{ n }}">{{ n }}</button>{% endfor %}</div></div>
     <div class="tb-set-row tb-set-row--pick"><span>{{ "tool.tables.home_side" | t }}</span><div class="tb-tabs tb-tabs--box" role="group" aria-label="{{ 'tool.tables.home_side' | t }}"><button type="button" data-home="left">{{ "tool.tables.side_left" | t }}</button><button type="button" data-home="right">{{ "tool.tables.side_right" | t }}</button></div></div>
     <div class="tb-set-row"><span id="single-l">{{ "tool.tables.one_tap" | t }}</span><button type="button" class="tb-switch" data-switch="single" role="switch" aria-checked="true" aria-labelledby="single-l"><i></i></button></div>
     <div class="tb-set-row"><span id="auto-l">{{ "tool.tables.auto_confirm" | t }}</span><button type="button" class="tb-switch" data-switch="auto" role="switch" aria-checked="false" aria-labelledby="auto-l"><i></i></button></div>
     <div class="tb-set-row"><span id="labels-l">{{ "tool.tables.point_numbers" | t }}</span><button type="button" class="tb-switch" data-switch="labels" role="switch" aria-checked="true" aria-labelledby="labels-l"><i></i></button></div>
-    <div class="tb-set-row"><span id="cube-l">{{ "tool.tables.cube" | t }}</span><button type="button" class="tb-switch" data-switch="cube" role="switch" aria-checked="false" aria-labelledby="cube-l" aria-describedby="cube-note"><i></i></button></div>
-    <p class="tb-set-note" id="cube-note">{{ "tool.tables.cube_note" | t }}</p>
+    <div class="tb-set-row" data-for="solo"><span id="cube-l">{{ "tool.tables.cube" | t }}</span><button type="button" class="tb-switch" data-switch="cube" role="switch" aria-checked="false" aria-labelledby="cube-l" aria-describedby="cube-note"><i></i></button></div>
+    <p class="tb-set-note" id="cube-note" data-for="solo">{{ "tool.tables.cube_note" | t }}</p>
     {%- else %}
     <div class="tb-set-row tb-set-row--pick"><span>{{ "tool.tables.players" | t }}</span><div class="tb-tabs tb-tabs--box" role="group" aria-label="{{ 'tool.tables.players' | t }}">{% for n in ["2", "3", "4"] %}<button type="button" data-players="{{ n }}">{{ n }}</button>{% endfor %}</div></div>
     <div class="tb-set-row tb-set-row--pick"><span>{{ "tool.tables.rules" | t }}</span><div class="tb-tabs tb-tabs--box" role="group" aria-label="{{ 'tool.tables.rules' | t }}" aria-describedby="rules-note"><button type="button" data-rules="draw">{{ "tool.tables.rules_draw" | t }}</button><button type="button" data-rules="block">{{ "tool.tables.rules_block" | t }}</button></div></div>
@@ -176,6 +188,7 @@
   .tb-links { display: flex; justify-content: center; margin-top: 0.4rem; font-family: var(--font-mono); font-size: 0.8rem; }
   .tb-links a { display: inline-flex; align-items: center; min-height: 32px; }
   .tb-links--side { position: absolute; left: 0; right: 0; top: -44px; justify-content: flex-start; align-items: center; height: 44px; margin: 0; font-size: 0.76rem; }
+  .tb-app[data-table="1"] .tb-links--side { display: none; }
   .tb-links--side a { color: var(--term-muted); text-decoration: none; }
   .tb-links--side a:hover { color: var(--syn-cyan); }
 
@@ -293,6 +306,20 @@
   .tb-sheet-bar { display: none; }
   .tb-sheet-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .tb-sec-h { display: flex; align-items: center; min-height: 34px; margin: 0; color: var(--term-fg-strong); font-size: 0.8rem; font-weight: 600; }
+  .tb-sec { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+  .tb-app:not([data-mode="online"]) #online { display: none; }
+  .tb-app[data-mode="online"] #online { flex: 1 1 68%; }
+  .tb-app[data-mode="online"] .tb-sec[data-sec="list"] { flex: 1 1 32%; min-height: 96px; border-top: 1px solid var(--term-divider); }
+  .tb-app[data-mode="online"]:not([data-table="1"]) .tb-sec[data-sec="list"] { display: none; }
+  .tb-fold { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; padding: 2px 4px 8px 2px; }
+  #friend-panel, #friend-panel .pt-body { display: flex; flex-direction: column; flex: 1 0 auto; }
+  .tb-count { margin-left: 0.35rem; color: var(--syn-cyan); font-variant-numeric: tabular-nums; }
+  .tb-count:empty { display: none; }
+  .tb-bar.is-friend .pb-name::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 0.5rem; border-radius: 50%; background: var(--term-subtle); vertical-align: 1px; }
+  .tb-bar.is-friend.is-here .pb-name::after { background: var(--syn-green); }
+  .tb-sheet-title.is-news span::after, .tb-sec-h.is-news::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 0.4rem; border-radius: 50%; background: var(--syn-pink); }
+  .tb-card-row .tb-pill[aria-disabled="true"] { opacity: 0.6; cursor: default; }
+
   .tb-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 6px; font-size: 0.76rem; line-height: 1.4; color: var(--term-fg); }
   .tb-list:focus { outline: none; }
   .tb-list > p { margin: 0.2rem 0; font-family: var(--font-body); font-size: 0.85rem; color: var(--term-muted); }
@@ -323,6 +350,7 @@
   .tb-card dt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 0.3rem; font-size: 0.72rem; color: var(--term-muted); }
   .tb-card dd { margin: 0.1rem 0 0; font-size: 1.3rem; font-weight: 600; color: var(--term-muted); font-variant-numeric: tabular-nums; }
   .tb-card .is-on dd { color: var(--term-fg-strong); }
+  .tb-card .tb-card-news { margin-top: 0.8rem; color: var(--term-fg-strong); }
   .tb-card-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 1rem; }
 
   .tb-pill { min-height: 38px; padding: 0 0.9rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: transparent; color: var(--term-fg); font-size: 0.78rem; white-space: nowrap; cursor: pointer; transition: color 140ms var(--ease-in-out), border-color 140ms var(--ease-in-out); }
@@ -376,7 +404,7 @@
     .tb-set { max-height: calc(var(--bw) / var(--shape) + 134px); overflow-y: auto; }
   }
 
-  @media (max-width: 640px), (max-width: 960px) and (orientation: portrait) {
+  @media (max-width: 559px), (max-width: 640px) and (min-height: 501px), (max-width: 960px) and (orientation: portrait) {
     .tb-help__methods { grid-template-columns: minmax(0, 1fr); }
     html.is-fullscreen-tool body .game-page .terminal-frame--fullscreen .terminal-frame__body { padding: 0; overflow: hidden; }
     .terminal-frame .terminal-frame__help { width: 32px; height: 32px; margin-right: 0.4rem; }
@@ -410,7 +438,15 @@
     .tb-sheet-bar { display: block; position: relative; flex: none; height: 48px; padding-top: 10px; touch-action: none; }
     .tb-grip { position: absolute; left: 50%; top: 0; width: 72px; height: 16px; margin-left: -36px; padding: 0; border: 0; background: transparent; cursor: pointer; }
     .tb-grip::before { content: ""; position: absolute; left: 20px; right: 20px; top: 6px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.24); }
-    .tb-sheet-title { display: block; width: 100%; height: 38px; padding: 0; border: 0; background: transparent; color: var(--term-muted); font-size: 0.8rem; cursor: pointer; }
+    .tb-sheet-tabs { display: flex; height: 38px; padding: 0 0.5rem; }
+    .tb-app:not([data-mode="online"]) .tb-sheet-title[data-tab="online"] { display: none; }
+    .tb-app[data-mode="online"][data-tab="online"] .tb-grid { --open: min(100cqh - 86px, 530px); }
+    .tb-app .tb-sec, .tb-app[data-mode="online"] .tb-sec[data-sec="list"] { display: none; border: 0; }
+    .tb-app[data-tab="list"] .tb-sec[data-sec="list"], .tb-app[data-tab="online"] .tb-sec[data-sec="online"], .tb-app[data-tab="online"]:not([data-mode="online"]) .tb-sec[data-sec="list"] { display: flex; flex: 1 1 0; }
+    .tb-app[data-tab="online"]:not([data-mode="online"]) #online { display: none; }
+    .tb-app[data-mode="online"][data-tab="list"]:not([data-table="1"]) .tb-sec[data-sec="list"] { display: flex; }
+    .tb-app[data-mode="online"] .tb-sheet.is-open .tb-sheet-title:not(.is-on) { color: var(--term-muted); }
+    .tb-sheet-title { flex: 1; min-width: 0; height: 38px; padding: 0; border: 0; background: transparent; color: var(--term-muted); font-size: 0.8rem; cursor: pointer; }
     .tb-sheet.is-open .tb-sheet-title { color: var(--syn-cyan); }
     .tb-sheet-title:focus-visible { outline-offset: -4px; }
     .tb-sheet-body { flex: 1 1 0; padding: 0.2rem 0.9rem 0.6rem; }
@@ -436,7 +472,7 @@
     .tb-side, .tb-app[data-game="dominoes"] .tb-side { flex-basis: 40px; }
     .tb-sheet { transform: translateY(calc(var(--open) - 40px)); }
     .tb-sheet-bar { height: 40px; padding-top: 6px; }
-    .tb-sheet-title { height: 34px; }
+    .tb-sheet-tabs, .tb-sheet-title { height: 34px; }
   }
   @media (max-width: 640px) and (min-height: 740px) {
     html.has-dock:not(.is-fullscreen-tool) .tb-app { height: calc(100svh - 46px - var(--app-bar-h) - 4.6rem); }
@@ -472,6 +508,18 @@
     .tb-acts button { flex-direction: column; justify-content: center; gap: 1px; min-width: 0; height: 46px; padding: 0; font-size: 0.62rem; line-height: 1.1; white-space: normal; text-align: center; }
     .tb-side, .tb-app[data-game="dominoes"] .tb-side { grid-area: side; grid-column: 2; min-height: 60px; margin: 0; }
     .tb-links--side, .tb-sec-h { display: none; }
+    .tb-app[data-table="1"] .tb-sheet-bar { display: block; flex: none; padding: 0; }
+    .tb-app[data-table="1"] .tb-grip { display: none; }
+    .tb-sheet-tabs { display: flex; gap: 0.3rem; }
+    .tb-app .tb-sheet-title { flex: 1; min-width: 0; height: 30px; padding: 0; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--term-muted); font-size: 0.72rem; cursor: pointer; }
+    .tb-app[data-tab="online"] .tb-sheet-title[data-tab="online"], .tb-app[data-tab="list"] .tb-sheet-title[data-tab="list"] { background: var(--cyan-8); color: var(--syn-cyan); }
+    .tb-app[data-table="1"][data-tab="online"] .tb-sec[data-sec="list"], .tb-app[data-table="1"][data-tab="list"] #online { display: none; }
+    .tb-app[data-table="1"] .tb-sec[data-sec="list"] { min-height: 0; border: 0; }
+    .tb-app[data-table="1"] .tb-fold { container-type: size; padding-top: 0; }
+    .tb-app[data-table="1"] .pt-status { margin-bottom: 0.3rem; }
+    .tb-app[data-table="1"] .pt-body { gap: 0.4rem; }
+    .tb-app[data-table="1"] .pt-line :is(.pt-input, .pt-btn) { min-height: 38px; }
+    .tb-app[data-table="1"] .pt-chat { flex: none; height: max(2.8em, 100cqh - 76px); min-height: 0; }
     .tb-set { grid-column: 2; grid-row: 1 / -1; margin: 0; max-height: var(--bh); overflow-y: auto; }
     .tb-card { padding: 0.8rem 1rem 0.9rem; }
     .tb-card dl { margin-top: 0.5rem; }
@@ -482,6 +530,15 @@
   }
 
   @media (max-height: 500px) and (min-width: 560px) and (max-width: 700px) and (orientation: landscape) {
+    .tb-app[data-game="backgammon"] .tb-top { gap: 0.1rem; }
+    .tb-app[data-game="backgammon"] .tb-top .tb-tabs { gap: 0; }
+    .tb-app[data-game="backgammon"] .tb-top .tb-tabs button { padding: 0 0.16rem; font-size: 0.58rem; }
+  }
+
+  @media (max-height: 350px) and (min-width: 560px) and (orientation: landscape) {
+    .tb-bar { height: 30px; }
+    .tb-app[data-table="1"] .pt-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .tb-app[data-table="1"] .pt-chat { height: max(1.6em, 100cqh - 46px); }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -491,7 +548,7 @@
 </style>
 
 {%- set words_shared = ["you", "the_computer", "computer", "cyan", "pink", "level_0", "level_1", "level_2", "thinking", "ask_new", "ask_set", "panel_open", "panel_close", "point_one", "point_other", "match_you", "match_name", "new_game"] %}
-{%- set words_backgammon = ["see_board", "no_moves", "pips", "roll", "done", "double_to", "take", "drop", "your_roll", "your_move", "to_roll", "to_move", "open_you", "open_two", "start_you", "start_name", "note_shut", "note_none", "note_two_ways", "note_deciding", "note_takes", "note_drops", "note_doubles", "note_crawford", "win_you", "win_name", "kind_gammon", "kind_backgammon", "kind_passed", "ahead", "next_game", "game_n", "row_double", "row_take", "row_pass", "row_none", "say_roll", "label_mine", "label_theirs", "label_empty", "label_bar", "label_off", "label_here", "label_up", "sum_point", "sum_bar", "sum_off", "moves"] %}
+{%- set words_backgammon = ["see_board", "no_moves", "pips", "roll", "done", "double_to", "take", "drop", "your_roll", "your_move", "to_roll", "to_move", "open_you", "open_two", "start_you", "start_name", "note_shut", "note_none", "note_two_ways", "note_deciding", "note_takes", "note_drops", "note_doubles", "note_crawford", "win_you", "win_name", "kind_gammon", "kind_backgammon", "kind_passed", "ahead", "next_game", "game_n", "row_double", "row_take", "row_pass", "row_none", "say_roll", "label_mine", "label_theirs", "label_empty", "label_bar", "label_off", "label_here", "label_up", "sum_point", "sum_bar", "sum_off", "moves", "open_friend", "friend_deciding", "friend_takes", "friend_drops", "friend_opens", "match_to", "cube", "cube_note", "ask_resign", "take_cost", "drop_cost", "cube_worth", "cube_yours", "say_step", "say_enter", "say_off", "say_hit", "say_undo"] %}
 {%- set words_dominoes = ["see_table", "no_rounds", "computer_n", "player_n", "draw", "pile", "spots", "your_turn", "lead_double", "lead_high", "lead_you", "lead_name", "none_fits", "you_pass", "draws", "passes", "pass", "choose_end", "try_tile", "blank", "tile", "blocked_two", "blocked_one", "tie", "tie_why", "round_you", "round_name", "why_out", "why_low", "next_round", "total", "cover_line", "cover_show", "label_play", "label_end", "label_start", "say_played", "sum_ends", "sum_hand", "sum_left", "score"] %}
 {%- set words_here = words_backgammon if gammon else words_dominoes %}
 <script>
@@ -507,6 +564,7 @@
 <script src="/assets/js/tables-fx.js?v={{ buildHash }}"></script>
 <script src="/assets/js/tables-art.js?v={{ buildHash }}"></script>
 {%- if gammon %}
+<script>window.TABLES_PLAY = { strings: {{ "play" | tsub | dump | safe }}, name: {{ (pageKey + ".title") | t | dump | safe }}, prefix: {{ locale.pathPrefix | dump | safe }} };</script>
 <script src="/assets/js/tables-dice.js?v={{ buildHash }}"></script>
 <script src="/assets/js/backgammon-rules.js?v={{ buildHash }}"></script>
 <script src="/assets/js/backgammon-bot.js?v={{ buildHash }}"></script>
@@ -514,6 +572,8 @@
 <script src="/assets/js/backgammon-view.js?v={{ buildHash }}"></script>
 <script src="/assets/js/turn-gate.js?v={{ buildHash }}"></script>
 <script src="/assets/js/tables-shell.js?v={{ buildHash }}"></script>
+<script src="/assets/js/mentria-play.js?v={{ buildHash }}"></script>
+<script src="/assets/js/friend-mode.js?v={{ buildHash }}"></script>
 <script src="/assets/js/backgammon-app.js?v={{ buildHash }}"></script>
 {%- else %}
 <script src="/assets/js/dominoes-model.js?v={{ buildHash }}"></script>

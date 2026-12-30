@@ -56,6 +56,7 @@ export class Ledger {
   constructor(start, rules, { signer = realSigner } = {}) {
     this.start = start;
     this.rules = rules;
+    this.dicey = !!rules.skip;
     this.signer = signer;
     this.opened = new Map();
     this.stamps = new Map();
@@ -75,7 +76,7 @@ export class Ledger {
     const fixed = start.f >= 0 && !rules.opening;
     this.root = {
       n: 0, h: b64u(sha256(`mentria-play-start-v1|${canonical(start)}`)), up: null, entry: null, by: -1, auto: false, dice: null,
-      seats, state: fixed && !this.fault ? this.begin(start.f) : null, roll: 1, here: seats.map((x) => x.g >= 0), since: seats.map(() => 0), lates: seats.map(() => 0), recent: [], keyFrom: seats.map(() => 0), given: [], end: null
+      seats, state: fixed && !this.fault ? this.begin(start.f) : null, roll: 1, here: seats.map((x) => x.g >= 0), since: seats.map(() => 0), lates: seats.map(() => 0), owes: seats.map(() => false), recent: [], keyFrom: seats.map(() => 0), given: [], end: null
     };
     this.close(this.root);
   }
@@ -185,7 +186,8 @@ export class Ledger {
 
   next(w0, entry) {
     if (this.fault || w0.end) return null;
-    const w = this.settle(w0);
+    const early = !w0.state && plainObject(entry) && (entry.k === 'away' || entry.k === 'seat') && entry.r === w0.roll;
+    const w = early ? w0 : this.settle(w0);
     if (w.end) return null;
     try {
       if (typeof entry === 'string') return this.nextMove(w, entry, entry, null);
@@ -204,10 +206,24 @@ export class Ledger {
     return Object.keys(entry).every((k) => k === 'k' || keys.includes(k));
   }
 
+  onRoll(w, r) { return this.dicey ? r === w.roll : r === undefined; }
+
+  mayReturn(w, z, n, sig, forgive = false) { return isInt(z, 0, w.seats.length - 1) && w.seats[z].g >= 0 && !w.here[z] && (forgive || !w.owes[z]) && this.noteOk(w, z, 'back', n, sig, w.since[z]); }
+
+  returning(w, back, forgive = false) {
+    if (!Array.isArray(back) || !back.length || back.length >= MAX_SEATS) return null;
+    let { here } = w;
+    for (const b of back) {
+      if (!Array.isArray(b) || b.length !== 3 || !this.mayReturn({ ...w, here }, ...b, forgive)) return null;
+      here = set(here, b[0], true);
+    }
+    return here;
+  }
+
   nextMove(w, entry, x, back) {
     const t = this.turnOf(w);
     if (t < 0 || !w.here[t] || typeof x !== 'string' || !MOVE.test(x)) return null;
-    if (typeof entry !== 'string' && (!this.exact(entry, ['x', 'b']) || !Array.isArray(back) || !back.length || back.length >= MAX_SEATS)) return null;
+    if (typeof entry !== 'string' && (!this.exact(entry, ['x', 'b']) || !this.returning(w, back))) return null;
     const dice = this.dice(w);
     if (!dice) return { wait: true };
     const move = this.rules.read(w.state, x, dice);
@@ -219,11 +235,8 @@ export class Ledger {
     if (back) {
       const after = this.rules.turn(state);
       if (after < 0 || after === t) return null;
-      for (const b of back) {
-        if (!Array.isArray(b) || b.length !== 3) return null;
-        const [z, n, sig] = b;
-        if (!isInt(z, 0, w.seats.length - 1) || here[z] || w.seats[z].g < 0 || !this.noteOk(w, z, 'back', n, sig, w.since[z])) return null;
-        here = set(here, z, true);
+      here = this.returning(w, back);
+      for (const [z] of back) {
         lates = set(lates, z, 0);
         since = set(since, z, w.n + 1);
       }
@@ -247,7 +260,9 @@ export class Ledger {
   nextAuto(w, entry) {
     const t = this.turnOf(w);
     if (t < 0 || w.here[t] || !this.rules.auto || !this.exact(entry, ['x']) || this.groups(w).size < 2) return null;
-    return this.playAuto(w, entry, t, {});
+    const out = this.playAuto(w, entry, t, {});
+    if (out && !out.wait && w.owes[t] && this.turnOf(out) !== t) out.owes = set(w.owes, t, false);
+    return out;
   }
 
   timed(w, s) {
@@ -270,16 +285,40 @@ export class Ledger {
   }
 
   nextAway(w, entry) {
-    const { s, z, p } = entry;
+    const { s, z, p, b, f } = entry;
     const t = this.roller(w);
-    if (!this.exact(entry, ['s', 'z', 'p']) || !this.timed(w, s) || !isInt(z, 0, w.seats.length - 1) || !w.here[z] || w.seats[z].g === w.seats[s].g) return null;
+    const last = w.seats.length - 1;
+    if (!this.exact(entry, ['s', 'z', 'p', 'r', 'b', 'f']) || !this.onRoll(w, entry.r) || !isInt(s, 0, last) || !isInt(z, 0, last) || !w.here[z] || w.seats[z].g === w.seats[s].g) return null;
     if (p !== undefined && (!Array.isArray(p) || p.length !== 2 || !this.noteOk(w, z, 'leave', p[0], p[1], w.since[z]))) return null;
+    if (w.seats.length < 3) return null;
+    const few = this.groups(w).size < 3;
+    if (few && p !== undefined) return b === undefined && f === undefined && w.here[s] ? this.grow(w, entry, s, { here: set(w.here, z, false), end: { winner: null, reason: 'left' } }) : null;
+    const back = b === undefined ? null : this.returning(w, b, true);
+    if (few ? !back : b !== undefined) return null;
+    if (!this.timed(back ? { ...w, here: back } : w, s)) return null;
     const need = this.need(w);
-    if (p === undefined && (!need || (w.state && z === t))) return null;
-    const out = { here: set(w.here, z, false), since: set(w.since, z, w.n + 1), lates: set(w.lates, z, 0), roll: w.roll + (need ? 1 : 0) };
-    if (need && w.state && w.here[t] && (z === t || z === this.line(w)[0])) {
+    if (p === undefined && (!need || (!back && w.state && z === t))) return null;
+    if (f !== undefined && (f !== 1 || !need || !w.state || back || p !== undefined)) return null;
+    const out = { here: set(back || w.here, z, false), since: set(w.since, z, w.n + 1), lates: set(w.lates, z, 0), roll: w.roll + (need ? 1 : 0) };
+    for (const [i] of b || []) {
+      out.since = set(out.since, i, w.n + 1);
+      out.lates = set(out.lates, i, 0);
+      out.owes = set(out.owes || w.owes, i, false);
+    }
+    if (!need) return this.grow(w, entry, s, out);
+    if (!w.state) {
+      if (z === t) {
+        out.first = (t + 1) % w.seats.length;
+        out.state = this.begin(out.first);
+        if (!out.state) return null;
+      }
+      return this.grow(w, entry, s, out);
+    }
+    if (back || f || z === t || z === this.line(w)[0]) {
       if (!this.rules.skip) return null;
       out.state = this.rules.skip(w.state);
+      if (w.owes[t]) out.owes = set(out.owes || w.owes, t, false);
+      if (z !== t && !back) out.owes = set(out.owes || w.owes, z, true);
     }
     return this.grow(w, entry, s, out);
   }
@@ -307,7 +346,7 @@ export class Ledger {
     const { s, z, q } = entry;
     const t = this.turnOf(w);
     const two = w.seats.length === 2;
-    if (!this.exact(entry, ['s', 'z', 'q', 'b']) || !isInt(s, 0, w.seats.length - 1) || !isInt(z, 0, w.seats.length - 1) || s === z || !w.here[s] || w.seats[z].g < 0) return null;
+    if (!this.exact(entry, ['s', 'z', 'q', 'b', 'r']) || !this.onRoll(w, entry.r) || !isInt(s, 0, w.seats.length - 1) || !isInt(z, 0, w.seats.length - 1) || s === z || !w.here[s] || w.seats[z].g < 0) return null;
     if (!two && (t !== s || w.here[z])) return null;
     const seat = cleanSeat(q);
     if (!seat || seat.g < 0 || canonical(seat) !== canonical(q)) return null;
@@ -316,7 +355,7 @@ export class Ledger {
     if (every.some((x) => x.g === seat.g || x.s === seat.s || x.c === seat.c || x.e === seat.e)) return null;
     if (entry.b !== undefined && (!Array.isArray(entry.b) || entry.b.length !== w.seats.length || !entry.b.every((x) => x === '' || (typeof x === 'string' && x.length <= 1500)))) return null;
     const need = this.need(w);
-    const out = { seats: set(w.seats, z, seat), keyFrom: set(w.keyFrom, z, w.n + 1), since: set(w.since, z, w.n + 1), lates: set(w.lates, z, 0), recent: w.recent.filter((i) => i !== z), given: w.given.concat({ seat: z, by: s, at: w.n + 1 }) };
+    const out = { seats: set(w.seats, z, seat), keyFrom: set(w.keyFrom, z, w.n + 1), since: set(w.since, z, w.n + 1), lates: set(w.lates, z, 0), owes: set(w.owes, z, false), recent: w.recent.filter((i) => i !== z), given: w.given.concat({ seat: z, by: s, at: w.n + 1 }) };
     if (two && need) {
       out.roll = w.roll + 1;
       if (w.state && t === s) {
@@ -484,7 +523,8 @@ export class Ledger {
     const w = this.line(at)[0];
     const g = w === undefined ? null : at.seats[w].g;
     const tie = a.size === b.size;
-    const take = b.size > a.size || (tie && g !== null && b.has(g) && !a.has(g));
+    const twice = tie && g !== null && a.has(g) && b.has(g) && [mine, theirs].every((x) => ['late', 'away'].includes(x[k + 1].entry.k));
+    const take = b.size > a.size || (tie && g !== null && b.has(g) && !a.has(g)) || (twice && theirs[k + 1].h < mine[k + 1].h);
     const all = this.groups(at);
     const split = !take && tie && a.has(g) === b.has(g) && a.size > 1 && [...all].every((x) => a.has(x) && b.has(x));
     return { k, take, why: take ? 'answered' : 'stay', split };
@@ -492,3 +532,6 @@ export class Ledger {
 }
 
 export const entriesOf = (log) => log.slice(1).map((w) => w.entry);
+
+export const pack = (list) => list.map((e) => (typeof e === 'object' && e.k === 'a' ? [e.x] : e));
+export const unpack = (list) => (Array.isArray(list) ? list.map((e) => (Array.isArray(e) && e.length === 1 ? { k: 'a', x: e[0] } : e)) : list);

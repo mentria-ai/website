@@ -539,6 +539,70 @@ module.exports = function(eleventyConfig) {
     return instrumentHead(tokenized.slice(0, headEnd), tokens) + instrumentBody(tokenized.slice(headEnd), tokens);
   });
 
+  function moduleMapper(out, fileHash) {
+    const files = [];
+    const walk = (rel) => {
+      for (const e of fs.readdirSync(path.join(out, rel), { withFileTypes: true })) {
+        const child = rel + "/" + e.name;
+        if (child === "assets/mentria" || child.startsWith("assets/vendor/three-")) continue;
+        if (e.isDirectory()) walk(child);
+        else if (/\.m?js$/.test(e.name)) files.push("/" + child);
+      }
+    };
+    walk("assets");
+    const known = new Set(files);
+    const LITERAL = /(['"`])((?:\/|\.{1,2}\/)[^'"`?\s$]*\.m?js)(?:\?[^'"`]*)?\1/g;
+    const JOINED = /\bimport\s*\(\s*(['"])((?:\/|\.{1,2}\/)[^'"]*)\1\s*\+[^;)]*?\+\s*(['"])([^'"]*\.m?js)\3\s*\)/g;
+    const IMPORTED = /(?:\bfrom\s*|\bimport\s*\(?\s*)(['"`])((?:\/|\.{1,2}\/)[^'"`?\s$]*\.m?js)\1/g;
+    const MODULE = /^\s*(?:import\b(?!\s*\()|export\b)/m;
+    const resolve = (ref, from) => new URL(ref, "https://mentria.ai" + from).pathname;
+    const scan = (text, from) => {
+      const reach = new Set();
+      const imported = new Set();
+      for (const m of text.matchAll(LITERAL)) reach.add(resolve(m[2], from));
+      for (const m of text.matchAll(IMPORTED)) imported.add(resolve(m[2], from));
+      for (const m of text.matchAll(JOINED)) {
+        const start = resolve(m[2], from);
+        files.filter((f) => f.startsWith(start) && f.endsWith(m[4])).forEach((f) => { reach.add(f); imported.add(f); });
+      }
+      return { reach: [...reach].filter((f) => known.has(f)), imported };
+    };
+    const scanned = new Map();
+    const inline = new Map();
+    const read = (file) => {
+      if (!scanned.has(file)) {
+        const text = fs.readFileSync(path.join(out, file), "utf8");
+        scanned.set(file, Object.assign(scan(text, file), { module: MODULE.test(text) }));
+      }
+      return scanned.get(file);
+    };
+    const marker = /<script type="importmap" data-modules>([\s\S]*?)<\/script>/;
+    return (html) => {
+      const tag = marker.exec(html);
+      if (!tag) return html;
+      const seen = new Set();
+      const wanted = new Set();
+      for (const [script] of html.matchAll(/<script\b[\s\S]*?<\/script>/g)) {
+        if (!inline.has(script)) inline.set(script, scan(script, "/"));
+        inline.get(script).reach.forEach((f) => seen.add(f));
+        inline.get(script).imported.forEach((f) => wanted.add(f));
+      }
+      const queue = [...seen];
+      while (queue.length) {
+        const file = queue.pop();
+        const found = read(file);
+        if (found.module) wanted.add(file);
+        found.imported.forEach((f) => wanted.add(f));
+        found.reach.forEach((f) => { if (!seen.has(f)) { seen.add(f); queue.push(f); } });
+      }
+      const map = JSON.parse(tag[1]);
+      for (const file of [...wanted].sort()) {
+        if (known.has(file) && !map.imports[file]) map.imports[file] = file + "?v=" + fileHash(file.slice(1));
+      }
+      return html.replace(marker, () => Object.keys(map.imports).length ? '<script type="importmap">' + JSON.stringify(map) + "</script>" : "");
+    };
+  }
+
   function stabilizeVersions(out) {
     const token = "?v=" + buildHash;
     const known = new Map();
@@ -587,7 +651,9 @@ module.exports = function(eleventyConfig) {
       }
     };
     walk("");
-    pages.forEach((rel) => rewrite(rel, (s) => {
+    const withModules = moduleMapper(out, fileHash);
+    pages.forEach((rel) => rewrite(rel, (page) => {
+      const s = withModules(page);
       if (s.indexOf(version) === -1) return s;
       const blank = s.split(version).join('"softwareVersion": ""');
       const v = crypto.createHash("sha1").update(blank).digest("hex").slice(0, 10);

@@ -7,10 +7,10 @@
   const params = new URLSearchParams(location.search);
   const app = $('tb-app');
   const board = $('board');
-  const phone = window.matchMedia('(max-width: 640px), (max-width: 960px) and (orientation: portrait)');
+  const phone = window.matchMedia('(max-width: 559px), (max-width: 640px) and (min-height: 501px), (max-width: 960px) and (orientation: portrait)');
   const fill = (text, values) => Object.entries(values).reduce((s, [k, v]) => s.split(`{${k}}`).join(v), text);
 
-  const S = { filming: false, held: false, method: 'pointer', last: '', hooks: {} };
+  const S = { filming: false, apart: false, held: false, method: 'pointer', last: '', hooks: {} };
 
   function get(ns, key) {
     if (S.filming) return null;
@@ -36,9 +36,9 @@
       held = stamp(raw);
       return raw;
     }
-    function check() { if (!S.filming && moved()) reopen(take()); }
+    function check() { if (!S.filming && !S.apart && moved()) reopen(take()); }
     function put(data) {
-      if (S.filming) return;
+      if (S.filming || S.apart) return;
       if (moved()) {
         setTimeout(check, 0);
         return;
@@ -49,12 +49,14 @@
     window.addEventListener('storage', (e) => { if (!e.key || e.key.endsWith(key)) check(); });
     window.addEventListener('pageshow', check);
     document.addEventListener('visibilitychange', check);
-    return { take, put };
+    return { take, put, check };
   }
 
   function say(text) {
-    $('tb-live').textContent = '';
-    $('tb-live').textContent = text;
+    const live = $('tb-live');
+    const again = live.textContent === text;
+    live.textContent = '';
+    live.textContent = again ? `${text}\u00a0` : text;
   }
 
   function engine(sources, fallback) {
@@ -228,6 +230,18 @@
     if (!S.filming && !blocked() && !helpOpen()) focus(row.firstChild);
     return el;
   }
+  function cardNews(text) {
+    if (!open) return;
+    let p = open.el.querySelector('.tb-card-news');
+    if (!p) {
+      p = document.createElement('p');
+      p.className = 'tb-card-news';
+      open.el.querySelector('.tb-card-row').before(p);
+    }
+    p.textContent = text;
+    p.hidden = !text;
+    if (text) say(text);
+  }
   function dismiss() {
     if (!open) return;
     const inside = open.el.contains(document.activeElement);
@@ -258,12 +272,15 @@
       $('btn-settings-close').focus({ preventScroll: true });
     } else if (inside) $('btn-settings').focus({ preventScroll: true });
     if (S.hooks.chrome) S.hooks.chrome();
+    trackBack();
   }
 
   const sheet = $('sheet');
   const strip = sheet.querySelector('.tb-sheet-bar');
   let sheetOpen = false;
   let sheetTimer = 0;
+  const stepBack = window.MentriaUI && window.MentriaUI.backLayer ? window.MentriaUI.backLayer(() => { openSettings(false); openSheet(false); }) : () => {};
+  const trackBack = () => stepBack(phone.matches && (sheetOpen || !$('settings').hidden));
   function openSheet(on) {
     const slides = phone.matches && !calm() && (on !== sheetOpen || sheet.classList.contains('is-drag'));
     sheetOpen = on;
@@ -281,6 +298,7 @@
     else if (!slides) sheet.classList.add('is-rest');
     $('btn-sheet').setAttribute('aria-expanded', on);
     $('btn-sheet').setAttribute('aria-label', on ? T.panel_close : T.panel_open);
+    trackBack();
   }
 
   function wireSheet() {
@@ -316,7 +334,16 @@
     };
     window.addEventListener('pointerup', letGo);
     window.addEventListener('pointercancel', letGo);
-    phone.addEventListener('change', () => openSheet(false));
+    phone.addEventListener('change', () => {
+      openSheet(false);
+      trackBack();
+    });
+  }
+
+  function openTab(name, lift = true) {
+    app.dataset.tab = name;
+    all('[data-tab]', sheet).forEach((b) => b.classList.toggle('is-on', b.dataset.tab === name));
+    if (lift && phone.matches) openSheet(true);
   }
 
   let asking = false;
@@ -330,11 +357,11 @@
   }
   const modal = () => !!open || S.held || !$('settings').hidden;
 
-  async function sure(text) {
+  async function sure(text, words = { act: 'new_match' }) {
     if (asking) return false;
     if (typeof window.mentriaConfirm !== 'function') return true;
     asking = true;
-    try { return !!(await window.mentriaConfirm(text, { danger: true, act: 'new_match' })); } catch (e) { return false; } finally { asking = false; }
+    try { return !!(await window.mentriaConfirm(text, { danger: true, ...words })); } catch (e) { return false; } finally { asking = false; }
   }
 
   function hold(on) {
@@ -389,7 +416,7 @@
   }
 
   function stops() {
-    if (open) return all('button', open.el);
+    if (open) return all('button:not(:disabled)', open.el);
     if (S.held) return [$('btn-resume'), $('btn-saved-new')];
     return [...$('pills').children, ...$('hits').children];
   }
@@ -423,6 +450,11 @@
   function onKey(e) {
     if (S.filming || e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey || blocked()) return;
     const from = e.target.closest ? e.target : document.body;
+    if (e.key === 'Escape' && sheetOpen && phone.matches && from.closest('#sheet')) {
+      e.preventDefault();
+      openSheet(false);
+      return;
+    }
     if (from.closest('input, textarea, select, [contenteditable="true"]')) return;
     const k = e.key;
     if (helpOpen()) {
@@ -448,7 +480,7 @@
       return;
     }
     if (ARROWS[k]) {
-      if (from.closest('#list')) return;
+      if (from.closest('#list, #friend-panel')) return;
       e.preventDefault();
       setMethod('keyboard');
       hop(ARROWS[k]);
@@ -500,7 +532,6 @@
     'btn-settings': () => openSettings($('settings').hidden),
     'btn-settings-close': () => openSettings(false),
     'btn-sheet': () => openSheet(!sheetOpen),
-    'btn-panel': () => openSheet(!sheetOpen),
     'btn-resume': () => S.hooks.resume(),
     'btn-saved-new': () => S.hooks.fresh()
   };
@@ -511,7 +542,9 @@
       return;
     }
     if (strip.contains(b) && strip.dataset.moved) return;
-    if (b.dataset.act) S.hooks[{ new: 'fresh', undo: 'undo', hint: 'hint' }[b.dataset.act]]();
+    if (b.closest('#friend-panel')) return;
+    if (b.dataset.act) S.hooks[{ new: 'fresh', undo: 'undo', hint: 'hint', resign: 'resign' }[b.dataset.act]]();
+    else if (b.dataset.tab) { if (sheetOpen && app.dataset.tab === b.dataset.tab) openSheet(false); else openTab(b.dataset.tab); }
     else if (BUTTONS[b.id]) BUTTONS[b.id]();
     else if (!b.classList.contains('tb-hit')) S.hooks.set(b.dataset);
   }
@@ -528,6 +561,24 @@
     app.addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b || b === finger.on || alone(e)) return;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+  }
+
+  function wireAside() {
+    const stage = app.querySelector('.tb-stage');
+    let shut = false;
+    stage.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary) return;
+      shut = phone.matches && sheetOpen;
+      if (!shut) return;
+      e.stopPropagation();
+      openSheet(false);
+    }, true);
+    stage.addEventListener('click', (e) => {
+      if (!shut || alone(e)) return;
+      shut = false;
       e.preventDefault();
       e.stopPropagation();
     }, true);
@@ -559,6 +610,7 @@
       $('btn-help-close').addEventListener('click', () => openHelp(false));
     }
     wireSheet();
+    wireAside();
     wirePad();
   }
 
@@ -592,7 +644,7 @@
   };
 
   window.TablesShell = {
-    S, T, $, all, params, app, board, phone, fill, get, set, saves, say, engine, note, quiet, pills, hits, card, dismiss, cardOpen: () => !!open,
-    settingsOpen: () => !$('settings').hidden, openSettings, openSheet, sure, hold, press, wire, boot, step, stops, drag, spot, blocked
+    S, T, $, all, params, app, board, phone, fill, get, set, saves, say, engine, note, quiet, pills, hits, card, cardNews, dismiss, cardOpen: () => !!open,
+    settingsOpen: () => !$('settings').hidden, openSettings, openSheet, openTab, sure, hold, press, wire, boot, step, stops, drag, spot, blocked
   };
 })();

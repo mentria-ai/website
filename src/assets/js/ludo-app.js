@@ -7,6 +7,7 @@
   const { Board } = window.LudoView;
   const { Dice } = window.LudoDice;
   const { HOME } = Model;
+  const { strings: P, name: GAME_NAME, prefix: PREFIX } = window.LUDO_PLAY;
   const $ = (id) => document.getElementById(id);
   const root = document.documentElement;
   const params = new URLSearchParams(location.search);
@@ -24,7 +25,7 @@
 
   const State = {
     g: Model.create(), mode: 'ai', who: Model.seated('ai'), run: 0, auto: true, method: '', press: null, pick: null, stop: -1,
-    held: false, queue: [], again: []
+    held: false, queue: [], again: [], local: null
   };
   const gate = new window.TurnGate(() => Fx.Clock.rate);
   const script = Model.REPLAY.steps.slice();
@@ -37,12 +38,14 @@
   let dismissed = false;
   let finger = null;
   let spoken = '';
+  let leadIn = '';
 
   const fill = (text, values) => Object.entries(values).reduce((s, [k, v]) => s.split(`{${k}}`).join(v), text);
   const tint = (text, p, more = {}) => fill(text, { ...more, name: text.startsWith('{name}') ? NAMES[p] : NAMES[p].toLocaleLowerCase(root.lang || undefined) });
-  const human = (p) => State.who[p] === 'local';
-  const you = (p) => State.mode === 'ai' && p === 0;
-  const nameOf = (p) => (you(p) ? T.you : NAMES[p]);
+  const online = () => State.mode === 'online';
+  const human = (p) => (online() ? you(p) : State.who[p] === 'local');
+  const you = (p) => (online() ? Online.isMe(p) : State.mode === 'ai' && p === 0);
+  const nameOf = (p) => (you(p) ? T.you : online() ? Online.nameOf(p) : NAMES[p]);
 
   function storeGet(ns, key, old) {
     try {
@@ -80,7 +83,7 @@
     get: () => storeGet('games', GAME, OLD_KEY),
     set: (data, opts) => storeSet('games', GAME, data, OLD_KEY, opts),
     remove: erase,
-    playing: () => !filming && State.g.won < 0,
+    playing: () => !filming && !online() && State.g.won < 0,
     pack: () => Model.encodeSave(State.g, State),
     progress,
     same(raw) {
@@ -104,9 +107,10 @@
   }
 
   function announce(text) {
-    if (text === spoken) return;
+    if (!leadIn && text === spoken) return;
+    $('ludo-live').textContent = leadIn ? `${leadIn} ${text}` : text;
+    leadIn = '';
     spoken = text;
-    $('ludo-live').textContent = text;
   }
 
   function write(id, text) {
@@ -138,13 +142,24 @@
   function roster() {
     const { g } = State;
     const goal = Model.goal(g);
-    const now = Model.current(g);
-    $('players').innerHTML = g.seats.map((p) => {
+    const now = online() && !Online.begun() ? -1 : Model.current(g);
+    const cut = online() && !!mode.table && !!mode.table.cut && !mode.table.result;
+    $('players').replaceChildren(...g.seats.map((p) => {
       const n = Model.homeCount(g, p);
       const on = g.won < 0 ? p === now : p === g.won;
       const dots = Array.from({ length: goal }, (_, i) => `<i${i < n ? ' class="is-in"' : ''}></i>`).join('');
-      return `<li class="ld-player${on ? ' is-on' : ''}" data-seat="${p}" style="--tone:${TONE[p].glow};--soft:${TONE[p].core}">${token(p)}<span class="ld-name">${nameOf(p)}</span><span class="ld-home" role="img" aria-label="${fill(T.home_count, { n, goal })}">${dots}</span></li>`;
-    }).join('');
+      const li = document.createElement('li');
+      const s = online() ? Online.stands(p) : null;
+      const out = !!s && (s.away || s.leaving);
+      const vague = online() && Online.unsure(p);
+      const state = !s ? '' : s.kind === 'me' ? (cut ? ' is-gone' : '') : s.kind === 'friend' && !cut ? (s.here && !out ? ' is-here' : s.gone || out ? ' is-gone' : ' is-friend') : '';
+      li.className = `ld-player${on ? ' is-on' : ''}${out ? ' is-away' : ''}${vague ? ' is-vague' : ''}${state}`;
+      li.dataset.seat = p;
+      li.style.cssText = vague ? '--tone:var(--term-border-strong);--soft:var(--term-fg)' : `--tone:${TONE[p].glow};--soft:${TONE[p].core}`;
+      li.innerHTML = `${token(p)}<span class="ld-who"><span class="ld-name"></span><b class="ld-dot" aria-hidden="true"></b></span><span class="ld-home" role="img" aria-label="${fill(T.home_count, { n, goal })}">${dots}</span>`;
+      li.querySelector('.ld-name').textContent = nameOf(p);
+      return li;
+    }));
     write('ludo-summary', `${g.seats.map((p) => {
       const base = g.pos[p].filter((v) => v < 0).length;
       const home = Model.homeCount(g, p);
@@ -291,6 +306,7 @@
   }
 
   async function loop() {
+    if (online()) return;
     const run = ++State.run;
     const off = () => run !== State.run;
     let hits = [];
@@ -346,15 +362,24 @@
   const winText = (p) => (you(p) ? T.win_you : tint(T.win_name, p));
 
   async function finish(run, p) {
-    const { g } = State;
-    say(p, winText(p), g.quick ? T.quick_home : T.all_home, true);
+    say(p, winText(p), State.g.quick ? T.quick_home : T.all_home, true);
     dice.glow(0);
     await board.win(p).done;
     if (run !== State.run) return;
-    write('card-title', winText(p));
+    result(p, winText(p));
+  }
+
+  function result(p, title, reason = '') {
+    const { g } = State;
+    const own = online() ? Online.mine() : 0;
+    write('card-title', title);
+    write('card-reason', reason);
+    $('card-reason').hidden = !reason;
+    [card].forEach((el) => el.style.setProperty('--soft', TONE[p].core));
     write('card-rolls', String(g.rolls));
-    write('card-takes', String(State.mode === 'ai' ? g.takes[0] : g.takes.reduce((sum, n) => sum + n, 0)));
-    write('card-takes-name', State.mode === 'ai' ? T.captures_you : T.captures);
+    write('card-takes', String(State.mode === 'hotseat' ? g.takes.reduce((sum, n) => sum + n, 0) : g.takes[own]));
+    write('card-takes-name', State.mode === 'hotseat' ? T.captures : T.captures_you);
+    drawAgain();
     card.hidden = false;
     if (!blocked() && !helpOpen()) $('btn-card-new').focus({ preventScroll: true });
   }
@@ -364,6 +389,10 @@
     card.hidden = true;
     board.unveil();
     const { g } = State;
+    if (online()) {
+      rollBtn.focus({ preventScroll: true });
+      return;
+    }
     say(g.won, winText(g.won), T.play_again, false);
     ready(true);
     State.press = () => fresh();
@@ -387,6 +416,7 @@
   }
 
   function fresh(setup = {}) {
+    if (online()) return;
     const inside = [card, saved, board.host].some((el) => el.contains(document.activeElement));
     const { count, quick, mode } = { ...State.g, mode: State.mode, ...setup };
     State.g = Model.create({ count, quick });
@@ -416,6 +446,30 @@
     loop();
   }
 
+  const spent = (b) => b.getAttribute('aria-disabled') === 'true';
+  function drawAgain() {
+    const t = online() ? mode.table : null;
+    const asked = !!t && (t.asked('again') || !!t.k.then);
+    const b = $('btn-card-new');
+    const now = asked && !spent(b);
+    b.setAttribute('aria-disabled', String(asked));
+    b.textContent = !online() ? T.new_game : asked ? P.ask.again_sent : t && t.offered('again') >= 0 ? P.ask.accept : P.ask.again_offer;
+    if (!now || card.hidden) return;
+    spoken = '';
+    announce(P.ask.again_sent);
+  }
+
+  const newsWords = (on) => { const b = $('btn-friends'); b.classList.toggle('is-news', on); if (on) b.setAttribute('aria-label', `${P.bar.friends}. ${P.panel.chat_new}`); else b.removeAttribute('aria-label'); };
+  let noteTimer = 0;
+  function chatNote({ name, text }) {
+    const line = `${name}: ${text}`;
+    clearTimeout(noteTimer);
+    write('chat-note', line);
+    $('chat-note').classList.add('is-on');
+    announce(line);
+    noteTimer = setTimeout(() => $('chat-note').classList.remove('is-on'), 3000 + Math.min(4000, text.length * 40));
+  }
+
   const canUndo = () => State.mode === 'hotseat' && !State.held && State.g.won < 0 && /\d/.test(State.g.log);
   function undo() {
     if (asking || !canUndo()) return;
@@ -430,15 +484,21 @@
   }
 
   const running = () => State.g.won < 0 && Model.begun(State.g);
+  async function sure(text, words = { act: 'new_game' }) {
+    if (asking) return false;
+    if (!window.mentriaConfirm) return true;
+    asking = true;
+    try { return !!(await window.mentriaConfirm(text, { danger: true, ...words })); } catch (e) { return false; } finally { asking = false; }
+  }
   async function change(setup) {
     if (asking) return;
-    if (running() && window.mentriaConfirm) {
-      asking = true;
-      let yes = false;
-      try { yes = !!(await window.mentriaConfirm(T.confirm_restart, { danger: true, act: 'new_game' })); } catch (e) { yes = false; }
-      asking = false;
-      if (!yes) return;
+    if (setup.mode === 'online') { goOnline(null); return; }
+    if (online()) {
+      if (!setup.mode) { mode.another(sure, () => openPanel(true)); return; }
+      goHome();
+      if (setup.mode === State.mode) return;
     }
+    if (running() && !(await sure(T.confirm_restart))) return;
     if (setup.mode) prefSet('board_players', setup.mode === 'hotseat' ? 'pair' : 'computer');
     fresh(setup);
   }
@@ -456,7 +516,156 @@
     $('btn-auto').setAttribute('aria-checked', State.auto);
     $('btn-undo').hidden = State.mode !== 'hotseat' || filming;
     app.dataset.mode = State.mode;
+    chrome();
   }
+
+  function chrome() {
+    const t = online() ? mode.table : null;
+    $('btn-quick').hidden = online();
+    $('btn-friends').hidden = !online();
+    $('btn-resign').hidden = !t || t.size !== 2;
+    $('btn-resign').disabled = !t || !t.state || !!t.result || !!t.elsewhere || t.givenAway;
+    $('btn-friends').setAttribute('aria-expanded', String(!$('panel').hidden));
+    const talking = t && !['waiting', 'lobby'].includes(t.phase);
+    write('panel-h', talking ? P.panel.chat : P.mode);
+    const n = mode.waiting();
+    write('mode-count', n && !online() ? String(n) : '');
+    drawAgain();
+  }
+
+  let tellTimer = 0;
+  let quietNow = () => {};
+  function quiet() {
+    clearTimeout(tellTimer);
+    $('told').classList.remove('is-on');
+    quietNow();
+  }
+  function told(text, ms = 0) {
+    quiet();
+    write('told', text);
+    $('told').classList.add('is-on');
+    announce(text);
+    return new Promise((go) => {
+      quietNow = go;
+      tellTimer = setTimeout(quiet, (ms || Math.max(1800, 700 + text.length * 32)) / Fx.Clock.rate);
+    });
+  }
+
+  const stepBack = window.MentriaUI && window.MentriaUI.backLayer ? window.MentriaUI.backLayer(() => openPanel(false)) : () => {};
+
+  function cover() {
+    const el = $('panel');
+    const side = document.querySelector('.ld-side');
+    const edge = el.hidden ? Infinity : getComputedStyle(side).visibility === 'hidden' ? -Infinity : app.getBoundingClientRect().top + el.offsetTop;
+    for (const part of side.querySelectorAll(':scope > .ld-throw, :scope > .ld-acts')) { const r = part.getBoundingClientRect(); part.inert = r.top + r.height / 2 > edge; }
+    stepBack(!el.hidden && getComputedStyle(el).position === 'absolute');
+  }
+
+  let homeless = false;
+  function toDie() {
+    rollBtn.focus({ preventScroll: true });
+    homeless = document.activeElement !== rollBtn;
+  }
+
+  function openPanel(on, focus = false, byItself = false) {
+    const el = $('panel');
+    if (el.hidden === !on) { chrome(); return; }
+    const inside = el.contains(document.activeElement);
+    const under = document.querySelector('.ld-side').contains(document.activeElement);
+    el.hidden = !on;
+    app.dataset.panel = on ? '1' : '0';
+    if (on) $('chat-note').classList.remove('is-on');
+    cover();
+    chrome();
+    if (on && (focus || under)) $('panel-h').focus({ preventScroll: true });
+    else if (!on && (inside || homeless)) (online() && !byItself && !homeless ? $('btn-friends') : rollBtn).focus({ preventScroll: true });
+    if (!on) homeless = false;
+  }
+
+  function goOnline(id) {
+    if (!online()) {
+      spoken = '';
+      $('ludo-live').textContent = '';
+      State.local = { g: State.g, mode: State.mode, who: State.who, held: State.held, again: State.again.slice() };
+      save();
+      hold(false);
+      saver.aside(true);
+      State.mode = 'online';
+      Online.blank();
+    }
+    if (!id) openPanel(true);
+    mode.enter(id);
+  }
+
+  function goHome() {
+    const { held, again, ...was } = State.local;
+    spoken = '';
+    leadIn = '';
+    $('chat-note').classList.remove('is-on');
+    State.run++;
+    quiet();
+    openPanel(false);
+    $('clock').style.opacity = 0;
+    Object.assign(State, was, { local: null });
+    State.again.splice(0, State.again.length, ...again);
+    mode.quit();
+    board.face(0);
+    lay();
+    hold(held);
+    ready(false);
+    saver.aside(false);
+    const p = Model.current(State.g);
+    face(p);
+    if (held) say(p, T.turn_you, T.roll, false); else loop();
+  }
+
+  const Online = window.LudoOnline.create({
+    T, P, State, board, dice, say, roster, lay, invite, pressed, chosen, ready, face, colours: NAMES,
+    mode: () => mode,
+    live(text) {
+      const twice = !leadIn && text === spoken && !$('ludo-live').textContent.endsWith('\u00a0');
+      spoken = '';
+      announce(twice ? `${text}\u00a0` : text);
+      spoken = text;
+    },
+    lead: (text) => { leadIn = text; },
+    hint: (text) => write('say-what', text),
+    told,
+    panel: (on, focus) => openPanel(on, focus, true),
+    ring(q) {
+      const el = $('clock');
+      el.style.opacity = q ? 1 : 0;
+      if (q) el.firstElementChild.style.strokeDashoffset = (100 * (1 - q)).toFixed(1);
+    },
+    rest() {
+      State.press = null;
+      State.pick = null;
+      State.stop = -1;
+      gate.open();
+      ready(false);
+      rollBtn.classList.remove('is-asking');
+      if (board.moves.length) board.choose([]);
+      if (!card.hidden) { card.hidden = true; board.unveil(); }
+    },
+    async card(p, title, won, reason) {
+      const run = State.run;
+      say(p, title, reason || (State.g.quick ? T.quick_home : T.all_home), true);
+      dice.glow(0);
+      if (won) await board.win(p).done;
+      if (run === State.run && online()) result(p, title, reason);
+    }
+  });
+
+  const mode = window.FriendMode.create({
+    rules: Online.rules, strings: P, name: GAME_NAME, prefix: PREFIX, online,
+    show: (text) => told(text, 5000), changed: () => chrome(), announce, unfocus: toDie,
+    mount: (lib) => ({
+      view: { ...Online.view, ask: (d) => { mode.ask(d); }, list: chrome, tell: told, showPanel: (on) => openPanel(on), bars: () => { if (online()) { roster(); chrome(); } }, clear: () => { if (online()) Online.blank(); } },
+      setup: Online.setup(lib), together: true, colours: Online.names, tones: Online.tones, most: 14,
+      board: { label: T.see_board, show: () => openPanel(false) },
+      onNews: newsWords, onSay: chatNote
+    })
+  });
 
   let toldTimer = 0;
   function explain(which) {
@@ -500,6 +709,13 @@
     paintMethod();
   }
 
+  function playAgain() {
+    if (!online()) { fresh(); return; }
+    if (spent($('btn-card-new'))) return;
+    mode.friend.offer('again').then(chrome);
+    chrome();
+  }
+
   const press = () => { if (!gate.press() && State.press && card.hidden && !State.held && !blocked() && !helpOpen()) State.press(); };
 
   function onClick(e) {
@@ -510,6 +726,7 @@
       return;
     }
     if (blocked()) return;
+    if (e.target.closest('#friend-panel')) return;
     const b = e.target.closest('button');
     if (!b) {
       if (!State.pick || !board.host.contains(e.target)) return;
@@ -526,7 +743,10 @@
       change({ quick: !State.g.quick });
     }
     else if (b.id === 'btn-auto') flipAuto();
-    else if (b.id === 'btn-card-new') fresh();
+    else if (b.id === 'btn-card-new') playAgain();
+    else if (b.id === 'btn-friends') openPanel($('panel').hidden, true);
+    else if (b.id === 'btn-panel-close') openPanel(false);
+    else if (b.id === 'btn-resign') mode.resign(sure);
     else if (b.id === 'btn-card-see') seeBoard();
     else if (b.id === 'btn-resume') resume();
   }
@@ -546,16 +766,27 @@
     return true;
   }
 
+  const from = (e, where) => !!(e.target.closest && e.target.closest(where));
+
   function onKey(e) {
     if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey || blocked() || helpOpen()) return;
-    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
     const k = e.key;
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"]')) {
+      if (k === 'Escape' && !$('panel').hidden && from(e, '#panel')) { e.preventDefault(); openPanel(false); }
+      return;
+    }
     const free = e.target === document.body || e.target === root;
     const pawn = e.target.closest && e.target.closest('.tk.is-live');
     const go = k === 'Enter' || k === ' ';
     if (go && e.repeat) { e.preventDefault(); return; }
     if (go || ARROWS[k]) setMethod('keyboard');
     if (!card.hidden && onCardKey(e)) return;
+    if (k === 'Escape' && !$('panel').hidden) {
+      e.preventDefault();
+      openPanel(false);
+      return;
+    }
+    if (from(e, '#panel, #ask')) return;
     if (ARROWS[k]) {
       if (!State.pick || !(free || pawn || e.target === rollBtn)) return;
       e.preventDefault();
@@ -563,7 +794,7 @@
     } else if (go) {
       if (!free && !pawn && !(e.target === rollBtn && State.pick)) return;
       e.preventDefault();
-      if (!card.hidden) fresh();
+      if (!card.hidden) playAgain();
       else if (State.held) resume();
       else if (State.pick) confirmStop();
       else press();
@@ -591,8 +822,8 @@
       setMethod('gamepad');
       if (helpOpen()) help.hidePopover();
       else if (n === 'start') openHelp();
-      else if (!card.hidden) { if (n === 'b' || document.activeElement === $('btn-card-see')) seeBoard(); else fresh(); }
-      else if (n === 'b') return;
+      else if (!card.hidden) { if (n === 'b' || document.activeElement === $('btn-card-see')) seeBoard(); else playAgain(); }
+      else if (n === 'b') openPanel(false);
       else if (n === 'x') undo();
       else if (State.held) { if (document.activeElement === $('btn-saved-new')) change({}); else resume(); }
       else if (State.pick) confirmStop();
@@ -607,6 +838,7 @@
     const dpr = window.devicePixelRatio || 1;
     const px = Math.floor(Math.min(w / 15, h / 15.3) * dpr) / dpr;
     if (px !== board.px || !board.scale) board.size(px);
+    if (!$('panel').hidden) cover();
   }
 
   function wire() {
@@ -652,6 +884,7 @@
     const box = board.host.getBoundingClientRect();
     const { pawns, crowds } = board.rests();
     let off = 0;
+    if (online() && !Online.same()) wrong.push('not the table\'s position');
     if (JSON.stringify(board.pos) !== JSON.stringify(g.pos)) wrong.push(`board ${JSON.stringify(board.pos)}, game ${JSON.stringify(g.pos)}`);
     if (board.pawns.size !== g.seats.length * 4) wrong.push(`${board.pawns.size} pawns`);
     if (!Fx.Clock.live.size) {
@@ -671,7 +904,7 @@
     }
     const dots = [...$('players').children].map((li) => li.querySelectorAll('.is-in').length).join();
     if (!Fx.Clock.live.size && dots !== g.seats.map((p) => Model.homeCount(g, p)).join()) wrong.push(`dots ${dots}`);
-    if (!$('players').querySelector(`[data-seat="${g.won < 0 ? Model.current(g) : g.won}"].is-on`) && !Fx.Clock.live.size) wrong.push('player row');
+    if (!(online() && !Online.begun()) && !$('players').querySelector(`[data-seat="${g.won < 0 ? Model.current(g) : g.won}"].is-on`) && !Fx.Clock.live.size) wrong.push('player row');
     return { ok: !wrong.length, wrong, off, ...facts() };
   }
 
@@ -718,7 +951,7 @@
     if (!filming) wire();
     paintMethod();
     setTimeout(() => board.warm(), 300);
-    if (params.get('qa') === '1') window.__ludo = { check, facts, gate, queue: State.queue, board, dice, luck: Luck, seats: Seats };
+    if (params.get('qa') === '1') window.__ludo = { check, facts, mode, gate, queue: State.queue, board, dice, luck: Luck, seats: Seats };
     if (filming) {
       app.inert = true;
       app.dataset.replay = 'playing';
@@ -728,6 +961,8 @@
     }
     greet(kept);
     saver.begin(kept);
+    mode.begin(goOnline);
+    setInterval(() => { if (online()) Online.clock(); }, 250);
   }
   boot();
 })();

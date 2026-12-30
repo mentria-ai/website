@@ -164,6 +164,31 @@ try {
       const url = t.url || '/tools/' + t.slug + '/';
       if (!assets.has(url)) { precacheErrors++; console.error(`PRECACHE ${url} is in toolCatalog.json but not in the service worker's precache list, so it won't work offline`); }
     }
+    const STATIC_IMPORT = /(?:\bfrom\s*|(?:^|[;\n}])\s*import\s*)(['"])((?:\/|\.{1,2}\/)[^'"?\s]*\.m?js)\1/g;
+    const lacking = new Map();
+    for (const url of assets) {
+      const file = join(root, url, 'index.html');
+      if (!url.endsWith('/') || !existsSync(file)) continue;
+      const html = readFileSync(file, 'utf8');
+      const queue = [];
+      const seen = new Set();
+      const follow = (text, base) => {
+        for (const m of text.matchAll(STATIC_IMPORT)) {
+          const path = new URL(m[2], 'https://mentria.ai' + base).pathname;
+          if (!seen.has(path) && existsSync(join(root, path))) { seen.add(path); queue.push(path); }
+        }
+      };
+      for (const m of html.matchAll(/<script\b([^>]*\stype="module"[^>]*)>([\s\S]*?)<\/script>/g)) {
+        const src = /\ssrc="(\/[^"?]+)/.exec(m[1]);
+        follow(src ? `import '${src[1]}'` : m[2], url);
+      }
+      while (queue.length) {
+        const path = queue.pop();
+        if (!assets.has(path)) lacking.set(path, url);
+        follow(readFileSync(join(root, path), 'utf8'), path);
+      }
+    }
+    for (const [path, url] of lacking) { precacheErrors++; console.error(`PRECACHE ${path} is needed by ${url} but not in the service worker's precache list, so the saved page breaks`); }
     const revBlock = sw.match(/const REVISIONS = (\{.*\});/);
     let revisions = null;
     try { revisions = revBlock && JSON.parse(revBlock[1]); } catch (_) {}

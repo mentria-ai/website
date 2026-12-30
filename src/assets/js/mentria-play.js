@@ -5,10 +5,19 @@
   const DAY = 86400000;
   const ID = /^[A-Za-z0-9_-]{22}$/;
 
+  const together = (names) => {
+    const list = names.filter(Boolean);
+    if (list.length < 2) return list[0] || '';
+    try { return new Intl.ListFormat((root.document && root.document.documentElement.lang) || undefined, { type: 'conjunction' }).format(list); } catch (_) { return list.join(', '); }
+  };
+
   const describe = (id, k, l, now, contact) => {
     const kept = l || {};
     const m = kept.m || {};
-    const hint = kept.hint && (kept.hint.joined ? !k.start : kept.hint.n > (m.steps || 0) || (kept.hint.again && !k.then)) ? kept.hint : null;
+    const steps = m.steps || 0;
+    const h = kept.hint || null;
+    const seat = (v) => Number.isInteger(v) && v >= 0;
+    const hint = h && (h.joined ? !k.start : h.n > steps || (h.again && !k.then) || (!!k.start && h.n === steps && !m.over && !seat(m.turn) && (seat(h.t) || h.opening))) ? h : null;
     const mine = k.me || [];
     const seats = k.start ? k.start.s : [];
     const names = seats.filter((x, i) => !mine.includes(i) && x.g >= 0).map((x) => x.n);
@@ -17,17 +26,19 @@
     const again = over && !k.then && !!(m.again || (hint && hint.again));
     const turn = hint ? hint.t : m.turn;
     const at = Math.max((kept.t && kept.t.moved) || 0, k.at || 0, (hint && hint.at) || 0);
+    const stale = !over && now - at > 30 * DAY;
+    const left = !over && !!(h && k.start ? h.left : m.left);
+    const status = !k.start ? 'invited' : over ? 'over' : mine.includes(turn) || (hint && hint.opening) ? 'your-turn' : 'their-turn';
     const con = k.con && (k.con.sure || !k.start) && contact ? contact(k.con.fp) : null;
     return {
-      id, game: k.g, name: (con && con.name) || names[0] || (typeof k.nick === 'string' && k.nick) || (k.lobby && k.lobby.n) || '', names, over, at, mine, host: k.role === 'host',
-      status: !k.start ? 'invited' : over ? 'over' : mine.includes(turn) ? 'your-turn' : 'their-turn',
-      steps: hint ? hint.n : m.steps || 0, result: m.result || null, news: !!hint, again, accepted: again && !!k.next, held: !!(m.held || kept.opDue), unsent: !!(kept.t && (kept.t.unsent || kept.t.due)),
+      id, game: k.g, many: seats.length > 2 || (!k.start && ((k.plan && k.plan.length > 2) || (!!k.lobby && k.lobby.size > 2))), name: (con && con.name) || together(names) || (typeof k.nick === 'string' && k.nick) || (k.lobby && k.lobby.n) || '', names, over, at, mine, host: k.role === 'host',
+      status, steps: hint ? hint.n : steps, result: m.result || null, news: !!hint, again, accepted: again && !!k.next, held: !!(m.held || kept.opDue || k.go), unsent: !!(kept.t && (kept.t.unsent || kept.t.due)),
       recent: now - at < 8 * DAY,
-      stale: !over && now - at > 30 * DAY, contact: k.con ? k.con.fp : null
+      stale, left, opening: !!(hint && hint.opening), declined: !k.start && !!(h && h.declined && !h.joined), due: !over && !stale && !left && !!m.owed && !!kept.t && now - (kept.t.copy || kept.t.moved || now) >= 7 * DAY, claimed: !over && !!k.re && !!kept.claimed && !kept.claimed.tried, contact: k.con ? k.con.fp : null
     };
   };
 
-  const rank = (t) => (t.again ? 0 : t.over ? 3 : t.stale ? 2.5 : t.status === 'your-turn' || t.news ? 0 : t.status === 'invited' ? 1 : 2);
+  const rank = (t) => (t.again ? 0 : t.over ? 3 : t.stale ? 2.5 : t.left ? 2 : t.status === 'your-turn' || (t.status === 'invited' && t.news) ? 0 : t.status === 'invited' ? 1 : 2);
   const order = (list) => list.sort((a, b) => rank(a) - rank(b) || b.at - a.at);
 
   const contactOf = (fp) => {
@@ -50,7 +61,8 @@
     return order(out);
   };
 
-  const waitingFor = (id) => tables(id).filter((t) => t.again || (!t.over && !t.stale && (t.status === 'your-turn' || t.news)));
+  const waitingFor = (id) => tables(id).filter((t) => t.again || (!t.over && !t.stale && !t.left && (t.status === 'your-turn' || (t.status === 'invited' && t.news))));
+  const sends = (t) => t.unsent || t.held || t.accepted || t.due || t.opening || t.claimed;
 
   let page = null;
   const load = () => {
@@ -98,7 +110,7 @@
 
   const flush = (g, current = () => '') => {
     const go = async () => {
-      if (!g.tables().some((t) => (t.unsent || t.held || t.accepted) && t.id !== current())) return;
+      if (!g.tables().some((t) => sends(t) && t.id !== current())) return;
       try { await (await hub()).catchUp(g.rules, current()); } catch (_) { return; }
     };
     root.addEventListener('online', go);
@@ -107,20 +119,51 @@
     return go();
   };
 
+  let sending = null;
+  const send = (h) => {
+    const list = () => tables().filter((t) => sends(t) && !h.open.has(t.id));
+    if (!sending && list().length) {
+      sending = (async () => {
+        const { rulesFor } = await import('/assets/js/play/rules.js');
+        for (const g of new Set(list().map((t) => t.game))) { const rules = await rulesFor(g); if (rules) await h.catchUp(rules); }
+      })().catch(() => {}).then(() => { sending = null; });
+    }
+    return sending || Promise.resolve();
+  };
+
   const heard = new WeakMap();
   const follow = async (fn) => {
     if (!tables().some((t) => !t.over || t.recent)) return;
     const h = await hub();
     const fns = heard.get(h) || new Set();
+    if (!heard.has(h)) h.on('tables', () => { send(h); });
     heard.set(h, fns);
     if (!fns.has(fn)) { fns.add(fn); h.on('tables', fn); }
     await h.news();
     fn();
     await h.watch();
+    send(h);
+  };
+
+  const wire = ({ rules, prefix, go, current }) => {
+    const { location: at } = root;
+    const read = () => {
+      const a = arrival(at);
+      if (a.kind === 'invite') at.replace(`${prefix}/play/${rules.id}/${at.hash}`);
+      else if (a.kind === 'table' && a.id !== current()) go(a.id);
+      else if (a.kind === 'start') { root.history.replaceState(null, '', at.pathname + at.search); go(null); }
+      return a;
+    };
+    const first = read();
+    root.addEventListener('hashchange', read);
+    const worker = root.navigator && root.navigator.serviceWorker;
+    if (worker) worker.addEventListener('message', (e) => { const d = e.data || {}; if (d.type === 'open-play' && ID.test(d.id || '') && d.id !== current()) go(d.id); });
+    flush(game(rules), () => current() || (first.kind === 'table' ? first.id : ''));
+    return first.kind;
   };
 
   root.MentriaPlay = {
-    game, tables, flush, follow, waitingFor, describe, order, arrival, contactOf, load, hub,
+    game, wire, together, tables, flush, follow, waitingFor, sends, send, describe, order, arrival, contactOf, load, hub,
     waiting: (id) => waitingFor(id).length,
     takeOver: async () => { const m = await load(); return m.takeOver(await m.hub()); }
   };

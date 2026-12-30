@@ -314,6 +314,13 @@
         for (const [from, to] of m.steps) apply(n.at, s.seat, from, to);
         return home(n.at, s.seat) ? finish(n, s.seat, how(n.at, s.seat)) : hand(n, 1 - s.seat);
       },
+      skip(s) {
+        const n = { ...s, at: s.at.slice(), score: s.score.slice(), roll: null, last: s.last && { ...s.last } };
+        if (s.phase === 'over') return n;
+        if (s.phase !== 'open') return hand(n, 1 - s.seat);
+        n.seat = 1 - s.seat;
+        return n;
+      },
       result: (s) => (s.phase === 'over' ? { winner: s.last.winner, reason: s.last.how } : null),
       auto(s, dice) {
         if (s.phase === 'choose') return { kind: 'roll' };

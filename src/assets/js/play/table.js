@@ -1,9 +1,10 @@
-import { Ledger, entriesOf, MOVE } from './log.js';
+import { Ledger, entriesOf, pack, unpack, MOVE } from './log.js';
 import { signer as realSigner, words } from './seal.js';
 import { canonical } from './hash.js';
 
-export const TIMES = { values: 20000, step: 20000, slack: 5000, here: 10000, gone: 28000, settle: 2500, again: 4000, tick: 1000, end: 7 * 86400000 };
-const TOLD = ['resign', 'draw', 'again', 'end', 'no'];
+export const TIMES = { values: 20000, step: 20000, lost: 6000, glance: 25000, open: 5000, grace: 5000, slack: 5000, here: 10000, gone: 28000, settle: 2500, again: 4000, tick: 1000, end: 7 * 86400000 };
+const TOLD = ['resign', 'draw', 'again', 'end', 'no', 'leave'];
+const SLOWEST = 120;
 const POOL = 8;
 const MAX_LOG = 4096;
 const CHAT = 200;
@@ -26,6 +27,12 @@ export class Table {
     this.led = new Ledger(start, rules, { signer });
     this.log_ = [this.led.root];
     this.times = [env.now()];
+    this.lows = this.times.slice();
+    this.byes = new Set();
+    this.resumed = 0;
+    this.awayFrom = env.now();
+    this.freshTill = 0;
+    this.caughtAt = 0;
     this.pool = new Map();
     this.refused = new Set();
     this.noted = new Set();
@@ -37,6 +44,7 @@ export class Table {
     this.readyAt = null;
     this.listeners = new Map();
     this.queue = [];
+    this.leaveAt = 0;
     this.depth = 0;
     this.ready = false;
     this.linkState = 'connecting';
@@ -54,6 +62,9 @@ export class Table {
     this.copyAt = env.now();
     this.rolls = [];
     this.wantRoll = false;
+    this.full = null;
+    this.tickAt = env.now();
+    this.woke = null;
     this.closed = false;
     this.lastCast = 0;
     this.lastHere = 0;
@@ -72,7 +83,7 @@ export class Table {
   }
 
   load(saved) {
-    const p = saved.p;
+    const p = saved.p && { ...saved.p, l: unpack(saved.p.l) };
     if (!p || !this.learn(p)) { this.has = false; return; }
     const got = this.led.read(p.l, null);
     if (!got || got.bad !== undefined || got.wait !== undefined || !this.led.signed(got.log, 0)) { this.has = false; return; }
@@ -80,6 +91,7 @@ export class Table {
     this.led.hold(got.log);
     const at = Number(saved.at) || this.env.now();
     this.times = got.log.map(() => at);
+    this.lows = this.times.slice();
     this.movedAt = Number(saved.moved) || at;
     this.copyAt = Number(saved.copy) || this.movedAt;
     this.lostAt = Number(saved.seen) || at;
@@ -89,6 +101,9 @@ export class Table {
     this.takeWishes(p.w, p.l);
     if (!this.version) for (const x of this.wishes.values()) x.told = true;
     for (const x of list(saved.wants, 8)) if (Array.isArray(x)) this.wants.set(String(x[0]), Number(x[1]) || 0);
+    for (const s of list(saved.bye, 4)) if (typeof s === 'string') this.byes.add(s);
+    const [id, from] = list(saved.full, 2);
+    if (id === this.rollId && from <= this.env.now()) this.full = { id, at: Number(from) || at, low: Number(from) || at };
   }
 
   get log() {
@@ -99,10 +114,53 @@ export class Table {
       if (w.move !== undefined && (kind === 'move' || kind === 'auto')) { out.move = w.move; out.text = typeof w.entry === 'string' ? w.entry : w.entry.x; }
       if (w.dice && w.dice.length && out.move !== undefined) out.dice = w.dice;
       if (kind === 'auto') out.auto = true;
-      if (w.entry.b && w.entry.k === 'm') out.back = w.entry.b.map((b) => b[0]);
+      if (w.entry.b && w.entry.k !== 'seat') out.back = w.entry.b.map((b) => b[0]);
       if (kind === 'away' && w.entry.p) out.left = true;
+      if (kind === 'away' && this.led.turnOf(w.up) >= 0 && this.led.turnOf(w.up) !== this.led.turnOf(w)) Object.assign(out, { passes: true, turn: this.led.turnOf(w.up) });
+      if (w.entry.k === 'late' && !w.here[seat]) out.out = true;
+      if (kind === 'seat' && w.state !== w.up.state) out.passed = true;
       return out;
     });
+  }
+
+  get limit() { return (this.start.w || SLOWEST) * 1000; }
+
+  get rollId() { const w = this.top; return `${w.h}|${w.roll}`; }
+
+  noteFull() {
+    const w = this.top;
+    const id = this.rollId;
+    if (w.end || !this.led.need(w) || (this.full && this.full.id === id) || !this.contributes(w).every((i) => this.opened(w, i))) return;
+    const now = this.env.now();
+    this.full = { id, at: this.ready ? now : Math.max(this.times[this.times.length - 1], Math.min(this.lostAt, now)), low: this.contributes(w).some((i) => this.heard.get(`${w.seats[i].s}|${w.h}|${w.roll}`) > this.caughtAt) && this.ready ? now : this.lowest(this.lows[this.lows.length - 1], this.tip.h) };
+  }
+
+  get stepAt() { return Math.max(this.times[this.times.length - 1], this.resumed); }
+
+  baseOf(h) {
+    const now = this.env.now();
+    if (this.woke !== null && this.ready && this.linkState === 'on' && this.met.get(h) > this.woke + 3 * this.T.tick) return now;
+    if (this.current_() < now) return this.lostAt;
+    const old = !this.met.has(h) || this.met.get(h) <= this.caughtAt;
+    return old && (this.readyAt !== null || now <= this.freshTill) ? Math.min(now, this.awayFrom) : now;
+  }
+
+  lowest(from, h) { return Math.min(this.env.now(), Math.max(from, this.baseOf(h))); }
+
+  restart() {
+    const now = this.env.now();
+    const full = this.full && this.full.id === this.rollId ? this.full : null;
+    if (now - (full ? full.at : this.stepAt) <= this.limit + this.T.grace + this.T.step) return;
+    if (full) full.at = now;
+    this.resumed = now;
+  }
+
+  get since() {
+    const w = this.top;
+    if (w.end) return null;
+    if (!this.led.need(w)) return this.times[this.times.length - 1];
+    this.noteFull();
+    return this.full && this.full.id === this.rollId ? this.full.at : null;
   }
 
   get tip() { return this.log_[this.log_.length - 1]; }
@@ -117,7 +175,7 @@ export class Table {
     for (let i = this.log_.length - 1; i > this.sentStep; i--) { const w = this.log_[i]; if (w.by >= 0 && !w.auto && this.keys.has(w.up.seats[w.by].s)) return true; }
     return false;
   }
-  get held() { return this.unsent || (this.version > this.sentVersion && [...this.wishes.entries()].some(([id, x]) => x.own && !x.told && TOLD.includes(x.kind) && this.current(id, x))); }
+  get held() { return this.unsent || this.mine.some((i) => this.wants.has(`leave|${i}`) && this.top.here[i] && !this.over && !this.wishes.has(`leave|${i}`)) || (this.version > this.sentVersion && [...this.wishes.entries()].some(([id, x]) => x.own && !x.told && TOLD.includes(x.kind) && this.current(id, x))); }
   get fault() { return this.led.fault; }
 
   get result() {
@@ -151,10 +209,39 @@ export class Table {
       const mine = this.keys.has(x.s);
       const given = w.given.filter((g) => g.seat === seat).pop();
       const out = { seat, name: x.n, kind: x.g < 0 ? 'computer' : mine ? 'me' : 'friend', here: x.g < 0 || mine || here, gone: x.g >= 0 && !mine && !here && this.ready && (!!seen || this.readyAt === null), away: x.g >= 0 && !w.here[seat], key: x.s };
+      if (x.g >= 0 && !this.over && (w.here[seat] ? this.wishing('leave', seat) : this.wishing('back', seat))) out[w.here[seat] ? 'leaving' : 'returning'] = true;
+      if (this.byes.has(x.s)) out.left = true;
       if (given) out.given = given.by;
       return out;
     });
   }
+
+  wishing(kind, seat) {
+    const w = this.top;
+    if (this.keys.has(w.seats[seat].s)) return this.wants.has(`leave|${seat}`) ? kind === 'leave' : kind === 'back' && !this.idle;
+    const x = this.wishes.get(`${kind}|${seat}`);
+    return !!x && x.s === w.seats[seat].s && x.n >= w.since[seat];
+  }
+
+  get waitsFor() {
+    const w = this.top;
+    if (this.over) return [];
+    const t = this.led.turnOf(w);
+    if (!this.led.need(w) || this.dice) return t >= 0 && !this.mine.includes(t) ? [t] : [];
+    const missing = this.contributes(w).filter((i) => !this.mine.includes(i) && !this.opened(w, i));
+    const roller = this.led.roller(w);
+    return missing.length ? missing : this.mine.includes(roller) || !w.here[roller] ? [] : [roller];
+  }
+
+  get standing() {
+    const list = this.seats;
+    const lost = this.waitsFor.filter((i) => list[i].gone);
+    return lost.length && (this.few || this.led.line(this.top).every((i) => list[i].gone)) ? lost : [];
+  }
+
+  get few() { return this.led.groups(this.top).size < 3; }
+  get quit() { return this.stop === 'unfinished' && this.mine.some((i) => this.wants.has(`leave|${i}`)); }
+  get left() { const w = this.top; return w.seats.length === 2 && !w.end && w.seats.some((x) => this.byes.has(x.s)); }
 
   on(type, fn) {
     const set = this.listeners.get(type) || new Set();
@@ -185,7 +272,7 @@ export class Table {
   }
 
   record(w) {
-    const p = { l: entriesOf(this.log_), e: [], w: [] };
+    const p = { l: pack(entriesOf(this.log_)), e: [], w: [] };
     const keys = this.led.keysIn(p.l);
     const at = new Map(keys.map((k, i) => [k.s, i]));
     for (const x of this.led.signs(this.log_)) p.e.push(this.pack(x.stamp, at));
@@ -213,7 +300,7 @@ export class Table {
     const w = log[n];
     const keys = this.led.keysIn(entriesOf(log));
     const at = new Map(keys.map((k, i) => [k.s, i]));
-    const p = { v: 1, l: entriesOf(log), e: this.led.signs(log).map((x) => this.pack(x.stamp, at)), r: [], w: [], d: this.device, a: this.act, t: this.led.turnOf(w), rv: this.rules.v };
+    const p = { v: 1, l: pack(entriesOf(log)), e: this.led.signs(log).map((x) => this.pack(x.stamp, at)), r: [], w: [], d: this.device, a: this.act, t: this.led.turnOf(w), rv: this.rules.v };
     keys.forEach((k, i) => { const o = k.c && this.led.opened.get(k.c); const r = o && o.newest ? Math.min(o.newest[0], w.roll - 1) : 0; if (r > 0) p.r.push([i, r, o.get(r)]); });
     if (this.led.open) p.o = this.led.open;
     return p;
@@ -227,11 +314,11 @@ export class Table {
     this.owed = this.waitingOn();
     return this.keep({
       v: 1, p: this.has ? this.record(false) : undefined, at: this.times[this.times.length - 1], moved: this.movedAt, copy: this.copyAt, seen: this.current_(), stop: this.stop || undefined,
-      unsent: this.unsent || undefined, step: this.sentStep || undefined, due: this.version > this.sentVersion || undefined, wants: this.wants.size ? [...this.wants] : undefined, ...more
-    }, { over: this.over || !!this.result, result: this.result, steps: this.log_.length - 1, turn: this.has ? this.turn : -1, mine: this.mine, given: (this.has && !this.mine.length) || undefined, owed: this.owed || undefined, held: this.held || undefined, again: (!!this.top.end && this.offered('again') >= 0) || undefined });
+      unsent: this.unsent || undefined, step: this.sentStep || undefined, due: this.version > this.sentVersion || undefined, wants: this.wants.size ? [...this.wants] : undefined, full: this.full ? [this.full.id, this.full.at] : undefined, bye: this.byes.size ? [...this.byes] : undefined, ...more
+    }, { over: this.over || !!this.result, result: this.result, steps: this.log_.length - 1, turn: this.has ? this.turn : -1, mine: this.mine, given: (this.has && !this.mine.length) || undefined, owed: this.owed || undefined, held: this.held || undefined, again: (!!this.top.end && this.offered('again') >= 0) || undefined, left: this.left || undefined });
   }
 
-  current_() { return this.linkState === 'on' && this.ready ? this.env.now() : this.lostAt; }
+  current_() { return this.linkState === 'on' && this.ready && this.woke === null ? this.env.now() : this.lostAt; }
 
   reach(n) { return this.top.roll + Math.max(0, n - this.tip.n) + 4; }
 
@@ -258,7 +345,8 @@ export class Table {
     const fresh = this.led.addStamp(st);
     if (fresh && st.r) {
       this.led.addValue(c, st.r, st.v);
-      this.heard.set(`${st.s}|${st.h}|${st.r}`, this.env.now());
+      const o = this.led.opened.get(c);
+      if (o && o.get(st.r) === st.v) this.heard.set(`${st.s}|${st.h}|${st.r}`, this.env.now());
     }
     return fresh;
   }
@@ -300,7 +388,8 @@ export class Table {
       this.wishes.set(id, { kind: x[0], seat: k.seat, s: k.s, n: x[2], sig: x[3], extra, own });
       if (this.declined(x[0], x[3], own)) { this.wishes.delete(id); continue; }
       if (own && x[0] === 'resign') this.wants.set(id, x[2]);
-      if (!own && x[0] === 'no') this.refusedBy(extra);
+      if (!own && x[0] === 'no') this.refusedBy(extra, k.seat);
+      if (!own && ['leave', 'back'].includes(x[0])) this.tell('seats', { seats: this.seats });
       if (!own && x[0] === 'again') this.unkept = true;
       if (x[0] === 'draw' && !own && x[2] === this.log_.length - 1) this.tell('offer', { kind: 'draw', seat: k.seat, on: true });
       if (x[0] === 'again' && !own) this.tell('offer', { kind: 'again', seat: k.seat, on: true });
@@ -309,15 +398,16 @@ export class Table {
     if (from !== undefined) { if (missed) this.later.set(from, [raw, entries]); else this.later.delete(from); }
   }
 
-  declined(kind, sig, own) { return [...this.wishes.values()].some((x) => x.own !== own && x.kind === 'no' && x.extra === `${kind}|${sig}`); }
+  declined(kind, sig, own) { return (this.start.s.length === 2 || !own) && [...this.wishes.values()].some((x) => x.own !== own && x.kind === 'no' && x.extra === `${kind}|${sig}`); }
 
-  refusedBy(extra) {
+  refusedBy(extra, by) {
     const [kind, sig] = extra.split('|');
     const id = this.mine.map((i) => `${kind}|${i}`).find((x) => this.wishes.has(x) && this.wishes.get(x).sig === sig);
     if (!id || !['draw', 'again'].includes(kind)) return;
+    if (this.start.s.length > 2) { this.tell('offer', { kind, seat: this.wishSeat(id), by, on: true, declined: true }); return; }
     this.wishes.delete(id);
     this.changed();
-    this.tell('offer', { kind, seat: this.wishSeat(id), on: false, declined: true });
+    this.tell('offer', { kind, seat: this.wishSeat(id), by, on: false, declined: true });
   }
 
   endedBy(seat, n) {
@@ -371,11 +461,19 @@ export class Table {
     this.log_ = this.log_.concat(w);
     this.led.hold([w]);
     this.times = this.times.concat(this.env.now());
+    this.lows = this.lows.concat(this.env.now());
+    this.met.set(w.h, this.env.now());
     if (seat !== undefined) this.stamp(seat, 0);
     if (this.movable(w)) this.movedAt = this.copyAt = this.env.now();
-    this.wantRoll = false;
+    this.turned(w.up.state === w.state);
     this.changed();
     return w;
+  }
+
+  turned(same) {
+    if (same) return;
+    this.wantRoll = false;
+    for (const f of this.rolls.splice(0)) f(null);
   }
 
   movable(w) { return !!w.entry && w.entry.k !== 'a'; }
@@ -388,15 +486,19 @@ export class Table {
     this.log_ = next;
     this.led.hold(fresh);
     this.times = this.times.slice(0, k + 1).concat(fresh.map(() => now));
+    this.lows = this.lows.slice(0, k + 1);
+    for (const w of fresh) this.lows.push(this.lowest(Math.min(now, this.lows[this.lows.length - 1] + (w.entry.k === 'late' ? this.limit : 0)), w.h));
     if (fresh.some((w) => this.movable(w))) this.movedAt = this.copyAt = now;
     this.led.forget([this.log_].concat(this.versions(), dropped.length ? [old] : []));
-    this.wantRoll = false;
+    this.turned(!dropped.length && fresh.every((w) => w.up.state === w.state));
+    if (dropped.length) for (const [id, x] of [...this.wishes]) if ((x.kind === 'back' || x.kind === 'leave') && !this.wishOk(x.kind, x.seat, x.n, x.sig, x.extra)) this.wishes.delete(id);
     this.unkept = true;
     if (this.ready && this.visible && fresh.some((w) => w.entry.k === 'late' && this.mine.includes(this.led.turnOf(w.up)) && !w.here[this.led.turnOf(w.up)])) this.idle = true;
     for (const [id, x] of this.wishes) if (x.kind === 'draw' && x.n !== this.log_.length - 1) { this.wishes.delete(id); if (!x.own) this.tell('offer', { kind: 'draw', seat: x.seat, on: false }); }
     const mineLost = dropped.find((w) => w.by >= 0 && !w.auto && this.keys.has(w.up.seats[w.by].s));
     const lifted = this.lift(fresh);
     const reason = lifted ? 'resumed' : !dropped.length ? null : mineLost && fresh[0].by === mineLost.by && fresh[0].entry.k !== 'late' ? 'moved-elsewhere' : fresh[0].entry.k === 'late' ? 'played-for-you' : 'replaced';
+    this.noteFull();
     this.show(reason);
     return why;
   }
@@ -442,23 +544,51 @@ export class Table {
       const e = next[i].entry;
       if (!e || (e.k !== 'late' && e.k !== 'away') || e.p) continue;
       const w = next[i].up;
-      const line = this.led.line(w);
-      const met = this.met.has(next[i].h) ? this.met.get(next[i].h) : now;
+      const line = this.led.line(e.b ? { ...w, here: this.led.returning(w, e.b, true) } : w);
       const pos = line.indexOf(e.s);
-      const limit = (e.k === 'late' ? this.start.w * 1000 : this.T.values) + pos * this.T.step;
       const roller = this.led.roller(w);
-      if (e.k === 'late' && !this.start.w) return { at: i, never: true };
-      if (e.k === 'away') {
-        if (this.heardBefore(w, e.z, met)) return { at: i, never: true };
-        if (w.here[roller] && e.z !== line[0] && e.z !== roller && this.heardBefore(w, line[0], met)) return { at: i, never: true };
-      } else if (e.x === undefined && this.heardBefore(w, roller, met)) return { at: i, never: true };
-      if (e.k === 'late' && i === k + 1 && this.log_[i] && this.log_[i].by === roller && !this.log_[i].auto && met - this.times[i] >= this.T.slack) return { at: i, never: true };
+      const turn = !!w.state && (e.k === 'late' || (!!e.b && e.z === roller));
+      const named = e.k === 'away' ? e.z : roller;
+      if (this.led.signedAfter(next, i - 1).has(w.seats[named].g)) continue;
+      const limit = turn ? this.limit + (e.k === 'late' && e.x !== undefined ? 0 : this.T.grace) + pos * this.T.step : e.k === 'away' && !e.b ? this.patience(w, line, pos, e.z, true) : this.T.values + pos * this.T.step;
+      const first = i === k + 1;
       owed += limit;
-      const held = i === k + 1 ? now - this.times[k] : now - this.current_();
-      if (i === k + 1 ? held < limit - this.T.slack : held < owed - this.T.slack) return { at: i, never: false };
-      if (i === k + 1) owed = 0;
+      const absent = this.mine.includes(named) ? this.baseOf(next[i - 1].h) < now : this.settled && this.lostFor(named, true) >= 0;
+      const due = (first ? this.beganAt(w, k, turn, absent) + limit : (absent ? this.baseOf(next[i - 1].h) : now) + owed) - this.T.slack;
+      const met = Math.max(due, this.met.has(next[i].h) ? this.met.get(next[i].h) : now);
+      if (e.k === 'away') {
+        if (!(e.b && turn) && this.heardBefore(w, e.z, met)) return { at: i, never: true };
+        if (e.f ? !this.opened(w, line[0]) : w.here[roller] && !e.b && e.z !== line[0] && e.z !== roller && this.heardBefore(w, line[0], met)) return { at: i, never: true };
+      } else if (e.x === undefined && this.heardBefore(w, roller, met)) return { at: i, never: true };
+      if (turn && first && this.log_[i] && this.log_[i].by === roller && !this.log_[i].auto && met - this.times[i] >= this.T.slack) return { at: i, never: true };
+      if (now < due) return { at: i, never: false };
+      if (first) owed = 0;
     }
     return null;
+  }
+
+  get settled() { return this.ready && this.readyAt === null; }
+
+  beganAt(w, k, turn, absent) {
+    const { full } = this;
+    const list = absent ? this.lows : this.times;
+    if (!turn || !this.led.need(w)) return list[k];
+    if (full && full.id === `${w.h}|${w.roll}`) return Math.max(list[k], absent ? full.low : full.at);
+    return k === this.log_.length - 1 ? this.env.now() : list[k];
+  }
+
+  lostFor(seat, judging) {
+    const x = this.presence.get(seat);
+    if (!x) return judging && this.settled && !this.mine.includes(seat) ? Infinity : -1;
+    const past = this.env.now() - x.at;
+    if (x.here && past < this.T.gone) return -1;
+    return x.told || judging || past > this.T.gone + this.T.here ? past : -1;
+  }
+
+  patience(w, line, pos, z, judging) {
+    const gave = (i) => this.heard.has(`${w.seats[i].s}|${w.h}|${w.roll}`);
+    if (this.lostFor(z, judging) < this.T.glance - (judging ? this.T.slack : 0) || gave(z) || gave(line[0])) return this.T.values + pos * this.T.step;
+    return this.T.lost + line.slice(0, pos).filter((i) => i !== z && this.lostFor(i, judging) < 0).length * this.T.step;
   }
 
   consider(entries, from, slot) {
@@ -500,7 +630,7 @@ export class Table {
     const e = next[at].entry;
     const target = w.seats[e.k === 'away' ? e.z : this.led.roller(w)].g;
     const mine = new Set(this.mine.map((i) => w.seats[i].g));
-    const others = [...this.led.groups(w)].filter((g) => g !== target && !mine.has(g));
+    const others = [...this.led.groups(e.b ? { ...w, here: this.led.returning(w, e.b, true) } : w)].filter((g) => g !== target && !mine.has(g));
     const signed = this.led.signedAfter(next, at - 1);
     return signed.has(target) || (others.length >= 2 && others.every((g) => signed.has(g)));
   }
@@ -535,10 +665,14 @@ export class Table {
     }
   }
 
-  fromRecord(seat, p, own, present = true) {
+  fromRecord(seat, raw, own, present = true) {
     return this.during(() => {
-      if (!p || p.v !== 1 || this.closed) return;
+      if (!raw || raw.v !== 1 || this.closed) return;
+      const p = { ...raw, l: unpack(raw.l) };
+      const was = this.dice;
       if (!this.learn(p)) return;
+      this.noteFull();
+      if (!own && present) this.byeFrom(seat, raw.bye === 1);
       if (own && typeof p.d === 'string' && p.d !== this.device) this.topAct = Math.max(this.topAct, Number(p.a) || 0);
       if (p.rv > this.rules.v) { const got = this.led.read(p.l, this.log_); if (got && got.bad !== undefined) this.problem('version', 0); }
       const before = this.log_;
@@ -553,12 +687,13 @@ export class Table {
       this.takeWishes(p.w, p.l, seat);
       if (!own && present) this.saw(seat, null);
       this.think();
+      this.thrown(was, false);
       if (this.log_ !== before && this.visible && this.acting) this.port.live({ t: 'r', n: this.log_.length - 1 });
       this.settleUp();
     });
   }
 
-  fromLive(seat, m, own) {
+  fromLive(seat, m, own, stored = false) {
     return this.during(() => {
       if (!m || typeof m !== 'object' || this.closed) return;
       const head = m.t === 'v' ? Math.max(0, ...list(m.e, 12).map((e) => (Array.isArray(e) && isInt(e[1], 0, MAX_LOG) && !this.led.stamps.get(e[0])?.has(`${e[2]}|${e[3]}`) && (e[1] >= this.log_.length || this.log_[e[1]].h !== e[2]) ? e[1] : 0))) : (m.t === 'h' || m.t === 'r') && isInt(m.n, 0, MAX_LOG) && m.n >= this.log_.length ? m.n : 0;
@@ -571,6 +706,7 @@ export class Table {
         const old = this.presence.get(seat);
         const known = !!old && old.here && this.env.now() - old.at < this.T.gone;
         this.saw(seat, true);
+        this.byeFrom(seat, false);
         if (m.q && this.visible && this.acting) this.answerHere();
         else if (!known && this.visible && this.acting) { if (this.env.now() - this.lastHere > 1000) this.sayHere(); else this.lastHere = this.env.now() - this.T.here + 500; }
       } else if (m.t === 'g' && !own) this.saw(seat, false);
@@ -578,23 +714,38 @@ export class Table {
       else if (m.t === 'v') {
         const keys = new Map(this.led.keysIn(entriesOf(this.log_)).filter((k) => k.s).map((k) => [k.s, k.c]));
         let fresh = false;
+        const was = this.dice;
         this.led.guarded(this.reach(Math.max(0, ...list(m.e, 12).map((e) => (Array.isArray(e) && isInt(e[1], 0, this.start.m) ? e[1] : 0)))), () => { for (const e of list(m.e, 12)) if (Array.isArray(e) && keys.has(e[0])) fresh = this.stampFrom({ s: e[0], n: e[1], h: e[2], r: e[3], v: e[4], sig: e[5] }, keys.get(e[0])) || fresh; });
-        if (!own) this.saw(seat, true);
-        if (fresh) { const was = this.dice; this.review(); this.think(); this.thrown(was); this.settleUp(); }
+        if (!own && !stored) this.saw(seat, true);
+        if (fresh) { this.review(); this.think(); this.thrown(was, !stored); this.settleUp(); }
       } else if (m.t === 'c' && !own) { const text = cleanChat(m.x); if (text) { this.saw(seat, true); this.tell('say', { seat, text }); } }
-      else if (m.t === 'n' && !own && (m.k === 'draw' || m.k === 'again')) {
+      else if (m.t === 'n' && !own && this.start.s.length === 2 && (m.k === 'draw' || m.k === 'again')) {
         const id = this.mine.map((i) => `${m.k}|${i}`).find((x) => this.wishes.has(x));
-        if (id) { this.wishes.delete(id); this.tell('offer', { kind: m.k, seat: this.wishSeat(id), on: false, declined: true }); this.changed(); this.settleUp(); }
+        if (id) { this.wishes.delete(id); this.tell('offer', { kind: m.k, seat: this.wishSeat(id), by: seat, on: false, declined: true }); this.changed(); this.settleUp(); }
       }
     });
   }
 
   wishSeat(id) { return Number(id.split('|')[1]); }
 
-  thrown(was) {
+  thrown(was, live) {
     const dice = this.dice;
     const t = this.led.turnOf(this.top);
-    if (!was && dice && t >= 0 && !this.mine.includes(t)) this.tell('roll', { seat: t, dice });
+    if (was || !dice || !dice.length || t < 0 || this.mine.includes(t)) return;
+    const { since } = this;
+    this.tell('roll', { seat: t, dice, auto: (live && !this.few && since !== null && this.env.now() - since > this.limit - this.T.open - 300) || undefined });
+  }
+
+  copied(at) { this.during(() => { if (at <= this.copyAt || at > this.env.now()) return; this.copyAt = at; this.unkept = true; this.settleUp(); }); }
+
+  goodbye(seat, own) { this.during(() => { if (own) this.changed(); else this.byeFrom(seat, true); this.settleUp(); }); }
+
+  byeFrom(seat, on) {
+    const { s } = this.top.seats[seat] || {};
+    if (!s || this.byes.has(s) === on) return;
+    if (on) this.byes.add(s); else this.byes.delete(s);
+    this.unkept = true;
+    this.tell('seats', { seats: this.seats });
   }
 
   saw(seat, here) {
@@ -602,7 +753,7 @@ export class Table {
     const old = this.presence.get(seat);
     const was = !!old && old.here && now - old.at < this.T.gone;
     if (here === null) { if (old) old.at = Math.max(old.at, now); return; }
-    this.presence.set(seat, { here, at: now });
+    this.presence.set(seat, { here, at: now, told: !here });
     if (was !== here) this.tell('seats', { seats: this.seats });
   }
 
@@ -656,7 +807,8 @@ export class Table {
   linkIs(state) {
     this.during(() => {
       if (state === this.linkState) return;
-      if (this.linkState === 'on' && this.ready) this.lostAt = this.env.now();
+      if (this.linkState === 'on' && this.ready && this.woke === null) this.lostAt = Math.min(this.env.now(), this.tickAt + 2 * this.T.tick);
+      this.woke = null;
       this.linkState = state;
       if (state !== 'on') { this.ready = false; this.presence.clear(); }
       this.tell('link', { link: state, unsent: this.unsent });
@@ -665,7 +817,7 @@ export class Table {
 
   caughtUp({ mineThere = false } = {}) {
     this.during(() => {
-      if (!this.ready) this.readyAt = this.env.now();
+      if (!this.ready) { this.readyAt = this.env.now(); this.awayFrom = this.lostAt; this.caughtAt = this.readyAt; this.restart(); }
       this.ready = true;
       if (this.has && !this.top.end) for (const i of this.mine) if (this.tip.by === i && !this.led.signs(this.log_).some((x) => x.key === this.tip.seats[i].s && x.n === this.tip.n)) this.stamp(i, 0);
       if (this.acting && this.topAct >= this.act) this.act = this.topAct + 1;
@@ -683,7 +835,7 @@ export class Table {
     const mine = Math.max(-1, ...signs.filter((x) => this.keys.has(x.key)).map((x) => x.n));
     if (mine < 1 && !this.wishes.size && !(mine === 0 && this.led.need(this.top))) return false;
     const w = this.tip;
-    const others = w.seats.filter((x) => x.g >= 0 && !this.keys.has(x.s));
+    const others = w.seats.filter((x) => x.g >= 0 && !this.keys.has(x.s) && !this.byes.has(x.s));
     return [...this.wishes.values()].some((x) => x.own && this.current('', x)) || others.some((x) => !signs.some((y) => y.key === x.s && y.n >= Math.max(mine, 1)));
   }
 
@@ -708,7 +860,7 @@ export class Table {
   notSent() { this.during(() => { if (this.unsent) this.tell('link', { link: this.linkState, unsent: true }); }); }
 
   settleUp() {
-    if (!this.startTold && this.top.state) { this.startTold = true; this.tell('sync', { state: this.top.state, log: this.log, from: 0, why: 'started' }); }
+    if (!this.startTold && this.top.state) { this.startTold = this.unkept = true; this.tell('sync', { state: this.top.state, log: this.log, from: 0, why: 'started' }); }
     if (this.unkept || this.version > this.storedVersion || (this.has && !!this.owed !== this.waitingOn())) { this.unkept = false; this.storedVersion = this.version; this.store(); }
     if (this.version > this.sentVersion && this.ready && this.has) this.port.publish();
   }
@@ -748,10 +900,8 @@ export class Table {
     }
     const need = this.led.need(w);
     const wit = line[0];
-    const iWitness = wit !== undefined && mine.includes(wit);
-    if (iWitness && !(need && this.opened(w, wit)) && this.led.groups(w).size >= 3) {
-      for (const x of this.wishes.values()) if (x.kind === 'leave' && !x.own && w.here[x.seat] && this.wrote(this.push({ k: 'away', s: wit, z: x.seat, p: [x.n, x.sig] }, wit))) return true;
-    }
+    if (this.letLeave(w, need, line)) return true;
+    for (const i of mine) if (this.wants.has(`leave|${i}`) && w.here[i] && !this.wishes.has(`leave|${i}`) && (!need || t === i || this.stamped(i, w.roll) || this.env.now() - this.leaveAt > 3000)) this.wish('leave', i);
     for (const i of mine) if (!w.here[i] && w.seats[i].g >= 0 && !this.idle && !this.wants.has(`leave|${i}`)) { const x = this.wishes.get(`back|${i}`); if (!x || x.n < w.since[i]) this.wish('back', i); }
     if (!need) {
       if (t >= 0 && !w.here[t] && this.led.groups(w).size >= 2) return this.wrote(this.push({ k: 'a', x: this.led.autoText(w) }));
@@ -775,6 +925,25 @@ export class Table {
     return false;
   }
 
+  letLeave(w, need, line) {
+    if (w.seats.length < 3) return false;
+    const going = [...this.wishes.values()].filter((x) => x.kind === 'leave' && !x.own && w.here[x.seat] && x.s === w.seats[x.seat].s && this.led.noteOk(w, x.seat, 'leave', x.n, x.sig, w.since[x.seat]));
+    if (!going.length) return false;
+    const few = this.led.groups(w).size < 3;
+    const t = this.led.roller(w);
+    const s = few ? this.mine.find((i) => w.here[i]) : line.find((i) => !going.some((x) => x.seat === i));
+    if (s === undefined || !this.mine.includes(s) || (!few && need && this.opened(w, line[0]))) return false;
+    for (const x of going) {
+      if (!few && need && x.seat !== t && this.opened(w, x.seat)) continue;
+      if (this.wrote(this.push(this.marked({ k: 'away', s, z: x.seat, p: [x.n, x.sig] }, w), s))) return true;
+    }
+    return false;
+  }
+
+  marked(entry, w) { return this.led.dicey ? { ...entry, r: w.roll } : entry; }
+
+  backs(w, forgive) { return [...this.wishes.values()].filter((b) => b.kind === 'back' && b.s === w.seats[b.seat].s && this.led.mayReturn(w, b.seat, b.n, b.sig, forgive)).map((b) => [b.seat, b.n, b.sig]); }
+
   wrote(w) {
     if (!w) return false;
     this.show();
@@ -793,12 +962,16 @@ export class Table {
     if (this.closed) return;
     this.during(() => {
       const now = this.env.now();
+      if (now - this.tickAt > 4 * this.T.tick && this.ready && this.linkState === 'on') { this.lostAt = this.tickAt; this.woke = now; }
+      if (this.woke !== null && now - this.woke > this.T.values) this.woke = null;
+      this.tickAt = now;
+      if (this.ready && this.readyAt !== null && now - this.readyAt >= this.T.settle) { this.readyAt = null; this.freshTill = now + 3 * this.T.tick; this.tell('seats', { seats: this.seats }); }
+      this.noteFull();
       if (this.pool.size) this.review();
       for (const [seat, [raw, entries]] of [...this.later]) this.takeWishes(raw, entries, seat);
       for (const x of [...this.wishes.values()]) if (x.kind === 'end' && !x.own) this.endedBy(x.seat, x.n);
       if (this.visible && this.acting && this.linkState === 'on' && now - this.lastHere >= this.T.here) this.sayHere();
       for (const [seat, x] of this.presence) if (x.here && now - x.at >= this.T.gone) { x.here = false; this.tell('seats', { seats: this.seats }); }
-      if (this.ready && this.readyAt !== null && now - this.readyAt >= this.T.settle) { this.readyAt = null; this.tell('seats', { seats: this.seats }); }
       this.think();
       this.clock(now);
       const w = this.top;
@@ -809,30 +982,65 @@ export class Table {
 
   clock(now) {
     const w = this.top;
-    if (!this.ready || !this.acting || w.end || this.stop || !this.has || this.led.groups(w).size < 3) return;
+    if (!this.ready || !this.acting || w.end || this.stop || !this.has) return;
+    if (this.settled && this.leaveAlone()) return;
+    const need = this.led.need(w);
+    if (this.few) { if (need) this.rescue(w, now); return; }
     const line = this.led.line(w);
     const pos = line.findIndex((i) => this.mine.includes(i));
-    const held = now - this.times[this.times.length - 1];
+    const held = now - this.stepAt;
     const roller = this.led.roller(w);
-    const need = this.led.need(w);
     const t = this.led.turnOf(w);
-    const limit = this.start.w * 1000;
     const givers = need ? this.contributes(w) : [];
     const missing = givers.filter((i) => !this.mine.includes(i) && !this.opened(w, i));
-    if (need && !missing.length && this.mine.includes(roller) && w.here[roller] && !this.opened(w, roller) && limit && held > limit - 2000 && w.state) { this.stamp(roller, w.roll); this.cast(); return; }
+    const { since } = this;
+    const spent = since === null ? 0 : now - since;
+    if (need && w.state && since !== null && this.mine.includes(roller) && w.here[roller] && !this.opened(w, roller) && spent > this.limit - this.T.open) {
+      if (this.stamp(roller, w.roll)) this.cast();
+      if (this.dice) this.tell('roll', { seat: roller, dice: this.dice, auto: true });
+      return;
+    }
     if (pos < 0) return;
     const me = line[pos];
+    const quiet = this.T.values + pos * this.T.step;
     if (missing.length) {
-      if (held <= this.T.values + pos * this.T.step || (pos === 0 && this.stamped(me, w.roll)) || (pos > 0 && this.opened(w, line[0]))) return;
-      const target = missing.sort((a, b) => (a === line[0]) - (b === line[0]))[0];
-      this.wrote(this.push({ k: 'away', s: me, z: target }, me));
+      if (pos === 0 && this.stamped(me, w.roll)) return;
+      const z = missing.sort((a, b) => (a === line[0]) - (b === line[0]))[0];
+      if (held <= this.patience(w, line, pos, z)) return;
+      const out = this.marked({ k: 'away', s: me, z }, w);
+      if (w.state && pos > 0 && this.opened(w, line[0])) out.f = 1;
+      this.wrote(this.push(out, me));
       this.think();
       return;
     }
-    if (!limit || t < 0 || !w.here[t] || this.mine.includes(t) || held <= limit + pos * this.T.step) return;
-    if (need && !givers.every((i) => this.opened(w, i))) return;
+    if (since === null) return;
+    if (!w.state) {
+      if (spent > quiet && w.here[roller] && !this.mine.includes(roller) && this.wrote(this.push(this.marked({ k: 'away', s: me, z: roller }, w), me))) this.think();
+      return;
+    }
+    if (t < 0 || !w.here[t] || this.mine.includes(t)) return;
     const dice = this.led.dice(w);
-    this.wrote(this.push(need && !dice ? { k: 'late', s: me } : { k: 'late', s: me, x: this.led.autoText(w) }, me));
+    if (spent <= this.limit + (dice ? 0 : this.T.grace) + pos * this.T.step) return;
+    this.wrote(this.push(dice ? { k: 'late', s: me, x: this.led.autoText(w) } : { k: 'late', s: me }, me));
+    this.think();
+  }
+
+  rescue(w, now) {
+    const back = this.backs(w, true);
+    const here = back.length ? this.led.returning(w, back, true) : null;
+    if (!here || this.led.groups({ ...w, here }).size < 3) return;
+    const roller = this.led.roller(w);
+    const missing = this.contributes(w).filter((i) => !this.opened(w, i));
+    const { since } = this;
+    const z = missing.length ? missing[0] : w.here[roller] ? roller : -1;
+    if (z < 0 || this.mine.includes(z) || (!missing.length && since === null)) return;
+    const line = this.led.line({ ...w, here });
+    const pos = line.findIndex((i) => this.mine.includes(i));
+    if (pos < 0) return;
+    const from = missing.length ? this.stepAt : since;
+    const limit = !missing.length && w.state ? this.limit + this.T.grace : this.T.values;
+    if (now - from <= limit + pos * this.T.step) return;
+    this.wrote(this.push(this.marked({ k: 'away', s: line[pos], z, b: back }, w), line[pos]));
     this.think();
   }
 
@@ -854,16 +1062,17 @@ export class Table {
       try { x = this.rules.write(move); } catch (_) { return { ok: false, reason: 'illegal' }; }
       if (typeof x !== 'string' || !MOVE.test(x)) return { ok: false, reason: 'illegal' };
       const t = this.led.turnOf(w);
-      const back = [...this.wishes.values()].filter((b) => b.kind === 'back' && !w.here[b.seat] && b.s === w.seats[b.seat].s && b.n >= w.since[b.seat]).map((b) => [b.seat, b.n, b.sig]);
+      const back = this.backs(w);
       let entry = back.length ? { k: 'm', x, b: back } : x;
       let next = this.led.next(this.tip, entry);
       if (!next && back.length) { entry = x; next = this.led.next(this.tip, entry); }
       if (!next || next.wait) return { ok: false, reason: 'illegal' };
-      const was = { log: this.log_, times: this.times, moved: this.movedAt, copy: this.copyAt, version: this.version };
+      const was = { log: this.log_, times: this.times, lows: this.lows, moved: this.movedAt, copy: this.copyAt, version: this.version };
       this.push(entry, t);
       if (!this.store()) {
         this.log_ = was.log;
         this.times = was.times;
+        this.lows = was.lows;
         this.movedAt = was.moved;
         this.copyAt = was.copy;
         this.version = was.version;
@@ -918,10 +1127,26 @@ export class Table {
   leave() {
     return this.during(() => {
       if (this.top.seats.length < 3 || this.over) return false;
-      for (const i of this.mine) { this.wants.set(`leave|${i}`, this.tip.n); if (this.top.here[i]) this.wish('leave', i); }
+      this.leaveAt = this.env.now();
+      for (const i of this.mine) { this.wants.set(`leave|${i}`, this.tip.n); this.wishes.delete(`back|${i}`); }
+      this.changed();
+      this.think();
+      if (this.settled) this.leaveAlone();
+      this.tell('seats', { seats: this.seats });
       this.settleUp();
       return true;
     });
+  }
+
+  leaveAlone() {
+    const w = this.top;
+    const out = this.mine.filter((i) => this.wants.has(`leave|${i}`));
+    if (!out.length || w.end || this.stop || w.seats.length < 3 || this.seats.some((x) => x.kind === 'friend' && x.here && !x.away)) return false;
+    for (const i of out) if (w.here[i] && !this.wishes.has(`leave|${i}`)) this.wish('leave', i);
+    this.stop = 'unfinished';
+    this.changed();
+    this.ended();
+    return true;
   }
 
   back() {
@@ -929,14 +1154,15 @@ export class Table {
       this.idle = false;
       for (const i of this.mine) { this.wants.delete(`leave|${i}`); this.wishes.delete(`leave|${i}`); }
       this.think();
+      this.tell('seats', { seats: this.seats });
       this.settleUp();
     });
   }
 
-  offered(kind) {
+  offered(kind, dead = []) {
     const w = this.top;
-    const x = [...this.wishes.values()].find((d) => d.kind === kind && !d.own && d.s === w.seats[d.seat].s && (kind !== 'draw' || d.n === w.n));
-    return x ? x.seat : -1;
+    const list = [...this.wishes.values()].filter((d) => d.kind === kind && !d.own && d.s === w.seats[d.seat].s && (kind !== 'draw' || d.n === w.n) && !dead.includes(d.sig));
+    return list.length ? Math.min(...list.map((d) => d.seat)) : -1;
   }
 
   asked(kind) {
@@ -946,7 +1172,7 @@ export class Table {
   offer(kind, extra) {
     return this.during(() => {
       const w = this.top;
-      if (w.seats.length !== 2 || !this.acting || !this.has || !this.mine.length) return false;
+      if ((kind === 'draw' && w.seats.length !== 2) || !this.acting || !this.has || !this.mine.length) return false;
       if (kind === 'draw' ? !this.rules.draws || this.over || this.result || !w.state : kind !== 'again' || !w.end) return false;
       this.wish(kind, this.mine[0], extra);
       this.think();
@@ -955,9 +1181,9 @@ export class Table {
     });
   }
 
-  decline(kind) {
+  decline(kind, dead) {
     return this.during(() => {
-      const seat = this.offered(kind);
+      const seat = this.offered(kind, dead);
       if (seat < 0) return false;
       const { sig } = this.wishes.get(`${kind}|${seat}`);
       this.wishes.delete(`${kind}|${seat}`);
@@ -992,7 +1218,7 @@ export class Table {
       const w = this.top;
       const me = this.mine.find((i) => i !== seat);
       if (me === undefined || this.over || !this.acting || !this.has) return false;
-      const entry = { k: 'seat', s: me, z: seat, q: who };
+      const entry = this.marked({ k: 'seat', s: me, z: seat, q: who }, w);
       if (boxes) entry.b = boxes;
       if (!this.push(entry, me)) return false;
       this.presence.delete(seat);

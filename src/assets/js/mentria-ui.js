@@ -577,6 +577,12 @@
   var backTimer = 0;
   var plainPush = null;
   var plainReplace = null;
+  var plainBack = null;
+  var plainGo = null;
+  var rawReplace = history.replaceState;
+  var seenUrl = location.href;
+  var backUrl = '';
+  var hushedUrl = '';
 
   function backMark(st) {
     return st && typeof st === 'object' && st.mOverlay > 0 ? st.mOverlay : 0;
@@ -607,12 +613,24 @@
     setTimeout(function () { if (!backMark(history.state)) keepView(false); }, 60);
   }
 
+  function keepAddress(left) {
+    var landed = location.href;
+    if (left === landed) return;
+    try { rawReplace.call(history, history.state, '', left); } catch (e) { return; }
+    seenUrl = left;
+    hushedUrl = landed;
+    setTimeout(function () { hushedUrl = ''; }, 200);
+  }
+
   function settleBack() {
     clearTimeout(backTimer);
     letGoOfView();
+    keepAddress(backUrl);
     backBusy = false;
     history.pushState = plainPush;
     history.replaceState = plainReplace;
+    history.back = plainBack;
+    history.go = plainGo;
     while (!backBusy && backHeld.length) {
       try { backHeld.shift()(); } catch (e) { console.error(e); }
     }
@@ -620,21 +638,47 @@
 
   function stepBack(steps) {
     backBusy = true;
+    backUrl = location.href;
     plainPush = history.pushState;
     plainReplace = history.replaceState;
     history.pushState = heldWrite(plainPush);
     history.replaceState = heldWrite(plainReplace);
+    plainBack = history.back;
+    plainGo = history.go;
+    history.back = function () { backHeld.push(function () { history.back(); }); };
+    history.go = function (n) { backHeld.push(function () { history.go(n); }); };
     backTimer = setTimeout(settleBack, BACK_WAIT);
-    try { if (steps > 1) history.go(-steps); else history.back(); } catch (e) { settleBack(); }
+    try { if (steps > 1) plainGo.call(history, -steps); else plainBack.call(history); } catch (e) { settleBack(); }
   }
 
   if (!HAS_CLOSE_WATCHER) {
+    history.replaceState = function (st, title, url) {
+      var mark = backStack.length ? backMark(history.state) : 0;
+      if (mark && !backMark(st) && (!st || typeof st === 'object')) st = Object.assign({}, st, { mOverlay: mark });
+      rawReplace.call(history, st, title || '', url);
+      seenUrl = location.href;
+    };
     window.addEventListener('popstate', function () {
       if (backBusy) { settleBack(); return; }
+      var left = seenUrl;
+      seenUrl = location.href;
       letGoOfView();
       if (!backStack.length || backMark(history.state) >= backStack.length) return;
-      try { backStack.pop().close(); } catch (e) {}
+      var layer = backStack.pop();
+      if (layer.under === location.href) keepAddress(left);
+      try { layer.close(); } catch (e) {}
     }, true);
+    window.addEventListener('hashchange', function (e) {
+      if (hushedUrl && e.newURL === hushedUrl) e.stopImmediatePropagation();
+      hushedUrl = '';
+    }, true);
+    window.addEventListener('click', function (e) {
+      if (!backBusy || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+      e.preventDefault();
+      afterBack(function () { location.assign(a.href); });
+    });
     var dropSpare = function () {
       var spare = backMark(history.state) - backStack.length;
       if (spare > 0) stepBack(spare);
@@ -660,8 +704,9 @@
     afterBack(function () {
       if (backStack.indexOf(layer) === -1) return;
       layer.pushed = true;
+      layer.under = seenUrl = location.href;
       keepView(true);
-      try { history.pushState({ mOverlay: backMark(history.state) + 1 }, ''); } catch (e) {}
+      try { history.pushState(Object.assign({}, history.state, { mOverlay: backMark(history.state) + 1 }), ''); } catch (e) {}
     });
     return {
       history: true,
@@ -669,10 +714,35 @@
         var i = backStack.indexOf(layer);
         if (i === -1) return;
         backStack.splice(i, 1);
+        if (layer.pushed && backStack[i]) backStack[i].under = layer.under;
         if (layer.pushed) afterBack(function () { stepBack(1); });
       }
     };
   }
+
+  function backLayer(closeFn) {
+    var handle = null;
+    return function (on) {
+      if (!!on === !!handle) return;
+      if (on) { handle = backDismiss(function () { handle = null; closeFn(); }); return; }
+      var held = handle;
+      handle = null;
+      held.release();
+    };
+  }
+
+  var popBacks = new WeakMap();
+  if (!HAS_CLOSE_WATCHER) document.addEventListener('beforetoggle', function (e) {
+    var pop = e.target;
+    if (!pop || !pop.hasAttribute || !pop.hasAttribute('popover') || pop.getAttribute('popover') === 'manual') return;
+    var held = popBacks.get(pop);
+    if (e.newState === 'open') {
+      if (!held) popBacks.set(pop, backDismiss(function () { popBacks.delete(pop); pop.hidePopover(); }));
+    } else if (held) {
+      popBacks.delete(pop);
+      held.release();
+    }
+  }, true);
 
   function overlay(open, kind) {
     try { document.dispatchEvent(new CustomEvent('mentria:overlay', { detail: { open: !!open, kind: kind || '' } })); } catch (_) {}
@@ -697,7 +767,7 @@
     function focusable() {
       return Array.prototype.slice.call(
         el.querySelectorAll('button, a[href], area[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
-      ).filter(function (n) { return !n.disabled && !n.hidden && n.type !== 'hidden'; });
+      ).filter(function (n) { return !n.disabled && !n.hidden && n.type !== 'hidden' && n.tabIndex >= 0 && n.getClientRects().length > 0; });
     }
     function onKey(e) {
       if (e.target && e.target.closest && e.target.closest('[popover]')) return;
@@ -940,6 +1010,7 @@
     keepTab: keepTab,
     overlay: overlay,
     backDismiss: backDismiss,
+    backLayer: backLayer,
     afterBack: afterBack,
     toolTitle: toolTitle,
     localePrefix: localePrefix,

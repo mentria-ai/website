@@ -22,9 +22,15 @@
     </button>
     <div class="pwa-install-sheet__body">
       <h2 class="pwa-install-sheet__title" id="pwaInstallSheetTitle">{{ "pwa.banner_title" | t }}</h2>
+      <p class="pwa-install-sheet__when" id="pwaInstallSheetWhen" hidden></p>
       <div class="pwa-install-sheet__pics" id="pwaInstallSheetPics" aria-hidden="true" hidden></div>
       <ol class="pwa-install-sheet__steps" id="pwaInstallSheetSteps" aria-live="polite"></ol>
+      <div class="pwa-install-sheet__copy" id="pwaInstallSheetCopy" hidden>
+        <span class="pwa-install-sheet__link" id="pwaInstallSheetLink"></span>
+        <button type="button" class="pwa-install-banner__cta" id="pwaInstallSheetCopyBtn"></button>
+      </div>
       <button type="button" class="pwa-install-sheet__other" id="pwaInstallSheetOther" hidden>{{ "pwa.ios_other" | t }}</button>
+      <p class="pwa-install-sheet__hint" id="pwaInstallSheetHint" aria-live="polite"></p>
       <p class="pwa-install-sheet__note" id="pwaInstallSheetNote"></p>
     </div>
   </div>

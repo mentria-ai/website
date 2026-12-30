@@ -7,9 +7,7 @@
     {%- if zoom !== false %}
     <script>if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.querySelector('meta[name="viewport"]').content += ', maximum-scale=1';</script>
     {%- endif %}
-    {%- if usesThree %}
     {% include "site/importmap.njk" %}
-    {%- endif %}
     <meta name="robots" content="noindex, nofollow">
     <title>{{ title }}</title>
     <link rel="icon" href="/assets/img/favicon-96x96.png" type="image/png">

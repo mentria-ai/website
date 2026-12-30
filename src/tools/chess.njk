@@ -394,7 +394,7 @@ localeReload: true
     #skills { display: none; }
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 559px), (max-width: 640px) and (min-height: 501px), (max-width: 640px) and (orientation: portrait) {
     .chess-help__methods { grid-template-columns: 1fr; }
     html.is-fullscreen-tool body .game-page .terminal-frame--fullscreen .terminal-frame__body { padding: 0; overflow: hidden; }
     .terminal-frame .terminal-frame__help { width: 32px; height: 32px; margin-right: 0.4rem; }
@@ -458,6 +458,42 @@ localeReload: true
   @keyframes ch-up { from { transform: translateY(100%); } }
   @media (max-width: 640px) and (min-height: 740px) {
     html.has-dock:not(.is-fullscreen-tool) .chess-app { height: calc(100svh - 46px - var(--app-bar-h) - 4.6rem); }
+  }
+
+  @media (max-height: 500px) and (min-width: 560px) and (orientation: landscape) {
+    .ch-grid, html.is-fullscreen-tool .ch-grid { --b: min(100svh - 54px, 100cqw - 300px); grid-template: auto auto minmax(0, 1fr) auto auto / var(--b) minmax(0, 1fr); grid-template-areas: "board top" "board above" "board side" "board below" "board under"; column-gap: 14px; justify-content: stretch; min-height: var(--b); padding: 4px 10px 4px 6px; }
+    html.is-fullscreen-tool body .game-page .terminal-frame--fullscreen .terminal-frame__body { padding: 0; }
+    .ch-stage, .ch-field { display: contents; }
+    .ch-top { grid-area: top; min-height: 36px; gap: 0.3rem; padding: 0; }
+    .ch-top .ch-tabs { min-width: 0; }
+    .ch-top .ch-tabs button { min-height: 36px; padding: 0 clamp(0.2rem, 0.75cqw, 0.5rem); font-size: clamp(0.62rem, 1.45cqw, 0.76rem); }
+    .ch-tool { flex: none; min-width: 40px; min-height: 36px; justify-content: center; padding: 0; }
+    .ch-tool span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    #skills, .ch-eval, .ch-eval-num, .chess-app .ch-sec[data-sec="engine"], .chess-app .ch-sec-h { display: none; }
+    .cb-sq { touch-action: none; }
+    .ch-bar { height: 34px; }
+    .ch-bar .pb-name { font-size: clamp(0.62rem, 1.7cqw, 0.84rem); }
+    .ch-under { grid-area: under; margin: 0; }
+    .ch-ask { font-size: min(0.8rem, 1.75cqw); }
+    .ch-ask .ch-pill { min-height: 38px; padding: 0 min(0.7rem, 1.1cqw); font-size: min(0.74rem, 1.6cqw); }
+    .ch-acts button { height: 46px; gap: 1px; font-size: 0.62rem; line-height: 1.1; }
+    .ch-side { grid-area: side; min-height: 60px; margin: 0; }
+    .ch-sec[data-sec="moves"], .chess-app[data-mode="online"] [data-sec="moves"] { flex: 1 1 0; min-height: 0; }
+    .chess-app[data-mode="online"] .ch-sheet-bar { display: block; flex: none; }
+    .ch-grip, .ch-sheet-bar button[data-tab="engine"], .chess-app[data-mode="online"][data-tab="online"] [data-sec="moves"], .chess-app[data-mode="online"]:not([data-tab="online"]) #online { display: none; }
+    .ch-sheet-bar .ch-tabs button { flex: 1; min-width: 0; min-height: 30px; padding: 0; font-size: 0.72rem; }
+    .chess-app #online, .chess-app #online.is-open { flex: 1 1 0; border: 0; }
+    .chess-app #online .ch-fold { container-type: size; display: flex; flex-direction: column; flex: 1 1 0; animation: none; }
+    .chess-app .pt-status { margin-bottom: 0.3rem; }
+    .chess-app .pt-chat { flex: none; height: max(2.8em, 100cqh - 76px); min-height: 0; }
+    .chess-app .pt-line :is(.pt-input, .pt-btn) { min-height: 38px; }
+    .ch-set { grid-column: 2; grid-row: 1 / -1; margin: 0; max-height: var(--b); overflow-y: auto; }
+    .ch-end { padding: 0.9rem 1rem; }
+  }
+  @media (max-height: 350px) and (min-width: 560px) and (orientation: landscape) {
+    .ch-bar { height: 30px; }
+    .chess-app .pt-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .chess-app .pt-chat { height: max(1.6em, 100cqh - 46px); }
   }
 
   @media (prefers-reduced-motion: reduce) {

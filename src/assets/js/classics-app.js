@@ -24,7 +24,7 @@
   const NAMES = { 1: T.cyan, '-1': T.pink };
   const LEVELS = [T.level_0, T.level_1, T.level_2, T.level_3];
   const filming = params.get('replay') === Match.CLIPS[GAME].name;
-  const phone = window.matchMedia('(max-width: 640px), (max-width: 960px) and (orientation: portrait)');
+  const phone = window.matchMedia('(max-width: 559px), (max-width: 640px) and (min-height: 501px), (max-width: 960px) and (orientation: portrait)');
   const fill = (text, values) => Object.entries(values).reduce((s, [k, v]) => s.split(`{${k}}`).join(v), text);
   const tint = (text, sides) => fill(text, Object.fromEntries(Object.entries(sides).map(([k, side]) => [k, text.startsWith(`{${k}}`) ? NAMES[side] : NAMES[side].toLocaleLowerCase(lang)])));
   const beat = (ms) => new Promise((go) => setTimeout(go, ms));
@@ -1067,6 +1067,7 @@
     $('btn-settings').setAttribute('aria-expanded', on);
     if (on) { openSheet(false); $('btn-settings-close').focus({ preventScroll: true }); } else if (inside) $('btn-settings').focus({ preventScroll: true });
     drawChrome();
+    trackBack();
   }
 
   const sheet = $('sheet');
@@ -1075,6 +1076,8 @@
   const strip = sheet.querySelector('.cl-sheet-bar');
   let sheetOpen = false;
   let sheetTimer = 0;
+  const stepBack = window.MentriaUI && window.MentriaUI.backLayer ? window.MentriaUI.backLayer(() => { openSettings(false); openSheet(false); }) : () => {};
+  const trackBack = () => stepBack(phone.matches && (sheetOpen || !$('settings').hidden));
   const measure = () => app.style.setProperty('--rest', `${side.clientHeight}px`);
   function openSheet(on) {
     const was = sheetOpen;
@@ -1096,6 +1099,7 @@
     $('btn-sheet').setAttribute('aria-expanded', on);
     $('btn-sheet').setAttribute('aria-label', on ? T.panel_close : T.panel_open);
     if (on) drawMoves();
+    trackBack();
   }
   function showTab(name) {
     if (sheetOpen && app.dataset.tab === name) { openSheet(false); return; }
@@ -1139,7 +1143,7 @@
     };
     window.addEventListener('pointerup', letGo);
     window.addEventListener('pointercancel', letGo);
-    phone.addEventListener('change', () => { openSheet(false); drawMoves(); });
+    phone.addEventListener('change', () => { openSheet(false); drawMoves(); trackBack(); });
   }
 
   function goBack() {

@@ -8,23 +8,54 @@
   const RING = 15000;
   const fill = (text, values) => window.FriendMode.say(text, values);
 
-  function create({ T, P, State, board, dice, say, roster, lay, invite, pressed, chosen, ready, face, card, panel, mode, colours, live, told, ring, rest }) {
+  function create({ T, P, State, board, dice, say, roster, lay, invite, pressed, chosen, ready, face, card, panel, mode, colours, live, lead, hint, told, ring, rest }) {
     let run = 0;
     let warned = '';
     let wanted = false;
     let lock = null;
+    let heard = [];
+    let spokenTurn = '';
+    let spokenHold = '';
+    let forced = -1;
+    let parked = false;
+    let cue = null;
+    let step = 0;
+    let came = [];
+    let going = '';
 
     const F = () => mode().friend;
     const table = () => mode().table;
     const g = () => State.g;
     const colour = (seat) => g().seats[seat];
     const seatAt = (p) => g().seats.indexOf(p);
-    const mine = () => (table() && table().state ? colour(F().mine) : 0);
-    const nameOf = (p) => (table() ? F().nameOf(seatAt(p)) : colours[p]);
+    const begun = () => !!table() && !!table().state;
+    const known = () => !!table() && F().mine !== undefined;
+    const mine = () => (known() ? colour(F().mine) : 0);
+    const seatOf = (p) => (table() ? table().seats[seatAt(p)] : null) || {};
+    const isMe = (p) => (!table() ? p === 0 : known() ? p === mine() : seatOf(p).kind === 'me');
+    const unsure = (p) => !begun() && !!seatOf(p).unsure;
+    const nameOf = (p) => {
+      if (!table()) return colours[p];
+      const s = seatOf(p);
+      if (!begun() && s.kind === 'open') return P.lobby.open;
+      if (unsure(p) && !s.name) return s.kind === 'computer' ? P.lobby.computer : P.panel.friend;
+      return F().nameOf(seatAt(p));
+    };
+    const own = () => (begun() ? table().seats[F().mine] : null) || {};
+    const turnText = (seat) => (seat === F().mine ? T.turn_you : fill(P.panel.their_turn, { name: F().nameOf(seat) }));
+    const cutText = (t) => (!t.cut || t.result ? '' : t.cut === 'offline' ? (t.size > 2 ? P.panel.offline_many : P.panel.offline) : P.panel.reconnecting);
+    const holdText = (t) => cutText(t) || (t.standing.length ? fill(P.lobby.away_two, { name: window.MentriaPlay.together(t.standing.map((i) => F().nameOf(i))) }) : '');
+
+    const goingText = (t) => t.seats.filter((s) => s.kind === 'friend' && s.leaving).map((s) => fill(P.skip.leaving, { name: F().nameOf(s.seat) })).join(' ');
+
+    function speak(text) {
+      const all = heard.splice(0).slice(-3).concat(text || []).join(' ');
+      if (all) live(all);
+    }
     const stands = (p) => (table() && table().state ? table().seats[seatAt(p)] : null);
     const plain = (s) => ({ ...s, pos: s.pos.map((list) => list.slice()), base: null, log: '' });
 
-    const gone = () => { const t = table(); const s = t && t.state && !t.result ? t.seats[F().mine] : null; return !!s && s.away; };
+    const gone = () => !!table() && !table().result && !!own().away && !own().returning;
 
     function mayReturn() {
       if (!gone()) return false;
@@ -40,6 +71,7 @@
 
     function stop() {
       run++;
+      cue = null;
       rest();
       mayReturn();
     }
@@ -48,7 +80,7 @@
       const t = table();
       const size = t ? t.size : 2;
       State.g = t && t.state ? plain(t.state) : Model.create({ count: size, quick: !!(t && t.options && t.options.quick) });
-      board.face(t && t.state ? (4 - mine()) % 4 : 0);
+      board.face((4 - mine()) % 4);
       if (t && t.state && t.dice && t.dice.length) State.g = Model.apply(State.g, { kind: 'roll', value: t.dice[0] }) || State.g;
     }
 
@@ -58,13 +90,40 @@
       say(0, P.mode, what, false);
     }
 
+    function lobby(t) {
+      const friends = t.seats.filter((s) => s.kind === 'friend');
+      const names = friends.map((s) => s.name || P.panel.friend);
+      const fresh = names.filter((n) => !came.includes(n));
+      if (t.k.role === 'host' && fresh.length) live(fresh.map((name) => `${fill(P.ask.joined, { name })}.`).join(' '));
+      came = names;
+      if (t.k.role === 'guest') { say(0, P.mode, fill(P.lobby.wait_host, { name: t.k.lobby.n || P.panel.friend }), false); return; }
+      if (!friends.length) { say(0, P.mode, P.lobby.waiting, false); return; }
+      const open = t.seats.some((s) => s.kind === 'open');
+      say(0, open ? P.lobby.ready : P.lobby.all_here, open ? P.lobby.open_note : P.lobby.start, false);
+      ready(true);
+      State.press = () => {
+        State.press = null;
+        ready(false);
+        if (open) { panel(true, true); lobby(t); return; }
+        F().panel.start().then(() => { if (table() === t && t.phase === 'lobby') { lobby(t); panel(true, true); } });
+      };
+    }
+
     function draw(t, why) {
       run++;
+      cue = null;
+      parked = false;
+      if (why === 'opened') { heard = []; spokenTurn = spokenHold = ''; forced = -1; came = t.seats.filter((s) => s.kind === 'friend').map((s) => s.name || P.panel.friend); }
       sees();
       lay();
       if (why === 'opened' && ['lobby', 'waiting'].includes(t.phase)) panel(true);
+      if (why === 'joined' && t.size === 2) heard = [`${fill(P.ask.joined, { name: F().nameOf(1 - F().mine) })}.`];
       if (!t.state) {
-        say(0, t.phase === 'playing' ? P.lobby.deciding : P.mode, t.phase === 'lobby' ? (t.k.role === 'guest' ? fill(P.lobby.wait_host, { name: t.k.lobby.n || P.panel.friend }) : P.lobby.waiting) : t.phase === 'waiting' ? P.panel.waiting : '', false);
+        ready(false);
+        dice.glow(0);
+        if (t.phase === 'lobby') lobby(t);
+        else say(0, t.phase === 'playing' ? P.lobby.deciding : P.mode, t.phase === 'waiting' ? (t.k.lobby && t.k.lobby.seat ? fill(P.panel.seat_wait, { name: t.k.lobby.n || P.panel.friend }) : P.panel.waiting) : cutText(t), false);
+        if (t.phase === 'playing' && !t.result) speak(`${P.lobby.deciding}.`);
         return;
       }
       if (['opened', 'joined', 'started'].includes(why) && t.phase === 'playing') panel(false);
@@ -79,12 +138,24 @@
       const s = t.seats[t.turn];
       const p = colour(t.turn);
       const thrown = g().rolled;
+      const hold = holdText(t);
+      const me = own();
+      const who = turnText(t.turn);
       wanted = false;
+      cue = null;
       face(p);
+      if (!thrown) dice.glow(0);
       roster();
-      if (mayReturn()) say(p, P.skip.auto_you, P.bar.back, false);
-      else if (thrown) say(p, fill(P.lobby.rolled, { name: nameOf(p), n: g().die }), '', false);
-      else say(p, fill(P.panel.their_turn, { name: nameOf(p) }), s.kind === 'friend' && s.gone && !s.away ? (t.size === 2 ? fill(P.lobby.away_two, { name: nameOf(p) }) : P.bar.away) : '', false);
+      if (mayReturn()) say(p, P.skip.auto_you, cutText(t) || P.bar.back, false);
+      else if (me.leaving || me.returning) say(p, who, cutText(t) || (me.leaving ? P.skip.leaving_you : P.skip.returning_you), false);
+      else if (hold) say(p, who, hold, false);
+      else if (thrown) say(p, fill(P.lobby.rolled, { name: nameOf(p), n: g().die }), forced === t.log.length ? fill(P.skip.thrown, { name: nameOf(p) }) : '', false);
+      else say(p, who, goingText(t) || (s.kind === 'friend' && s.gone && !s.away ? P.bar.away : ''), false);
+      const id = `${t.id}|${t.turn}`;
+      const more = [spokenTurn !== id && !thrown ? `${who}.` : '', hold && hold !== spokenHold ? hold : ''].filter(Boolean);
+      if (!thrown) spokenTurn = id;
+      spokenHold = hold;
+      speak(more);
     }
 
     async function turn() {
@@ -93,18 +164,27 @@
       const p = mine();
       face(p);
       roster();
+      spokenTurn = `${table().id}|${table().turn}`;
       if (!g().rolled) {
+        dice.glow(0);
         if (!wanted) {
-          invite(p);
+          lead(heard.splice(0).slice(-3).join(' '));
+          cue = () => { const hold = holdText(table()); if (hold) say(p, T.turn_you, hold); else invite(p); };
+          cue();
           await pressed();
           if (off()) return;
         }
         wanted = true;
-        let known = false;
-        const others = table().seats.filter((s) => s.kind === 'friend' && s.gone && !s.away);
-        F().wait(() => { if (!known && !off()) say(p, T.you, others.length === 1 ? fill(P.panel.waiting_dice, { name: F().nameOf(others[0].seat) }) : P.panel.waiting_dice_all); }, 700);
+        cue = null;
+        let here = false;
+        F().wait(() => {
+          if (here || off()) return;
+          cue = () => { const t = table(); const list = t.waitsFor; say(p, T.you, holdText(t) || (list.length === 1 ? fill(P.panel.waiting_dice, { name: F().nameOf(list[0]) }) : P.panel.waiting_dice_all)); };
+          cue();
+        }, 700);
         const got = await F().roll();
-        known = true;
+        here = true;
+        if (!off()) cue = null;
         if (!got || off()) return;
         wanted = false;
         State.g = Model.apply(g(), { kind: 'roll', value: got[0] });
@@ -127,7 +207,7 @@
       board.raise(p);
       let m = moves[0];
       if (!State.auto || Model.choices(moves).length > 1) {
-        say(p, rolled, T.choose);
+        say(p, rolled, forced === table().log.length ? P.skip.thrown_you : T.choose);
         m = await chosen(moves);
       } else {
         say(p, rolled, T.only_move);
@@ -139,10 +219,12 @@
     }
 
     function settle() {
+      const t = table();
+      if (!t) return null;
       const n = F().shown;
-      State.g = plain(table().stateAt(n));
+      State.g = plain(t.stateAt(n));
       roster();
-      const words = F().skip(table().log[n - 1]);
+      const words = F().skip(t.log[n - 1]);
       return words ? told(words) : null;
     }
 
@@ -152,6 +234,12 @@
       if (!hits.length) return '';
       const him = seatAt(hits[0].p);
       return him === F().mine ? fill(P.lobby.captured_you, { name: nameOf(p) }) : fill(P.lobby.captured, { name: nameOf(p), other: nameOf(hits[0].p) });
+    }
+
+    function tale(e) {
+      const bust = g().sixes > 2;
+      const more = e.move.kind === 'pass' ? (bust ? T.three_sixes_end : T.no_move_bot) : news(e) || (e.move.to === Model.HOME ? T.why_home : '');
+      return `${e.seat === F().mine ? fill(T.rolled_you, { n: e.dice[0] }) : fill(P.lobby.rolled, { name: nameOf(colour(e.seat)), n: e.dice[0] })}.${more ? ` ${more}.` : ''}`;
     }
 
     async function entry(e, state, was) {
@@ -180,6 +268,7 @@
         dice.prepare();
       } else if (was) await Fx.wait(120);
       const { sixes } = g();
+      heard.push(tale(e));
       const rolled = e.seat === F().mine ? fill(T.rolled_you, { n: e.dice[0] }) : fill(P.lobby.rolled, { name: nameOf(p), n: e.dice[0] });
       if (e.move.kind === 'pass') {
         const bust = sixes > 2;
@@ -187,7 +276,7 @@
         await Fx.wait(bust ? 1000 : 620);
       } else {
         board.raise(p);
-        say(p, rolled, news(e) || T.moving, e.move.hits.some((h) => seatAt(h.p) === F().mine));
+        say(p, rolled, news(e) || T.moving, false);
         await Fx.wait(200);
         if (off()) return;
         await board.go(e.move).ready;
@@ -198,20 +287,23 @@
       if (e.back && words) await told(words);
     }
 
-    async function rolled(seat, thrown) {
+    async function rolled(seat, thrown, auto) {
       const id = ++run;
       if (!table().state || g().rolled) return;
       const p = colour(seat);
+      const self = seat === F().mine;
+      const why = !auto ? '' : self ? P.skip.thrown_you : fill(P.skip.thrown, { name: nameOf(p) });
+      if (auto) { forced = table().log.length; heard.push(why); }
       face(p);
       roster();
-      say(p, nameOf(p), T.rolling, false);
+      say(p, self ? T.you : nameOf(p), why || T.rolling, false);
       const next = Model.apply(g(), { kind: 'roll', value: thrown[0] });
       if (!next) return;
       State.g = next;
       await dice.roll(thrown[0]).done;
       if (id !== run) return;
       dice.prepare();
-      say(p, fill(P.lobby.rolled, { name: nameOf(p), n: thrown[0] }), '', false);
+      say(p, self ? fill(T.rolled_you, { n: thrown[0] }) : fill(P.lobby.rolled, { name: nameOf(p), n: thrown[0] }), why, false);
     }
 
     function over(r) {
@@ -228,7 +320,8 @@
         const other = nameOf(colour(1 - F().mine));
         card(colour(r.winner), won ? T.win_you : fill(P.card.lost, { name: other }), false, won ? fill(P.end.they_resigned, { name: other }) : P.end.you_resigned);
       } else {
-        say(0, P.end.unfinished, { split: P.end.split, older: P.end.older }[r.reason] || '');
+        dice.glow(0);
+        say(0, P.end.unfinished, table().quit ? P.end.you_left : { split: P.end.split, older: P.end.older }[r.reason] || '');
         panel(true);
       }
     }
@@ -255,6 +348,9 @@
       const c = t && !t.result ? t.clock : null;
       const left = c ? c.limit - (Date.now() - c.since) : Infinity;
       ring(left > 0 && left < RING ? left / RING : 0);
+      const now = left > 0 && left <= RING ? Math.ceil(left / 5000) : 0;
+      if (now !== step) { step = now; if (t) F().panel.refresh(); }
+      if (t && t.myTurn && !own().leaving && left > 0 && left <= 10000 && (State.press || State.pick)) hint(fill(P.skip.secs, { n: Math.ceil(left / 1000) }));
       const id = c ? `${t.id}|${c.since}` : '';
       if (c && t.myTurn && left <= 10000 && left > 6000 && warned !== id) {
         warned = id;
@@ -269,16 +365,27 @@
       rolled,
       idle() {
         if (!table().state) return;
-        if (F().myTurn) turn(); else waiting();
+        parked = F().myTurn && !!own().leaving;
+        if (F().myTurn && !parked) turn(); else waiting();
       },
       over,
-      seats() { if (!State.press && !State.pick && table().state && !F().myTurn) waiting(); else roster(); },
+      seats() {
+        if (!table().state || F().busy || table().result) { roster(); return; }
+        const text = goingText(table());
+        if (text && text !== going) told(text);
+        going = text;
+        const { leaving } = own();
+        if (F().myTurn && leaving && !parked) { stop(); parked = true; waiting(); } else if (parked && !leaving) view.idle();
+        else if (parked || !F().myTurn) waiting();
+        else { roster(); if (cue) cue(); }
+      },
+      link() { if (table().state && !F().busy && !table().result) view.seats(); else if (table().phase === 'playing' && !table().state) say(0, P.lobby.deciding, cutText(table()), false); },
       bars: () => roster(),
       clear: () => blank()
     };
 
     const setup = (lib) => lib.seatPlanner({
-      strings: P, sizes: [2, 3, 4], quick: T.quick_label,
+      strings: P, sizes: [2, 3, 4], quick: T.quick_label, counted: T.players_n,
       colours: Object.fromEntries([2, 3, 4].map((n) => [n, SEATS[n].map((p) => colours[p])])),
       tones: Object.fromEntries([2, 3, 4].map((n) => [n, SEATS[n].map((p) => TONE[p].glow)])),
       kept: window.MentriaStore && window.MentriaStore.get('tools', 'ludo_online'),
@@ -287,7 +394,7 @@
 
     const same = () => { const t = table(); return !t || !t.state || F().busy || JSON.stringify(t.state.pos) === JSON.stringify(g().pos); };
 
-    return { view, setup, blank, clock, nameOf, mine, stands, same, rules: Rules, names: Object.fromEntries([2, 3, 4].map((n) => [n, SEATS[n].map((p) => colours[p])])), tones: Object.fromEntries([2, 3, 4].map((n) => [n, SEATS[n].map((p) => TONE[p].glow)])) };
+    return { view, setup, blank, clock, nameOf, mine, isMe, unsure, begun, stands, same, rules: Rules, names: Object.fromEntries([2, 3, 4].map((n) => [n, SEATS[n].map((p) => colours[p])])), tones: Object.fromEntries([2, 3, 4].map((n) => [n, SEATS[n].map((p) => TONE[p].glow)])) };
   }
 
   window.LudoOnline = { create };

@@ -1,13 +1,16 @@
 import { hub as pageHub } from '../play/page.js';
-import { fill, h, button, gameRow, why, ask } from '../play/ui.js';
+import { fill, h, button, gameRow, why, noText, ask } from '../play/ui.js';
 import { rulesFor } from '../play/rules.js';
 import { GAMES as TABLES } from '../play/games.js';
 import { b64u, sha256 } from '../play/hash.js';
 import { inviteLink } from '../play/invite.js';
+import { movedAway } from '../play/move.js';
+import { RECORD_KIND } from '../play/seal.js';
 import { bond } from '../play/contacts.js';
 import { GAMES } from './wire.js';
 
 const NO = 'no';
+const HAD = 'l_had';
 const WEEK = 7 * 86400000;
 const short = (tk) => b64u(sha256(`mentria-play-no-v1|${tk}`)).slice(0, 16);
 
@@ -36,12 +39,13 @@ export const borrowSocket = (ensure) => () => {
   };
 };
 
-export const createGames = ({ strings: P, names, prefix, socket, onList }) => {
+export const createGames = ({ strings: P, names, prefix, socket, onList, others = () => false }) => {
   const play = window.MentriaPlay;
   const store = window.MentriaStore;
   play.socket = borrowSocket(socket);
   let hub = null;
   const cards = new Set();
+  let shown = 0;
   const start = () => {
     if (hub && !hub.closed) return hub;
     hub = pageHub();
@@ -73,11 +77,15 @@ export const createGames = ({ strings: P, names, prefix, socket, onList }) => {
     try { await table.invite(); } catch (e) { await table.forget(); throw e; }
     const { id, token } = table;
     table.close();
+    keepHad(token);
     onList();
     return { id, part: { type: 'game', m: 'table', g, tk: token }, text: `${fill(name ? P.card.text : P.card.text_plain, { game: names[g], name })}\n${inviteLink(location.origin, g, token)}` };
   };
 
-  const refused = () => { const v = store.get('play', NO); return Array.isArray(v) ? v : []; };
+  const marks = (key) => { const v = store.get('play', key); return Array.isArray(v) ? v : []; };
+  const refused = () => marks(NO);
+  const had = (tk) => marks(HAD).includes(short(tk));
+  const keepHad = (tk) => { if (!had(tk)) store.set('play', HAD, marks(HAD).concat(short(tk)).slice(-50)); };
 
   const render = (el, part, { me, who, fp, ts }) => {
     const box = h('div', { className: 'comms__game', 'data-token': part.tk.slice(0, 8) });
@@ -92,21 +100,36 @@ export const createGames = ({ strings: P, names, prefix, socket, onList }) => {
     const act = (label, fn, main) => h('button', { type: 'button', className: `m-btn ${main ? 'm-btn--primary' : 'm-btn--ghost'}`, text: label, on: { click: fn } });
     const set = (text, ...buttons) => { const sig = text + buttons.map((b) => b.textContent).join(); if (sig === state) return; state = sig; line.textContent = text; acts.replaceChildren(...buttons); };
     const isOver = (t) => (t.over && t.result ? (t.result.winner === null || (t.many && !t.mine.includes(t.result.winner)) ? P.list.over : fill(t.mine.includes(t.result.winner) ? P.card.won : P.card.lost, { name: t.name || who })) : '');
-    const look = async () => {
-      set(P.page.checking);
+    const shut = (status) => (status === 'answered' && (me || fp) && others() && !had(part.tk) ? (me ? P.card.elsewhere : P.card.answered) : P.card.closed);
+    const heard = `card|${++shown}`;
+    let on = null;
+    let soon = null;
+    const hush = () => { clearTimeout(soon); soon = null; if (on) on.unfollow(heard); on = null; };
+    const listen = ({ keys }) => {
+      const { channel } = hub;
+      if (on === channel) return;
+      on = channel;
+      channel.follow(heard, { kind: RECORD_KIND, topic: keys.claim.topic, tags: true, authors: [keys.s], onEvent: () => { if (!soon) soon = setTimeout(() => { soon = null; if (box.isConnected) look(true); else hush(); }, 1000); } });
+    };
+    const look = async (quiet) => {
+      if (quiet !== true) set(P.page.checking);
       const got = await start().peek(part.tk);
       if (mine(part.tk)) { paint(); return; }
-      if (got.status === 'offline') { set(P.why.offline, act(P.page.retry, look)); return; }
-      if (got.status !== 'found') { set(P.card.closed); return; }
+      if (quiet === true && !on) return;
+      if (got.status === 'offline') { if (quiet !== true) set(P.why.offline, act(P.page.retry, look)); return; }
+      if (got.status !== 'found') { hush(); set(got.group && !me && !others() ? noText(P, got.status, got.group) : shut(got.status)); return; }
+      if (others()) listen(got);
+      if (quiet === true) return;
       if (me) { set(P.card.mine); return; }
       invite();
     };
     const invite = (again) => set(again ? P.card.not_now_done : fill(P.card.invites, { name: who }), act(P.page.play, join, true), again ? '' : act(P.page.not_now, notNow));
     const join = async () => {
       set(P.panel.opening);
-      try { const got = await start().claim(part.tk, { contact: fp ? bond(fp) || undefined : undefined }); open(got.game, got.id); } catch (e) { set(why(P, e), e.code === 'offline' ? act(P.page.retry, join, true) : ''); }
+      try { const got = await start().claim(part.tk, { contact: fp ? bond(fp) || undefined : undefined }); keepHad(part.tk); open(got.game, got.id); } catch (e) { set(e.code === 'answered' && !(e.group && !others()) ? shut(e.code) : why(P, e), e.code === 'offline' ? act(P.page.retry, join, true) : ''); }
     };
     const notNow = async () => {
+      hush();
       store.set('play', NO, refused().concat(short(part.tk)).slice(-50));
       invite(true);
       if (fp && bond(fp)) await start().refuse(part.tk, bond(fp));
@@ -114,17 +137,20 @@ export const createGames = ({ strings: P, names, prefix, socket, onList }) => {
     const paint = () => {
       const own = mine(part.tk);
       if (own) {
+        hush();
+        keepHad(part.tk);
         if (own.k.lost) { set(P.why[own.k.lost] || P.card.closed); return; }
         const t = play.tables().find((x) => x.id === own.k.id);
-        const text = t && (isOver(t) || (t.status === 'invited' && !t.news ? (t.host ? P.card.mine : P.list.invited) : { 'your-turn': P.list.your_turn, 'their-turn': P.list.their_turn, invited: t.host ? P.list.joined : P.list.started, over: P.list.over }[t.status]));
-        set(text || P.card.closed, act(P.card.open, () => open(part.g, own.k.id), t && (t.status === 'your-turn' || t.news) && !t.over));
+        const text = t && (isOver(t) || (t.status === 'invited' && !t.news ? (t.host ? (t.declined ? P.why.declined : P.card.mine) : P.list.invited) : t.left ? P.list.left : t.opening ? P.list.first_dice : { 'your-turn': P.list.your_turn, 'their-turn': P.list.their_turn, invited: t.host ? P.list.joined : P.list.started, over: P.list.over }[t.status]));
+        set(text || P.card.closed, act(P.card.open, () => open(part.g, own.k.id), t && !t.over && !t.left && (t.status === 'your-turn' || (t.status === 'invited' && t.news))));
         return;
       }
+      if (movedAway(store, part.tk)) { set(P.card.elsewhere); return; }
       if (Date.now() - ts > WEEK) { set(P.card.closed); return; }
       if (refused().includes(short(part.tk))) { invite(true); return; }
       look();
     };
-    const card = { paint: () => { if (!box.isConnected) { cards.delete(card); return; } if (mine(part.tk)) paint(); } };
+    const card = { paint: () => { if (!box.isConnected) { hush(); cards.delete(card); return; } if (mine(part.tk)) paint(); } };
     cards.add(card);
     paint();
     return box;
@@ -148,5 +174,5 @@ export const createGames = ({ strings: P, names, prefix, socket, onList }) => {
   };
   const forget = (id) => start().remove(id);
 
-  return { games: GAMES.filter((g) => names[g]), make, render, group, news, forget, fresh: () => list().filter((t) => t.news && (t.again || !t.over)).length, ask, button };
+  return { games: GAMES.filter((g) => names[g]), make, render, group, news, forget, fresh: () => list().filter((t) => t.news && (t.again || (!t.over && t.status !== 'their-turn'))).length, ask, button };
 };

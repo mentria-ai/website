@@ -41,8 +41,6 @@
 .pt-seg button { flex: 1; min-height: 38px; padding: 0 0.4rem; border: 0; background: transparent; color: var(--term-muted); font-family: var(--font-body); font-size: 0.84rem; cursor: pointer; }
 .pt-seg button.is-on { background: var(--cyan-8); color: var(--syn-cyan); }
 .pt-seg button:focus-visible { outline-offset: -2px; }
-.pt-seg span { display: inline-block; }
-.pt-seg span::first-letter { text-transform: uppercase; }
 .pt-seg button:disabled { opacity: 0.4; cursor: default; }
 .pt-plan, .pt-timer { display: flex; flex-direction: column; gap: 0.7rem; }
 .pt-timer { gap: 0.4rem; }
@@ -89,6 +87,8 @@
 .pt-chat p { margin: 0 0 0.2rem; overflow-wrap: anywhere; }
 .pt-chat b { display: inline-block; margin-right: 0.4rem; font-weight: 600; color: var(--syn-cyan); }
 .pt-chat p.is-peer b { color: var(--syn-pink); }
+.pt-chat small { display: block; font-size: 0.78rem; color: var(--syn-amber); }
+.pt-games--top { padding-bottom: 0.7rem; border-bottom: 1px solid var(--term-divider); }
 .pt-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; padding: 0.5rem 0.7rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); }
 .pt-bar span { flex: 1 1 auto; }
 .pt-bar .pt-btn span { flex: none; }

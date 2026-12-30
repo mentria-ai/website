@@ -98,6 +98,7 @@ unlockTool: true
 {% include "terminal-frame-close.njk" %}
 
 {% include "tool-schema.njk" %}
+{% include "one-tap.njk" %}
 
 <script src="/assets/js/counter-model.js?v={{ buildHash }}"></script>
 <script>
@@ -110,6 +111,7 @@ unlockTool: true
     confirmDelete:     {{ ("tool.quick-notes.confirm_delete"     | t) | dump | safe }},
     linkConfirm:       {{ ("tool.quick-notes.link_confirm"       | t) | dump | safe }},
     noteDeleted:       {{ ("tool.quick-notes.note_deleted"       | t) | dump | safe }},
+    notesDeleted:      {{ ("tool.quick-notes.notes_deleted"      | t) | dump | safe }},
     lockBtn:           {{ ("tool.quick-notes.lock_btn"           | t) | dump | safe }},
     removeLockBtn:     {{ ("tool.quick-notes.remove_lock_btn"    | t) | dump | safe }},
     lockedTag:         {{ ("tool.quick-notes.locked_tag"         | t) | dump | safe }},
@@ -1367,23 +1369,36 @@ unlockTool: true
     renderList();
   }
 
+  let removed = null;
+  const isBlank = (n) => !n.enc && !(n.title || '').trim() && !(n.body || '').trim();
+
   function confirmDelete() {
     const note = getNote(activeId);
     if (!note) return;
+    mentriaOneTap();
     saver.flush();
+    const undoable = removed && removed.toast.isConnected && !removed.toast.classList.contains('m-toast--hide') ? removed.list : [];
+    if (undoable.length && undoable[undoable.length - 1].placeholderId === note.id && isBlank(note)) return;
     const snapshot = Object.assign({}, getNote(activeId));
     const index = notes.findIndex(n => n.id === snapshot.id);
     const wasLast = notes.length === 1;
     deleteNote(snapshot.id);
-    const placeholderId = wasLast ? activeId : null;
-    const name = (snapshot.title || '').trim() || COPY.untitled;
-    MentriaUI.undoToast(COPY.noteDeleted.replace('{name}', name), () => restoreNote(snapshot, index, placeholderId));
+    const list = undoable.concat({ snapshot, index, placeholderId: wasLast ? activeId : null });
+    const text = list.length > 1
+      ? COPY.notesDeleted.replace('{n}', list.length.toLocaleString(document.documentElement.lang || 'en'))
+      : COPY.noteDeleted.replace('{name}', (snapshot.title || '').trim() || COPY.untitled);
+    MentriaUI.undoToast(text, () => {
+      list.slice().reverse().forEach((r) => restoreNote(r.snapshot, r.index, r.placeholderId));
+      persist();
+      selectNote(list[0].snapshot.id);
+    });
+    removed = { list, toast: document.querySelector('.m-toast--undo:not(.m-toast--hide)') };
   }
 
   function restoreNote(snapshot, index, placeholderId) {
     if (notes.some(n => n.id === snapshot.id)) return;
     if (placeholderId) {
-      const p = notes.findIndex(n => n.id === placeholderId && !n.enc && !(n.title || '').trim() && !(n.body || '').trim());
+      const p = notes.findIndex(n => n.id === placeholderId && isBlank(n));
       if (p !== -1) notes.splice(p, 1);
     }
     notes.splice(Math.min(index, notes.length), 0, Object.assign({}, snapshot, { updatedAt: Date.now() }));
@@ -1394,8 +1409,6 @@ unlockTool: true
         window.MentriaStore.set('quick_notes', 'deleted', del);
       }
     }
-    persist();
-    selectNote(snapshot.id);
   }
 
   function toggleSidebar() {

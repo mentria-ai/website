@@ -58,7 +58,7 @@ relatedInFrame: true
       </div>
     </div>
 
-    <p class="sc__hint" id="sc-hint" hidden>{{ "tool.step-counter.screen_hint" | t }}</p>
+    <p class="sc__hint" id="sc-hint" role="status" hidden>{{ "tool.step-counter.screen_hint" | t }}</p>
 
     <div class="sc__controls">
       <button class="sc__btn m-btn m-btn--primary m-btn--pill" id="sc-toggle">{{ "tool.step-counter.btn_start" | t }}</button>
@@ -68,8 +68,8 @@ relatedInFrame: true
     <p class="sc__pocket-note" id="sc-pocket-note" hidden>{{ "tool.step-counter.pocket_note" | t }}</p>
 
     <div class="sc__history">
-      <span class="sc__history-label">{{ "tool.step-counter.history_label" | t }}</span>
-      <div class="sc__bars" id="sc-bars"></div>
+      <span class="sc__history-label" id="sc-history-label">{{ "tool.step-counter.history_label" | t }}</span>
+      <div class="sc__bars" id="sc-bars" role="list" aria-labelledby="sc-history-label"></div>
     </div>
 
     <div class="sc__streaks">
@@ -117,10 +117,14 @@ relatedInFrame: true
     </div>
   </div>
 
-  <div id="sc-settings" popover class="sc__settings">
+  <div id="sc-settings" popover class="sc__settings" role="dialog" aria-labelledby="sc-settings-title">
+    <div class="sc__settings-head">
+      <h2 class="sc__settings-title" id="sc-settings-title">{{ "tool.step-counter.settings" | t }}</h2>
+      <button type="button" class="m-btn m-btn--primary m-btn--pill" id="sc-done" popovertarget="sc-settings" popovertargetaction="hide">{{ "tool.step-counter.settings_done" | t }}</button>
+    </div>
     <div class="m-field">
       <label for="sc-goal">{{ "tool.step-counter.goal_label" | t }}</label>
-      <input class="m-input" type="number" id="sc-goal" min="1000" max="100000" step="500" inputmode="numeric">
+      <input class="m-input" type="number" id="sc-goal" min="0" max="100000" step="500" inputmode="numeric">
     </div>
     <div class="m-field">
       <label for="sc-stride">{{ "tool.step-counter.stride_label" | t }}</label>
@@ -147,6 +151,7 @@ relatedInFrame: true
 </section>
 {% include "terminal-frame-close.njk" %}
 {% include "tool-schema.njk" %}
+{% include "one-tap.njk" %}
 
 <script>
 (() => {
@@ -161,7 +166,10 @@ relatedInFrame: true
     confirmReset:{{ ("tool.step-counter.confirm_reset"| t) | dump | safe }},
     streakDay:   {{ ("tool.step-counter.streak_day"   | t) | dump | safe }},
     streakDays:  {{ ("tool.step-counter.streak_days"  | t) | dump | safe }},
-    estLabel:    {{ ("tool.step-counter.est_label"    | t) | dump | safe }}
+    estLabel:    {{ ("tool.step-counter.est_label"    | t) | dump | safe }},
+    screenHint:  {{ ("tool.step-counter.screen_hint"  | t) | dump | safe }},
+    gapWait:     {{ ("tool.step-counter.gap_wait"     | t) | dump | safe }},
+    gapMissed:   {{ ("tool.step-counter.gap_missed"   | t) | dump | safe }}
   };
 
   function regionKit() {
@@ -199,6 +207,7 @@ relatedInFrame: true
   const RING_CIRC = 2 * Math.PI * 86;
   const SENS = { low: 1.7, med: 1.1, high: 0.7 };
   const STEP_MIN_MS = 300;
+  const LIMITS = { goal: [100, 100000], stride: [40, 120] };
 
   const $ = id => document.getElementById(id);
   const tracker     = $('sc-tracker');
@@ -220,6 +229,7 @@ relatedInFrame: true
   const streakBestEl = $('sc-streak-best');
   const goalInput   = $('sc-goal');
   const strideInput = $('sc-stride');
+  const settingsEl  = $('sc-settings');
   const sensSeg     = $('sc-sens');
   const resetBtn    = $('sc-reset');
   const permBtn     = $('sc-perm-btn');
@@ -325,7 +335,10 @@ relatedInFrame: true
 
   let stepTimes = [];
   let gapMark = null;
-  let gapConfirmTimer = null;
+  let gapWait = null;
+  let blindMs = 0;
+  let missedMs = 0;
+  let todayNumEl = null;
   let pocketOn = false;
 
   function cadencePerMin(windowMs, now) {
@@ -373,6 +386,7 @@ relatedInFrame: true
     ringEl.classList.toggle('is-complete', pctTotal >= 1);
     if (goalReachedEl) goalReachedEl.textContent = pctTotal >= 1 ? COPY.goalReached : '';
     distEl.textContent = fmtDistance(total);
+    if (todayNumEl) todayNumEl.textContent = total.toLocaleString(LANG);
   }
 
   let historyTimer = null;
@@ -398,16 +412,20 @@ relatedInFrame: true
     for (const d of days) {
       const col = document.createElement('div');
       col.className = 'sc__bar-col';
+      col.setAttribute('role', 'listitem');
       const total = d.steps + d.est;
-      const h = Math.max(2, Math.round((d.steps / max) * 100));
+      const h = d.steps > 0 ? Math.max(5, Math.round((d.steps / max) * 100)) : 0;
       const he = d.est > 0 ? Math.round((d.est / max) * 100) : 0;
+      const isToday = d.key === state.date;
       col.innerHTML =
+        '<span class="sc__bar-num' + (total > 0 ? '' : ' is-none') + '">' + (total > 0 || isToday ? total.toLocaleString(LANG) : '–') + '</span>' +
         '<div class="sc__bar-track">' +
         (he > 0 ? '<div class="sc__bar-est" style="height:' + he + '%"></div>' : '') +
         '<div class="sc__bar-fill' +
         (total >= state.goal ? ' is-goal' : '') + '" style="height:' + h + '%"></div></div>' +
         '<span class="sc__bar-label">' + d.label + '</span>';
-      col.title = total.toLocaleString(LANG) + (d.est > 0 ? ' (+' + d.est.toLocaleString(LANG) + ' ' + COPY.estLabel + ')' : '');
+      col.title = d.steps.toLocaleString(LANG) + (d.est > 0 ? ' +' + d.est.toLocaleString(LANG) + ' ' + COPY.estLabel : '');
+      if (isToday) todayNumEl = col.querySelector('.sc__bar-num');
       barsEl.appendChild(col);
     }
     renderStreaks();
@@ -466,8 +484,9 @@ relatedInFrame: true
     rolloverIfNeeded();
     const elapsed = sessionElapsed + (running ? Date.now() - sessionStart : 0);
     sessionEl.textContent = fmtClock(elapsed);
-    if (sessionSteps > 0 && elapsed > 10000) {
-      const spm = Math.round(sessionSteps / (elapsed / 60000));
+    const counted = elapsed - blindMs;
+    if (sessionSteps > 0 && counted > 10000) {
+      const spm = Math.round(sessionSteps / (counted / 60000));
       paceEl.textContent = spm + ' ' + COPY.paceUnit;
     }
   }
@@ -542,6 +561,7 @@ relatedInFrame: true
     peaked = false;
     lastPeakAt = 0;
     toggleBtn.textContent = COPY.btnPause;
+    renderHint();
     hintEl.hidden = false;
     pocketBtn.hidden = false;
     pocketNote.hidden = false;
@@ -565,15 +585,15 @@ relatedInFrame: true
     releaseWakeLock();
     if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
     if (watchdog) { clearTimeout(watchdog); watchdog = null; }
+    gapMark = null;
+    dropGapWait();
     if (!silent) {
       toggleBtn.textContent = COPY.btnResume;
-      hintEl.hidden = true;
+      hintEl.hidden = missedMs === 0;
     }
     pocketBtn.hidden = true;
     pocketNote.hidden = true;
     exitPocket();
-    gapMark = null;
-    if (gapConfirmTimer) { clearTimeout(gapConfirmTimer); gapConfirmTimer = null; }
   }
 
   function askMotion() {
@@ -605,6 +625,7 @@ relatedInFrame: true
   }
 
   toggleBtn.addEventListener('click', () => {
+    mentriaOneTap();
     if (running) stopTracking(false);
     else if (sessionElapsed > 0) beginTracking();
     else start();
@@ -612,6 +633,7 @@ relatedInFrame: true
 
   document.querySelectorAll('[data-sc-back]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      mentriaOneTap();
       showPanel(null);
       toggleBtn.textContent = sessionElapsed > 0 ? COPY.btnResume : COPY.btnStart;
       hintEl.hidden = true;
@@ -619,6 +641,7 @@ relatedInFrame: true
   });
 
   permBtn.addEventListener('click', async () => {
+    mentriaOneTap();
     try {
       const res = await askMotion();
       if (res === 'granted') {
@@ -632,14 +655,24 @@ relatedInFrame: true
     }
   });
 
-  goalInput.addEventListener('change', () => {
-    const v = parseInt(goalInput.value, 10);
-    if (v >= 1000 && v <= 100000) { state.goal = v; persist(); renderCount(); renderHistory(); }
-  });
-  strideInput.addEventListener('change', () => {
-    const v = parseInt(strideInput.value, 10);
-    if (v >= 40 && v <= 120) { state.stride = v; persist(); renderCount(); }
-  });
+  function keepNumber(input, key) {
+    const v = parseInt(input.value, 10);
+    const next = v >= 0 ? Math.min(LIMITS[key][1], Math.max(LIMITS[key][0], v)) : state[key];
+    if (input.value !== String(next)) input.value = next;
+    if (next === state[key]) return;
+    state[key] = next;
+    persist();
+    renderCount();
+    renderHistory();
+  }
+  function keepNumbers() {
+    keepNumber(goalInput, 'goal');
+    keepNumber(strideInput, 'stride');
+  }
+  goalInput.addEventListener('change', () => keepNumber(goalInput, 'goal'));
+  strideInput.addEventListener('change', () => keepNumber(strideInput, 'stride'));
+  settingsEl.addEventListener('toggle', (e) => { if (e.newState === 'closed') keepNumbers(); });
+  window.addEventListener('pagehide', () => { if (settingsEl.matches(':popover-open')) keepNumbers(); });
   const sensSegCtl = MentriaUI.segmented(sensSeg, value => {
     state.sensitivity = value;
     persist();
@@ -659,6 +692,11 @@ relatedInFrame: true
     sessionSteps = 0;
     sessionElapsed = 0;
     sessionStart = running ? Date.now() : 0;
+    dropGapWait();
+    blindMs = 0;
+    missedMs = 0;
+    renderHint();
+    hintEl.hidden = !running;
     paceEl.textContent = '—';
     persist();
     renderCount();
@@ -675,31 +713,52 @@ relatedInFrame: true
     if (!running) return;
     const now = Date.now();
     const cadence = cadencePerMin(20000, now);
-    const walking = stepTimes.length > 0 && now - stepTimes[stepTimes.length - 1] < 8000;
-    gapMark = walking && cadence >= MIN_CADENCE ? { at: now, cadence } : null;
+    const walking = stepTimes.length > 0 && now - stepTimes[stepTimes.length - 1] < 8000 && cadence >= MIN_CADENCE;
+    gapMark = { at: now, cadence, walking, steps: sessionSteps };
+  }
+
+  function renderHint() {
+    const text = gapWait ? COPY.gapWait.replace('{t}', fmtClock(gapWait.ms))
+      : missedMs > 0 ? COPY.gapMissed.replace('{t}', fmtClock(missedMs))
+      : COPY.screenHint;
+    if (hintEl.textContent !== text) hintEl.textContent = text;
+    hintEl.classList.toggle('is-gap', text !== COPY.screenHint);
+  }
+
+  function dropGapWait() {
+    if (!gapWait) return;
+    clearTimeout(gapWait.timer);
+    missedMs += gapWait.ms;
+    gapWait = null;
+    renderHint();
+  }
+
+  function estimateGap() {
+    const { ms, counted, cadence } = gapWait;
+    const cadenceAfter = cadencePerMin(CONFIRM_MS, Date.now());
+    const ratio = Math.abs(cadence - cadenceAfter) / Math.max(cadence, cadenceAfter);
+    if (cadenceAfter < MIN_CADENCE || ratio > 0.15) { dropGapWait(); return; }
+    gapWait = null;
+    renderHint();
+    state.estSteps += Math.max(0, Math.round(Math.min(cadence, cadenceAfter) * (ms / 60000)) - counted);
+    persist();
+    renderCount();
+    renderHistory();
   }
 
   function settleGap() {
-    if (!gapMark) return;
     const mark = gapMark;
     gapMark = null;
-    const gapMs = Date.now() - mark.at;
-    if (gapMs < GAP_MIN_MS || gapMs > GAP_MAX_MS) return;
-    if (gapConfirmTimer) clearTimeout(gapConfirmTimer);
-    gapConfirmTimer = setTimeout(() => {
-      gapConfirmTimer = null;
-      if (!running) return;
-      const cadenceAfter = cadencePerMin(CONFIRM_MS, Date.now());
-      if (cadenceAfter < MIN_CADENCE) return;
-      const ratio = Math.abs(mark.cadence - cadenceAfter) / Math.max(mark.cadence, cadenceAfter);
-      if (ratio > 0.15) return;
-      const est = Math.round(Math.min(mark.cadence, cadenceAfter) * (gapMs / 60000));
-      if (est < 1) return;
-      state.estSteps += est;
-      persist();
-      renderCount();
-      renderHistory();
-    }, CONFIRM_MS);
+    if (!mark || !running) return;
+    const ms = Date.now() - mark.at;
+    const counted = sessionSteps - mark.steps;
+    if (counted / (ms / 60000) >= MIN_CADENCE) return;
+    blindMs += ms;
+    if (ms < GAP_MIN_MS) return;
+    dropGapWait();
+    if (mark.walking && ms <= GAP_MAX_MS) gapWait = { ms, counted, cadence: mark.cadence, timer: setTimeout(estimateGap, CONFIRM_MS) };
+    else missedMs += ms;
+    renderHint();
   }
 
   document.addEventListener('visibilitychange', () => {
@@ -833,6 +892,7 @@ relatedInFrame: true
     Object.assign(state, loadState());
     renderCount();
     renderHistory();
+    renderSettings();
     resumeFromMini();
   });
 })();
@@ -947,6 +1007,7 @@ relatedInFrame: true
   text-align: center;
   margin: 0;
 }
+.sc__hint.is-gap { color: var(--syn-amber); }
 
 .sc__controls { display: flex; gap: 0.6rem; }
 .sc__btn--danger { width: 100%; }
@@ -964,7 +1025,7 @@ relatedInFrame: true
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 0.4rem;
-  height: 90px;
+  height: 108px;
 }
 .sc__bar-col {
   display: flex;
@@ -996,6 +1057,14 @@ relatedInFrame: true
   transition: height 0.3s ease;
 }
 .sc__bar-fill.is-goal { opacity: 1; background: var(--syn-green); }
+.sc__bar-num {
+  font-size: 0.65rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--term-fg);
+  font-variant-numeric: tabular-nums;
+}
+.sc__bar-num.is-none { color: var(--term-muted); }
 .sc__bar-label {
   font-size: 0.6rem;
   color: var(--term-muted);
@@ -1133,6 +1202,18 @@ html.sc-pocket-on { overscroll-behavior: none; }
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+.sc__settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.sc__settings-head .m-btn { min-height: 44px; }
+.sc__settings-title {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--term-fg);
 }
 .sc__settings::backdrop { background: rgba(0,0,0,0.4); }
 

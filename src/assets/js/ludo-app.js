@@ -616,7 +616,12 @@
   const Online = window.LudoOnline.create({
     T, P, State, board, dice, say, roster, lay, invite, pressed, chosen, ready, face, colours: NAMES,
     mode: () => mode,
-    live: announce,
+    live(text) {
+      const twice = !leadIn && text === spoken && !$('ludo-live').textContent.endsWith('\u00a0');
+      spoken = '';
+      announce(twice ? `${text}\u00a0` : text);
+      spoken = text;
+    },
     lead: (text) => { leadIn = text; },
     hint: (text) => write('say-what', text),
     told,

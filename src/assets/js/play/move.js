@@ -1,4 +1,4 @@
-import { bytesOf, random, isId, newId } from './hash.js';
+import { b64u, bytesOf, random, sha256, isId, newId } from './hash.js';
 import { RECORD_KIND, codeKeys, seatKeys, isSealKey, isSignKey, sealFor, openFrom, sealTo, openTo, eventFor } from './seal.js';
 import { cleanStart, MOVE } from './log.js';
 import { handCode, cleanCode, readAt, cleanTerms, makeToken, nameOk, pubOk, TOKEN, CODE_MINUTES, CLOCK_SLACK } from './invite.js';
@@ -24,6 +24,17 @@ const once = (channel, K, chan, wait, take) => {
   });
   return { done, stop: () => { channel.env.cancel(timer); channel.unfollow(id); } };
 };
+
+const MOVED = 'l_moved';
+const markOf = (tk) => b64u(sha256(`mentria-play-moved-v1|${tk}`)).slice(0, 16);
+const notes = (store) => { const v = store.get('play', MOVED); return Array.isArray(v) ? v.filter((x) => x && Array.isArray(x.t)) : []; };
+const noteMoved = ({ store }, id, k) => {
+  const old = notes(store);
+  const rest = old.filter((x) => x.id !== id);
+  const t = k ? [k.tk, k.claim && k.claim.u].filter(Boolean).map(markOf) : [];
+  if (t.length || rest.length !== old.length) store.set('play', MOVED, t.length ? rest.concat({ id, t }).slice(-50) : rest);
+};
+export const movedAway = (store, tk) => notes(store).some((x) => x.t.includes(markOf(tk)));
 
 const plain = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const whole = (v, lo, hi = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(v) && v >= lo && v <= hi;
@@ -63,7 +74,7 @@ const gameOf = (k) => {
   }
   if (k.key !== undefined) { need(bytesOf(k.key, 32)); out.key = k.key; }
   if (k.keys !== undefined) { need(plain(k.keys) && Object.entries(k.keys).every(([n, x]) => /^\d{1,4}$/.test(n) && bytesOf(x, 32))); out.keys = { ...k.keys }; }
-  if (k.re !== undefined) { need(out.start && plain(k.re) && whole(k.re.z, 0, out.start.s.length - 1) && bytesOf(k.re.sec, 32)); out.re = { ...linkOf(k.re), sec: k.re.sec, z: k.re.z }; }
+  if (k.re !== undefined) { need(out.start && plain(k.re) && whole(k.re.z, 0, out.start.s.length - 1) && bytesOf(k.re.sec, 32)); out.re = { ...linkOf(k.re), sec: k.re.sec, z: k.re.z, n: whole(k.re.n, 0) ? k.re.n : undefined, gone: k.re.gone === true || undefined, off: k.re.off === true || undefined }; }
   if (k.next !== undefined) {
     need(plain(k.next) && bytesOf(k.next.sec, 32) && bytesOf(k.next.c, 32));
     const next = seatKeys(bytesOf(k.next.sec, 32));
@@ -110,6 +121,7 @@ export const takeOver = async (hub) => {
     const old = got.k && hub.get('k', got.k.id);
     if (got.odd || (old && old.sec !== got.k.sec && !hub.gone(old))) throw Object.assign(new Error('refused'), { code: 'refused' });
     hub.keep(got.k, got.l);
+    noteMoved(hub, got.k.id);
     await put(channel, K, K.ack, () => ({ v: 1, ok: got.r }));
     hub.tell('tables', { id: got.k.id });
     return { game: got.k.g, id: got.k.id };
@@ -134,6 +146,7 @@ export const handOver = async (table, raw) => {
   if (!(await put(channel, K, K.reply, () => ({ v: 1, box }))).ok) { wait.stop(); return { ok: false, reason: 'offline' }; }
   if (!(await wait.done)) return { ok: false, reason: 'gone' };
   table.close();
+  noteMoved(hub, table.id, table.k);
   hub.drop('k', table.id);
   hub.drop('l', table.id);
   hub.tell('tables', { id: table.id });

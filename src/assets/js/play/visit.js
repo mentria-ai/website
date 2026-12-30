@@ -1,5 +1,6 @@
 import { hub as pageHub, tokenIn, takeOver } from './page.js';
-import { fill, h, button, gameRow, rowText, askRemove, copy, why, joinBlock } from './ui.js';
+import { fill, h, button, gameRow, rowText, askRemove, copy, why, noText, joinBlock } from './ui.js';
+import { timerText } from './lobby.js';
 import { rulesFor } from './rules.js';
 
 const $ = (id) => document.getElementById(id);
@@ -47,13 +48,14 @@ export const openInvite = async ({ strings: P, gameName, slug, prefix, lang }) =
   const profile = store.get('comms', 'profile');
   $('pt-name').value = typeof kept === 'string' ? kept : (profile && profile.name) || '';
 
-  const mine = (id) => {
+  const mine = (first) => {
+    const id = hub.last(first);
     const t = play.tables().find((x) => x.id === id);
     const friend = t && (t.name || '');
     const waiting = !t || (t.status === 'invited' && !t.news);
     const guest = !!t && !t.host && waiting;
     $('pp-title').textContent = guest ? fill(P.page.invites, { name: friend || P.panel.friend, game: gameName }) : waiting ? P.why.own : friend ? fill(P.page.yours, { name: friend }) : P.page.yours_plain;
-    say(guest ? fill(P.lobby.wait_host, { name: friend || P.panel.friend }) : waiting ? P.panel.waiting : t.status === 'their-turn' ? fill(P.panel.their_turn, { name: friend || P.panel.friend }) : rowText(P, t), button(P.card.open, () => go(id), { main: true }));
+    say(guest ? fill(P.lobby.wait_host, { name: friend || P.panel.friend }) : waiting ? P.panel.waiting : t.status === 'their-turn' && !t.left ? fill(P.panel.their_turn, { name: friend || P.panel.friend }) : rowText(P, t), button(P.card.open, () => go(id), { main: true }));
   };
 
   const look = async () => {
@@ -63,7 +65,7 @@ export const openInvite = async ({ strings: P, gameName, slug, prefix, lang }) =
     if (own) { mine(own.id); play.follow(() => mine(own.id)).catch(() => {}); return; }
     const got = await hub.peek(token);
     if (got.status === 'offline') { say(P.why.offline, button(P.page.retry, look, { main: true })); return; }
-    if (got.status !== 'found') { home(P.why[got.status] || P.why.gone); return; }
+    if (got.status !== 'found') { home(noText(P, got.status, got.group)); return; }
     const inv = got.invite;
     if (inv.a.g !== slug) { location.replace(`${prefix}/play/${inv.a.g}/${location.hash}`); return; }
     if (inv.n) $('pp-title').textContent = fill(P.page.invites, { name: inv.n, game: gameName });
@@ -71,7 +73,7 @@ export const openInvite = async ({ strings: P, gameName, slug, prefix, lang }) =
     $('pp-home').hidden = !IOS() || !!navigator.standalone;
     const need = Math.max(1, inv.a.v);
     const fresh = await knows(board, slug, need);
-    const note = inv.t === 'seat' ? P.page.takes_seat : inv.op ? fill(P.page.has_moved, { name: inv.n || P.panel.friend }) : '';
+    const note = inv.t === 'seat' ? P.page.takes_seat : inv.op ? fill(P.page.has_moved, { name: inv.n || P.panel.friend }) : inv.size > 2 ? timerText(P, inv.a.w) : '';
     const later = button(P.page.not_now, () => { $('pp-name').hidden = true; $('pp-home').hidden = true; const date = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long' }).format(new Date(inv.until * 1000)); say(fill(P.page.later, { date }), button(P.page.play, look)); });
     const join = async () => {
       store.set('play', 'me', $('pt-name').value.trim().slice(0, 24));
@@ -107,7 +109,7 @@ export const showGames = ({ strings: P, names, prefix }) => {
     if (sending) return;
     sending = true;
     for (const g of Object.keys(names)) {
-      if (!play.tables(g).some((t) => t.unsent || t.held || t.accepted)) continue;
+      if (!play.tables(g).some(play.sends)) continue;
       const rules = await rulesFor(g).catch(() => null);
       if (rules) await hub.catchUp(rules);
     }

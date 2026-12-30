@@ -236,6 +236,7 @@ main { max-width: 1180px; }
 .ld-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 0; min-height: 44px; padding: 0.3rem 0.5rem; border: 1px solid var(--term-border-strong); border-radius: var(--radius-md); background: transparent; color: var(--term-fg); font-size: 0.78rem; line-height: 1.25; cursor: pointer; transition: color 140ms var(--ease-in-out), border-color 140ms var(--ease-in-out), background-color 140ms var(--ease-in-out); }
 .ld-btn:hover { border-color: var(--cyan-30); color: var(--syn-cyan); }
 .ld-btn--main { border-color: var(--accent); color: var(--accent); }
+.ld-btn[aria-disabled="true"] { opacity: 0.6; cursor: default; }
 .ld-btn--main:hover { border-color: var(--accent); color: var(--accent); background: rgba(110, 243, 197, 0.09); }
 .ld-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 

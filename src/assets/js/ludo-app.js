@@ -446,11 +446,17 @@
     loop();
   }
 
+  const spent = (b) => b.getAttribute('aria-disabled') === 'true';
   function drawAgain() {
     const t = online() ? mode.table : null;
     const asked = !!t && (t.asked('again') || !!t.k.then);
-    $('btn-card-new').textContent = !online() ? T.new_game : asked ? P.ask.again_sent : t && t.offered('again') >= 0 ? P.ask.accept : P.ask.again_offer;
-    $('btn-card-new').disabled = asked;
+    const b = $('btn-card-new');
+    const now = asked && !spent(b);
+    b.setAttribute('aria-disabled', String(asked));
+    b.textContent = !online() ? T.new_game : asked ? P.ask.again_sent : t && t.offered('again') >= 0 ? P.ask.accept : P.ask.again_offer;
+    if (!now || card.hidden) return;
+    spoken = '';
+    announce(P.ask.again_sent);
   }
 
   const newsWords = (on) => { const b = $('btn-friends'); b.classList.toggle('is-news', on); if (on) b.setAttribute('aria-label', `${P.bar.friends}. ${P.panel.chat_new}`); else b.removeAttribute('aria-label'); };
@@ -705,6 +711,7 @@
 
   function playAgain() {
     if (!online()) { fresh(); return; }
+    if (spent($('btn-card-new'))) return;
     mode.friend.offer('again').then(chrome);
     chrome();
   }

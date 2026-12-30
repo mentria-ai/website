@@ -219,10 +219,12 @@
     }
 
     function settle() {
+      const t = table();
+      if (!t) return null;
       const n = F().shown;
-      State.g = plain(table().stateAt(n));
+      State.g = plain(t.stateAt(n));
       roster();
-      const words = F().skip(table().log[n - 1]);
+      const words = F().skip(t.log[n - 1]);
       return words ? told(words) : null;
     }
 

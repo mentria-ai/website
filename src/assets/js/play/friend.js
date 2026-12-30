@@ -129,7 +129,7 @@ export const mountFriend = ({ rules, game, root, strings: P, gameName, prefix = 
         else if (!busy && !t.result) { if (t.myTurn !== could || owed()) rest(); else view.seats(); }
         view.bars();
       },
-      link: () => { view.bars(); if (view.link) view.link(); },
+      link: () => { view.bars(); if (view.link && !sending) view.link(); },
       over: () => { if (!busy) { if (at < t.log.length) changed(''); else rest(); } },
       offer: (d) => view.ask(d),
       again: (d) => { panel.set(d.table); show(d.table); },

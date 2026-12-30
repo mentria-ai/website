@@ -139,6 +139,7 @@ export class Table {
 
   baseOf(h) {
     const now = this.env.now();
+    if (this.woke !== null && this.ready && this.linkState === 'on' && this.met.get(h) > this.woke + 3 * this.T.tick) return now;
     if (this.current_() < now) return this.lostAt;
     const old = !this.met.has(h) || this.met.get(h) <= this.caughtAt;
     return old && (this.readyAt !== null || now <= this.freshTill) ? Math.min(now, this.awayFrom) : now;
